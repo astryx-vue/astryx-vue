@@ -20,6 +20,7 @@ import { badgedName, hasBadge, isDisabledItem, MAX_TABS, overflowItems, readItem
 import TabBarItemFace from './TabBarItemFace.vue'
 import { itemWidthCss, naturalWidth } from './tabBarModel'
 import { useTabBarLens } from './useTabBarLens'
+import '../../styles/tab-bar.css'
 
 defineOptions({ name: 'AstryxTabBar' })
 

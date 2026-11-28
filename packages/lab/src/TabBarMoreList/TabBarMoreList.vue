@@ -10,6 +10,7 @@ import { Badge, Icon, List, ListItem, VisuallyHidden } from '@astryx-vue/core'
 import { computed } from 'vue'
 import { useTabBarMessages } from '../TabBar/messages'
 import { badgedName, hasBadge, isDisabledItem, overflowItems, readItems } from '../TabBar/TabBarItem'
+import '../../styles/tab-bar.css'
 
 defineOptions({ name: 'AstryxTabBarMoreList' })
 
