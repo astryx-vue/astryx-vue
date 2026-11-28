@@ -1,5 +1,11 @@
 # @astryx-vue/cli
 
+## 0.9.4
+
+### Patch Changes
+
+- [#676](https://github.com/astryx-vue/astryx-vue/pull/676) [`aa0bce4`](https://github.com/astryx-vue/astryx-vue/commit/aa0bce4a798bc14c06680dac42919ee9ec10aebf) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 组件目录里 InfoTip 归到「反馈与状态」分组，和上游一致。
+
 ## 0.9.3
 
 ### Patch Changes
