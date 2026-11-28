@@ -129,7 +129,12 @@ describe('createPopoverSurfaceMotion', () => {
     }))
   })
 
+  // 每个用例建的动效在用例结束时收掉，免得收尾计时器在测试环境拆掉后才触发。
+  const motions: Array<ReturnType<typeof createPopoverSurfaceMotion>> = []
+
   afterEach(() => {
+    for (const motion of motions.splice(0))
+      motion.dispose()
     Reflect.deleteProperty(HTMLElement.prototype, 'animate')
     vi.unstubAllGlobals()
     document.body.innerHTML = ''
@@ -155,6 +160,7 @@ describe('createPopoverSurfaceMotion', () => {
       },
       cancelFrame: handle => frames.delete(handle),
     })
+    motions.push(motion)
     return { element, motion }
   }
 

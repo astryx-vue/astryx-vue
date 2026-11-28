@@ -3,8 +3,9 @@
  * @file useAnimatedLayout.server.test.ts
  * @input useAnimatedLayout.ts, the layout motion module, and the components
  *   that take its handle, with no DOM
- * @output Importing them touches no DOM global, and a page that passes a
- *   handle renders on the server exactly as one without it
+ * @output Importing them touches no DOM global (the file itself loads them
+ *   in a node environment), and a page that passes a handle renders on the
+ *   server exactly as one without it
  * @position Unit test beside useAnimatedLayout.ts: the server side of layout
  *   motion
  */
@@ -12,6 +13,12 @@
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
+// 组件在收集阶段加载：第一次编译这几棵组件树的耗时不计进单个用例的超时。
+import Collapsible from '../Collapsible/Collapsible.vue'
+import { useTableRowExpansion } from '../Table/plugins/rowExpansion.js'
+import Table from '../Table/Table.vue'
+import TreeList from '../TreeList/TreeList.vue'
+import { useAnimatedLayout } from './useAnimatedLayout.js'
 
 describe('layout motion on the server', () => {
   it('the composable and the module import with no window or document', async () => {
@@ -21,11 +28,6 @@ describe('layout motion on the server', () => {
   })
 
   it('renders adopters with a handle the same as without one', async () => {
-    const { useAnimatedLayout } = await import('./useAnimatedLayout.js')
-    const { default: Collapsible } = await import('../Collapsible/Collapsible.vue')
-    const { default: TreeList } = await import('../TreeList/TreeList.vue')
-    const { default: Table } = await import('../Table/Table.vue')
-    const { useTableRowExpansion } = await import('../Table/plugins/rowExpansion.js')
     const rows = [{ id: '1', name: 'Alice' }, { id: '2', name: 'Bob' }]
     const items = [{ id: 'a', label: 'A', isExpanded: true, children: [{ id: 'b', label: 'B' }] }]
     const page = (withHandle: boolean) => defineComponent({

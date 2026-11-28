@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { COMPACT_TOUCH, installMatchMedia } from '../composables/testing/fakeMatchMedia.js'
 import Popover from './Popover.vue'
+// 底部弹层平时按需加载；这里在收集阶段先编译好，打开它的用例不会因为第一次编译超时。
+import '../BottomSheet/BottomSheet.vue'
 
 enableAutoUnmount(afterEach)
 
