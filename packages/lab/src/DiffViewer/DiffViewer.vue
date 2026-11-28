@@ -18,6 +18,7 @@ defineOptions({ name: 'AstryxDiffViewer', inheritAttrs: false })
 const props = withDefaults(defineProps<DiffViewerProps>(), {
   viewMode: 'unified',
   language: undefined,
+  codeLanguages: undefined,
   hasLineNumbers: true,
   isWrapped: false,
   inlineHighlight: 'word',
@@ -53,7 +54,7 @@ const displayPath = computed(() => {
 
   return path.value
 })
-const language = computed(() => props.language ?? inferLanguage(path.value))
+const language = computed(() => props.language ?? inferLanguage(path.value, props.codeLanguages))
 const scrollLabel = computed(() => displayPath.value ?? props.label)
 
 const folds = useDiffFolds(toRef(props, 'file'), () => props.renderLineAnnotation)

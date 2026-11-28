@@ -362,7 +362,7 @@
   - 已移植：[#512](https://github.com/astryx-vue/astryx-vue/pull/512)。手指删除 token 时键盘不弹出
 - [x] [`2e205e4d9`](https://github.com/meta/astryx/commit/2e205e4d9) fix(Link, richtext): linear-time email autolink matching (#11306)
   - 已移植：[#499](https://github.com/astryx-vue/astryx-vue/pull/499)。richtext 邮箱匹配改为线性时间；Vue 版没有 useLinkify
-  - 更正（2026-11-28）：core 已在 [#646](https://github.com/astryx-vue/astryx-vue/pull/646) 新增 useLinkify，「Vue 版没有 useLinkify」已不成立。它内置的邮箱正则 `/[\w.%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi` 还不是线性时间（2 万个字母且没有 @ 的文本要约 0.4 秒，长度翻倍耗时约翻四倍），Link 这一半待补
+  - 更正（2026-11-28）：core 已在 [#646](https://github.com/astryx-vue/astryx-vue/pull/646) 新增 useLinkify，「Vue 版没有 useLinkify」已不成立。它内置的邮箱正则 `/[\w.%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi` 还不是线性时间（2 万个字母且没有 @ 的文本要约 0.4 秒，长度翻倍耗时约翻四倍）。已在 [#679](https://github.com/astryx-vue/astryx-vue/pull/679) 补上：邮箱只在本地部分的开头起匹配，补了测试
 - [x] [`807dc2ead`](https://github.com/meta/astryx/commit/807dc2ead) refactor(core): name the nested press rule for every pointer it covers (#11304)
   - 不适用：上游只改名与挪样式，无行为变化
 - [x] [`eec79323c`](https://github.com/meta/astryx/commit/eec79323c) fix(Text, Tooltip): on Android, the first tap on a button or link in truncated text opens its tooltip; a tap on a text field never does (#11213)
@@ -8146,7 +8146,7 @@
   - 已移植：[#636](https://github.com/astryx-vue/astryx-vue/pull/636)。CodeBlock 新增 C、C++、SQL、Rust、Kotlin、Swift、Go，按需引入的 9 个语言模块，createCodeLanguage，language 接受语言值，补测试；上游打包体积预算测试没搬
 - [x] [`fabf5e699`](https://github.com/meta/astryx/commit/fabf5e699) feat(Markdown, RichText, DiffViewer): codeLanguages lists CodeBlock language values (#8489)
   - 已移植：[#636](https://github.com/astryx-vue/astryx-vue/pull/636)。Markdown、RichTextEditor、RichTextView 新增 codeLanguages，围栏词命中语言值时按它渲染、标题栏显示它的名字；DiffViewer 部分不适用（Vue 的 lab 没有 DiffViewer）
-  - 更正（2026-11-28）：「Vue 的 lab 没有 DiffViewer」不对：lab 从 2026-11-02 起就有 DiffViewer（`packages/lab/src/DiffViewer`）。它目前只有 `language` 属性和按扩展名推断，没有 codeLanguages，DiffViewer 这一半待补
+  - 更正（2026-11-28）：「Vue 的 lab 没有 DiffViewer」不对：lab 从 2026-11-02 起就有 DiffViewer（`packages/lab/src/DiffViewer`）。当时它只有 `language` 字符串和按扩展名推断。已在 [#679](https://github.com/astryx-vue/astryx-vue/pull/679) 补上：`language` 可以传语言值，新增 `codeLanguages`，按文件名或扩展名推断，并补上 c、cpp、sql、rust、kotlin、swift、go 的扩展名推断，有测试
 - [x] [`79a7a902b`](https://github.com/meta/astryx/commit/79a7a902b) feat(CodeBlock, cli): deprecate tokenizer in favour of a custom language value; astryx upgrade rewrites it (#8490)
   - 已移植：[#636](https://github.com/astryx-vue/astryx-vue/pull/636)。tokenizer 标为已弃用并指向 createCodeLanguage，文档同步；随它发的改写代码的 codemod 不适用，Vue 的 upgrade 只读不改写
 - [x] [`423ebd18d`](https://github.com/meta/astryx/commit/423ebd18d) docs(spec): Code records its shipped contract as current (#8573)
@@ -9834,7 +9834,7 @@
   - 已移植：[#517](https://github.com/astryx-vue/astryx-vue/pull/517)。core 新增默认状态色表，组件改读正确的状态角色
 - [x] [`fabf5e699`](https://github.com/meta/astryx/commit/fabf5e699) feat(Markdown, RichText, DiffViewer): codeLanguages lists CodeBlock language values (#8489)
   - 已移植：[#636](https://github.com/astryx-vue/astryx-vue/pull/636)。Markdown、RichTextEditor、RichTextView 新增 codeLanguages，围栏词命中语言值时按它渲染、标题栏显示它的名字；DiffViewer 部分不适用（Vue 的 lab 没有 DiffViewer）
-  - 更正（2026-11-28）：「Vue 的 lab 没有 DiffViewer」不对：lab 从 2026-11-02 起就有 DiffViewer（`packages/lab/src/DiffViewer`）。它目前只有 `language` 属性和按扩展名推断，没有 codeLanguages，DiffViewer 这一半待补
+  - 更正（2026-11-28）：「Vue 的 lab 没有 DiffViewer」不对：lab 从 2026-11-02 起就有 DiffViewer（`packages/lab/src/DiffViewer`）。当时它只有 `language` 字符串和按扩展名推断。已在 [#679](https://github.com/astryx-vue/astryx-vue/pull/679) 补上：`language` 可以传语言值，新增 `codeLanguages`，按文件名或扩展名推断，并补上 c、cpp、sql、rust、kotlin、swift、go 的扩展名推断，有测试
 - [x] [`c115ceeea`](https://github.com/meta/astryx/commit/c115ceeea) architecture: touch behavior comes from shared internal modules; Core and Lab reach them through ./internal/* (INV13) (#8464)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`b84bf77fa`](https://github.com/meta/astryx/commit/b84bf77fa) chore: move project links to meta/astryx (#8827)
@@ -9930,7 +9930,7 @@
 
 - [x] [`2e205e4d9`](https://github.com/meta/astryx/commit/2e205e4d9) fix(Link, richtext): linear-time email autolink matching (#11306)
   - 已移植：[#499](https://github.com/astryx-vue/astryx-vue/pull/499)。邮箱匹配改为线性时间；Vue 版没有 useLinkify
-  - 更正（2026-11-28）：core 已在 [#646](https://github.com/astryx-vue/astryx-vue/pull/646) 新增 useLinkify，「Vue 版没有 useLinkify」已不成立。它内置的邮箱正则 `/[\w.%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi` 还不是线性时间（2 万个字母且没有 @ 的文本要约 0.4 秒，长度翻倍耗时约翻四倍），Link 这一半待补
+  - 更正（2026-11-28）：core 已在 [#646](https://github.com/astryx-vue/astryx-vue/pull/646) 新增 useLinkify，「Vue 版没有 useLinkify」已不成立。它内置的邮箱正则 `/[\w.%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi` 还不是线性时间（2 万个字母且没有 @ 的文本要约 0.4 秒，长度翻倍耗时约翻四倍）。已在 [#679](https://github.com/astryx-vue/astryx-vue/pull/679) 补上：邮箱只在本地部分的开头起匹配，补了测试
 - [x] [`6ab0c2ea1`](https://github.com/meta/astryx/commit/6ab0c2ea1) fix(richtext): a table delimiter row check in linear time (#11338)
   - 已移植：[#631](https://github.com/astryx-vue/astryx-vue/pull/631)。表格分隔行检查改为逐格测试的线性时间，10 万空格的行从约 6 秒降到毫秒级，补测试
 

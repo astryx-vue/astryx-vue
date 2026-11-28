@@ -23,7 +23,7 @@ export type CodeLanguageTokenize = (
  * A language value: an Astryx module from
  * `@astryx-vue/core/Code/languages/<name>`, or a custom language from
  * `createCodeLanguage`. Pass it as `language`, or list it in `codeLanguages`
- * on Markdown and RichTextEditor.
+ * on Markdown, RichTextEditor and DiffViewer.
  */
 export interface CodeLanguage {
   /** The identifier the label shows, such as `graphql`; shown verbatim. */
@@ -84,7 +84,7 @@ export type CreateCodeLanguageOptions = CodeLanguageMeta & {
 /**
  * Make a custom language value from your own tokenize function. It works
  * everywhere an Astryx language module does: as `language`, and in
- * `codeLanguages` on Markdown and RichTextEditor.
+ * `codeLanguages` on Markdown, RichTextEditor and DiffViewer.
  *
  * @example
  * ```

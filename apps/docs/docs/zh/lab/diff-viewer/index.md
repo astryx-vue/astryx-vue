@@ -24,7 +24,8 @@ import { createDiffFile, DiffViewer, parseUnifiedDiff } from '@astryx-vue/lab'
 | --- | --- | --- | --- |
 | `file` | `DiffViewerFile` | 必填 | 要展示的文件。用 `parseUnifiedDiff` 或 `createDiffFile` 生成。 |
 | `viewMode` | `'unified' \| 'split'` | `'unified'` | 单列展示，或旧文件/新文件左右分栏。 |
-| `language` | `string` | 按扩展名推断 | 语法高亮语言；未知扩展名按纯文本展示。 |
+| `language` | `string \| CodeLanguage` | 按文件名或扩展名推断 | 语法高亮语言：内置语言名，或单独引入的语言值（例如 `@astryx-vue/core/Code/languages/graphql` 的 `graphql`）、`createCodeLanguage` 做的自定义语言。不传时按文件名或扩展名在内置语言和 `codeLanguages` 里推断，都对不上就按纯文本展示。 |
+| `codeLanguages` | `ReadonlyArray<CodeLanguage>` | — | 文件名或扩展名可以推断出的语言值，例如 `[graphql, dockerfile]`；同时命中时后面的优先。一个评审页上的所有 DiffViewer 传同一份列表。 |
 | `hasLineNumbers` | `boolean` | `true` | 显示旧文件和新文件的行号列。 |
 | `isWrapped` | `boolean` | `false` | 长行换行，而不是横向滚动。 |
 | `inlineHighlight` | `'word' \| 'char' \| 'none'` | `'word'` | 成对删除/新增行内按词或按字符高亮变化。 |

@@ -61,4 +61,16 @@ describe('useLinkify', () => {
     text.value = 'a@b.co'
     expect(segments.value[0]).toMatchObject({ type: 'link', href: 'mailto:a@b.co' })
   })
+  it('邮箱的本地部分整段链接', () => {
+    const segments = useLinkify('Mail first.last+tag@sub.example.co.uk now')
+    expect(segments.value[1]).toMatchObject({ type: 'link', href: 'mailto:first.last+tag@sub.example.co.uk' })
+  })
+
+  it('没有邮箱的长串在线性时间内扫完', () => {
+    const text = 'a'.repeat(100_000)
+    const start = performance.now()
+    const segments = useLinkify(text)
+    expect(segments.value).toEqual([{ type: 'text', text }])
+    expect(performance.now() - start).toBeLessThan(500)
+  })
 })

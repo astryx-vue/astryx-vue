@@ -24,7 +24,7 @@
 | R9 | 第 2.7 节：core 没有 `Markdown/parser`、`Markdown/plugins` 这些接口，F1a 要等 C9 | C9 已经补上：core 导出了 `./Markdown/parser`、`./Markdown/plugins`、`./Markdown/plugin-renderer` 三个子路径，这条风险已经消除 | `packages/core/package.json` 的 `exports` |
 | R10 | 第 3.4 节：core 没有 `utils` 子路径 | core 现在有 `./utils` 子路径，但里面仍然没有 `parseHex`、`toGLFloats` 这套颜色工具。所以「颜色工具放在 charts 包里」这个结论不变，charts 从入口导出它们。原文说「lab 的 Chart 和 ThreeD 从 charts 拿颜色工具」已经不需要了，因为这些组件本身就在 charts（R3） | `packages/core/src/utils/index.ts`；`packages/charts/src/color.ts` |
 | R11 | 第 3.4 节：`getChartColors(theme, mode)` 由 F2a 和 B1 商量要不要做 | 仍然只有 `getChartColorsFromResolver`，没有 `getChartColors(theme, mode)` | `packages/charts/src/index.ts` |
-| R12 | 第 7.4、8 节：做 `@astryx-vue/nuxt` 模块（F4），G3 首发 | 仓库里没有 nuxt 包，也没有找到后续决定。**F4 现在算推迟还是取消，待确认** | `packages/` 目录 |
+| R12 | 第 7.4、8 节：做 `@astryx-vue/nuxt` 模块（F4），G3 首发 | 推迟：仓库里没有 nuxt 包，2026-11-28 用户确认 F4 继续推迟，不取消；G3 首发里的 nuxt 也一并推迟 | `packages/` 目录 |
 | R13 | 第 4 节：lab 共 19 个组件 | 上游 lab 之后又加了很多组件（Comments、EmojiPicker、MediaPlayer、NavigationStack、TabBar、PageControl、RefreshControl、ChatVirtualizer 等），Vue 版 lab 跟着移植了。现在的组件清单以 `packages/lab/src/index.ts` 为准 | `packages/lab/src` |
 
 vega、build 两个包不做的决定没有变化。
@@ -527,7 +527,7 @@ richtext、charts、lab 对 core 的 peer 依赖都写成 `workspace:^`，发布
 | F3d2 lab 代码类（新增，从 F3d 拆出） | CodeEditor、DiffViewer（`parseUnifiedDiff` 和数据类型） | F0、C9 | 不用等 F2b |
 | F3e lab 对话 | 只做 ChatEmojiPicker、ChatReactionBar；对一下 ChatReasoning、ChatTypingIndicator、ChatUnreadDivider 的上游 lab 改动，有差异就交给 C10 | F0、C10、C7（Popover、Tooltip） | ChatReasoning 等三个已经在 core 里。两个要做的组件用到 Popover、Tooltip、TextInput，C10 只依赖 C9、C6、C1，不含 C7，所以要单独加上 |
 | F3f lab 文档 | 文档站里单独的 lab 分区，页面标上 canary | F3a 到 F3e | |
-| F4 Nuxt 模块 | 只注册 core 和 themes，给新包留开关 | A3、C 全部 | 见 7.4（见修订 R12：没有做，状态待确认） |
+| F4 Nuxt 模块 | 只注册 core 和 themes，给新包留开关 | A3、C 全部 | 见 7.4（见修订 R12：推迟） |
 | F5 vega | **不做**。台账 4 条都标不适用 | F0 | 见第 5 节 |
 | F6 build | **不做**。台账 11 条都标不适用 | F0 | 见第 6 节 |
 | G3 首发新包 | 发 `@astryx-vue/richtext`（latest）；发 `@astryx-vue/charts`、`@astryx-vue/lab`（canary，先占住 latest）；发 `@astryx-vue/nuxt`；新增 canary 发布 job | G1、F1c、F2c、F3f、F4 | |

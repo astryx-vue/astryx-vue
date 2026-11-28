@@ -2,7 +2,7 @@
 
 # astryx-vue
 
-astryx-vue 是 Meta [Astryx](https://github.com/facebook/astryx) 设计系统的非官方 Vue 3 社区移植版本：包含开箱即用的 Vue 组件、多套风格主题，以及方便 AI Agent 快速检索文档与上下文的命令行工具。
+astryx-vue 是 Meta [Astryx](https://github.com/meta/astryx) 设计系统的非官方 Vue 3 社区移植版本：包含开箱即用的 Vue 组件、多套风格主题，以及方便 AI Agent 快速检索文档与上下文的命令行工具。
 
 [![GitHub](https://img.shields.io/badge/GitHub-astryx--vue%2Fastryx--vue-181717?logo=github)](https://github.com/astryx-vue/astryx-vue)
 [![npm @astryx-vue/core](https://img.shields.io/npm/v/@astryx-vue/core?label=%40astryx-vue%2Fcore)](https://www.npmjs.com/package/@astryx-vue/core)
@@ -10,7 +10,7 @@ astryx-vue 是 Meta [Astryx](https://github.com/facebook/astryx) 设计系统的
 [![npm @astryx-vue/cli](https://img.shields.io/npm/v/@astryx-vue/cli?label=%40astryx-vue%2Fcli)](https://www.npmjs.com/package/@astryx-vue/cli)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-> 说明：本项目由开源社区独立维护与开发，与 Meta Platforms, Inc. 没有任何隶属、背书或商业支持关系。原版 React 实现请访问 <https://github.com/facebook/astryx>。
+> 说明：本项目由开源社区独立维护与开发，与 Meta Platforms, Inc. 没有任何隶属、背书或商业支持关系。原版 React 实现请访问 <https://github.com/meta/astryx>。
 
 ## 安装
 
@@ -51,8 +51,11 @@ import { Button } from '@astryx-vue/core/Button'
 | [`@astryx-vue/core`](./packages/core) | 核心组件库：提供所有 Vue 3 组件、常用工具函数（Composables）与组件基础骨架样式 |
 | [`@astryx-vue/themes`](./packages/themes) | 主题样式包：内置 Neutral、Butter、Chocolate、Gothic、Matcha、Stone、Y2K 共 7 套预设主题 |
 | [`@astryx-vue/cli`](./packages/cli) | 专属命令行工具：在终端查询组件文档、快速搜索，或为 AI 辅助编程生成上下文规则 |
+| [`@astryx-vue/richtext`](./packages/richtext) | 富文本编辑器和只读展示，基于 Lexical，支持 Markdown 导入导出 |
+| [`@astryx-vue/charts`](./packages/charts) | 图表：d3 负责计算，Vue 画 SVG |
+| [`@astryx-vue/lab`](./packages/lab) | 实验组件，只发 canary：`pnpm add @astryx-vue/lab@canary` |
 
-`@astryx-vue/core` 和 `@astryx-vue/themes` 版本保持同步发布。`@astryx-vue/cli` 独立维护版本号。
+`@astryx-vue/core`、`@astryx-vue/themes`、`@astryx-vue/richtext` 三个包用同一个版本号一起发布。`@astryx-vue/cli`、`@astryx-vue/charts` 各自独立维护版本号。`@astryx-vue/lab` 也独立维护版本号，只发到 `canary` 标签。
 
 ## 命令行工具 (CLI)
 
