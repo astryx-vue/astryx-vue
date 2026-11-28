@@ -2,6 +2,11 @@ import { fitDirective, visibleBounds } from './visibleBounds'
 
 /** 缩得再小就看不清了，到这个比例为止。 */
 const MIN_SCALE = 0.25
+/**
+ * 画布至少这么宽（和原版一样：最窄的卡片里也按 600px 宽的画布排版）。卡片窄的时候比例跟着调小，
+ * 示例整体缩小，而不是被挤进窄屏布局（顶部导航折成两行、轻提示的文字换行）。
+ */
+const MIN_CANVAS_WIDTH = 600
 /** 卡片四周的留白，按缩小后的屏幕像素算。 */
 const GUTTER = 16
 const SCALE_VAR = '--component-card-scale'
@@ -17,7 +22,7 @@ function setVars(frame: HTMLElement, scale: number, shiftX: number, shiftY: numb
  * 让卡片里看得见的部分完整显示、上下左右都居中，四周留出 GUTTER。
  * 示例的外层盒子常比画出来的东西大（占满宽度的列表、固定宽度的代码块、贴底的工具栏），
  * 所以按实际画出的范围算：放不下就把比例调小，偏了就整体平移。
- * 每次都从 CSS 的基准比例重新算，卡片变宽变窄（换断点）时会重新适配。
+ * 每次都从 CSS 的基准比例重新算（卡片太窄时先按画布最小宽度调小），卡片变宽变窄（换断点）时会重新适配。
  */
 function fit(frame: HTMLElement): void {
   const preview = frame.querySelector<HTMLElement>('.component-card__preview')
@@ -26,9 +31,12 @@ function fit(frame: HTMLElement): void {
   frame.style.removeProperty(SCALE_VAR)
   frame.style.removeProperty(SHIFT_X_VAR)
   frame.style.removeProperty(SHIFT_Y_VAR)
-  let scale = Number.parseFloat(getComputedStyle(frame).getPropertyValue(SCALE_VAR)) || 1
+  const baseScale = Number.parseFloat(getComputedStyle(frame).getPropertyValue(SCALE_VAR)) || 1
+  let scale = frame.clientWidth > 0 ? Math.min(baseScale, frame.clientWidth / MIN_CANVAS_WIDTH) : baseScale
   let shiftX = 0
   let shiftY = 0
+  if (scale !== baseScale)
+    setVars(frame, scale, shiftX, shiftY)
   for (let round = 0; round < 4; round++) {
     const area = frame.getBoundingClientRect()
     const bounds = visibleBounds(preview)
