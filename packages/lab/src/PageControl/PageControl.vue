@@ -30,6 +30,7 @@ import { createPageRequests } from './pageControlRequest'
 import { pageControl as PC } from './pageControlTable'
 import { usePageControlInput } from './usePageControlInput'
 import { DOT_SCALE, usePageControlMotion } from './usePageControlMotion'
+import '../../styles/page-control.css'
 
 defineOptions({ name: 'AstryxPageControl', inheritAttrs: false })
 
