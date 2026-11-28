@@ -2,6 +2,8 @@
 
 本文档记录了将 `@astryx-vue`（Vue 3 移植版）追平上游 React 原版 `facebook/astryx` v0.7.1 的完整工作总结与沉淀。
 
+> 2026-11-28 补注：这是对齐 v0.7.1 那一轮结束时（2026-10）的快照，下面的完成状态和发布记录都停在那个时间点。之后的变化：richtext、charts 已经发正式版，lab 发 canary；charts 没有按 ADR 0001 原计划只发 canary，图表类组件（Radial、Sankey、ThreeD 等）也都放进了 charts，而不是 lab，详见 `docs/adr/0001-new-packages.md` 的「2026-11-28 修订」。上游现在是 `meta/astryx`，已对齐到 `package.json` 的 `upstream.syncedTo`。
+
 ---
 
 ## 一、工作范围与完成概况

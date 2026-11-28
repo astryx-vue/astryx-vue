@@ -14,7 +14,7 @@ web
 
 astryx-vue 是 Astryx 设计系统的非官方 Vue 社区版本。项目用 Vue 3 原生方式重新实现组件和主题，并提供可以阅读、预览和验证这些内容的文档。
 
-当前成功标准不是尽快发布 npm，而是先完成第一轮组件和 Neutral 明暗主题，在全新的 Vue 项目中验证安装、构建和类型，并确保公开包不带入 React。
+现在的目标是让用户看到的样子、用起来的手感和上游 Astryx（`meta/astryx`）一致，并持续跟进上游新版本；公开包始终不带入 React。（2026-10 上旬第一轮的成功标准是「先做完第一轮组件和 Neutral 明暗主题，在全新 Vue 项目里验证安装、构建和类型」，这一阶段早已完成。）
 
 ## Positioning
 
@@ -22,15 +22,15 @@ astryx-vue 是 Astryx 设计系统的非官方 Vue 社区版本。项目用 Vue 
 
 ## Operating Context
 
-读者会从 VitePress 文档了解安装方式、主题、组件和 API。真实组件示例使用 Vue 运行。开发进度、试做范围和内部安排不属于正式文档内容，只记录在仓库内部的 `.agents-work`。
+读者会从文档站（kawapress 搭建）了解安装方式、主题、组件和 API。真实组件示例使用 Vue 运行。开发进度、试做范围和内部安排不属于正式文档内容，只记录在仓库内部的 `.agents-work`。
 
 ## Capabilities and Constraints
 
-- 公开包是 `@astryx-vue/core` 和 `@astryx-vue/themes`。
-- 项目使用 最新版 Vue、TypeScript、Vite、tsdown、Vitest 和 VitePress。
+- 公开包是 `@astryx-vue/core`、`@astryx-vue/themes`、`@astryx-vue/cli`、`@astryx-vue/richtext`、`@astryx-vue/charts`，以及只发 canary 的 `@astryx-vue/lab`，都已发布到 npm。
+- 项目使用最新版 Vue、TypeScript、Vite、tsdown、Vitest，文档站用 kawapress。
 - 样式使用 CSS 变量和 CSS 分层，不要求使用者安装 UnoCSS 或 StyleX。
-- 当前只有工程骨架，还没有可用组件，也没有发布 npm。
-- 第一轮计划包含 Stack 系列、Badge、Blockquote、Skeleton、VisuallyHidden 和 Neutral 明暗主题。
+- core 已有一百多个组件，themes 提供 7 套主题。现在的组件范围以文档站和各包的 `src/index.ts` 为准。
+- （历史）第一轮只计划了 Stack 系列、Badge、Blockquote、Skeleton、VisuallyHidden 和 Neutral 明暗主题。
 
 ## Brand Commitments
 
@@ -44,8 +44,9 @@ astryx-vue 是 Astryx 设计系统的非官方 Vue 社区版本。项目用 Vue 
 
 - 用户提供了 Astryx 官网首页截图作为样式参考。
 - 已有两份可缩放 Logo：`public/icon-logo.svg` 和 `public/full-text-logo.svg`。
-- 仓库内已有调研、架构方案和第一轮范围记录。
-- 目前没有真实组件截图、用户案例、性能数据或已发布版本；文档不得编造这些内容。
+- 仓库内已有调研、架构方案（`docs/adr/`）和追上游记录（`docs/upstream-sync/`）。
+- 各包已有 npm 发布版本；PR 里的组件对照截图在 `docs/pr-assets/`。
+- 目前没有用户案例和性能数据；文档不得编造这些内容。
 
 ## Product Principles
 

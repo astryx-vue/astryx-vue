@@ -1,7 +1,7 @@
 # Astryx Vue 调研与讨论记录
 
-> 状态：组件已经全部落地，三个包都已发布到 npm。
-> 更新日期：2026-10-18
+> 状态：已发布到 npm 的包有 `@astryx-vue/core`、`themes`、`cli`、`richtext`、`charts`（这五个是正式版）和 `lab`（只发 canary）。上游对齐进度看根目录 `package.json` 的 `upstream.syncedTo`。
+> 更新日期：2026-11-28（上一版 2026-10-18 写的是「三个包都已发布」，当时只有 core、themes、cli）
 
 ## 追上游的工作区
 
@@ -11,18 +11,18 @@
 | --- | --- | --- |
 | `upstream-sync-0.7.1.md` | 已完成 | 对齐 Facebook/Astryx v0.7.1 的全局技术总结与里程碑记录 |
 
-`scripts/swarm/` 里的工具默认读写 `upstream-sync/`：`upstream-ledger.mjs` 写 `ledger/`，`visual-compare`、`a11y-scan` 分别写 `visual/`、`a11y/`（这两个目录已加进 `.gitignore`）。`status.mjs` 不设默认文件，用 `--file` 指定任务树。
+这些工具默认读写 `upstream-sync/`：`scripts/upstream-ledger.mjs` 写 `ledger/`，`scripts/swarm/` 里的 `visual-compare`、`a11y-scan` 分别写 `visual/`、`a11y/`（这两个目录已加进 `.gitignore`）。`status.mjs` 不设默认文件，用 `--file` 指定任务树。
 
 ## 持续同步上游
 
-`package.json` 的 `upstream.syncedTo` 是已经完成代码对齐的上游标签，不是“已经看过”的标签。`scripts/upstream-sync.mjs` 从这个标签之后逐版本生成组件族 issue；同名 issue 已存在时只复用，不重复创建，也不覆盖人工勾选和备注。
+`package.json` 的 `upstream.syncedTo` 是已经完成代码对齐的上游标签，不是“已经看过”的标签。`scripts/upstream-sync.mjs` 把这个标签之后的上游提交按版本、组件族汇总进一份清单 `docs/upstream-sync/pending.md`，放在 `upstream-sync/pending` 分支上，开一个滚动的汇总 PR；重新生成时保留已有的勾选和备注。（以前是逐版本开组件族 issue，因为一次会冒出十几个，已经改成一个 PR。）具体怎么追上游，见 `.claude/skills/upstream-sync/SKILL.md`。
 
 ```sh
 node scripts/upstream-sync.mjs --upstream ../astryx-upstream --dry-run
 node scripts/upstream-sync.mjs --upstream ../astryx-upstream --apply
 ```
 
-GitHub 工作流每周一检查 `meta/astryx`，也可手动 dry-run。默认 `GITHUB_TOKEN` 只能创建 issue；要给组织路线图添加或更新卡片，仓库还需要 `PROJECTS_TOKEN`（具有该项目读写权限）。没有它时工作流仍会创建 issue，配置后重跑会补齐卡片。
+GitHub 工作流每周一检查 `meta/astryx`，也可手动 dry-run。要把汇总 PR 加进组织路线图，仓库还需要 `PROJECTS_TOKEN`（具有该项目读写权限）。没有它时工作流仍会更新清单和汇总 PR，只跳过路线图，配置后重跑会补上。
 
 ## 写作方式
 
@@ -38,7 +38,7 @@ GitHub 工作流每周一检查 `meta/astryx`，也可手动 dry-run。默认 `G
 - 使用 pnpm 和带名称的版本分组，例如 `catalog:vue`、`catalog:build`，不用空的 `catalog:`。
 - 应用构建使用 Vite；组件构建使用 tsdown 和 unplugin-vue；测试使用 Vitest。
 - 代码检查使用 ESLint 和 `@antfu/eslint-config`。
-- 文档使用 VitePress，组件示例直接使用 Vue。
+- 文档站用 kawapress（`apps/docs/kawapress.config.ts`），组件示例直接使用 Vue。最早用的是 VitePress，后来换掉了。
 - `@astryx-vue/core` 等公开组件包，以及新建空白 Vue 项目安装它们之后，都不能出现 React 依赖。
 - 样式先用 CSS 变量和 CSS 分层，不把 UnoCSS 或 StyleX 作为使用组件的前提。
 - Vue 版本使用 Vue 自己习惯的 props、事件、插槽、`v-model` 和组合式函数，不照抄 React 写法。
@@ -49,7 +49,7 @@ GitHub 工作流每周一检查 `meta/astryx`，也可手动 dry-run。默认 `G
 
 ## 对齐原版
 
-目标是像素级对齐：除了用 Vue 而不是 React 实现，样式、布局、交互和文案都应和原版 `facebook/astryx` 一致。React 与 Vue 的差别只在实现层，不该让使用者看出两个库的样子不一样。
+目标是像素级对齐：除了用 Vue 而不是 React 实现，样式、布局、交互和文案都应和原版 `meta/astryx`（早期文档里写作 `facebook/astryx`）一致。React 与 Vue 的差别只在实现层，不该让使用者看出两个库的样子不一样。
 
 三份原版资料各有用途：
 
@@ -88,7 +88,7 @@ GitHub 工作流每周一检查 `meta/astryx`，也可手动 dry-run。默认 `G
 
    `Action`、`Chat`、`Container`、`Content`、`Data Visualization`、`Feedback & Status`、`Form Controls`、`Indicator`、`Layout`、`Navigation`、`Overlay`、`Table & List`、`Utility`。
 
-   分类以 facebook/astryx 里该组件 `.doc.mjs` 的 `category` 为准，和 `apps/docsite/src/app/(docs)/components/page.tsx` 的 `CATEGORIES` 同一套。原版没有的组件，归到最接近的这一组。
+   分类以 meta/astryx 里该组件 `.doc.mjs` 的 `category` 为准，和 `apps/docsite/src/app/(docs)/components/page.tsx` 的 `CATEGORIES` 同一套。原版没有的组件，归到最接近的这一组。
 
    `order` 是组内位置，从 0 起，同一组不能重复。组内顺序跟原版组件总览一致，也就是按英文显示名的字母序；原版没有的组件同样按英文名插进这个序列。新组件只改自己的 `meta.ts`，跑 `pnpm sync` 后会自动出现在对应分组里。
 

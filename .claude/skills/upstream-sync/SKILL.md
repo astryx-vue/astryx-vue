@@ -52,7 +52,7 @@ astryx-vue 是 React 组件库 meta/astryx 的 Vue 3 移植。追上游的目标
 
 - **「Vue 版没有这个动画」不是「不适用」**。缺动效或手势设施的判「暂缓」，归动效与手势引擎任务；不缺的直接移植。
 - 主题挂点（`defineTheme({ components })`、元素上的 `astryx-<target>` 类和 data-* 属性）Vue 有，上游新增 theme target 要移植。
-- 触屏呈现（presentation、presentation hold）缺设施，判「暂缓」，不是「不适用」。
+- 触屏呈现（presentation、presentation hold）的设施已经有了（#591：`packages/core/src/composables/internal/presentation.ts`、`packages/core/src/layer/presentationHold.ts`），上游这类改动直接移植。只有还缺别的设施时才判「暂缓」并写清缺什么，不能判「不适用」。（2026-11-28 更新：以前这里写的是「缺设施，判暂缓」。）
 - 一个提交只做了一部分（内核做了、组件没接），判「暂缓」并写清剩什么，不能判「已移植」。代理写成「已移植」的，勾选前在结果文件里改成「暂缓」，剩下的部分并进下一批任务。
 - 上游只改文档的提交，要检查中英两套 Vue 文档是否也该补。
 - 上游改了组件名或把组件并入别的组件（例如 NavMenu → NavHeadingMenu），Vue 文档页的标题、对齐目标、示例归属要跟着改，公开 API 不要直接删（破坏性变更要单独决定）。

@@ -75,8 +75,8 @@
 
 ## 常见误判（主会话验收时反复纠正过的）
 - 主题挂点：Vue 有组件部位主题挂点机制（defineTheme({ components }) + 元素上的 `astryx-<target>` 类和 data-* 属性，见 packages/core/src/Theme/componentStyles.ts、componentPartTargets.test.ts、apps/docs/docs/*/themes/extending.md）。上游新增 theme target 要移植。
-- 触屏呈现（presentation、presentation hold、进场输入遮挡）：Vue 还没有，判「暂缓」归动效与手势引擎任务，不是「不适用」。
+- 触屏呈现（presentation、presentation hold、进场输入遮挡）：Vue 已经有这套设施（`packages/core/src/composables/internal/presentation.ts`、`packages/core/src/layer/presentationHold.ts`，菜单的进场保持见 `DropdownMenuEntranceHold.test.ts`），上游这类改动直接移植。只有还缺别的设施时才判「暂缓」并写清缺什么，不能判「不适用」。
 - 主题 token 驱动的行为（例如按反色底决定文字深浅）：Vue 的 useTheme 能读 tokens，Theme/contrast.ts 有 parseColor，能做就做。
 - 一个上游提交只做了一部分（例如内核做了、组件没接），判「暂缓」并写清剩什么，不要判「已移植」。
-- lab 要用 core 里不公开的工具（上游从 `core/internal/*` 引入的那类）：不要做成 core 的正式导出。照 packages/core/src/List/index.ts 的约定，用 `unstable_` 前缀改名导出、加一行说明注释，不写文档，core 的 changeset 记 patch。
+- lab 要用 core 里不公开的工具（上游从 `core/internal/*` 引入的那类）：不要做成 core 的正式导出。手势识别器、动效引擎、UIKit 常量这类触屏与动效设施，从 `@astryx-vue/core/internal/touch`（`packages/core/src/internal/touch.ts`，对应上游同名入口）拿，缺的就加进这个文件；其他零散工具照 packages/core/src/List/index.ts 的约定，用 `unstable_` 前缀改名导出、加一行说明注释。两种都不写文档，core 的 changeset 记 patch。
 - 新增的 core 内部导出如果在服务端渲染出空内容，ssr-smoke 会失败：在 packages/core/src/ssr-smoke.fixtures.ts 里登记一行。
