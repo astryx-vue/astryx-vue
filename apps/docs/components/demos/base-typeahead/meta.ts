@@ -8,5 +8,6 @@ export const meta = {
   order: 28,
   en: 'Base Typeahead',
   zh: '基础自动补全',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

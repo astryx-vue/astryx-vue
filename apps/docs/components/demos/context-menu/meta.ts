@@ -8,5 +8,6 @@ export const meta = {
   order: 2,
   en: 'Context Menu',
   zh: '上下文菜单',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

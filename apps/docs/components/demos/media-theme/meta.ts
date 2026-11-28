@@ -8,5 +8,6 @@ export const meta = {
   order: 4,
   en: 'Media Theme',
   zh: '媒体主题',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

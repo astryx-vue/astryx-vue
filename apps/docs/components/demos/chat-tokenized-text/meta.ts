@@ -8,5 +8,6 @@ export const meta = {
   order: 8,
   en: 'Chat Tokenized Text',
   zh: '对话标记文本',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

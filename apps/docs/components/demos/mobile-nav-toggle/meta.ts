@@ -8,5 +8,6 @@ export const meta = {
   order: 3,
   en: 'Mobile Nav Toggle',
   zh: '移动端导航开关',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

@@ -8,5 +8,6 @@ export const meta = {
   order: 18,
   en: 'Radio List Item',
   zh: '单选列表项',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

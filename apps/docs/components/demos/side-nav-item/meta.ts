@@ -8,5 +8,6 @@ export const meta = {
   order: 10,
   en: 'Side Nav Item',
   zh: '侧边导航项',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

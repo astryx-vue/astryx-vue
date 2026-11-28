@@ -8,5 +8,6 @@ export const meta = {
   order: 8,
   en: 'Size Context',
   zh: '尺寸 Context',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

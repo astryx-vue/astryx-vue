@@ -8,5 +8,6 @@ export const meta = {
   order: 3,
   en: 'Avatar Group Overflow',
   zh: '头像组溢出',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

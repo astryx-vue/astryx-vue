@@ -8,5 +8,6 @@ export const meta = {
   order: 0,
   en: 'Center',
   zh: '居中容器',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

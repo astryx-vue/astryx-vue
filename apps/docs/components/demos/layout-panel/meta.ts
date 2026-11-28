@@ -8,5 +8,6 @@ export const meta = {
   order: 12,
   en: 'Layout Panel',
   zh: '布局面板',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

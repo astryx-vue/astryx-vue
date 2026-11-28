@@ -8,5 +8,6 @@ export const meta = {
   order: 6,
   en: 'V Stack',
   zh: '垂直堆叠',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

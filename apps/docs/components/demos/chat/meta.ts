@@ -8,5 +8,6 @@ export const meta = {
   order: 0,
   en: 'Chat',
   zh: '对话',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

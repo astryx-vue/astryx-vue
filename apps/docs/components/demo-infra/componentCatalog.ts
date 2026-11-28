@@ -47,15 +47,17 @@ export interface CatalogGroup {
 }
 
 /**
- * The catalog split into the groups it displays, in display order. Pages marked
- * `isHiddenFromOverview` and empty groups are dropped.
+ * 组件总览的分组：去掉标了 `isHiddenFromOverview` 的页面和空组。
+ * 组内和上游总览一样按组件名字母排序；侧栏仍按 `order` 排。
  */
 export function catalogGroups(locale: DocsLocale): CatalogGroup[] {
   return COMPONENT_GROUPS
     .map(group => ({
       id: group,
       title: GROUP_TITLES[locale][group],
-      entries: COMPONENT_CATALOG.filter(entry => entry.group === group && entry.isHiddenFromOverview !== true),
+      entries: COMPONENT_CATALOG
+        .filter(entry => entry.group === group && entry.isHiddenFromOverview !== true)
+        .sort((a, b) => a.slug.localeCompare(b.slug)),
     }))
     .filter(group => group.entries.length > 0)
 }

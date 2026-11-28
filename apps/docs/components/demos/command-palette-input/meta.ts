@@ -8,5 +8,6 @@ export const meta = {
   order: 15,
   en: 'Command Palette Input',
   zh: '命令面板输入框',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

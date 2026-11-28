@@ -8,5 +8,6 @@ export const meta = {
   order: 2,
   en: 'Chat Layout Scroll Button',
   zh: '滚到底按钮',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

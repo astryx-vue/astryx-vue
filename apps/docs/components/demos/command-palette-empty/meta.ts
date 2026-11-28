@@ -8,5 +8,6 @@ export const meta = {
   order: 13,
   en: 'Command Palette Empty',
   zh: '命令面板空状态',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

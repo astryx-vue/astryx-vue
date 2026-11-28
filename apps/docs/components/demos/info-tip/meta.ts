@@ -3,7 +3,7 @@ import { infoTipOverview as demo } from './index'
 
 export const meta = {
   slug: 'info-tip',
-  group: 'Overlay',
+  group: 'Feedback & Status',
   family: 'InfoTip',
   order: 18,
   en: 'InfoTip',

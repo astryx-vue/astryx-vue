@@ -8,5 +8,6 @@ export const meta = {
   order: 6,
   en: 'Chat Message Bubble',
   zh: '对话消息气泡',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

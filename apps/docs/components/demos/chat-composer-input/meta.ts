@@ -8,5 +8,6 @@ export const meta = {
   order: 12,
   en: 'Chat Composer Input',
   zh: '对话输入框',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta
