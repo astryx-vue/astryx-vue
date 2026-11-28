@@ -1,67 +1,50 @@
 <script setup lang="ts">
-import { Button } from '@astryx-vue/core'
+import { Icon } from '@astryx-vue/core/Icon'
+import { List, ListItem } from '@astryx-vue/core/List'
 import { NavigationScreen, NavigationStack, useNavigationStack } from '@astryx-vue/lab'
 import { defineComponent, h, ref } from 'vue'
 
-interface Entry {
-  id: string
-  title: string
-  children: readonly Entry[]
+const sections: Record<string, readonly string[]> = {
+  'Settings': ['General', 'Accessibility', 'Privacy & Security', 'Display'],
+  'General': ['About', 'Software Update', 'Storage', 'Language & Region'],
+  'Accessibility': ['Motion', 'Display & Text Size', 'Touch', 'Spoken Content'],
+  'Privacy & Security': ['Location Services', 'Tracking', 'Camera', 'Photos'],
+  'Display': ['Brightness', 'Text Size', 'Night Shift'],
 }
 
-const sections: readonly Entry[] = [
-  {
-    id: 'general',
-    title: 'General',
-    children: [
-      { id: 'about', title: 'About', children: [] },
-      { id: 'storage', title: 'Storage', children: [] },
-      { id: 'language', title: 'Language & Region', children: [] },
-    ],
-  },
-  {
-    id: 'display',
-    title: 'Display & Brightness',
-    children: [
-      { id: 'text-size', title: 'Text Size', children: [] },
-      { id: 'night', title: 'Night Shift', children: [] },
-    ],
-  },
-  { id: 'privacy', title: 'Privacy & Security', children: [] },
-]
-
-// 屏幕里的一行：用 useNavigationStack 推入下一屏，退出后焦点回到这一行。
+// 一屏里的列表：点一行用 useNavigationStack 推入下一屏，退出后焦点回到这一行；最里层给一个回到首屏的「Done」。
 const Rows = defineComponent({
-  props: { entries: { type: Array as () => readonly Entry[], required: true } },
+  props: { title: { type: String, required: true } },
   setup(props) {
-    const nav = useNavigationStack<Entry>()
-    return () => h('div', { class: 'navigation-stack-demo__rows' }, props.entries.length > 0
-      ? props.entries.map(entry => h('button', {
-          type: 'button',
-          class: 'navigation-stack-demo__row',
-          onClick: () => nav.push(entry),
-        }, entry.title))
-      : h('p', { class: 'navigation-stack-demo__empty' }, 'Nothing more on this screen.'))
+    const nav = useNavigationStack<string>()
+    return () => {
+      const rows = sections[props.title] ?? []
+      return h(List, null, () => rows.length > 0
+        ? rows.map(row => h(ListItem, { key: row, label: row, onClick: () => nav.push(row) }, {
+            endContent: () => h(Icon, { icon: 'chevronRight', color: 'secondary', class: 'navigation-stack-demo__chevron' }),
+          }))
+        : [
+            h(ListItem, { key: 'empty', label: `${props.title} has nothing deeper.` }),
+            h(ListItem, { key: 'done', label: 'Done', onClick: () => nav.popToRoot() }),
+          ])
+    }
   },
 })
 
-const path = ref<Entry[]>([])
+const path = ref<string[]>([])
 </script>
 
 <template>
   <div class="navigation-stack-demo">
-    <NavigationStack v-model:path="path" label="Settings" :get-key="(entry: Entry) => entry.id">
+    <NavigationStack v-model:path="path" label="Settings" :get-key="(entry: string) => entry">
       <template #root>
-        <NavigationScreen title="Settings" title-display-mode="large">
-          <Rows :entries="sections" />
+        <NavigationScreen title="Settings">
+          <Rows title="Settings" />
         </NavigationScreen>
       </template>
       <template #screen="{ entry }">
-        <NavigationScreen :title="entry.title">
-          <Rows :entries="entry.children" />
-          <template v-if="path.length > 1" #endContent>
-            <Button label="Done" variant="ghost" size="sm" @click="path = []" />
-          </template>
+        <NavigationScreen :title="entry">
+          <Rows :title="entry" />
         </NavigationScreen>
       </template>
     </NavigationStack>
@@ -78,26 +61,7 @@ const path = ref<Entry[]>([])
   border-radius: 24px;
 }
 
-.navigation-stack-demo :deep(.navigation-stack-demo__rows) {
-  display: flex;
-  flex-direction: column;
-  padding: var(--astryx-spacing-2) var(--astryx-spacing-4);
-}
-
-.navigation-stack-demo :deep(.navigation-stack-demo__row) {
-  padding: 12px 0;
-  border: 0;
-  border-bottom: 1px solid var(--astryx-color-border);
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-.navigation-stack-demo :deep(.navigation-stack-demo__empty) {
-  margin: 0;
-  padding: 12px 0;
-  color: var(--astryx-color-text-secondary);
+.navigation-stack-demo :deep(.navigation-stack-demo__chevron:dir(rtl)) {
+  transform: scaleX(-1);
 }
 </style>
