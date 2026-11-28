@@ -7,5 +7,6 @@ export const meta = {
   order: 1,
   en: 'Chart',
   zh: '图表',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

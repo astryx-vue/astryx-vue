@@ -8,5 +8,6 @@ export const meta = {
   order: 13,
   en: 'Layout Footer',
   zh: '布局页脚',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

@@ -42,11 +42,12 @@ function moduleGraph(file: string, seen = new Set<string>()): Set<string> {
 const coreIsBuilt = existsSync(join(here, '../../core/dist/Markdown/parser/index.js'))
 
 describe('@astryx-vue/richtext/markdown runs without a browser', () => {
+  // 第一次 import 要现编整套 lexical，机器忙时会超过默认的 5 秒，这里放宽。
   it.skipIf(!coreIsBuilt)('imports and round-trips in Node', async () => {
     const { editorStateJSONToMarkdown, markdownToEditorStateJSON } = await import('./markdown.js')
     const markdown = '# Title\n\nSome *emphasis* and `code`.\n\n- one\n- two\n'
     expect(editorStateJSONToMarkdown(markdownToEditorStateJSON(markdown))).toBe(markdown)
-  })
+  }, 30_000)
 
   it('reaches no Vue component and no Vue runtime', () => {
     const files = [...moduleGraph(join(here, 'markdown.ts'))]

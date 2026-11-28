@@ -8,5 +8,6 @@ export const meta = {
   order: 7,
   en: 'Stack Item',
   zh: '堆叠项',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

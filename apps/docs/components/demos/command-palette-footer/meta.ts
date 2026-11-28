@@ -8,5 +8,6 @@ export const meta = {
   order: 16,
   en: 'Command Palette Footer',
   zh: '命令面板页脚',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

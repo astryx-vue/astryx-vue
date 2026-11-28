@@ -8,5 +8,6 @@ export const meta = {
   order: 5,
   en: 'Dropdown Menu Item',
   zh: '下拉菜单项',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

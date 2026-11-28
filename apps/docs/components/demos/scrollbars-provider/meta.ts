@@ -8,5 +8,6 @@ export const meta = {
   order: 7,
   en: 'Scrollbars Provider',
   zh: '滚动条 Provider',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

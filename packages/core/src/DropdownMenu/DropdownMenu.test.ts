@@ -11,6 +11,8 @@ import DropdownMenuDivider from './DropdownMenuDivider.vue'
 import DropdownMenuGroup from './DropdownMenuGroup.vue'
 import DropdownMenuItem from './DropdownMenuItem.vue'
 import DropdownMenuSubMenu from './DropdownMenuSubMenu.vue'
+// 底部弹层平时按需加载；这里在收集阶段先编译好，打开它的用例不会因为第一次编译超时。
+import '../BottomSheet/BottomSheet.vue'
 
 enableAutoUnmount(afterEach)
 

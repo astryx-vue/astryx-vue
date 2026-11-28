@@ -8,5 +8,6 @@ export const meta = {
   order: 8,
   en: 'Field Label',
   zh: '字段标签',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

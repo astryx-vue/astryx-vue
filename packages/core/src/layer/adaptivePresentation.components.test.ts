@@ -7,6 +7,8 @@ import DropdownMenu from '../DropdownMenu/DropdownMenu.vue'
 import MoreMenu from '../MoreMenu/MoreMenu.vue'
 import MultiSelector from '../MultiSelector/MultiSelector.vue'
 import Selector from '../Selector/Selector.vue'
+// 底部弹层平时按需加载；这里在收集阶段先编译好，打开它的用例不会因为第一次编译超时。
+import '../BottomSheet/BottomSheet.vue'
 
 enableAutoUnmount(afterEach)
 

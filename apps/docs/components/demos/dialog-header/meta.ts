@@ -8,5 +8,6 @@ export const meta = {
   order: 4,
   en: 'Dialog Header',
   zh: '对话框页眉',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

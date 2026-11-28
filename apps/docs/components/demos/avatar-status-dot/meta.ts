@@ -8,5 +8,6 @@ export const meta = {
   order: 1,
   en: 'Avatar Status Dot',
   zh: '头像状态点',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

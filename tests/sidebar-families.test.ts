@@ -26,7 +26,7 @@ describe('sidebar families', () => {
     // 同上游 NavMenu.doc.mjs 的 isHiddenFromOverview：总览里没有卡片，侧栏照常列出。
     const entry = COMPONENT_CATALOG.find(item => item.slug === 'nav-heading-menu')
     expect(entry?.isHiddenFromOverview).toBe(true)
-    expect(COMPONENT_CATALOG.find(item => item.slug === 'nav-menu')?.isHiddenFromOverview).toBeUndefined()
+    expect(COMPONENT_CATALOG.find(item => item.slug === 'side-nav')?.isHiddenFromOverview).toBeUndefined()
     const navigation = families.find(item => item.id === 'Navigation')
     expect(navigation?.entries.map(item => item.slug)).toContain('nav-heading-menu')
   })

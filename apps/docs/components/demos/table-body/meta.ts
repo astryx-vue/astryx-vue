@@ -8,6 +8,7 @@ export const meta = {
   order: 6,
   en: 'Table Body',
   zh: '表格主体',
+  isHiddenFromOverview: true,
   // 原版这个组件页没有顶部预览，只在总览卡片里用。
   cardDemo: demo,
 } satisfies DemoMeta

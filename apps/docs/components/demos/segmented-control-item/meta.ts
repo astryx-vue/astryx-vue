@@ -8,5 +8,6 @@ export const meta = {
   order: 13,
   en: 'Segmented Control Item',
   zh: '分段控件项',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

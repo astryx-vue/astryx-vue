@@ -8,5 +8,6 @@ export const meta = {
   order: 21,
   en: 'Top Nav Mega Menu Item',
   zh: '顶部导航大菜单项',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

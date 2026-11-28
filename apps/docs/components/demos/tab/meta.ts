@@ -8,5 +8,6 @@ export const meta = {
   order: 15,
   en: 'Tab',
   zh: '标签',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

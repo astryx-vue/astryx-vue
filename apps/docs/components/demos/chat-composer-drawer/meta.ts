@@ -8,5 +8,6 @@ export const meta = {
   order: 13,
   en: 'Chat Composer Drawer',
   zh: '对话输入抽屉',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

@@ -8,5 +8,6 @@ export const meta = {
   order: 4,
   en: 'Collapsible Group',
   zh: '折叠组',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

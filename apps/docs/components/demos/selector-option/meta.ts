@@ -8,5 +8,6 @@ export const meta = {
   order: 20,
   en: 'Selector Option',
   zh: '选择器选项',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

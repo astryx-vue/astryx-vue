@@ -8,5 +8,6 @@ export const meta = {
   order: 11,
   en: 'Input Group',
   zh: '输入框组',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

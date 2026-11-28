@@ -8,5 +8,6 @@ export const meta = {
   order: 11,
   en: 'Chat Send Button',
   zh: '发送按钮',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

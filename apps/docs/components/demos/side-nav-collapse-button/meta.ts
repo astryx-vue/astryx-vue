@@ -8,5 +8,6 @@ export const meta = {
   order: 13,
   en: 'Side Nav Collapse Button',
   zh: '侧边导航收起按钮',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

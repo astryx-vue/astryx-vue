@@ -7,5 +7,6 @@ export const meta = {
   order: 2,
   en: 'Item',
   zh: '条目',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

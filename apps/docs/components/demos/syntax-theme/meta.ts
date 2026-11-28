@@ -8,5 +8,6 @@ export const meta = {
   order: 5,
   en: 'Syntax Theme',
   zh: '语法主题',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

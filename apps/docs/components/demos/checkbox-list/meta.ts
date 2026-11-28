@@ -8,5 +8,6 @@ export const meta = {
   order: 2,
   en: 'Checkbox List',
   zh: '复选列表',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta

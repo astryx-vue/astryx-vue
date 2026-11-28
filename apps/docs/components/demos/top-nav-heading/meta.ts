@@ -8,5 +8,6 @@ export const meta = {
   order: 17,
   en: 'Top Nav Heading',
   zh: '顶部导航标题',
+  isHiddenFromOverview: true,
   demo,
 } satisfies DemoMeta
