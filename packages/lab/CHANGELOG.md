@@ -1,5 +1,11 @@
 # @astryx-vue/lab
 
+## 0.16.2
+
+### Patch Changes
+
+- [#675](https://github.com/astryx-vue/astryx-vue/pull/675) [`8114049`](https://github.com/astryx-vue/astryx-vue/commit/811404907f01b943606340f5e293cb7b514503f3) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - TabBar、TabBarMoreList、PageControl 自己引入样式表：只按需引入组件、不引 `lab.css` 时，标签栏和翻页小圆点也能正常显示。
+
 ## 0.16.1
 
 ### Patch Changes
