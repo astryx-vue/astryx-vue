@@ -222,7 +222,9 @@ describe('bottom sheet close', () => {
         addEventListener() {},
         removeEventListener() {},
         currentTime: 0,
-        startTime: 0,
+        // Started now, as a browser starts it: the animator times the spring's
+        // end from this, and a start at 0 would settle the close at once.
+        startTime: performance.now(),
         finished: new Promise(() => {}),
         ready: Promise.resolve(),
         playState: 'running',
