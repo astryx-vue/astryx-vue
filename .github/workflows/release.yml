@@ -27,7 +27,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
 
@@ -38,7 +38,7 @@ jobs:
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22.18.0
           cache: pnpm
@@ -61,14 +61,16 @@ jobs:
     outputs:
       mode: ${{ steps.scope.outputs.mode }}
       paths: ${{ steps.scope.outputs.paths }}
+      files: ${{ steps.scope.outputs.files }}
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
 
-      # 只改一个组件时不必跑全仓库。判断逻辑在 scripts/affected-checks.mjs：
-      # 改到配置、脚本、锁文件这类共享文件就退回全量。
+      # 只改几个文件时不必跑全仓库。判断逻辑在 scripts/affected-checks.mjs：
+      # 只改源码就用 vitest related 顺着 import 找测试；改了 CSS、文档这类不在依赖图里的文件
+      # 按包目录跑；改到配置、脚本、锁文件这类共享文件就退回全量。
       - name: Decide what to test
         id: scope
         run: |
@@ -76,6 +78,8 @@ jobs:
           eval "$(node ./scripts/affected-checks.mjs "origin/${GITHUB_BASE_REF}")"
           echo "mode=${mode}" >> "$GITHUB_OUTPUT"
           echo "paths=${paths}" >> "$GITHUB_OUTPUT"
+          echo "files=${files}" >> "$GITHUB_OUTPUT"
+          echo "测试范围：${mode} ${paths}${files}（改动 ${changed} 个文件）" >> "$GITHUB_STEP_SUMMARY"
 
   typecheck:
     name: Typecheck
@@ -85,13 +89,13 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22.18.0
           cache: pnpm
@@ -116,13 +120,13 @@ jobs:
         shards: [5]
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22.18.0
           cache: pnpm
@@ -130,19 +134,31 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # 三种范围都按分片并行跑。以前窄范围全压在第 1 片上，改一个 core 组件
+      # 就要一台机器串行跑完整个 core（约 4 分半），其余四片空等。
+      # 窄范围都带上 tests/ 里的守卫检查（目录、发布、文案）。
       - name: Test
+        env:
+          MODE: ${{ needs.scope.outputs.mode }}
+          PATHS: ${{ needs.scope.outputs.paths }}
+          FILES: ${{ needs.scope.outputs.files }}
+          SHARD: ${{ matrix.shard }}/${{ matrix.shards }}
         run: |
           set -eu
-          mode="${{ needs.scope.outputs.mode }}"
-          paths="${{ needs.scope.outputs.paths }}"
-          if [ "${mode}" = "all" ]; then
-            pnpm exec vitest run --shard=${{ matrix.shard }}/${{ matrix.shards }}
-          elif [ "${{ matrix.shard }}" = "1" ]; then
-            # 窄范围只跑相关目录，外加 tests/ 里那些守卫检查（目录、发布、文案）。
-            pnpm exec vitest run ${paths} tests
-          else
-            echo "改动范围窄，这一片不需要跑。"
-          fi
+          case "${MODE}" in
+            all)
+              pnpm exec vitest run --shard="${SHARD}"
+              ;;
+            related)
+              # related 只认文件，不认目录：守卫按文件名展开传进去（测试文件和自己相关）。
+              # shellcheck disable=SC2086
+              pnpm exec vitest related --run --passWithNoTests --shard="${SHARD}" ${FILES} tests/*.test.ts
+              ;;
+            *)
+              # shellcheck disable=SC2086
+              pnpm exec vitest run --passWithNoTests --shard="${SHARD}" ${PATHS} tests
+              ;;
+          esac
 
   build:
     name: Build and pack
@@ -152,13 +168,13 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22.18.0
           cache: pnpm
@@ -168,6 +184,18 @@ jobs:
 
       - name: Build packages
         run: pnpm build:packages
+
+      # 基线由 quality.yml 在每次推送 main 后写进缓存；PR 能读到 main 上的缓存。
+      # 精确命中 PR 的 base 提交最好，命中不了就取 main 最近一次。只报告，不拦截。
+      - name: Restore bundle size baseline
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: bundle-size-base.json
+          key: bundle-size-main-${{ github.event.pull_request.base.sha }}
+          restore-keys: bundle-size-main-
+
+      - name: Report bundle size
+        run: node ./scripts/bundle-size.mjs --base bundle-size-base.json
 
       - name: Lint published output
         run: pnpm lint:pkg
@@ -193,13 +221,13 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22.18.0
           cache: pnpm
@@ -222,7 +250,7 @@ jobs:
       published: ${{ steps.changesets.outputs.published }}
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
 
@@ -230,7 +258,7 @@ jobs:
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22.18.0
           cache: pnpm
@@ -244,8 +272,8 @@ jobs:
           version="$(npm -v)"
           node -e 'const [major, minor] = process.argv[1].split(".").map(Number); if (major < 11 || (major === 11 && minor < 5)) { console.error(`npm ${process.argv[1]} 低于 11.5`); process.exit(1) } console.log(`npm ${process.argv[1]}`)' "$version"
 
-      # 完整测试已经在 PR 上并行跑过；main 上只做构建前必须过的检查，
-      # 避免每次发版都先等十分钟。构建本身在 pnpm release 里做。
+      # PR 上按改动范围跑过相关测试，合入后的全量测试由 quality.yml 并行跑；
+      # 这里只做构建前必须过的检查，避免每次发版都先等十分钟。构建本身在 pnpm release 里做。
       - name: Check
         run: pnpm check:packages && pnpm lint && pnpm typecheck
 
@@ -368,13 +396,13 @@ jobs:
       packages: write
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22.18.0
           cache: pnpm
@@ -427,7 +455,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout dev
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: dev
           fetch-depth: 0

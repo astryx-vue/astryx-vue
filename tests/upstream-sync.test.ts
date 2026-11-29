@@ -217,10 +217,30 @@ describe('汇总 PR 的清单分支', () => {
 })
 
 describe('pr 测试范围', () => {
-  it('只改一个包时只跑那个包', async () => {
+  it('只改源码时交给 vitest related 顺着 import 找测试', async () => {
     const { scopeForFiles } = await import('../scripts/affected-checks.mjs')
-    expect(scopeForFiles(['packages/core/src/Button/Button.vue'])).toEqual({ mode: 'narrow', paths: ['packages/core/src'] })
-    expect(scopeForFiles(['packages/core/src/Link/Link.vue', 'apps/docs/docs/zh/guide/cli.md']).paths).toEqual(['apps/docs', 'packages/core/src'])
+    expect(scopeForFiles(['packages/core/src/Button/Button.vue', 'packages/charts/src/Chart/useChartFrame.ts']))
+      .toEqual({ mode: 'related', files: ['packages/charts/src/Chart/useChartFrame.ts', 'packages/core/src/Button/Button.vue'] })
+    expect(scopeForFiles(['apps/docs/components/Demo.vue', 'packages/core/test-support/mount.ts']).mode).toBe('related')
+  })
+
+  it('改到不在依赖图里的文件时退回整个包目录', async () => {
+    const { scopeForFiles } = await import('../scripts/affected-checks.mjs')
+    expect(scopeForFiles(['packages/core/src/Link/Link.vue', 'apps/docs/docs/zh/guide/cli.md']))
+      .toEqual({ mode: 'narrow', paths: ['apps/docs', 'packages/core/src'] })
+    for (const file of ['packages/core/styles/button.css', 'packages/core/locales/zh.json', 'packages/core/src/env.d.ts', 'packages/themes/theme-parity.test.ts', 'packages/core/package.json'])
+      expect(scopeForFiles([file]).mode).toBe('narrow')
+  })
+
+  it('删掉的源码文件按目录跑，引用它的测试才不会漏', async () => {
+    const { scopeForFiles } = await import('../scripts/affected-checks.mjs')
+    const file = 'packages/lab/src/Old/Old.vue'
+    expect(scopeForFiles([file], { deleted: [file] })).toEqual({ mode: 'narrow', paths: ['packages/lab/src'] })
+  })
+
+  it('只改仓库文档时只跑守卫', async () => {
+    const { scopeForFiles } = await import('../scripts/affected-checks.mjs')
+    expect(scopeForFiles(['docs/adr/0001.md'])).toEqual({ mode: 'narrow', paths: [] })
   })
 
   it('改到共享文件时退回全量', async () => {

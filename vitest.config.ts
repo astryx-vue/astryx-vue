@@ -32,5 +32,22 @@ export default defineConfig(async env => mergeConfig(await viteConfig(env), defi
     css: {
       include: [/\.css\?raw(?:&|$)/],
     },
+    // 只在 `pnpm test:coverage`（--coverage）时收集。统计已发布包的源码，
+    // 测试辅助、生成文件和文档站不算。
+    coverage: {
+      provider: 'v8',
+      include: ['packages/*/src/**/*.{ts,vue}'],
+      exclude: [
+        '**/*.test.ts',
+        '**/test-support/**',
+        '**/testing/**',
+        'packages/cli/src/generated/**',
+        '**/*.d.ts',
+      ],
+      reporter: ['text-summary', 'json-summary', 'html'],
+      reportsDirectory: 'coverage',
+      // 有测试失败时也出报告，运行摘要里照样能看到覆盖率。
+      reportOnFailure: true,
+    },
   },
 })))

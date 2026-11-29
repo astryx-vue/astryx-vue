@@ -1,0 +1,57 @@
+// Renovate 依赖更新配置。需要先在仓库装上 Renovate GitHub App 才会生效：
+// https://github.com/apps/renovate
+//
+// 每周一早上集中提一批，按 pnpm-workspace.yaml 的 catalog 分组，
+// 一个 catalog 一个 PR，避免一天十几个零碎 PR。新版本发布满 3 天才升级，
+// 和 pnpm 的 minimumReleaseAge 思路一致。
+// 运行时依赖（runtime、charts、richtext 这几个 catalog）会进发布包，
+// 合并前要补 changeset，所以这些 PR 打上 needs-changeset 标签。
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "timezone": "Asia/Shanghai",
+  "schedule": ["before 9am on monday"],
+  "minimumReleaseAge": "3 days",
+  "prConcurrentLimit": 8,
+  "rangeStrategy": "pin",
+  "labels": ["dependencies"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 9am on the first day of the month"]
+  },
+  "packageRules": [
+    {
+      "description": "同一个 catalog 的非大版本更新合成一个 PR",
+      "matchManagers": ["pnpm"],
+      "matchDepTypes": ["pnpm.catalog.*"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "{{{replace \"pnpm.catalog.\" \"\" depType}}} catalog"
+    },
+    {
+      "description": "大版本更新单独提，便于逐个评估",
+      "matchUpdateTypes": ["major"],
+      "groupName": null,
+      "labels": ["dependencies", "major"]
+    },
+    {
+      "description": "会进发布包的依赖，合并前要补 changeset",
+      "matchDepTypes": ["pnpm.catalog.runtime", "pnpm.catalog.charts", "pnpm.catalog.richtext"],
+      "addLabels": ["needs-changeset"]
+    },
+    {
+      "description": "peer 范围由人决定，不自动收紧",
+      "matchDepTypes": ["pnpm.catalog.peer"],
+      "enabled": false
+    },
+    {
+      "description": "GitHub Actions 合成一个 PR，按 commit 钉死",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "description": "pnpm 和 Node 版本跟着 engines 走，人工升级",
+      "matchPackageNames": ["pnpm", "node"],
+      "enabled": false
+    }
+  ]
+}
