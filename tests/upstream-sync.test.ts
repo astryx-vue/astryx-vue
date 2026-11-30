@@ -243,6 +243,31 @@ describe('pr 测试范围', () => {
     expect(scopeForFiles(['docs/adr/0001.md'])).toEqual({ mode: 'narrow', paths: [] })
   })
 
+  it('认出用 fs 或 import.meta.glob 读盘的测试，依赖图看不到它们读的文件', async () => {
+    const { readsFromDisk } = await import('../scripts/affected-checks.mjs')
+    expect(readsFromDisk('import { readdirSync } from \'node:fs\'')).toBe(true)
+    expect(readsFromDisk('import fs from "fs"')).toBe(true)
+    expect(readsFromDisk('import { readFile } from \'node:fs/promises\'')).toBe(true)
+    expect(readsFromDisk('const modules = import.meta.glob(\'./*.vue\')')).toBe(true)
+    expect(readsFromDisk('import Button from \'./Button.vue\'')).toBe(false)
+    expect(readsFromDisk('import { offset } from \'./fsm\'')).toBe(false)
+  })
+
+  it('仓库里扫源码的守卫测试都会被认出来', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { readsFromDisk } = await import('../scripts/affected-checks.mjs')
+    // 这几个测试遍历 src 读 .ts/.vue 文本，改任何一个组件都可能让它们失败，
+    // 而 vitest related 从改动文件出发找不到它们。
+    for (const file of [
+      'packages/core/src/unicodePropertyEscapes.test.ts',
+      'packages/core/src/gestures/__tests__/pressTrackerFactory.test.ts',
+      'packages/core/src/layer/scopedProvide.membership.test.ts',
+      'packages/richtext/src/markdownNodeEntry.test.ts',
+      'apps/docs/components/demos/demoButtons.test.ts',
+    ])
+      expect(readsFromDisk(readFileSync(file, 'utf8')), file).toBe(true)
+  })
+
   it('改到共享文件时退回全量', async () => {
     const { scopeForFiles } = await import('../scripts/affected-checks.mjs')
     for (const file of ['pnpm-lock.yaml', 'scripts/release.mjs', 'vitest.config.ts', '.github/workflows/release.yml', 'package.json'])

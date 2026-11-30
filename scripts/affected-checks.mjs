@@ -12,6 +12,8 @@ import process from 'node:process'
  *   不在 import 图里的文件，或者删了文件，依赖图会漏，退回整个包目录。
  *
  * 三种模式在 CI 里都按分片并行跑，外加 tests/ 里的固定守卫。
+ * related 和 narrow 还会带上「读盘测试」（见 readsFromDisk）：它们用 fs 扫源码、样式或别的包，
+ * 依赖图看不到这层关系，改一个组件时 vitest related 选不中它们。
  */
 
 const SHARED_PREFIXES = [
@@ -85,6 +87,19 @@ function prefixMatchesRoot(file) {
   return !Object.keys(PACKAGE_ROOTS).some(prefix => file.startsWith(prefix)) && !file.includes('/')
 }
 
+/** 测试文件用 fs 或 import.meta.glob 读别的文件时，依赖图看不到它读了什么。 */
+const DISK_READ = /\bfrom\s+['"](?:node:)?fs(?:\/promises)?['"]|\brequire\(\s*['"](?:node:)?fs(?:\/promises)?['"]|import\.meta\.glob/
+
+/**
+ * 测试源码是否会从磁盘读文件（扫源码、读 CSS、读 package.json 之类）。
+ * 这类测试检查的往往是一整批文件，改其中任何一个都该重跑，所以 PR 上一律带上。
+ * @param {string} source 测试文件内容
+ * @returns {boolean} 是否读盘
+ */
+export function readsFromDisk(source) {
+  return DISK_READ.test(source)
+}
+
 /** 给 shell eval 用的单引号字符串。 */
 function quote(values) {
   return `'${values.join(' ').replaceAll('\'', '\'\\\'\'')}'`
@@ -97,16 +112,27 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
     process.exit(2)
   }
   const { execFileSync } = await import('node:child_process')
-  const diff = (...args) => execFileSync('git', ['diff', '--name-only', ...args, `${base}...HEAD`], { encoding: 'utf8' })
+  const { readFileSync } = await import('node:fs')
+  const git = (...args) => execFileSync('git', args, { encoding: 'utf8' })
     .split('\n')
     .map(line => line.trim())
     .filter(Boolean)
+  // --no-renames：改名要拆成「删旧 + 加新」，旧路径才会算作删除；
+  // 否则还引用旧路径的测试既不在新文件的依赖图里，也不会触发按目录跑。
+  const diff = (...args) => git('diff', '--name-only', '--no-renames', ...args, `${base}...HEAD`)
   const files = diff()
   const scope = scopeForFiles(files, { deleted: diff('--diff-filter=D') })
+  // tests/ 下的守卫由 CI 整体带上，这里只找各包里的读盘测试。只改仓库文档时不需要。
+  const scoped = (scope.files?.length ?? 0) + (scope.paths?.length ?? 0) > 0
+  const scanners = scope.mode === 'all' || !scoped
+    ? []
+    : git('ls-files', '--', 'packages/**/*.test.ts', 'apps/**/*.test.ts')
+        .filter(file => readsFromDisk(readFileSync(file, 'utf8')))
   console.log(`mode=${scope.mode}`)
-  // 每种模式都输出 paths 和 files，调用方才能用同一套 shell 变量。
+  // 每种模式都输出 paths、files 和 scanners，调用方才能用同一套 shell 变量。
   // 加引号：多个路径时 eval 会把第二个词当成命令去跑。
   console.log(`paths=${quote(scope.paths ?? [])}`)
   console.log(`files=${quote(scope.files ?? [])}`)
+  console.log(`scanners=${quote(scanners)}`)
   console.log(`changed=${files.length}`)
 }

@@ -62,6 +62,7 @@ jobs:
       mode: ${{ steps.scope.outputs.mode }}
       paths: ${{ steps.scope.outputs.paths }}
       files: ${{ steps.scope.outputs.files }}
+      scanners: ${{ steps.scope.outputs.scanners }}
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -79,7 +80,9 @@ jobs:
           echo "mode=${mode}" >> "$GITHUB_OUTPUT"
           echo "paths=${paths}" >> "$GITHUB_OUTPUT"
           echo "files=${files}" >> "$GITHUB_OUTPUT"
-          echo "测试范围：${mode} ${paths}${files}（改动 ${changed} 个文件）" >> "$GITHUB_STEP_SUMMARY"
+          echo "scanners=${scanners}" >> "$GITHUB_OUTPUT"
+          scanner_count=$(echo "${scanners}" | wc -w)
+          echo "测试范围：${mode} ${paths}${files}（改动 ${changed} 个文件，另带 ${scanner_count} 个读盘测试）" >> "$GITHUB_STEP_SUMMARY"
 
   typecheck:
     name: Typecheck
@@ -136,12 +139,14 @@ jobs:
 
       # 三种范围都按分片并行跑。以前窄范围全压在第 1 片上，改一个 core 组件
       # 就要一台机器串行跑完整个 core（约 4 分半），其余四片空等。
-      # 窄范围都带上 tests/ 里的守卫检查（目录、发布、文案）。
+      # 窄范围都带上 tests/ 里的守卫检查（目录、发布、文案），以及各包里用 fs 读盘的测试
+      # （扫源码、读样式、读别的包），这些关系不在 import 图里，related 选不中。
       - name: Test
         env:
           MODE: ${{ needs.scope.outputs.mode }}
           PATHS: ${{ needs.scope.outputs.paths }}
           FILES: ${{ needs.scope.outputs.files }}
+          SCANNERS: ${{ needs.scope.outputs.scanners }}
           SHARD: ${{ matrix.shard }}/${{ matrix.shards }}
         run: |
           set -eu
@@ -152,11 +157,11 @@ jobs:
             related)
               # related 只认文件，不认目录：守卫按文件名展开传进去（测试文件和自己相关）。
               # shellcheck disable=SC2086
-              pnpm exec vitest related --run --passWithNoTests --shard="${SHARD}" ${FILES} tests/*.test.ts
+              pnpm exec vitest related --run --passWithNoTests --shard="${SHARD}" ${FILES} ${SCANNERS} tests/*.test.ts
               ;;
             *)
               # shellcheck disable=SC2086
-              pnpm exec vitest run --passWithNoTests --shard="${SHARD}" ${PATHS} tests
+              pnpm exec vitest run --passWithNoTests --shard="${SHARD}" ${PATHS} ${SCANNERS} tests
               ;;
           esac
 

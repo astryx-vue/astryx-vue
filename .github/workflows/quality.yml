@@ -8,11 +8,19 @@ on:
   push:
     branches:
       - main
+  # 改这份工作流或它调用的脚本时，在 PR 上先跑一遍，合入前就知道 main 上能不能跑通。
+  pull_request:
+    paths:
+      - .github/workflows/quality.yml
+      - scripts/bundle-size.mjs
+      - scripts/coverage-summary.mjs
   workflow_dispatch:
 
+# main 上不取消进行中的一次：每次合入都要有自己的全量结果，挂了才知道是哪次合入弄坏的。
+# 同时最多一个在跑、一个在排队，更早的排队会被新的替换。
 concurrency:
-  group: quality-${{ github.ref }}
-  cancel-in-progress: true
+  group: quality-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -80,6 +88,7 @@ jobs:
         run: node ./scripts/bundle-size.mjs --out bundle-size-base.json
 
       - name: Save baseline
+        if: github.event_name != 'pull_request'
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: bundle-size-base.json
