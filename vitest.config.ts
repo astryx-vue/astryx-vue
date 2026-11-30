@@ -33,6 +33,8 @@ export default defineConfig(async env => mergeConfig(await viteConfig(env), defi
       include: [/\.css\?raw(?:&|$)/],
     },
     // 只在 `pnpm test:coverage`（--coverage）时收集。统计已发布包的源码，
+    // 插桩后一台机器跑全量，CPU 重的用例（日历往返、万行 diff）会超过默认 5 秒，
+    // 所以 test:coverage 把单测超时放宽到 30 秒；正常超时由 PR 上的分片测试把关。
     // 测试辅助、生成文件和文档站不算。
     coverage: {
       provider: 'v8',

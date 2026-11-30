@@ -14,6 +14,7 @@ on:
       - .github/workflows/quality.yml
       - scripts/bundle-size.mjs
       - scripts/coverage-summary.mjs
+      - vitest.config.ts
   workflow_dispatch:
 
 # main 上不取消进行中的一次：每次合入都要有自己的全量结果，挂了才知道是哪次合入弄坏的。
