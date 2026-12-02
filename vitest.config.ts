@@ -32,5 +32,24 @@ export default defineConfig(async env => mergeConfig(await viteConfig(env), defi
     css: {
       include: [/\.css\?raw(?:&|$)/],
     },
+    // 只在 `pnpm test:coverage`（--coverage）时收集。统计已发布包的源码，
+    // 插桩后一台机器跑全量，CPU 重的用例（日历往返、万行 diff）会超过默认 5 秒，
+    // 所以 test:coverage 把单测超时放宽到 30 秒；正常超时由 PR 上的分片测试把关。
+    // 测试辅助、生成文件和文档站不算。
+    coverage: {
+      provider: 'v8',
+      include: ['packages/*/src/**/*.{ts,vue}'],
+      exclude: [
+        '**/*.test.ts',
+        '**/test-support/**',
+        '**/testing/**',
+        'packages/cli/src/generated/**',
+        '**/*.d.ts',
+      ],
+      reporter: ['text-summary', 'json-summary', 'html'],
+      reportsDirectory: 'coverage',
+      // 有测试失败时也出报告，运行摘要里照样能看到覆盖率。
+      reportOnFailure: true,
+    },
   },
 })))

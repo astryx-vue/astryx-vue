@@ -39,12 +39,40 @@ function splitStops(value: string): [string, string] {
   return [value.trim(), value.trim()]
 }
 
+interface Rule {
+  selector: string
+  body: string
+}
+
+const rulesCache = new Map<string, Rule[]>()
+
+/**
+ * The innermost `selector { body }` blocks of a stylesheet, in source order.
+ * Parsed once per sheet: matching a declaration with one regex over the whole
+ * sheet backtracks across every block and took most of a minute.
+ */
+function rulesOf(sheet: string): Rule[] {
+  let rules = rulesCache.get(sheet)
+  if (rules === undefined) {
+    rules = [...sheet.matchAll(/([^{}]*)\{([^{}]*)\}/g)].map(match => ({ selector: match[1]!, body: match[2]! }))
+    rulesCache.set(sheet, rules)
+  }
+  return rules
+}
+
 /** The two stops of the last matching declaration, following `var(--astryx-*)` aliases. */
 function stopsOf(sheet: string, property: string, scope = ''): [string, string] | null {
-  const opener = scope === '' ? '[^{}]*\\{' : `${scope}\\s*\\{`
-  const pattern = new RegExp(`${opener}[^{}]*?${property}:\\s*([^;]+);`, 'g')
+  const scopePattern = scope === '' ? null : new RegExp(`${scope}\\s*$`)
+  const declaration = new RegExp(`${property}:\\s*([^;]+);`)
+  let raw: string | undefined
   // Later rules win, and the stylesheets are concatenated in cascade order.
-  const raw = [...sheet.matchAll(pattern)].at(-1)?.[1]?.trim()
+  for (const rule of rulesOf(sheet)) {
+    if (scopePattern !== null && !scopePattern.test(rule.selector))
+      continue
+    const value = declaration.exec(rule.body)?.[1]?.trim()
+    if (value !== undefined)
+      raw = value
+  }
   if (raw === undefined)
     return null
   const alias = /^var\((--astryx-[\w-]+)\)$/.exec(raw)
