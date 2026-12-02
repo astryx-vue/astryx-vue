@@ -1,4 +1,4 @@
-import type { ContextMenuItemData, ContextMenuOption } from './types.js'
+import type { ContextMenuOption } from './types.js'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
@@ -247,7 +247,7 @@ describe('contextMenu', () => {
     await flushPromises()
 
     expect(onClick).toHaveBeenCalledTimes(1)
-    const [item] = wrapper.emitted('select')![0] as [ContextMenuItemData]
+    const [item] = wrapper.emitted('select')![0]!
     expect(item.label).toBe('Edit')
     expect(isShown(panel)).toBe(false)
     expect(wrapper.emitted('openChange')).toEqual([[true], [false]])
@@ -430,7 +430,7 @@ describe('contextMenu', () => {
 
     expect(first).not.toHaveBeenCalled()
     expect(second).toHaveBeenCalledTimes(1)
-    const [item] = wrapper.emitted('select')![0] as [ContextMenuItemData]
+    const [item] = wrapper.emitted('select')![0]!
     expect(item.label).toBe('Second')
 
     // The browser's own click for a tracked gesture never reaches the row.

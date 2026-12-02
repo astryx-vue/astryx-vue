@@ -25,6 +25,11 @@ export default defineConfig(async env => mergeConfig(await viteConfig(env), defi
   },
   test: {
     environment: 'happy-dom',
+    // happy-dom 21 起默认不加载 iframe 页面，不带 src 的 iframe 也拿不到
+    // contentDocument。测试要用同源 iframe 的空白文档，这里打开；测试里不加载外部地址。
+    environmentOptions: {
+      happyDOM: { settings: { enableIframePageLoading: true } },
+    },
     include: ['packages/**/*.test.ts', 'apps/docs/**/*.test.ts', 'tests/**/*.test.ts'],
     setupFiles: ['tests/setup/clearLeftoverTimers.ts'],
     // Vitest stubs every CSS import, including `?raw`. The playground reads
