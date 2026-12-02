@@ -1,5 +1,16 @@
 # @astryx-vue/lab
 
+## 0.17.0
+
+### Minor Changes
+
+- [#679](https://github.com/astryx-vue/astryx-vue/pull/679) [`994ae19`](https://github.com/astryx-vue/astryx-vue/commit/994ae19ea82f7b89e737a53502189148daad958a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - DiffViewer 的 `language` 可以传语言值（单独引入的语言模块或 `createCodeLanguage` 做的自定义语言）；新增 `codeLanguages`，按文件名或扩展名推断这些语言。另外，c、cpp、sql、rust、kotlin、swift、go 文件也能自动推断出语言（上游 [#8489](https://github.com/astryx-vue/astryx-vue/issues/8489)）。
+
+### Patch Changes
+
+- Updated dependencies [[`994ae19`](https://github.com/astryx-vue/astryx-vue/commit/994ae19ea82f7b89e737a53502189148daad958a)]:
+  - @astryx-vue/core@0.42.4
+
 ## 0.16.2
 
 ### Patch Changes

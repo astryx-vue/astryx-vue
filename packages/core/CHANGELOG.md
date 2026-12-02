@@ -1,5 +1,11 @@
 # @astryx-vue/core
 
+## 0.42.4
+
+### Patch Changes
+
+- [#679](https://github.com/astryx-vue/astryx-vue/pull/679) [`994ae19`](https://github.com/astryx-vue/astryx-vue/commit/994ae19ea82f7b89e737a53502189148daad958a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - useLinkify 识别邮箱改成线性时间：一长串没有邮箱的文字（比如粘贴的哈希、base64）不会再让页面卡住好几秒。正常的邮箱地址照旧变成链接；唯一的区别是，紧贴在前一个地址后面的片段不再单独成为链接（上游 [#11306](https://github.com/astryx-vue/astryx-vue/issues/11306)）。
+
 ## 0.42.3
 
 ### Patch Changes
