@@ -10,7 +10,7 @@ Unofficial Vue 3 port of Astryx — components, themes, and an agent-friendly CL
 [![npm @astryx-vue/cli](https://img.shields.io/npm/v/@astryx-vue/cli?label=%40astryx-vue%2Fcli)](https://www.npmjs.com/package/@astryx-vue/cli)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-> Not affiliated with, endorsed by, or supported by Meta. The original Astryx is at <https://github.com/facebook/astryx>.
+> Not affiliated with, endorsed by, or supported by Meta. The original Astryx is at <https://github.com/meta/astryx>.
 
 ## Install
 
@@ -47,8 +47,11 @@ import { Button } from '@astryx-vue/core/Button'
 | [`@astryx-vue/core`](./packages/core) | Vue components, composables, and structural styles |
 | [`@astryx-vue/themes`](./packages/themes) | One theme package: Neutral, Butter, Chocolate, Gothic, Matcha, Stone, and Y2K |
 | [`@astryx-vue/cli`](./packages/cli) | `astryx-vue` — component docs, search, and agent context. Not Meta's `astryx` |
+| [`@astryx-vue/richtext`](./packages/richtext) | Rich text editor and viewer on Lexical, with Markdown import and export |
+| [`@astryx-vue/charts`](./packages/charts) | Charts: d3 does the math, Vue renders SVG |
+| [`@astryx-vue/lab`](./packages/lab) | Experimental components. Canary only: `pnpm add @astryx-vue/lab@canary` |
 
-`core` and `themes` publish together. `@astryx-vue/cli` is already on npm and versions on its own.
+`core`, `themes`, and `richtext` publish together under one version. `cli` and `charts` version on their own. `lab` versions on its own and publishes to the `canary` tag only.
 
 ## CLI
 

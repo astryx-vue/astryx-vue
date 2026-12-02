@@ -1,8 +1,10 @@
 # 发布
 
-`@astryx-vue/core` 和 `@astryx-vue/themes` 一起发版。版本号由 Changesets 固定成同一组，从 `0.0.0` 做 minor 就是 `0.1.0`。
+`@astryx-vue/core`、`@astryx-vue/themes` 和 `@astryx-vue/richtext` 一起发版，版本号由 Changesets 固定成同一组（`.changeset/config.json` 的 `fixed`）。
 
-`@astryx-vue/cli` 不在这个 fixed 组里，单独走自己的 changeset。它在仓库里从 `0.0.0` 起，第一次 minor 会变成 `0.1.0`。
+`@astryx-vue/cli`、`@astryx-vue/charts` 不在这个 fixed 组里，各自走自己的 changeset，发到 `latest`。`@astryx-vue/lab` 也独立走版本号，只发 `canary`，见下面「Lab 只发 canary」。
+
+> 下面「一次性准备」一节记的是 2026 年最初发布 `0.1.0` 时的步骤，当时只有 core 和 themes 两个包。
 
 `0.1.0` 由仓库所有者在自己的电脑上发布。之后的版本走 `.github/workflows/release.yml`。
 
@@ -62,7 +64,7 @@ pull request 上并行跑五组检查：包检查与 lint、类型检查、按�
 
 `NPM_TOKEN` 只作为备用，不建议使用。如果暂时不能在自己的电脑上发，可以在仓库 Settings、Secrets and variables、Actions 里添加 secret `NPM_TOKEN`（automation granular access token，不要写进仓库）。pnpm 会先尝试 OIDC，换票失败才退回这个 token。配好 Trusted Publisher，并打开上面的 “disallow tokens” 之后，这个 secret 就不再有效。
 
-`repository.url` 必须指向 `github.com/astryx-vue/astryx-vue`，大小写一致。`repository.directory` 分别是 `packages/core`、`packages/themes` 和 `packages/cli`。包的 `homepage` 仍是文档站 <https://astryx-vue.pages.dev>，`bugs` 指向这个仓库的 issues。
+`repository.url` 必须指向 `github.com/astryx-vue/astryx-vue`，大小写一致。`repository.directory` 是包所在的目录，例如 `packages/core`、`packages/charts`。包的 `homepage` 仍是文档站 <https://astryx-vue.pages.dev>，`bugs` 指向这个仓库的 issues。
 
 ## 给一个新包做首发
 
@@ -120,7 +122,7 @@ GitHub 这边：
 | 只发 npmjs.org | npm 包页通过 `repository` 链到 GitHub。仓库公开后，provenance 再链到 Actions。GitHub Release 里有 npm 链接。Packages 侧边栏仍然是空的。 |
 | npm 成功后再发到 GitHub Packages | 这是现在的默认。这次发布的包会出现在本仓库的 Packages 侧边栏。用的是 workflow 里的 `GITHUB_TOKEN`，权限是 `packages: write`。 |
 
-`release.yml` 的 `github-packages` job 在 npm 发布成功后运行。要发哪些包由 `scripts/list-public-packages.mjs` 决定：`packages/` 下没有标 `private: true` 的包都会发，现在是 `cli`、`core`、`themes`。新增包不用改 workflow。它只上传 npmjs.org 上已经存在的同一版本；GitHub Packages 上已经有的版本会跳过。所以某个包漏发了，下一次 Release 运行会自动补上。这个 job 失败不会撤回 npm 上的包。要关掉双发，把仓库变量 `PUBLISH_GITHUB_PACKAGES` 设为 `false`。不设这个变量时会发。
+`release.yml` 的 `github-packages` job 在 npm 发布成功后运行。要发哪些包由 `scripts/list-public-packages.mjs` 决定：`packages/` 下没有标 `private: true` 的包都会发，现在是 `charts`、`cli`、`core`、`lab`、`richtext`、`themes`（`node scripts/list-public-packages.mjs` 可以列出来）。新增包不用改 workflow。它只上传 npmjs.org 上已经存在的同一版本；GitHub Packages 上已经有的版本会跳过。所以某个包漏发了，下一次 Release 运行会自动补上。这个 job 失败不会撤回 npm 上的包。要关掉双发，把仓库变量 `PUBLISH_GITHUB_PACKAGES` 设为 `false`。不设这个变量时会发。
 
 ## 日常发版
 
@@ -128,7 +130,7 @@ GitHub 这边：
 pnpm changeset
 ```
 
-写上要进 changelog 的说明。`@astryx-vue/core` 和 `@astryx-vue/themes` 是 fixed 组，动一个版本，另一个会跟着动。`@astryx-vue/cli` 不在这组里，只在自己的 changeset 里升版本。然后把 changeset 和代码一起合并到 `main`。
+写上要进 changelog 的说明。`@astryx-vue/core`、`@astryx-vue/themes`、`@astryx-vue/richtext` 是 fixed 组，动一个版本，另外两个会跟着动。`@astryx-vue/cli`、`@astryx-vue/charts`、`@astryx-vue/lab` 不在这组里，只在自己的 changeset 里升版本。然后把 changeset 和代码一起合并到 `main`。
 
 CLI 的 npm 包内置生成的 catalog，所以文档、模板或 catalog 里的包版本信息变化时，也要给 CLI 补一个 patch changeset。版本号不需要和 core 一致，但新 catalog 只有发布新的 CLI 版本才能送到用户手里。PR 的 Release 检查会比较目标分支与当前分支：catalog 有变化时，必须带 CLI changeset；消费 changeset 后生成的 `Version Packages` PR 则以 CLI 版本号已经提升为准。
 

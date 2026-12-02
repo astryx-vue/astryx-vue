@@ -1,19 +1,41 @@
 # ADR 0001：上游 5 个新包怎么移植
 
-- 状态：提议，等总控和用户确认
-- 日期：2026-10-20
+- 状态：已采纳，实施中有几处偏离原决定，见下面「2026-11-28 修订」（原状态：提议，等总控和用户确认）
+- 日期：2026-10-20（2026-11-28 修订）
 - 对应节点：F0（任务树 F 阶段的起点）
-- 上游版本：facebook/astryx `v0.7.1`
+- 上游版本：facebook/astryx `v0.7.1`（上游仓库现在是 meta/astryx，本仓库已对齐到 `v0.7.17`，见根目录 `package.json` 的 `upstream`）
 
 > ADR 是「架构决策记录」（Architecture Decision Record）的缩写。它是一份短文档，写清楚一件重要的事当时是怎么定的、为什么这么定。以后有人问「为什么这么做」，翻开它就能找到答案。
+
+## 2026-11-28 修订：和现在的实现对不上的地方
+
+下面的正文保留 2026-10-20 当时的分析和决定，没有改写。实施过程中有几处做法变了，以这张表为准。正文里受影响的段落旁边标了「见修订 R*n*」。
+
+| 编号 | 原来的结论 | 现在的实际情况 | 依据 |
+| --- | --- | --- | --- |
+| R1 | charts 只发 `canary`，`package.json` 写 `"private": true`，版本号用 `<core 下一版本>-canary.<短提交号>` | charts 是正常公开包，发到 `latest`，没有 `private`，也没有 canary 标签。版本号独立走 Changesets，不在 core 的 fixed 组里（2026-11-28 是 `0.10.8`） | `packages/charts/package.json`；`.changeset/config.json`；首发准备在 #257；`npm view @astryx-vue/charts dist-tags` 只有 `latest` |
+| R2 | lab 写 `"private": true` 加 `"astryxVue": { "canaryOnly": true }`，版本号用 `<core 下一版本>-canary.<短提交号>`，靠 `private` 让正式发布流程跳过它 | lab 不写 `private`，改用 `"publishConfig": { "tag": "canary" }` 加 `astryxVue.canaryOnly`；`scripts/release.mjs` 先发稳定包，再把 lab 单独发到 `canary`。版本号独立走 Changesets（2026-11-28 是 `0.16.2`），不带 `-canary.<提交号>` 后缀 | `packages/lab/package.json`；`scripts/release.mjs`；`RELEASING.md`「Lab 只发 canary」 |
+| R3 | 第 4.1、8 节把这些图表类组件放进 lab（F3d），lab 依赖 charts、复用 charts 的逻辑：组件组合写法的 Chart 系列及 `ChartBrush`、`ChartZoom`、`ChartSelect`、`m4Reduce`、`useChartRange`，以及 Radial、Sankey、ThreeD 的 SVG 部分 | 交互件和 Radial、Sankey、ThreeD 的 SVG 部分全部放在 `packages/charts/src`，从 `@astryx-vue/charts` 导出。组件组合写法的旧版 Chart（`<ChartBar>`、`<ChartLine>` 等）没有单独移植，统一用 charts 的 `Chart` 加 `series` 写法。lab 不依赖 charts（`packages/lab/package.json` 里没有它）。WebGL 部分照旧没做，见 R8 | `packages/charts/src/index.ts`、`components.ts`；Radial #464，Sankey #468，ThreeD #469 |
+| R4 | Drawer 在 lab 做（F3c） | Drawer 和 DrawerHeader 做在 core（`packages/core/src/Drawer`），lab 从来没有 Drawer | `dacf1fe1`（2026-11-03） |
+| R5 | InfoTip 在 lab 做（F3b） | InfoTip 已经移进 core（`packages/core/src/InfoTip`）。lab 里只留一个标了 `@deprecated` 的转发，下个版本删掉 | `f63ed1e8`、`cfb4c256`（2026-11-19）；`packages/lab/src/InfoTip/index.ts` |
+| R6 | MobileTokenizer 在 lab 做（F3a） | 上游已经从 lab 删掉 MobileTokenizer 和 MobilePowerSearch，改成 core 的触屏呈现（上游 `19081d81a`）；Vue 版同样并进了 core 的 Tokenizer（#612） | `docs/upstream-sync/pending.md` 里 `0df41f123`、`19081d81a` 两条的备注 |
+| R7 | DiffViewer 只有数据模型和 `parseUnifiedDiff`，没有界面 | lab 已经有 `DiffViewer` 组件（统一视图和左右对照视图）和 `createDiffFile` | `packages/lab/src/DiffViewer`，`cf3112c6`（2026-11-02） |
+| R8 | WebGL 先不做：charts 的 4 个 `*GL` 标记、lab 的 GL 系列、`ThreeDScatterGL` | 仍然没做，结论不变。charts 里也还没有 `webgl.ts` | `packages/charts/src` |
+| R9 | 第 2.7 节：core 没有 `Markdown/parser`、`Markdown/plugins` 这些接口，F1a 要等 C9 | C9 已经补上：core 导出了 `./Markdown/parser`、`./Markdown/plugins`、`./Markdown/plugin-renderer` 三个子路径，这条风险已经消除 | `packages/core/package.json` 的 `exports` |
+| R10 | 第 3.4 节：core 没有 `utils` 子路径 | core 现在有 `./utils` 子路径，但里面仍然没有 `parseHex`、`toGLFloats` 这套颜色工具。所以「颜色工具放在 charts 包里」这个结论不变，charts 从入口导出它们。原文说「lab 的 Chart 和 ThreeD 从 charts 拿颜色工具」已经不需要了，因为这些组件本身就在 charts（R3） | `packages/core/src/utils/index.ts`；`packages/charts/src/color.ts` |
+| R11 | 第 3.4 节：`getChartColors(theme, mode)` 由 F2a 和 B1 商量要不要做 | 仍然只有 `getChartColorsFromResolver`，没有 `getChartColors(theme, mode)` | `packages/charts/src/index.ts` |
+| R12 | 第 7.4、8 节：做 `@astryx-vue/nuxt` 模块（F4），G3 首发 | 推迟：仓库里没有 nuxt 包，2026-11-28 用户确认 F4 继续推迟，不取消；G3 首发里的 nuxt 也一并推迟 | `packages/` 目录 |
+| R13 | 第 4 节：lab 共 19 个组件 | 上游 lab 之后又加了很多组件（Comments、EmojiPicker、MediaPlayer、NavigationStack、TabBar、PageControl、RefreshControl、ChatVirtualizer 等），Vue 版 lab 跟着移植了。现在的组件清单以 `packages/lab/src/index.ts` 为准 | `packages/lab/src` |
+
+vega、build 两个包不做的决定没有变化。
 
 ## 一句话结论
 
 | 上游包 | 做不做 | 怎么做 | 发布方式 |
 | --- | --- | --- | --- |
 | `@astryxdesign/richtext` 富文本 | 做 | Lexical 内核加我们自己写的 Vue 绑定 | `@astryx-vue/richtext`，正式版（`latest`） |
-| `@astryxdesign/charts` 图表 | 做 | d3 负责算，Vue 模板画 SVG；WebGL 部分先不做 | `@astryx-vue/charts`，只发 `canary` |
-| `@astryxdesign/lab` 实验组件 | 做 | 逐个用 Vue 重写；图表类组件复用 charts 的逻辑 | `@astryx-vue/lab`，只发 `canary` |
+| `@astryxdesign/charts` 图表 | 做 | d3 负责算，Vue 模板画 SVG；WebGL 部分先不做 | `@astryx-vue/charts`，只发 `canary`（见修订 R1：实际发 `latest`） |
+| `@astryxdesign/lab` 实验组件 | 做 | 逐个用 Vue 重写；图表类组件复用 charts 的逻辑（见修订 R3：图表类组件实际放进了 charts） | `@astryx-vue/lab`，只发 `canary`（发布方式见修订 R2） |
 | `@astryxdesign/vega` | 先不做 | 写明理由，留一个以后能捡起来的口子 | 不发布 |
 | `@astryxdesign/build` | 不做 | 它只服务 StyleX，我们用不上 | 不发布 |
 
@@ -204,7 +226,7 @@ Vue 版 API 怎么对应上游（给 F1b 参考，具体形状由 F1b 定）：
 
 ### 2.7 风险
 
-- **core 的 Markdown 解析器和插件协议还没对齐，这是 F1a 最大的前提。**
+- **core 的 Markdown 解析器和插件协议还没对齐，这是 F1a 最大的前提。**（见修订 R9：C9 已经补上，这条风险已消除。）
   - 上游 richtext 用到的 core 接口：`@astryxdesign/core/Markdown/parser` 的 `parseMarkdownAst`、`parseInlineAst`、`decodeMarkdownCharacterReferences`；`Markdown/plugins` 的 `getMarkdownPluginCapabilities`、`MarkdownPluginEntry`、`MarkdownPluginData` 等类型；`Markdown/plugin-renderer` 的 `MarkdownPluginNodeRenderer`。测试里还用到 `parser` 的 `parseMarkdown`、`parseInline`。
   - 我们 core 现在用的是 `mdast-util-from-markdown`（社区通用的 Markdown 解析库，输出 mdast 树），导出的是 `parseMarkdown`、`defineMarkdownPlugin` 等；上面这些接口一个都没有（在 `packages/core/src` 里搜过），也没有 `./Markdown/parser` 这样的子路径。
   - 上游这些接口都在 C9 台账里：`d993f6585 feat(markdown): add core plugin protocol`、`970b59262 feat(markdown): expose server-safe AST parsers`、`cb30e207e feat(Markdown): export the character reference decoder`、`b421f01f1 feat(Markdown): read what a plugin declares, and render one plugin node as Markdown does`。
@@ -227,7 +249,7 @@ Vue 版 API 怎么对应上游（给 F1b 参考，具体形状由 F1b 定）：
 - **工具函数**：`useChartColors` / `getChartColors`（从主题的 `--color-data-*` 变量取配色，分为类别色、顺序色、发散色）；格式化函数 `compactNumber`、`currency`、`percent`、`shortDate`、`monthYear`；`isBandScale`、`xPixel`。
 - **渲染方式**：主体是 SVG。WebGL 只用在 4 个 `*GL` 标记上：大数据量的散点、热力图、流式折线。`webgl.ts` 是它们共用的工具：编译着色器、把 canvas 叠在 SVG 上面、处理上下文丢失。着色器（shader）是交给显卡去跑的小程序，告诉显卡每个点画在哪、涂什么颜色；canvas 是网页上一块可以自由画像素的画布。
 - **无障碍**：SVG 带 `role="img"` 和名字。数据量小（不超过 100 个格子）时，额外画一张视觉上隐藏的数据表给读屏软件。
-- **发布**：只发 canary。上游自己的就绪度评估（`docs/CHARTV2_READINESS.md`）把 `dotGLInteractive`、`heatmapGL` 评为 Needs work，把 `dotGL`、`streamGL` 评为 Minor polish；建议第一批只发 bar、line、area、dot 加全部配套组件，再加配色和 `currency` 格式化。
+- **发布**：只发 canary（这是上游的做法；我们后来的做法见修订 R1）。上游自己的就绪度评估（`docs/CHARTV2_READINESS.md`）把 `dotGLInteractive`、`heatmapGL` 评为 Needs work，把 `dotGL`、`streamGL` 评为 Minor polish；建议第一批只发 bar、line、area、dot 加全部配套组件，再加配色和 `currency` 格式化。
 
 ### 3.2 候选方案
 
@@ -269,7 +291,7 @@ Vue 版 API 怎么对应上游（给 F1b 参考，具体形状由 F1b 定）：
 - 各标记的 `resolve()` 部分（从 `marks/*.tsx` 里拆出来，不含 `render()`）
 - 对应测试：`formatters.test.ts`、`getChartColors.test.ts`，以及 `marks.test.tsx` 里不渲染的部分
 
-**core 里没有可用的公开颜色工具，结论是 F2a 在 charts 包内部自己实现。**
+**core 里没有可用的公开颜色工具，结论是 F2a 在 charts 包内部自己实现。**（见修订 R10、R11。）
 
 - 上游的这套工具在 `packages/core/src/utils/color.ts`（170 行：`parseHex`、`parseRgb`、`parseColor`、`formatHex`、`formatColor`、`toGLFloats`），从 `@astryxdesign/core/utils` 导出。它在 0.4.1 之前就有了，所以不在 B7 的台账里，B7 不会顺手做。
 - 我们 core 没有 `utils` 子路径。只有主题内部的几个函数：`Theme/contrast.ts` 的 `parseColor`（读 hex 和 `rgb()`）、`Theme/hct.ts` 的 `formatHex` 和私有的 `parseHexChannels`。它们都没有从包入口导出，另一个包拿不到。
@@ -292,25 +314,25 @@ Vue 版 API 怎么对应上游（给 F1b 参考，具体形状由 F1b 定）：
 | --- | --- | --- | --- | --- | --- |
 | Stat | 指标卡：标题、数值、涨跌幅、趋势插槽 | 只用 core 的 token 和 `mergeProps`，不用 core 组件 | 没有 | 做 | F3b |
 | CircularProgress | 环形进度条，支持不确定状态 | 同上，不用 core 组件 | 没有 | 做 | F3b |
-| InfoTip | 带提示的「i」图标 | core `Tooltip`、`Icon` | 没有 | 做 | F3b |
+| InfoTip | 带提示的「i」图标 | core `Tooltip`、`Icon` | 没有 | 做 | F3b（见修订 R5：已移进 core） |
 | SVGIcon | 一套可变粗细、带填充角色和遮罩镂空的 SVG 图标系统，自带十几个示例图标 | 只用 core 的 token | 没有 | 做 | F3b |
 | LogStream | 流式日志查看器：时间、级别、来源、消息四列，自动跟随、跳到最新、终端暗色版 | 只用 core 的 token 和焦点样式，不用 core 组件 | 没有 | 做 | F3b |
 | Schedule | 日程表：月视图、周和日时间格、列表视图，带时区换算、分页、异步加载事件、事件详情弹层 | core `utils` 里的 `PlainDate` 日期工具（`plainDateAddDays` 等 13 个函数，上游 `utils/plainDate.ts`）、`Popover`、`DropdownMenu`、`ButtonGroup`、`Token`、`Spinner`、`Layer` | 没有 | 做，最大的一个，约 5700 行 | F3b，建议单独拆出来 |
 | ListInput | 编辑一组结构化记录的表格式输入框：增删、排序 | core `Field`、`FieldStatus`、`Button`、`IconButton`、`Icon`、`EmptyState`、`Layer`，以及 `Table` 的列宽类型 `ColumnWidth`；没有用 `List` | 没有 | 做 | F3a |
 | TransferList | 左右两栏穿梭框，支持排序，可以暂存后再确认 | core `ComplexSelector`、`List`、`Item`、`TextInput`、`Button`、`IconButton`、`Layer` | 没有 | 做 | F3a |
-| MobileTokenizer | 手机上的多选输入：点开一个底部面板搜索和选择 | core `BottomSheet`、`Typeahead`、`Token`、`AlertDialog`、`Field`、`TextInput`、`EmptyState`、`Indicator` | 没有 | 做 | F3a |
-| Drawer | 从左右两侧滑出的抽屉，基于原生 `<dialog>`，带 `DrawerHeader` | core `Dialog` 的 `DialogPurpose` 类型（关闭规则）、`Layer`、`Layout`、`useFocusTrap`、`useScrollLock` | 没有 | 做 | F3c |
+| MobileTokenizer | 手机上的多选输入：点开一个底部面板搜索和选择 | core `BottomSheet`、`Typeahead`、`Token`、`AlertDialog`、`Field`、`TextInput`、`EmptyState`、`Indicator` | 没有 | 做 | F3a（见修订 R6：已并入 core） |
+| Drawer | 从左右两侧滑出的抽屉，基于原生 `<dialog>`，带 `DrawerHeader` | core `Dialog` 的 `DialogPurpose` 类型（关闭规则）、`Layer`、`Layout`、`useFocusTrap`、`useScrollLock` | 没有 | 做 | F3c（见修订 R4：实际做在 core） |
 | Tour | 新手引导：一步一步高亮页面元素，旁边弹出说明 | core `Popover`、`Button`、`Heading`、`Layer`、`Layout` | 没有 | 做 | F3c |
 | Chat（4 个子组件） | 包括 `ChatEmojiPicker`（表情选择）、`ChatReactionBar`（表情回应条）、`ChatTypingIndicator`（正在输入）、`ChatUnreadDivider`（未读分隔线） | core `Popover`、`TextInput`、`Tooltip` | **后两个已经在我们 core 里**（`packages/core/src/Chat/ChatTypingIndicator.vue`、`ChatUnreadDivider.vue`）；前两个没有 | 只做 `ChatEmojiPicker`、`ChatReactionBar` | F3e |
 | ChatReasoning | 可折叠的「思考过程」块 | 只用 core 的 token，不用 core 组件 | **已经在我们 core 里**（`packages/core/src/Chat/ChatReasoning.vue`） | 不重复做 | — |
 | CodeEditor | 可编辑的代码框，用浏览器的 CSS Custom Highlight API（不改动页面结构、只给一段文字范围上色的浏览器接口）做实时高亮，带行号 | core CodeBlock 的 `tokenize`、`tokenizeAsync`、`SYNC_TOKENIZE_THRESHOLD`，以及 `ensureHighlightStyles`、`applyHighlightRangesFlat` 两个高亮工具，**没有用第三方编辑器** | 没有。我们 core 的 `Code` 已经有 `tokenize`、`tokenizeAsync`、`SYNC_TOKENIZE_THRESHOLD` 和 `applyHighlightRanges`，但没有 `ensureHighlightStyles`、`applyHighlightRangesFlat`，要对照 C9 补齐或在 lab 里自己做 | 做 | F3d |
-| DiffViewer | 目前**只有数据模型和解析函数**：`parseUnifiedDiff` 把 `git diff` 文本解析成文件、块、行的结构，没有界面组件 | 无 | 没有 | 做，很小 | F3d |
-| Chart | lab 里的旧版图表，用组件组合的写法（`<ChartBar>`、`<ChartLine>` 等），另有 `ChartBrush`、`ChartZoom`、`ChartSelect`、`m4Reduce`（大数据降采样：点太多时只留下画出来看着一样的那些点）、`useChartRange` | d3-scale、d3-shape；core `utils` 的颜色函数（`parseHex`、`parseColor`、`formatColor`、`toGLFloats`）、`Layer`、`IconButton`、`VisuallyHidden` | 没有 | 见下面说明 | F3d |
-| Radial | 极坐标图：雷达图、饼图、环形图 | 只用 `Math`，没有用 d3；core 只用了 `Layer`（提示框）和 `VisuallyHidden` | 没有 | 做 | F3d |
-| Sankey | 桑基图（流向图），自带布局算法 | 无第三方依赖；core 只用了 `VisuallyHidden` | 没有 | 做 | F3d |
-| ThreeD | 3D 图表：散点、柱、曲面，用 SVG 投影画出来，可以拖动旋转；另有一个 WebGL 散点 `ThreeDScatterGL` | **没有用 three.js**，自己算投影；core 只用了 `useMediaQuery`，GL 散点还用 `parseHex`、`toGLFloats` | 没有 | 做 SVG 部分，WebGL 散点推迟 | F3d |
+| DiffViewer | 目前**只有数据模型和解析函数**：`parseUnifiedDiff` 把 `git diff` 文本解析成文件、块、行的结构，没有界面组件 | 无 | 没有 | 做，很小 | F3d（见修订 R7：后来有了界面组件） |
+| Chart | lab 里的旧版图表，用组件组合的写法（`<ChartBar>`、`<ChartLine>` 等），另有 `ChartBrush`、`ChartZoom`、`ChartSelect`、`m4Reduce`（大数据降采样：点太多时只留下画出来看着一样的那些点）、`useChartRange` | d3-scale、d3-shape；core `utils` 的颜色函数（`parseHex`、`parseColor`、`formatColor`、`toGLFloats`）、`Layer`、`IconButton`、`VisuallyHidden` | 没有 | 见下面说明 | F3d（见修订 R3：实际放在 charts） |
+| Radial | 极坐标图：雷达图、饼图、环形图 | 只用 `Math`，没有用 d3；core 只用了 `Layer`（提示框）和 `VisuallyHidden` | 没有 | 做 | F3d（见修订 R3：实际放在 charts） |
+| Sankey | 桑基图（流向图），自带布局算法 | 无第三方依赖；core 只用了 `VisuallyHidden` | 没有 | 做 | F3d（见修订 R3：实际放在 charts） |
+| ThreeD | 3D 图表：散点、柱、曲面，用 SVG 投影画出来，可以拖动旋转；另有一个 WebGL 散点 `ThreeDScatterGL` | **没有用 three.js**，自己算投影；core 只用了 `useMediaQuery`，GL 散点还用 `parseHex`、`toGLFloats` | 没有 | 做 SVG 部分，WebGL 散点推迟 | F3d（见修订 R3：实际放在 charts） |
 
-**关于 lab 里的 Chart。** 它和 charts 包是同一套东西的两代。charts 包的 README 说它是 lab 版 `Chart` 的继任者，lab 里这份是旧写法，至今还留着，没有删。两者的数学（比例尺、堆叠、配色、格式化）基本相同。建议：
+**关于 lab 里的 Chart。**（见修订 R3：下面这条「放进 lab、lab 依赖 charts」的建议没有采用，这些组件和交互件都直接做进了 charts。） 它和 charts 包是同一套东西的两代。charts 包的 README 说它是 lab 版 `Chart` 的继任者，lab 里这份是旧写法，至今还留着，没有删。两者的数学（比例尺、堆叠、配色、格式化）基本相同。建议：
 
 - lab 的 `Chart` 系列移植时，**复用 charts 包的纯逻辑**（F2a 的成果），只写组件组合式的外壳，不要再抄一份数学。
 - `ChartBrush`、`ChartZoom`、`ChartSelect`、`m4Reduce`、`useChartRange` 是 charts 包没有的交互，在 lab 里做。
@@ -327,7 +349,7 @@ ROADMAP 现在的分组是：F3a 输入类 3 个、F3b 展示类 6 个、F3c 浮
 
 ### 4.3 发布策略
 
-**`@astryx-vue/lab` 只发 canary，跟上游一样。** 理由：上游明确说 lab 组件「API 可能会变，没有经过无障碍加固」，只发 canary（见 `packages/lab/README.md`）。我们如果发成正式版，等于替上游做了稳定承诺。
+**`@astryx-vue/lab` 只发 canary，跟上游一样。**（只发 canary 的结论不变，具体做法见修订 R2；charts 见修订 R1。） 理由：上游明确说 lab 组件「API 可能会变，没有经过无障碍加固」，只发 canary（见 `packages/lab/README.md`）。我们如果发成正式版，等于替上游做了稳定承诺。
 
 具体做法（给 G3 和发布脚本参考）：
 
@@ -446,7 +468,7 @@ F6 台账的 11 条提交，F6 节点处理时都标「不适用：本项目不�
 | 包 | 版本策略 | 理由 |
 | --- | --- | --- |
 | `@astryx-vue/richtext` | **加入 core 和 themes 的 fixed 组**，三个包版本号一致。fixed 组是 Changesets 的一个设置（`.changeset/config.json` 里的 `fixed`）：写在同一组里的包永远用同一个版本号，一个升版，其它的跟着一起升 | 它是正式版，peer 依赖 core 的同一个版本，和上游一样（上游 richtext 也是 0.7.1，与 core 同版） |
-| `@astryx-vue/charts`、`@astryx-vue/lab` | 不加入 fixed 组，用 canary 版本 `<core 下一版本>-canary.<短提交号>` | 只发 canary，跟上游一样，版本号以 core 为准加后缀 |
+| `@astryx-vue/charts`、`@astryx-vue/lab` | 不加入 fixed 组，用 canary 版本 `<core 下一版本>-canary.<短提交号>` | 只发 canary，跟上游一样，版本号以 core 为准加后缀（见修订 R1、R2：两个包都改成独立版本号，charts 发 `latest`） |
 | `@astryx-vue/nuxt`（F4） | 独立版本，像 cli 一样 | 它是工具，和组件版本没有一一对应关系 |
 
 richtext、charts、lab 对 core 的 peer 依赖都写成 `workspace:^`，发布时由 pnpm 改成具体版本。
@@ -501,11 +523,11 @@ richtext、charts、lab 对 core 的 peer 依赖都写成 `workspace:^`，发布
 | F3b lab 展示类 | Stat、CircularProgress、InfoTip、SVGIcon、LogStream | F0、C7（Tooltip）、C16（Icon） | 把 Schedule 拆出去。原来写的是 F0、C15、C7。这 5 个里只有 InfoTip 用了 core 组件（Tooltip、Icon），其余 4 个只用 token 和 `mergeProps`；C15 的组件只有 Schedule 用到（Spinner），跟着 Schedule 移到 F3b2 |
 | F3b2 lab 日程表（新增） | Schedule（约 5700 行） | F0、B7（`PlainDate` 日期工具）、C6（DropdownMenu）、C7（Popover）、C14（Stack）、C15（Spinner）、C16（Button、ButtonGroup、Token、Text） | 太大，单独一个节点。它用的日期工具是上游 `core/utils/plainDate.ts`，属于 B7 台账，不是 C5 的日期组件；Schedule 没有导入 Calendar、DateInput 等 C5 组件 |
 | F3c lab 浮层与引导 | Drawer、Tour | F0、C7、C14（Layout）、C16（Button、Heading、Text、Icon） | 原来写的是 F0、C7、C8。Drawer 和 Tour 都没有导入 BottomSheet（Drawer 只在文档里提到「竖向面板请用 BottomSheet」），C8 可以去掉 |
-| F3d lab 图表类 | Chart（组件组合写法，复用 charts 逻辑）、ChartBrush、ChartZoom、ChartSelect、m4Reduce、useChartRange、Radial、Sankey、ThreeD 的 SVG 部分 | F2b、C16（IconButton） | 不含 GL。颜色工具从 charts 包拿（见 3.4） |
+| F3d lab 图表类（见修订 R3：实际都做在 charts） | Chart（组件组合写法，复用 charts 逻辑）、ChartBrush、ChartZoom、ChartSelect、m4Reduce、useChartRange、Radial、Sankey、ThreeD 的 SVG 部分 | F2b、C16（IconButton） | 不含 GL。颜色工具从 charts 包拿（见 3.4） |
 | F3d2 lab 代码类（新增，从 F3d 拆出） | CodeEditor、DiffViewer（`parseUnifiedDiff` 和数据类型） | F0、C9 | 不用等 F2b |
 | F3e lab 对话 | 只做 ChatEmojiPicker、ChatReactionBar；对一下 ChatReasoning、ChatTypingIndicator、ChatUnreadDivider 的上游 lab 改动，有差异就交给 C10 | F0、C10、C7（Popover、Tooltip） | ChatReasoning 等三个已经在 core 里。两个要做的组件用到 Popover、Tooltip、TextInput，C10 只依赖 C9、C6、C1，不含 C7，所以要单独加上 |
 | F3f lab 文档 | 文档站里单独的 lab 分区，页面标上 canary | F3a 到 F3e | |
-| F4 Nuxt 模块 | 只注册 core 和 themes，给新包留开关 | A3、C 全部 | 见 7.4 |
+| F4 Nuxt 模块 | 只注册 core 和 themes，给新包留开关 | A3、C 全部 | 见 7.4（见修订 R12：推迟） |
 | F5 vega | **不做**。台账 4 条都标不适用 | F0 | 见第 5 节 |
 | F6 build | **不做**。台账 11 条都标不适用 | F0 | 见第 6 节 |
 | G3 首发新包 | 发 `@astryx-vue/richtext`（latest）；发 `@astryx-vue/charts`、`@astryx-vue/lab`（canary，先占住 latest）；发 `@astryx-vue/nuxt`；新增 canary 发布 job | G1、F1c、F2c、F3f、F4 | |
@@ -516,7 +538,7 @@ richtext、charts、lab 对 core 的 peer 依赖都写成 `workspace:^`，发布
 
 **要做的事：**
 
-- 新增 3 个包：richtext（正式版）、charts（canary）、lab（canary）。
+- 新增 3 个包：richtext（正式版）、charts（canary）、lab（canary）。（见修订 R1：charts 实际发正式版。）
 - 自己写一层 Lexical 的 Vue 绑定，并长期维护。
 - `sync-exports`、边界检查、CLI 目录生成、发布流程，都要从「只认 core」改成「认多个包」。
 - 新增 canary 发布流程。

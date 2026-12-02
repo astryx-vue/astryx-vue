@@ -6,7 +6,7 @@
  * @position Lab component contract; re-exported by index.ts and the lab root
  */
 
-import type { SyntaxThemeDefinition } from '@astryx-vue/core'
+import type { CodeLanguage, SyntaxThemeDefinition } from '@astryx-vue/core'
 import type { VNodeChild } from 'vue'
 import type { DiffViewerFile, DiffViewerLineRef } from './diffTypes.js'
 
@@ -36,10 +36,20 @@ export interface DiffViewerProps {
    */
   viewMode?: DiffViewerViewMode
   /**
-   * Syntax-highlighting language. Defaults to one inferred from the file's
-   * extension; unknown extensions render as plain text.
+   * Syntax-highlighting language: a built-in identifier such as `'rust'`, or
+   * a language value — a module imported on its own, such as `graphql` from
+   * `@astryx-vue/core/Code/languages/graphql`, or one made with
+   * `createCodeLanguage`. Defaults to one inferred from the file's name or
+   * extension among the built-ins and `codeLanguages`; an unmatched file
+   * renders as plain text.
    */
-  language?: string
+  language?: string | CodeLanguage
+  /**
+   * Language values the file's name or extension may infer, such as
+   * `[graphql, dockerfile]`; a later entry wins. Pass the same list to every
+   * DiffViewer on a review page.
+   */
+  codeLanguages?: ReadonlyArray<CodeLanguage>
   /**
    * Show the old and new line-number gutters.
    * @default true

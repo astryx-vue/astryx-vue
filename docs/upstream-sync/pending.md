@@ -312,6 +312,7 @@
   - 已移植：[#505](https://github.com/astryx-vue/astryx-vue/pull/505)。第一次测量取自共享 ResizeObserver 的首次通知
 - [x] [`c5cc8f4c4`](https://github.com/meta/astryx/commit/c5cc8f4c4) docs(useLinkify): add hook docs and a comment-thread example block (#9969)
   - 不适用：Vue 版没有 useLinkify
+  - 更正（2026-11-28）：core 已在 [#646](https://github.com/astryx-vue/astryx-vue/pull/646) 新增 useLinkify，中英文档页在 `apps/docs/docs/*/components/use-linkify/`，「Vue 版没有 useLinkify」已不成立。上游示例块是否要补，没有逐项核对
 - [x] [`97e46f151`](https://github.com/meta/astryx/commit/97e46f151) test(Button): judge the release end on the page's clock (#10853)
   - 不适用：上游 Playwright 测试
 - [x] [`bf13b026e`](https://github.com/meta/astryx/commit/bf13b026e) fix(Avatar): an interactive initials avatar passes Label in Name (#10816)
@@ -361,6 +362,7 @@
   - 已移植：[#512](https://github.com/astryx-vue/astryx-vue/pull/512)。手指删除 token 时键盘不弹出
 - [x] [`2e205e4d9`](https://github.com/meta/astryx/commit/2e205e4d9) fix(Link, richtext): linear-time email autolink matching (#11306)
   - 已移植：[#499](https://github.com/astryx-vue/astryx-vue/pull/499)。richtext 邮箱匹配改为线性时间；Vue 版没有 useLinkify
+  - 更正（2026-11-28）：core 已在 [#646](https://github.com/astryx-vue/astryx-vue/pull/646) 新增 useLinkify，「Vue 版没有 useLinkify」已不成立。它内置的邮箱正则 `/[\w.%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi` 还不是线性时间（2 万个字母且没有 @ 的文本要约 0.4 秒，长度翻倍耗时约翻四倍）。已在 [#679](https://github.com/astryx-vue/astryx-vue/pull/679) 补上：邮箱只在本地部分的开头起匹配，补了测试
 - [x] [`807dc2ead`](https://github.com/meta/astryx/commit/807dc2ead) refactor(core): name the nested press rule for every pointer it covers (#11304)
   - 不适用：上游只改名与挪样式，无行为变化
 - [x] [`eec79323c`](https://github.com/meta/astryx/commit/eec79323c) fix(Text, Tooltip): on Android, the first tap on a button or link in truncated text opens its tooltip; a tap on a text field never does (#11213)
@@ -3785,6 +3787,7 @@
   - 暂缓：要还原上游动效，归动效与手势引擎任务
   - 暂缓：内核部分已在 #563-#568；剩 DateInput 滚轮、SegmentedControl、Slider、Switch 触屏控制器与 lab RefreshControl 的动效接入，归动效与手势引擎的组件接入阶段
   - 不适用：是给 Lab 的 RefreshControl 包一层动画器钩子并调整 React 包的内部触摸入口，Vue 的 lab 没有 RefreshControl，核心入口已按 Vue 结构组织
+  - 更正（2026-11-28）：上面「Vue 的 lab 没有 RefreshControl」已不成立：lab 已在 [#669](https://github.com/astryx-vue/astryx-vue/pull/669) 加入 RefreshControl（useRefreshControl），手势和动效直接从 `@astryx-vue/core/internal/touch` 拿。上游这条是 React 包之间的入口搬运，Vue 不用照做，结论仍是不适用
 - [x] [`257573b22`](https://github.com/meta/astryx/commit/257573b22) docs(AST-094, AST-057): motion guidance; gesture springs; swipe-row returns (#9915)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`3b8d81fd0`](https://github.com/meta/astryx/commit/3b8d81fd0) spec: record component icon slots in CodeBlock, Timestamp, and Table (#10045)
@@ -4418,8 +4421,10 @@
   - 已移植：[#533](https://github.com/astryx-vue/astryx-vue/pull/533)。en.json 已对齐；PowerSearch token 分段文案的键暂列 coverage.mjs
 - [x] [`a28d586eb`](https://github.com/meta/astryx/commit/a28d586eb) feat(core): createReorderable makes List rows reorderable (#8139)
   - 已移植：[#533](https://github.com/astryx-vue/astryx-vue/pull/533)。en.json 已对齐；List 拖拽排序的键暂列 coverage.mjs，Vue 版 List 还没有 createReorderable
+  - 更正（2026-11-28）：core 已在 [#653](https://github.com/astryx-vue/astryx-vue/pull/653) 加入 createReorderable / useReorderable，List 行可以拖动重排；`scripts/i18n-catalog/coverage.mjs` 里已经没有暂列的重排文案键。「Vue 版 List 还没有 createReorderable」已不成立
 - [x] [`6103d36e9`](https://github.com/meta/astryx/commit/6103d36e9) feat(lab): ListInput reorders through core's createReorderable (#8163)
   - 已移植：[#533](https://github.com/astryx-vue/astryx-vue/pull/533)。en.json 已对齐；listInput.itemName 暂列 coverage.mjs，lab ListInput 尚未改用 createReorderable
+  - 更正（2026-11-28）：lab ListInput 已在 [#663](https://github.com/astryx-vue/astryx-vue/pull/663) 改用 core 的重排引擎，新增 reorderable；「尚未改用 createReorderable」已不成立
 - [x] [`a04d2e6bf`](https://github.com/meta/astryx/commit/a04d2e6bf) fix(Toast): the viewport is each toast's only announcement owner (#7871)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`7f04a6c5a`](https://github.com/meta/astryx/commit/7f04a6c5a) fix(Table): an unbounded column's resize handle announces a range that holds its width (#10577)
@@ -5778,6 +5783,7 @@
   - 暂缓：Lab 的 animator hook 建在核心 createAnimator 上，Vue 版没有
   - 暂缓：内核部分已在 #563-#568；剩 DateInput 滚轮、SegmentedControl、Slider、Switch 触屏控制器与 lab RefreshControl 的动效接入，归动效与手势引擎的组件接入阶段
   - 不适用：是给 Lab 的 RefreshControl 包一层动画器钩子并调整 React 包的内部触摸入口，Vue 的 lab 没有 RefreshControl，核心入口已按 Vue 结构组织
+  - 更正（2026-11-28）：上面「Vue 的 lab 没有 RefreshControl」已不成立：lab 已在 [#669](https://github.com/astryx-vue/astryx-vue/pull/669) 加入 RefreshControl（useRefreshControl），手势和动效直接从 `@astryx-vue/core/internal/touch` 拿。上游这条是 React 包之间的入口搬运，Vue 不用照做，结论仍是不适用
 - [x] [`257573b22`](https://github.com/meta/astryx/commit/257573b22) docs(AST-094, AST-057): motion guidance; gesture springs; swipe-row returns (#9915)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`7d6481ef3`](https://github.com/meta/astryx/commit/7d6481ef3) feat(core): createPanGesture and usePanGesture report a drag as values (spec:AST-107 FR1, FR6) (#8655)
@@ -5900,6 +5906,7 @@
   - 已移植：[#550](https://github.com/astryx-vue/astryx-vue/pull/550)。Calendar 的今天在接管服务端 HTML 之后才读，服务端和浏览器不同日期也不再对不上，补水合测试
 - [x] [`e348759a9`](https://github.com/meta/astryx/commit/e348759a9) fix(core): a presentation resolves with no matchMedia, as in a test DOM (#10275)
   - 不适用：presentation 在没有 matchMedia 时的解析，Vue 版没有 presentation
+  - 更正（2026-11-28）：Vue 版已在 [#591](https://github.com/astryx-vue/astryx-vue/pull/591) 加入 presentation，`packages/core/src/composables/internal/presentation.ts` 在窗口没有 `matchMedia` 时按「不是触屏、不紧凑」解析，和这条一致。应改判为 Vue 版已有
 - [x] [`3c63e6e18`](https://github.com/meta/astryx/commit/3c63e6e18) fix(core): the layout glide takes --duration-medium (#10261)
   - 暂缓：依赖尺寸变化滑动设施（animatedLayout，spec AST-105），Vue 版没有
   - 已移植：[#572](https://github.com/astryx-vue/astryx-vue/pull/572)。滑动用主题的 --duration-medium
@@ -8139,6 +8146,7 @@
   - 已移植：[#636](https://github.com/astryx-vue/astryx-vue/pull/636)。CodeBlock 新增 C、C++、SQL、Rust、Kotlin、Swift、Go，按需引入的 9 个语言模块，createCodeLanguage，language 接受语言值，补测试；上游打包体积预算测试没搬
 - [x] [`fabf5e699`](https://github.com/meta/astryx/commit/fabf5e699) feat(Markdown, RichText, DiffViewer): codeLanguages lists CodeBlock language values (#8489)
   - 已移植：[#636](https://github.com/astryx-vue/astryx-vue/pull/636)。Markdown、RichTextEditor、RichTextView 新增 codeLanguages，围栏词命中语言值时按它渲染、标题栏显示它的名字；DiffViewer 部分不适用（Vue 的 lab 没有 DiffViewer）
+  - 更正（2026-11-28）：「Vue 的 lab 没有 DiffViewer」不对：lab 从 2026-11-02 起就有 DiffViewer（`packages/lab/src/DiffViewer`）。当时它只有 `language` 字符串和按扩展名推断。已在 [#679](https://github.com/astryx-vue/astryx-vue/pull/679) 补上：`language` 可以传语言值，新增 `codeLanguages`，按文件名或扩展名推断，并补上 c、cpp、sql、rust、kotlin、swift、go 的扩展名推断，有测试
 - [x] [`79a7a902b`](https://github.com/meta/astryx/commit/79a7a902b) feat(CodeBlock, cli): deprecate tokenizer in favour of a custom language value; astryx upgrade rewrites it (#8490)
   - 已移植：[#636](https://github.com/astryx-vue/astryx-vue/pull/636)。tokenizer 标为已弃用并指向 createCodeLanguage，文档同步；随它发的改写代码的 codemod 不适用，Vue 的 upgrade 只读不改写
 - [x] [`423ebd18d`](https://github.com/meta/astryx/commit/423ebd18d) docs(spec): Code records its shipped contract as current (#8573)
@@ -9318,6 +9326,7 @@
   - 不适用：只改上游测试（自动初筛）
 - [x] [`e348759a9`](https://github.com/meta/astryx/commit/e348759a9) fix(core): a presentation resolves with no matchMedia, as in a test DOM (#10275)
   - 不适用：presentation 在没有 matchMedia 时的解析，Vue 版没有 presentation
+  - 更正（2026-11-28）：Vue 版已在 [#591](https://github.com/astryx-vue/astryx-vue/pull/591) 加入 presentation，`packages/core/src/composables/internal/presentation.ts` 在窗口没有 `matchMedia` 时按「不是触屏、不紧凑」解析，和这条一致。应改判为 Vue 版已有
 - [x] [`74eb2160c`](https://github.com/meta/astryx/commit/74eb2160c) docs(layer-runtime, Popover): name settledBox's readers; fix comments (#10300)
   - 不适用：只改 settledBox 读者的文档和注释，Vue 版没有这个模块
 - [x] [`4cfcf7c36`](https://github.com/meta/astryx/commit/4cfcf7c36) test(Lightbox): the spring zoom's check reads the zoom on its own clock (#10301)
@@ -9403,6 +9412,7 @@
   - 不适用：只改上游测试（自动初筛）
 - [x] [`6422a1db4`](https://github.com/meta/astryx/commit/6422a1db4) refactor(Layer): one presentation hold keeps a layer's chosen presentation until its close settles (#8587)
   - 不适用：上游内部重构：一个呈现方式保持贯穿关闭，Vue 版没有 presentation
+  - 更正（2026-11-28）：Vue 版已在 [#591](https://github.com/astryx-vue/astryx-vue/pull/591) 加入 presentation 和 `packages/core/src/layer/presentationHold.ts`（打开时定下呈现方式，保持到关闭），「Vue 版没有 presentation」已不成立。应改判为 Vue 版已有
 - [x] [`31dc63fd5`](https://github.com/meta/astryx/commit/31dc63fd5) docs(Lightbox): record the out-of-range index and the paged-away video (#10617)
   - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [x] [`e07291680`](https://github.com/meta/astryx/commit/e07291680) fix(Dialog): a header that mounts with the opening commit takes focus only after the dialog is modal (#10408)
@@ -9824,6 +9834,7 @@
   - 已移植：[#517](https://github.com/astryx-vue/astryx-vue/pull/517)。core 新增默认状态色表，组件改读正确的状态角色
 - [x] [`fabf5e699`](https://github.com/meta/astryx/commit/fabf5e699) feat(Markdown, RichText, DiffViewer): codeLanguages lists CodeBlock language values (#8489)
   - 已移植：[#636](https://github.com/astryx-vue/astryx-vue/pull/636)。Markdown、RichTextEditor、RichTextView 新增 codeLanguages，围栏词命中语言值时按它渲染、标题栏显示它的名字；DiffViewer 部分不适用（Vue 的 lab 没有 DiffViewer）
+  - 更正（2026-11-28）：「Vue 的 lab 没有 DiffViewer」不对：lab 从 2026-11-02 起就有 DiffViewer（`packages/lab/src/DiffViewer`）。当时它只有 `language` 字符串和按扩展名推断。已在 [#679](https://github.com/astryx-vue/astryx-vue/pull/679) 补上：`language` 可以传语言值，新增 `codeLanguages`，按文件名或扩展名推断，并补上 c、cpp、sql、rust、kotlin、swift、go 的扩展名推断，有测试
 - [x] [`c115ceeea`](https://github.com/meta/astryx/commit/c115ceeea) architecture: touch behavior comes from shared internal modules; Core and Lab reach them through ./internal/* (INV13) (#8464)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`b84bf77fa`](https://github.com/meta/astryx/commit/b84bf77fa) chore: move project links to meta/astryx (#8827)
@@ -9919,6 +9930,7 @@
 
 - [x] [`2e205e4d9`](https://github.com/meta/astryx/commit/2e205e4d9) fix(Link, richtext): linear-time email autolink matching (#11306)
   - 已移植：[#499](https://github.com/astryx-vue/astryx-vue/pull/499)。邮箱匹配改为线性时间；Vue 版没有 useLinkify
+  - 更正（2026-11-28）：core 已在 [#646](https://github.com/astryx-vue/astryx-vue/pull/646) 新增 useLinkify，「Vue 版没有 useLinkify」已不成立。它内置的邮箱正则 `/[\w.%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi` 还不是线性时间（2 万个字母且没有 @ 的文本要约 0.4 秒，长度翻倍耗时约翻四倍）。已在 [#679](https://github.com/astryx-vue/astryx-vue/pull/679) 补上：邮箱只在本地部分的开头起匹配，补了测试
 - [x] [`6ab0c2ea1`](https://github.com/meta/astryx/commit/6ab0c2ea1) fix(richtext): a table delimiter row check in linear time (#11338)
   - 已移植：[#631](https://github.com/astryx-vue/astryx-vue/pull/631)。表格分隔行检查改为逐格测试的线性时间，10 万空格的行从约 6 秒降到毫秒级，补测试
 
@@ -12600,6 +12612,7 @@
   - 暂缓：RefreshControl 的动画钩子和触摸入口，随 RefreshControl 一起暂缓（缺手势识别器和动效引擎）
   - 暂缓：内核部分已在 #563-#568；剩 DateInput 滚轮、SegmentedControl、Slider、Switch 触屏控制器与 lab RefreshControl 的动效接入，归动效与手势引擎的组件接入阶段
   - 不适用：是给 Lab 的 RefreshControl 包一层动画器钩子并调整 React 包的内部触摸入口，Vue 的 lab 没有 RefreshControl，核心入口已按 Vue 结构组织
+  - 更正（2026-11-28）：上面「Vue 的 lab 没有 RefreshControl」已不成立：lab 已在 [#669](https://github.com/astryx-vue/astryx-vue/pull/669) 加入 RefreshControl（useRefreshControl），手势和动效直接从 `@astryx-vue/core/internal/touch` 拿。上游这条是 React 包之间的入口搬运，Vue 不用照做，结论仍是不适用
 - [x] [`1ef21f898`](https://github.com/meta/astryx/commit/1ef21f898) fix(Spinner): route standalone loading through the shared announcement channel (#7910)
   - 已移植：[#532](https://github.com/astryx-vue/astryx-vue/pull/532)。Schedule 不再自带 live 区域，加载开始改走 useAnnounce 播报，加载圈 aria-hidden，补测试
 - [x] [`4e4cf84d2`](https://github.com/meta/astryx/commit/4e4cf84d2) feat(lab): NavigationStack, push/pop navigation that moves like UINavigationController (#9697)

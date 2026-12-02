@@ -24,7 +24,8 @@ import { createDiffFile, DiffViewer, parseUnifiedDiff } from '@astryx-vue/lab'
 | --- | --- | --- | --- |
 | `file` | `DiffViewerFile` | Required | The file to render. Build it with `parseUnifiedDiff` or `createDiffFile`. |
 | `viewMode` | `'unified' \| 'split'` | `'unified'` | One column, or old and new side by side. |
-| `language` | `string` | Inferred from the extension | Syntax-highlighting language; unknown extensions render as plain text. |
+| `language` | `string \| CodeLanguage` | Inferred from the file name or extension | Syntax-highlighting language: a built-in identifier, or a language value imported on its own (such as `graphql` from `@astryx-vue/core/Code/languages/graphql`) or made with `createCodeLanguage`. Defaults to one inferred from the file name or extension among the built-ins and `codeLanguages`; an unmatched file renders as plain text. |
+| `codeLanguages` | `ReadonlyArray<CodeLanguage>` | — | Language values the file name or extension may infer, such as `[graphql, dockerfile]`; a later entry wins. Pass the same list to every DiffViewer on a review page. |
 | `hasLineNumbers` | `boolean` | `true` | Shows the old and new line-number gutters. |
 | `isWrapped` | `boolean` | `false` | Wraps long lines instead of scrolling sideways. |
 | `inlineHighlight` | `'word' \| 'char' \| 'none'` | `'word'` | Highlights changed words (or characters) inside paired removed/added lines. |

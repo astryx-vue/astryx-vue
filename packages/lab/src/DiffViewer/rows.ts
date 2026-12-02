@@ -7,6 +7,7 @@
  *   out of the component file
  */
 
+import type { CodeLanguage } from '@astryx-vue/core'
 import type { VNodeChild } from 'vue'
 import type { DiffViewerFile, DiffViewerLine, DiffViewerLineRef } from './diffTypes.js'
 import type { InlineDiffGranularity, InlineRange } from './inlineDiff.js'
@@ -116,7 +117,7 @@ function addInlineEmphasis(cells: LineCell[], granularity: InlineDiffGranularity
  * their paint within the run, and give each line the tokens of the side it
  * renders from.
  */
-function tokenizeRun(lines: readonly DiffViewerLine[], language: string): Array<LineCell['tokens']> {
+function tokenizeRun(lines: readonly DiffViewerLine[], language: string | CodeLanguage): Array<LineCell['tokens']> {
   if (language === 'plaintext')
     return lines.map(() => [])
   const sideText = (kind: 'added' | 'removed'): string =>
@@ -141,7 +142,7 @@ function tokenizeRun(lines: readonly DiffViewerLine[], language: string): Array<
  */
 export function buildCells(
   file: DiffViewerFile,
-  language: string,
+  language: string | CodeLanguage,
   inlineHighlight: 'word' | 'char' | 'none',
   expandedBlocks: ReadonlySet<number> = new Set(),
 ): HunkCells[] {

@@ -45,7 +45,8 @@ export type LinkifySegment = LinkifyTextSegment | LinkifyLinkSegment
 
 const BUILTIN_PATTERNS: readonly LinkifyPattern[] = [
   { pattern: /https?:\/\/[^\s<>'")\]},]+/g, href: match => match[0], isExternal: true },
-  { pattern: /[\w.%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi, href: match => `mailto:${match[0]}` },
+  // 只在本地部分的开头起匹配，一串本地部分字符只读一遍，长串哈希、base64 不会卡住页面。
+  { pattern: /(?<![\w.%+-])[\w.%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi, href: match => `mailto:${match[0]}` },
 ]
 
 interface ResolvedMatch {
