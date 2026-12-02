@@ -22,7 +22,7 @@
   "packageRules": [
     {
       "description": "同一个 catalog 的非大版本更新合成一个 PR",
-      "matchManagers": ["pnpm"],
+      // pnpm 的 catalog 由 npm 管理器解析，没有单独的 pnpm 管理器，按 depType 匹配。
       "matchDepTypes": ["pnpm.catalog.*"],
       "matchUpdateTypes": ["minor", "patch", "digest"],
       "groupName": "{{{replace \"pnpm.catalog.\" \"\" depType}}} catalog"
@@ -30,7 +30,6 @@
     {
       "description": "大版本更新单独提，便于逐个评估",
       "matchUpdateTypes": ["major"],
-      "groupName": null,
       "labels": ["dependencies", "major"]
     },
     {
