@@ -27,9 +27,21 @@ packages:
   - 'apps/*'
   - 'packages/*'
 
-# 文档站的 monaco-editor 钉死 dompurify 3.2.7，有多条 XSS 公告；同一大版本内抬到修好的版本。
-# monaco 自己升级 dompurify 后删掉这条。
 overrides:
+  # 以下除 dompurify 外都是开发工具链里的间接依赖：上游还没放宽版本范围，先在仓库里
+  # 抬到修好安全公告的版本。上游跟进后删掉对应的一条（pnpm audit 会提示）。
+  # @lexical/headless 0.52 要 happy-dom ^20；lexical 升到 0.53 后自带 ^21.0.4。
+  '@lexical/headless>happy-dom': 21.0.4
+  # @vue/test-utils 用的 js-beautify 要 glob ^13。
+  js-beautify>glob: ^14.0.6
+  # @eslint/markdown 的数学扩展要 katex ^0.16。
+  micromark-extension-math>katex: ^0.18.2
+  # wrangler 带的 miniflare 钉死 ws 8.21.0。
+  miniflare>ws: 8.23.1
+  # typescript-eslint 的 estree 要 minimatch ^10。
+  minimatch@>=7.0.0 <11.0.8: ^11.0.8
+  # 文档站的 monaco-editor 钉死 dompurify 3.2.7，有多条 XSS 公告；同一大版本内抬到修好的版本。
+  # monaco 自己升级 dompurify 后删掉这条。
   monaco-editor>dompurify: 3.4.18
 
 allowBuilds:
@@ -50,7 +62,7 @@ catalogs:
     d3-scale: 4.0.2
     d3-shape: 3.2.0
   deploy:
-    wrangler: 4.149.0
+    wrangler: 4.169.0
   docs:
     '@fontsource-variable/fira-code': 5.3.0
     '@iconify-json/carbon': 1.2.28
@@ -72,8 +84,8 @@ catalogs:
     typescript: npm:@typescript/typescript6@6.0.2
   linting:
     '@antfu/eslint-config': 9.5.1
-    eslint: 10.12.0
-    eslint-plugin-vuejs-accessibility: 2.6.0
+    eslint: 10.16.0
+    eslint-plugin-vuejs-accessibility: 2.6.3
 
   peer:
     vue: ^3.5.0
@@ -119,9 +131,9 @@ catalogs:
 
   testing:
     '@vitest/coverage-v8': 5.0.3
-    '@vue/test-utils': 2.5.1
+    '@vue/test-utils': 2.6.0
     dom-accessibility-api: 0.7.1
-    happy-dom: 20.14.6
+    happy-dom: 21.0.4
     vitest: 5.0.3
 
   visual:

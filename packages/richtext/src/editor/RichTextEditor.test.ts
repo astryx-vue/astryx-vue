@@ -151,7 +151,7 @@ describe('richTextEditor content', () => {
     await nextTick()
     const events = wrapper.emitted('change')
     expect(events?.length).toBeGreaterThan(0)
-    const [state] = events![events!.length - 1] as [import('lexical').EditorState]
+    const [state] = events!.at(-1)!
     expect(JSON.stringify(state.toJSON())).toContain('typed')
   })
 

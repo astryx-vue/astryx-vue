@@ -291,7 +291,7 @@ describe('contextMenuSubMenu', () => {
 
     expect(onClick).toHaveBeenCalledTimes(1)
     expect(panel.style.display).toBe('none')
-    const [item] = wrapper.emitted('select')![0] as [{ label: string }]
+    const [item] = wrapper.emitted('select')![0]!
     expect(item.label).toBe('Inspect')
   })
 
