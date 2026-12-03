@@ -4,25 +4,25 @@ title: Lab
 
 # Lab
 
-`@astryx-vue/lab` contains components whose APIs and interactions are still being evaluated. Upstream Astryx has no Lab section: it files these under Form Controls, Indicator, Data Visualization, and so on, marked canary. They live on one page here so that "this may change" stays visible. **The package is published only under the `canary` tag**. Props and markup may change in any canary release; stable compatibility is not guaranteed.
+`@astryx-vue/lab` contains components whose APIs and interactions are still being evaluated. Upstream Astryx has no Lab section: it files these under Form Controls, Indicator, Data Visualization, and so on, marked canary. They live on one page here so that "this may change" stays visible. **The package is still experimental**: each release goes to the `latest` tag, but props and markup may change in any minor release, and stable compatibility is not guaranteed.
 
 ## Install
 
 ::: code-group
 ```sh [pnpm]
-pnpm add @astryx-vue/lab@canary @astryx-vue/core vue
+pnpm add @astryx-vue/lab @astryx-vue/core vue
 ```
 
 ```sh [npm]
-npm install @astryx-vue/lab@canary @astryx-vue/core vue
+npm install @astryx-vue/lab @astryx-vue/core vue
 ```
 
 ```sh [yarn]
-yarn add @astryx-vue/lab@canary @astryx-vue/core vue
+yarn add @astryx-vue/lab @astryx-vue/core vue
 ```
 
 ```sh [bun]
-bun add @astryx-vue/lab@canary @astryx-vue/core vue
+bun add @astryx-vue/lab @astryx-vue/core vue
 ```
 :::
 

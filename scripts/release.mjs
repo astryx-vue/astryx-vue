@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
@@ -7,37 +7,7 @@ import { listPublicPackages } from './list-public-packages.mjs'
 import { isRetryableNpmViewError } from './npm-view-retry.mjs'
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
-const CANARY_PACKAGE = '@astryx-vue/lab'
-
-export function changesetPublishArgs(pendingNames) {
-  if (!pendingNames.includes(CANARY_PACKAGE))
-    return ['changeset', 'publish']
-  return ['changeset', 'publish', '--tag', 'canary']
-}
-
-/** 混合发布第二阶段只上传 Lab；不能再用 changeset 扫描并重复上传稳定包。 */
-export function labCanaryPublishArgs() {
-  return ['--filter', CANARY_PACKAGE, 'publish', '--tag', 'canary', '--no-git-checks']
-}
-
-// Lab 还没发到 npm 时，changeset 会把它和稳定包放进同一批。
-// 新包第一次上传会 404，整次发布失败。这里把 Lab 从这一批拿掉，只发稳定包。
-export function releasePublishPlan(pendingNames) {
-  const hasLab = pendingNames.includes(CANARY_PACKAGE)
-  const hasStable = pendingNames.some(name => name !== CANARY_PACKAGE)
-  if (hasLab && hasStable) {
-    return {
-      args: changesetPublishArgs(pendingNames.filter(name => name !== CANARY_PACKAGE)),
-      // 先发稳定包，再把 Lab 单独发到 canary：Changesets 一次只能用一个 dist-tag，
-      // 混在一批会把稳定包也推到 canary，或者把 Lab 推到 latest。
-      thenPublishLabAsCanary: true,
-    }
-  }
-  return {
-    args: changesetPublishArgs(pendingNames),
-    thenPublishLabAsCanary: false,
-  }
-}
+const PUBLISH_ARGS = ['changeset', 'publish']
 
 /** `npm view` 查不到某个版本时，它就是这次要发布的包。 */
 function unpublishedPackages() {
@@ -54,10 +24,6 @@ function unpublishedPackages() {
     }
   }
   return result
-}
-
-function pendingPackageNames() {
-  return unpublishedPackages().map(entry => entry.name)
 }
 
 /**
@@ -117,44 +83,11 @@ function runPublish(args) {
   }
 }
 
-/** 发布期间临时把指定包标成 private，回调结束后恢复清单原文。 */
-export function withPackagesMarkedPrivate(root, packageDirs, publish) {
-  const originals = packageDirs.map((dir) => {
-    const path = join(root, 'packages', dir, 'package.json')
-    return { path, source: readFileSync(path, 'utf8') }
-  })
-  for (const { path, source } of originals) {
-    const manifest = JSON.parse(source)
-    manifest.private = true
-    writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`)
-  }
-  try {
-    return publish()
-  }
-  finally {
-    for (const { path, source } of originals)
-      writeFileSync(path, source)
-  }
-}
-
-function holdLabBack(publish) {
-  console.log('@astryx-vue/lab 这个版本还没在 npm 上。这次只发布稳定包，Lab 留到单独的 canary 发布。')
-  return withPackagesMarkedPrivate(ROOT, ['lab'], publish)
-}
-
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const plan = releasePublishPlan(pendingPackageNames())
   run(['build:packages'])
-  const publish = () => runPublish(plan.args)
   try {
-    if (plan.thenPublishLabAsCanary) {
-      holdLabBack(publish)
-      console.log('稳定包已经发布，canary 阶段只上传 @astryx-vue/lab。')
-      runPublish(labCanaryPublishArgs())
-    }
-    else {
-      publish()
-    }
+    // 所有公开包（包括 Lab）都发到 latest，一批发完，不再拆出单独的 canary 阶段。
+    runPublish(PUBLISH_ARGS)
   }
   catch (error) {
     reportUnpublishedPackages()

@@ -2,7 +2,7 @@
 
 `@astryx-vue/core`、`@astryx-vue/themes` 和 `@astryx-vue/richtext` 一起发版，版本号由 Changesets 固定成同一组（`.changeset/config.json` 的 `fixed`）。
 
-`@astryx-vue/cli`、`@astryx-vue/charts` 不在这个 fixed 组里，各自走自己的 changeset，发到 `latest`。`@astryx-vue/lab` 也独立走版本号，只发 `canary`，见下面「Lab 只发 canary」。
+`@astryx-vue/cli`、`@astryx-vue/charts` 不在这个 fixed 组里，各自走自己的 changeset，发到 `latest`。`@astryx-vue/lab` 也独立走版本号，同样发到 `latest`，见下面「所有包都发 latest」。
 
 > 下面「一次性准备」一节记的是 2026 年最初发布 `0.1.0` 时的步骤，当时只有 core 和 themes 两个包。
 
@@ -15,7 +15,7 @@
 1. `pnpm install --frozen-lockfile`
 2. `pnpm check:packages`、`pnpm lint`、`pnpm typecheck`。完整测试已经在 PR 上跑过，`main` 上不再重复跑一遍；`publint` 和 `@arethetypeswrong/cli` 在下面的构建里做
 3. 工作目录里还有 changeset 时，直接运行 `pnpm version-packages` 并提交一次 `Version Packages`，然后把这个提交推回 `main`。不再打开版本 PR：那个 PR 由机器人创建，每次都要人工批准整条 workflow，等待比构建还久。`version-packages` 会跑 `changeset version`、`pnpm install --lockfile-only`，最后重新生成 CLI 的 `catalog.json`。catalog 里记着每个包的版本号，不重新生成就会和 `package.json` 对不上，`generate:check` 会把发版卡住
-4. 没有未消费的 changeset 时，`pnpm release` 会检查待发布包、构建，再执行 `changeset publish`。Lab 单独发版时显式使用 canary；Lab 和稳定包不能混在同一批发布。pnpm 11 自己实现了 publish，会把 `catalog:` 和 `workspace:` 改成具体版本
+4. 没有未消费的 changeset 时，`pnpm release` 会检查待发布包、构建，再执行 `changeset publish`。所有包（包括 Lab）一批发到 `latest`。pnpm 11 自己实现了 publish，会把 `catalog:` 和 `workspace:` 改成具体版本
 5. 已经在 npm 上的版本会跳过，不会再次上传
 6. 为每个包打 git tag，并创建 GitHub Release。随后把对应的 npm 版本页链接补进 Release 说明
 7. `npm view` 核对刚发布的版本、`repository` 字段；仓库是 public 时还核对 provenance
@@ -81,11 +81,13 @@ pull request 上并行跑五组检查：包检查与 lint、类型检查、按�
 3. 到 npmjs.com 这个包的设置里添加 Trusted Publisher（见上面「一次性准备」第 6 步）。
 4. 重新运行 `main` 上的 Release workflow（或者下一次合并触发它）。`Backfill tags and GitHub Releases` 会发现 npm 上有这个版本但远端没有 tag，补上 tag 和 GitHub Release。
 
-### Lab 只发 canary
+### 所有包都发 latest
 
-`@astryx-vue/lab` 固定发到 `canary`。`scripts/release.mjs` 会先发稳定包，再把 Lab 单独发到 `canary`：Changesets 一次发布只能用一个 dist-tag，混在一批要么把稳定包推到 canary，要么把 Lab 写成 `latest`。安装时必须明确使用 `@astryx-vue/lab@canary`。Lab 这个版本还没出现在 npm 上时，脚本会在第一轮把它标成 private，只发稳定包，第二轮再用 `--tag canary` 发它。
+包括 `@astryx-vue/lab` 在内，每个公开包都发到 npm 的 `latest`，`npm install 包名` 总能装到最新正式版。Lab 仍是实验组件，API 可能在次版本之间变化，这一点写在它的 README 和文档里，不靠 dist-tag 表达。
 
-第一次上传仍需按上面的新包流程由仓库所有者本机完成。合并 `Version Packages` PR 后运行 `scripts/publish-first-release.sh lab`，脚本会读取包里的 canary 配置；随后配置 Trusted Publisher 并重跑 Release workflow 补齐其余产物。
+不要给包写 `publishConfig.tag`。发布走 GitHub OIDC（Trusted Publisher），它只能执行 `npm publish`，不能事后 `npm dist-tag add`；包一旦发到别的标签，`latest` 就会一直停在旧版本，只能由维护者本机用 2FA 手动挪。`tests/release-tags.test.ts` 会拦住这种写法。
+
+Lab 2026-11-28 到 2026-12-02 曾只发 `canary`（0.17.0 只在 `canary` 上，`latest` 停在 0.16.2），之后改回 `latest`。npm 上残留的 `canary` 标签不再更新，维护者可以本机执行 `npm dist-tag rm @astryx-vue/lab canary` 删掉。
 
 ## provenance
 

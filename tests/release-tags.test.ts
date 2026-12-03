@@ -1,67 +1,19 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { changesetPublishArgs, isSignatureLogConflict, labCanaryPublishArgs, releasePublishPlan, withPackagesMarkedPrivate } from '../scripts/release.mjs'
+import { listPublicPackages } from '../scripts/list-public-packages.mjs'
+import { isSignatureLogConflict } from '../scripts/release.mjs'
 
-describe('changesetPublishArgs', () => {
-  it('keeps stable releases on the default tag', () => {
-    expect(changesetPublishArgs(['@astryx-vue/core', '@astryx-vue/themes'])).toEqual(['changeset', 'publish'])
-  })
+const ROOT = join(import.meta.dirname, '..')
 
-  it('publishes a lab-only release to canary', () => {
-    expect(changesetPublishArgs(['@astryx-vue/lab'])).toEqual(['changeset', 'publish', '--tag', 'canary'])
-  })
-
-  it('keeps the default command when every version is already published', () => {
-    expect(changesetPublishArgs([])).toEqual(['changeset', 'publish'])
-  })
-
-  it('tags a mixed batch as canary before the caller splits it', () => {
-    // 正式发布不会把两者放同一批；这个分支只在有人直接调用时出现。
-    expect(changesetPublishArgs(['@astryx-vue/core', '@astryx-vue/lab'])).toEqual(['changeset', 'publish', '--tag', 'canary'])
-  })
-})
-
-describe('labCanaryPublishArgs', () => {
-  it('publishes only Lab without asking changesets to traverse the stable dependency tree', () => {
-    expect(labCanaryPublishArgs()).toEqual(['--filter', '@astryx-vue/lab', 'publish', '--tag', 'canary', '--no-git-checks'])
-  })
-})
-
-describe('releasePublishPlan', () => {
-  it('publishes stable packages first, then lab as canary', () => {
-    expect(releasePublishPlan(['@astryx-vue/core', '@astryx-vue/themes', '@astryx-vue/lab'])).toEqual({
-      args: ['changeset', 'publish'],
-      thenPublishLabAsCanary: true,
-    })
-  })
-
-  it('keeps a lab-only release on canary', () => {
-    expect(releasePublishPlan(['@astryx-vue/lab'])).toEqual({
-      args: ['changeset', 'publish', '--tag', 'canary'],
-      thenPublishLabAsCanary: false,
-    })
-  })
-})
-
-describe('publish batch isolation', () => {
-  it('marks only the selected packages private and restores their manifests', () => {
-    const root = mkdtempSync(join(tmpdir(), 'astryx-release-'))
-    try {
-      for (const dir of ['core', 'lab']) {
-        const dirPath = join(root, 'packages', dir)
-        mkdirSync(dirPath, { recursive: true })
-        writeFileSync(join(dirPath, 'package.json'), JSON.stringify({ name: `@astryx-vue/${dir}`, version: '1.0.0' }), { encoding: 'utf8', recursive: true })
-      }
-      withPackagesMarkedPrivate(root, ['core'], () => {
-        expect(readFileSync(join(root, 'packages/core/package.json'), 'utf8')).toContain('"private": true')
-        expect(readFileSync(join(root, 'packages/lab/package.json'), 'utf8')).not.toContain('"private"')
-      })
-      expect(readFileSync(join(root, 'packages/core/package.json'), 'utf8')).not.toContain('"private"')
-    }
-    finally {
-      rmSync(root, { recursive: true, force: true })
+describe('dist-tags', () => {
+  // 发布用 GitHub OIDC（Trusted Publisher），它只能 publish，不能事后 `npm dist-tag add`。
+  // 包一旦写了别的 publishConfig.tag，正式版就永远到不了 latest，`npm install 包名` 会一直停在旧版本。
+  it('publishes every public package to latest', () => {
+    for (const dir of listPublicPackages(ROOT)) {
+      const manifest = JSON.parse(readFileSync(join(ROOT, 'packages', dir, 'package.json'), 'utf8'))
+      expect(manifest.publishConfig?.tag ?? 'latest', manifest.name).toBe('latest')
+      expect(manifest.astryxVue?.canaryOnly ?? false, manifest.name).toBe(false)
     }
   })
 })
