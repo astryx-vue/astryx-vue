@@ -1,5 +1,11 @@
 # @astryx-vue/cli
 
+## 0.9.5
+
+### Patch Changes
+
+- [#683](https://github.com/astryx-vue/astryx-vue/pull/683) [`2dd8526`](https://github.com/astryx-vue/astryx-vue/commit/2dd8526b3df32ce9cb8e82a630b580af895e34d2) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - `astryx-vue init` 给出的 Lab 安装命令去掉 `@canary`，直接安装 `@astryx-vue/lab`。
+
 ## 0.9.4
 
 ### Patch Changes

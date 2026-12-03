@@ -1,5 +1,11 @@
 # @astryx-vue/lab
 
+## 0.17.1
+
+### Patch Changes
+
+- [#683](https://github.com/astryx-vue/astryx-vue/pull/683) [`2dd8526`](https://github.com/astryx-vue/astryx-vue/commit/2dd8526b3df32ce9cb8e82a630b580af895e34d2) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Lab 改为和其他包一样发布到 npm 的 `latest` 标签，`npm install @astryx-vue/lab` 现在能装到最新版，不再需要写 `@canary`。组件仍是实验性质，API 可能在次版本之间变化。
+
 ## 0.17.0
 
 ### Minor Changes
