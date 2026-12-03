@@ -101,23 +101,24 @@ describe('init guide', () => {
       const charts = data.guide.packages.find(pkg => pkg.name === '@astryx-vue/charts')
       expect(charts).toMatchObject({ canary: false, published: true, specifier: '@astryx-vue/charts', install: ['pnpm add @astryx-vue/charts'] })
       const lab = data.guide.packages.find(pkg => pkg.name === '@astryx-vue/lab')
-      expect(lab).toMatchObject({ canary: true, published: true, specifier: '@astryx-vue/lab@canary', install: ['pnpm add @astryx-vue/lab@canary'] })
+      expect(lab).toMatchObject({ canary: false, published: true, specifier: '@astryx-vue/lab', install: ['pnpm add @astryx-vue/lab'] })
     }
     finally {
       await rm(cwd, { recursive: true, force: true })
     }
   })
 
-  it('uses the canary tag for canary-only packages', async () => {
+  it('installs every package from latest, Lab included', async () => {
     const cwd = await project({ 'package.json': '{"name":"demo","packageManager":"pnpm@9.0.0"}' })
     try {
       const result = await run(['init'], cwd)
-      expect(catalog.packages.every(pkg => pkg.published)).toBe(true)
-      expect(result.stdout).toContain('pnpm add @astryx-vue/lab@canary')
+      expect(catalog.packages.every(pkg => pkg.published && !pkg.canary)).toBe(true)
+      expect(result.stdout).toContain('pnpm add @astryx-vue/lab')
+      expect(result.stdout).not.toContain('@canary')
 
       const block = await readFile(join(cwd, 'AGENTS.md'), 'utf8')
-      expect(block).toContain('`@astryx-vue/lab@canary`')
-      expect(block).toContain('canary only')
+      expect(block).toContain('`@astryx-vue/lab`')
+      expect(block).not.toContain('canary')
       expect(block).not.toContain('not on npm yet')
     }
     finally {
@@ -154,14 +155,14 @@ describe('init guide', () => {
       expect(result.stdout).toContain('Created AGENTS.md')
       expect(result.stdout).toContain('npm install @astryx-vue/richtext')
       expect(result.stdout).toContain('npm install @astryx-vue/charts')
-      expect(result.stdout).toContain('npm install @astryx-vue/lab@canary')
+      expect(result.stdout).toContain('npm install @astryx-vue/lab')
       expect(result.stdout).not.toContain('Not on npm yet, so there is nothing to install:')
 
       const block = await readFile(join(cwd, 'AGENTS.md'), 'utf8')
       expect(block).toContain('## Packages')
       expect(block).toContain('`@astryx-vue/richtext`')
       expect(block).toContain('`@astryx-vue/charts`')
-      expect(block).toContain('`@astryx-vue/lab@canary`')
+      expect(block).toContain('`@astryx-vue/lab`')
       expect(block).not.toContain('not on npm yet')
 
       const dense = await run(['init', '--dense'], cwd)
@@ -181,8 +182,8 @@ describe('init guide', () => {
       expect(result.stdout).toContain('已创建 AGENTS.md')
       const block = await readFile(join(cwd, 'AGENTS.md'), 'utf8')
       expect(block).toContain('## 包')
-      expect(block).toContain('canary 预览')
-      expect(block).toContain('`@astryx-vue/lab@canary`')
+      expect(block).toContain('`@astryx-vue/lab`')
+      expect(block).not.toContain('canary')
       expect(block).not.toContain('还没发布到 npm')
     }
     finally {

@@ -49,9 +49,9 @@ import { Button } from '@astryx-vue/core/Button'
 | [`@astryx-vue/cli`](./packages/cli) | `astryx-vue` — component docs, search, and agent context. Not Meta's `astryx` |
 | [`@astryx-vue/richtext`](./packages/richtext) | Rich text editor and viewer on Lexical, with Markdown import and export |
 | [`@astryx-vue/charts`](./packages/charts) | Charts: d3 does the math, Vue renders SVG |
-| [`@astryx-vue/lab`](./packages/lab) | Experimental components. Canary only: `pnpm add @astryx-vue/lab@canary` |
+| [`@astryx-vue/lab`](./packages/lab) | Experimental components; the API may change between minor releases. |
 
-`core`, `themes`, and `richtext` publish together under one version. `cli` and `charts` version on their own. `lab` versions on its own and publishes to the `canary` tag only.
+`core`, `themes`, and `richtext` publish together under one version. `cli` and `charts` version on their own. `lab` versions on its own too. Every package publishes to the `latest` tag.
 
 ## CLI
 

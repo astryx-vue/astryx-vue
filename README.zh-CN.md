@@ -53,9 +53,9 @@ import { Button } from '@astryx-vue/core/Button'
 | [`@astryx-vue/cli`](./packages/cli) | 专属命令行工具：在终端查询组件文档、快速搜索，或为 AI 辅助编程生成上下文规则 |
 | [`@astryx-vue/richtext`](./packages/richtext) | 富文本编辑器和只读展示，基于 Lexical，支持 Markdown 导入导出 |
 | [`@astryx-vue/charts`](./packages/charts) | 图表：d3 负责计算，Vue 画 SVG |
-| [`@astryx-vue/lab`](./packages/lab) | 实验组件，只发 canary：`pnpm add @astryx-vue/lab@canary` |
+| [`@astryx-vue/lab`](./packages/lab) | 实验组件，API 可能在次版本之间变化 |
 
-`@astryx-vue/core`、`@astryx-vue/themes`、`@astryx-vue/richtext` 三个包用同一个版本号一起发布。`@astryx-vue/cli`、`@astryx-vue/charts` 各自独立维护版本号。`@astryx-vue/lab` 也独立维护版本号，只发到 `canary` 标签。
+`@astryx-vue/core`、`@astryx-vue/themes`、`@astryx-vue/richtext` 三个包用同一个版本号一起发布。`@astryx-vue/cli`、`@astryx-vue/charts` 各自独立维护版本号。`@astryx-vue/lab` 也独立维护版本号。所有包都发到 `latest` 标签。
 
 ## 命令行工具 (CLI)
 

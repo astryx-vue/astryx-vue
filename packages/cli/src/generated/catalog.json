@@ -22,8 +22,8 @@
       "name": "@astryx-vue/lab",
       "directory": "packages/lab",
       "version": "0.17.0",
-      "description": "Astryx lab components for Vue 3 — experimental components that may change. Ships only under the canary dist-tag.",
-      "canary": true,
+      "description": "Astryx lab components for Vue 3 — experimental components that may change.",
+      "canary": false,
       "published": true
     },
     {

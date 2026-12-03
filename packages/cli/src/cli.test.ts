@@ -131,7 +131,7 @@ describe('json envelopes', () => {
       packages: { name: string, directory: string, canary: boolean }[]
     }
     expect(data.packages.map(pkg => pkg.name)).toEqual(expect.arrayContaining(['@astryx-vue/core', '@astryx-vue/lab']))
-    expect(data.packages.find(pkg => pkg.name === '@astryx-vue/lab')).toMatchObject({ directory: 'packages/lab', canary: true })
+    expect(data.packages.find(pkg => pkg.name === '@astryx-vue/lab')).toMatchObject({ directory: 'packages/lab', canary: false })
   })
 
   it('embeds the manifest in a bare --json call', async () => {

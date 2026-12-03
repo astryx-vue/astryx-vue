@@ -2,12 +2,12 @@
 
 Vue 3 ports of the Astryx lab components (`@astryxdesign/lab`). This is an unofficial port, not affiliated with Meta.
 
-**This package is canary-only.** Its `package.json` carries `"publishConfig": { "tag": "canary" }` plus `"astryxVue": { "canaryOnly": true }`, so it publishes to the npm `canary` dist-tag only — there is no stable release. Lab components are experiments: their props and markup can change or disappear in any canary build.
+**Lab components are experiments.** Each release publishes to the npm `latest` dist-tag like the other packages, but props and markup can change or disappear in any minor release while the package is on `0.x`. Pin a version if you depend on one.
 
 ## Install
 
 ```bash
-pnpm add @astryx-vue/lab@canary @astryx-vue/core vue
+pnpm add @astryx-vue/lab @astryx-vue/core vue
 ```
 
 Each component imports its own stylesheet, so a bundler that understands `import './x.css'` is enough. If you prefer loading everything at once, import the package stylesheet once:
