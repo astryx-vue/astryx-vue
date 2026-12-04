@@ -15,6 +15,7 @@ import {
   reportClosedTogether,
   setBottomSheetOpen,
 } from './bottomSheetStack.js'
+import { createSheetFocusNote } from './sheetFocusNote.js'
 import { cancelScrimWrite, closeDialogKeepingFocus, hideSheetHost, isSheetHostPresented, returnFocusTo, writeScrimOpacity } from './sheetHost.js'
 import { scrimOpacityForView, writeScrimFade } from './stackPresentation.js'
 
@@ -65,6 +66,7 @@ export function useStandaloneSheetStack(options: StandaloneSheetStackOptions): S
   let leaveStack: (() => void) | null = null
   let registeredScrim = options.hasScrim()
   let focusRecord: LayerFocusRecord | null = null
+  const focusNote = createSheetFocusNote()
   const scrimWrite: BottomSheetScrimWrite = { frame: null }
   const scrimFadeWritten = { current: null as string | null }
 
@@ -80,6 +82,7 @@ export function useStandaloneSheetStack(options: StandaloneSheetStackOptions): S
     focusRecord?.stop()
     focusRecord = trackLayerFocus({ getLayer: options.getDialog, opener: trigger })
     if (!options.hasScrim()) {
+      focusNote.start(dialog)
       dialog.show()
       return
     }
@@ -139,8 +142,10 @@ export function useStandaloneSheetStack(options: StandaloneSheetStackOptions): S
     const open = options.isOpen.value
     if (!open) {
       // 人关掉面板时焦点在哪：关闭中的面板还没变 inert，焦点还没动。
+      // 没有遮罩的面板还认和它一起关掉的内容：那时焦点已经掉到 body 上。
       const dialog = options.getDialog()
-      hadFocusAtClose = dialog != null && dialog.contains(dialog.ownerDocument.activeElement)
+      hadFocusAtClose = dialog != null && focusNote.isFocusInside(dialog)
+      focusNote.stop()
     }
     if (shouldPresent.value && leaveStack != null && registeredScrim !== options.hasScrim())
       leave()
@@ -234,6 +239,7 @@ export function useStandaloneSheetStack(options: StandaloneSheetStackOptions): S
   function settleClosed(): void {
     isPresented.value = false
     trigger = null
+    focusNote.stop()
     stopFocusRecord()
   }
 
@@ -268,6 +274,7 @@ export function useStandaloneSheetStack(options: StandaloneSheetStackOptions): S
 
   onBeforeUnmount(() => {
     cancelScrimWrite(scrimWrite)
+    focusNote.stop()
     // 打开着就被卸载：等它离开文档后，焦点被困住的话送到下面那张面板或打开者。
     const record = focusRecord
     focusRecord = null

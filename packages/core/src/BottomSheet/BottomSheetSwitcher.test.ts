@@ -91,7 +91,28 @@ async function openCheckout() {
   return { wrapper, details, pay }
 }
 
+/** 按下在 `from` 上，松手在 `to` 上，click 落在宿主对话框（流程的遮罩）上。 */
+function pressScrim(host: HTMLDialogElement, from: Element = host, to: Element = host): void {
+  from.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+  to.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }))
+  host.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+}
+
 describe('bottomSheetSwitcher', () => {
+  it('遮罩上的按压只有按下和松手都在遮罩上才关掉流程', async () => {
+    const { wrapper, details } = await openCheckout()
+    const button = details.querySelector('.continue')!
+
+    pressScrim(details, button, details)
+    pressScrim(details, details, button)
+    await flushPromises()
+    expect(wrapper.vm.activeSheet).toBe('details')
+
+    pressScrim(details)
+    await flushPromises()
+    expect(wrapper.vm.activeSheet).toBe(null)
+  })
+
   it('每一步各有自己的原生对话框，只有当前那步开着', async () => {
     const { details, pay } = await openCheckout()
 

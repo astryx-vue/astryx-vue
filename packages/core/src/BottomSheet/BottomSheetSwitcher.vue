@@ -5,6 +5,7 @@ import type { BottomSheetSwitcherContext, BottomSheetSwitcherStep } from './swit
 import type { BottomSheetPurpose } from './types.js'
 import { computed, getCurrentInstance, inject, onMounted, provide, ref, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
 import { useScrollLock } from '../composables/useScrollLock.js'
+import { useBackdropPress } from '../layer/useBackdropPress.js'
 import { isImeKeyEvent } from '../utils/ime.js'
 import { bottomSheetHostKey } from './sheetHostContext.js'
 import { useModalOutletWhile } from './stack/useModalOutletWhile.js'
@@ -158,13 +159,12 @@ function onCancel(event: Event): void {
   requestCloseFlow()
 }
 
-function onClick(event: MouseEvent): void {
-  // 只有宿主那步的遮罩是流程的遮罩；被留下的那步 inert，藏起的关着，点不到，这里也明确排除。
-  if (event.target !== event.currentTarget || event.currentTarget !== hostDialog())
-    return
+// 只有宿主那步的遮罩是流程的遮罩；被留下的那步 inert，藏起的关着，点不到。
+// 按压的目标都要是宿主对话框本身：按下和松手都在遮罩上才算。
+const backdropPress = useBackdropPress(hostDialog, () => {
   if (props.hasScrim && flowPurpose.value === 'info')
     activeSheet.value = null
-}
+})
 
 function onMotionStart(id: string, motion: BottomSheetPanelMotion): void {
   if (motion === 'entering')
@@ -217,7 +217,10 @@ const context: BottomSheetSwitcherContext = {
       activeSheet.value = null
   },
   onCancel,
-  onClick,
+  onClick: backdropPress.onClick,
+  onPointerDown: backdropPress.onPointerDown,
+  onPointerUp: backdropPress.onPointerUp,
+  onPointerCancel: backdropPress.onPointerCancel,
   onKeydown,
 }
 provide(bottomSheetSwitcherKey, context)
