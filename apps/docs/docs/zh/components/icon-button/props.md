@@ -21,7 +21,7 @@ IconButton 继承 Button 的大部分属性，但不提供 <code>isIconOnly</cod
       <tr><td><code>isLoading</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否显示加载图标，同时设置 aria-busy。加载期间默认阻止重复操作。</td></tr>
       <tr><td><code>isInterruptible</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否允许加载期间再次触发 clickAction。</td></tr>
       <tr><td><code>clickAction</code></td><td><code>(event: MouseEvent) =&gt; void | Promise&lt;void&gt;</code></td><td>—</td><td>点击时执行的回调；返回 Promise 时，组件会自动显示加载状态。</td></tr>
-      <tr><td><code>tooltip</code></td><td><code>string</code></td><td>—</td><td>悬停或键盘聚焦时显示的补充提示，不能替代 label。</td></tr>
+      <tr><td><code>tooltip</code></td><td><code>string</code></td><td>—</td><td>悬停或键盘聚焦时显示的补充提示，不能替代 label。提示显示在按钮上方。要改变位置、使用富内容或控制显示时机，请改用 <code>Tooltip</code> 包裹按钮（<code>placement</code>、<code>content</code> 插槽、<code>isOpen</code>）。</td></tr>
       <tr><td><code>href</code></td><td><code>string</code></td><td>—</td><td>链接地址。存在且未禁用时，根元素渲染为链接。</td></tr>
       <tr><td><code>width</code></td><td><code>number | string</code></td><td>—</td><td>按钮宽度。数字转换为像素，CSS 字符串按原样使用。</td></tr>
     </tbody>

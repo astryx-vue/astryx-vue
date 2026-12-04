@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, nextTick } from 'vue'
 import Link from './Link.vue'
 
 const RouterLink = defineComponent({
@@ -247,5 +247,26 @@ describe('link', () => {
     expect(blocked.element.tagName).toBe('A')
     expect(blocked.attributes('href')).toBeUndefined()
     expect(blocked.attributes('data-astryx-pressable')).toBe('')
+  })
+})
+
+describe('link focus across disablement', () => {
+  it('keeps focus when a router link is disabled and enabled again', async () => {
+    const wrapper = mount(Link, {
+      attachTo: document.body,
+      props: { href: '/docs', as: RouterLink },
+      slots: { default: 'Docs' },
+    })
+    ;(document.querySelector<HTMLElement>('a[data-to]'))!.focus()
+
+    await wrapper.setProps({ isDisabled: true })
+    await nextTick()
+    expect(document.activeElement?.getAttribute('aria-disabled')).toBe('true')
+    expect(document.activeElement?.hasAttribute('data-to')).toBe(false)
+
+    await wrapper.setProps({ isDisabled: false })
+    await nextTick()
+    expect(document.activeElement?.getAttribute('data-to')).toBe('/docs')
+    wrapper.unmount()
   })
 })

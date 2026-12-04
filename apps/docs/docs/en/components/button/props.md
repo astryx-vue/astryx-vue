@@ -26,7 +26,7 @@ footer: false
       <tr><td><code>isIconOnly</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Shows only the icon slot and uses label to name the button.</td></tr>
       <tr><td><code>width</code></td><td><code>number | string</code></td><td>—</td><td>Button width. Numbers become pixels; CSS strings are used as supplied. When a row is too narrow the label truncates with an ellipsis and shows in full in a tooltip on keyboard focus.</td></tr>
       <tr><td><code>loadingLabel</code></td><td><code>string</code></td><td><code>'Loading'</code></td><td>Localized text used by the spinner and live region.</td></tr>
-      <tr><td><code>tooltip</code></td><td><code>string</code></td><td>—</td><td>Supplementary hint shown on hover and keyboard focus.</td></tr>
+      <tr><td><code>tooltip</code></td><td><code>string</code></td><td>—</td><td>Supplementary hint shown on hover and keyboard focus. The text shows above the button; for another side, rich content, or control over when it shows, wrap the button in <code>Tooltip</code> instead (<code>placement</code>, the <code>content</code> slot, <code>isOpen</code>).</td></tr>
       <tr><td><code>href</code></td><td><code>string</code></td><td>—</td><td>Renders the enabled root as a link when present.</td></tr>
       <tr><td><code>as</code></td><td><code>string | Component</code></td><td><code>'a'</code></td><td>Custom Vue link component for href mode. It receives both href and to.</td></tr>
       <tr><td><code>target</code></td><td><code>string</code></td><td>—</td><td>Link browsing context.</td></tr>
