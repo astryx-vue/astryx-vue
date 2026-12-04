@@ -1,5 +1,29 @@
 # @astryx-vue/core
 
+## 0.43.2
+
+### Patch Changes
+
+- [#691](https://github.com/astryx-vue/astryx-vue/pull/691) [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 卡片和列表行里点在表单控件的 label 上，点击归那个控件，不再执行卡片或行自己的动作。
+
+- [#691](https://github.com/astryx-vue/astryx-vue/pull/691) [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Comments 里「标记为已解决」和「重新打开」互相替换时，焦点交给替换上来的按钮。
+
+- [#691](https://github.com/astryx-vue/astryx-vue/pull/691) [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - EmptyState 在 live 容器里时不再读取可见性，少一次强制样式计算。
+
+- [#691](https://github.com/astryx-vue/astryx-vue/pull/691) [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 状态气泡里的文字在右到左页面上保持书写顺序。
+
+- [#691](https://github.com/astryx-vue/astryx-vue/pull/691) [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 浮层在焦点正从里面移到外面另一个控件时关闭，焦点留在那个控件上；焦点归还给被页面滚出视野的 Tab 停靠点打开者时，把它滚到刚好看见。
+
+- [#691](https://github.com/astryx-vue/astryx-vue/pull/691) [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 焦点陷阱的 Tab 循环跳过负 tabindex 的元素（漫游焦点组里没轮到的成员），焦点不会从模态层里逃出去；绕回的目标把焦点转交给别的元素时也算绕回成功。
+
+- [#691](https://github.com/astryx-vue/astryx-vue/pull/691) [`5528eca`](https://github.com/astryx-vue/astryx-vue/commit/5528eca1502c0328541793c6ac9ddd5a4e02cc4c) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - useHotkeys 带 alt 的组合在 macOS 上也能触发：Option 把敲出的字符改成死键或非 ASCII 字符时，按键在美式布局上的位置匹配。
+
+- [#691](https://github.com/astryx-vue/astryx-vue/pull/691) [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - useKeyboardHint 的 isEnabled 可以传 ref 或 getter，变成禁用时关掉正开着的提示；提示淡入淡出 150ms，关闭时留在原来的控件旁边。
+
+- [#691](https://github.com/astryx-vue/astryx-vue/pull/691) [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - SideNavHeading 的菜单悬停后等 150ms 才打开；SideNavHeading、TopNavHeading 悬停打开后不久点面板里的标题行会钉住菜单并聚焦第一项，之后再点才关闭。
+
+- [#691](https://github.com/astryx-vue/astryx-vue/pull/691) [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - NavHeadingMenuItem 禁用时仍可聚焦、不执行调用方的回调，有焦点的行变成禁用后焦点留在这一行上。
+
 ## 0.43.1
 
 ### Patch Changes
