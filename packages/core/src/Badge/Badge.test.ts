@@ -69,6 +69,16 @@ describe('badge', () => {
     expect(mount(Badge, { slots: { default: '<b>+3</b>' } }).get('.astryx-badge__label').attributes('dir')).toBeUndefined()
   })
 
+  it('gives a label in one script its own direction, so a cut label keeps its start, and leaves a mixed label to the page', () => {
+    const label = (options: Parameters<typeof mount<typeof Badge>>[1]) => mount(Badge, options).get('.astryx-badge__label')
+    expect(label({ props: { label: 'Beta' } }).attributes('dir')).toBe('ltr')
+    expect(label({ props: { label: '\u05D7\u05D3\u05E9' } }).attributes('dir')).toBe('rtl')
+    expect(label({ props: { label: '\u05D7\u05D3\u05E9' } }).classes()).toContain('astryx-cut-text-page-align')
+    expect(label({ slots: { default: '\u05D7\u05D3\u05E9' } }).attributes('dir')).toBe('rtl')
+    expect(label({ props: { label: 'iPhone \u05D7\u05D3\u05E9' } }).attributes('dir')).toBeUndefined()
+    expect(label({ props: { label: 'iPhone \u05D7\u05D3\u05E9' } }).classes()).not.toContain('astryx-cut-text-page-align')
+  })
+
   it('is as wide as its label, so a grid cell or a stack does not stretch it', () => {
     expect(ruleBody('.astryx-badge')).toMatch(/width: fit-content;/)
     expect(ruleBody('.astryx-badge')).toMatch(/min-width: 0;/)

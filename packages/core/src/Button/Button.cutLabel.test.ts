@@ -156,3 +156,20 @@ describe('a table header cell whose heading is cut short', () => {
     expect(tooltips()).toHaveLength(0)
   })
 })
+
+describe('button cut label direction', () => {
+  const labelOf = (options: Parameters<typeof mount<typeof Button>>[1]) => mount(Button, options).get('.astryx-button__label')
+
+  it('gives a label in one script its own direction, so a cut label keeps its start on either page', () => {
+    expect(labelOf({ props: { label: 'Monthly report' } }).attributes('dir')).toBe('ltr')
+    expect(labelOf({ props: { label: 'דוח חודשי' } }).attributes('dir')).toBe('rtl')
+    expect(labelOf({ props: { label: 'x' }, slots: { default: 'דוח' } }).attributes('dir')).toBe('rtl')
+    expect(labelOf({ props: { label: 'Monthly report' } }).classes()).toContain('astryx-cut-text-page-align')
+  })
+
+  it('leaves a label that mixes both scripts, and rich slot content, to the page', () => {
+    expect(labelOf({ props: { label: 'Invoice for שירה כהן' } }).attributes('dir')).toBeUndefined()
+    expect(labelOf({ props: { label: 'iPhone של דנה' } }).classes()).not.toContain('astryx-cut-text-page-align')
+    expect(labelOf({ props: { label: 'x' }, slots: { default: () => h('b', 'Save') } }).attributes('dir')).toBeUndefined()
+  })
+})
