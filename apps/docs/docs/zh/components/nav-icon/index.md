@@ -12,7 +12,7 @@ import { navIconBasic } from '../../../../components/demos/nav-icon'
 
 ## 使用方法
 
-`NavIcon` 是一个圆形底、带强调色的图标容器。放在 `TopNavHeading`、`PageNavHeader` 这类导航标题里，让人一眼认出这是哪个分区或哪个应用。
+`NavIcon` 是一个圆形底、带强调色的图标容器。放在 `TopNavHeading`、`SideNavHeading` 这类导航标题里，让人一眼认出这是哪个分区或哪个应用。
 
 ```ts
 import { NavIcon } from '@astryx-vue/core/NavItem'
@@ -29,6 +29,7 @@ import { NavIcon } from '@astryx-vue/core/NavItem'
 | --- | --- |
 | <Badge variant="success">推荐</Badge> | 放在导航标题里，给这个分区一个认得出的视觉锚点。 |
 | <Badge variant="success">推荐</Badge> | 传 `Icon`，或尺寸接近的图标组件，比例才不会变形。 |
+| <Badge variant="success">推荐</Badge> | 想清楚读屏读什么：不传 `label` 时 `NavIcon` 对读屏隐藏，由标题文字说明是哪个分区；传了 `label` 就作为一张有这个名字的图片读出来。 |
 | <Badge variant="error">避免</Badge> | 别拿 `NavIcon` 当按钮用。它只是展示用的容器。 |
 
 ## 示例

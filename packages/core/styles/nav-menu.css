@@ -75,6 +75,15 @@
     outline: none;
   }
 
+  /*
+   * 标题菜单里，悬停底色和菜单的对比不到 3:1：键盘聚焦的项另画共用的焦点环，
+   * 往里收一个环宽，画在行内。指针聚焦只有底色。
+   */
+  .astryx-nav-heading-menu-item:focus-visible {
+    outline: var(--astryx-focus-outline-width, 2px) var(--astryx-focus-outline-style, solid) var(--astryx-focus-outline-color, currentcolor);
+    outline-offset: calc(-1 * var(--astryx-focus-outline-width, 2px));
+  }
+
   @media not all and (pointer: coarse) {
     .astryx-nav-menu-item:active:not(:disabled, .astryx-nav-menu-item--disabled) {
       background: var(--astryx-color-overlay-pressed);
