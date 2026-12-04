@@ -1,5 +1,15 @@
 # @astryx-vue/core
 
+## 0.42.6
+
+### Patch Changes
+
+- [#690](https://github.com/astryx-vue/astryx-vue/pull/690) [`357e2af`](https://github.com/astryx-vue/astryx-vue/commit/357e2afb54c67594213b176532833e94dfa35624) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Button 和 Link 在禁用、恢复时焦点留在控件上，真正禁用的 Button 不再触发调用方除焦点、失焦外的事件监听；按住 Enter 只算一次按下；忙碌的链接按钮允许用 Command（Apple）或 Control 点击在新标签页打开；Banner 关闭按钮和输入框清除按钮的提示不再重复读成描述；按钮按下的缩放改读一个弹层可以设为 1 的倍数；文档说明 `tooltip` 显示在上方、其他需求改用 `Tooltip`（上游 [#11514](https://github.com/astryx-vue/astryx-vue/issues/11514)、[#11392](https://github.com/astryx-vue/astryx-vue/issues/11392)、[#9997](https://github.com/astryx-vue/astryx-vue/issues/9997)、[#14070](https://github.com/astryx-vue/astryx-vue/issues/14070)、[#11967](https://github.com/astryx-vue/astryx-vue/issues/11967)、[#13712](https://github.com/astryx-vue/astryx-vue/issues/13712)、[#13814](https://github.com/astryx-vue/astryx-vue/issues/13814)）。
+
+- [#688](https://github.com/astryx-vue/astryx-vue/pull/688) [`77c4fea`](https://github.com/astryx-vue/astryx-vue/commit/77c4fea6f919db99d4a76e49179ff35af90a08e8) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Table：截短的纯文字表头取自己文字的方向，右到左页面上的拉丁标题、左到右页面上的希伯来文或阿拉伯文标题都保留开头；`TableSelectionToolbar` 的选中计数出现或变化时读屏会念出来；可排序列的表头里放了控件时开发环境给出警告；行窗口化被自定义 `renderCell` 列挡住时，警告点名那一列并说明哪些列照样窗口化；固定列的偏移每次渲染只算一次，收起的展开箭头静止时不再有定位盒；文档补上手机上横向滚动和改用 List、状态列用 StatusDot 配 Text、打开一行详情的两种做法。
+
+- [#693](https://github.com/astryx-vue/astryx-vue/pull/693) [`b43399a`](https://github.com/astryx-vue/astryx-vue/commit/b43399a1205b6fe984b7dd456d48089f4f8c9859) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Text、Heading 的截断提示不再把全文挂成描述，读屏只读一遍，并且悬停从指针第一次移动算起，出现在静止指针下不再弹出；Token 的删除按钮画自己的悬停和按压，尾部内容和标签一起截短、删除按钮不会被挤出，路由链接 Token 禁用或恢复时保留焦点；Citation 的标签和编号随字号变大而长高；Carousel 挂载时不再强制排版，第一次测量的两端按钮直接到位，并遵守主题的 `reducedMotion: 'always'`；补充 Kbd、Badge、Icon、IconButton 的使用说明（上游 [#12653](https://github.com/astryx-vue/astryx-vue/issues/12653)、[#11831](https://github.com/astryx-vue/astryx-vue/issues/11831)、[#13569](https://github.com/astryx-vue/astryx-vue/issues/13569)、[#13818](https://github.com/astryx-vue/astryx-vue/issues/13818)、[#11399](https://github.com/astryx-vue/astryx-vue/issues/11399)、[#12461](https://github.com/astryx-vue/astryx-vue/issues/12461)、[#13387](https://github.com/astryx-vue/astryx-vue/issues/13387)、[#13779](https://github.com/astryx-vue/astryx-vue/issues/13779)、[#13138](https://github.com/astryx-vue/astryx-vue/issues/13138)、[#12379](https://github.com/astryx-vue/astryx-vue/issues/12379)、[#13249](https://github.com/astryx-vue/astryx-vue/issues/13249)、[#13407](https://github.com/astryx-vue/astryx-vue/issues/13407)）。
+
 ## 0.42.5
 
 ### Patch Changes
