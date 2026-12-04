@@ -1,4 +1,4 @@
-import type { ColorAccessor, ResolvedPoint, SeriesDef } from '../types.js'
+import type { ChartValueFormat, ColorAccessor, ResolvedPoint, SeriesDef } from '../types.js'
 import { h } from 'vue'
 import { pointFill } from '../markColor.js'
 import { xPixel } from '../utils.js'
@@ -11,6 +11,11 @@ export interface DotOptions {
   opacity?: number
   dodge?: boolean
   label?: string
+  /**
+   * 这个系列的值在提示框和隐藏数据表里怎么写。拿到每个值（空值也算）、provider 的语言和历法；
+   * 返回 `null` 或 `undefined` 读作「无数据」。
+   */
+  formatValue?: ChartValueFormat
 }
 
 /**
@@ -35,6 +40,7 @@ export function dot(dataKey: string, options: DotOptions = {}): SeriesDef {
     dataKeys: [dataKey],
     color: typeof color === 'string' ? color : undefined,
     label: options.label ?? dataKey,
+    formatValue: options.formatValue,
     layout: { xOverhang: radius },
 
     resolve(ctx): ResolvedPoint[] {

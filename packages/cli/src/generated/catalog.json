@@ -20209,6 +20209,12 @@
                 "description": "`label`",
                 "type": "`string`",
                 "default": "`dataKey`"
+              },
+              {
+                "name": "`formatValue`",
+                "description": "`formatValue`",
+                "type": "`ChartValueFormat`",
+                "default": "`undefined`"
               }
             ]
           },
@@ -20250,6 +20256,12 @@
                 "description": "`label`",
                 "type": "`string`",
                 "default": "`dataKey`"
+              },
+              {
+                "name": "`formatValue`",
+                "description": "`formatValue`",
+                "type": "`ChartValueFormat`",
+                "default": "`undefined`"
               }
             ]
           },
@@ -20297,6 +20309,12 @@
                 "description": "`label`",
                 "type": "`string`",
                 "default": "`dataKey`"
+              },
+              {
+                "name": "`formatValue`",
+                "description": "`formatValue`",
+                "type": "`ChartValueFormat`",
+                "default": "`undefined`"
               }
             ]
           },
@@ -20332,6 +20350,12 @@
                 "description": "`label`",
                 "type": "`string`",
                 "default": "`dataKey`"
+              },
+              {
+                "name": "`formatValue`",
+                "description": "`formatValue`",
+                "type": "`ChartValueFormat`",
+                "default": "`undefined`"
               }
             ]
           },
@@ -20496,6 +20520,12 @@
                 "description": "`downColor`",
                 "type": "`string`",
                 "default": "`'var(--astryx-color-error)'`"
+              },
+              {
+                "name": "`formatValue`",
+                "description": "`formatValue`",
+                "type": "`ChartValueFormat`",
+                "default": "`undefined`"
               }
             ]
           },
@@ -21173,6 +21203,12 @@
                 "description": "Explicit y-axis range `[min, max]`. When set, this range is used directly without baseline adjustments or edge padding."
               },
               {
+                "name": "`formatXValue`",
+                "type": "`ChartValueFormat`",
+                "default": "`undefined`",
+                "description": "How the value under `xKey` reads in the tooltip heading and the hidden data table's row headers. It receives each x value, empty values included, with the provider locale and calendar; a `null` or `undefined` result reads \"No data\". Without it, a present x value reads `String(value)`. Child components read it from the chart context."
+              },
+              {
                 "name": "`xDomain`",
                 "type": "`[number, number]`",
                 "default": "`undefined`",
@@ -21238,6 +21274,12 @@
                 "description": "`label`",
                 "type": "`string`",
                 "default": "`dataKey`"
+              },
+              {
+                "name": "`formatValue`",
+                "description": "`formatValue`",
+                "type": "`ChartValueFormat`",
+                "default": "`undefined`"
               }
             ]
           },
@@ -21279,6 +21321,12 @@
                 "description": "`label`",
                 "type": "`string`",
                 "default": "`dataKey`"
+              },
+              {
+                "name": "`formatValue`",
+                "description": "`formatValue`",
+                "type": "`ChartValueFormat`",
+                "default": "`undefined`"
               }
             ]
           },
@@ -21326,6 +21374,12 @@
                 "description": "`label`",
                 "type": "`string`",
                 "default": "`dataKey`"
+              },
+              {
+                "name": "`formatValue`",
+                "description": "`formatValue`",
+                "type": "`ChartValueFormat`",
+                "default": "`undefined`"
               }
             ]
           },
@@ -21361,6 +21415,12 @@
                 "description": "`label`",
                 "type": "`string`",
                 "default": "`dataKey`"
+              },
+              {
+                "name": "`formatValue`",
+                "description": "`formatValue`",
+                "type": "`ChartValueFormat`",
+                "default": "`undefined`"
               }
             ]
           },
@@ -21525,6 +21585,12 @@
                 "description": "`downColor`",
                 "type": "`string`",
                 "default": "`'var(--astryx-color-error)'`"
+              },
+              {
+                "name": "`formatValue`",
+                "description": "`formatValue`",
+                "type": "`ChartValueFormat`",
+                "default": "`undefined`"
               }
             ]
           },
@@ -22205,6 +22271,12 @@
                 "description": "显式指定的 y 轴范围 `[min, max]`。一旦指定就以此为准，不额外加基线、也不留上下余量。"
               },
               {
+                "name": "`formatXValue`",
+                "type": "`ChartValueFormat`",
+                "default": "`undefined`",
+                "description": "`xKey` 下的值在提示框标题和隐藏数据表行头里怎么写。拿到每个 x 值（空值也算）、provider 的语言和历法；返回 `null` 或 `undefined` 读作「无数据」。不给时，有值就显示 `String(value)`。子组件从图表上下文读它。"
+              },
+              {
                 "name": "`xDomain`",
                 "type": "`[number, number]`",
                 "default": "`undefined`",
@@ -22371,7 +22443,7 @@
           },
           {
             "heading": "Tooltip (`ChartTooltip`)",
-            "text": "A tooltip displays details for the data row under the pointer: the x value as its heading and the series values in its rows. A `null` or `undefined` value reads as the translated \"No data\"; other values read as `String(value)`."
+            "text": "A tooltip displays details for the data row under the pointer: the x value as its heading and the series values in its rows. The heading uses the chart's `formatXValue` and each row uses its own series' `formatValue`; without a format, a `null` or `undefined` value reads as the translated \"No data\" and other values read as `String(value)`. A format that returns `null` or `undefined` also reads \"No data\", and a returned string, the empty string included, reads as given. When the chart draws more than one primary series, every row shows its series label, also when only one row resolves at the hovered x; a primary series that reads no data key adds no row.\n\n```ts\nconst series = [\n  line('revenue', { label: 'Revenue', formatValue: currency('$') }),\n  line('conversion', { label: 'Conversion', formatValue: percent }),\n]\n// <Chart :series=\"series\" :format-x-value=\"shortDate\" tooltip />\n```"
           },
           {
             "heading": "Swatch (`ChartSwatch`)",
@@ -22379,7 +22451,7 @@
           },
           {
             "heading": "Custom tooltip content",
-            "text": "When the default tooltip layout is not enough, customize the card content through the `#tooltip` slot on `<Chart>`. The slot exposes the active `xValue` and row details in `rows`:\n\n```vue\n<template>\n  <Chart :data=\"monthly\" x-key=\"month\" :series=\"series\" tooltip>\n    <template #tooltip=\"{ xValue, rows }\">\n      <div class=\"my-custom-tooltip\">\n        <strong>{{ xValue }}</strong>\n        <div v-for=\"row in asRows(rows)\" :key=\"row.key\">\n          <ChartSwatch :color=\"row.color\" variant=\"line\" />\n          {{ row.label }}: {{ money(row.value) }}\n        </div>\n      </div>\n    </template>\n  </Chart>\n</template>\n```"
+            "text": "When the default tooltip layout is not enough, customize the card content through the `#tooltip` slot on `<Chart>`. The slot exposes the raw active `xValue` and row details in `rows`; each row carries its raw `value` and `formattedValue`, the text the default card shows. With custom content the chart does not run `formatXValue` for the heading:\n\n```vue\n<template>\n  <Chart :data=\"monthly\" x-key=\"month\" :series=\"series\" tooltip>\n    <template #tooltip=\"{ xValue, rows }\">\n      <div class=\"my-custom-tooltip\">\n        <strong>{{ xValue }}</strong>\n        <div v-for=\"row in asRows(rows)\" :key=\"row.key\">\n          <ChartSwatch :color=\"row.color\" variant=\"line\" />\n          {{ row.label }}: {{ money(row.value) }}\n        </div>\n      </div>\n    </template>\n  </Chart>\n</template>\n```"
           },
           {
             "heading": "Colors",
@@ -22443,7 +22515,7 @@
           },
           {
             "heading": "Accessibility",
-            "text": "Charts include built-in accessibility features so screen reader users can understand chart content:\n\n- The root element has a `role=\"img\"` attribute.\n- The chart's accessible name prioritizes the `title` prop. When `title` is omitted, the component builds a semantic description from primary series and the x-axis field (such as \"Monthly Revenue and Cost trend\"). If only annotations are present, it falls back to \"Chart\".\n- The `subtitle` prop maps to the chart's accessible description.\n- When total data points (data rows × data columns) do not exceed 100 (`MAX_TABLE_POINTS`), the chart generates a visually hidden data table using `VisuallyHidden`. Screen readers can read exact values row by row. Above 100 points, the table is omitted to prevent excessive speech noise. Row headers show x values and cells show series values. A `null` or `undefined` value reads as the translated \"No data\"; other values read as `String(value)`, and an empty string stays blank."
+            "text": "Charts include built-in accessibility features so screen reader users can understand chart content:\n\n- The root element has a `role=\"img\"` attribute.\n- The chart's accessible name prioritizes the `title` prop. When `title` is omitted, the component builds a semantic description from primary series and the x-axis field (such as \"Monthly Revenue and Cost trend\"). If only annotations are present, it falls back to \"Chart\".\n- The `subtitle` prop maps to the chart's accessible description.\n- When total data points (data rows × data columns) do not exceed 100 (`MAX_TABLE_POINTS`), the chart generates a visually hidden data table using `VisuallyHidden`. Screen readers can read exact values row by row. Above 100 points, the table is omitted to prevent excessive speech noise. Row headers show x values (through `formatXValue`) and cells show series values (each column through the `formatValue` of the first primary series that reads it), so one row of one series reads the same in the tooltip and the table. Without a format, a `null` or `undefined` value reads as the translated \"No data\"; other values read as `String(value)`, and an empty string stays blank."
           },
           {
             "heading": "Server-side rendering",
@@ -22525,7 +22597,7 @@
           },
           {
             "heading": "提示框（ChartTooltip）",
-            "text": "鼠标悬停在图表上时，提示框会展示当前位置对应的数据明细：标题是 x 值，下面每行是一个系列的值。`null` 或 `undefined` 读作翻译好的「无数据」，其他值按 `String(value)` 显示。"
+            "text": "鼠标悬停在图表上时，提示框会展示当前位置对应的数据明细：标题是 x 值，下面每行是一个系列的值。标题用图表的 `formatXValue`，每行用自己系列的 `formatValue`；没有格式时，`null` 或 `undefined` 读作翻译好的「无数据」，其他值按 `String(value)` 显示。格式返回 `null` 或 `undefined` 同样读作「无数据」，返回字符串（空串也算）就照原样显示。图表画了不止一个主系列时，每行都带系列名，悬停处只算出一行也一样；不读任何数据列的主系列不占行。\n\n```ts\nconst series = [\n  line('revenue', { label: '收入', formatValue: currency('¥') }),\n  line('conversion', { label: '转化率', formatValue: percent }),\n]\n// <Chart :series=\"series\" :format-x-value=\"shortDate\" tooltip />\n```"
           },
           {
             "heading": "颜色色块（ChartSwatch）",
@@ -22533,7 +22605,7 @@
           },
           {
             "heading": "自定义提示框内容",
-            "text": "如果内置提示框的样式无法满足要求，可以通过 `<Chart>` 的 `#tooltip` 插槽自定义浮层内容。插槽向外暴露当前悬停的横坐标值 `xValue` 和各系列的数据明细 `rows`：\n\n```vue\n<template>\n  <Chart :data=\"monthly\" x-key=\"month\" :series=\"series\" tooltip>\n    <template #tooltip=\"{ xValue, rows }\">\n      <div class=\"my-custom-tooltip\">\n        <strong>{{ xValue }}</strong>\n        <div v-for=\"row in asRows(rows)\" :key=\"row.key\">\n          <ChartSwatch :color=\"row.color\" variant=\"line\" />\n          {{ row.label }}：{{ money(row.value) }}\n        </div>\n      </div>\n    </template>\n  </Chart>\n</template>\n```"
+            "text": "如果内置提示框的样式无法满足要求，可以通过 `<Chart>` 的 `#tooltip` 插槽自定义浮层内容。插槽向外暴露当前悬停的横坐标原始值 `xValue` 和各系列的数据明细 `rows`；每行带原始的 `value` 和默认卡片显示的文字 `formattedValue`。用自定义内容时图表不会为标题调用 `formatXValue`：\n\n```vue\n<template>\n  <Chart :data=\"monthly\" x-key=\"month\" :series=\"series\" tooltip>\n    <template #tooltip=\"{ xValue, rows }\">\n      <div class=\"my-custom-tooltip\">\n        <strong>{{ xValue }}</strong>\n        <div v-for=\"row in asRows(rows)\" :key=\"row.key\">\n          <ChartSwatch :color=\"row.color\" variant=\"line\" />\n          {{ row.label }}：{{ money(row.value) }}\n        </div>\n      </div>\n    </template>\n  </Chart>\n</template>\n```"
           },
           {
             "heading": "颜色",
@@ -22597,7 +22669,7 @@
           },
           {
             "heading": "无障碍",
-            "text": "图表在可访问性方面做了完善的无障碍设计，让视障人士通过读屏软件也能了解图表内容：\n\n- 整个图表根元素具有 `role=\"img\"` 角色属性。\n- 图表的无障碍名称优先使用传入的 `title` 属性；如果没有提供 `title`，系统会根据包含的主要系列与 x 轴字段自动拼接出清晰的语义名称（如「月度 收入和成本 走势」）；如果全是辅助标注线，则默认退化为「图表」。\n- 传入的 `subtitle` 会自动关联为图表的无障碍长描述。\n- 当数据点总数（数据行数 × 数据列数）不超过 100 个（即常量 `MAX_TABLE_POINTS`）时，图表会自动生成一份在视觉上完全隐藏的数据表格（通过 `VisuallyHidden` 隐藏在屏幕外）。读屏软件能够直接逐行朗读表格中的精准数据；如果数据量超过 100 点，则不会生成表格以避免造成大量无效的语音噪音。行标题是 x 值，单元格是各系列的值。`null` 或 `undefined` 读作翻译好的「无数据」，其他值按 `String(value)` 显示，空字符串仍留空。"
+            "text": "图表在可访问性方面做了完善的无障碍设计，让视障人士通过读屏软件也能了解图表内容：\n\n- 整个图表根元素具有 `role=\"img\"` 角色属性。\n- 图表的无障碍名称优先使用传入的 `title` 属性；如果没有提供 `title`，系统会根据包含的主要系列与 x 轴字段自动拼接出清晰的语义名称（如「月度 收入和成本 走势」）；如果全是辅助标注线，则默认退化为「图表」。\n- 传入的 `subtitle` 会自动关联为图表的无障碍长描述。\n- 当数据点总数（数据行数 × 数据列数）不超过 100 个（即常量 `MAX_TABLE_POINTS`）时，图表会自动生成一份在视觉上完全隐藏的数据表格（通过 `VisuallyHidden` 隐藏在屏幕外）。读屏软件能够直接逐行朗读表格中的精准数据；如果数据量超过 100 点，则不会生成表格以避免造成大量无效的语音噪音。行标题是 x 值（用 `formatXValue`），单元格是各系列的值（每列用第一个读它的主系列的 `formatValue`），所以同一行同一系列的提示框文字和表格文字一致。没有格式时 `null` 或 `undefined` 读作翻译好的「无数据」，其他值按 `String(value)` 显示，空字符串仍留空。"
           },
           {
             "heading": "服务端渲染",

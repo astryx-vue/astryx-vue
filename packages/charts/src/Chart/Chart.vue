@@ -1,15 +1,17 @@
 <script setup lang="ts">
+import type { ChartValueFormat } from '../types.js'
+import type { ValueTextContext } from '../valueText.js'
 import type { ChartProps, ChartSlots } from './types.js'
 import { Text, useLocale, VisuallyHidden } from '@astryx-vue/core'
 import { computed, provide } from 'vue'
 import ChartLegend from '../ChartLegend/ChartLegend.vue'
 import ChartTooltip from '../ChartTooltip/ChartTooltip.vue'
-import { chartContextKey } from '../context.js'
+import { chartContextKey, chartValueTextKey } from '../context.js'
 import { formatList } from '../formatters.js'
 import { deriveLegendItems } from '../legend.js'
 import { useChartMessages } from '../messages.js'
 import { isUtilityMarkType } from '../types.js'
-import { resolveValueText } from '../valueText.js'
+import { formatValueText } from '../valueText.js'
 import ChartMarks from './ChartMarks.js'
 import ChartOverlayHost from './ChartOverlayHost.js'
 import { MAX_TABLE_POINTS } from './types.js'
@@ -26,6 +28,7 @@ const props = withDefaults(defineProps<ChartProps>(), {
   yBaseline: 'auto',
   yDomain: undefined,
   xDomain: undefined,
+  formatXValue: undefined,
   legend: false,
   tooltip: false,
   title: undefined,
@@ -49,7 +52,15 @@ function setContainerRef(element: unknown): void {
 provide(chartContextKey, chart)
 
 const t = useChartMessages()
-const { locale } = useLocale()
+const { locale, calendar } = useLocale()
+
+/** 提示框和隐藏数据表共用的格式化上下文，在图表根解析一次。 */
+const textContext = computed<ValueTextContext>(() => ({
+  noDataText: t('@astryx.chart.noData'),
+  locale: locale.value,
+  calendar: calendar.value,
+}))
+provide(chartValueTextKey, textContext)
 
 const primarySeries = computed(() => props.series.filter(s => !isUtilityMarkType(s.type)))
 
@@ -68,16 +79,30 @@ const accessibleLabel = computed(() => {
   })
 })
 
-const tableKeys = computed(() => Array.from(new Set(primarySeries.value.flatMap(s => s.dataKeys))))
+/**
+ * 数据表每一列用的格式。两个系列可以读同一列，这时列用第一个系列的格式，
+ * 后面那个系列的提示框文字可能和表里不同。
+ */
+const tableColumnFormats = computed(() => {
+  const formats = new Map<string, ChartValueFormat | undefined>()
+  for (const series of primarySeries.value) {
+    for (const key of series.dataKeys) {
+      if (!formats.has(key))
+        formats.set(key, series.formatValue)
+    }
+  }
+  return formats
+})
+const tableKeys = computed(() => Array.from(tableColumnFormats.value.keys()))
 
 /** 数据量小的时候额外给一张表；点太多就成了噪音，只留名字。 */
 const showDataTable = computed(() => props.data.length > 0
   && tableKeys.value.length > 0
   && props.data.length * tableKeys.value.length <= MAX_TABLE_POINTS)
 
-/** 表格单元格里怎么显示一个值：空值读作「无数据」，和提示框一致。 */
-function tableCell(value: unknown): string {
-  return resolveValueText(value, t('@astryx.chart.noData'))
+/** 表格单元格里怎么显示一个值：用这一列（或 x 列）的格式，空值读作「无数据」，和提示框一致。 */
+function tableCell(value: unknown, format: ChartValueFormat | undefined): string {
+  return formatValueText(value, format, textContext.value)
 }
 
 const legendConfig = computed(() => props.legend === true ? {} : props.legend || null)
@@ -230,13 +255,13 @@ defineExpose({ element: containerRef })
               :key="index"
             >
               <th scope="row">
-                {{ tableCell(row[xKey]) }}
+                {{ tableCell(row[xKey], formatXValue) }}
               </th>
               <td
                 v-for="key in tableKeys"
                 :key="key"
               >
-                {{ tableCell(row[key]) }}
+                {{ tableCell(row[key], tableColumnFormats.get(key)) }}
               </td>
             </tr>
           </tbody>

@@ -1,5 +1,5 @@
 import type { CurveFactory } from 'd3-shape'
-import type { ResolvedPoint, SeriesDef } from '../types.js'
+import type { ChartValueFormat, ResolvedPoint, SeriesDef } from '../types.js'
 import { curveLinear, curveMonotoneX, curveNatural, curveStep, line as d3Line } from 'd3-shape'
 import { h } from 'vue'
 import { seriesFill } from '../markColor.js'
@@ -21,6 +21,11 @@ export interface LineOptions {
   strokeWidth?: number
   dots?: boolean
   label?: string
+  /**
+   * 这个系列的值在提示框和隐藏数据表里怎么写。拿到每个值（空值也算）、provider 的语言和历法；
+   * 返回 `null` 或 `undefined` 读作「无数据」。
+   */
+  formatValue?: ChartValueFormat
 }
 
 /** 两个坐标都有限的点才画得出来。 */
@@ -49,6 +54,7 @@ export function line(dataKey: string, options: LineOptions = {}): SeriesDef {
     dataKeys: [dataKey],
     color,
     label: options.label ?? dataKey,
+    formatValue: options.formatValue,
     layout: dots ? { xOverhang: dotRadius } : {},
 
     resolve(ctx): ResolvedPoint[] {

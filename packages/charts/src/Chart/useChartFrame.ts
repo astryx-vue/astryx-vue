@@ -197,6 +197,9 @@ export function useChartFrame(props: ChartProps): ChartFrame {
     get resolved() {
       return layout.value.resolved
     },
+    get formatXValue() {
+      return props.formatXValue
+    },
     onPointer,
     registerOverlay,
     svgRef,

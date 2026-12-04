@@ -138,6 +138,7 @@ declare function line(dataKey: string, options?: LineOptions): SeriesDef
 | `strokeWidth` | `number` | `2` | 线条粗细（像素）。 |
 | `dots` | `boolean` | `false` | 是否在每个数据点上画出实体小圆点。 |
 | `label` | `string` | `dataKey` | 图例和提示框中展示的可读名称。 |
+| `formatValue` | `ChartValueFormat` | `undefined` | 这个系列的值在提示框和隐藏数据表里怎么写。拿到每个值（空值也算）、provider 的语言和历法；返回 `null` 或 `undefined` 读作「无数据」。 |
 
 ### 柱状（bar）
 
@@ -155,6 +156,7 @@ declare function bar(dataKey: string, options?: BarOptions): SeriesDef
 | `stack` | `string` | `undefined` | 堆叠分组名称。相同 `stack` 的系列会自底向上累加堆叠。 |
 | `group` | `string` | `undefined` | 并排分组名称。相同 `group` 的系列会在每个类目下并排排列。 |
 | `label` | `string` | `dataKey` | 图例和提示框中展示的可读名称。 |
+| `formatValue` | `ChartValueFormat` | `undefined` | 这个系列的值在提示框和隐藏数据表里怎么写。拿到每个值（空值也算）、provider 的语言和历法；返回 `null` 或 `undefined` 读作「无数据」。 |
 
 <DemoExample
   :demo="chartsBar"
@@ -180,6 +182,7 @@ declare function area(dataKey: string, options?: AreaOptions): SeriesDef
 | `gradient` | `boolean` | `false` | 是否使用垂直渐变填充。 |
 | `stroke` | `boolean` | `true` | 是否在面积顶部画出边缘描边。 |
 | `label` | `string` | `dataKey` | 图例和提示框中展示的可读名称。 |
+| `formatValue` | `ChartValueFormat` | `undefined` | 这个系列的值在提示框和隐藏数据表里怎么写。拿到每个值（空值也算）、provider 的语言和历法；返回 `null` 或 `undefined` 读作「无数据」。 |
 
 <DemoExample
   :demo="chartsStackedArea"
@@ -203,6 +206,7 @@ declare function dot(dataKey: string, options?: DotOptions): SeriesDef
 | `opacity` | `number` | `0.8` | 圆点透明度。 |
 | `dodge` | `boolean` | `false` | 当多个点落在同一个 x 坐标时，是否在水平方向上稍微错开位置，避免重叠遮挡。 |
 | `label` | `string` | `dataKey` | 图例和提示框中展示的可读名称。 |
+| `formatValue` | `ChartValueFormat` | `undefined` | 这个系列的值在提示框和隐藏数据表里怎么写。拿到每个值（空值也算）、provider 的语言和历法；返回 `null` 或 `undefined` 读作「无数据」。 |
 
 <DemoExample
   :demo="chartsDot"
@@ -292,6 +296,7 @@ declare function candlestick(options: CandlestickOptions): SeriesDef
 | `close` | `string` | **必填** | 收盘价字段名。 |
 | `upColor` | `string` | `'var(--astryx-color-success)'` | 阳线（收盘价高于或等于开盘价）的颜色。 |
 | `downColor` | `string` | `'var(--astryx-color-error)'` | 阴线（收盘价低于开盘价）的颜色。 |
+| `formatValue` | `ChartValueFormat` | `undefined` | 这个系列的值在提示框和隐藏数据表里怎么写。拿到每个值（空值也算）、provider 的语言和历法；返回 `null` 或 `undefined` 读作「无数据」。 |
 
 <DemoExample
   :demo="chartsCandlestick"
@@ -341,7 +346,15 @@ declare function candlestick(options: CandlestickOptions): SeriesDef
 
 ### 提示框（ChartTooltip）
 
-鼠标悬停在图表上时，提示框会展示当前位置对应的数据明细：标题是 x 值，下面每行是一个系列的值。`null` 或 `undefined` 读作翻译好的「无数据」，其他值按 `String(value)` 显示。
+鼠标悬停在图表上时，提示框会展示当前位置对应的数据明细：标题是 x 值，下面每行是一个系列的值。标题用图表的 `formatXValue`，每行用自己系列的 `formatValue`；没有格式时，`null` 或 `undefined` 读作翻译好的「无数据」，其他值按 `String(value)` 显示。格式返回 `null` 或 `undefined` 同样读作「无数据」，返回字符串（空串也算）就照原样显示。图表画了不止一个主系列时，每行都带系列名，悬停处只算出一行也一样；不读任何数据列的主系列不占行。
+
+```ts
+const series = [
+  line('revenue', { label: '收入', formatValue: currency('¥') }),
+  line('conversion', { label: '转化率', formatValue: percent }),
+]
+// <Chart :series="series" :format-x-value="shortDate" tooltip />
+```
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -361,7 +374,7 @@ declare function candlestick(options: CandlestickOptions): SeriesDef
 
 ### 自定义提示框内容
 
-如果内置提示框的样式无法满足要求，可以通过 `<Chart>` 的 `#tooltip` 插槽自定义浮层内容。插槽向外暴露当前悬停的横坐标值 `xValue` 和各系列的数据明细 `rows`：
+如果内置提示框的样式无法满足要求，可以通过 `<Chart>` 的 `#tooltip` 插槽自定义浮层内容。插槽向外暴露当前悬停的横坐标原始值 `xValue` 和各系列的数据明细 `rows`；每行带原始的 `value` 和默认卡片显示的文字 `formattedValue`。用自定义内容时图表不会为标题调用 `formatXValue`：
 
 ```vue
 <template>
@@ -710,7 +723,7 @@ x 轴在预热阶段从 `[0, max(x, 1)]` 扩展；达到 `xWindow` 后变为 `[x
 - 整个图表根元素具有 `role="img"` 角色属性。
 - 图表的无障碍名称优先使用传入的 `title` 属性；如果没有提供 `title`，系统会根据包含的主要系列与 x 轴字段自动拼接出清晰的语义名称（如「月度 收入和成本 走势」）；如果全是辅助标注线，则默认退化为「图表」。
 - 传入的 `subtitle` 会自动关联为图表的无障碍长描述。
-- 当数据点总数（数据行数 × 数据列数）不超过 100 个（即常量 `MAX_TABLE_POINTS`）时，图表会自动生成一份在视觉上完全隐藏的数据表格（通过 `VisuallyHidden` 隐藏在屏幕外）。读屏软件能够直接逐行朗读表格中的精准数据；如果数据量超过 100 点，则不会生成表格以避免造成大量无效的语音噪音。行标题是 x 值，单元格是各系列的值。`null` 或 `undefined` 读作翻译好的「无数据」，其他值按 `String(value)` 显示，空字符串仍留空。
+- 当数据点总数（数据行数 × 数据列数）不超过 100 个（即常量 `MAX_TABLE_POINTS`）时，图表会自动生成一份在视觉上完全隐藏的数据表格（通过 `VisuallyHidden` 隐藏在屏幕外）。读屏软件能够直接逐行朗读表格中的精准数据；如果数据量超过 100 点，则不会生成表格以避免造成大量无效的语音噪音。行标题是 x 值（用 `formatXValue`），单元格是各系列的值（每列用第一个读它的主系列的 `formatValue`），所以同一行同一系列的提示框文字和表格文字一致。没有格式时 `null` 或 `undefined` 读作翻译好的「无数据」，其他值按 `String(value)` 显示，空字符串仍留空。
 
 ## 服务端渲染
 
