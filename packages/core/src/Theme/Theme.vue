@@ -8,6 +8,7 @@ import { reducedMotionMarkProps } from '../motion/reducedMotionMark.js'
 import { systemSchemeKey, themeContextKey, themeNestingKey } from './context.js'
 import { isDefinedTheme, neutralTheme } from './defineTheme.js'
 import { resolveKnobs } from './motionKnobs.js'
+import { setsCoreColors } from './ownColors.js'
 import { useRootScheme } from './rootScheme.js'
 import { ThemeStyle } from './themeStyleTag.js'
 import { useThemeRootSync } from './useThemeRootSync.js'
@@ -58,7 +59,16 @@ provide(themeContextKey, computed(() => ({
   theme: applied.value ?? neutralTheme,
   mode: props.mode,
 })))
-const syntax = computed(() => ownTheme.value?.syntax ?? parentSyntax?.value ?? null)
+// An outer theme's syntax palette stops at a theme that sets Core color
+// tokens: code inside takes this theme's own palette, or Core's (ownColors.ts).
+const syntax = computed(() => {
+  const theme = ownTheme.value
+  if (theme?.syntax)
+    return theme.syntax
+  if (theme && setsCoreColors(theme.tokens, theme.adaptationRules))
+    return null
+  return parentSyntax?.value ?? null
+})
 if (parentSyntax || ownTheme.value?.syntax)
   provide(syntaxThemeKey, syntax)
 

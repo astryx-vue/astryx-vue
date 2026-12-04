@@ -16,6 +16,8 @@ import { themeApply, themeNested, themeSwitcher } from '../../../../components/d
 
 token 名可以用原版的 `--color-accent`，也可以用这个包的 `--astryx-color-accent`。`[浅色, 深色]` 会写成 `light-dark()`。`mode` 默认是 `system`，也可以是 `light` 或 `dark`。`system` 的 Theme 取外面页面的明暗：先看页面根的 `color-scheme`，没有就看 `<meta name="color-scheme">`；根上两种都写了（`reset.css` 就这样写）时才看读者的系统设置。它自己不声明配色，所以宿主把页面画成深色时，里面也跟着是深色主题。被强制了浅色或深色的 `Theme` 包着时，里面的 `system` 又回到跟随读者。详见[深色模式](/guide/dark-mode)。最外层的 `Theme` 会把 `data-astryx-theme` 和 `data-astryx-color-mode` 同步到 `document.documentElement`，嵌套的不会。
 
+嵌套的 `Theme` 会继承它的主题没写的 token。没写任何颜色 token 的主题（比如只改组件样式的）沿用外面的颜色。写了 Core 颜色 token 的主题（自己写、通过 `extends` 继承或在自适应规则里写都算），没写的那些颜色 token 取 Core 自己的值，并按这个 `Theme` 自己的明暗模式取，不再沿用外层主题的；应用在页面根上给 Core 颜色 token 设的值也进不到里面。外层主题的代码高亮配色也在这里停下：里面的代码用这个主题自己的 `syntax`，没有就用 Core 的高亮配色。
+
 主题对象上的 `syntax` 给这棵子树里的代码上色。更近的 `SyntaxTheme` 优先。从 `@astryx-vue/core/Theme` 引入。
 
 ```vue

@@ -16,6 +16,8 @@ import { themeApply, themeNested, themeSwitcher } from '../../../../components/d
 
 Token names are the upstream names (`--color-accent`) or this package's names (`--astryx-color-accent`). A `[light, dark]` tuple becomes `light-dark()`. `mode` is `system` by default, or `light` / `dark`. A `system` Theme takes the light or dark scheme of the page around it: the page root's `color-scheme`, else its `<meta name="color-scheme">`, and the reader's setting when the root names both (`reset.css` does). It declares no scheme of its own, so a host that draws the page dark gets the dark theme inside too. Under a `Theme` that forces light or dark, a `system` Theme follows the reader again. See [Dark mode](/en/guide/dark-mode). The outermost `Theme` also writes `data-astryx-theme` and `data-astryx-color-mode` on `document.documentElement`. Nested themes do not.
 
+A nested `Theme` inherits every token its theme does not set. A theme that sets no color token, such as one that only styles components, keeps the colors around it. A theme that sets any of Core's color tokens (itself, through `extends`, or in an adaptation rule) takes Core's own value, in its own color mode, for each color token it leaves unset, instead of the outer theme's; values an app sets for Core's color tokens on the page root do not reach inside it either. An outer theme's syntax colors stop there too: code inside uses that theme's `syntax`, or Core's syntax colors without one.
+
 `syntax` on the theme object sets code colors for the subtree. A closer `SyntaxTheme` wins. Import the component from `@astryx-vue/core/Theme`.
 
 ```vue
