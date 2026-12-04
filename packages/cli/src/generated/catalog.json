@@ -19921,6 +19921,11 @@
                 "name": "`table-row-expand`",
                 "description": "`table-row-expand`",
                 "default": "`chevronRight`，展开时转 90°"
+              },
+              {
+                "name": "`list-reorder-handle`",
+                "description": "`list-reorder-handle`",
+                "default": "`menu`，小号"
               }
             ]
           }
@@ -19946,6 +19951,10 @@
               {
                 "name": "`table-row-expand`",
                 "description": "`table-row-expand`"
+              },
+              {
+                "name": "`list-reorder-handle`",
+                "description": "`list-reorder-handle`"
               }
             ]
           }
@@ -64072,7 +64081,7 @@
                 "name": "`reorderable`",
                 "type": "`Reorderable`",
                 "default": "—",
-                "description": "The object from `useReorderable` or `createReorderable`. With it, each `ListItem` with an `itemKey` that the object lets move ends with a reorder handle: hold then drag under a finger, drag under a mouse, or press it and use the arrow keys. Without it the list loads none of the reorder code."
+                "description": "The object from `useReorderable` or `createReorderable`. With it, each `ListItem` with an `itemKey` that the object lets move gets a reorder handle, at its end unless the object's `handle.placement` is `'start'`: hold then drag under a finger, drag under a mouse, or press it and use the arrow keys. With `handle.revealBehavior` `'adaptive'` it shows while the row is hovered or focused and hangs outside the row's text; the list takes that room from its container's padding. Without it the list loads none of the reorder code."
               },
               {
                 "name": "`start`",
@@ -64239,7 +64248,7 @@
                 "name": "`reorderable`",
                 "type": "`Reorderable`",
                 "default": "—",
-                "description": "`useReorderable` 或 `createReorderable` 返回的对象。传了它，每个带 `itemKey`、且对象允许移动的 `ListItem` 末尾都有一个重排手柄：手指按住再拖，鼠标直接拖，或者点一下再用方向键挪。不传时列表一点重排代码都不加载。"
+                "description": "`useReorderable` 或 `createReorderable` 返回的对象。传了它，每个带 `itemKey`、且对象允许移动的 `ListItem` 都有一个重排手柄，默认在末尾，对象的 `handle.placement` 为 `'start'` 时在开头：手指按住再拖，鼠标直接拖，或者点一下再用方向键挪。`handle.revealBehavior` 为 `'adaptive'` 时，它在行悬停或含焦点时才显示，挂在行文字外面，列表从容器的内边距里借出这块位置。不传时列表一点重排代码都不加载。"
               },
               {
                 "name": "`start`",
@@ -87993,8 +88002,8 @@
         "zh": "`useReorderable` 让列表的行可以调整顺序。在 `setup` 里调用一次，把结果交给 `List` 的 `reorderable`，再给每个 `ListItem` 一个来自数据的 `itemKey`。带键的行末尾就会出现一个拖动手柄。"
       },
       "usage": {
-        "en": "`useReorderable` makes a list's rows reorderable. Call it once in `setup`, pass the result to `List`'s `reorderable`, and give each `ListItem` an `itemKey` from your data. Each row with a key then ends with a handle.\n\n```ts\nimport { useReorderable } from '@astryx-vue/core'\n```\n\n```vue\n<script setup lang=\"ts\">\nimport { useReorderable } from '@astryx-vue/core'\nimport { List, ListItem } from '@astryx-vue/core/List'\nimport { ref } from 'vue'\n\nconst items = ref([{ id: 'a', label: 'Inbox' }, { id: 'b', label: 'Sent' }])\n\nconst reorderable = useReorderable<string>({\n  onReorder: ({ key, to }) => {\n    const moved = items.value.find(item => item.id === key)!\n    const next = items.value.filter(item => item.id !== key)\n    next.splice(to, 0, moved)\n    items.value = next\n  },\n})\n</script>\n\n<template>\n  <List :reorderable=\"reorderable\">\n    <ListItem v-for=\"item in items\" :key=\"item.id\" :item-key=\"item.id\" :label=\"item.label\" />\n  </List>\n</template>\n```\n\n`onReorder` is called once per committed move with the moved row's key and its index after the move. Apply it by rendering the items in the new order. An order you keep sends the rows back to their places.\n\n- **Finger**: hold a handle still for a moment, then drag. A flick on the handle still scrolls. The row stays in its place, dimmed, while a copy follows the finger and an accent line marks where it would land. The other rows stay still, the page scrolls near its edges, and on release the rows glide to their new places. A pen held still where the primary pointer is coarse does the same.\n- **Mouse**: drag a handle once it moves 4 px. The rows take their places without motion. A cancelled drag puts everything back at once.\n- **Keyboard and taps**: without a drag, the handle toggles reorder mode for its row (a click, Space or Enter). Each arrow key moves the row one place at once, and Escape or Done ends the mode, keeping the moves. A hint below the handle shows Move up, Move down and Done as buttons, so taps alone reorder too.\n- **Screen readers**: each move is announced with the row's place and its neighbours once it lands. A move into a row that keeps its place is refused and announced.\n\nA row that `isReorderable` rejects shows no handle. Rows it rejects at either end of the list also bound the others: nothing drops beyond them.\n\nTo start reorder mode from your own UI, such as a Move item in a row's menu, call `reorderable.start(key)`. The focus moves to that row's handle. A key that cannot move or is not mounted does nothing and warns in development.\n\n`options` may be a ref or a getter: each move reads its latest value, so a new `onReorder` needs no new object. Outside a component, use `createReorderable(options)`, which takes the same plain options and returns the same object.\n\nThe reorder code ships with this function: a list without `reorderable` loads none of it.",
-        "zh": "`useReorderable` 让列表的行可以调整顺序。在 `setup` 里调用一次，把结果交给 `List` 的 `reorderable`，再给每个 `ListItem` 一个来自数据的 `itemKey`。带键的行末尾就会出现一个拖动手柄。\n\n```ts\nimport { useReorderable } from '@astryx-vue/core'\n```\n\n```vue\n<script setup lang=\"ts\">\nimport { useReorderable } from '@astryx-vue/core'\nimport { List, ListItem } from '@astryx-vue/core/List'\nimport { ref } from 'vue'\n\nconst items = ref([{ id: 'a', label: '收件箱' }, { id: 'b', label: '已发送' }])\n\nconst reorderable = useReorderable<string>({\n  onReorder: ({ key, to }) => {\n    const moved = items.value.find(item => item.id === key)!\n    const next = items.value.filter(item => item.id !== key)\n    next.splice(to, 0, moved)\n    items.value = next\n  },\n})\n</script>\n\n<template>\n  <List :reorderable=\"reorderable\">\n    <ListItem v-for=\"item in items\" :key=\"item.id\" :item-key=\"item.id\" :label=\"item.label\" />\n  </List>\n</template>\n```\n\n每完成一次移动，`onReorder` 被调用一次，告诉你被挪的那一行的键，和它挪完以后的位置（下标）。你按新顺序把数据渲染出来就行。如果你不改顺序，行会回到原位。\n\n- **手指**：在手柄上按住不动一小会儿，再拖。在手柄上快速一划还是滚动页面。被拿起的行留在原位、变淡，一份副本跟着手指走，一条强调色的线标出它会落在哪。其他行不动；拖到页面边缘附近会自动滚动；松手后各行滑到新位置。主指针是粗指针（触屏）时，手写笔按住不动也一样。\n- **鼠标**：按住手柄移动超过 4 像素就开始拖。各行直接落到新位置，不带动画。拖动被取消时一切立刻复原。\n- **键盘和点按**：不拖的话，点一下手柄（或按空格、回车）就进入这一行的重排模式。每按一次方向键，行立刻挪一格；按 Escape 或点「完成」退出，挪过的都保留。手柄下方会出现一个提示条，上面有「上移」「下移」「完成」三个按钮，光靠点按也能排。\n- **读屏**：每次挪动落定后，会播报这一行现在排第几、前后是谁。往一个不能动的行挪会被拒绝，也会播报。\n\n`isReorderable` 不允许移动的行没有手柄。位于列表两头的这种行还会框住别的行：谁也不能越过它们落下。\n\n想从你自己的界面进入重排模式（比如行菜单里的「移动」），调用 `reorderable.start(key)`，焦点会移到那一行的手柄上。键对应的行不能动或者没挂载时什么也不做，开发环境下会给警告。\n\n`options` 可以是 ref 或 getter：每次移动都读它的最新值，换一个 `onReorder` 不需要重建对象。在组件外面用 `createReorderable(options)`，它接受同样的普通配置，返回同样的对象。\n\n重排的代码跟着这个函数走：没传 `reorderable` 的列表一点都不加载。"
+        "en": "`useReorderable` makes a list's rows reorderable. Call it once in `setup`, pass the result to `List`'s `reorderable`, and give each `ListItem` an `itemKey` from your data. Each row with a key then ends with a handle.\n\n```ts\nimport { useReorderable } from '@astryx-vue/core'\n```\n\n```vue\n<script setup lang=\"ts\">\nimport { useReorderable } from '@astryx-vue/core'\nimport { List, ListItem } from '@astryx-vue/core/List'\nimport { ref } from 'vue'\n\nconst items = ref([{ id: 'a', label: 'Inbox' }, { id: 'b', label: 'Sent' }])\n\nconst reorderable = useReorderable<string>({\n  onReorder: ({ key, to }) => {\n    const moved = items.value.find(item => item.id === key)!\n    const next = items.value.filter(item => item.id !== key)\n    next.splice(to, 0, moved)\n    items.value = next\n  },\n})\n</script>\n\n<template>\n  <List :reorderable=\"reorderable\">\n    <ListItem v-for=\"item in items\" :key=\"item.id\" :item-key=\"item.id\" :label=\"item.label\" />\n  </List>\n</template>\n```\n\n`onReorder` is called once per committed move with the moved row's key and its index after the move. Apply it by rendering the items in the new order. An order you keep sends the rows back to their places.\n\n- **Finger**: hold a handle still for a moment, then drag. A flick on the handle still scrolls. The row stays in its place, dimmed, while a copy follows the finger and an accent line marks where it would land. The other rows stay still, the page scrolls near its edges, and on release the rows glide to their new places. A pen held still where the primary pointer is coarse does the same.\n- **Mouse**: drag a handle once it moves 4 px. On release the rows glide to their new places, as under a finger. A cancelled drag puts everything back at once.\n- **Keyboard and taps**: without a drag, the handle toggles reorder mode for its row (a click, Space or Enter). Each arrow key moves the row one place at once, and Escape or Done ends the mode, keeping the moves. A hint below the handle shows Move up, Move down and Done as buttons, so taps alone reorder too.\n- **Screen readers**: each move is announced with the row's place and its neighbours once it lands. A move into a row that keeps its place is refused and announced.\n\nA row that `isReorderable` rejects shows no handle. Rows it rejects at either end of the list also bound the others: nothing drops beyond them.\n\nThe handle is a grip icon, the theme's `list-reorder-handle` slot, with a target of at least 24 px around it. `handle: { placement: 'start' }` puts it before each row's content instead of after it; a row that stays put then keeps its neighbours' room, so the labels line up. `handle: { revealBehavior: 'adaptive' }` shows it only while its row is hovered or focused, where the primary pointer is fine. It then hangs outside the row's text, and the list takes that room from its container's padding. Under a coarse pointer, under `edge` `'outset'` or `'bleed'`, and after a list marker at the start, it sits inside the row.\n\nTo start reorder mode from your own UI, such as a Move item in a row's menu, call `reorderable.start(key)`. The focus moves to that row's handle. A key that cannot move or is not mounted does nothing and warns in development.\n\n`options` may be a ref or a getter: each move reads its latest value, so a new `onReorder` needs no new object. Outside a component, use `createReorderable(options)`, which takes the same plain options and returns the same object.\n\nThe reorder code ships with this function: a list without `reorderable` loads none of it.",
+        "zh": "`useReorderable` 让列表的行可以调整顺序。在 `setup` 里调用一次，把结果交给 `List` 的 `reorderable`，再给每个 `ListItem` 一个来自数据的 `itemKey`。带键的行末尾就会出现一个拖动手柄。\n\n```ts\nimport { useReorderable } from '@astryx-vue/core'\n```\n\n```vue\n<script setup lang=\"ts\">\nimport { useReorderable } from '@astryx-vue/core'\nimport { List, ListItem } from '@astryx-vue/core/List'\nimport { ref } from 'vue'\n\nconst items = ref([{ id: 'a', label: '收件箱' }, { id: 'b', label: '已发送' }])\n\nconst reorderable = useReorderable<string>({\n  onReorder: ({ key, to }) => {\n    const moved = items.value.find(item => item.id === key)!\n    const next = items.value.filter(item => item.id !== key)\n    next.splice(to, 0, moved)\n    items.value = next\n  },\n})\n</script>\n\n<template>\n  <List :reorderable=\"reorderable\">\n    <ListItem v-for=\"item in items\" :key=\"item.id\" :item-key=\"item.id\" :label=\"item.label\" />\n  </List>\n</template>\n```\n\n每完成一次移动，`onReorder` 被调用一次，告诉你被挪的那一行的键，和它挪完以后的位置（下标）。你按新顺序把数据渲染出来就行。如果你不改顺序，行会回到原位。\n\n- **手指**：在手柄上按住不动一小会儿，再拖。在手柄上快速一划还是滚动页面。被拿起的行留在原位、变淡，一份副本跟着手指走，一条强调色的线标出它会落在哪。其他行不动；拖到页面边缘附近会自动滚动；松手后各行滑到新位置。主指针是粗指针（触屏）时，手写笔按住不动也一样。\n- **鼠标**：按住手柄移动超过 4 像素就开始拖。松手后各行像手指拖动时一样滑到新位置。拖动被取消时一切立刻复原。\n- **键盘和点按**：不拖的话，点一下手柄（或按空格、回车）就进入这一行的重排模式。每按一次方向键，行立刻挪一格；按 Escape 或点「完成」退出，挪过的都保留。手柄下方会出现一个提示条，上面有「上移」「下移」「完成」三个按钮，光靠点按也能排。\n- **读屏**：每次挪动落定后，会播报这一行现在排第几、前后是谁。往一个不能动的行挪会被拒绝，也会播报。\n\n`isReorderable` 不允许移动的行没有手柄。位于列表两头的这种行还会框住别的行：谁也不能越过它们落下。\n\n手柄是一个握把图标（主题的 `list-reorder-handle` 槽位），四周至少有 24 像素的点按范围。`handle: { placement: 'start' }` 把它放到每行内容前面；这时不能动的行会留出邻居手柄的位置，各行的标签对齐。`handle: { revealBehavior: 'adaptive' }` 让它在主指针是细指针时只在行悬停或含焦点时显示，挂在行文字外面，列表从容器的内边距里借出这块位置。粗指针下、`edge` 为 `'outset'` 或 `'bleed'` 时，以及有列表标记且手柄在行首时，它留在行里。\n\n想从你自己的界面进入重排模式（比如行菜单里的「移动」），调用 `reorderable.start(key)`，焦点会移到那一行的手柄上。键对应的行不能动或者没挂载时什么也不做，开发环境下会给警告。\n\n`options` 可以是 ref 或 getter：每次移动都读它的最新值，换一个 `onReorder` 不需要重建对象。在组件外面用 `createReorderable(options)`，它接受同样的普通配置，返回同样的对象。\n\n重排的代码跟着这个函数走：没传 `reorderable` 的列表一点都不加载。"
       },
       "practices": {
         "en": [
@@ -88039,6 +88048,12 @@
                 "type": "`(key: TKey) => boolean`",
                 "default": "—",
                 "description": "Whether the item with this key can move. An item it rejects shows no handle and cannot be picked up; one at either end of the list also bounds the others, so nothing drops beyond it and a keyboard move into it is refused. Every item moves without it."
+              },
+              {
+                "name": "`options.handle`",
+                "type": "`{ placement?: 'start' | 'end', revealBehavior?: 'always' | 'adaptive' }`",
+                "default": "—",
+                "description": "Where each item's handle sits and when it shows. `placement` is `'end'` (the default, after the item's content) or `'start'` (before it). `revealBehavior` `'always'` gives the handle its own place, always shown; `'adaptive'` shows it while its item is hovered or holds the focus where the primary pointer is fine, and always where it is coarse. A handle that shows only on hover or focus hangs outside the item's text, so the text keeps its place, and the list takes that room from its container's padding. Without it, `List` and `TransferList` use `'always'`."
               }
             ]
           },
@@ -88074,6 +88089,12 @@
                 "type": "`(key: TKey) => boolean`",
                 "default": "—",
                 "description": "这个键对应的项能不能动。不能动的项没有手柄，也拿不起来；它在列表两头时还会框住别的项，谁也不能越过它落下，键盘往它那里挪会被拒绝。不传时每一项都能动。"
+              },
+              {
+                "name": "`options.handle`",
+                "type": "`{ placement?: 'start' | 'end', revealBehavior?: 'always' | 'adaptive' }`",
+                "default": "—",
+                "description": "每一项的手柄放在哪、什么时候显示。`placement` 为 `'end'`（默认，在内容之后）或 `'start'`（在内容之前）。`revealBehavior` 为 `'always'` 时手柄占自己的位置、一直显示；为 `'adaptive'` 时，主指针是细指针就只在这一项悬停或含焦点时显示，粗指针下一直显示。只在悬停或焦点时显示的手柄挂在文字外面，文字不挪，列表从容器的内边距里借出这块位置。不传时 `List` 和 `TransferList` 用 `'always'`。"
               }
             ]
           },

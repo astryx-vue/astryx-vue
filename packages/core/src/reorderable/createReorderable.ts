@@ -18,6 +18,27 @@ export interface ReorderMove<TKey extends string | number = string | number, TTo
   readonly to: TTo
 }
 
+/** Where each item's reorder handle sits and when it shows. */
+export interface ReorderHandleOptions {
+  /**
+   * The edge of each item that the handle sits at: `'end'`, after the item's
+   * content, or `'start'`, before it.
+   * @default 'end'
+   */
+  readonly placement?: 'start' | 'end'
+  /**
+   * How the handle reveals itself. `'always'`: it takes its own place in its
+   * item, and its grip always shows. `'adaptive'`: where the primary pointer
+   * is fine, it shows while its item is hovered or holds the focus; where it
+   * is coarse, it always shows. Where it shows only on hover or focus, it
+   * takes no space: it hangs outside the item's content, so the content keeps
+   * its place, and the collection takes that room from its container's
+   * padding. Without it, the collection decides: List and TransferList use
+   * `'always'`.
+   */
+  readonly revealBehavior?: 'always' | 'adaptive'
+}
+
 export interface ReorderableOptions<TKey extends string | number = string | number, TTo = number> {
   /**
    * Called once per committed move. Apply it by rendering the items in their
@@ -30,6 +51,11 @@ export interface ReorderableOptions<TKey extends string | number = string | numb
    * item moves without it.
    */
   isReorderable?: (key: TKey) => boolean
+  /**
+   * Where each item's handle sits and when it shows. Without it, the handle
+   * ends each item, and the collection decides when it shows.
+   */
+  handle?: ReorderHandleOptions
 }
 
 declare const reorderableBrand: unique symbol

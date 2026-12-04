@@ -107,7 +107,9 @@ const descriptionIdBase = `astryx-item-description-${useId()}`
 const hasDescription = computed(() => slots.description != null || isRenderable(props.description))
 const hasLabel = computed(() => slots.label != null || isRenderable(props.label))
 // 包着这一行的 ListItem 可以给行末加一个子元素（重排手柄），也可以要求标签带 id 好让别人借它命名。
-const { trailing, shownLabelId } = useItemSlotsFromWrapper(`astryx-item-label-${useId()}`, hasLabel)
+const { edgeControl, shownLabelId } = useItemSlotsFromWrapper(`astryx-item-label-${useId()}`, hasLabel)
+const leading = computed(() => (edgeControl.value?.edge === 'start' ? edgeControl.value.render : null))
+const trailing = computed(() => (edgeControl.value?.edge === 'end' ? edgeControl.value.render : null))
 
 const listRow = readLayerScoped(itemListRowKey)
 const isListRow = listRow != null
@@ -446,6 +448,7 @@ defineExpose({ element, focus, blur })
     />
     <slot name="marker" />
     <MarkerCell>
+      <component :is="leading" v-if="leading" />
       <span v-if="$slots.startContent" class="astryx-item__start">
         <slot name="startContent" />
       </span>

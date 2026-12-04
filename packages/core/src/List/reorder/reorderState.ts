@@ -43,6 +43,8 @@ export interface DragSession {
   readonly list: HTMLElement
   readonly rows: ReadonlyArray<HTMLElement>
   readonly tops: ReadonlyArray<number>
+  /** Each row's handle top inside the row at the pick-up, 0 without one. */
+  readonly insets: ReadonlyArray<number>
   readonly geometry: ReorderGeometry
   readonly dragged: number
   readonly lineSpan: LineSpan
@@ -57,6 +59,8 @@ export interface DragSession {
   step: number
   readonly restore: RowRestore
   readonly preview: HTMLElement
+  /** The preview's backdrop: the surface behind the list, or none. */
+  readonly background: string | null
   previewOffset: number
   scrollStale: boolean
   ownScroll: boolean
@@ -70,10 +74,13 @@ export interface PendingDrop {
   readonly list: HTMLElement
   readonly rows: ReadonlyArray<HTMLElement>
   readonly tops: ReadonlyArray<number>
+  readonly insets: ReadonlyArray<number>
   readonly dragged: number
   readonly droppedTop: number
   readonly velocity: number
   readonly restore: RowRestore
+  /** The preview's backdrop: the dropped row travels on it. */
+  readonly background: string | null
   /** The release's time on the motion clock, when the gesture reported one. */
   readonly releasedAt: number | undefined
 }
