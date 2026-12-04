@@ -73,4 +73,4 @@ footer: false
 
 ## Native attributes
 
-Attributes fall through to the root `<dl>` and to each item's `<dt>` or wrapping element.
+Attributes fall through to the root wrapper and to each item's `<dt>` or wrapping element. `aria-label`, `aria-labelledby` and `aria-describedby` go on the `<dl>`, which carries the list's meaning, so a screen reader announces the name with the list.

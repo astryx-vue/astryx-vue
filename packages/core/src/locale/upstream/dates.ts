@@ -36,6 +36,8 @@ export const datesUpstreamMap: UpstreamMapPart = {
   '@astryx.dateRangeInput.placeholder': [{ path: 'dateRangeInput.placeholder' }],
   '@astryx.dateRangeInput.dialogLabel': [{ path: 'dateRangeInput.dialogLabel' }],
   '@astryx.dateRangeInput.presetDateRanges': [{ path: 'dateRangeInput.presetDateRanges' }],
+  '@astryx.dateRangeInput.rangeValue': [{ path: 'dateRangeInput.rangeValue', args: ['start', 'end'] }],
+  '@astryx.dateRangeInput.triggerLabel': [{ path: 'dateRangeInput.triggerLabel', args: ['label', 'value'] }],
 
   '@astryx.dateTimeInput.dateTab': [{ path: 'dateTimeInput.dateLabel' }],
   '@astryx.dateTimeInput.timeTab': [{ path: 'dateTimeInput.timeLabel' }],
