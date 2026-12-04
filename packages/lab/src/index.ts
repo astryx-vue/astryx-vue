@@ -326,6 +326,24 @@ export type { TabBarEmits, TabBarIcon, TabBarItemProps, TabBarProps, TabBarSlots
 export { TabBarMoreList } from './TabBarMoreList/index.js'
 export type { TabBarMoreListEmits, TabBarMoreListProps, TabBarMoreListSlots } from './TabBarMoreList/index.js'
 
+export { useTableRowExpansionDataSource } from './TableRowExpansionDataSource/index.js'
+export type {
+  UseTableRowExpansionDataSourceConfig,
+  UseTableRowExpansionDataSourceResult,
+} from './TableRowExpansionDataSource/index.js'
+
+export { useTableServerPagination } from './TableServerPagination/index.js'
+export type {
+  TableServerPage,
+  TableServerPageRequest,
+  TableServerPaginationDisplay,
+  UseTableServerPaginationConfig,
+  UseTableServerPaginationResult,
+} from './TableServerPagination/index.js'
+
+export { useTableTreeDataSource } from './TableTreeDataSource/index.js'
+export type { UseTableTreeDataSourceConfig, UseTableTreeDataSourceResult } from './TableTreeDataSource/index.js'
+
 export { Tour, TourStep, useTour } from './Tour/index.js'
 export type {
   TourDismissSource,
