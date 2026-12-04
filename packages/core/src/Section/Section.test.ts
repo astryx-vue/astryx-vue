@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import Section from './Section.vue'
@@ -50,5 +52,31 @@ describe('section', () => {
     expect(wrapper.element.style.width).toBe('320px')
     expect(wrapper.element.style.minHeight).toBe('80px')
     expect(wrapper.element.style.maxWidth).toBe('40rem')
+  })
+
+  it('fills a minHeight the wrapper reaches with the painted container, and only then', () => {
+    const filled = mount(Section, { props: { minHeight: 240, dividers: ['bottom'], variant: 'muted' } })
+    expect(filled.classes()).toContain('astryx-section--fills-min-height')
+    expect(filled.attributes('style')).toContain('min-height: 240px')
+    const plain = mount(Section, { props: { height: 240 } })
+    expect(plain.classes()).not.toContain('astryx-section--fills-min-height')
+
+    const css = readFileSync(resolve(process.cwd(), 'packages/core/styles/section.css'), 'utf8')
+    expect(css).toMatch(/\.astryx-section--fills-min-height \{[^}]*display: flex;[^}]*flex-direction: column;/)
+    expect(css).toMatch(/\.astryx-section--fills-min-height > \.astryx-section__inner \{[^}]*flex-grow: 1;[^}]*min-height: 0;/)
+  })
+
+  it('passes an explicit padding down to nested Sections, which stops at a layout root and an overlay', () => {
+    const outer = mount(Section, { props: { padding: 8 }, slots: { default: () => 'Body' } })
+    expect(outer.get('.astryx-section__inner').attributes('style')).toContain('--_section-inline-start')
+    const section = readFileSync(resolve(process.cwd(), 'packages/core/styles/section.css'), 'utf8')
+    const edges = ['inline-start', 'inline-end', 'block-start', 'block-end']
+    for (const edge of edges)
+      expect(section).toContain(`padding-${edge}: var(--_section-${edge}, var(--_section-pad))`)
+    for (const file of ['app-shell.css', 'layer.css']) {
+      const css = readFileSync(resolve(process.cwd(), `packages/core/styles/${file}`), 'utf8')
+      for (const edge of edges)
+        expect(css, file).toContain(`--_section-${edge}: initial;`)
+    }
   })
 })

@@ -9,6 +9,7 @@ import { provideLayerDepth } from '../layer/layerDepth.js'
 import { resetLayerScopedContext } from '../layer/scopedProvide.js'
 import { useComponentMessages } from '../locale/context.js'
 import { navMessages } from '../locale/messages/nav.js'
+import { themeReducesMotion } from '../motion/reducedMotionMark.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import { resolveAutoSide } from './autoSide.js'
 import { mobileNavCloseKey, mobileNavKey } from './context.js'
@@ -94,10 +95,12 @@ function finishClose(dialog: HTMLDialogElement): void {
   closing.value = false
 }
 
-function reduceMotion(): boolean {
-  return typeof window !== 'undefined'
+/** 减少动效：系统设置，或者对所有人减少动效的主题（reducedMotion: 'always'）。抽屉那时立即关上。 */
+function reduceMotion(element: Element | null | undefined): boolean {
+  return (typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  || themeReducesMotion(element)
 }
 
 function syncDialog(open: boolean): void {
@@ -118,7 +121,7 @@ function syncDialog(open: boolean): void {
     })
     return
   }
-  if (!dialog.open || reduceMotion()) {
+  if (!dialog.open || reduceMotion(dialog)) {
     finishClose(dialog)
     return
   }
@@ -154,7 +157,7 @@ watch(isOpen, (open) => {
   if (open)
     resolvedSide.value = resolveSide()
   // Keep the modal and its focus boundary alive while the exit animation runs.
-  if (!open && dialogRef.value?.open && !reduceMotion())
+  if (!open && dialogRef.value?.open && !reduceMotion(dialogRef.value))
     closing.value = true
   void nextTick(() => syncDialog(open))
 }, { flush: 'pre' })

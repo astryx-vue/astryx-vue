@@ -15,6 +15,7 @@
 import type { OvershootDrawing } from './overshootDrawing.js'
 import type { RegionPaneSlot, ResizablePane } from './resizablePane.js'
 import { project } from '../motion/projection.js'
+import { themeReducesMotion } from '../motion/reducedMotionMark.js'
 import { resolveMotion } from '../motion/resolveMotion.js'
 import { rubberBand, rubberBandInverse, rubberBandSlope } from '../motion/rubberBand.js'
 import { springs } from '../motion/uikit/springs.js'
@@ -67,8 +68,10 @@ export interface RegionMotion {
   dispose: () => void
 }
 
+/** 减少动效：系统设置，或者对所有人减少动效的主题（reducedMotion: 'always'）。 */
 function reducesMotion(element: Element | undefined): boolean {
   return element?.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+    || themeReducesMotion(element)
 }
 
 export function createRegionMotion(host: RegionMotionHost): RegionMotion {

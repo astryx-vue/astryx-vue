@@ -23,7 +23,7 @@ footer: false
         <td><code>padding</code></td>
         <td><code>SpacingStep</code></td>
         <td><code>4</code></td>
-        <td>Padding on every edge. <code>0</code> is edge-to-edge content.</td>
+        <td>Padding on every edge. <code>0</code> is edge-to-edge content. When omitted, each edge takes the nearest ancestor Section's explicit padding (not across an overlay or a layout root such as AppShell), then the theme's section padding, then step 4.</td>
       </tr>
       <tr>
         <td><code>paddingInline</code></td>
@@ -89,7 +89,7 @@ footer: false
         <td><code>minHeight</code></td>
         <td><code>number | string</code></td>
         <td>-</td>
-        <td>Minimum height. Numbers are pixels, strings are used as they are.</td>
+        <td>Minimum height. Numbers are pixels, strings are used as they are. The painted container, with its background, dividers, and padding, fills the height the section reaches.</td>
       </tr>
     </tbody>
   </table>

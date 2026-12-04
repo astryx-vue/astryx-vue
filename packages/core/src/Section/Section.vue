@@ -25,7 +25,8 @@ const forwardedAttrs = computed(() => Object.fromEntries(
   Object.entries(attrs).filter(([key]) => key !== 'class' && key !== 'style'),
 ))
 
-const rootClass = computed(() => ['astryx-section', attrs.class])
+/** 有 minHeight 时，外层变成纵向弹性容器，上色的内层撑满外层达到的高度。 */
+const rootClass = computed(() => ['astryx-section', { 'astryx-section--fills-min-height': props.minHeight != null }, attrs.class])
 
 const rootStyle = computed<StyleValue>(() => [
   attrs.style as StyleValue,

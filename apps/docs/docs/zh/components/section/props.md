@@ -23,7 +23,7 @@ footer: false
         <td><code>padding</code></td>
         <td><code>SpacingStep</code></td>
         <td><code>4</code></td>
-        <td>四边内边距。<code>0</code> 表示内容贴边。</td>
+        <td>四边内边距。<code>0</code> 表示内容贴边。省略时，每条边依次取最近的上层 Section 显式设置的 padding（不跨越浮层或 AppShell 这类布局根）、主题的区域内边距，最后是 4。</td>
       </tr>
       <tr>
         <td><code>paddingInline</code></td>
@@ -89,7 +89,7 @@ footer: false
         <td><code>minHeight</code></td>
         <td><code>number | string</code></td>
         <td>-</td>
-        <td>最小高度。数字按像素处理，字符串原样使用。</td>
+        <td>最小高度。数字按像素处理，字符串原样使用。带底色、分隔线和内边距的那层会撑满区域达到的高度。</td>
       </tr>
     </tbody>
   </table>
