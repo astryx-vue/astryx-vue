@@ -1,5 +1,11 @@
 # @astryx-vue/cli
 
+## 0.9.15
+
+### Patch Changes
+
+- [#706](https://github.com/astryx-vue/astryx-vue/pull/706) [`3af9f09`](https://github.com/astryx-vue/astryx-vue/commit/3af9f09ad4f90e608140ccab6eee816f29e2a037) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Typeahead、Tokenizer 和 PowerSearch 里刚打的字还没搜出结果时，按回车不再选中上一个查询留下的高亮项。
+
 ## 0.9.14
 
 ### Patch Changes
