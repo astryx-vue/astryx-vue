@@ -93,34 +93,48 @@
 
 ### v0.7.18
 
-- [ ] [`7dfa42821`](https://github.com/meta/astryx/commit/7dfa42821) chore: land batch 116 (1 pull requests) (#13119)
-- [ ] [`8b5d5e97f`](https://github.com/meta/astryx/commit/8b5d5e97f) fix(BottomSheet): a finger drag yields to content whose touch-action allows no one-finger pan (#12888)
+- [x] [`7dfa42821`](https://github.com/meta/astryx/commit/7dfa42821) chore: land batch 116 (1 pull requests) (#13119)
+  - 不适用：开发期缺 onOpenChange 的替身被 323ac4d7c 撤回，净变化为零
+- [x] [`8b5d5e97f`](https://github.com/meta/astryx/commit/8b5d5e97f) fix(BottomSheet): a finger drag yields to content whose touch-action allows no one-finger pan (#12888)
+  - Vue 版已有：#698 已移植：touchActionAllowsPan 加 boundary，手指拖动让给 touch-action 不允许单指平移的内容
 - [x] [`8229be900`](https://github.com/meta/astryx/commit/8229be900) test(BottomSheet): the drag restyle proof keeps its trace, a screenshot and its rendering events on failure (#13408)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
-- [ ] [`3ad8639cc`](https://github.com/meta/astryx/commit/3ad8639cc) refactor(core): the remaining Reduce Motion script readers read a theme's reducedMotion 'always' (#13138)
-- [ ] [`15d47effb`](https://github.com/meta/astryx/commit/15d47effb) docs(BottomSheet): the switcher's scrim comment says each handler checks for the active dialog (#13642)
-- [ ] [`ac8736832`](https://github.com/meta/astryx/commit/ac8736832) fix(BottomSheet): a resize while the sheet settles lands it on its detent in the new window (#13704)
+- [x] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
+  - 已移植：[#715](https://github.com/astryx-vue/astryx-vue/pull/715)。BottomSheet 和 BottomSheetSwitcher 的遮罩改走 useBackdropPress，按下和松手都在遮罩上才关；useBackdropPress 开始看 pointerup 和 pointercancel，Dialog、Drawer 同样受益，补测试
+- [x] [`3ad8639cc`](https://github.com/meta/astryx/commit/3ad8639cc) refactor(core): the remaining Reduce Motion script readers read a theme's reducedMotion 'always' (#13138)
+  - 已移植：[#715](https://github.com/astryx-vue/astryx-vue/pull/715)。被替换面板的对齐、手指关闭的原地淡出、弹簧退场和落档振动改用 reducesMotion(panel)，认主题减少动效标记，补测试
+- [x] [`15d47effb`](https://github.com/meta/astryx/commit/15d47effb) docs(BottomSheet): the switcher's scrim comment says each handler checks for the active dialog (#13642)
+  - 不适用：只改上游源码注释
+- [x] [`ac8736832`](https://github.com/meta/astryx/commit/ac8736832) fix(BottomSheet): a resize while the sheet settles lands it on its detent in the new window (#13704)
+  - 已移植：[#715](https://github.com/astryx-vue/astryx-vue/pull/715)。窗口变化或旋转时按档位序号重新落档：静止时不带过渡直接落位，正在落定时只改终点、位移继续转向新窗口里的同一档，reserve 更新后再落一次，补测试
 - [x] [`d63c24970`](https://github.com/meta/astryx/commit/d63c24970) test(BottomSheet): the drag-restyle proof names each oversized restyle's invalidations (#13721)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
-- [ ] [`312a4199c`](https://github.com/meta/astryx/commit/312a4199c) fix(focusReturn): a returning focus shows a Tab-stop opener the page scrolled out of view (FR9) (#13826)
+- [x] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
+  - 已移植  #719：[#715](https://github.com/astryx-vue/astryx-vue/pull/715)。bottom-sheet.css 给面板、叠放位移和遮罩补主题标记下的 0.01s 规则（#715）；overlay.css 在系统和主题减少动效下过渡与裁剪延迟为 0（#719），补 CSS 测试
+- [x] [`312a4199c`](https://github.com/meta/astryx/commit/312a4199c) fix(focusReturn): a returning focus shows a Tab-stop opener the page scrolled out of view (FR9) (#13826)
+  - 已移植：[#715](https://github.com/astryx-vue/astryx-vue/pull/715)。BottomSheet 和 BottomSheetSwitcher 归还焦点后调用 revealReturnTarget，滚出视野的 Tab 停靠点打开者滚回最近的边，补测试
 - [x] [`8345a0a4f`](https://github.com/meta/astryx/commit/8345a0a4f) fix(useFocusTrap): a modal focus region's Tab cycle skips elements with a negative tabindex (#12265)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`e1255b30a`](https://github.com/meta/astryx/commit/e1255b30a) test(BottomSheetSwitcher): the lock's backdrop-drag case runs in WebKit with the harness's real touch input (#13862)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`3866c72b4`](https://github.com/meta/astryx/commit/3866c72b4) docs(BottomSheetSwitcher): put the scrim comment in active voice (#13667) (#13930)
+- [x] [`3866c72b4`](https://github.com/meta/astryx/commit/3866c72b4) docs(BottomSheetSwitcher): put the scrim comment in active voice (#13667) (#13930)
+  - 不适用：只改上游源码注释
 - [x] [`9f234dda6`](https://github.com/meta/astryx/commit/9f234dda6) spec(BottomSheet): define the peek once (#14169)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`4d07b8af3`](https://github.com/meta/astryx/commit/4d07b8af3) spec(BottomSheet): an owner holds a sheet at its peek with isClosePending (#14171)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`476096a36`](https://github.com/meta/astryx/commit/476096a36) fix(BottomSheet): an autoFocus field in a standalone modal sheet's open commit is not recorded as the opener, when an HTML opener in the same document had focus (#14143)
-- [ ] [`ee4414bea`](https://github.com/meta/astryx/commit/ee4414bea) fix(BottomSheetSwitcher): a step's autoFocus field is not recorded as a modal flow's opener, when a focused HTML opener is in the page (#14192)
+- [x] [`476096a36`](https://github.com/meta/astryx/commit/476096a36) fix(BottomSheet): an autoFocus field in a standalone modal sheet's open commit is not recorded as the opener, when an HTML opener in the same document had focus (#14143)
+  - Vue 版已有：Vue 没有提交时就聚焦的 autoFocus，面板自动聚焦走 data-autofocus、在 show/showModal 之后；关着的对话框 display:none，里面的字段呈现前拿不到焦点，记下的打开者总是页面元素
+- [x] [`ee4414bea`](https://github.com/meta/astryx/commit/ee4414bea) fix(BottomSheetSwitcher): a step's autoFocus field is not recorded as a modal flow's opener, when a focused HTML opener is in the page (#14192)
+  - Vue 版已有：同 476096a36：切换器流程的自动聚焦在步骤呈现之后才发生，关着的步骤对话框里的字段拿不到焦点，打开者记的是页面上的元素
 - [x] [`7cacc4ca2`](https://github.com/meta/astryx/commit/7cacc4ca2) test(bottom-sheet): assert coarse pointer before backdrop drag (#14142)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`d9b15940e`](https://github.com/meta/astryx/commit/d9b15940e) fix(BottomSheet): a standalone no-scrim sheet returns focus when its focused content closes with it (#14226)
-- [ ] [`323ac4d7c`](https://github.com/meta/astryx/commit/323ac4d7c) revert(Dialog): drop the development stand-in for a missing onOpenChange; the props stay typed required (#14096)
-- [ ] [`a51b53bdc`](https://github.com/meta/astryx/commit/a51b53bdc) chore(BottomSheetSwitcher): drop a comment that repeats the opener note (#14264)
+- [x] [`d9b15940e`](https://github.com/meta/astryx/commit/d9b15940e) fix(BottomSheet): a standalone no-scrim sheet returns focus when its focused content closes with it (#14226)
+  - 已移植：[#715](https://github.com/astryx-vue/astryx-vue/pull/715)。没有遮罩的独立面板记着焦点最后在它里面的元素（sheetFocusNote），内容随面板一起移除、焦点掉到 body 时照样还给打开者，焦点挪到页面上则作废，补测试
+- [x] [`323ac4d7c`](https://github.com/meta/astryx/commit/323ac4d7c) revert(Dialog): drop the development stand-in for a missing onOpenChange; the props stay typed required (#14096)
+  - 不适用：撤回 7dfa42821 的开发期替身，净变化为零
+- [x] [`a51b53bdc`](https://github.com/meta/astryx/commit/a51b53bdc) chore(BottomSheetSwitcher): drop a comment that repeats the opener note (#14264)
+  - 不适用：只删上游源码里一条重复注释
 
 ## build 构建插件（area:core）
 
@@ -522,16 +536,22 @@
   - 不适用：只改上游测试（自动初筛）
 - [x] [`dbc4d8d1c`](https://github.com/meta/astryx/commit/dbc4d8d1c) fix(Field): label, description and status text, the status tooltip included, keep their written order on right-to-left pages (#11220)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`b8d210461`](https://github.com/meta/astryx/commit/b8d210461) refactor(core): a theme's reducedMotion 'always' reaches the hooks that hold no element; the chat scroll and streaming text read it (#9763)
-- [ ] [`3ad8639cc`](https://github.com/meta/astryx/commit/3ad8639cc) refactor(core): the remaining Reduce Motion script readers read a theme's reducedMotion 'always' (#13138)
+- [x] [`b8d210461`](https://github.com/meta/astryx/commit/b8d210461) refactor(core): a theme's reducedMotion 'always' reaches the hooks that hold no element; the chat scroll and streaming text read it (#9763)
+  - 已移植：[#708](https://github.com/astryx-vue/astryx-vue/pull/708)。私有 reducedMotion 标记模块的 Vue 对应是 #708 的 data-astryx-reduced-motion 与 useReducesMotion
+- [x] [`3ad8639cc`](https://github.com/meta/astryx/commit/3ad8639cc) refactor(core): the remaining Reduce Motion script readers read a theme's reducedMotion 'always' (#13138)
+  - 已移植：[#708](https://github.com/astryx-vue/astryx-vue/pull/708)。脚本读取器认主题标记由 #708 及 #689、#693、#699、#700 完成，本文件无额外行为
 - [x] [`cd11e7674`](https://github.com/meta/astryx/commit/cd11e7674) feat(charts): streamGL's handleRef accepts a callback ref (#12559)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
-- [ ] [`47e850502`](https://github.com/meta/astryx/commit/47e850502) fix(ButtonGroup): in forced colors, a last child with the hidden attribute leaves the outer edge closed on the last visible button (#13724)
-- [ ] [`db19fddef`](https://github.com/meta/astryx/commit/db19fddef) feat(List): createReorderable's handle option places the reorder handle and sets how it reveals (#11575)
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - 已移植：[#696](https://github.com/astryx-vue/astryx-vue/pull/696)。只涉及测试辅助与 StyleX 私有属性，Tooltip 首次显示才挂浮层已由 #696 完成
+- [x] [`47e850502`](https://github.com/meta/astryx/commit/47e850502) fix(ButtonGroup): in forced colors, a last child with the hidden attribute leaves the outer edge closed on the last visible button (#13724)
+  - 已移植：[#722](https://github.com/astryx-vue/astryx-vue/pull/722)。强制配色下 ButtonGroup 结束边跳过带 hidden 的末尾成员，外沿收在最后一个可见按钮，补 CSS 测试
+- [x] [`db19fddef`](https://github.com/meta/astryx/commit/db19fddef) feat(List): createReorderable's handle option places the reorder handle and sets how it reveals (#11575)
+  - 不适用：本清单只有 StyleX 公开命名空间测试和私有属性模块的 isReorderHandle 导出，只服务 StyleX；handle 选项本体归 List 族
 - [x] [`a90cd4a11`](https://github.com/meta/astryx/commit/a90cd4a11) perf(build): each StyleX relation names its rule's class, not a bare * (#13619)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`9d8b4bbac`](https://github.com/meta/astryx/commit/9d8b4bbac) fix(List): a dropped row rides above the rows it passes until its glide rests (#13782)
+- [x] [`9d8b4bbac`](https://github.com/meta/astryx/commit/9d8b4bbac) fix(List): a dropped row rides above the rows it passes until its glide rests (#13782)
+  - 不适用：本清单只有 travelling.stylex.ts 的 StyleX 背景变量，只服务 StyleX；放下的行在滑行中压在上方归 List 族
 - [x] [`d7c7aa428`](https://github.com/meta/astryx/commit/d7c7aa428) perf(Table): a Table that does not window its rows loads no windowing code (#13791)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
@@ -540,8 +560,10 @@
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`9286b3747`](https://github.com/meta/astryx/commit/9286b3747) docs(architecture): name type-alias props in the passthrough rule's known gap (#13928)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`2b2e4c686`](https://github.com/meta/astryx/commit/2b2e4c686) fix(CodeBlock): code in a nested Theme whose theme sets Core color tokens takes that theme's syntax colors (#13972)
-- [ ] [`b3411f865`](https://github.com/meta/astryx/commit/b3411f865) fix(Comments): Mark as resolved and Reopen hand focus to the replacing control in the comment header (#14155)
+- [x] [`2b2e4c686`](https://github.com/meta/astryx/commit/2b2e4c686) fix(CodeBlock): code in a nested Theme whose theme sets Core color tokens takes that theme's syntax colors (#13972)
+  - 已移植：[#712](https://github.com/astryx-vue/astryx-vue/pull/712)。嵌套主题写了颜色时代码高亮回到 Core 配色由 #712 完成
+- [x] [`b3411f865`](https://github.com/meta/astryx/commit/b3411f865) fix(Comments): Mark as resolved and Reopen hand focus to the replacing control in the comment header (#14155)
+  - 已移植：[#691](https://github.com/astryx-vue/astryx-vue/pull/691)。Comments 标记已解决与重新打开的焦点交接由 #691 完成，measureCopy 属性只服务 StyleX
 - [x] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
   - 不适用：上游内部规范和架构文档（自动初筛）
 
@@ -549,28 +571,42 @@
 
 ### v0.7.18
 
-- [ ] [`22b21da58`](https://github.com/meta/astryx/commit/22b21da58) fix(NumberInput, DateInput, TimeInput, DateTimeInput, DateRangeInput, FileInput, InputGroup): fields grow with larger text instead of cutting their line (#12550)
+- [x] [`22b21da58`](https://github.com/meta/astryx/commit/22b21da58) fix(NumberInput, DateInput, TimeInput, DateTimeInput, DateRangeInput, FileInput, InputGroup): fields grow with larger text instead of cutting their line (#12550)
+  - 已移植：[#717](https://github.com/astryx-vue/astryx-vue/pull/717)。DateInput、TimeInput、DateTimeInput、DateRangeInput 的字段高度取 max(控件高度, 一行正文加边框)，放大文字时跟着长高，iOS 粗指针下按 1rem 起算，补 CSS 测试；NumberInput、FileInput、InputGroup 归表单族
 - [x] [`867804972`](https://github.com/meta/astryx/commit/867804972) test(Calendar): month buttons keep focus at a bound and do not scale under reduced motion (#12363)
   - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
-- [ ] [`a6a910c5f`](https://github.com/meta/astryx/commit/a6a910c5f) fix(date inputs): clear rejected text on controlled clear (#12096)
-- [ ] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
-- [ ] [`f896f3ce2`](https://github.com/meta/astryx/commit/f896f3ce2) perf(Timestamp): format the hover card's rows only when it shows (#13115)
+- [x] [`a6a910c5f`](https://github.com/meta/astryx/commit/a6a910c5f) fix(date inputs): clear rejected text on controlled clear (#12096)
+  - Vue 版已有：useTypedDateEntry 本来就监听外部值，受控清空时丢掉被拒的文字；在 #717 补了回归测试
+- [x] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
+  - 已移植：[#717](https://github.com/astryx-vue/astryx-vue/pull/717)。DateRangeInput 的范围文字和按钮名走内置文案 dateRangeInput.rangeValue 与 triggerLabel（en.json 加键、upstreamMap 映射、中文用全角冒号），补测试
+- [x] [`f896f3ce2`](https://github.com/meta/astryx/commit/f896f3ce2) perf(Timestamp): format the hover card's rows only when it shows (#13115)
+  - 已移植：[#717](https://github.com/astryx-vue/astryx-vue/pull/717)。Timestamp 悬停卡片打开后才格式化各行，时区条目在渲染时解析，固定时区的 Intl.DateTimeFormat 按语言和选项缓存，补构造次数测试
 - [x] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`cbb4c42a0`](https://github.com/meta/astryx/commit/cbb4c42a0) fix(TimeInput, DateTimeInput): time and date text read in the formatting locale's direction (#13151)
+- [x] [`cbb4c42a0`](https://github.com/meta/astryx/commit/cbb4c42a0) fix(TimeInput, DateTimeInput): time and date text read in the formatting locale's direction (#13151)
+  - Vue 版已有：TimeInput、DateTimeInput 的时间日期文字按格式化语言方向排已由 #704 完成
 - [x] [`b29bc4d47`](https://github.com/meta/astryx/commit/b29bc4d47) fix(focus return): a layer that closes while focus moves from inside it to another control leaves focus there (#13555)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
-- [ ] [`6f0a2685a`](https://github.com/meta/astryx/commit/6f0a2685a) fix(DateTimeInput): open the time list on the first click when React owns the document root (#11776)
-- [ ] [`12a513c41`](https://github.com/meta/astryx/commit/12a513c41) fix(Button): a tooltip that a built-in name already contains is not read again (#11967)
-- [ ] [`c56c3fced`](https://github.com/meta/astryx/commit/c56c3fced) fix(DateInput): a formatted date reads in its locale's direction (#13792)
-- [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
-- [ ] [`5b0948efa`](https://github.com/meta/astryx/commit/5b0948efa) perf(DateRangeInput): the popover's Calendar loads on the field's first intent, not with the page (#13808)
-- [ ] [`60e5e2149`](https://github.com/meta/astryx/commit/60e5e2149) fix(core): disabled SegmentedControl, DateInput and DateTimeInput run no caller handler but focus and blur (#13940)
-- [ ] [`3088c4a36`](https://github.com/meta/astryx/commit/3088c4a36) fix(TimeInput): a disabled TimeInput runs no caller handler but focus and blur (#14073)
-- [ ] [`5d14a16a7`](https://github.com/meta/astryx/commit/5d14a16a7) feat(charts): rename ChartAxis tickFormat to formatTick and pass it the locale and calendar (#13146)
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - Vue 版已有：日期类字段一侧只改测试；Tooltip 首次显示才挂浮层已由 #696 完成
+- [x] [`6f0a2685a`](https://github.com/meta/astryx/commit/6f0a2685a) fix(DateTimeInput): open the time list on the first click when React owns the document root (#11776)
+  - 不适用：修的是 React 接管文档根时文档级点击监听吞掉第一次点击；Vue 的 DateTimeInput 在输入框自己的点击里直接打开时间列表
+- [x] [`12a513c41`](https://github.com/meta/astryx/commit/12a513c41) fix(Button): a tooltip that a built-in name already contains is not read again (#11967)
+  - Vue 版已有：Button 提示与内置名重复不再朗读由 #690 完成；Vue 的 Timestamp 复制按钮没有提示
+- [x] [`c56c3fced`](https://github.com/meta/astryx/commit/c56c3fced) fix(DateInput): a formatted date reads in its locale's direction (#13792)
+  - 已移植：[#717](https://github.com/astryx-vue/astryx-vue/pull/717)。DateInput 格式化后的日期按语言方向排：字段带 dir（调用方的优先），覆盖文字隔离并跟页面对齐，补测试
+- [x] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
+  - 已移植：[#717](https://github.com/astryx-vue/astryx-vue/pull/717)。日期一侧：Vue 的 DateInput 触屏字段没有会旋转的箭头，无需改；TreeList 箭头在系统或主题减少动效时直接转到位放在 #717
+- [x] [`5b0948efa`](https://github.com/meta/astryx/commit/5b0948efa) perf(DateRangeInput): the popover's Calendar loads on the field's first intent, not with the page (#13808)
+  - 已移植：[#717](https://github.com/astryx-vue/astryx-vue/pull/717)。DateRangeInput 的月历改成动态加载，在指针进入、按下、聚焦或点按时预载，加载前记住打开意图、点到外面或 Escape 放弃，加载失败只警告一次且下次重试，补加载和失败测试
+- [x] [`60e5e2149`](https://github.com/meta/astryx/commit/60e5e2149) fix(core): disabled SegmentedControl, DateInput and DateTimeInput run no caller handler but focus and blur (#13940)
+  - 已移植：[#717](https://github.com/astryx-vue/astryx-vue/pull/717)。禁用的 DateInput 只运行调用方的 focus 和 blur 处理，锁定时不转发 click；DateTimeInput 本来不把调用方处理器转给内部控件；SegmentedControl 归表单族
+- [x] [`3088c4a36`](https://github.com/meta/astryx/commit/3088c4a36) fix(TimeInput): a disabled TimeInput runs no caller handler but focus and blur (#14073)
+  - 已移植：[#717](https://github.com/astryx-vue/astryx-vue/pull/717)。禁用的 TimeInput 只运行调用方的 focus 和 blur 处理，补测试
+- [x] [`5d14a16a7`](https://github.com/meta/astryx/commit/5d14a16a7) feat(charts): rename ChartAxis tickFormat to formatTick and pass it the locale and calendar (#13146)
+  - 不适用：日期族只涉及 internal/calendar-system 的头注释，图表 formatTick 改名不在本族
 - [x] [`9d34d287b`](https://github.com/meta/astryx/commit/9d34d287b) test(DateTimeInput): settle each pending changeAction after its case (#14100)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`5719986b1`](https://github.com/meta/astryx/commit/5719986b1) test(DateRangeInput): the cases without Temporal restore the Temporal the file installed (#14098)
@@ -584,18 +620,24 @@
 
 ### v0.7.18
 
-- [ ] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
-- [ ] [`42644215f`](https://github.com/meta/astryx/commit/42644215f) fix(Stepper): the compact summary description carries the step-description target (#12228)
-- [ ] [`229af21f8`](https://github.com/meta/astryx/commit/229af21f8) [Component Audit] ProgressBar: the bar slides with its label in mixed-direction pages and a theme-added variant keeps its fill (#13307)
+- [x] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
+  - 已移植：[#716](https://github.com/astryx-vue/astryx-vue/pull/716)。目录部分：en.json 加 thumbnail.nameWithAlt、slider.rangeValue、dateRangeInput.*，Thumbnail 拼名改走目录文案（zh 用全角冒号），补测试；Slider、DateRangeInput 两键记 coverage 归 form、datelist，overflowCount 由 #709 带
+- [x] [`42644215f`](https://github.com/meta/astryx/commit/42644215f) fix(Stepper): the compact summary description carries the step-description target (#12228)
+  - 已移植：[#722](https://github.com/astryx-vue/astryx-vue/pull/722)。折叠 Stepper 摘要里的标签和说明补上 data-progress、data-status，主题对 step-label、step-description 的规则也生效，补测试
+- [x] [`229af21f8`](https://github.com/meta/astryx/commit/229af21f8) [Component Audit] ProgressBar: the bar slides with its label in mixed-direction pages and a theme-added variant keeps its fill (#13307)
+  - 已移植：[#722](https://github.com/astryx-vue/astryx-vue/pull/722)。ProgressBar 不确定动画按 :dir(rtl) 镜像，主题新增变体先用强调色填充，中英文档补 variant 与读屏说明，补 CSS 测试
 - [x] [`fff84c9de`](https://github.com/meta/astryx/commit/fff84c9de) [Component Audit] RadioIndicator: tests now catch a wrong size, color, motion or forced-colors dot (#13338)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`18aef2bd4`](https://github.com/meta/astryx/commit/18aef2bd4) docs(StatusDot): size playground icon to 6px (#12259)
+- [x] [`18aef2bd4`](https://github.com/meta/astryx/commit/18aef2bd4) docs(StatusDot): size playground icon to 6px (#12259)
+  - 不适用：只改上游文档站 playground 里 StatusDot 示例图标尺寸，Vue 文档没有这个 playground 示例
 - [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`e10edef00`](https://github.com/meta/astryx/commit/e10edef00) perf(EmptyState): look for a live-region ancestor before the visibility read (#13747)
   - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
-- [ ] [`12a513c41`](https://github.com/meta/astryx/commit/12a513c41) fix(Button): a tooltip that a built-in name already contains is not read again (#11967)
-- [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
+- [x] [`12a513c41`](https://github.com/meta/astryx/commit/12a513c41) fix(Button): a tooltip that a built-in name already contains is not read again (#11967)
+  - 已移植：[#690](https://github.com/astryx-vue/astryx-vue/pull/690)。Banner 关闭按钮提示不再重复挂描述已由 #690 完成
+- [x] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
+  - 已移植：[#722](https://github.com/astryx-vue/astryx-vue/pull/722)。主题 reducedMotion 标记下 Banner 箭头、ProgressBar 填充与呼吸、Stepper 连接线直接落位，补 CSS 测试
 - [x] [`e23098c92`](https://github.com/meta/astryx/commit/e23098c92) fix(Tooltip): a wrapping Tooltip whose text repeats its trigger's name adds no description (#13817)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
@@ -606,7 +648,8 @@
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
+- [x] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
+  - 已移植：[#714](https://github.com/astryx-vue/astryx-vue/pull/714)。复选框、单选框和输入框 3:1 控件边框角色由 #714 完成
 
 ## 界面文案与图标（area:core）
 
@@ -616,38 +659,54 @@
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`51d94100f`](https://github.com/meta/astryx/commit/51d94100f) chore: land batch 118 (1 pull requests) (#13140)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`ffd00b388`](https://github.com/meta/astryx/commit/ffd00b388) fix(PowerSearch): the popover token reads its value in the provider locale (#13131)
-- [ ] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
+- [x] [`ffd00b388`](https://github.com/meta/astryx/commit/ffd00b388) fix(PowerSearch): the popover token reads its value in the provider locale (#13131)
+  - 已移植：[#720](https://github.com/astryx-vue/astryx-vue/pull/720)。新增 createListFormatter 供 useListFormatter 与 PowerSearch 共用；标签值多项按语言列表格式连接、相对日期读作选项文字，formatFilterValue 加可选 sheetMessages，补测试
+- [x] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
+  - 已移植：[#716](https://github.com/astryx-vue/astryx-vue/pull/716)。目录部分：en.json 加 thumbnail.nameWithAlt、slider.rangeValue、dateRangeInput.*，Thumbnail 拼名改走目录文案（zh 用全角冒号），补测试；Slider、DateRangeInput 两键记 coverage 归 form、datelist，overflowCount 由 #709 带
 - [x] [`6f88f4e39`](https://github.com/meta/astryx/commit/6f88f4e39) docs(rtl-audit-evidence): admit reason-backed verified N/A as the audit already applies it (OQ1) (#10089)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`dbc4d8d1c`](https://github.com/meta/astryx/commit/dbc4d8d1c) fix(Field): label, description and status text, the status tooltip included, keep their written order on right-to-left pages (#11220)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`f3c70498c`](https://github.com/meta/astryx/commit/f3c70498c) fix(i18n): getLocaleDirection reports rtl in engines without Intl.Locale text info (#13174)
-- [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
+- [x] [`f3c70498c`](https://github.com/meta/astryx/commit/f3c70498c) fix(i18n): getLocaleDirection reports rtl in engines without Intl.Locale text info (#13174)
+  - 已移植：[#720](https://github.com/astryx-vue/astryx-vue/pull/720)。getLocaleDirection 读 getTextInfo 或 textInfo 访问器，引擎都没有时按 maximize 后的文字查 ICU 右到左文字表，取代语言表，补测试和中英文档
+- [x] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
+  - 已移植：[#693](https://github.com/astryx-vue/astryx-vue/pull/693)。Icon、useIcon 文档措辞已由 #693 和 #707 改为内置含义或图标库 SVG 组件，本族无新增
 - [x] [`ba042615d`](https://github.com/meta/astryx/commit/ba042615d) fix(Toast): a body that mixes text and a component is announced with the words it shows (#11966)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`ee2afa844`](https://github.com/meta/astryx/commit/ee2afa844) chore: land batch 155 (1 pull requests) (#13475)
+- [x] [`ee2afa844`](https://github.com/meta/astryx/commit/ee2afa844) chore: land batch 155 (1 pull requests) (#13475)
+  - Vue 版已有：只加搜索关键词和用词替换，Vue Icon 文档已按语义名组织，icon 属性说明已在 #693 改过
 - [x] [`7c5f10a0f`](https://github.com/meta/astryx/commit/7c5f10a0f) chore: land batch 157 (1 pull requests) (#13485)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`17fd06b97`](https://github.com/meta/astryx/commit/17fd06b97) fix(MultiSelector): the labels trigger keeps labels in two directions in order (#13244)
-- [ ] [`424064441`](https://github.com/meta/astryx/commit/424064441) chore: land batch 162 (7 pull requests) (#13503)
+- [x] [`17fd06b97`](https://github.com/meta/astryx/commit/17fd06b97) fix(MultiSelector): the labels trigger keeps labels in two directions in order (#13244)
+  - 已移植：[#704](https://github.com/astryx-vue/astryx-vue/pull/704)。列表格式化与 MultiSelector 标签各自隔离方向已由 #704 完成
+- [x] [`424064441`](https://github.com/meta/astryx/commit/424064441) chore: land batch 162 (7 pull requests) (#13503)
+  - Vue 版已有：useIcon 文档关键词替换，Vue 对应 useSemanticIcon，说明在 Icon 页且已用语义名；图标集 spec 是 React 专属
 - [x] [`a1260d061`](https://github.com/meta/astryx/commit/a1260d061) chore: land batch 167 (1 pull requests) (#13545)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`cbb4c42a0`](https://github.com/meta/astryx/commit/cbb4c42a0) fix(TimeInput, DateTimeInput): time and date text read in the formatting locale's direction (#13151)
+- [x] [`cbb4c42a0`](https://github.com/meta/astryx/commit/cbb4c42a0) fix(TimeInput, DateTimeInput): time and date text read in the formatting locale's direction (#13151)
+  - 已移植：[#704](https://github.com/astryx-vue/astryx-vue/pull/704)。TimeInput、DateTimeInput 文字按格式化语言方向排及双向文档已由 #704 完成
 - [x] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`c46deaa0f`](https://github.com/meta/astryx/commit/c46deaa0f) feat(Icon, List): a drag icon; the reorder handle is its grip alone, with a 24px target (#11445)
-- [ ] [`f9f5f59af`](https://github.com/meta/astryx/commit/f9f5f59af) feat(lab): Tour takes its steps as data and the app names the active step (#13775)
+- [x] [`c46deaa0f`](https://github.com/meta/astryx/commit/c46deaa0f) feat(Icon, List): a drag icon; the reorder handle is its grip alone, with a 24px target (#11445)
+  - 已移植：[#722](https://github.com/astryx-vue/astryx-vue/pull/722)。新增共享图标名 drag（IconName、lucide:grip-vertical 映射、内置六点字形、ICON_GLYPHS），IconRegistry 中可选，中英文档；Vue 主题包和 CLI 模板无图标映射；List 把手用法归 datelist
+- [x] [`f9f5f59af`](https://github.com/meta/astryx/commit/f9f5f59af) feat(lab): Tour takes its steps as data and the app names the active step (#13775)
+  - 已移植：[#716](https://github.com/astryx-vue/astryx-vue/pull/716)。目录部分：en.json 加 tour.*，lab Tour 关闭、上一步、下一步、完成和进度走新增 tourMessages，补测试；tour.skip 记 coverage（Vue Tour 无跳过按钮）
 - [x] [`033e53f3d`](https://github.com/meta/astryx/commit/033e53f3d) fix(Selector, MultiSelector): an empty popup is a named group, not a listbox (#12087)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`45274c7e9`](https://github.com/meta/astryx/commit/45274c7e9) docs(Selector, MultiSelector): the empty group is named as its listbox is, and the announcement hook's example is the empty popup (#13874)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`32e9090de`](https://github.com/meta/astryx/commit/32e9090de) i18n: complete Vietnamese (vi-VN) catalog to full parity (700/700) (#13990)
-- [ ] [`12211d52a`](https://github.com/meta/astryx/commit/12211d52a) feat(charts): read empty values as "No data" in the tooltip and data table (#13145)
-- [ ] [`61fed4525`](https://github.com/meta/astryx/commit/61fed4525) fix(ListInput): records without an itemName take a translated noun (#13759)
+- [x] [`32e9090de`](https://github.com/meta/astryx/commit/32e9090de) i18n: complete Vietnamese (vi-VN) catalog to full parity (700/700) (#13990)
+  - 已移植：[#716](https://github.com/astryx-vue/astryx-vue/pull/716)。vi-VN.json 对齐 v0.7.18（overflowCount 一键随 #709 合入后再补）
+- [x] [`12211d52a`](https://github.com/meta/astryx/commit/12211d52a) feat(charts): read empty values as "No data" in the tooltip and data table (#13145)
+  - 已移植：[#716](https://github.com/astryx-vue/astryx-vue/pull/716)。图表提示框与隐藏数据表把 null、undefined 读作 No data（无数据），空字符串留空，共用 resolveValueText，补测试和中英文档
+- [x] [`61fed4525`](https://github.com/meta/astryx/commit/61fed4525) fix(ListInput): records without an itemName take a translated noun (#13759)
+  - 已移植：[#716](https://github.com/astryx-vue/astryx-vue/pull/716)。lab ListInput 不传 itemName 时用目录名词 listInput.defaultItemName（英文 item、中文条目），补测试和文档
 - [ ] [`9064cbb97`](https://github.com/meta/astryx/commit/9064cbb97) feat(PowerSearch): an operator opts into value-only matches in the typeahead (#14163)
-- [ ] [`f0e3016ee`](https://github.com/meta/astryx/commit/f0e3016ee) fix(ListInput): the English empty state adds no plural ending or article to the noun (#13760)
-- [ ] [`267688b84`](https://github.com/meta/astryx/commit/267688b84) fix(CommentComposer): the agent command menu words its rows through the catalog (#14158)
+  - 暂缓：只把 en.json 的 valueOnlyMatch 三键加进目录并记 coverage；PowerSearch 只按值匹配联想本体（valueOnlyMatches、loader、source 改造约 1900 行）Vue 还没有，需单独移植
+- [x] [`f0e3016ee`](https://github.com/meta/astryx/commit/f0e3016ee) fix(ListInput): the English empty state adds no plural ending or article to the noun (#13760)
+  - 已移植：[#716](https://github.com/astryx-vue/astryx-vue/pull/716)。ListInput 空状态英文改为 No {itemName} added yet 与 Each {itemName} you add appears here.，中文同步改写，补测试
+- [x] [`267688b84`](https://github.com/meta/astryx/commit/267688b84) fix(CommentComposer): the agent command menu words its rows through the catalog (#14158)
+  - 已移植：[#716](https://github.com/astryx-vue/astryx-vue/pull/716)。lab CommentComposer 斜杠菜单两行走目录文案 agentCommandUsage、agentCommandSummary（中文占位词「提问」），补测试
 - [x] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
   - 不适用：上游内部规范和架构文档（自动初筛）
 
@@ -676,19 +735,28 @@
 
 ### v0.7.18
 
-- [ ] [`22b21da58`](https://github.com/meta/astryx/commit/22b21da58) fix(NumberInput, DateInput, TimeInput, DateTimeInput, DateRangeInput, FileInput, InputGroup): fields grow with larger text instead of cutting their line (#12550)
-- [ ] [`9e40cf11f`](https://github.com/meta/astryx/commit/9e40cf11f) [Component Audit] NumberInput: docs say when the clear button shows and what a focused field shows (#12074)
+- [x] [`22b21da58`](https://github.com/meta/astryx/commit/22b21da58) fix(NumberInput, DateInput, TimeInput, DateTimeInput, DateRangeInput, FileInput, InputGroup): fields grow with larger text instead of cutting their line (#12550)
+  - 已移植：[#721](https://github.com/astryx-vue/astryx-vue/pull/721)。NumberInput、InputGroup 行高取尺寸与一行正文加边框的较大者（iOS 触屏按 16px 下限），带步进按钮时不低于按钮列（粗指针不算）；FileInput 输入模式改 min-height 加剩余内边距；日期时间输入框归 datelist
+- [x] [`9e40cf11f`](https://github.com/meta/astryx/commit/9e40cf11f) [Component Audit] NumberInput: docs say when the clear button shows and what a focused field shows (#12074)
+  - 已移植：[#721](https://github.com/astryx-vue/astryx-vue/pull/721)。NumberInput 中英文档写明聚焦显示带语言小数分隔符的普通数字、清除按钮只在有值且可编辑时显示（行为 Vue 版已有）
 - [x] [`4b718430e`](https://github.com/meta/astryx/commit/4b718430e) test(NumberInput): split the rest and themed audits by story (#13100)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`53393f4bb`](https://github.com/meta/astryx/commit/53393f4bb) fix(FileInput): the input-mode prompt wraps inside the border, breaking a word that does not fit (#13079)
-- [ ] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
-- [ ] [`0385dd4d2`](https://github.com/meta/astryx/commit/0385dd4d2) fix(InputClearButton): a 24 px target under a fine pointer, grown away from the text (#12125)
-- [ ] [`dbc4d8d1c`](https://github.com/meta/astryx/commit/dbc4d8d1c) fix(Field): label, description and status text, the status tooltip included, keep their written order on right-to-left pages (#11220)
-- [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
+- [x] [`53393f4bb`](https://github.com/meta/astryx/commit/53393f4bb) fix(FileInput): the input-mode prompt wraps inside the border, breaking a word that does not fit (#13079)
+  - 已移植：[#721](https://github.com/astryx-vue/astryx-vue/pull/721)。FileInput 输入模式的提示在边框内换行、长词词内断开，文件名仍截短一行，补 CSS 测试
+- [x] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
+  - 已移植：[#718](https://github.com/astryx-vue/astryx-vue/pull/718)。Slider 范围文字值走新文案 slider.rangeValue（en.json 加键、upstreamMap 映射、内置中英），补测试；numberParser 的 formatPercent 只服务 ProgressBar，归 i18n 任务
+- [x] [`0385dd4d2`](https://github.com/meta/astryx/commit/0385dd4d2) fix(InputClearButton): a 24 px target under a fine pointer, grown away from the text (#12125)
+  - 已移植：[#721](https://github.com/astryx-vue/astryx-vue/pull/721)。细指针下清除按钮用 ::after 把目标长到 24px，只往上下和字段末端长并挖空按钮本身，RTL 镜像，补 CSS 测试
+- [x] [`dbc4d8d1c`](https://github.com/meta/astryx/commit/dbc4d8d1c) fix(Field): label, description and status text, the status tooltip included, keep their written order on right-to-left pages (#11220)
+  - 已移植：[#704](https://github.com/astryx-vue/astryx-vue/pull/704)。Field 标签、描述、状态文字和 InputGroupText 纯文字的方向隔离已由 #704、#691 完成
+- [x] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
+  - 已移植：[#721](https://github.com/astryx-vue/astryx-vue/pull/721)。Switch、NumberInput、TextArea、TextInput 中英文档的“语义图标名”改为“内置含义”；CheckboxInput、Field、FieldLabel 的 Vue 文档没有这句
 - [x] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
-- [ ] [`12a513c41`](https://github.com/meta/astryx/commit/12a513c41) fix(Button): a tooltip that a built-in name already contains is not read again (#11967)
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - Vue 版已有：Slider、Switch、CheckboxInput、InputGroup 的禁用原因是 VisuallyHidden 加传送到 body 的 ButtonTooltip，描述总能解析、不占组内兄弟位；Tooltip 首次显示才挂浮层已由 #696 完成
+- [x] [`12a513c41`](https://github.com/meta/astryx/commit/12a513c41) fix(Button): a tooltip that a built-in name already contains is not read again (#11967)
+  - 已移植：[#690](https://github.com/astryx-vue/astryx-vue/pull/690)。输入框清除按钮的提示不再挂成描述已由 #690 完成
 - [x] [`286b4a1a1`](https://github.com/meta/astryx/commit/286b4a1a1) test(StatusMessage): wait for the mark tooltip without a duplicate description (#13828)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`295b67c59`](https://github.com/meta/astryx/commit/295b67c59) test(StatusMessage): the mount wait reads the mark label from its state (#13834)
@@ -697,10 +765,12 @@
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`b05e2e33a`](https://github.com/meta/astryx/commit/b05e2e33a) fix(MultiSelector): the trigger grows with a larger text size instead of holding a fixed height (#13937)
+- [x] [`b05e2e33a`](https://github.com/meta/astryx/commit/b05e2e33a) fix(MultiSelector): the trigger grows with a larger text size instead of holding a fixed height (#13937)
+  - 已移植：[#709](https://github.com/astryx-vue/astryx-vue/pull/709)。MultiSelector 触发器随大字号长高（共用输入行盒）已由 #709 完成
 - [x] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
+- [x] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
+  - 已移植：[#714](https://github.com/astryx-vue/astryx-vue/pull/714)。字段外壳、InputGroup 前后缀、复选框和单选框改用 --color-border-control 由 #714 完成
 
 ## 交互逻辑常用函数（area:core）
 
@@ -916,28 +986,40 @@
 
 - [x] [`d7e2f1e5a`](https://github.com/meta/astryx/commit/d7e2f1e5a) docs(layer-runtime): a closed dialog that renders, for presses and focus (#11894)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`0b72d7605`](https://github.com/meta/astryx/commit/0b72d7605) feat(usePopover): tabBehavior lets Tab pass through a popover (#11156)
-- [ ] [`084319f8d`](https://github.com/meta/astryx/commit/084319f8d) [Component Audit] Overlay: keyboard users reach actions in hover and focus overlays (#12628)
+- [x] [`0b72d7605`](https://github.com/meta/astryx/commit/0b72d7605) feat(usePopover): tabBehavior lets Tab pass through a popover (#11156)
+  - Vue 版已有：tabBehavior 用到的图层部分（页面顺序浮层的外部按压关闭等）已随 #694 做完；剩下依赖 popover invoker 的小块见 Popover 族结论
+- [x] [`084319f8d`](https://github.com/meta/astryx/commit/084319f8d) [Component Audit] Overlay: keyboard users reach actions in hover and focus overlays (#12628)
+  - 已移植：[#719](https://github.com/astryx-vue/astryx-vue/pull/719)。悬停和焦点遮罩改用透明度加 clip-path 隐藏，内容留在 Tab 顺序、藏着不接点击，收起时裁剪等淡出、悬停出现晚一帧抬起；中英文档补键盘路径和触屏说明，补 CSS 测试
 - [x] [`6dfc0b6b9`](https://github.com/meta/astryx/commit/6dfc0b6b9) docs(layer-runtime): record that a StyleX build reading Core's built layer viewport inset gets undefined variables (#12314)
   - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
-- [ ] [`3560b58cb`](https://github.com/meta/astryx/commit/3560b58cb) fix(Layer): hold a press that landed during an input hold but arrives late (#13436)
+- [x] [`3560b58cb`](https://github.com/meta/astryx/commit/3560b58cb) fix(Layer): hold a press that landed during an input hold but arrives late (#13436)
+  - 已移植：[#719](https://github.com/astryx-vue/astryx-vue/pull/719)。按压暂挡按事件时间戳判断，暂挡期间记帧，长任务里放开后 500ms 内到达、落在暂挡期间的按压照样挡到结束，补测试
 - [x] [`def4e62e9`](https://github.com/meta/astryx/commit/def4e62e9) test(rtl): LayerProvider gets a verified-N/A RTL coverage reason (#9287)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`3b1719aa1`](https://github.com/meta/astryx/commit/3b1719aa1) fix(Layer): hold a press that reaches the page just after an input hold ends (#13526)
+- [x] [`3b1719aa1`](https://github.com/meta/astryx/commit/3b1719aa1) fix(Layer): hold a press that reaches the page just after an input hold ends (#13526)
+  - 已移植：[#719](https://github.com/astryx-vue/astryx-vue/pull/719)。按时的放开之后也等两个帧间隔；pointerdown 和 touchstart 只判一次，后到的起点跟随第一个的判决，补测试
 - [x] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
   - 不适用：只改上游测试（自动初筛）
 - [ ] [`2d2b019b1`](https://github.com/meta/astryx/commit/2d2b019b1) feat(DropdownMenu): a finger's open grows the menu out of its trigger (#8080)
-- [ ] [`44ac32b64`](https://github.com/meta/astryx/commit/44ac32b64) docs(Layer, Popover): no top layer without the Popover API (#13714)
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - 暂缓：图层一侧只改 settledBox 注释；菜单手指打开时从触发器长出缺 rect morph，归动效与手势引擎任务
+- [x] [`44ac32b64`](https://github.com/meta/astryx/commit/44ac32b64) docs(Layer, Popover): no top layer without the Popover API (#13714)
+  - 不适用：Vue 的浮层不用 Popover API，没有那段退化说明
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - Vue 版已有：#696 已移植：Tooltip、InfoTip 气泡首次显示才挂浮层
 - [x] [`932072f28`](https://github.com/meta/astryx/commit/932072f28) fix(Popover): a press does not shrink a control that an open popover points at (#13712)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`c5176c1c4`](https://github.com/meta/astryx/commit/c5176c1c4) perf(core): load the Selector bottom-sheet frame on demand (#12018) (#12075)
-- [ ] [`ed385c901`](https://github.com/meta/astryx/commit/ed385c901) fix(Layer, DropdownMenu): a portalled layer carries its copied direction on dir, so sub-menu chevrons follow it (#13720)
-- [ ] [`f9f5f59af`](https://github.com/meta/astryx/commit/f9f5f59af) feat(lab): Tour takes its steps as data and the app names the active step (#13775)
-- [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
+- [x] [`c5176c1c4`](https://github.com/meta/astryx/commit/c5176c1c4) perf(core): load the Selector bottom-sheet frame on demand (#12018) (#12075)
+  - Vue 版已有：noteOutsideDismissal 只在真的关掉一层时记，未加载的按需浮层不在关闭栈里；底部弹层按需加载见 #705
+- [x] [`ed385c901`](https://github.com/meta/astryx/commit/ed385c901) fix(Layer, DropdownMenu): a portalled layer carries its copied direction on dir, so sub-menu chevrons follow it (#13720)
+  - Vue 版已有：#710 已移植：挂到 body 的菜单和子菜单把触发处方向写到自己的 dir 上
+- [x] [`f9f5f59af`](https://github.com/meta/astryx/commit/f9f5f59af) feat(lab): Tour takes its steps as data and the app names the active step (#13775)
+  - 不适用：core 里只是给 lab Tour 的 React 组合加的内部选项，Vue 的锚点和触发器在显示时现读 ref
+- [x] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
+  - 已移植  #719：[#715](https://github.com/astryx-vue/astryx-vue/pull/715)。bottom-sheet.css 给面板、叠放位移和遮罩补主题标记下的 0.01s 规则（#715）；overlay.css 在系统和主题减少动效下过渡与裁剪延迟为 0（#719），补 CSS 测试
 - [x] [`e14830529`](https://github.com/meta/astryx/commit/e14830529) test(Layer): the shared-stack family test covers menus opened inside a Dialog (#13813)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`518fb7172`](https://github.com/meta/astryx/commit/518fb7172) fix(Layer): a press that closes a layer while down or as it lifts and brings no click (a cancel, or a touch lifting more than 45 px) no longer blocks the trigger (#13973)
+- [x] [`518fb7172`](https://github.com/meta/astryx/commit/518fb7172) fix(Layer): a press that closes a layer while down or as it lifts and brings no click (a cancel, or a touch lifting more than 45 px) no longer blocks the trigger (#13973)
+  - Vue 版已有：Vue 关闭栈把按在触发器上的按压算作里面、交给触发器开关，没有记住关闭吞掉 click 的记忆，没有 click 的关闭按压挡不住之后的触发器点击
 
 ## 布局与排版容器（area:core）
 
@@ -1026,39 +1108,52 @@
 
 ### v0.7.18
 
-- [ ] [`95e6dea44`](https://github.com/meta/astryx/commit/95e6dea44) fix(Table): when only its columns window, a scroll that keeps its columns commits nothing (#11844)
-- [ ] [`5a3a9f3e3`](https://github.com/meta/astryx/commit/5a3a9f3e3) fix(Item): the row's onClick ignores clicks from portals and role-based controls (#9393)
-- [ ] [`4c7e896af`](https://github.com/meta/astryx/commit/4c7e896af) fix(MetadataList): pass ARIA naming props to the dl (#13089) (#13106)
-- [ ] [`e4721c0cb`](https://github.com/meta/astryx/commit/e4721c0cb) fix(Outline, Chat, TopNav): a cut Latin label keeps its start on a right-to-left page (#13584)
+- [x] [`95e6dea44`](https://github.com/meta/astryx/commit/95e6dea44) fix(Table): when only its columns window, a scroll that keeps its columns commits nothing (#11844)
+  - 已移植：[#717](https://github.com/astryx-vue/astryx-vue/pull/717)。行内窗口的 bounds 在起止不变时沿用上一个对象，只有列做窗口的 Table 在列范围不变的滚动里不再重新渲染，补测试
+- [x] [`5a3a9f3e3`](https://github.com/meta/astryx/commit/5a3a9f3e3) fix(Item): the row's onClick ignores clicks from portals and role-based controls (#9393)
+  - 已移植：[#717](https://github.com/astryx-vue/astryx-vue/pull/717)。Item 行的 onClick 忽略来自行外（传送出去的内容）和行里带交互角色的控件的点击，补测试和中英文档
+- [x] [`4c7e896af`](https://github.com/meta/astryx/commit/4c7e896af) fix(MetadataList): pass ARIA naming props to the dl (#13089) (#13106)
+  - 已移植：[#717](https://github.com/astryx-vue/astryx-vue/pull/717)。MetadataList 的 aria-label、aria-labelledby、aria-describedby 落到 dl 上，其余属性留在根元素，补测试和中英文档
+- [x] [`e4721c0cb`](https://github.com/meta/astryx/commit/e4721c0cb) fix(Outline, Chat, TopNav): a cut Latin label keeps its start on a right-to-left page (#13584)
+  - Vue 版已有：Outline、Chat 由 #704 完成，TopNav 由 #700 完成
 - [x] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`823baf305`](https://github.com/meta/astryx/commit/823baf305) fix(DropdownMenu, ContextMenu): a tap on a sheet row's icon, end content or padding runs the row (#11827)
+- [x] [`823baf305`](https://github.com/meta/astryx/commit/823baf305) fix(DropdownMenu, ContextMenu): a tap on a sheet row's icon, end content or padding runs the row (#11827)
+  - Vue 版已有：Vue 的底部面板菜单行不走按压模型，用原生点击，点图标、行尾内容或内边距本来就运行这一行
 - [x] [`5bf1e0adc`](https://github.com/meta/astryx/commit/5bf1e0adc) fix(core): names built from a node's text keep inline markup's words whole (#13710)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`40ccf520d`](https://github.com/meta/astryx/commit/40ccf520d) test(List): measure the label instead of a hidden tooltip description (#13726)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`c46deaa0f`](https://github.com/meta/astryx/commit/c46deaa0f) feat(Icon, List): a drag icon; the reorder handle is its grip alone, with a 24px target (#11445)
-- [ ] [`db19fddef`](https://github.com/meta/astryx/commit/db19fddef) feat(List): createReorderable's handle option places the reorder handle and sets how it reveals (#11575)
+- [x] [`c46deaa0f`](https://github.com/meta/astryx/commit/c46deaa0f) feat(Icon, List): a drag icon; the reorder handle is its grip alone, with a 24px target (#11445)
+  - 已移植：[#723](https://github.com/astryx-vue/astryx-vue/pull/723)。重排手柄只剩握把（新槽位 list-reorder-handle），框 1rem，至少 24px 点按范围，焦点环在范围外缘，粗指针热区不伸出列表上下边；drag 图标还没进 main，回退图标暂用 menu；ListInput、TransferList 按新尺寸留位
+- [x] [`db19fddef`](https://github.com/meta/astryx/commit/db19fddef) feat(List): createReorderable's handle option places the reorder handle and sets how it reveals (#11575)
+  - 已移植：[#723](https://github.com/astryx-vue/astryx-vue/pull/723)。createReorderable 新增 handle 的 placement 与 revealBehavior，REORDER_ENGINE 升到 2，会话给出行和列表布局，Item 边缘控件可在行首，adaptive 手柄挂在内容外并从容器内边距借位，不动的行留邻居手柄位置，鼠标放下也滑行；ListInput 默认 adaptive、TransferList 跟着摆放
 - [x] [`97070ced4`](https://github.com/meta/astryx/commit/97070ced4) test(List): the re-grab-during-glide case holds the motion clock still (#13755)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`2a419f39b`](https://github.com/meta/astryx/commit/2a419f39b) docs(List): consolidate iOS measured fact beside touchAction in ListReorderHandle (#13746) (#13749)
-- [ ] [`9d8b4bbac`](https://github.com/meta/astryx/commit/9d8b4bbac) fix(List): a dropped row rides above the rows it passes until its glide rests (#13782)
-- [ ] [`ad09f0e61`](https://github.com/meta/astryx/commit/ad09f0e61) fix(List): under Reduce Motion a drop's cross-fade is timed from the release (#13789)
-- [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
+- [x] [`2a419f39b`](https://github.com/meta/astryx/commit/2a419f39b) docs(List): consolidate iOS measured fact beside touchAction in ListReorderHandle (#13746) (#13749)
+  - 不适用：只是把 iOS 实测说明挪到手柄 touchAction 旁边的注释
+- [x] [`9d8b4bbac`](https://github.com/meta/astryx/commit/9d8b4bbac) fix(List): a dropped row rides above the rows it passes until its glide rests (#13782)
+  - 已移植：[#723](https://github.com/astryx-vue/astryx-vue/pull/723)。放下的行在滑行中打滑过标记浮在经过的行上面，垫预览副本的背景，停下或再次拿起时摘掉，减少动态效果时不浮起，补测试
+- [x] [`ad09f0e61`](https://github.com/meta/astryx/commit/ad09f0e61) fix(List): under Reduce Motion a drop's cross-fade is timed from the release (#13789)
+  - Vue 版已有：减少动态效果时拖放淡变从松手时刻算起已由 #695 完成
+- [x] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
+  - 已移植：[#717](https://github.com/astryx-vue/astryx-vue/pull/717)。日期一侧：Vue 的 DateInput 触屏字段没有会旋转的箭头，无需改；TreeList 箭头在系统或主题减少动效时直接转到位放在 #717
 - [x] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`09f5c9bab`](https://github.com/meta/astryx/commit/09f5c9bab) docs(List, StatusDot): readiness cells state gaps instead of build status (#13871)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`dc30bfe03`](https://github.com/meta/astryx/commit/dc30bfe03) chore(lint): fix curly's warnings and make it a strict-mode error (#13887)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`f65e36259`](https://github.com/meta/astryx/commit/f65e36259) fix(OverflowList): each child is one item, whatever DOM it renders, so rows with tooltips collapse (#14106)
+- [x] [`f65e36259`](https://github.com/meta/astryx/commit/f65e36259) fix(OverflowList): each child is one item, whatever DOM it renders, so rows with tooltips collapse (#14106)
+  - Vue 版已有：OverflowList 的测量副本本来就把每个子项包在自己的 div 里，一个子项算一项，带提示的行照样折叠
 - [x] [`3e9743a3d`](https://github.com/meta/astryx/commit/3e9743a3d) fix(knowledge): status phrases are matched across wrapped lines (#14101)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`716a6c59d`](https://github.com/meta/astryx/commit/716a6c59d) docs(useAnimatedLayout): say which content around a size change glides (#14110)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`b2914afe1`](https://github.com/meta/astryx/commit/b2914afe1) fix(core): a click on a form control's label in a card or a list row without a parent role belongs to that control (#14137)
   - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
-- [ ] [`b3411f865`](https://github.com/meta/astryx/commit/b3411f865) fix(Comments): Mark as resolved and Reopen hand focus to the replacing control in the comment header (#14155)
+- [x] [`b3411f865`](https://github.com/meta/astryx/commit/b3411f865) fix(Comments): Mark as resolved and Reopen hand focus to the replacing control in the comment header (#14155)
+  - Vue 版已有：OverflowList 一侧测量副本本来就是惰性的，条目渲染为普通元素；Comments 焦点交接由 #691 完成
 
 ## 文档排版与代码高亮（area:core）
 
@@ -1410,31 +1505,46 @@
 
 ### v0.7.18
 
-- [ ] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
+- [x] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
+  - 已移植：[#718](https://github.com/astryx-vue/astryx-vue/pull/718)。Slider 范围文字值走新文案 slider.rangeValue（en.json 加键、upstreamMap 映射、内置中英），补测试；numberParser 的 formatPercent 只服务 ProgressBar，归 i18n 任务
 - [x] [`dbc4d8d1c`](https://github.com/meta/astryx/commit/dbc4d8d1c) fix(Field): label, description and status text, the status tooltip included, keep their written order on right-to-left pages (#11220)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`123c39fed`](https://github.com/meta/astryx/commit/123c39fed) fix(SegmentedControl): a segment grows with its label when the text grows past it (#12457)
-- [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
+- [x] [`123c39fed`](https://github.com/meta/astryx/commit/123c39fed) fix(SegmentedControl): a segment grows with its label when the text grows past it (#12457)
+  - 已移植：[#718](https://github.com/astryx-vue/astryx-vue/pull/718)。SegmentedControlItem 三档高度改为 max(尺寸, 1lh)，大字号下随文字长高，补 CSS 测试；Neutral 主题包一行在 #714
+- [x] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
+  - 已移植：[#721](https://github.com/astryx-vue/astryx-vue/pull/721)。Switch、NumberInput、TextArea、TextInput 中英文档的“语义图标名”改为“内置含义”；CheckboxInput、Field、FieldLabel 的 Vue 文档没有这句
 - [x] [`b9a33333e`](https://github.com/meta/astryx/commit/b9a33333e) test(Switch): P14's jump check measures a catch-up after a frame stall across the stall (#13261)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`b6ba5ee38`](https://github.com/meta/astryx/commit/b6ba5ee38) fix(Slider): a text value reserves room for its longest value, so a numeric track keeps its length (#12496)
-- [ ] [`425b81087`](https://github.com/meta/astryx/commit/425b81087) fix(core): on a right-to-left page, a cut Latin label keeps its start in Button, SegmentedControl and a plain-text Table heading (#13413)
+- [x] [`b6ba5ee38`](https://github.com/meta/astryx/commit/b6ba5ee38) fix(Slider): a text value reserves room for its longest value, so a numeric track keeps its length (#12496)
+  - 已移植：[#718](https://github.com/astryx-vue/astryx-vue/pull/718)。文字值 Slider 按最长值（200 步内逐个格式化，超过取两端和各进一步，加上 max）留 min-inline-size 并贴末端，轨道长度不随值变，补测试和中英文档
+- [x] [`425b81087`](https://github.com/meta/astryx/commit/425b81087) fix(core): on a right-to-left page, a cut Latin label keeps its start in Button, SegmentedControl and a plain-text Table heading (#13413)
+  - 已移植：[#704](https://github.com/astryx-vue/astryx-vue/pull/704)。SegmentedControl 截短标签按文字方向保留开头已由 #704 完成
 - [x] [`6366281e8`](https://github.com/meta/astryx/commit/6366281e8) test(Switch): P14 counts frame stalls and fails on more than two (#13514)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`dd1db77d8`](https://github.com/meta/astryx/commit/dd1db77d8) [Component Audit] RadioList: docs name the parts and props it really has, and tests guard its labels, entry focus and form values (#13564)
-- [ ] [`38ea12773`](https://github.com/meta/astryx/commit/38ea12773) perf(Switch): read no computed style at mount (#13480)
-- [ ] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
+- [x] [`dd1db77d8`](https://github.com/meta/astryx/commit/dd1db77d8) [Component Audit] RadioList: docs name the parts and props it really has, and tests guard its labels, entry focus and form values (#13564)
+  - 已移植：[#718](https://github.com/astryx-vue/astryx-vue/pull/718)。RadioList 部位说明改为分组标签、说明、选项、状态消息（中英 anatomy）；controlClass 文档本来就指 radiogroup
+- [x] [`38ea12773`](https://github.com/meta/astryx/commit/38ea12773) perf(Switch): read no computed style at mount (#13480)
+  - 已移植：[#718](https://github.com/astryx-vue/astryx-vue/pull/718)。开关挂载时不读计算样式：书写方向、主题拇指尺寸、淡变层颜色推迟到第一次使用，补测试
+- [x] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
+  - 已移植：[#704](https://github.com/astryx-vue/astryx-vue/pull/704)。SegmentedControl 单一文字截短标签取自己方向已由 #704 完成
 - [x] [`c00904601`](https://github.com/meta/astryx/commit/c00904601) test(Switch): every screencast proof reports its unscripted frame stalls beside its neighbours' (#13635)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`04f0e4b7b`](https://github.com/meta/astryx/commit/04f0e4b7b) [Component Audit] RadioListItem: docs place start content correctly, and tests guard its click routing and row props (#13661)
-- [ ] [`f2a31d295`](https://github.com/meta/astryx/commit/f2a31d295) fix(RadioList): a group disabled without a reason keeps its radios in the tab order with aria-disabled (#13670)
+- [x] [`04f0e4b7b`](https://github.com/meta/astryx/commit/04f0e4b7b) [Component Audit] RadioListItem: docs place start content correctly, and tests guard its click routing and row props (#13661)
+  - Vue 版已有：Vue 的 RadioListItem 没有 startContent 和 ref 属性，文档没有放错位置的说法
+- [x] [`f2a31d295`](https://github.com/meta/astryx/commit/f2a31d295) fix(RadioList): a group disabled without a reason keeps its radios in the tab order with aria-disabled (#13670)
+  - 已移植：[#718](https://github.com/astryx-vue/astryx-vue/pull/718)。整组禁用时单选项不论有无原因都带 aria-disabled 留在 Tab 顺序、选择被拦；单独禁用的项用原生 disabled 且不被组原因描述，RadioList 与 RadioGroup 一起改，补测试和中英文档
 - [x] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
-- [ ] [`6b4ecb50a`](https://github.com/meta/astryx/commit/6b4ecb50a) perf(core): the scroll hooks, TabList and SegmentedControl read no layout as they mount (#13387)
-- [ ] [`0dda0820f`](https://github.com/meta/astryx/commit/0dda0820f) perf(ToggleButton): a standalone toggle reads its group without loading the group's press tracking (#12150)
-- [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
-- [ ] [`b0048ac16`](https://github.com/meta/astryx/commit/b0048ac16) [Component Audit] SegmentedControl: an app focus handler no longer turns off arrow selection or the keyboard hint (#13893)
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - Vue 版已有：Slider、Switch、CheckboxInput、InputGroup 的禁用原因是 VisuallyHidden 加传送到 body 的 ButtonTooltip，描述总能解析、不占组内兄弟位；Tooltip 首次显示才挂浮层已由 #696 完成
+- [x] [`6b4ecb50a`](https://github.com/meta/astryx/commit/6b4ecb50a) perf(core): the scroll hooks, TabList and SegmentedControl read no layout as they mount (#13387)
+  - 已移植：[#718](https://github.com/astryx-vue/astryx-vue/pull/718)。SegmentedControl 挂载时不量布局不建动画器：跳过 observeResize 订阅时的同步回报，选中块在尺寸观察器第一次通知时落位，动画器首次动起来才建，补测试
+- [x] [`0dda0820f`](https://github.com/meta/astryx/commit/0dda0820f) perf(ToggleButton): a standalone toggle reads its group without loading the group's press tracking (#12150)
+  - 已移植：[#695](https://github.com/astryx-vue/astryx-vue/pull/695)。组跟踪标记已搬到 composables/internal/pressGroupItem.ts，ToggleButton 从这里导入
+- [x] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
+  - 已移植：[#718](https://github.com/astryx-vue/astryx-vue/pull/718)。主题 data-astryx-reduced-motion 下开关拇指和轨道颜色直接到位、转圈停下（系统设置早已如此），分段控件颜色过渡补同样规则，补 CSS 测试
+- [x] [`b0048ac16`](https://github.com/meta/astryx/commit/b0048ac16) [Component Audit] SegmentedControl: an app focus handler no longer turns off arrow selection or the keyboard hint (#13893)
+  - 已移植：[#718](https://github.com/astryx-vue/astryx-vue/pull/718)。调用方 focusin 处理调用 preventDefault 不再关掉 Tab 落脚点同步、禁用原因提示和焦点即选中，补测试和中英文档
 - [x] [`41ea1657c`](https://github.com/meta/astryx/commit/41ea1657c) docs(specs): Slider lists the input-fields family that binds it (#13896)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`72b110275`](https://github.com/meta/astryx/commit/72b110275) docs(specs): Slider's relationships name the input-fields clauses that bind it (#13903)
@@ -1447,15 +1557,18 @@
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`9389d3451`](https://github.com/meta/astryx/commit/9389d3451) test(SegmentedControl): cover disabled input, disabled dimming and the listener budget (#13925)
   - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
-- [ ] [`f17ff34f6`](https://github.com/meta/astryx/commit/f17ff34f6) [Component Audit] SegmentedControlItem: each segment's state, paint and size are checked in a real browser (#13961)
+- [x] [`f17ff34f6`](https://github.com/meta/astryx/commit/f17ff34f6) [Component Audit] SegmentedControlItem: each segment's state, paint and size are checked in a real browser (#13961)
+  - 已移植：[#718](https://github.com/astryx-vue/astryx-vue/pull/718)。SegmentedControlItem 的 isDisabled 中英文档补“已选中的禁用段保留控件的 Tab 停靠点”（行为 Vue 版已有）
 - [x] [`a9c161f35`](https://github.com/meta/astryx/commit/a9c161f35) test(SegmentedControl): cover the disabled-reason tooltip in the resource budget (#13986)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`60e5e2149`](https://github.com/meta/astryx/commit/60e5e2149) fix(core): disabled SegmentedControl, DateInput and DateTimeInput run no caller handler but focus and blur (#13940)
+- [x] [`60e5e2149`](https://github.com/meta/astryx/commit/60e5e2149) fix(core): disabled SegmentedControl, DateInput and DateTimeInput run no caller handler but focus and blur (#13940)
+  - 已移植：[#718](https://github.com/astryx-vue/astryx-vue/pull/718)。禁用的 SegmentedControl 和禁用分段除聚焦失焦外不运行调用方处理（含 keydown），用 withholdCallerHandlers，补测试和中英文档
 - [x] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`86d39a90b`](https://github.com/meta/astryx/commit/86d39a90b) fix(Button, IconButton, ToggleButton): a held Enter key is one press (#9997)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`4368cfe46`](https://github.com/meta/astryx/commit/4368cfe46) [Component Audit] Slider: docs say when onChange and onChangeEnd fire and that a disabled thumb stays focusable (#14207)
+- [x] [`4368cfe46`](https://github.com/meta/astryx/commit/4368cfe46) [Component Audit] Slider: docs say when onChange and onChangeEnd fire and that a disabled thumb stays focusable (#14207)
+  - 已移植：[#718](https://github.com/astryx-vue/astryx-vue/pull/718)。禁用滑块拇指不论有无 disabledMessage 都保持可聚焦（aria-disabled，同上游 tabIndex 0）；change、changeEnd、disabledMessage 中英文档按上游重写
 
 ## 选择器家族（area:core）
 
