@@ -23695,7 +23695,7 @@
                 "name": "`showValue`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "Show the percentage next to the label."
+                "description": "Show the percentage next to the label, written as the provider locale writes it (`45%` in English, `%45` in Turkish, `45 %` in German)."
               },
               {
                 "name": "`valueText`",
@@ -23780,7 +23780,7 @@
                 "name": "`showValue`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "在标签旁显示百分比。"
+                "description": "在标签旁显示百分比，按当前语言的写法（英文 `45%`，土耳其语 `%45`，德语 `45 %`）。"
               },
               {
                 "name": "`valueText`",
