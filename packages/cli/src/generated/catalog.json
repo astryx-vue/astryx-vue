@@ -53763,8 +53763,8 @@
         "zh": "侧栏里的一条导航：可以有图标、选中状态、末尾内容，也能带下级。"
       },
       "usage": {
-        "en": "Navigation item with icon, selected state, optional end content, and nesting support via children.\n\nPut `SideNavItem` elements in the default slot of a `SideNav` or a `SideNavSection`. An item with children becomes a group: the chevron collapses it, and when the item also has an `href` the label navigates while the chevron opens the group. In a collapsed rail an item with children opens its children in a side popover. `end` sits at the trailing edge of the row.\n\n```ts\nimport { SideNavItem } from '@astryx-vue/core/SideNav'\n```",
-        "zh": "侧栏里的一条导航：可以有图标、选中状态、末尾内容，也能带下级。\n\n`SideNavItem` 放在 `SideNav` 或 `SideNavSection` 的默认插槽里。带下级时这一项变成一个分组，箭头负责展开和收起；如果它同时有 `href`，点文字是跳转，点箭头才展开分组。侧栏收成窄栏后，带下级的项会在侧面的弹层里列出下级。`end` 在这一行的末尾。\n\n```ts\nimport { SideNavItem } from '@astryx-vue/core/SideNav'\n```"
+        "en": "Navigation item with icon, selected state, optional end content, and nesting support via children.\n\nPut `SideNavItem` elements in the default slot of a `SideNav` or a `SideNavSection`. An item with children becomes a group: the chevron collapses it, and when the item also has an `href` the label navigates while the chevron opens the group. In a collapsed rail an item with children opens its children in a side popover on hover or click; keyboard focus on it shows its label in a tooltip, as a leaf shows its own, and the tooltip closes while the popover is open. `end` sits after the label, at the inline end of the row.\n\n```ts\nimport { SideNavItem } from '@astryx-vue/core/SideNav'\n```",
+        "zh": "侧栏里的一条导航：可以有图标、选中状态、末尾内容，也能带下级。\n\n`SideNavItem` 放在 `SideNav` 或 `SideNavSection` 的默认插槽里。带下级时这一项变成一个分组，箭头负责展开和收起；如果它同时有 `href`，点文字是跳转，点箭头才展开分组。侧栏收成窄栏后，带下级的项悬停或点击时在侧面的弹层里列出下级；键盘焦点移到它上面时，和没有下级的项一样用提示显示它的名字，弹层打开期间提示收起。`end` 在文字之后、这一行的行尾。\n\n```ts\nimport { SideNavItem } from '@astryx-vue/core/SideNav'\n```"
       },
       "practices": {
         "en": [],
@@ -53838,7 +53838,7 @@
               {
                 "name": "`collapsible`",
                 "description": "`collapsible`",
-                "type": "`boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean }`",
+                "type": "`boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean, onCollapsedChange?: (isCollapsed: boolean) => void }`",
                 "default": "—"
               }
             ]
@@ -53910,9 +53910,9 @@
               },
               {
                 "name": "`collapsible`",
-                "type": "`boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean }`",
+                "type": "`boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean, onCollapsedChange?: (isCollapsed: boolean) => void }`",
                 "default": "—",
-                "description": "下级能不能折叠。不传时，有下级就能折；传 `false` 则一直展开。写成对象可以设初始状态或者受控状态。"
+                "description": "下级能不能折叠。不传时，有下级就能折；传 `false` 则一直展开。写成对象可以设初始折叠（`defaultIsCollapsed`），或者受控（`isCollapsed` 配 `onCollapsedChange`，回调参数是想要的新状态）。侧栏展开时，有 `href` 或 `click` 监听的行，点文字跳转或触发 `click`，旁边单独的箭头按钮负责展开和折叠；两者都没有时，点整行切换。"
               }
             ]
           }
@@ -53934,7 +53934,7 @@
           },
           {
             "heading": "Slots",
-            "text": "- `default`: child items. A row with children folds them into a group. Child rows span the full width of the list like top-level rows; only their content is indented, one step per level.\n- `icon`: icon element before the label. An alternative to `iconClass`.\n- `selectedIcon`: icon element used while the item is selected. Falls back to `icon`.\n- `end`: content at the trailing edge of the row, such as a badge or a count."
+            "text": "- `default`: child items. A row with children folds them into a group. Child rows span the full width of the list like top-level rows; only their content is indented, one step per level.\n- `icon`: icon element before the label. An alternative to `iconClass`.\n- `selectedIcon`: icon element used while the item is selected. Falls back to `icon`.\n- `end`: passive content only, such as a badge or a count, after the label and before any chevron, expand toggle or `actions`: on the right of the label in a left-to-right layout, on the left in a right-to-left one. Interactive controls go in `actions`."
           }
         ],
         "zh": [
@@ -53944,7 +53944,7 @@
           },
           {
             "heading": "插槽",
-            "text": "- `default`：下级导航项。有下级的行会把它收成一个分组。下级行和顶层行一样占满列表宽度，只有内容按层级往里缩进，每层一步。\n- `icon`：文字前面的图标元素，和 `iconClass` 二选一。\n- `selectedIcon`：选中时的图标元素，不写就用 `icon`。\n- `end`：这一行末尾的内容，例如徽标或计数。"
+            "text": "- `default`：下级导航项。有下级的行会把它收成一个分组。下级行和顶层行一样占满列表宽度，只有内容按层级往里缩进，每层一步。\n- `icon`：文字前面的图标元素，和 `iconClass` 二选一。\n- `selectedIcon`：选中时的图标元素，不写就用 `icon`。\n- `end`：只放被动内容，例如徽标或计数，在文字之后、折叠箭头和 `actions` 之前：从左到右的布局在文字右边，从右到左的布局在文字左边。可交互的控件放 `actions`。"
           }
         ]
       },
@@ -54108,7 +54108,7 @@
                 "name": "`as`",
                 "type": "`NavLinkComponent`",
                 "default": "`'a'`",
-                "description": "链接换成别的根组件时用，例如 `RouterLink`，它还会一并收到 `to`。只有写了地址才会用到。"
+                "description": "链接换成别的根组件时用，例如 `RouterLink`，它还会一并收到 `to`。只有写了地址才会用到，标题画出的每个链接都用它：图标链接、整段标题的链接，以及各行自己的链接。它优先于 `LinkProvider` 设的链接组件。"
               }
             ]
           }
@@ -54126,13 +54126,13 @@
         "en": [
           {
             "heading": "Slots",
-            "text": "- `icon`: mark before the text. A `NavIcon`, an image, or any element. Collapsed, it becomes the whole heading.\n- `menu`: popover content for the heading. A chevron appears automatically. Without an address the whole heading opens the menu; with one the links stay independent. Receives `close` and `focusRequest`.\n- `end`: content at the trailing edge of the heading row, such as a badge."
+            "text": "- `icon`: mark before the text. A `NavIcon`, an image, or any element. Collapsed, it becomes the whole heading.\n- `menu`: popover content for the heading. A chevron appears automatically. Without an address the whole heading opens the menu; with one the links stay independent, and hovering or clicking a link does not open the menu. Receives `close` and `focusRequest`.\n- `end`: content at the trailing edge of the heading, after the text and, with a menu, after the chevron. With `headingHref` and no menu it sits beside the link, not inside it. In the menu forms it is not part of the menu's trigger: a click or hover on it leaves the menu alone. Hidden while the rail is collapsed."
           }
         ],
         "zh": [
           {
             "heading": "插槽",
-            "text": "- `icon`：文字前面的标志，可以是 `NavIcon`、图片或者任意元素。侧栏收起后，它就是整个标题。\n- `menu`：标题的弹出菜单内容。给了它，标题旁边会自动出现箭头。没有地址时点整段标题打开菜单；有地址时链接各管各的。插槽参数有 `close` 和 `focusRequest`。\n- `end`：标题这一行的末尾，例如放一个徽标。"
+            "text": "- `icon`：文字前面的标志，可以是 `NavIcon`、图片或者任意元素。侧栏收起后，它就是整个标题。\n- `menu`：标题的弹出菜单内容。给了它，标题旁边会自动出现箭头。没有地址时点整段标题打开菜单；有地址时链接各管各的，悬停或点击链接都不会打开菜单。插槽参数有 `close` 和 `focusRequest`。\n- `end`：标题末尾的内容，在文字之后；有菜单时在箭头之后。有 `headingHref`、没有菜单时，它放在链接旁边，不在链接里面。带菜单时它不算菜单的触发区：点它、悬停它都不开关菜单。侧栏收起后不显示。"
           }
         ]
       },
@@ -54236,7 +54236,7 @@
                 "name": "`isHeaderHidden`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "任何宽度下都藏起标题。读屏仍然读得到。"
+                "description": "任何宽度下都藏起标题。读屏仍然读得到标题，藏起期间 `end` 里的内容是惰性的（inert）。"
               }
             ]
           }
@@ -54254,13 +54254,13 @@
         "en": [
           {
             "heading": "Slots",
-            "text": "- `default`: the items of the section.\n- `end`: content at the trailing edge of the header row, such as an add button."
+            "text": "- `default`: the items of the section.\n- `end`: content at the inline end of the header row, after the title: on the right in a left-to-right layout, on the left in a right-to-left one. For example an add button. Inert while the header is hidden (`isHeaderHidden`, or a collapsed rail)."
           }
         ],
         "zh": [
           {
             "heading": "插槽",
-            "text": "- `default`：这个分组里的导航项。\n- `end`：标题这一行末尾的内容，例如一个新增按钮。"
+            "text": "- `default`：这个分组里的导航项。\n- `end`：标题这一行行尾、标题之后的内容：从左到右的布局在右边，从右到左的布局在左边。例如一个新增按钮。标题藏起时（`isHeaderHidden`，或侧栏收起）它是惰性的。"
           }
         ]
       },
@@ -54307,12 +54307,12 @@
       "importPath": "@astryx-vue/core/SideNav",
       "exportName": "SideNavCollapseButton",
       "summary": {
-        "en": "Toggle button for sidenav collapse. Place inside SideNav (reads context automatically) or outside it (hand the same controlled collapsible config to both). Renders as an icon-only ghost button by default.",
-        "zh": "侧边导航的收起开关。放在 `SideNav` 里面时，它自己就能找到收起状态；放在外面时，要用 `v-model:is-collapsed` 或者 `collapsible`（`{ isCollapsed, onCollapsedChange }`，同一个对象也交给侧栏）和侧栏绑同一个值，两边才一致。默认是一个只有图标的幽灵按钮。"
+        "en": "Toggle button for sidenav collapse. Place inside SideNav (reads context automatically) or outside it (hand the same controlled collapsible config to both). Renders as an icon-only ghost button, named by its action or by `label`.",
+        "zh": "侧边导航的收起开关。放在 `SideNav` 里面时，它自己就能找到收起状态；放在外面时，要用 `v-model:is-collapsed` 或者 `collapsible`（`{ isCollapsed, onCollapsedChange }`，同一个对象也交给侧栏）和侧栏绑同一个值，两边才一致。它是一个只有图标的幽灵按钮，名字是它的动作，或者 `label`。"
       },
       "usage": {
-        "en": "Toggle button for sidenav collapse. Place inside SideNav (reads context automatically) or outside it (hand the same controlled collapsible config to both). Renders as an icon-only ghost button by default.\n\nInside a `SideNav` the button finds the collapse state by itself. Outside it, bind `v-model:is-collapsed`, or pass the same `collapsible` config (`{ isCollapsed, onCollapsedChange }`) to the button and the `SideNav`, so the two stay in step. Pass `label` to turn the icon-only square into a text button.\n\n```ts\nimport { SideNavCollapseButton } from '@astryx-vue/core/SideNav'\n```",
-        "zh": "侧边导航的收起开关。放在 `SideNav` 里面时，它自己就能找到收起状态；放在外面时，要用 `v-model:is-collapsed` 或者 `collapsible`（`{ isCollapsed, onCollapsedChange }`，同一个对象也交给侧栏）和侧栏绑同一个值，两边才一致。默认是一个只有图标的幽灵按钮。\n\n`label` 一传，方形的图标按钮就变成带文字的按钮。不传时，文字跟着状态在「展开侧栏」和「收起侧栏」之间切换，读屏读到的就是这句话。\n\n```ts\nimport { SideNavCollapseButton } from '@astryx-vue/core/SideNav'\n```"
+        "en": "Toggle button for sidenav collapse. Place inside SideNav (reads context automatically) or outside it (hand the same controlled collapsible config to both). Renders as an icon-only ghost button, named by its action or by `label`.\n\nInside a `SideNav` the button finds the collapse state by itself. Outside it, bind `v-model:is-collapsed`, or pass the same `collapsible` config (`{ isCollapsed, onCollapsedChange }`) to the button and the `SideNav`, so the two stay in step. `label` names the icon-only button in both states; it is not shown as text.\n\n```ts\nimport { SideNavCollapseButton } from '@astryx-vue/core/SideNav'\n```",
+        "zh": "侧边导航的收起开关。放在 `SideNav` 里面时，它自己就能找到收起状态；放在外面时，要用 `v-model:is-collapsed` 或者 `collapsible`（`{ isCollapsed, onCollapsedChange }`，同一个对象也交给侧栏）和侧栏绑同一个值，两边才一致。它是一个只有图标的幽灵按钮，名字是它的动作，或者 `label`。\n\n`label` 是这个只有图标的按钮给读屏的名字，两种状态都用它，不显示成文字。不传时，名字跟着状态在「展开侧栏」和「收起侧栏」之间切换。\n\n```ts\nimport { SideNavCollapseButton } from '@astryx-vue/core/SideNav'\n```"
       },
       "practices": {
         "en": [],
@@ -54358,7 +54358,7 @@
                 "name": "`label`",
                 "type": "`string`",
                 "default": "—",
-                "description": "按钮文字。传了就把只有图标的方块变成带文字的按钮，箭头在文字前面。不传时，读屏读到的名字跟着状态走：展开侧栏或收起侧栏。"
+                "description": "只有图标的按钮给读屏的名字，收起和展开两种状态都用它，不显示成文字。不传时，名字跟着状态走：展开侧栏或收起侧栏。"
               },
               {
                 "name": "`collapsible`",
@@ -54394,7 +54394,7 @@
         "en": [
           {
             "heading": "Props",
-            "text": "The button renders as a ghost <code>Button</code>: an icon-only square at the resolved size, with the chevron in the button's icon slot."
+            "text": "The button renders as a ghost <code>Button</code>: an icon-only square at the resolved size, with the chevron in the button's icon slot. It reports the rail state with <code>aria-expanded</code>. Inside a <code>SideNav</code> it also names the rail with <code>aria-controls</code>; under its own <code>collapsible</code> config it does not know the rail and leaves <code>aria-controls</code> out."
           },
           {
             "heading": "Events",
@@ -54402,13 +54402,13 @@
           },
           {
             "heading": "Slots",
-            "text": "- `default`: replaces the chevron icon. The visible text still comes from `label`."
+            "text": "- `default`: replaces the chevron icon. The button stays icon-only and keeps its name."
           }
         ],
         "zh": [
           {
             "heading": "属性",
-            "text": "这个按钮就是一个 ghost 的 <code>Button</code>：按解析出来的尺寸渲染成方形，箭头放在按钮的图标插槽里。"
+            "text": "这个按钮就是一个 ghost 的 <code>Button</code>：按解析出来的尺寸渲染成方形，箭头放在按钮的图标插槽里。它用 <code>aria-expanded</code> 报告侧栏的状态；在 <code>SideNav</code> 里面时还用 <code>aria-controls</code> 指向这条侧栏。用自己的 <code>collapsible</code> 配置时它不知道是哪条侧栏，不写 <code>aria-controls</code>。"
           },
           {
             "heading": "事件",
@@ -54416,7 +54416,7 @@
           },
           {
             "heading": "插槽",
-            "text": "- `default`：替换箭头图标。看得见的文字仍然来自 `label`。"
+            "text": "- `default`：替换箭头图标。按钮仍然只有图标，名字不变。"
           }
         ]
       },
