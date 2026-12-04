@@ -140,7 +140,7 @@ Import it from <code>@astryx-vue/core</code>. It returns the nearest shell:
   </table>
 </div>
 
-The main region is <code>#astryx-app-shell-main</code>, a <code>div</code> with <code>role="main"</code> and <code>tabindex="-1"</code>. The first outermost shell on a page keeps that id; a second shell, or one nested in another shell's content, gets its own generated id, and its skip link points there. The skip link label follows the active locale.
+The main region is <code>#astryx-app-shell-main</code>, a <code>div</code> with <code>role="main"</code> and <code>tabindex="-1"</code>. The first outermost shell on a page keeps that id; a second shell, or one nested in another shell's content, gets its own generated id, and its skip link points there. The skip link label follows the active locale. Activating the skip link moves focus to main and leaves the URL alone, so a hash router does not read it as a route; the <code>href</code> stays for a page without script, and a modified click keeps its browser meaning.
 
 ## Native attributes
 

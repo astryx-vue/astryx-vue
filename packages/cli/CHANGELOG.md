@@ -1,5 +1,21 @@
 # @astryx-vue/cli
 
+## 0.9.11
+
+### Patch Changes
+
+- [#698](https://github.com/astryx-vue/astryx-vue/pull/698) [`56b84f5`](https://github.com/astryx-vue/astryx-vue/commit/56b84f57c774caa3796e9c3c181d6c95f01a56f0) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - DropdownMenu 的自定义触发控件用 `aria-labelledby` 给自己命名时，打开的菜单也指向同一组 id，读屏念出「Project actions」这样的菜单名，而不是没有名字的菜单。
+
+- [#697](https://github.com/astryx-vue/astryx-vue/pull/697) [`c29486d`](https://github.com/astryx-vue/astryx-vue/commit/c29486db9405087373bf4cdaf3330a04abe6e157) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 主题文档新增「在自己的 CSS 里用动效 token」（含减少动态效果的退路）一节，颜色文档补充 SVG、Canvas 与配置驱动的图表渲染器各自怎么拿数据色。
+
+- [#704](https://github.com/astryx-vue/astryx-vue/pull/704) [`f7c1a86`](https://github.com/astryx-vue/astryx-vue/commit/f7c1a86654c7fff8030a1684dc101a8b603e503b) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - TimeInput、DateTimeInput 的时间和日期文字按格式化它们的语言的方向排：英文时间在右到左页面上仍是 "9:00 AM"，`he-IL` 的时间在左到右页面上也从右往左读；输入框上显式的 `dir` 优先，对齐和图标位置仍跟页面。
+
+## 0.9.10
+
+### Patch Changes
+
+- [#695](https://github.com/astryx-vue/astryx-vue/pull/695) [`c387dde`](https://github.com/astryx-vue/astryx-vue/commit/c387dded79adb8ed3e0006ea4edf2742ccd48ccd) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - useAnimatedLayout 的文档说明变化组件前后的内容都会滑动。
+
 ## 0.9.9
 
 ### Patch Changes

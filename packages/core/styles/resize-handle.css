@@ -198,4 +198,15 @@
     opacity: 1;
     background-color: var(--astryx-color-border-emphasized, #d4d4d4);
   }
+
+  /* 减少动效（系统设置或主题对所有人减少）时握把的显隐、变色和位移立刻落定。 */
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-resize-handle-pill {
+      transition-duration: 0s;
+    }
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-resize-handle-pill {
+    transition-duration: 0s;
+  }
 }

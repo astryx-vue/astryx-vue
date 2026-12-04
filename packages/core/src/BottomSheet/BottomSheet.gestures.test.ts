@@ -113,6 +113,25 @@ describe('bottom sheet finger drag', () => {
     expect(panelEl().style.transform).toBe('')
   })
 
+  it('leaves a finger on content that allows no one-finger pan to that content', async () => {
+    const wrapper = await openSheet({}, () => h('div', { class: 'menu', style: 'touch-action: pinch-zoom' }, [h('div', { class: 'row' }, 'Row')]))
+
+    flickDown(panelEl().querySelector('.row') as Element)
+    await flushPromises()
+
+    expect(wrapper.emitted('openChange')).toBeUndefined()
+    expect(panelEl().hasAttribute('data-dragging')).toBe(false)
+  })
+
+  it.each(['pan-y pinch-zoom', 'pan-x'])('still drags over content under touch-action: %s', async (touchAction) => {
+    const wrapper = await openSheet({}, () => h('div', { class: 'menu', style: `touch-action: ${touchAction}` }, [h('div', { class: 'row' }, 'Row')]))
+
+    flickDown(panelEl().querySelector('.row') as Element)
+    await flushPromises()
+
+    expect(wrapper.emitted('openChange')).toEqual([[false]])
+  })
+
   it('cancels the native pan once a pull against the edge passes a tap\'s wobble', async () => {
     await openSheet()
     const target = panelEl().querySelector('.plain') as Element

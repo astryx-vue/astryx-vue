@@ -33,7 +33,11 @@ export type DropdownMenuButtonProps = Omit<ButtonProps, 'clickAction'>
  * control through `aria-labelledby`.
  */
 export interface DropdownMenuTriggerProps {
-  /** The control's id; the menu points at it with `aria-labelledby`. */
+  /**
+   * The control's id; the menu points at it with `aria-labelledby`. When the
+   * control names itself by its own `aria-labelledby` and those ids resolve to
+   * text, the menu points at those ids instead.
+   */
   'id': string
   'aria-haspopup': 'menu' | 'dialog'
   'aria-expanded': boolean

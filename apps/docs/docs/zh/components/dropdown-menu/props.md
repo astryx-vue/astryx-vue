@@ -445,6 +445,6 @@ footer: false
 - <code>aria-*</code> 属性。
 - <code>class</code>、<code>style</code>。
 
-菜单元素默认带一个生成的 <code>id</code>，触发按钮的 <code>aria-controls</code> 指向它。显式传入 <code>id</code> 会同时替换这个生成的 id 和 <code>aria-controls</code> 的值，两者不会脱节。传入 <code>aria-label</code> 或 <code>aria-labelledby</code> 会覆盖菜单默认的名称（默认取自触发按钮的文字，自定义触发控件时则指向控件自身）。
+菜单元素默认带一个生成的 <code>id</code>，触发按钮的 <code>aria-controls</code> 指向它。显式传入 <code>id</code> 会同时替换这个生成的 id 和 <code>aria-controls</code> 的值，两者不会脱节。传入 <code>aria-label</code> 或 <code>aria-labelledby</code> 会覆盖菜单默认的名称（默认取自触发按钮的文字，自定义触发控件时则指向控件自身；控件用自己的 <code>aria-labelledby</code> 命名、并且指向的文字不为空时，菜单直接指向那些 id）。
 
 触发按钮上会带上 <code>aria-haspopup="menu"</code>、<code>aria-expanded</code> 和 <code>aria-controls</code>；触发按钮外层是一个用于定位的 <code>span.astryx-dropdown-menu-trigger</code>。

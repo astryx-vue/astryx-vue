@@ -18,7 +18,7 @@ function isRendered(node: HTMLElement): boolean {
 /**
  * 观察一个横向滚动容器，报告起始边和结束边有没有被挡住。容差 1px。
  *
- * 每次滚动都量。尺寸变化和刚绑上时，只在容器真的被渲染时才量：藏起来的容器没有边可报，
+ * 每次滚动都量。第一次测量等尺寸观察器的第一次通知，不在绑上的那一刻读布局。尺寸变化时只在容器真的被渲染时才量：藏起来的容器没有边可报，
  * 保留上一次的结果，等它露出来之后的那次尺寸变化再量。藏着的容器被脚本滚动时照样量，
  * 因为同样大小地露出来不会再有尺寸变化。
  */
@@ -66,11 +66,31 @@ export function useScrollOverflow(): UseScrollOverflowResult {
     if (node == null)
       return
     node.addEventListener('scroll', measureOnScroll, { passive: true })
-    if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(measure)
-      observer.observe(node)
+    if (typeof ResizeObserver === 'undefined') {
+      measure()
+      return
     }
-    measure()
+    // 绑上时读布局会逼浏览器提前排一遍版。第一次测量等尺寸观察器的第一次通知，那时浏览器已经排好版；
+    // 再等到这次通知分发完的微任务里量，读到的是同一轮里别的回调滚动之后的偏移（比如把选中的标签滚进来）。
+    let isLaidOut = false
+    let isFirstPending = false
+    observer = new ResizeObserver(() => {
+      if (isLaidOut) {
+        measure()
+        return
+      }
+      if (isFirstPending)
+        return
+      isFirstPending = true
+      queueMicrotask(() => {
+        isFirstPending = false
+        if (element.value !== node)
+          return
+        isLaidOut = true
+        measure()
+      })
+    })
+    observer.observe(node)
   }
 
   if (getCurrentScope() != null)

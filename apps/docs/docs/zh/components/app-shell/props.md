@@ -140,7 +140,7 @@ footer: false
   </table>
 </div>
 
-主区域是 <code>#astryx-app-shell-main</code>，一个带 <code>role="main"</code> 和 <code>tabindex="-1"</code> 的 <code>div</code>。跳过链接的文案跟随当前语言。页面上第一个外层外壳保持这个 id；第二个外壳，或嵌在别的外壳内容里的外壳，会拿到自己生成的 id，它的跳过链接也指向那个 id。
+主区域是 <code>#astryx-app-shell-main</code>，一个带 <code>role="main"</code> 和 <code>tabindex="-1"</code> 的 <code>div</code>。跳过链接的文案跟随当前语言。激活跳过链接会把焦点移到主区域，不改动地址，哈希路由不会把它当成路由；<code>href</code> 留给没有脚本的页面，带修饰键的点击仍照浏览器自己的意思处理。页面上第一个外层外壳保持这个 id；第二个外壳，或嵌在别的外壳内容里的外壳，会拿到自己生成的 id，它的跳过链接也指向那个 id。
 
 ## 原生属性
 
