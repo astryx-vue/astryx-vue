@@ -1,6 +1,6 @@
 import type { ComputedRef } from 'vue'
 import { computed, shallowRef } from 'vue'
-import { readAccessibleName } from '../utils/accessibleName.js'
+import { readAccessibleName, readNameReference } from '../utils/accessibleName.js'
 
 export interface UseMenuNamingOptions {
   /** 调用方放在菜单上的属性：`id`、`aria-label`、`aria-labelledby`。 */
@@ -33,13 +33,18 @@ export function useMenuNaming(options: UseMenuNamingOptions): {
   captureTriggerName: () => void
 } {
   const triggerName = shallowRef<string | undefined>()
+  // 自定义触发器用 `aria-labelledby` 命名自己时的那串 id。名字引用不会再跟第二层引用，
+  // 所以菜单直接指向这些 id，而不是指向触发器。
+  const triggerLabelledBy = shallowRef<string | undefined>()
   const buttonLabel = (): string | undefined => {
     const label = options.buttonLabel()
     return typeof label === 'string' ? label : undefined
   }
 
   function captureTriggerName(): void {
-    triggerName.value = options.hasCustomTrigger() ? readAccessibleName(options.getTriggerControl()) : undefined
+    const custom = options.hasCustomTrigger()
+    triggerName.value = custom ? readAccessibleName(options.getTriggerControl()) : undefined
+    triggerLabelledBy.value = custom ? readNameReference(options.getTriggerControl()) : undefined
   }
 
   const surfaceId = computed(() => {
@@ -67,7 +72,7 @@ export function useMenuNaming(options: UseMenuNamingOptions): {
       return explicit
     if (menuAriaLabel.value != null)
       return undefined
-    return options.hasCustomTrigger() ? options.triggerId : undefined
+    return options.hasCustomTrigger() ? (triggerLabelledBy.value ?? options.triggerId) : undefined
   })
 
   const sheetLabel = computed(() => {

@@ -687,6 +687,39 @@ describe('dropdownMenu', () => {
     expect(document.activeElement).toBe(enabledRows()[0])
   })
 
+  it('points the menu at the ids a custom trigger names itself by, once they resolve to text', async () => {
+    const Host = defineComponent({
+      components: { DropdownMenu },
+      props: { labelledBy: { type: String, default: 'project-name project-verb' } },
+      setup() {
+        return { items: [{ label: 'Edit' }] }
+      },
+      template: `
+        <span id="project-name">Project</span><span id="project-verb">actions</span>
+        <DropdownMenu :items="items">
+          <template #trigger="triggerProps">
+            <button type="button" class="custom-trigger" v-bind="triggerProps" :aria-labelledby="labelledBy">…</button>
+          </template>
+        </DropdownMenu>
+      `,
+    })
+    const wrapper = mount(Host, { attachTo: document.body })
+    const trigger = document.querySelector<HTMLButtonElement>('.custom-trigger')!
+    const surface = document.querySelector<HTMLElement>('.astryx-dropdown-menu')!
+
+    trigger.click()
+    await flushPromises()
+    expect(surface.getAttribute('aria-labelledby')).toBe('project-name project-verb')
+
+    trigger.click()
+    await flushPromises()
+    // A reference that names nothing leaves the menu named by the trigger.
+    await wrapper.setProps({ labelledBy: 'missing' })
+    trigger.click()
+    await flushPromises()
+    expect(surface.getAttribute('aria-labelledby')).toBe(trigger.id)
+  })
+
   it('opens a submenu flyout from its row', async () => {
     const Host = defineComponent({
       components: { DropdownMenu, DropdownMenuItem, DropdownMenuSubMenu },
