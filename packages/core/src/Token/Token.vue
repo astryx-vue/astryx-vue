@@ -11,10 +11,11 @@ import { useLinkComponent } from '../LinkProvider/context.js'
 import { useComponentMessages } from '../locale/context.js'
 import { tokenMessages } from '../locale/messages/token.js'
 import { disabledInteractionProps } from '../utils/disabledInteraction.js'
-import { textDirection } from '../utils/textDirection.js'
+import { CUT_TEXT_PAGE_ALIGN_CLASS, cutTextDirection } from '../utils/textDirection.js'
 import { tokenNamingKey } from './namingContext.js'
 import { useTokenFocusHandoff } from './useTokenFocusHandoff.js'
 import '../../styles/token.css'
+import '../../styles/cut-text.css'
 import '../../styles/visually-hidden-utility.css'
 
 defineOptions({ name: 'AstryxToken', inheritAttrs: false })
@@ -67,8 +68,15 @@ const actionIsLink = computed(() => actionRole.role.value === 'link')
 const actionIsButton = computed(() => actionRole.role.value === 'button')
 /** 禁用时不再用原生 disabled，改用可聚焦的 aria-disabled 加共用事件守卫。 */
 const disabledInteraction = computed(() => props.disabled ? disabledInteractionProps() : undefined)
-/** 没有右到左字母的标签按左到右排，`@alice`、`C++` 在右到左页面上不会被重排。 */
-const labelDir = computed(() => textDirection(props.label))
+/**
+ * 标签自己截短，所以只有一种文字的标签用它自己的方向：截短时保留开头，
+ * `@alice`、`C++` 在右到左页面上也不会被重排。混排的标签沿用页面方向。
+ */
+const labelDir = computed(() => cutTextDirection(props.label))
+const labelClass = computed(() => ({
+  'is-hidden': hideLabel.value,
+  [CUT_TEXT_PAGE_ALIGN_CLASS]: labelDir.value != null,
+}))
 
 /**
  * 命名、弹层和按下状态这几个属性要落在承担动作的元素上：
@@ -182,7 +190,7 @@ function onKeydown(event: KeyboardEvent): void {
       :tabindex="props.disabled ? 0 : undefined"
       v-bind="{ ...press.pressActionProps, ...(props.disabled ? disabledInteraction : { onClick: runLinkClick }) }"
     >
-      <span class="astryx-token-label" :class="{ 'is-hidden': hideLabel }" :dir="labelDir">{{ props.label }}</span>
+      <span class="astryx-token-label" :class="labelClass" :dir="labelDir">{{ props.label }}</span>
     </component>
     <button
       v-else-if="actionIsButton"
@@ -192,9 +200,9 @@ function onKeydown(event: KeyboardEvent): void {
       :aria-disabled="props.disabled || undefined"
       @click="runClick"
     >
-      <span class="astryx-token-label" :class="{ 'is-hidden': hideLabel }" :dir="labelDir">{{ props.label }}</span>
+      <span class="astryx-token-label" :class="labelClass" :dir="labelDir">{{ props.label }}</span>
     </button>
-    <span v-else class="astryx-token-label" :class="{ 'is-hidden': hideLabel }" :dir="labelDir">{{ props.label }}</span>
+    <span v-else class="astryx-token-label" :class="labelClass" :dir="labelDir">{{ props.label }}</span>
     <span v-if="hasSlotContent($slots.end) || hasSlotContent($slots.endContent)" class="astryx-token-end">
       <slot name="end">
         <slot name="endContent" />

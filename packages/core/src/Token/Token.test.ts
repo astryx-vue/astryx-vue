@@ -241,6 +241,19 @@ describe('token label direction', () => {
     expect(mount(Token, { props: { label: 'C++', removable: true } }).get('.astryx-token-label').attributes('dir')).toBe('ltr')
     expect(mount(Token, { props: { label: 'iPhone \u062C\u062F\u064A\u062F' } }).get('.astryx-token-label').attributes('dir')).toBeUndefined()
   })
+
+  it.each([
+    ['static', {}],
+    ['clickable', { onClick: () => {} }],
+    ['link', { href: '#tag' }],
+  ])('gives a %s token label in one script its own direction, and leaves a mixed label to the page', (_, extra) => {
+    const label = (text: string) => mount(Token, { props: { label: text, ...extra } }).get('.astryx-token-label')
+    expect(label('Design').attributes('dir')).toBe('ltr')
+    expect(label('\u05E2\u05D9\u05E6\u05D5\u05D1').attributes('dir')).toBe('rtl')
+    expect(label('\u05E2\u05D9\u05E6\u05D5\u05D1').classes()).toContain('astryx-cut-text-page-align')
+    expect(label('iPhone \u05E9\u05DC \u05D3\u05E0\u05D4').attributes('dir')).toBeUndefined()
+    expect(label('iPhone \u05E9\u05DC \u05D3\u05E0\u05D4').classes()).not.toContain('astryx-cut-text-page-align')
+  })
 })
 
 describe('token focus, press and end content', () => {

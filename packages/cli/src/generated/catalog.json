@@ -5,7 +5,7 @@
     {
       "name": "@astryx-vue/core",
       "directory": "packages/core",
-      "version": "0.42.4",
+      "version": "0.42.5",
       "description": "Vue 3 components for the unofficial astryx-vue port of Astryx. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -29,7 +29,7 @@
     {
       "name": "@astryx-vue/richtext",
       "directory": "packages/richtext",
-      "version": "0.42.4",
+      "version": "0.42.5",
       "description": "Astryx rich text for Vue — Lexical nodes and lossless Markdown import/export. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -37,7 +37,7 @@
     {
       "name": "@astryx-vue/themes",
       "directory": "packages/themes",
-      "version": "0.42.4",
+      "version": "0.42.5",
       "description": "CSS themes for the unofficial astryx-vue port of Astryx. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -259,7 +259,7 @@
                 "name": "`tooltip`",
                 "type": "`string`",
                 "default": "—",
-                "description": "Supplementary hint shown on hover and keyboard focus."
+                "description": "Supplementary hint shown on hover and keyboard focus. The text shows above the button; for another side, rich content, or control over when it shows, wrap the button in `Tooltip` instead (`placement`, the `content` slot, `isOpen`)."
               },
               {
                 "name": "`href`",
@@ -386,7 +386,7 @@
                 "name": "`tooltip`",
                 "type": "`string`",
                 "default": "—",
-                "description": "补充提示，悬停或键盘聚焦时显示。"
+                "description": "补充提示，悬停或键盘聚焦时显示。提示显示在按钮上方。要改变位置、使用富内容或控制显示时机，请改用 `Tooltip` 包裹按钮（`placement`、`content` 插槽、`isOpen`）。"
               },
               {
                 "name": "`href`",
@@ -3658,7 +3658,7 @@
                 "name": "`tooltip`",
                 "type": "`string`",
                 "default": "—",
-                "description": "Supplementary hint shown on hover and keyboard focus."
+                "description": "Supplementary hint shown on hover and keyboard focus. The text shows above the button; for another side, rich content, or control over when it shows, wrap the button in `Tooltip` instead (`placement`, the `content` slot, `isOpen`)."
               },
               {
                 "name": "`href`",
@@ -3731,7 +3731,7 @@
                 "name": "`tooltip`",
                 "type": "`string`",
                 "default": "—",
-                "description": "悬停或键盘聚焦时显示的补充提示，不能替代 label。"
+                "description": "悬停或键盘聚焦时显示的补充提示，不能替代 label。提示显示在按钮上方。要改变位置、使用富内容或控制显示时机，请改用 `Tooltip` 包裹按钮（`placement`、`content` 插槽、`isOpen`）。"
               },
               {
                 "name": "`href`",
