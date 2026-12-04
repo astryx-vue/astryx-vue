@@ -23,6 +23,15 @@
     min-width: 0;
   }
 
+  /*
+   * 日期输入框带着语言的方向（`dir`），对齐仍跟页面：`match-parent` 按父元素的方向解析
+   * start 和 end，Chromium 只认带前缀的写法。
+   */
+  .astryx-date-time-fields .astryx-date-input-field[dir] {
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
+
   .astryx-date-time-input .astryx-date-input-wrapper {
     min-width: 0;
   }
