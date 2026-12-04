@@ -13,7 +13,7 @@ footer: false
       <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
     </thead>
     <tbody>
-      <tr><td><code>label</code></td><td><code>string</code></td><td>-</td><td>Accessible name of the hidden checkbox.</td></tr>
+      <tr><td><code>label</code></td><td><code>string</code></td><td>-</td><td>Accessible name of the card's checkbox. Name the option the card stands for: a screen reader announces it with the checked state.</td></tr>
       <tr><td><code>isSelected</code></td><td><code>boolean</code></td><td>-</td><td>Whether the card is selected. Bind with <code>v-model:isSelected</code>.</td></tr>
       <tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>The card ignores activation.</td></tr>
       <tr><td><code>variant</code></td><td><code>CardVariant</code></td><td><code>'default'</code></td><td>Background variant. A selected card uses that hue for the ring.</td></tr>

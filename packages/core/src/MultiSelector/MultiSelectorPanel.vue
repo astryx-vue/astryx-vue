@@ -272,7 +272,7 @@ function actionOf(option: MultiSelectorOptionData | undefined) {
         </div>
       </template>
     </template>
-    <div v-if="showEmpty" class="astryx-multi-selector-empty" role="presentation">
+    <div v-if="showEmpty" class="astryx-multi-selector-empty">
       <slot v-if="!query.trim()" name="empty">
         {{ emptyText }}
       </slot>

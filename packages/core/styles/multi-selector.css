@@ -15,15 +15,20 @@
     gap: var(--astryx-spacing-2, 8px);
     width: 100%;
     min-width: 0;
-    height: var(--astryx-input-height-md, 32px);
-    padding: var(--astryx-spacing-2, 8px) var(--astryx-spacing-3, 12px);
+    /* 同 Selector 的触发器行：行高随尺寸 token 取值并封顶，上下内边距补齐到 token。
+       高度是 token，文字放大到一行装不下时按一行加边框长高，内容不决定高度。 */
+    --_multi-selector-size: var(--astryx-size-element-md, 32px);
+    --_multi-selector-line: max(min(var(--astryx-spacing-5, 20px), max(var(--_multi-selector-size) - 2 * var(--astryx-border-width, 1px), 1.5em)), 20px, 1rem);
+    height: max(var(--_multi-selector-size), var(--_multi-selector-line) + 2 * var(--astryx-border-width, 1px));
+    padding-block: calc((var(--_multi-selector-size) - var(--_multi-selector-line) - 2 * var(--astryx-border-width, 1px)) / 2);
+    padding-inline: var(--astryx-spacing-3, 12px);
     border: var(--astryx-border-width, 1px) solid var(--astryx-input-status-color, var(--astryx-input-border, #d4d4d4));
     border-radius: var(--astryx-radius-element, 0.625rem);
     background: var(--astryx-input-background, #fff);
     color: var(--astryx-color-text-primary, light-dark(#171717, #fafafa));
     font-family: var(--astryx-font-family-body, Figtree, sans-serif);
     font-size: var(--astryx-text-label-size, 0.875rem);
-    line-height: var(--astryx-text-label-leading, 1.4286);
+    line-height: var(--_multi-selector-line);
     transition:
       border-color var(--astryx-duration-fast-max, 165ms) var(--astryx-ease-standard, cubic-bezier(0.24, 1, 0.4, 1)),
       box-shadow var(--astryx-duration-fast-max, 165ms) var(--astryx-ease-standard, cubic-bezier(0.24, 1, 0.4, 1)),
@@ -31,11 +36,22 @@
   }
 
   .astryx-multi-selector.size-sm .astryx-multi-selector-control {
-    height: var(--astryx-input-height-sm, 28px);
+    --_multi-selector-size: var(--astryx-size-element-sm, 28px);
   }
 
   .astryx-multi-selector.size-lg .astryx-multi-selector-control {
-    height: var(--astryx-input-height-lg, 36px);
+    --_multi-selector-size: var(--astryx-size-element-lg, 36px);
+  }
+
+  /* 没有边框的 ghost、secondary 不会顶出 token，行高不封顶。 */
+  .astryx-multi-selector-control:is(.is-ghost, [data-variant='secondary']) {
+    line-height: max(var(--astryx-spacing-5, 20px), 20px, 1rem);
+  }
+
+  /* InputGroup 里行高由组决定，触发器不再加上下内边距。 */
+  .astryx-input-group .astryx-multi-selector-control {
+    padding-block: 0;
+    line-height: max(var(--astryx-spacing-5, 20px), 20px, 1rem);
   }
 
   .astryx-multi-selector-control.is-ghost {
@@ -378,6 +394,11 @@
       transition: none;
       animation: none;
     }
+  }
+
+  /* 主题对所有人减少动效时，箭头同样直接转到位。 */
+  :where([data-astryx-reduced-motion]) .astryx-multi-selector-chevron {
+    transition: none;
   }
 
   @media (prefers-reduced-motion: reduce) and (not (pointer: coarse)) {

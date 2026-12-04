@@ -1,5 +1,47 @@
 # @astryx-vue/cli
 
+## 0.9.16
+
+### Patch Changes
+
+- [#709](https://github.com/astryx-vue/astryx-vue/pull/709) [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Selector 和 MultiSelector 没有可显示的选项时，弹出层改为以标签命名的 group，空状态文字作为它的内容，不再是一个空的 listbox。
+
+## 0.9.15
+
+### Patch Changes
+
+- [#706](https://github.com/astryx-vue/astryx-vue/pull/706) [`3af9f09`](https://github.com/astryx-vue/astryx-vue/commit/3af9f09ad4f90e608140ccab6eee816f29e2a037) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Typeahead、Tokenizer 和 PowerSearch 里刚打的字还没搜出结果时，按回车不再选中上一个查询留下的高亮项。
+
+## 0.9.14
+
+### Patch Changes
+
+- [#701](https://github.com/astryx-vue/astryx-vue/pull/701) [`7f8df3a`](https://github.com/astryx-vue/astryx-vue/commit/7f8df3a735ee9336d78ba5f950c00ec706e30075) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - SideNav 跟进上游：展开的下级分组里长标签截短、不再把分组撑出侧栏；收起轨道上带下级的项在键盘聚焦时显示名字提示，调用方的属性和监听落在它的按钮上；SideNavSection 标题藏起时 `end` 内容变为惰性；SideNavHeading 的属性在各种形态下都落到标题自己的根上，带菜单时点击或悬停链接和末端内容不再开关菜单，盖在原位的菜单按间距令牌对齐；SideNavCollapseButton 传了 `label` 也只显示图标，`label` 只作无障碍名称。
+
+## 0.9.13
+
+### Patch Changes
+
+- [#700](https://github.com/astryx-vue/astryx-vue/pull/700) [`98edef3`](https://github.com/astryx-vue/astryx-vue/commit/98edef37199eef5a125fbcc277ff45b11c48fb8b) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 导航组件跟进上游：标题菜单项键盘聚焦时画焦点环；Pagination 同时给了 `totalPages` 和条目数时页数以 `totalPages` 为准，圆点在触屏上热区更大、换页时底色渐变且减少动效时不渐变；TopNav 手机条上截短的拉丁标题在右到左页面保留开头；侧栏、顶栏、标签菜单的箭头和手机抽屉在主题对所有人减少动效时直接落位，抽屉关闭也不再等滑出；TabList 挂载时不再读布局，选中标签在首次尺寸通知时露出；NavIcon 在任何主题下都是圆形。
+
+## 0.9.12
+
+### Patch Changes
+
+- [#702](https://github.com/astryx-vue/astryx-vue/pull/702) [`f33fd07`](https://github.com/astryx-vue/astryx-vue/commit/f33fd077dad03b27ca2996a69277eb0696e9bbea) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ClickableCard 和 SelectableCard 只在卡片自己的链接、按钮或复选框获得键盘焦点时画焦点环，卡片里的控件只显示自己的焦点环；ClickableCard 上的 aria-current、aria-describedby、aria-expanded、aria-pressed 落到隐藏控件上；禁用的 SelectableCard 在主题目标上带 data-disabled="disabled"，选中的卡片在强制颜色模式下画出 Highlight 环。
+
+- [#699](https://github.com/astryx-vue/astryx-vue/pull/699) [`8fe804a`](https://github.com/astryx-vue/astryx-vue/commit/8fe804aba6acbde953926d53cdc318fd32ee2b0a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - useResizable 的 autoSaveId 只保存人选过的尺寸：在分隔条上按一下没挪动、把区域调到它已有的尺寸都不再写入存储。
+
+## 0.9.11
+
+### Patch Changes
+
+- [#698](https://github.com/astryx-vue/astryx-vue/pull/698) [`56b84f5`](https://github.com/astryx-vue/astryx-vue/commit/56b84f57c774caa3796e9c3c181d6c95f01a56f0) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - DropdownMenu 的自定义触发控件用 `aria-labelledby` 给自己命名时，打开的菜单也指向同一组 id，读屏念出「Project actions」这样的菜单名，而不是没有名字的菜单。
+
+- [#697](https://github.com/astryx-vue/astryx-vue/pull/697) [`c29486d`](https://github.com/astryx-vue/astryx-vue/commit/c29486db9405087373bf4cdaf3330a04abe6e157) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 主题文档新增「在自己的 CSS 里用动效 token」（含减少动态效果的退路）一节，颜色文档补充 SVG、Canvas 与配置驱动的图表渲染器各自怎么拿数据色。
+
+- [#704](https://github.com/astryx-vue/astryx-vue/pull/704) [`f7c1a86`](https://github.com/astryx-vue/astryx-vue/commit/f7c1a86654c7fff8030a1684dc101a8b603e503b) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - TimeInput、DateTimeInput 的时间和日期文字按格式化它们的语言的方向排：英文时间在右到左页面上仍是 "9:00 AM"，`he-IL` 的时间在左到右页面上也从右往左读；输入框上显式的 `dir` 优先，对齐和图标位置仍跟页面。
+
 ## 0.9.10
 
 ### Patch Changes

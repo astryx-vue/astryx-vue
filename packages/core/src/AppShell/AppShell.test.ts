@@ -1,14 +1,29 @@
+import type { FakeResizeObserver } from '../composables/testing/fakeResizeObserver.js'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
+import { installFakeResizeObserver } from '../composables/testing/fakeResizeObserver.js'
 import { useAppShellMobile } from '../composables/useAppShellMobile.js'
 import { provideLayoutContainer, useLayoutContainer, useLayoutDividers } from '../Layout/context.js'
 import Layout from '../Layout/Layout.vue'
+import { loadMobileNavDrawer } from '../MobileNav/lazyMobileNav.js'
 import SideNav from '../SideNav/SideNav.vue'
 import SideNavHeading from '../SideNav/SideNavHeading.vue'
 import AppShell from './AppShell.vue'
 
+// 抽屉按需加载：先加载好，测试里一打开就有。
+beforeAll(async () => {
+  await loadMobileNavDrawer()
+})
+
 enableAutoUnmount(afterEach)
+
+// 主区域溢出的第一次测量等尺寸观察器的第一次通知；happy-dom 自带的观察器从不发通知。
+let resizeObserver: FakeResizeObserver
+beforeAll(() => {
+  resizeObserver = installFakeResizeObserver()
+})
+afterAll(() => resizeObserver.restore())
 
 const Outside = defineComponent({
   setup() {
@@ -83,6 +98,7 @@ describe('app shell', () => {
     main.style.overflowX = 'auto'
     main.style.overflowY = 'auto'
     const remeasure = async (): Promise<void> => {
+      resizeObserver.notify()
       window.dispatchEvent(new Event('resize'))
       await new Promise(resolve => requestAnimationFrame(() => resolve(undefined)))
       await nextTick()
@@ -107,6 +123,20 @@ describe('app shell', () => {
     const wrapper = mount(AppShell, { attachTo: document.body, slots: { default: () => h('p', 'Page Content') } })
     await wrapper.get('.astryx-app-shell__skip').trigger('click')
     expect(wrapper.get('[role="main"]').attributes('data-programmatic-focus')).toBe('true')
+    wrapper.unmount()
+  })
+
+  it('the skip link moves focus to main and leaves the URL alone; a modified click keeps its own meaning', async () => {
+    const wrapper = mount(AppShell, { attachTo: document.body, slots: { default: () => h('p', 'Page Content') } })
+    const skip = wrapper.get('.astryx-app-shell__skip').element as HTMLAnchorElement
+    const plain = new MouseEvent('click', { bubbles: true, cancelable: true })
+    skip.dispatchEvent(plain)
+    expect(plain.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(wrapper.get('[role="main"]').element)
+
+    const modified = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
+    skip.dispatchEvent(modified)
+    expect(modified.defaultPrevented).toBe(false)
     wrapper.unmount()
   })
 

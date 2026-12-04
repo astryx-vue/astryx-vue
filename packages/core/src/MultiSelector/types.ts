@@ -66,6 +66,8 @@ export interface MultiSelectorProps extends FieldPartStylingProps {
   /** `isLabelHidden` 的旧名。两者任一为真就隐藏。 */
   labelHidden?: boolean
   description?: string
+  /** 标签末尾信息图标里的提示文字。InputGroup 内或用 `trigger` 插槽时没有自己的标签，不生效。 */
+  labelTooltip?: string
   placeholder?: string
   disabled?: boolean
   /**
@@ -156,10 +158,19 @@ export interface MultiSelectorTriggerProps {
   'onFocus': (event: FocusEvent) => void
   /** 字段禁用（含 InputGroup 带来的禁用）时为 `'true'`。控件仍留在 Tab 序列里，面板不会打开。 */
   'aria-disabled': 'true' | undefined
-  'aria-haspopup': 'listbox' | 'grid' | 'dialog'
+  /** 只读时控件不打开面板，没有这三项。 */
+  'aria-haspopup'?: 'listbox' | 'grid' | 'dialog'
   'aria-expanded': boolean
-  'aria-controls': string
+  'aria-controls'?: string
   'aria-busy': true | undefined
+  /** 只读时为 `'combobox'`，控件以只读的组合框出现。 */
+  'role'?: 'combobox'
+  /** 只读时的名称：调用方的 aria-label，否则（没有 aria-labelledby 时）是字段的 label。 */
+  'aria-label'?: string
+  'aria-labelledby'?: string
+  /** 只读时指向一段隐藏的「只读」说明。 */
+  'aria-describedby'?: string
+  'aria-readonly'?: 'true'
   'triggerRef': (element: unknown) => void
 }
 

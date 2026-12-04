@@ -35,7 +35,7 @@ footer: false
         <td><code>icon</code></td>
         <td><code>string | Component</code></td>
         <td>-</td>
-        <td>Icon before the label. Use the <code>icon</code> slot for anything else.</td>
+        <td>Icon before the label: a built-in meaning such as <code>'search'</code>, a CSS icon class, or any SVG component from your icon library. Use the <code>icon</code> slot for anything else.</td>
       </tr>
       <tr>
         <td><code>isDisabled</code></td>

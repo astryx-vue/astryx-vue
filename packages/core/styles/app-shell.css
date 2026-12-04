@@ -20,7 +20,11 @@
     --layout-padding-inner-y: initial;
     --layout-content-width: initial;
     --layout-alignment-width: initial;
-    --_section-padding-propagated: initial;
+    /* 外层 Section 显式给的内边距靠继承传给里面没给 padding 的 Section，也停在这里。 */
+    --_section-inline-start: initial;
+    --_section-inline-end: initial;
+    --_section-block-start: initial;
+    --_section-block-end: initial;
   }
 
   .astryx-app-shell[data-variant='wash'],

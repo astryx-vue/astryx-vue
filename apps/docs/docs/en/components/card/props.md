@@ -69,7 +69,7 @@ footer: false
     <tbody>
       <tr>
         <td><code>default</code></td>
-        <td>The card's content, usually a <code>Stack</code> holding a heading, text, and actions.</td>
+        <td>The card's content, usually a <code>Stack</code> holding a heading, text, and actions. One card holds one discrete item. A page's people, principles, or contacts are page content: set them under headings with <code>Divider</code>s or in one <code>List</code>, not a card each, on a phone too.</td>
       </tr>
     </tbody>
   </table>
