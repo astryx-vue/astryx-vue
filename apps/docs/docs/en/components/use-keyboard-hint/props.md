@@ -33,9 +33,9 @@ footer: false
       </tr>
       <tr>
         <td><code>options.isEnabled</code></td>
-        <td><code>boolean</code></td>
+        <td><code>MaybeRefOrGetter&lt;boolean&gt;</code></td>
         <td><code>true</code></td>
-        <td>Whether the hint is enabled. Set to false to suppress it for a specific instance (e.g. a disabled or read-only widget).</td>
+        <td>Whether the hint is enabled. Set to false to suppress it for a specific instance (e.g. a disabled or read-only widget). Passed as a ref or getter, turning it false closes a hint that is open.</td>
       </tr>
     </tbody>
   </table>

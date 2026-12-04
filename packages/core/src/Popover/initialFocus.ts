@@ -1,5 +1,5 @@
 import { inDocumentOrder } from '../composables/internal/focusRegion.js'
-import { getFocusables } from '../layer/focus.js'
+import { getFocusables, isTabStop } from '../layer/focus.js'
 
 /** `element` 或它到 `container` 之间的某个祖先带着 `aria-disabled="true"`。 */
 export function isDisabledWithin(element: Element, container: Element): boolean {
@@ -12,7 +12,6 @@ export function isDisabledWithin(element: Element, container: Element): boolean 
  * 拿着 `tabindex="0"` 的那个成员排在 `-1` 的成员前面。
  */
 export function preferTabStops<T extends Element>(elements: readonly T[]): T[] {
-  const isTabStop = (element: T): boolean => element.getAttribute('tabindex') !== '-1'
   return [...elements.filter(isTabStop), ...elements.filter(element => !isTabStop(element))]
 }
 

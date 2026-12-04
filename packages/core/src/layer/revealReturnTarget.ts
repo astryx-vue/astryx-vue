@@ -9,15 +9,7 @@
  * 比可见区域还大的目标、被 `overflow: hidden` 裁掉的目标也不滚。
  */
 import { SCROLLABLE_OVERFLOW } from '../utils/scrollView.js'
-import { FOCUSABLE_SELECTOR } from './focus.js'
-
-/** Tab 能到它：本身可聚焦，也没有负的 tabindex 把它移出顺序。 */
-function isTabStop(element: HTMLElement): boolean {
-  const attribute = element.getAttribute('tabindex')
-  if (attribute != null && Number.parseInt(attribute, 10) < 0)
-    return false
-  return element.matches(FOCUSABLE_SELECTOR)
-}
+import { FOCUSABLE_SELECTOR, isTabStop } from './focus.js'
 
 function fitsVisibleArea(element: HTMLElement): boolean {
   const doc = element.ownerDocument
@@ -51,7 +43,10 @@ function fitsVisibleArea(element: HTMLElement): boolean {
 
 /** 焦点在 `element` 上、它是 Tab 停靠点并且放得进可见区域时，把它滚到最近的边上。 */
 export function revealReturnTarget(element: HTMLElement): void {
+  // Tab 能到它：本身可聚焦，也没有负的 tabindex 把它移出顺序。可编辑区域和带控件的媒体元素
+  // 有的引擎报负的 `tabIndex`，但它们仍是 Tab 停靠点，所以按属性判断。
   if (element.ownerDocument.activeElement !== element
+    || !element.matches(FOCUSABLE_SELECTOR)
     || !isTabStop(element)
     || typeof element.scrollIntoView !== 'function'
     || !fitsVisibleArea(element)) {

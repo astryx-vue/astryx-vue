@@ -10,6 +10,7 @@
  * 还原手感，所以从这里拿动效引擎和手势识别器本身。
  */
 
+export { useFocusAcrossSwap } from '../composables/internal/focusAcrossSwap'
 export { isFocusLost } from '../composables/internal/focusLeaving'
 export { focusForLastInput } from '../composables/internal/focusReturn'
 export { measureLogicalScrollAxis } from '../composables/internal/scrollGeometry'

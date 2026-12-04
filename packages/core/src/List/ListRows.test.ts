@@ -123,3 +123,18 @@ describe('selected row aria-current', () => {
     expect(own.getAttribute('aria-current')).toBe('page')
   })
 })
+
+describe('form control label in a row', () => {
+  it('a click on the label of a control in the row belongs to that control', async () => {
+    const onClick = vi.fn()
+    const wrapper = mount(Item, {
+      attachTo: document.body,
+      props: { label: 'Row', onClick },
+      slots: { endContent: () => h('label', { 'data-testid': 'label' }, [h('input', { type: 'checkbox' }), h('span', { 'data-testid': 'text' }, 'Notify')]) },
+    })
+    await wrapper.get('[data-testid="text"]').trigger('click')
+    expect(onClick).not.toHaveBeenCalled()
+    expect((wrapper.get('input').element as HTMLInputElement).checked).toBe(true)
+    wrapper.unmount()
+  })
+})

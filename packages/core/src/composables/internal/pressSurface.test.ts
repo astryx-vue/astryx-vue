@@ -29,6 +29,24 @@ describe('可按容器里按在别的控件上，容器不亮', () => {
     expect(pressSurfaceAt(label)).toBe(row)
   })
 
+  it('落在别的表单控件的 label 上：控件接走，容器不亮', () => {
+    const row = el('li', document.body, { [PRESSABLE_ATTRIBUTE]: '', [PRESS_CONTAINER_ATTRIBUTE]: '' })
+    const label = el('label', row)
+    el('input', label, { type: 'checkbox' })
+    const text = el('span', label)
+    expect(pressSurfaceAt(text)).toBeNull()
+  })
+
+  it('落在容器自己动作的 label 上：容器亮；label 里的链接自己接走', () => {
+    const row = el('li', document.body, { [PRESSABLE_ATTRIBUTE]: '', [PRESS_CONTAINER_ATTRIBUTE]: '' })
+    el('input', row, { id: 'own', type: 'checkbox', [PRESS_ACTION_ATTRIBUTE]: '' })
+    const label = el('label', row, { for: 'own' })
+    const text = el('span', label)
+    const link = el('a', label, { href: '#' })
+    expect(pressSurfaceAt(text)).toBe(row)
+    expect(pressSurfaceAt(link)).toBeNull()
+  })
+
   it('落在容器表面的文字上：容器亮', () => {
     const row = el('li', document.body, { [PRESSABLE_ATTRIBUTE]: '', [PRESS_CONTAINER_ATTRIBUTE]: '' })
     const text = el('span', row)

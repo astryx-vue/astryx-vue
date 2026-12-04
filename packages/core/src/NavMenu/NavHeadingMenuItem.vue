@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import type { NavHeadingMenuItemEmits, NavHeadingMenuItemProps, NavHeadingMenuItemSlots } from './types.js'
-import { computed, inject, toRaw } from 'vue'
+import { computed, inject, toRaw, useAttrs, useTemplateRef } from 'vue'
+import { useFocusAcrossSwap } from '../composables/internal/focusAcrossSwap.js'
+import { keepDisabledRowUnfocused } from '../composables/internal/menuActivation.js'
 import { hasSlotContent } from '../composables/internal/slotContent.js'
 import { readLayerScoped } from '../layer/scopedProvide.js'
 import { useLinkComponent } from '../LinkProvider/context.js'
 import { isNavigableHref } from '../NavItem/link.js'
+import { withholdCallerHandlers } from '../utils/disabledInteraction.js'
 import { navMenuCloseKey, navMenuKey } from './context.js'
 import '../../styles/nav-menu.css'
 
@@ -30,6 +33,19 @@ const root = computed(() => {
   return customLink.value == null ? 'a' : toRaw(customLink.value)
 })
 
+// 禁用的行不跑调用方的任何回调，和原生禁用一样；聚焦、失焦照常交出去。
+const attrs = useAttrs()
+const rootAttrs = computed(() => withholdCallerHandlers(attrs, props.isDisabled))
+
+// `isDisabled` 一变，根元素就换标签（链接换成 div），焦点跟到新的那一行上。
+const rowRef = useTemplateRef<unknown>('row')
+useFocusAcrossSwap(() => rowRef.value, null, () => isLink.value)
+
+function onMouseDown(event: MouseEvent): void {
+  if (props.isDisabled)
+    keepDisabledRowUnfocused(event)
+}
+
 function onClick(event: MouseEvent): void {
   if (props.isDisabled) {
     event.preventDefault()
@@ -49,15 +65,17 @@ function onClick(event: MouseEvent): void {
 <template>
   <component
     :is="root"
-    v-bind="$attrs"
+    ref="row"
+    v-bind="rootAttrs"
     class="astryx-nav-heading-menu-item astryx-nav-menu-item"
     :class="[`astryx-nav-menu-item--${size}`, { 'astryx-nav-menu-item--disabled': isDisabled }]"
     role="menuitem"
     :href="isLink ? href : undefined"
     :to="isLink && customLink != null ? href : undefined"
     :aria-disabled="isDisabled || undefined"
-    :tabindex="isDisabled ? undefined : -1"
+    tabindex="-1"
     @click="onClick"
+    @mousedown="onMouseDown"
   >
     <span v-if="iconClass || hasSlotContent($slots.icon)" class="astryx-nav-menu-item__icon" aria-hidden="true">
       <slot name="icon">

@@ -82,7 +82,12 @@ export interface NavDisclosureProps {
 
 export interface NavDisclosureSlots {
   trigger?: (props: { isOpen: boolean, panelId: string }) => unknown
-  default?: (props: { close: () => void, focusRequest: NavMenuFocusRequest }) => unknown
+  default?: (props: {
+    close: () => void
+    /** 悬停打开后不久的点击用来钉住菜单并把焦点交给第一项，返回 true；其余时候返回 false。 */
+    confirmHoverOpen: () => boolean
+    focusRequest: NavMenuFocusRequest
+  }) => unknown
 }
 
 export interface NavHeadingMenuProps {
