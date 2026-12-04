@@ -43,7 +43,7 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
   const isControlled = computed(() => toValue(options.isOpen) !== undefined)
   let bound: HTMLElement | null = null
   const announce = useAnnounce()
-  // 截断文字的提示在第一次交互时才挂载，这里拿到的就是那次交互。
+  // 截断文字的提示在第一次交互时才挂载，这里拿到的是那次交互；提示就是锚点的文字，不挂成描述。
   const presentInterest = inject(tooltipPresentInterestKey, null)
 
   const layer = useLayer({

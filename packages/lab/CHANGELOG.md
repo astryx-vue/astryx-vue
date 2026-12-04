@@ -1,5 +1,16 @@
 # @astryx-vue/lab
 
+## 0.18.0
+
+### Minor Changes
+
+- [#692](https://github.com/astryx-vue/astryx-vue/pull/692) [`7b7ffba`](https://github.com/astryx-vue/astryx-vue/commit/7b7ffba4fceb79b2cf2b5d7fb94f4df34586556b) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 新增三个给 Table 配的数据源：`useTableServerPagination` 按服务端的编号分页加载并画出分页控件和加载状态；`useTableRowExpansionDataSource` 在行详情面板打开时加载内容；`useTableTreeDataSource` 在树形行展开时加载子行。三者都带加载中和失败重试的状态，并为读屏播报（上游 [#14000](https://github.com/astryx-vue/astryx-vue/issues/14000) [#14002](https://github.com/astryx-vue/astryx-vue/issues/14002) [#14003](https://github.com/astryx-vue/astryx-vue/issues/14003) [#14127](https://github.com/astryx-vue/astryx-vue/issues/14127)）。
+
+### Patch Changes
+
+- Updated dependencies [[`357e2af`](https://github.com/astryx-vue/astryx-vue/commit/357e2afb54c67594213b176532833e94dfa35624), [`77c4fea`](https://github.com/astryx-vue/astryx-vue/commit/77c4fea6f919db99d4a76e49179ff35af90a08e8), [`b43399a`](https://github.com/astryx-vue/astryx-vue/commit/b43399a1205b6fe984b7dd456d48089f4f8c9859)]:
+  - @astryx-vue/core@0.42.6
+
 ## 0.17.1
 
 ### Patch Changes

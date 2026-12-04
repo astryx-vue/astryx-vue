@@ -10,6 +10,7 @@ import { provideLayerMountTarget } from '../layer/mount.js'
 import { resetLayerScopedContext } from '../layer/scopedProvide.js'
 import { useBackdropPress } from '../layer/useBackdropPress.js'
 import { provideLayoutContainer } from '../Layout/context.js'
+import { themeReducesMotion } from '../motion/reducedMotionMark.js'
 import { DIALOG_CONTEXT_KEY } from './context.js'
 import { findInitialFocusTarget } from './initialFocus.js'
 import { formatDialogSize, resolveDialogPositionOffsets } from './position.js'
@@ -51,6 +52,7 @@ let triggerElement: HTMLElement | null = null
 const isScrollLocked = ref(false)
 useScrollLock(isScrollLocked)
 
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 const isFullscreen = computed(() => props.variant === 'fullscreen')
 const dialogRole = computed(() => (attrs.role as string | undefined) ?? (props.purpose === 'required' ? 'alertdialog' : undefined))
 
@@ -109,16 +111,44 @@ function getDialogDirection(trigger: HTMLElement, distance = 16): { x: number, y
   }
 }
 
-function applyEntryDirection(dialog: HTMLDialogElement): void {
+function aimAtOpener(dialog: HTMLDialogElement): void {
   const trigger = triggerElement
-  if (trigger && trigger !== document.body) {
+  if (trigger && trigger !== trigger.ownerDocument.body) {
     const direction = getDialogDirection(trigger)
     dialog.style.setProperty('--dialog-dir-x', `${direction.x}px`)
     dialog.style.setProperty('--dialog-dir-y', `${direction.y}px`)
-    return
   }
+}
+
+// 减少动效的设置关掉时，打开着的对话框重播进场，这时再朝打开者对准。
+let stopWatchingMotion: (() => void) | null = null
+
+function stopMotionWatch(): void {
+  stopWatchingMotion?.()
+  stopWatchingMotion = null
+}
+
+/**
+ * 进场从打开者那一侧滑进来，只有完整动效下才这样；全屏对话框原地淡入。
+ * 不滑的进场不读打开者的位置：那次读取可能强制排版。主题对所有人减少动效时也不滑。
+ */
+function applyEntryDirection(dialog: HTMLDialogElement): void {
+  stopMotionWatch()
   dialog.style.setProperty('--dialog-dir-x', '0px')
   dialog.style.setProperty('--dialog-dir-y', '16px')
+  if (isFullscreen.value || themeReducesMotion(dialog))
+    return
+  const query = dialog.ownerDocument.defaultView?.matchMedia?.(REDUCED_MOTION_QUERY)
+  if (query == null || !query.matches) {
+    aimAtOpener(dialog)
+    return
+  }
+  const onChange = (event: MediaQueryListEvent): void => {
+    if (!event.matches && !themeReducesMotion(dialog))
+      aimAtOpener(dialog)
+  }
+  query.addEventListener('change', onChange)
+  stopWatchingMotion = () => query.removeEventListener('change', onChange)
 }
 
 function lockScroll(): void {
@@ -165,7 +195,7 @@ function releaseEntranceHold(): void {
 
 function returnFocus(record: LayerFocusRecord, dialog: HTMLDialogElement | null, wasStranded: boolean): void {
   if (wasStranded)
-    restoreLayerFocus(record, { layer: dialog, name: 'Dialog' })
+    restoreLayerFocus(record, { layer: dialog, name: 'Dialog', reveal: true })
   record.stop()
 }
 
@@ -201,6 +231,7 @@ function closeDialog(): void {
   // 关闭之前先看焦点是否被困住：原生 close() 自己也会挪焦点。
   const wasStranded = record != null && isLayerFocusStranded(record, dialog)
   releaseEntranceHold()
+  stopMotionWatch()
   if (dialog?.open)
     dialog.close()
   if (record != null)
@@ -239,6 +270,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   releaseEntranceHold()
+  stopMotionWatch()
   detachModalOutlet()
   unlockScroll()
   // 打开着就被卸载（只在打开时渲染、或随整个视图一起移除）：等它离开文档后再把焦点送出去。

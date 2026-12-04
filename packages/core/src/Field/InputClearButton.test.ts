@@ -34,6 +34,8 @@ describe('inputClearButton', () => {
     vi.advanceTimersByTime(200)
     await nextTick()
     expect(document.body.querySelector('[role="tooltip"]')?.textContent).toBe('Clear')
+    // 名称已经包含提示文字：提示不再挂成描述，读屏只读一遍「Clear」。
+    expect(button.attributes('aria-describedby')).toBeUndefined()
     wrapper.unmount()
   })
 

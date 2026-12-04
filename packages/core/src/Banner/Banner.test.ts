@@ -3,6 +3,7 @@ import { renderToString } from '@vue/server-renderer'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createSSRApp, defineComponent, h, nextTick, ref } from 'vue'
+import Button from '../Button/Button.vue'
 import { provideAstryxLocale } from '../locale/index.js'
 import Banner from './Banner.vue'
 
@@ -66,7 +67,8 @@ describe('banner', () => {
     const english = mount(Banner, { props: { status: 'success', title: 'Saved', isDismissable: true } })
     const button = english.get('button')
     expect(button.attributes('aria-label')).toBe('Dismiss Saved')
-    expect(button.attributes('aria-describedby')).toBeTruthy()
+    // 名称已经包含提示文字「Dismiss」：提示照常显示，但不再挂成描述，读屏不读两遍。
+    expect(button.attributes('aria-describedby')).toBeUndefined()
 
     const Host = defineComponent({
       components: { Banner },
@@ -77,6 +79,16 @@ describe('banner', () => {
     })
     const chinese = mount(Host)
     expect(chinese.get('button').attributes('aria-label')).toBe('关闭“维护”')
+    expect(chinese.get('button').attributes('aria-describedby')).toBeUndefined()
+  })
+
+  it('still describes a caller button in the banner with its tooltip', () => {
+    const wrapper = mount(Banner, {
+      props: { status: 'info', title: 'Update', isDismissable: true },
+      slots: { end: () => h(Button, { label: 'Retry now', tooltip: 'Retry' }) },
+    })
+    const retry = wrapper.findAll('button').find(button => button.text().includes('Retry now'))!
+    expect(retry.attributes('aria-describedby')).toBeTruthy()
   })
 
   it('leaves an unknown status without a status fill or a default glyph', () => {

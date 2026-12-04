@@ -26,6 +26,7 @@ const props = withDefaults(defineProps<PopoverProps>(), {
   label: undefined,
   role: 'dialog',
   isModal: true,
+  tabBehavior: 'contain',
   hasCloseButton: true,
   closeButtonLabel: undefined,
   hasAutoFocus: true,
@@ -61,6 +62,7 @@ popover = usePopoverSurface({
   dialogLabel: () => props.label,
   role: () => props.role,
   isModal: () => props.isModal,
+  tabBehavior: () => props.tabBehavior,
   onShow: () => emit('openChange', true),
   onHide: () => emit('openChange', false),
 }, {

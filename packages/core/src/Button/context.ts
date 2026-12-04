@@ -19,3 +19,9 @@ export const buttonGroupContextKey = defineLayerScopedKey<ButtonGroupContextValu
  * 输入框的清除按钮也提供 false，它用输入框自己的那一小圈。浮层里的按钮读到默认值 true，照样画自己的。
  */
 export const buttonHitAreaContextKey = defineLayerScopedKey<boolean>('astryx-button-hit-area', true)
+
+/**
+ * 仅库内部使用。为 true 时，按钮的名称已经包含提示文字（Banner 的关闭按钮、输入框的清除按钮），
+ * 提示照常显示，但不再挂成描述，读屏不会把同一个词读两遍。包不导出它。
+ */
+export const buttonTooltipInNameContextKey = defineLayerScopedKey<boolean>('astryx-button-tooltip-in-name', false)

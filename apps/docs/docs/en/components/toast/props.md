@@ -50,18 +50,6 @@ footer: false
         <td>Older name of <code>autoHideDuration</code>. Both work; <code>autoHideDuration</code> wins.</td>
       </tr>
       <tr>
-        <td><code>uniqueID</code></td>
-        <td><code>string</code></td>
-        <td>-</td>
-        <td>Identity shared by toasts that collapse into one.</td>
-      </tr>
-      <tr>
-        <td><code>collisionBehavior</code></td>
-        <td><code>'ignore' | 'overwrite'</code></td>
-        <td><code>'overwrite'</code></td>
-        <td>What happens when a toast reuses a visible <code>uniqueID</code>.</td>
-      </tr>
-      <tr>
         <td><code>endContent</code></td>
         <td><code>Component</code></td>
         <td>-</td>
@@ -72,12 +60,6 @@ footer: false
         <td><code>(reason: 'auto' | 'manual') =&gt; void</code></td>
         <td>-</td>
         <td>Runs when the toast is dismissed from inside the card: the timer, the close button, or custom content. Options for <code>useToast()</code> only.</td>
-      </tr>
-      <tr>
-        <td><code>onHide</code></td>
-        <td><code>(reason: 'auto' | 'manual') =&gt; void</code></td>
-        <td>-</td>
-        <td>Runs when the toast is removed, however it was dismissed, including the dismiss function returned by <code>useToast()</code>. Options for <code>useToast()</code> only.</td>
       </tr>
     </tbody>
   </table>

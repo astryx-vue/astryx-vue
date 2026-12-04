@@ -179,6 +179,12 @@
     }
   }
 
+  /* 主题对所有人减少动效时一样压到 0.01s。 */
+  :where([data-astryx-reduced-motion]) .astryx-drawer,
+  :where([data-astryx-reduced-motion]) .astryx-drawer--scrim::backdrop {
+    transition-duration: 0.01s;
+  }
+
   @media (forced-colors: active) {
     .astryx-drawer {
       border-inline: 1px solid CanvasText;

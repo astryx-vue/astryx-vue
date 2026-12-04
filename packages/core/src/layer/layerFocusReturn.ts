@@ -1,6 +1,7 @@
 import { focusForLastInput } from '../composables/internal/focusReturn.js'
 import { devWarn } from '../composables/useDevWarning.js'
 import { FOCUSABLE_SELECTOR } from './focus.js'
+import { revealReturnTarget } from './revealReturnTarget.js'
 
 /**
  * 浮层关闭时的焦点归还，Popover（含 usePopover）和 Dialog 共用。
@@ -50,6 +51,11 @@ export interface RestoreLayerFocusOptions {
   anchor?: HTMLElement | null
   /** 开发期警告里用的名字。 */
   name?: string
+  /**
+   * 焦点回到一个被页面滚出视野的 Tab 停靠点时，把它滚到最近的边上（见 `revealReturnTarget`）。
+   * 临时加了 `tabindex="-1"` 的落点不是停靠点，不滚。
+   */
+  reveal?: boolean
 }
 
 function documentOf(element: Element | null): Document | null {
@@ -159,7 +165,7 @@ function findController(doc: Document | null, layerId: string | undefined): HTML
 }
 
 /** 给本身不能聚焦的元素临时加一个 `tabindex="-1"`，焦点离开时摘掉。 */
-function focusWithTemporaryStop(element: HTMLElement): void {
+function focusWithTemporaryStop(element: HTMLElement, reveal: boolean): void {
   if (!isFocusableNow(element)) {
     element.setAttribute('tabindex', '-1')
     element.addEventListener('blur', () => element.removeAttribute('tabindex'), { once: true })
@@ -168,6 +174,8 @@ function focusWithTemporaryStop(element: HTMLElement): void {
   // WebKit 会把轻点按钮时落到的最近可聚焦祖先（如 tabindex="-1" 的主区域）记成打开者，
   // 带滚动的聚焦会把页面卷回那个区域的顶边。
   focusForLastInput(element, { preventScroll: true })
+  if (reveal)
+    revealReturnTarget(element)
 }
 
 /**
@@ -190,7 +198,7 @@ export function restoreLayerFocus(record: LayerFocusRecord, options: RestoreLaye
   for (const candidate of candidates) {
     if (!qualifies(candidate, layer))
       continue
-    focusWithTemporaryStop(candidate)
+    focusWithTemporaryStop(candidate, options.reveal === true)
     if (doc?.activeElement === candidate)
       return true
   }

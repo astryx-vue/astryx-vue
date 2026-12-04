@@ -17,7 +17,8 @@ footer: false
 <tr><td><code>padding</code></td><td><code>0 | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 5 | 6 | 8 | 10</code></td><td><code>3</code></td><td>浮层内边距，取值对应 <code>--astryx-spacing-*</code> 令牌。</td></tr>
 <tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>浮层作为对话框时的无障碍名称，<code>role</code> 为 <code>dialog</code> 时应提供。没写时，底部弹层用触发器的文字命名。</td></tr>
 <tr><td><code>role</code></td><td><code>'dialog' | 'none'</code></td><td><code>'dialog'</code></td><td>浮层的语义角色：包含交互内容时使用 <code>dialog</code>；内容自带角色（例如菜单）时使用 <code>none</code>。</td></tr>
-<tr><td><code>isModal</code></td><td><code>boolean</code></td><td><code>true</code></td><td>浮层打开期间将 Tab 焦点限制在浮层内。仅对 <code>dialog</code> 角色生效。</td></tr>
+<tr><td><code>isModal</code></td><td><code>boolean</code></td><td><code>true</code></td><td><code>dialog</code> 角色的浮层是否模态（<code>aria-modal</code>，页面其余部分不可用）。<code>tabBehavior="pageOrder"</code> 时不生效。</td></tr>
+<tr><td><code>tabBehavior</code></td><td><code>'contain' | 'pageOrder'</code></td><td><code>'contain'</code></td><td>浮层打开期间 Tab 和 Shift+Tab 去哪。<code>contain</code> 在浮层里循环；<code>pageOrder</code> 不圈焦点，Tab 按页面顺序走，浮层排在触发器后面（没有触发器时排在能聚焦的锚点后面），只有焦点在浮层里、或在锚点和触发器上时 Escape 才关它，也从不是模态。适合新手引导、导览步骤这类读者要能走到所描述控件的浮层。在别处按的 Tab 不会被拉进浮层。请在打开前设好。</td></tr>
 <tr><td><code>hasCloseButton</code></td><td><code>boolean</code></td><td><code>true</code></td><td>是否显示关闭按钮。关闭按钮在获得焦点前保持视觉隐藏。</td></tr>
 <tr><td><code>closeButtonLabel</code></td><td><code>string</code></td><td><code>'Close'</code></td><td>关闭按钮的文字，同时作为它的无障碍名称。</td></tr>
 <tr><td><code>hasAutoFocus</code></td><td><code>boolean</code></td><td><code>true</code></td><td>打开时是否把焦点移入浮层。仅对 <code>dialog</code> 角色生效。</td></tr>
