@@ -1,5 +1,11 @@
 # @astryx-vue/core
 
+## 0.43.1
+
+### Patch Changes
+
+- [#696](https://github.com/astryx-vue/astryx-vue/pull/696) [`77bfceb`](https://github.com/astryx-vue/astryx-vue/commit/77bfcebc941f9b4e7141000da65406a3aefd45cf) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Tooltip 在触发器出现在一只不动的鼠标下面时不再打开，要等鼠标真的移动；气泡在第一次显示时才挂上浮层，一页上大量提示不再各挂一个关着的浮层；文字和触发器名称相同的提示（包括截断文字的完整内容）不再给触发器加描述，读屏只念一遍。
+
 ## 0.43.0
 
 ### Minor Changes
