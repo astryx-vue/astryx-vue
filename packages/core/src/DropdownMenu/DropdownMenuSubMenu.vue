@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CSSProperties } from 'vue'
 import type { DropdownMenuContextValue } from './context.js'
+import type { MenuDirection } from './menuDirection.js'
 import type { DropdownMenuSubMenuEmits, DropdownMenuSubMenuProps, DropdownMenuSubMenuSlots } from './types.js'
 import type { MenuDrillIn } from './useMenuDrillIn.js'
 import type { MenuFocus } from './useMenuFocus.js'
@@ -19,10 +20,10 @@ import { useComponentMessages } from '../locale/context.js'
 import { spinnerMessages } from '../locale/messages/spinner.js'
 import Spinner from '../Spinner/Spinner.vue'
 import { useDropdownMenuContext } from './context.js'
+import DropdownMenuBackRow from './DropdownMenuBackRow.vue'
 import DropdownMenuBranch from './DropdownMenuBranch.vue'
-import DropdownMenuItem from './DropdownMenuItem.vue'
+import { readMenuDirection, submenuCloseKey, submenuOpenKey } from './menuDirection.js'
 import { activateFocusedMenuItem } from './menuItemRoles.js'
-import { useDropdownMenuMessages } from './useDropdownMenuMessages.js'
 import { useMenuFocus } from './useMenuFocus.js'
 import { useMenuRegions } from './useMenuRegions.js'
 import { useSubmenuMode } from './useSubmenuMode.js'
@@ -42,7 +43,6 @@ const emit = defineEmits<DropdownMenuSubMenuEmits>()
 defineSlots<DropdownMenuSubMenuSlots>()
 
 const slots = useSlots()
-const messages = useDropdownMenuMessages()
 const spinnerText = useComponentMessages({ spinner: spinnerMessages })
 const menu = useDropdownMenuContext()
 const rowComponent = ref<{ element: HTMLElement | null, focus: () => void } | null>(null)
@@ -50,6 +50,8 @@ const rowRef = computed(() => rowComponent.value?.element ?? null)
 const flyoutRef = ref<HTMLElement | null>(null)
 const drillRef = ref<HTMLElement | null>(null)
 const flyoutOpen = ref(false)
+// 飞出层挂在 body 上：打开时记下行的方向，写到它的 `dir` 上，也决定飞向哪一侧。
+const flyoutDir = ref<MenuDirection>()
 const viewId = useId()
 const menuSize = computed(() => menu?.menuSize.value ?? 'md')
 const density = computed(() => (menuSize.value === 'sm' ? 'compact' : 'balanced'))
@@ -117,18 +119,12 @@ watch(isShown, (shown) => {
   if (shown && hasNodeLabel.value)
     nodeLabelText.value = readNodeLabelText()
 })
-const backLabel = computed(() => {
-  const parent = menu?.menuLabel.value
-  return parent != null && parent !== ''
-    ? messages.value.dropdownMenu.backTo(parent)
-    : messages.value.dropdownMenu.back
-})
 
 const { position, teleportTarget } = usePositionedLayer({
   anchor: rowRef,
   layer: flyoutRef,
   isOpen: flyoutOpen,
-  placement: computed(() => 'end'),
+  placement: computed(() => (flyoutDir.value === 'rtl' ? 'start' : 'end')),
   alignment: computed(() => 'start'),
   gap: 4,
 })
@@ -183,8 +179,10 @@ async function openFlyout(options?: { skipAutoFocus?: boolean }): Promise<void> 
       await focusDrillFirst()
     return
   }
-  if (!flyoutOpen.value)
+  if (!flyoutOpen.value) {
+    flyoutDir.value = readMenuDirection(rowRef.value)
     emit('openChange', true)
+  }
   flyoutOpen.value = true
   if (skipAutoFocus)
     return
@@ -245,7 +243,7 @@ function handleLevelKeydown(event: KeyboardEvent, rows: MenuFocus): void {
     closeWholeMenu()
     return
   }
-  if (event.key === 'ArrowLeft' || event.key === 'Escape') {
+  if (event.key === submenuCloseKey(event.currentTarget as HTMLElement) || event.key === 'Escape') {
     event.preventDefault()
     event.stopPropagation()
     closeFlyout(true)
@@ -271,6 +269,7 @@ const emptyDrill: MenuDrillIn = {
   isCompactTouch: false,
   pop: () => {},
   push: () => {},
+  remove: () => {},
   viewStack: [],
 }
 
@@ -304,6 +303,14 @@ const hover = useMenuHover({
 watch(rowRef, (element) => {
   hover.setTriggerEl(element)
 }, { immediate: true })
+
+function onRowKeydown(event: KeyboardEvent): void {
+  if (event.key !== submenuOpenKey(rowRef.value))
+    return
+  event.preventDefault()
+  event.stopPropagation()
+  void openFlyout()
+}
 
 function onRowClick(event: MouseEvent): void {
   if (isDrill.value) {
@@ -377,7 +384,7 @@ watch(drillOnStack, (onStack, wasOnStack) => {
     :label="label"
     :tabindex="isDisabled ? undefined : -1"
     :on-click="onRowClick"
-    @keydown.right.prevent.stop="openFlyout()"
+    @keydown="onRowKeydown"
     @keydown.enter.prevent.stop="openFlyout()"
     @keydown.space.prevent.stop="openFlyout()"
     @mouseenter="hover.triggerProps.onMouseenter"
@@ -399,7 +406,7 @@ watch(drillOnStack, (onStack, wasOnStack) => {
       <span v-if="hasSpinner" class="astryx-dropdown-menu-spinner" aria-hidden="true">
         <Spinner size="sm" />
       </span>
-      <Icon v-else color="secondary" icon="chevronRight" size="sm" />
+      <Icon v-else class="astryx-menu-direction-mirror" color="secondary" icon="chevronRight" size="sm" />
     </template>
   </Item>
   <Teleport v-if="drillHost" :to="drillHost">
@@ -424,11 +431,7 @@ watch(drillOnStack, (onStack, wasOnStack) => {
               <slot name="header" />
             </div>
             <div :ref="setRegionMenu" class="astryx-dropdown-menu-region-menu" :aria-label="stringLabel" :aria-labelledby="viewLabelledBy" role="menu" tabindex="-1">
-              <DropdownMenuItem :has-close-on-select="false" :label="backLabel" @click="closeFlyout(true)">
-                <template #icon>
-                  <Icon color="secondary" icon="chevronLeft" size="sm" />
-                </template>
-              </DropdownMenuItem>
+              <DropdownMenuBackRow :parent="menu?.menuLabel.value" @click="closeFlyout(true)" />
               <slot />
             </div>
             <div :ref="setFooter" class="astryx-dropdown-menu-region" @keydown="regions.onRegionKeydown">
@@ -436,11 +439,7 @@ watch(drillOnStack, (onStack, wasOnStack) => {
             </div>
           </template>
           <template v-else>
-            <DropdownMenuItem :has-close-on-select="false" :label="backLabel" @click="closeFlyout(true)">
-              <template #icon>
-                <Icon color="secondary" icon="chevronLeft" size="sm" />
-              </template>
-            </DropdownMenuItem>
+            <DropdownMenuBackRow :parent="menu?.menuLabel.value" @click="closeFlyout(true)" />
             <slot />
           </template>
         </DropdownMenuBranch>
@@ -459,6 +458,7 @@ watch(drillOnStack, (onStack, wasOnStack) => {
       :aria-labelledby="viewLabelledBy"
       :aria-modal="hasRegions ? 'true' : undefined"
       :data-overflow="hasOverflow || undefined"
+      :dir="flyoutDir"
       :style="flyoutStyle"
       tabindex="-1"
       @keydown="onFlyoutKeydown"
