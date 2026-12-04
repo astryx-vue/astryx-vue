@@ -5194,7 +5194,7 @@
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "Whether this single segment is disabled. It keeps its place in the row but cannot be selected, and the arrow keys and tab order skip it."
+                "description": "Whether this single segment is disabled. It keeps its place in the row but cannot be selected, and the arrow keys skip it. A disabled segment that is selected keeps the control's Tab stop."
               }
             ]
           }
@@ -5266,7 +5266,7 @@
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "是否禁用这单独一个分段。它仍占据原来的位置，但不能被选择，方向键和 Tab 顺序都会跳过它。"
+                "description": "是否禁用这单独一个分段。它仍占据原来的位置，但不能被选择，方向键会跳过它。已选中的禁用分段保留控件的 Tab 停靠点。"
               }
             ]
           }
@@ -5350,13 +5350,13 @@
         "en": [
           {
             "heading": "Native attributes",
-            "text": "The root element is a `div`, and each segment is a `button`.\n\nThe following go to the root element:\n\n- HTML attributes.\n- `aria-*` attributes (<code>aria-label</code>, <code>aria-disabled</code>, and <code>aria-describedby</code> are derived from `label` and `isDisabled` and cannot be overridden).\n- `data-*` attributes.\n- `class`.\n- `style`.\n\nA `class` on `SegmentedControlItem` is merged with the component's own class names. `role`, `aria-checked`, `aria-disabled`, `aria-label` (written only when `isLabelHidden` is set), `tabindex`, and `data-value` are computed by the component and override native attributes of the same name."
+            "text": "The root element is a `div`, and each segment is a `button`.\n\nThe following go to the root element:\n\n- HTML attributes.\n- `aria-*` attributes (<code>aria-label</code>, <code>aria-disabled</code>, and <code>aria-describedby</code> are derived from `label` and `isDisabled` and cannot be overridden).\n- `data-*` attributes.\n- `class`.\n- `style`.\n\nA `class` on `SegmentedControlItem` is merged with the component's own class names. `role`, `aria-checked`, `aria-disabled`, `aria-label` (written only when `isLabelHidden` is set), `tabindex`, and `data-value` are computed by the component and override native attributes of the same name.\n\nA disabled control, or a disabled segment, runs no event listener you pass except focus and blur ones. A focus listener that calls `preventDefault()` does not turn off selection following focus."
           }
         ],
         "zh": [
           {
             "heading": "原生属性",
-            "text": "根元素为 `div`，每个分段为 `button`。\n\n以下内容传入根元素：\n\n- HTML 属性。\n- `aria-*` 属性（`aria-label`、`aria-disabled`、`aria-describedby` 由组件根据 `label` 和 `isDisabled` 推导，不可覆盖）。\n- `data-*` 属性。\n- `class`。\n- `style`。\n\n`SegmentedControlItem` 上的 `class` 会与组件自身的类名合并。`role`、`aria-checked`、`aria-disabled`、`aria-label`、`tabindex` 和 `data-value` 由组件计算（`aria-label` 只在 `isLabelHidden` 时写入 `label`），并覆盖同名的原生属性。"
+            "text": "根元素为 `div`，每个分段为 `button`。\n\n以下内容传入根元素：\n\n- HTML 属性。\n- `aria-*` 属性（`aria-label`、`aria-disabled`、`aria-describedby` 由组件根据 `label` 和 `isDisabled` 推导，不可覆盖）。\n- `data-*` 属性。\n- `class`。\n- `style`。\n\n`SegmentedControlItem` 上的 `class` 会与组件自身的类名合并。`role`、`aria-checked`、`aria-disabled`、`aria-label`、`tabindex` 和 `data-value` 由组件计算（`aria-label` 只在 `isLabelHidden` 时写入 `label`），并覆盖同名的原生属性。\n\n禁用的控件或禁用的分段，除了聚焦和失焦的监听器，不运行传入的其他事件监听器。聚焦监听器调用 `preventDefault()` 不会关掉“焦点移到哪段就选中哪段”。"
           }
         ]
       },
@@ -5667,7 +5667,7 @@
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "只禁用这一段。它还在原位，但点不了，方向键也会跳过它。"
+                "description": "只禁用这一段。它还在原位，但点不了，方向键也会跳过它。已选中的禁用段保留控件的 Tab 停靠点。"
               }
             ]
           }
@@ -32547,7 +32547,7 @@
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "Disable the entire group."
+                "description": "Disable the entire group. The radios stay focusable with `aria-disabled` and selection is blocked."
               },
               {
                 "name": "`isReadOnly`",
@@ -32662,7 +32662,7 @@
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "是否禁用整组，禁用后所有选项不可选择。"
+                "description": "是否禁用整组，禁用后所有选项不可选择，但带 `aria-disabled` 保持可聚焦。"
               },
               {
                 "name": "`isReadOnly`",
@@ -32940,13 +32940,13 @@
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "Disables the group."
+                "description": "Disables the group. The radios stay focusable with `aria-disabled`, so keyboard users can still reach the group, and selection is blocked. A row disabled on its own is natively disabled."
               },
               {
                 "name": "`disabledMessage`",
                 "type": "`string`",
                 "default": "—",
-                "description": "Why the whole group is disabled. With `isDisabled`, the message shows in a tooltip on hover or keyboard focus and every option stays focusable with `aria-disabled`; selection stays blocked."
+                "description": "Why the whole group is disabled. With `isDisabled`, the message shows in a tooltip on hover or keyboard focus and describes each radio."
               },
               {
                 "name": "`isRequired`",
@@ -33066,13 +33066,13 @@
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "禁用整组。"
+                "description": "禁用整组。各个单选项带 `aria-disabled` 保持可聚焦，键盘用户仍能进入这一组，但选不中。单独禁用的行用原生 disabled。"
               },
               {
                 "name": "`disabledMessage`",
                 "type": "`string`",
                 "default": "—",
-                "description": "整组被禁用的原因。和 `isDisabled` 一起用时，悬停或键盘聚焦会显示这段提示，每个选项仍可聚焦（带 `aria-disabled`），但选不中。"
+                "description": "整组被禁用的原因。和 `isDisabled` 一起用时，悬停或键盘聚焦会显示这段提示，并用它描述每个单选项。"
               },
               {
                 "name": "`isRequired`",
@@ -33208,30 +33208,38 @@
       "anatomy": {
         "en": [
           {
-            "name": "Header",
-            "description": "Optional heading above the radio list."
+            "name": "Group label",
+            "description": "Names the radio group. Screen readers still read it when isLabelHidden hides it."
           },
           {
-            "name": "Children",
-            "description": "The radio list items rendered as selectable options."
+            "name": "Description",
+            "description": "Optional text below the group label."
           },
           {
-            "name": "Label/Value",
-            "description": "The text label and associated value for each radio item."
+            "name": "Options",
+            "description": "The RadioListItem rows, one radio each, in a column or a row."
+          },
+          {
+            "name": "Status message",
+            "description": "Optional message below the options for an error, warning, or success status."
           }
         ],
         "zh": [
           {
-            "name": "页眉",
-            "description": "单选列表上方的可选标题。"
+            "name": "分组标签",
+            "description": "单选组的名字。isLabelHidden 隐藏它时，读屏仍会读出。"
           },
           {
-            "name": "子项",
-            "description": "作为可选项渲染的单选列表项。"
+            "name": "说明",
+            "description": "分组标签下方可选的文字。"
           },
           {
-            "name": "标签和值",
-            "description": "每个单选项的文字标签，以及对应的值。"
+            "name": "选项",
+            "description": "RadioListItem 行，每行一个单选项，竖排或横排。"
+          },
+          {
+            "name": "状态消息",
+            "description": "选项下方可选的错误、警告或成功消息。"
           }
         ]
       },
@@ -34490,7 +34498,7 @@
                 "name": "`valueDisplay`",
                 "type": "`'tooltip' | 'text' | 'none'`",
                 "default": "tooltip",
-                "description": "How to display values."
+                "description": "How to display values. `text` reserves room for the longest value, so the track keeps its length as the value changes."
               },
               {
                 "name": "`formatValue`",
@@ -34520,13 +34528,13 @@
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "false",
-                "description": "Prevents changes. Excludes form values."
+                "description": "Prevents changes. Excludes form values. The thumb stays focusable with `aria-disabled`."
               },
               {
                 "name": "`disabledMessage`",
                 "type": "`string`",
                 "default": "—",
-                "description": "Disabled reason. Keeps disabled thumbs focusable."
+                "description": "Disabled reason. Shows on hover and keyboard focus and describes the thumb. A disabled thumb stays focusable with or without it."
               },
               {
                 "name": "`isRequired`",
@@ -34683,7 +34691,7 @@
                 "name": "`valueDisplay`",
                 "type": "`'tooltip' | 'text' | 'none'`",
                 "default": "tooltip",
-                "description": "数值的显示方式。"
+                "description": "数值的显示方式。`text` 按最长的值预留宽度，数值变化时轨道长度不变。"
               },
               {
                 "name": "`formatValue`",
@@ -34713,13 +34721,13 @@
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "false",
-                "description": "阻止修改。不提交表单值。"
+                "description": "阻止修改。不提交表单值。滑块拇指通过 `aria-disabled` 保持可聚焦。"
               },
               {
                 "name": "`disabledMessage`",
                 "type": "`string`",
                 "default": "—",
-                "description": "禁用原因。提供原因时，禁用滑块仍可聚焦。"
+                "description": "禁用原因。在悬停和键盘聚焦时以提示显示，并用它描述滑块。无论是否提供原因，禁用的滑块都保持可聚焦。"
               },
               {
                 "name": "`isRequired`",
@@ -34845,7 +34853,7 @@
           },
           {
             "heading": "Events",
-            "text": "- `update:modelValue(value)`: updates a number or range.\n- `change(value)`: fires when the value changes.\n- `changeEnd(value)`: fires after a drag, pointer cancellation or keyboard adjustment.\n\nEach supported key press fires `changeEnd`.\nAn unchanged value at a boundary does not fire `change`.\nDisabling the component during a drag cancels that drag.\nThis cancellation does not fire `changeEnd`."
+            "text": "- `update:modelValue(value)`: updates a number or range.\n- `change(value)`: fires on each value step: through a pointer drag and a finger's coast, at once on a mouse press on the track, when a finger's or a pen's tap on the track lifts, and on each keyboard step.\n- `changeEnd(value)`: fires at most once when an interaction ends, usually at a pointer release (after a finger's coast or a track tap's spring settles) or a completed keyboard step. An interaction that ends without setting a value may report nothing.\n\nEach supported key press fires `changeEnd`.\nAn unchanged value at a boundary does not fire `change`.\nDisabling the component during a drag cancels that drag.\nThis cancellation does not fire `changeEnd`."
           },
           {
             "heading": "Ranges and steps",
@@ -34879,7 +34887,7 @@
           },
           {
             "heading": "事件",
-            "text": "- `update:modelValue(value)`：更新单值或区间。\n- `change(value)`：数值改变时触发。\n- `changeEnd(value)`：拖动结束、指针取消或键盘调整结束时触发。\n\n键盘每次有效按键都触发 `changeEnd`。\n到达边界后，值不变时不触发 `change`。\n拖动过程中禁用组件会中止本次拖动。\n中止时不触发 `changeEnd`。"
+            "text": "- `update:modelValue(value)`：更新单值或区间。\n- `change(value)`：值每走一步都触发：指针拖动和手指惯性滑动过程中，鼠标按下轨道时立即触发，手指或触控笔轻点轨道时在抬起后触发，以及每次键盘步进时。\n- `changeEnd(value)`：一次交互结束时最多触发一次，通常在指针释放时（手指的惯性滑动或轻点轨道后的弹簧停稳之后）或一次键盘步进完成时。没有设置值就结束的交互可能不触发。\n\n键盘每次有效按键都触发 `changeEnd`。\n到达边界后，值不变时不触发 `change`。\n拖动过程中禁用组件会中止本次拖动。\n中止时不触发 `changeEnd`。"
           },
           {
             "heading": "区间与步长",

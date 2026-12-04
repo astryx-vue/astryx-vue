@@ -12,7 +12,7 @@ import { useComponentMessages } from '../locale/context.js'
 import { sliderMessages } from '../locale/messages/slider.js'
 import { withholdCallerHandlers } from '../utils/disabledInteraction.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
-import { percent, position, thumbHitInsets } from './sliderMath.js'
+import { longestValueText, percent, position, thumbHitInsets } from './sliderMath.js'
 import SliderThumb from './SliderThumb.vue'
 import { useSlider } from './useSlider.js'
 import { useSliderTouch } from './useSliderTouch.js'
@@ -67,7 +67,18 @@ const required = computed(() => ariaRequired.value === true)
 const marks = computed(() => props.marks?.filter(mark => Number.isFinite(mark.value) && mark.value >= min.value && mark.value <= max.value) ?? [])
 const hasMarkLabels = computed(() => marks.value.some(mark => mark.label))
 const format = (value: number): string => props.formatValue?.(value) ?? String(value)
-const displayText = computed(() => values.value.map(format).join(' – '))
+const valueText = (shown: readonly string[]): string => shown.length === 2 ? messages.value.slider.rangeValue(shown[0]!, shown[1]!) : shown[0] ?? ''
+const displayText = computed(() => valueText(values.value.map(format)))
+// The text value's box is at least one ch per character of the longest text a
+// value shows, plus one, and the text sits at its end: the track keeps one
+// length while the value changes and while a thumb is dragged.
+const valueReserve = computed<CSSProperties | undefined>(() => {
+  if (props.valueDisplay !== 'text')
+    return undefined
+  const longest = '0'.repeat(longestValueText(min.value, max.value, props.step, format))
+  const reserved = valueText(isRange.value ? [longest, longest] : [longest])
+  return { minInlineSize: `min(${reserved.length + 1}ch, 50%)` }
+})
 // The filled range's ends as progress: slider.css moves the fill parts by them.
 const fillStyle = computed(() => ({
   '--_slider-fill-start': isRange.value ? percent(values.value[0]!, min.value, max.value) / 100 : 0,
@@ -169,14 +180,14 @@ defineExpose({ element, focus, blur })
               :min="control.bounds(index)[0]" :max="control.bounds(index)[1]" :orientation="orientation"
               :labelled-by="[field.labelId, isRange ? `${inputId}-label-${index}` : undefined, isRange ? undefined : attrs['aria-labelledby']].filter(Boolean).join(' ')"
               :described-by="describedBy(field.describedBy)" :value-text="formatValue ? format(value) : undefined" :is-invalid="status?.type === 'error'"
-              :is-disabled="isDisabled" :is-focusable="!isDisabled || showsDisabledMessage" :dragging="dragging === index" :drag-active="dragging !== null"
+              :is-disabled="isDisabled" :dragging="dragging === index" :drag-active="dragging !== null"
               :keyboard-focus="control.keyboardFocus.value === index" :extra-attrs="thumbAttrs"
               :tooltip-text="valueDisplay === 'tooltip' ? format(value) : undefined"
               @keydown="control.keydown(index, $event)" @focus="control.thumbFocus(index)" @blur="control.thumbBlur()"
             />
           </div>
         </div>
-        <span v-if="valueDisplay === 'text'" class="astryx-slider-value" aria-hidden="true">{{ displayText }}</span>
+        <span v-if="valueDisplay === 'text'" class="astryx-slider-value" :style="valueReserve" aria-hidden="true">{{ displayText }}</span>
       </div>
       <template v-if="isRange">
         <VisuallyHidden :id="`${inputId}-label-0`">
