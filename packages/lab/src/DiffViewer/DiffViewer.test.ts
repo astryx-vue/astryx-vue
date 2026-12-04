@@ -91,34 +91,57 @@ describe('diffViewer', () => {
   })
 
   it('collapses and expands from the header', async () => {
-    const onCollapsedChange = vi.fn()
-    const wrapper = mountViewer({}, { attrs: { onCollapsedChange } })
+    const onOpenChange = vi.fn()
+    const wrapper = mountViewer({}, { attrs: { onOpenChange } })
     const toggle = wrapper.get('button')
     expect(toggle.attributes('aria-expanded')).toBe('true')
     expect(toggle.attributes('aria-controls')).toBeTruthy()
 
     await toggle.trigger('click')
-    expect(onCollapsedChange).toHaveBeenLastCalledWith(true)
+    expect(onOpenChange).toHaveBeenLastCalledWith(false)
     expect(toggle.attributes('aria-expanded')).toBe('false')
     expect(wrapper.find('table').exists()).toBe(false)
 
     await toggle.trigger('click')
-    expect(onCollapsedChange).toHaveBeenLastCalledWith(false)
+    expect(onOpenChange).toHaveBeenLastCalledWith(true)
     expect(wrapper.find('table').exists()).toBe(true)
   })
 
-  it('follows a controlled collapsed state', async () => {
-    const onCollapsedChange = vi.fn()
-    const wrapper = mountViewer({ isCollapsed: true }, { attrs: { onCollapsedChange } })
+  it('starts collapsed from defaultIsOpen false', () => {
+    const wrapper = mountViewer({ defaultIsOpen: false })
+    expect(wrapper.get('button').attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('table').exists()).toBe(false)
+  })
+
+  it('follows a controlled open state', async () => {
+    const onOpenChange = vi.fn()
+    const onUpdate = vi.fn()
+    const wrapper = mountViewer({ isOpen: false }, { attrs: { 'onOpenChange': onOpenChange, 'onUpdate:isOpen': onUpdate } })
     await wrapper.get('button').trigger('click')
-    expect(onCollapsedChange).toHaveBeenCalledWith(false)
+    expect(onOpenChange).toHaveBeenCalledWith(true)
+    expect(onUpdate).toHaveBeenCalledWith(true)
     expect(wrapper.find('table').exists()).toBe(false)
   })
 
   it('renders the path as plain text when not collapsible', () => {
-    const wrapper = mountViewer({ isCollapsible: false })
+    const wrapper = mountViewer({ collapsible: false })
     expect(wrapper.find('button').exists()).toBe(false)
     expect(wrapper.get('.astryx-diff-viewer__path').text()).toBe('src/greet.ts')
+  })
+
+  it('rotates the chevron glyph itself, inside one box that mirrors', async () => {
+    const wrapper = mountViewer()
+    const toggle = wrapper.get('button')
+    const box = toggle.element.firstElementChild as HTMLElement
+    expect(box.classList.contains('astryx-diff-viewer__chevron')).toBe(true)
+    expect(box.children).toHaveLength(1)
+    const glyph = box.firstElementChild as HTMLElement
+    const boxClass = box.className
+    expect(glyph.classList.contains('astryx-diff-viewer__chevron-icon--expanded')).toBe(true)
+
+    await toggle.trigger('click')
+    expect(box.className).toBe(boxClass)
+    expect(glyph.classList.contains('astryx-diff-viewer__chevron-icon--expanded')).toBe(false)
   })
 
   it('renders annotation rows under the lines they belong to', () => {

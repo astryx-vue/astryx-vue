@@ -2,7 +2,7 @@
 import type { DropdownMenuButtonProps } from '@astryx-vue/core'
 import type { MediaPlaybackRateProps } from './types.js'
 import { Button, DropdownMenu, DropdownMenuRadioGroup, DropdownMenuRadioItem, Slider, useAstryxLocale } from '@astryx-vue/core'
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import { useMediaPlayerContext } from './context.js'
 import { DEFAULT_PLAYBACK_RATES, formatRate } from './mediaFormat.js'
 import MediaSliderReveal from './MediaSliderReveal.vue'
@@ -19,7 +19,8 @@ const props = withDefaults(defineProps<MediaPlaybackRateProps>(), {
 /** 速度滑块展开后的宽度。 */
 const RATE_SLIDER_WIDTH = 88
 
-const { store, holdControls } = useMediaPlayerContext('MediaPlaybackRate')
+const { store, holdLayer } = useMediaPlayerContext('MediaPlaybackRate')
+const layerOwner = useId()
 const messages = useMediaPlayerMessages()
 const locale = useAstryxLocale()
 const rate = computed(() => store.state.value.playbackRate)
@@ -71,7 +72,7 @@ function toggleRate(): void {
     <DropdownMenu
       v-else
       :button="menuButton"
-      @open-change="isOpen => holdControls('menu', isOpen)"
+      @open-change="isOpen => holdLayer(layerOwner, isOpen)"
     >
       <DropdownMenuRadioGroup
         :label="messages.playbackSpeed"

@@ -14,6 +14,13 @@ export interface MediaPlayerContext {
   wakeControls: () => void
   /** 让控件一直显示，直到同一个原因被释放。 */
   holdControls: (hold: MediaControlsHold, isHeld: boolean) => void
+  /** 播放器打开的菜单或标记气泡是否开着。 */
+  isLayerOpen: Readonly<Ref<boolean>>
+  /**
+   * 按主人报告播放器打开的菜单或标记气泡开没开。任何一个开着控件就留着，
+   * 开始播放前控件条也一直画着。
+   */
+  holdLayer: (owner: string, isOpen: boolean) => void
   /** 点一下画面：控件藏着就显示，显示着就藏起。点出来的控件留到下一次点。 */
   toggleControls: () => void
   /** 把键盘焦点移到播放器根元素上，给马上要消失、手里还拿着焦点的控件用。 */

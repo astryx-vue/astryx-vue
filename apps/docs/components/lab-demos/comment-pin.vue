@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CommentPinParticipant } from '@astryx-vue/lab'
+import type { CommentUser } from '@astryx-vue/lab'
 import { CommentPin } from '@astryx-vue/lab'
 import { ref } from 'vue'
 
@@ -7,24 +7,24 @@ const PEOPLE = {
   ada: {
     id: 'ada',
     name: 'Ada Lovelace',
-    avatarSrc: 'https://i.pravatar.cc/80?img=47',
+    src: 'https://i.pravatar.cc/80?img=47',
   },
   lin: {
     id: 'lin',
     name: 'Lin Chen',
-    avatarSrc: 'https://i.pravatar.cc/80?img=32',
+    src: 'https://i.pravatar.cc/80?img=32',
   },
   mira: {
     id: 'mira',
     name: 'Mira Patel',
-    avatarSrc: 'https://i.pravatar.cc/80?img=5',
+    src: 'https://i.pravatar.cc/80?img=5',
   },
-} as const satisfies Record<string, CommentPinParticipant>
+} as const satisfies Record<string, CommentUser>
 
 const selected = ref<'content' | 'margin' | null>('content')
 
-function toggle(id: 'content' | 'margin'): void {
-  selected.value = selected.value === id ? null : id
+function select(id: 'content' | 'margin', isSelected: boolean): void {
+  selected.value = isSelected ? id : null
 }
 </script>
 
@@ -40,8 +40,7 @@ function toggle(id: 'content' | 'margin'): void {
         :participants="[PEOPLE.ada, PEOPLE.lin]"
         :thread-count="4"
         :is-selected="selected === 'content'"
-        :is-dimmed="selected != null && selected !== 'content'"
-        @click="toggle('content')"
+        @selected-change="isSelected => select('content', isSelected)"
       />
     </div>
     <div class="comment-pin-canvas__margin">
@@ -50,8 +49,7 @@ function toggle(id: 'content' | 'margin'): void {
           label="Open margin annotation from Mira"
           :participants="[PEOPLE.mira]"
           :is-selected="selected === 'margin'"
-          :is-dimmed="selected != null && selected !== 'margin'"
-          @click="toggle('margin')"
+          @selected-change="isSelected => select('margin', isSelected)"
         />
       </div>
     </div>

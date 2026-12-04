@@ -45,4 +45,19 @@ describe('diffViewer 显示选项', () => {
     expect(css).toContain('repeating-linear-gradient(')
     expect(css).toContain('data-change-background=\'false\'')
   })
+
+  it('样式让行号按钮至少有 24px 宽的按压带，强制颜色下竖条改画边框', () => {
+    const css = readFileSync(join(process.cwd(), 'packages/lab/styles/diff-viewer.css'), 'utf8')
+    expect(css).toMatch(/__gutter-button::before \{[^}]*inset-inline: min\(0px, calc\(\(100% - 24px\) \/ 2\)\)/)
+    const forced = css.slice(css.indexOf('@media (forced-colors: active)'))
+    expect(forced).toContain('data-change-indicator=\'none\']:not([data-change-background=\'false\'])')
+    expect(forced).toMatch(/border-inline-start: [^;]*solid CanvasText/)
+    expect(forced).toContain('border-inline-start-style: dashed')
+  })
+
+  it('样式把旋转放在箭头图标上，镜像放在外框上', () => {
+    const css = readFileSync(join(process.cwd(), 'packages/lab/styles/diff-viewer.css'), 'utf8')
+    expect(css).toMatch(/\[dir='rtl'\] \.astryx-diff-viewer__chevron \{\s*transform: scaleX\(-1\)/)
+    expect(css).toMatch(/\.astryx-diff-viewer__chevron-icon--expanded \{\s*transform: rotate\(90deg\)/)
+  })
 })

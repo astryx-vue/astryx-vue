@@ -102,6 +102,7 @@ describe('lineClamp', () => {
     expect(document.querySelector('[role="tooltip"]')).toBeNull()
 
     wrapper.element.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+    wrapper.element.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse' }))
     await vi.advanceTimersByTimeAsync(100)
     expect(document.querySelector('[role="tooltip"]')).toBeNull()
     await vi.advanceTimersByTimeAsync(100)
@@ -117,9 +118,42 @@ describe('lineClamp', () => {
     const wrapper = mountClamp()
     await nextTick()
     wrapper.element.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+    wrapper.element.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse' }))
     wrapper.element.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
     await vi.advanceTimersByTimeAsync(300)
     expect(document.querySelector('[role="tooltip"]')).toBeNull()
+  })
+
+  it('mounts nothing when it appears under a still mouse, until the mouse moves', async () => {
+    vi.useFakeTimers()
+    makeContentOverflow()
+    const wrapper = mountClamp()
+    await nextTick()
+    wrapper.element.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+    await vi.advanceTimersByTimeAsync(300)
+    expect(document.querySelector('[role="tooltip"]')).toBeNull()
+
+    wrapper.element.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse' }))
+    await vi.advanceTimersByTimeAsync(200)
+    expect(document.querySelector('[role="tooltip"]')).not.toBeNull()
+  })
+
+  it('ends the hover on a mouse press until the pointer leaves', async () => {
+    vi.useFakeTimers()
+    makeContentOverflow()
+    const wrapper = mountClamp()
+    await nextTick()
+    wrapper.element.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+    wrapper.element.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse' }))
+    wrapper.element.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse' }))
+    await vi.advanceTimersByTimeAsync(300)
+    expect(document.querySelector('[role="tooltip"]')).toBeNull()
+
+    wrapper.element.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
+    wrapper.element.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+    wrapper.element.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse' }))
+    await vi.advanceTimersByTimeAsync(200)
+    expect(document.querySelector('[role="tooltip"]')).not.toBeNull()
   })
 })
 

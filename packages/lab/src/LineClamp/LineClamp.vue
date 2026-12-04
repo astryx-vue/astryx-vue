@@ -65,7 +65,7 @@ function onFocusout(event: FocusEvent): void {
     class="astryx-line-clamp"
     :style="style"
     :tabindex="tabindex"
-    @pointerenter="tooltip.onPointerenter"
+    @pointermove="tooltip.onPointermove"
     @pointerleave="tooltip.onPointerleave"
     @pointerdown="tooltip.onPointerdown"
     @focusin="tooltip.onFocusin"
