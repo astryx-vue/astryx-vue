@@ -195,7 +195,7 @@ function releaseEntranceHold(): void {
 
 function returnFocus(record: LayerFocusRecord, dialog: HTMLDialogElement | null, wasStranded: boolean): void {
   if (wasStranded)
-    restoreLayerFocus(record, { layer: dialog, name: 'Dialog', reveal: true })
+    restoreLayerFocus(record, { layer: dialog, name: 'Dialog' })
   record.stop()
 }
 

@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import FieldIcon from '../Field/FieldIcon.vue'
 import FieldInfoTip from '../Field/FieldInfoTip.vue'
 import { useInputStatusIcon } from './useInputStatusIcon.js'
@@ -65,5 +65,15 @@ describe('useInputStatusIcon', () => {
     status.value = undefined
     await wrapper.vm.$nextTick()
     expect(api.statusIcon.value).toBeNull()
+  })
+
+  it('keeps the written order of a left-to-right status message in the tooltip', async () => {
+    const wrapper = mount(FieldInfoTip, { props: { text: 'https://example.com', type: 'error' }, attachTo: document.body })
+    await nextTick()
+    const tooltip = document.querySelector('[role="tooltip"]')
+    expect(tooltip?.textContent?.trim()).toBe('\u2066https://example.com\u2069')
+    // 按钮的名字不带隔离符。
+    expect(wrapper.get('button').attributes('aria-label')).toBe('https://example.com')
+    wrapper.unmount()
   })
 })

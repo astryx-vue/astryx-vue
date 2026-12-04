@@ -54,4 +54,28 @@ describe('useClickableContainer', () => {
     expect(open).toHaveBeenCalledWith('https://example.com', '_blank', 'noopener')
     open.mockRestore()
   })
+
+  it('leaves a click on a form control label to that control', async () => {
+    const onClick = vi.fn()
+    const LabelHost = defineComponent({
+      setup() {
+        const containerRef = ref<HTMLElement | null>(null)
+        return { containerRef, handlers: useClickableContainer({ containerRef, onClick }) }
+      },
+      template: `
+        <div ref="containerRef" @click="handlers.onClick">
+          <label data-testid="label"><input type="checkbox"> <span data-testid="text">Notify me</span></label>
+          <label data-testid="plain">Not a control label</label>
+        </div>
+      `,
+    })
+    const wrapper = mount(LabelHost, { attachTo: document.body })
+    const checkbox = wrapper.get('input').element as HTMLInputElement
+    await wrapper.get('[data-testid="text"]').trigger('click')
+    expect(onClick).not.toHaveBeenCalled()
+    expect(checkbox.checked).toBe(true)
+    await wrapper.get('[data-testid="plain"]').trigger('click')
+    expect(onClick).toHaveBeenCalledOnce()
+    wrapper.unmount()
+  })
 })

@@ -257,7 +257,7 @@ describe('textArea', () => {
     await tip.trigger('click')
     await nextTick()
     expect(tip.attributes('aria-expanded')).toBe('true')
-    expect(document.querySelector('[role="tooltip"]')?.textContent).toBe('Publicly visible')
+    expect(document.querySelector('[role="tooltip"]')?.textContent).toBe('\u2066Publicly visible\u2069')
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     await nextTick()
     expect(tip.attributes('aria-expanded')).toBe('false')

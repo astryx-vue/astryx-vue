@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createCommentVNode, createTextVNode, h } from 'vue'
-import { cutTextDirection, plainSlotText, textDirection } from './textDirection.js'
+import { cutTextDirection, isolateTextDirection, plainSlotText, textDirection } from './textDirection.js'
 
 describe('textDirection', () => {
   it('lays out plain text with no right-to-left letter left to right', () => {
@@ -39,6 +39,14 @@ describe('textDirection', () => {
     expect(textDirection(null)).toBeUndefined()
     expect(textDirection(undefined)).toBeUndefined()
     expect(textDirection(['a', 'b'])).toBeUndefined()
+  })
+})
+
+describe('isolateTextDirection', () => {
+  it('wraps text with no right-to-left letter in a left-to-right isolate', () => {
+    expect(isolateTextDirection('https://example.com')).toBe('⁦https://example.com⁩')
+    expect(isolateTextDirection('مرحبا')).toBe('مرحبا')
+    expect(isolateTextDirection('')).toBe('')
   })
 })
 

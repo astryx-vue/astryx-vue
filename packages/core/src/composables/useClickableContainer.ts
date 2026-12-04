@@ -1,5 +1,5 @@
 import type { Ref } from 'vue'
-import { isLayerSurface } from '../layer/layerSurfacePress.js'
+import { innermostInteractive } from './internal/interactiveAncestor.js'
 
 /**
  * 对应原版 Astryx 的 `hooks/useClickableContainer`。
@@ -8,28 +8,7 @@ import { isLayerSurface } from '../layer/layerSurfacePress.js'
  * ClickableCard 和 SelectableCard 都走这里，避免两套“点到谁算谁”的判断。
  */
 
-export const INTERACTIVE_SELECTORS = [
-  'button',
-  'a',
-  'input',
-  'select',
-  'textarea',
-  '[role="button"]',
-  '[role="link"]',
-  '[role="checkbox"]',
-  '[role="radio"]',
-  '[role="switch"]',
-  '[role="tab"]',
-  '[role="menuitem"]',
-  '[role="option"]',
-  '[role="combobox"]',
-  '[role="listbox"]',
-  '[role="slider"]',
-  '[role="spinbutton"]',
-  '[data-pressable-container]',
-].join(',')
-
-const NON_INTERACTIVE_SELECTORS = '[aria-readonly="true"]'
+export { INTERACTIVE_SELECTORS } from './internal/interactiveAncestor.js'
 
 export interface UseClickableContainerOptions {
   /** 外层容器。 */
@@ -52,16 +31,7 @@ export interface ClickableContainerHandlers {
 }
 
 export function hasInteractiveAncestor(element: Element, root: Element): boolean {
-  let current: Element | null = element
-  while (current != null && current !== root && current !== document.body) {
-    if (current.matches(INTERACTIVE_SELECTORS) && !current.matches(NON_INTERACTIVE_SELECTORS))
-      return true
-    // 打开着的 Tooltip、HoverCard 里的按下属于气泡自己。
-    if (isLayerSurface(current))
-      return true
-    current = current.parentElement
-  }
-  return false
+  return innermostInteractive(element, root) != null
 }
 
 export function hasTextSelection(node: Element): boolean {
