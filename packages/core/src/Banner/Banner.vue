@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { BannerEmits, BannerProps, BannerSlots, BannerStatus } from './types.js'
 import { computed, shallowRef, toRaw, useAttrs, useId, useTemplateRef, watch } from 'vue'
+import ButtonTooltipInName from '../Button/ButtonTooltipInName.vue'
 import FieldIcon from '../Field/FieldIcon.vue'
 import IconButton from '../IconButton/IconButton.vue'
 import { isRenderable } from '../Indicator/isRenderable.js'
@@ -148,17 +149,19 @@ watch(expanded, (value) => {
         >
           <svg class="astryx-banner-chevron" :data-expanded="expanded || undefined" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
         </IconButton>
-        <IconButton
-          v-if="isDismissable"
-          class="astryx-banner-control astryx-banner-close"
-          variant="ghost"
-          size="sm"
-          :label="dismissName"
-          :tooltip="dismissTooltip"
-          @click="dismiss"
-        >
-          <FieldIcon type="clear" />
-        </IconButton>
+        <!-- 名称（「Dismiss {title}」）已经包含提示文字，提示不再挂成描述。 -->
+        <ButtonTooltipInName v-if="isDismissable">
+          <IconButton
+            class="astryx-banner-control astryx-banner-close"
+            variant="ghost"
+            size="sm"
+            :label="dismissName"
+            :tooltip="dismissTooltip"
+            @click="dismiss"
+          >
+            <FieldIcon type="clear" />
+          </IconButton>
+        </ButtonTooltipInName>
       </div>
     </div>
     <div

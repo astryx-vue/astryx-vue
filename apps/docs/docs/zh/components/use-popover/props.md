@@ -65,7 +65,7 @@ footer: false
         <td><code>dialogLabel</code></td>
         <td><code>string | MaybeRefOrGetter</code></td>
         <td>—</td>
-        <td>弹出层对话框的无障碍名称。没有可见标题时要传。</td>
+        <td>弹出层对话框的无障碍名称。没有可见标题时要传。代码打开、又没拿到焦点的对话框浮层会以 polite 播报这个名称，读屏用户就知道它出现了。</td>
       </tr>
       <tr>
         <td><code>role</code></td>
@@ -77,7 +77,13 @@ footer: false
         <td><code>isModal</code></td>
         <td><code>boolean | MaybeRefOrGetter</code></td>
         <td><code>true</code></td>
-        <td><code>role="dialog"</code> 时是否模态（<code>aria-modal</code>）。</td>
+        <td><code>role="dialog"</code> 时是否模态（<code>aria-modal</code>）。<code>tabBehavior: 'pageOrder'</code> 的浮层永远不是模态。</td>
+      </tr>
+      <tr>
+        <td><code>tabBehavior</code></td>
+        <td><code>'contain' | 'pageOrder' | MaybeRefOrGetter</code></td>
+        <td><code>'contain'</code></td>
+        <td>浮层打开期间 Tab 去哪：<code>contain</code> 在浮层里循环；<code>pageOrder</code> 让 Tab 按页面顺序穿过，浮层排在触发器（或能聚焦的锚点）后面，只在焦点在浮层、锚点或触发器上时接 Escape，也从不是模态。请在打开前设好。</td>
       </tr>
       <tr>
         <td><code>onShow</code></td>
@@ -116,7 +122,7 @@ footer: false
       <tr>
         <td><code>anchorRef</code></td>
         <td><code>Ref&lt;HTMLElement | null&gt;</code></td>
-        <td>定位用的锚点。没设时退回到 <code>triggerRef</code>。</td>
+        <td>定位用的锚点。没设时退回到 <code>triggerRef</code>。浮层打开期间，锚点本身或包着它的可按控件按下时不缩，浮层不会跟着挪。</td>
       </tr>
       <tr>
         <td><code>contentRef</code></td>

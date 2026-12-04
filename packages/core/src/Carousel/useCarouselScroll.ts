@@ -2,6 +2,7 @@ import type { Ref } from 'vue'
 import type { HeldRow } from '../composables/internal/snapPagingValue.js'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { moveHeldSnapPaging, moveSnapPaging, nearestStop, snapStops } from '../composables/internal/snapPagingValue.js'
+import { themeReducesMotion } from '../motion/reducedMotionMark.js'
 import { pagingStep } from './useCarouselPaging.js'
 
 export interface CarouselOverflow {
@@ -10,10 +11,12 @@ export interface CarouselOverflow {
   overflowEnd: boolean
 }
 
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined'
-    && typeof window.matchMedia === 'function'
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+/** 减少动态效果：用户的系统设置，或主题的 `reducedMotion: 'always'`。这时按钮驱动的滚动不做动画。 */
+function reducesMotion(element: Element): boolean {
+  return themeReducesMotion(element)
+    || (typeof window !== 'undefined'
+      && typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 }
 
 export function isRtlElement(element: HTMLElement): boolean {
@@ -48,10 +51,11 @@ export function readOverflow(element: HTMLElement): CarouselOverflow {
 
 /**
  * 除了滚动，还有这些会改变一行是否溢出：滚动区自己的尺寸、每张卡片的尺寸、
- * 卡片的增删、滚动区的 class 或 style（换了间距或内边距）。返回停止观察的函数。
+ * 卡片的增删、滚动区的 class 或 style（换了间距或内边距）。尺寸变化交给 `onResize`，
+ * 其余交给 `onChange`。返回停止观察的函数。
  */
-function observeContent(element: HTMLElement, onChange: () => void): () => void {
-  const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(onChange)
+function observeContent(element: HTMLElement, onResize: () => void, onChange: () => void): () => void {
+  const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(onResize)
   const observed = new Set<Element>()
   function followChildren(): void {
     const children = new Set(element.children)
@@ -103,10 +107,14 @@ export function useCarouselScroller(scroller: Ref<HTMLElement | null>): {
   measure: () => void
   onKeyDown: (event: KeyboardEvent, hasLoop: boolean) => void
   overflow: Ref<CarouselOverflow>
+  /** 这一帧显示的是挂载后的第一次测量：两端按钮直接到位，不淡入。 */
+  isFirstMeasurement: Ref<boolean>
   scrollByDirection: (direction: -1 | 1, hasLoop: boolean) => void
   scrollToIndex: (index: number) => void
 } {
   const overflow = ref<CarouselOverflow>({ hasOverflow: false, overflowStart: false, overflowEnd: false })
+  const isFirstMeasurement = ref(false)
+  let hasMeasured = false
   let frame = 0
   let stopObservingContent: (() => void) | null = null
 
@@ -152,7 +160,7 @@ export function useCarouselScroller(scroller: Ref<HTMLElement | null>): {
     // 吸附分页下，不管这一行是否被按住，都由分页来挪：手指可以像接住轻扫一样接住它，松手停在某一页上。
     if (moveSnapPaging(element, (at, end) => pagingStep(element, at, end, direction, hasLoop && end > 1)))
       return
-    const behavior = prefersReducedMotion() ? 'auto' : 'smooth'
+    const behavior = reducesMotion(element) ? 'auto' : 'smooth'
     const rtlSign = isRtlElement(element) ? -1 : 1
     const state = readOverflow(element)
     if (hasLoop && state.hasOverflow) {
@@ -176,7 +184,7 @@ export function useCarouselScroller(scroller: Ref<HTMLElement | null>): {
       return
     const clamped = Math.max(0, Math.min(index, items.length - 1))
     const target = items[clamped] as HTMLElement
-    const behavior = prefersReducedMotion() ? 'auto' : 'smooth'
+    const behavior = reducesMotion(target) ? 'auto' : 'smooth'
     const containerRect = element.getBoundingClientRect()
     const itemRect = target.getBoundingClientRect()
     const rtl = isRtlElement(element)
@@ -231,14 +239,35 @@ export function useCarouselScroller(scroller: Ref<HTMLElement | null>): {
     scrollByDirection(forward ? 1 : -1, hasLoop)
   }
 
+  /**
+   * 第一次测量放在共用尺寸观察的第一次通知里：那是浏览器自己排版之后、画第一帧之前，
+   * 挂载时不额外强制排版。同一批通知里滚动区和各张卡片的条目一起到，只量一遍。
+   * 这一帧两端按钮直接显示测得的状态，下一帧起恢复淡入淡出。
+   */
+  function onResize(): void {
+    if (hasMeasured) {
+      schedule()
+      return
+    }
+    hasMeasured = true
+    isFirstMeasurement.value = true
+    measure()
+    if (typeof requestAnimationFrame === 'function')
+      requestAnimationFrame(() => (isFirstMeasurement.value = false))
+    else
+      isFirstMeasurement.value = false
+  }
+
   onMounted(() => {
     const element = scroller.value
     if (element == null)
       return
-    measure()
-    syncWheelListener()
+    if (typeof ResizeObserver === 'undefined') {
+      hasMeasured = true
+      measure()
+    }
     element.addEventListener('scroll', schedule, { passive: true })
-    stopObservingContent = observeContent(element, schedule)
+    stopObservingContent = observeContent(element, onResize, schedule)
   })
 
   onBeforeUnmount(() => {
@@ -250,5 +279,5 @@ export function useCarouselScroller(scroller: Ref<HTMLElement | null>): {
       cancelAnimationFrame(frame)
   })
 
-  return { followShown, measure, onKeyDown, overflow, scrollByDirection, scrollToIndex }
+  return { followShown, isFirstMeasurement, measure, onKeyDown, overflow, scrollByDirection, scrollToIndex }
 }

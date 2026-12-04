@@ -12,7 +12,7 @@ import { kbdInline, kbdMenu, kbdModifiers } from '../../../../components/demos/k
 
 ## 使用方法
 
-`Kbd` 把一段键盘快捷键画成一组按键徽章，例如 `⌘K`、`⇧↵`。它常出现在菜单项、工具提示和帮助文字里，让你在说明某个操作时顺带告诉用户它的快捷方式，而不必用一句“先按住 Command 再按 K”来描述。
+`Kbd` 把一段键盘快捷键画成一组按键徽章，例如 `⌘K`、`⇧↵`。它常出现在菜单项和帮助文字里，让你在说明某个操作时顺带告诉用户它的快捷方式，而不必用一句“先按住 Command 再按 K”来描述。
 
 快捷键用字符串传入，按键之间用 `+` 分隔：
 
@@ -57,13 +57,14 @@ import { Kbd } from '@astryx-vue/core/Kbd'
 
 | 指引 | 实践 |
 | --- | --- |
-| <Badge variant="success">推荐</Badge> | 把快捷键放在它触发的操作旁边：菜单项右侧、工具提示里，或紧跟在说明文字之后。 |
+| <Badge variant="success">推荐</Badge> | 把快捷键放在它触发的操作旁边：菜单项右侧，或紧跟在说明文字之后。 |
 | <Badge variant="success">推荐</Badge> | 用 `mod` 而不是 `ctrl` 或 `cmd` 描述跨平台快捷键，让 macOS 用户看到 `⌘`，其他用户看到 `Ctrl`。 |
 | <Badge variant="success">推荐</Badge> | 只提示已经实现、并且在当前上下文里真的能按下的快捷键。错误的提示比没有提示更让人受挫。 |
 | <Badge variant="success">推荐</Badge> | 快捷键的写法与产品文档、设置页保持一致，避免同一个操作出现两种写法。 |
 | <Badge variant="error">避免</Badge> | 把 `Kbd` 当作发现操作的唯一途径。快捷键是可见控件的补充，不是替代品。 |
 | <Badge variant="error">避免</Badge> | 在一个界面里堆满快捷键提示。这类提示属于次要信息，出现得太频繁就会盖过正文。 |
 | <Badge variant="error">避免</Badge> | 为了省事手写 `⌘`、`⇧` 等字符代替组件。手写的字符不会随平台切换，屏幕阅读器也读不出它们的含义。 |
+| <Badge variant="error">避免</Badge> | 把 `Kbd` 放进 `Tooltip`。工具提示是反色底，按键徽章仍用自己的表面颜色，几乎看不见。改为把快捷键直接写进提示文字，例如 `搜索 (/)`。 |
 
 ## 示例
 

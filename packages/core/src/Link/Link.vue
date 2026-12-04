@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { CSSProperties } from 'vue'
+import type { ComponentPublicInstance, CSSProperties } from 'vue'
 import type { LinkProps } from './types.js'
-import { computed, toRaw, useAttrs } from 'vue'
+import { computed, toRaw, useAttrs, useTemplateRef } from 'vue'
 
 import { usePressFeedback } from '../composables/usePressFeedback.js'
 import Icon from '../Icon/Icon.vue'
@@ -11,6 +11,7 @@ import { useComponentMessages } from '../locale/context.js'
 import { navMessages } from '../locale/messages/nav.js'
 import { TextClampContext } from '../Text/textClampContext.js'
 import Tooltip from '../Tooltip/Tooltip.vue'
+import { useRootFocusHandoff } from '../utils/rootFocusHandoff.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
 import { isSafeUrl } from './safeUrl.js'
 import '../../styles/link.css'
@@ -60,6 +61,10 @@ const root = computed(() => {
     return 'a'
   return toRaw(customLink.value)
 })
+
+const rootRef = useTemplateRef<Element | ComponentPublicInstance>('rootRef')
+// 禁用会把路由链接换成普通 `<a>`，恢复时再换回来；焦点跟到新元素上。
+useRootFocusHandoff(() => rootRef.value, () => root.value)
 
 const computedTarget = computed(() => {
   return props.isExternalLink ? '_blank' : props.target
@@ -201,6 +206,7 @@ function handleKeydown(event: KeyboardEvent) {
   <Tooltip v-if="tooltipText" :content="tooltipText">
     <component
       :is="root"
+      ref="rootRef"
       v-bind="rootAttributes()"
       class="astryx-link"
       :class="classes"
@@ -219,6 +225,7 @@ function handleKeydown(event: KeyboardEvent) {
   <component
     :is="root"
     v-else
+    ref="rootRef"
     v-bind="rootAttributes()"
     class="astryx-link"
     :class="classes"

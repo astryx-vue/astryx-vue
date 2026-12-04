@@ -3,6 +3,7 @@ import type { TableColumn, TablePlugin, TableProps, TableSlots } from './types.j
 import { computed, provide } from 'vue'
 import { useComponentMessages } from '../locale/context.js'
 import { tableMessages } from '../locale/messages/table.js'
+import { TABLE_TEXT_OVERFLOW_KEY } from './cutHeading.js'
 import TableData from './TableData.vue'
 import { TABLE_SECTION_KEY, TABLE_STRIPED_KEY } from './tableRowPlacement.js'
 import TableScroll from './TableScroll.vue'
@@ -36,6 +37,7 @@ const columns = computed(() => (props.columns ?? []) as TableColumn[])
 // 嵌在别的表格格子里的表格从自己这里重新开始，不沿用外层的斑马纹和区块。
 provide(TABLE_STRIPED_KEY, () => props.isStriped)
 provide(TABLE_SECTION_KEY, null)
+provide(TABLE_TEXT_OVERFLOW_KEY, () => props.textOverflow ?? 'wrap')
 </script>
 
 <template>

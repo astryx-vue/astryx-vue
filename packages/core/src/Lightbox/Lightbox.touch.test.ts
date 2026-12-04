@@ -186,4 +186,23 @@ describe('lightbox zoom under a finger', () => {
     const zoom = callsOf(img).find(call => call.name === 'animate' && 'scale' in (call.args[0] as object))
     expect((zoom?.args[0] as { scale: number }).scale).toBeGreaterThan(1)
   })
+
+  it('runs a zoom-out key pressed during a pan when the finger lifts', async () => {
+    const wrapper = mount(Lightbox, { attachTo: document.body, props: { isOpen: true, media: photo, hasZoom: true } })
+    await nextTick()
+    const zoom = wrapper.get('[aria-label="Zoom"]')
+    await wrapper.get('dialog').trigger('keydown', { key: '+' })
+    await flushPromises()
+    expect(zoom.attributes('aria-pressed')).toBe('true')
+    const frame = wrapper.get('[data-current] [data-lightbox-page-media]').element
+    await finger('touchstart', frame, 200, 300)
+    for (let x = 190; x >= 120; x -= 10)
+      await finger('touchmove', frame, x, 300)
+    await wrapper.get('dialog').trigger('keydown', { key: '-' })
+    await finger('touchmove', frame, 110, 300)
+    expect(zoom.attributes('aria-pressed')).toBe('true')
+    await finger('touchend', frame, 110, 300)
+    await flushPromises()
+    expect(zoom.attributes('aria-pressed')).toBe('false')
+  })
 })

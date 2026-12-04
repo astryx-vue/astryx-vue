@@ -5,7 +5,7 @@
     {
       "name": "@astryx-vue/core",
       "directory": "packages/core",
-      "version": "0.42.4",
+      "version": "0.43.1",
       "description": "Vue 3 components for the unofficial astryx-vue port of Astryx. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -13,7 +13,7 @@
     {
       "name": "@astryx-vue/charts",
       "directory": "packages/charts",
-      "version": "0.10.8",
+      "version": "0.10.9",
       "description": "Astryx charts for Vue — a config-model data visualization layer (d3-based).",
       "canary": false,
       "published": true
@@ -21,7 +21,7 @@
     {
       "name": "@astryx-vue/lab",
       "directory": "packages/lab",
-      "version": "0.17.1",
+      "version": "0.18.1",
       "description": "Astryx lab components for Vue 3 — experimental components that may change.",
       "canary": false,
       "published": true
@@ -29,7 +29,7 @@
     {
       "name": "@astryx-vue/richtext",
       "directory": "packages/richtext",
-      "version": "0.42.4",
+      "version": "0.43.1",
       "description": "Astryx rich text for Vue — Lexical nodes and lossless Markdown import/export. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -37,7 +37,7 @@
     {
       "name": "@astryx-vue/themes",
       "directory": "packages/themes",
-      "version": "0.42.4",
+      "version": "0.43.1",
       "description": "CSS themes for the unofficial astryx-vue port of Astryx. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -259,7 +259,7 @@
                 "name": "`tooltip`",
                 "type": "`string`",
                 "default": "—",
-                "description": "Supplementary hint shown on hover and keyboard focus."
+                "description": "Supplementary hint shown on hover and keyboard focus. The text shows above the button; for another side, rich content, or control over when it shows, wrap the button in `Tooltip` instead (`placement`, the `content` slot, `isOpen`)."
               },
               {
                 "name": "`href`",
@@ -386,7 +386,7 @@
                 "name": "`tooltip`",
                 "type": "`string`",
                 "default": "—",
-                "description": "补充提示，悬停或键盘聚焦时显示。"
+                "description": "补充提示，悬停或键盘聚焦时显示。提示显示在按钮上方。要改变位置、使用富内容或控制显示时机，请改用 `Tooltip` 包裹按钮（`placement`、`content` 插槽、`isOpen`）。"
               },
               {
                 "name": "`href`",
@@ -3658,7 +3658,7 @@
                 "name": "`tooltip`",
                 "type": "`string`",
                 "default": "—",
-                "description": "Supplementary hint shown on hover and keyboard focus."
+                "description": "Supplementary hint shown on hover and keyboard focus. The text shows above the button; for another side, rich content, or control over when it shows, wrap the button in `Tooltip` instead (`placement`, the `content` slot, `isOpen`)."
               },
               {
                 "name": "`href`",
@@ -3731,7 +3731,7 @@
                 "name": "`tooltip`",
                 "type": "`string`",
                 "default": "—",
-                "description": "悬停或键盘聚焦时显示的补充提示，不能替代 label。"
+                "description": "悬停或键盘聚焦时显示的补充提示，不能替代 label。提示显示在按钮上方。要改变位置、使用富内容或控制显示时机，请改用 `Tooltip` 包裹按钮（`placement`、`content` 插槽、`isOpen`）。"
               },
               {
                 "name": "`href`",
@@ -3765,7 +3765,7 @@
           },
           {
             "heading": "Slot",
-            "text": "- The default slot is required.\n- The default slot must contain one icon that represents the action.\n- `IconButton` does not display text.\n- `IconButton` does not provide an `end` slot."
+            "text": "- The default slot is required.\n- The default slot must contain one icon that represents the action: `<Icon icon=\"close\" />` for a built-in meaning, or `<Icon :icon=\"TrashIcon\" />` for any SVG component from your icon library.\n- `IconButton` does not display text.\n- `IconButton` does not provide an `end` slot."
           },
           {
             "heading": "Events",
@@ -3787,7 +3787,7 @@
           },
           {
             "heading": "插槽",
-            "text": "- 默认插槽为必需项。\n- 默认插槽必须提供一个表示操作的图标。\n- `IconButton` 不提供可见文字。\n- `IconButton` 不提供 `end` 插槽。"
+            "text": "- 默认插槽为必需项。\n- 默认插槽必须提供一个表示操作的图标：内置含义写 `<Icon icon=\"close\" />`，图标库里的任意 SVG 组件写 `<Icon :icon=\"TrashIcon\" />`。\n- `IconButton` 不提供可见文字。\n- `IconButton` 不提供 `end` 插槽。"
           },
           {
             "heading": "事件",
@@ -16657,7 +16657,7 @@
                 "name": "`hasTruncateTooltip`",
                 "type": "`boolean | 'above' | 'below' | 'start' | 'end'`",
                 "default": "`true`",
-                "description": "Puts the full text in a tooltip after truncation. `false` turns it off and skips the measurement. It stays closed when the text fits. The tooltip mounts on the first hover, tap or keyboard focus; until then the element has no tooltip layer and no `aria-describedby`."
+                "description": "Puts the full text in a tooltip after truncation. `false` turns it off and skips the measurement. It stays closed when the text fits. The tooltip mounts on the first hover, tap or keyboard focus; until then the element has no tooltip layer. Its text is the element's own, so it adds no `aria-describedby` and a screen reader reads the text once."
               },
               {
                 "name": "`maxLines`",
@@ -16742,7 +16742,7 @@
                 "name": "`hasTruncateTooltip`",
                 "type": "`boolean | 'above' | 'below' | 'start' | 'end'`",
                 "default": "`true`",
-                "description": "截断之后要不要把全文放进提示。`false` 关掉，同时也不再测量。没被截断时不会弹出。提示等到第一次悬停、轻点或键盘聚焦才挂载，在那之前元素上没有提示层，也没有 `aria-describedby`。"
+                "description": "截断之后要不要把全文放进提示。`false` 关掉，同时也不再测量。没被截断时不会弹出。提示等到第一次悬停、轻点或键盘聚焦才挂载，在那之前元素上没有提示层。提示的内容就是元素自己的文字，所以不加 `aria-describedby`，读屏只读一遍。"
               },
               {
                 "name": "`maxLines`",
@@ -16852,18 +16852,18 @@
       "importPath": "@astryx-vue/core/Kbd",
       "exportName": "Kbd",
       "summary": {
-        "en": "`Kbd` presents a keyboard shortcut as a small group of painted key badges, such as `⌘K` or `⇧↵`. It belongs next to the action it triggers — on the right of a menu item, inside a tooltip, or at the end of a line of help text — so you can mention the shortcut without writing out \"hold Command and press K\".",
-        "zh": "`Kbd` 把一段键盘快捷键画成一组按键徽章，例如 `⌘K`、`⇧↵`。它常出现在菜单项、工具提示和帮助文字里，让你在说明某个操作时顺带告诉用户它的快捷方式，而不必用一句“先按住 Command 再按 K”来描述。"
+        "en": "`Kbd` presents a keyboard shortcut as a small group of painted key badges, such as `⌘K` or `⇧↵`. It belongs next to the action it triggers — on the right of a menu item or at the end of a line of help text — so you can mention the shortcut without writing out \"hold Command and press K\".",
+        "zh": "`Kbd` 把一段键盘快捷键画成一组按键徽章，例如 `⌘K`、`⇧↵`。它常出现在菜单项和帮助文字里，让你在说明某个操作时顺带告诉用户它的快捷方式，而不必用一句“先按住 Command 再按 K”来描述。"
       },
       "usage": {
-        "en": "`Kbd` presents a keyboard shortcut as a small group of painted key badges, such as `⌘K` or `⇧↵`. It belongs next to the action it triggers — on the right of a menu item, inside a tooltip, or at the end of a line of help text — so you can mention the shortcut without writing out \"hold Command and press K\".\n\nPass the shortcut as one string and separate the keys with `+`:\n\n```vue\n<script setup lang=\"ts\">\nimport { Kbd } from '@astryx-vue/core/Kbd'\n</script>\n\n<template>\n  <Kbd keys=\"mod+k\" />\n</template>\n```\n\nEvery segment becomes its own badge, so `mod+k` paints two keys. Whitespace around a segment is ignored and the case does not matter, which makes `mod + K` and `mod+k` the same shortcut. Anything the component does not recognize is uppercased as written, so `f1` shows as `F1`.\n\nThe modifiers follow the platform: on Apple platforms they paint Apple's symbols, and elsewhere they paint the text printed on the keycap. A server render does not know the platform yet, so before hydration every modifier shows its text. `mod` is the Command key on Apple platforms and Control elsewhere, so reach for `mod` when you describe a shortcut that works across platforms, and use `ctrl` only when the shortcut really is bound to the Control key. The other named keys have a fixed glyph:\n\n`esc` is an alias for `escape`, and `return` is an alias for `enter`; an alias paints and is announced exactly like the key it names. Because `+` separates the keys, write `plus` for the plus key itself, as in `shift+plus`.\n\nTo a screen reader the whole group is one image named \"Command + K\"; the glyphs inside the badges are hidden because `⌘` and `⇧` are announced as nothing useful. The keys are spoken as words instead. Note that `Kbd` only presents a shortcut: it does not listen for keystrokes, and the shortcut still has to be implemented by the product.\n\nEach key badge keeps the theme's height at the default text size and grows with a larger text size, so a bigger glyph stays inside its badge.",
-        "zh": "`Kbd` 把一段键盘快捷键画成一组按键徽章，例如 `⌘K`、`⇧↵`。它常出现在菜单项、工具提示和帮助文字里，让你在说明某个操作时顺带告诉用户它的快捷方式，而不必用一句“先按住 Command 再按 K”来描述。\n\n快捷键用字符串传入，按键之间用 `+` 分隔：\n\n```vue\n<script setup lang=\"ts\">\nimport { Kbd } from '@astryx-vue/core/Kbd'\n</script>\n\n<template>\n  <Kbd keys=\"mod+k\" />\n</template>\n```\n\n每个分段都会得到一枚独立的徽章，所以 `mod+k` 会画出两枚按键。分段周围的空格会被忽略，大小写也不敏感，`mod + K` 和 `mod+k` 完全等价；无法识别的分段会原样转成大写，例如 `f1` 显示为 `F1`。\n\n修饰键会随平台变化：在 Apple 平台上显示 Apple 的符号，在其他平台上显示键帽上印的文字。服务端渲染时还不知道平台，所以水合之前修饰键一律显示文字。`mod` 在 Apple 平台上是 Command 键，在其他平台上是 Control 键，因此描述跨平台快捷键时优先写 `mod`，只有快捷键确实固定在 Control 键上时才写 `ctrl`。其余具名按键都有固定的字形：\n\n`esc` 是 `escape` 的别名，`return` 是 `enter` 的别名，两者的渲染和朗读完全一致。由于 `+` 本身是分隔符，要表示加号键请写 `plus`，例如 `shift+plus`。\n\n对屏幕阅读器来说，整组按键是一个名为 “Command + K” 的整体，徽章里的图形字符不会被逐个朗读——`⌘`、`⇧` 这类字形读出来没有意义，所以组件改用 `Command`、`Shift` 这样的词来描述这组快捷键。这也意味着 `Kbd` 只负责提示，它不会真的监听键盘，快捷键本身需要在产品里真正实现。\n\n每枚按键徽章在默认字号下保持主题给的高度，字号变大时跟着长高，大一号的字形也不会溢出徽章。"
+        "en": "`Kbd` presents a keyboard shortcut as a small group of painted key badges, such as `⌘K` or `⇧↵`. It belongs next to the action it triggers — on the right of a menu item or at the end of a line of help text — so you can mention the shortcut without writing out \"hold Command and press K\".\n\nPass the shortcut as one string and separate the keys with `+`:\n\n```vue\n<script setup lang=\"ts\">\nimport { Kbd } from '@astryx-vue/core/Kbd'\n</script>\n\n<template>\n  <Kbd keys=\"mod+k\" />\n</template>\n```\n\nEvery segment becomes its own badge, so `mod+k` paints two keys. Whitespace around a segment is ignored and the case does not matter, which makes `mod + K` and `mod+k` the same shortcut. Anything the component does not recognize is uppercased as written, so `f1` shows as `F1`.\n\nThe modifiers follow the platform: on Apple platforms they paint Apple's symbols, and elsewhere they paint the text printed on the keycap. A server render does not know the platform yet, so before hydration every modifier shows its text. `mod` is the Command key on Apple platforms and Control elsewhere, so reach for `mod` when you describe a shortcut that works across platforms, and use `ctrl` only when the shortcut really is bound to the Control key. The other named keys have a fixed glyph:\n\n`esc` is an alias for `escape`, and `return` is an alias for `enter`; an alias paints and is announced exactly like the key it names. Because `+` separates the keys, write `plus` for the plus key itself, as in `shift+plus`.\n\nTo a screen reader the whole group is one image named \"Command + K\"; the glyphs inside the badges are hidden because `⌘` and `⇧` are announced as nothing useful. The keys are spoken as words instead. Note that `Kbd` only presents a shortcut: it does not listen for keystrokes, and the shortcut still has to be implemented by the product.\n\nEach key badge keeps the theme's height at the default text size and grows with a larger text size, so a bigger glyph stays inside its badge.",
+        "zh": "`Kbd` 把一段键盘快捷键画成一组按键徽章，例如 `⌘K`、`⇧↵`。它常出现在菜单项和帮助文字里，让你在说明某个操作时顺带告诉用户它的快捷方式，而不必用一句“先按住 Command 再按 K”来描述。\n\n快捷键用字符串传入，按键之间用 `+` 分隔：\n\n```vue\n<script setup lang=\"ts\">\nimport { Kbd } from '@astryx-vue/core/Kbd'\n</script>\n\n<template>\n  <Kbd keys=\"mod+k\" />\n</template>\n```\n\n每个分段都会得到一枚独立的徽章，所以 `mod+k` 会画出两枚按键。分段周围的空格会被忽略，大小写也不敏感，`mod + K` 和 `mod+k` 完全等价；无法识别的分段会原样转成大写，例如 `f1` 显示为 `F1`。\n\n修饰键会随平台变化：在 Apple 平台上显示 Apple 的符号，在其他平台上显示键帽上印的文字。服务端渲染时还不知道平台，所以水合之前修饰键一律显示文字。`mod` 在 Apple 平台上是 Command 键，在其他平台上是 Control 键，因此描述跨平台快捷键时优先写 `mod`，只有快捷键确实固定在 Control 键上时才写 `ctrl`。其余具名按键都有固定的字形：\n\n`esc` 是 `escape` 的别名，`return` 是 `enter` 的别名，两者的渲染和朗读完全一致。由于 `+` 本身是分隔符，要表示加号键请写 `plus`，例如 `shift+plus`。\n\n对屏幕阅读器来说，整组按键是一个名为 “Command + K” 的整体，徽章里的图形字符不会被逐个朗读——`⌘`、`⇧` 这类字形读出来没有意义，所以组件改用 `Command`、`Shift` 这样的词来描述这组快捷键。这也意味着 `Kbd` 只负责提示，它不会真的监听键盘，快捷键本身需要在产品里真正实现。\n\n每枚按键徽章在默认字号下保持主题给的高度，字号变大时跟着长高，大一号的字形也不会溢出徽章。"
       },
       "practices": {
         "en": [
           {
             "guidance": "Do",
-            "text": "Place the shortcut next to the action it triggers: on the right of a menu item, in a tooltip, or straight after the wording it belongs to."
+            "text": "Place the shortcut next to the action it triggers: on the right of a menu item, or straight after the wording it belongs to."
           },
           {
             "guidance": "Do",
@@ -16888,12 +16888,16 @@
           {
             "guidance": "Don't",
             "text": "Hand-write `⌘` or `⇧` characters instead of using the component. Hand-written glyphs do not follow the platform, and screen readers cannot announce what they mean."
+          },
+          {
+            "guidance": "Don't",
+            "text": "Put `Kbd` inside a `Tooltip`. Its keys keep their own surface colors on the tooltip's inverted surface and almost disappear. Write the shortcut in the tooltip's own text instead, for example `Search (/)`."
           }
         ],
         "zh": [
           {
             "guidance": "推荐",
-            "text": "把快捷键放在它触发的操作旁边：菜单项右侧、工具提示里，或紧跟在说明文字之后。"
+            "text": "把快捷键放在它触发的操作旁边：菜单项右侧，或紧跟在说明文字之后。"
           },
           {
             "guidance": "推荐",
@@ -16918,6 +16922,10 @@
           {
             "guidance": "避免",
             "text": "为了省事手写 `⌘`、`⇧` 等字符代替组件。手写的字符不会随平台切换，屏幕阅读器也读不出它们的含义。"
+          },
+          {
+            "guidance": "避免",
+            "text": "把 `Kbd` 放进 `Tooltip`。工具提示是反色底，按键徽章仍用自己的表面颜色，几乎看不见。改为把快捷键直接写进提示文字，例如 `搜索 (/)`。"
           }
         ]
       },
@@ -17703,7 +17711,7 @@
                 "name": "`hasTruncateTooltip`",
                 "type": "`boolean | 'above' | 'below' | 'start' | 'end'`",
                 "default": "`true`",
-                "description": "Puts the full text in a tooltip after truncation. `false` turns it off and skips the measurement. It stays closed when the text fits. The tooltip mounts on the first hover, tap or keyboard focus; until then the element has no tooltip layer and no `aria-describedby`."
+                "description": "Puts the full text in a tooltip after truncation. `false` turns it off and skips the measurement. It stays closed when the text fits. The tooltip mounts on the first hover, tap or keyboard focus; until then the element has no tooltip layer. Its text is the element's own, so it adds no `aria-describedby` and a screen reader reads the text once."
               },
               {
                 "name": "`maxLines`",
@@ -17794,7 +17802,7 @@
                 "name": "`hasTruncateTooltip`",
                 "type": "`boolean | 'above' | 'below' | 'start' | 'end'`",
                 "default": "`true`",
-                "description": "截断之后要不要把全文放进提示。`false` 关掉，同时也不再测量。没被截断时不会弹出。提示等到第一次悬停、轻点或键盘聚焦才挂载，在那之前元素上没有提示层，也没有 `aria-describedby`。"
+                "description": "截断之后要不要把全文放进提示。`false` 关掉，同时也不再测量。没被截断时不会弹出。提示等到第一次悬停、轻点或键盘聚焦才挂载，在那之前元素上没有提示层。提示的内容就是元素自己的文字，所以不加 `aria-describedby`，读屏只读一遍。"
               },
               {
                 "name": "`maxLines`",
@@ -19820,7 +19828,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "—",
-                "description": "A semantic name, a CSS icon class, or your own component. A semantic name resolves to an Iconify id from the nearest theme, and falls back to the built-in glyph until that icon is registered. Ignored when `name` is set."
+                "description": "A built-in meaning (a semantic name), a CSS icon class, or any SVG component from your icon library (`:icon=\"TrashIcon\"`). A semantic name resolves to an Iconify id from the nearest theme, and falls back to the built-in glyph until that icon is registered. Ignored when `name` is set."
               },
               {
                 "name": "`color`",
@@ -19863,7 +19871,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "—",
-                "description": "语义名、CSS 图标类，或你自己的组件。语义名由最近的主题换成 Iconify id；该图标尚未注册时用内置字形。设置了 `name` 时忽略它。"
+                "description": "内置含义（语义名）、CSS 图标类，或图标库里的任意 SVG 组件（`:icon=\"TrashIcon\"`）。语义名由最近的主题换成 Iconify id；该图标尚未注册时用内置字形。设置了 `name` 时忽略它。"
               },
               {
                 "name": "`color`",
@@ -22956,7 +22964,7 @@
                 "name": "`variant`",
                 "type": "`BadgeVariant`",
                 "default": "`'neutral'`",
-                "description": "Sets the visual variant of the badge. Optional: neutral, info, success, warning, error, blue, cyan, green, orange, pink, purple, red, teal, yellow."
+                "description": "Sets the visual variant of the badge. A status repeated on every item reads quieter as a `StatusDot` with `Text` (a `neutral` dot for done states such as Resolved), so keep a solid semantic badge for the rare item that needs attention. Optional: neutral, info, success, warning, error, blue, cyan, green, orange, pink, purple, red, teal, yellow."
               },
               {
                 "name": "`label`",
@@ -22975,7 +22983,7 @@
                 "name": "`variant`",
                 "type": "`BadgeVariant`",
                 "default": "`'neutral'`",
-                "description": "徽标的视觉变体。语义变体：neutral、info、success、warning、error；分类颜色：blue、cyan、green、orange、pink、purple、red、teal、yellow。"
+                "description": "徽标的视觉变体。每一项都显示的状态用 `StatusDot` 加 `Text` 更安静（Resolved 这类已完成状态用 `neutral` 圆点），实色语义徽标只留给少数需要注意的项。语义变体：neutral、info、success、warning、error；分类颜色：blue、cyan、green、orange、pink、purple、red、teal、yellow。"
               },
               {
                 "name": "`label`",
@@ -60917,7 +60925,13 @@
                 "name": "`isModal`",
                 "type": "`boolean`",
                 "default": "`true`",
-                "description": "Keeps Tab focus inside the surface while it is open. Applies to `dialog` only."
+                "description": "Makes a `dialog` popover modal (`aria-modal`), so the rest of the page is not in use. Ignored with `tabBehavior=\"pageOrder\"`."
+              },
+              {
+                "name": "`tabBehavior`",
+                "type": "`'contain' | 'pageOrder'`",
+                "default": "`'contain'`",
+                "description": "Where Tab and Shift+Tab go while the popover is open. `contain` cycles inside it. `pageOrder` holds nothing: Tab moves in the page's order, with the popover after its trigger (or after an anchor that takes focus when there is no trigger); Escape closes it only while focus is inside it or on its anchor or trigger, and it is never modal. Use it for a coachmark or a tour step, whose reader must reach the control it describes. A Tab pressed elsewhere is never pulled into the popover. Set it before the popover opens."
               },
               {
                 "name": "`hasCloseButton`",
@@ -61020,7 +61034,13 @@
                 "name": "`isModal`",
                 "type": "`boolean`",
                 "default": "`true`",
-                "description": "浮层打开期间将 Tab 焦点限制在浮层内。仅对 `dialog` 角色生效。"
+                "description": "`dialog` 角色的浮层是否模态（`aria-modal`，页面其余部分不可用）。`tabBehavior=\"pageOrder\"` 时不生效。"
+              },
+              {
+                "name": "`tabBehavior`",
+                "type": "`'contain' | 'pageOrder'`",
+                "default": "`'contain'`",
+                "description": "浮层打开期间 Tab 和 Shift+Tab 去哪。`contain` 在浮层里循环；`pageOrder` 不圈焦点，Tab 按页面顺序走，浮层排在触发器后面（没有触发器时排在能聚焦的锚点后面），只有焦点在浮层里、或在锚点和触发器上时 Escape 才关它，也从不是模态。适合新手引导、导览步骤这类读者要能走到所描述控件的浮层。在别处按的 Tab 不会被拉进浮层。请在打开前设好。"
               },
               {
                 "name": "`hasCloseButton`",
@@ -61338,18 +61358,6 @@
                 "description": "Older name of `autoHideDuration`. Both work; `autoHideDuration` wins."
               },
               {
-                "name": "`uniqueID`",
-                "type": "`string`",
-                "default": "-",
-                "description": "Identity shared by toasts that collapse into one."
-              },
-              {
-                "name": "`collisionBehavior`",
-                "type": "`'ignore' | 'overwrite'`",
-                "default": "`'overwrite'`",
-                "description": "What happens when a toast reuses a visible `uniqueID`."
-              },
-              {
                 "name": "`endContent`",
                 "type": "`Component`",
                 "default": "-",
@@ -61360,12 +61368,6 @@
                 "type": "`(reason: 'auto' | 'manual') => void`",
                 "default": "-",
                 "description": "Runs when the toast is dismissed from inside the card: the timer, the close button, or custom content. Options for `useToast()` only."
-              },
-              {
-                "name": "`onHide`",
-                "type": "`(reason: 'auto' | 'manual') => void`",
-                "default": "-",
-                "description": "Runs when the toast is removed, however it was dismissed, including the dismiss function returned by `useToast()`. Options for `useToast()` only."
               }
             ]
           },
@@ -61422,18 +61424,6 @@
                 "description": "`autoHideDuration` 的旧名字，写哪个都行，同名时以 `autoHideDuration` 为准。"
               },
               {
-                "name": "`uniqueID`",
-                "type": "`string`",
-                "default": "-",
-                "description": "用来把同一条提示合并成一个的标识。"
-              },
-              {
-                "name": "`collisionBehavior`",
-                "type": "`'ignore' | 'overwrite'`",
-                "default": "`'overwrite'`",
-                "description": "屏幕上已有同 `uniqueID` 的提示时怎么办。"
-              },
-              {
                 "name": "`endContent`",
                 "type": "`Component`",
                 "default": "-",
@@ -61444,12 +61434,6 @@
                 "type": "`(reason: 'auto' | 'manual') => void`",
                 "default": "-",
                 "description": "卡片自己关掉提示时触发：计时器、关闭按钮或自定义内容。`useToast()` 的参数里使用。"
-              },
-              {
-                "name": "`onHide`",
-                "type": "`(reason: 'auto' | 'manual') => void`",
-                "default": "-",
-                "description": "提示被移除时触发，包括用 `useToast()` 返回的函数关掉的情况。`useToast()` 的参数里使用。"
               }
             ]
           },
@@ -61727,7 +61711,7 @@
                 "name": "`content`",
                 "type": "`string`",
                 "default": "—",
-                "description": "Tooltip text. Use the `content` slot for rich content."
+                "description": "Tooltip text. Use the `content` slot for rich content. Text that repeats the trigger's accessible name (its `aria-label` or visible text) adds no `aria-describedby`, so a screen reader reads the name once."
               },
               {
                 "name": "`placement`",
@@ -61745,7 +61729,7 @@
                 "name": "`delay`",
                 "type": "`number`",
                 "default": "`200`",
-                "description": "Milliseconds before showing on hover."
+                "description": "Milliseconds before showing on hover. It starts when a mouse or pen first moves over the trigger, so a trigger that appears under a still pointer does not open."
               },
               {
                 "name": "`hideDelay`",
@@ -61812,7 +61796,7 @@
                 "name": "`content`",
                 "type": "`string`",
                 "default": "—",
-                "description": "提示文字。需要展示富文本时，改用 `content` 插槽。"
+                "description": "提示文字。需要展示富文本时，改用 `content` 插槽。文字和触发元素的无障碍名称（`aria-label` 或可见文字）一样时不加 `aria-describedby`，读屏只念一遍名称。"
               },
               {
                 "name": "`placement`",
@@ -61830,7 +61814,7 @@
                 "name": "`delay`",
                 "type": "`number`",
                 "default": "`200`",
-                "description": "悬停或聚焦后，提示显示前的等待时间（毫秒）。"
+                "description": "悬停或聚焦后，提示显示前的等待时间（毫秒）。悬停从鼠标或笔第一次在触发元素上移动算起，触发元素出现在一只不动的指针下面时不会打开。"
               },
               {
                 "name": "`hideDelay`",
@@ -65679,8 +65663,8 @@
         "zh": "`Table`（数据表格）用来以行和列的方式整整齐齐地展示结构化数据。只要传入行数据 `data` 和列配置 `columns` 就能快速渲染出表格。每一列都要有唯一标识 `key`、表头文字 `header`，也可以用 `proportional()` 或 `pixel()` 来分配宽度。单元格默认直接显示数据字段的值，需要自定义内容时可以通过 `renderCell` 渲染徽标、链接或按钮。`idKey` 用来区分每一行的唯一身份，默认取数据里的 `id`。"
       },
       "usage": {
-        "en": "`Table` renders from `data` and `columns`. Each column has a `key`, a `header`, and an optional `width` from `proportional()` or `pixel()`. A cell shows `row[key]` unless `renderCell` returns something else. `idKey` identifies a row. The default is `id`.\n\nBehavior is added with plugins, composed in the `plugins` object:\n\n- `useTableSortable` cycles a header through ascending, descending, and unsorted. Shift-click adds a column when `isMultiSortEnabled` is set. `useTableSortableState` holds the sort and returns the sorted rows.\n- `useTableSelection` adds a checkbox column and highlights selected rows. `useTableSelectionState` holds the selected ids. Pass its `selectionState` to `TableSelectionToolbar` to run bulk actions on the selection; the bar stays hidden until something is selected. Set `hasRowHighlight` to `false` when the row background already means something else. Checked rows stay `aria-selected`.\n- `useTablePagination` renders a pager under the table. Slice the rows with `paginateData` before passing `data`.\n- `useTableColumnSettings` shows only the active column keys, and keeps `isAlwaysVisible` columns on.\n- `useTableColumnResize` lets a header edge be dragged. The smallest width is 60px.\n- `useTableFiltering` puts a string or enum filter on any column whose `filter` names a field. `applyTableFilters` returns the matching rows. String fields match a substring. Enum fields match exactly. This filtering stays separate from Power Search.\n- `useTableGroupedRows` turns the rows you already filtered, sorted, and sliced into sections. Pass its data, plugin, and row identity back to the table together. A collapsed section keeps its header. Replace the collapsed set instead of mutating it.\n- `useTableTreeState` decides which nodes are open. `useTableTreeData` draws the indent and the buttons. Child rows reuse the parent columns. The header button expands or collapses every branch, and a cycle is skipped.\n- `useTableRowExpansion` places a detail panel under a row. The same action is on the row’s context menu. `hasRowClickExpansion` also toggles from a click on the row, and leaves buttons, links, editable text, and an existing text selection alone. The panel lines up with the first column and is not counted as a striped row. Use the tree plugins when the children should reuse the columns.\n- `useTableStickyColumns` pins the contiguous run from the first column through a listed key, or from a listed key through the last column. The shadow appears only while the table overflows. An empty config pins nothing.\n- `useTableRowStatus` puts a success, warning, or error mark at the start of a row. A custom color can be a named color or a plain dot.\n- `useTableRowIndex` numbers real rows. Group headers do not take a number.\n- `useTableRowsVirtualization` and `useTableColumnsVirtualization` render only the rows or columns in view when there are many of them, with the same scroll feel. Cells default to a single truncated line; the rows plugin makes the table fill its parent's height and scroll inside it.\n\nA column with no width stays at least 60px wide. A `style.minWidth` smaller than the sum of those floors is raised so the columns stay readable; a larger value is kept. A table that fits does not trap the scroll chain. Horizontal overscroll is contained only while the table actually overflows.\n\nTo open a row (go to a detail page, open a side panel), put a `Link` or a `Button` in the row's main cell with `renderCell`. Table has no row-click prop. A click handler on the `<tr>` cannot be reached with the keyboard or a screen reader, so do not make it the only way to open a row.\n\n```ts\nconst columns: TableColumn<User>[] = [\n  { key: 'name', header: 'Name', renderCell: user => h(Link, { href: `/users/${user.id}`, label: user.name }) },\n  { key: 'role', header: 'Role' },\n]\n```\n\nA custom plugin is a plain `TablePlugin` object of optional hooks: `transformColumns` adds, removes or reorders columns; `rowPatch` and `cellPatch` add classes, attributes and handlers to rows and cells; `headerPatch` puts content before a header label; `above` and `below` render content around the table; `bindScrollRoot` receives the scroll region. Plugins run in the order of the `plugins` object.\n\nWhen you pass `columns`, a data-driven table sizes them from their definitions, not their content, so under `textOverflow=\"wrap\"` a token longer than its column, such as a code identifier or a URL, breaks inside the token. To keep such tokens whole, give that column a floor that fits them with `proportional(1, { minWidth })` or `pixel()`, or compose the table in children mode, whose columns follow their content.\n\n`density` is `compact`, `balanced`, or `spacious`. `dividers` is `rows`, `columns`, `grid`, or `none`. `isStriped` and `hasHover` are independent. An empty `data` array renders the localized empty message, or the `empty` slot.\n\nWithout `data`, the table is composed from `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHeaderCell`, and `TableCell`.\n\n```vue\n<script setup lang=\"ts\">\nimport { proportional, Table } from '@astryx-vue/core/Table'\n\nconst rows = [\n  { id: '1', name: 'Alice Johnson', email: 'alice@example.com' },\n]\nconst columns = [\n  { key: 'name', header: 'Name', width: proportional(1) },\n  { key: 'email', header: 'Email', width: proportional(2) },\n]\n</script>\n\n<template>\n  <Table :data=\"rows\" :columns=\"columns\" has-hover />\n</template>\n```\n\nPass the column filter state through a getter so the table reads the latest value:\n\n```ts\nconst { filters, onFilterChange } = useTableFilterState()\nconst filterPlugin = useTableFiltering(() => ({\n  filters: filters.value,\n  onFilterChange,\n  fields,\n}))\n```\n\n`rowCount` and `rowIndexStart` report where the visible window sits in the full result. Setting either one numbers the data rows. When only the start is set, the total count is unknown. Group headers and detail panels are not numbered.",
-        "zh": "`Table`（数据表格）用来以行和列的方式整整齐齐地展示结构化数据。只要传入行数据 `data` 和列配置 `columns` 就能快速渲染出表格。每一列都要有唯一标识 `key`、表头文字 `header`，也可以用 `proportional()` 或 `pixel()` 来分配宽度。单元格默认直接显示数据字段的值，需要自定义内容时可以通过 `renderCell` 渲染徽标、链接或按钮。`idKey` 用来区分每一行的唯一身份，默认取数据里的 `id`。\n\n**什么时候用：**\n- 需要对比多条结构相似的数据（例如订单列表、用户清单、财务账目），或者需要对数据进行排序、筛选、分页和多选时。\n\n**什么时候不要用：**\n- 数据结构不规则，或者更适合用卡片呈现视觉封面时，请改用网格或卡片列表。\n- 在屏幕极窄的手机端，普通大表格容易被挤压，可以考虑使用精简列表或折叠详情面板。\n\n常用的高级功能可以通过配套的函数插件（`plugins`）按需开启：\n\n- `useTableSortable`：让用户点击表头在升序、降序和恢复默认之间切换。开启 `isMultiSortEnabled` 后，按住 Shift 键再点表头可以同时按多个列排序。搭配 `useTableSortableState` 保存排序规则并返回排好序的数据。\n- `useTableSelection`：在每行最左侧添加复选框，点击可以选中或高亮当前行。搭配 `useTableSelectionState` 保存选中的行 ID。选中之后把返回的 `selectionState` 交给 `TableSelectionToolbar`，就可以对选中项做批量操作；一个都没选中时这条不出现。周围已经用行底色表示别的含义时，把 `hasRowHighlight` 设为 `false`，选中行不再铺底色，读屏仍能读到已选中。\n- `useTablePagination`：在表格底部添加分页器。在传给表格前，用 `paginateData` 把总数据切出当前页的内容。\n- `useTableColumnSettings`：让用户自己勾选显示或隐藏哪些列，带有 `isAlwaysVisible` 的列会固定保留。\n- `useTableColumnResize`：允许用户拖动表头边缘自由调整列宽，最小宽度为 60px。\n- `useTableFiltering`：为指定列开启文字模糊搜索或选项精确匹配。搭配 `applyTableFilters` 过滤出符合条件的行。\n- `useTableGroupedRows`：把已经排好序的数据按某个分类整理成分组折叠行。\n- `useTableTreeState` 与 `useTableTreeData`：支持像文件夹树一样展开或折叠带有层级关系的子行。\n- `useTableRowExpansion`：允许点击行首箭头在某一行下方展开一整块详情面板。打开 `hasRowClickExpansion` 后点整行也能展开；点到按钮、链接、可编辑文字或已经选中的文字时不会切换。详情和第一列对齐，不把面板算进斑马纹。\n- `useTableStickyColumns`：当表格很宽需要横向滚动时，把左侧或右侧的指定列钉住固定不动。\n- `useTableRowStatus`：在行首显示成功、警告或错误等状态标记圆点，鼠标悬停时还可以看到文字解释。\n- `useTableRowIndex`：自动为真正的数据行生成连续的序号。\n- `useTableRowsVirtualization` 与 `useTableColumnsVirtualization`：行或列特别多时，只渲染视口里看得见的那部分，滚动手感不变。开启后单元格默认单行截断，行版本会让表格填满父元素给的高度并在里面上下滚动。\n\n没写宽度的列至少留 60px。写在表格上的 `style.minWidth` 如果比各列下限的总和还小，表格会抬到这个下限，避免列被压到读不清；写得更大时保留你给的值。表格放得下时，滚轮继续交给外面的页面；横向溢出之后才拦住回弹。\n\n要打开某一行（进详情页、开侧边面板），用 `renderCell` 在这一行的主单元格里放一个 `Link` 或 `Button`。Table 没有行点击属性。`<tr>` 上的点击处理用键盘和读屏都够不着，别把它当成打开一行的唯一方式。\n\n```ts\nconst columns: TableColumn<User>[] = [\n  { key: 'name', header: 'Name', renderCell: user => h(Link, { href: `/users/${user.id}`, label: user.name }) },\n  { key: 'role', header: 'Role' },\n]\n```\n\n自定义插件就是一个由可选钩子组成的 `TablePlugin` 对象：`transformColumns` 增删、重排列；`rowPatch`、`cellPatch` 给行和格子加类名、属性和事件；`headerPatch` 在表头文字前面放东西；`above`、`below` 在表格上下方渲染内容；`bindScrollRoot` 拿到滚动区。插件按 `plugins` 对象里的顺序执行。\n\n传了 `columns` 的数据模式表格按列定义定宽，不按内容，所以 `textOverflow=\"wrap\"` 下，比列还宽的长单词（代码标识符、URL）会在单词中间断开。想让它们保持完整，给那一列一个装得下的下限，用 `proportional(1, { minWidth })` 或 `pixel()`；或者改用手写行列的模式，列宽跟着内容走。\n\n表格的显示风格也很灵活：`density` 可以调节行高间距（紧凑 `compact`、适中 `balanced` 或宽松 `spacious`）；`dividers` 控制网格线的样式（仅行线 `rows`、仅列线 `columns`、全网格 `grid` 或无边框 `none`）；`isStriped` 开启隔行换色的斑马纹，`hasHover` 开启鼠标悬停高亮。当 `data` 为空时，表格会自动显示贴心的缺省提示，也可以通过 `empty` 插槽换成自己的图文。\n\n如果不需要配置式的驱动，也可以直接使用 `TableHeader`、`TableBody`、`TableFooter`、`TableRow`、`TableHeaderCell` 和 `TableCell` 这些原子组件像写普通 HTML 表格一样自由拼接。\n\n```vue\n<script setup lang=\"ts\">\nimport { proportional, Table } from '@astryx-vue/core/Table'\n\nconst rows = [\n  { id: '1', name: 'Alice Johnson', email: 'alice@example.com' },\n]\nconst columns = [\n  { key: 'name', header: 'Name', width: proportional(1) },\n  { key: 'email', header: 'Email', width: proportional(2) },\n]\n</script>\n\n<template>\n  <Table :data=\"rows\" :columns=\"columns\" has-hover />\n</template>\n```\n\n如果开启了列过滤，状态要用函数（getter）的形式传进去，表格才能敏锐察觉到过滤词的变化：\n\n```ts\nconst { filters, onFilterChange } = useTableFilterState()\nconst filterPlugin = useTableFiltering(() => ({\n  filters: filters.value,\n  onFilterChange,\n  fields,\n}))\n```\n\n`rowCount` 和 `rowIndexStart` 用来告诉读屏软件当前这一页数据在全表里的位置。两者只要填了一个，读屏就能准确播报当前行号。分组的表头和展开的详情面板不会占用行号。"
+        "en": "`Table` renders from `data` and `columns`. Each column has a `key`, a `header`, and an optional `width` from `proportional()` or `pixel()`. A cell shows `row[key]` unless `renderCell` returns something else. `idKey` identifies a row. The default is `id`.\n\nBehavior is added with plugins, composed in the `plugins` object:\n\n- `useTableSortable` cycles a header through ascending, descending, and unsorted. Shift-click adds a column when `isMultiSortEnabled` is set. `useTableSortableState` holds the sort and returns the sorted rows.\n- `useTableSelection` adds a checkbox column and highlights selected rows. `useTableSelectionState` holds the selected ids. Pass its `selectionState` to `TableSelectionToolbar` to run bulk actions on the selection; the bar stays hidden until something is selected. Set `hasRowHighlight` to `false` when the row background already means something else. Checked rows stay `aria-selected`.\n- `useTablePagination` renders a pager under the table. Slice the rows with `paginateData` before passing `data`.\n- `useTableColumnSettings` shows only the active column keys, and keeps `isAlwaysVisible` columns on.\n- `useTableColumnResize` lets a header edge be dragged. The smallest width is 60px.\n- `useTableFiltering` puts a string or enum filter on any column whose `filter` names a field. `applyTableFilters` returns the matching rows. String fields match a substring. Enum fields match exactly. This filtering stays separate from Power Search.\n- `useTableGroupedRows` turns the rows you already filtered, sorted, and sliced into sections. Pass its data, plugin, and row identity back to the table together. A collapsed section keeps its header. Replace the collapsed set instead of mutating it.\n- `useTableTreeState` decides which nodes are open. `useTableTreeData` draws the indent and the buttons. Child rows reuse the parent columns. The header button expands or collapses every branch, and a cycle is skipped.\n- `useTableRowExpansion` places a detail panel under a row. The same action is on the row’s context menu. `hasRowClickExpansion` also toggles from a click on the row, and leaves buttons, links, editable text, and an existing text selection alone. The panel lines up with the first column and is not counted as a striped row. Use the tree plugins when the children should reuse the columns.\n- `useTableStickyColumns` pins the contiguous run from the first column through a listed key, or from a listed key through the last column. The shadow appears only while the table overflows. An empty config pins nothing.\n- `useTableRowStatus` puts a success, warning, or error mark at the start of a row. A custom color can be a named color or a plain dot.\n- `useTableRowIndex` numbers real rows. Group headers do not take a number.\n- `useTableRowsVirtualization` and `useTableColumnsVirtualization` render only the rows or columns in view when there are many of them, with the same scroll feel. Cells default to a single truncated line; the rows plugin makes the table fill its parent's height and scroll inside it.\n\nA column with no width stays at least 60px wide. A `style.minWidth` smaller than the sum of those floors is raised so the columns stay readable; a larger value is kept. A table that fits does not trap the scroll chain. Horizontal overscroll is contained only while the table actually overflows.\n\nTable has no row-click prop. There are two supported ways to open a row's details. To open a dialog, a side panel or a detail page, put a `Link` or a `Button` that opens it in the row's main cell with `renderCell`. To show a row's details inline on a click anywhere on the row, use `useTableRowExpansion` with `hasRowClickExpansion`. A click handler on the `<tr>` cannot be reached with the keyboard or a screen reader, so do not make it the only way to open a row.\n\n```ts\nconst columns: TableColumn<User>[] = [\n  { key: 'name', header: 'Name', renderCell: user => h(Link, { href: `/users/${user.id}`, label: user.name }) },\n  { key: 'role', header: 'Role' },\n]\n```\n\nA custom plugin is a plain `TablePlugin` object of optional hooks: `transformColumns` adds, removes or reorders columns; `rowPatch` and `cellPatch` add classes, attributes and handlers to rows and cells; `headerPatch` puts content before a header label; `above` and `below` render content around the table; `bindScrollRoot` receives the scroll region. Plugins run in the order of the `plugins` object.\n\nWhen you pass `columns`, a data-driven table sizes them from their definitions, not their content, so under `textOverflow=\"wrap\"` a token longer than its column, such as a code identifier or a URL, breaks inside the token. To keep such tokens whole, give that column a floor that fits them with `proportional(1, { minWidth })` or `pixel()`, or compose the table in children mode, whose columns follow their content.\n\nWhen you pass `columns`, the floors set with `minWidth` or `pixel()` are minimums, and cell content never widens a column (only children mode sizes columns to content). When the floors add up to more than the screen, the table scrolls sideways on a phone: the columns past the edge stay out of sight until the reader swipes. For a page read mostly on phones, show the data below a breakpoint as one `List` with `hasDividers` (not a `Card` per item) instead of a wide table. Render both the `List` and the `Table`, and switch them with a CSS `display` rule below the theme's `md` breakpoint (768px by default, or your theme's own `md`). CSS picks the layout in the first paint and without script; `useMediaQuery` picks it only after the page's script runs.\n\n```css\n.people-list { display: none; }\n@media (not (min-width: 768px)) {\n  .people-list { display: block; }\n  .people-table { display: none; }\n}\n```\n\n`density` is `compact`, `balanced`, or `spacious`. `dividers` is `rows`, `columns`, `grid`, or `none`. `isStriped` and `hasHover` are independent. An empty `data` array renders the localized empty message, or the `empty` slot.\n\nWithout `data`, the table is composed from `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHeaderCell`, and `TableCell`.\n\n```vue\n<script setup lang=\"ts\">\nimport { proportional, Table } from '@astryx-vue/core/Table'\n\nconst rows = [\n  { id: '1', name: 'Alice Johnson', email: 'alice@example.com' },\n]\nconst columns = [\n  { key: 'name', header: 'Name', width: proportional(1) },\n  { key: 'email', header: 'Email', width: proportional(2) },\n]\n</script>\n\n<template>\n  <Table :data=\"rows\" :columns=\"columns\" has-hover />\n</template>\n```\n\nPass the column filter state through a getter so the table reads the latest value:\n\n```ts\nconst { filters, onFilterChange } = useTableFilterState()\nconst filterPlugin = useTableFiltering(() => ({\n  filters: filters.value,\n  onFilterChange,\n  fields,\n}))\n```\n\n`rowCount` and `rowIndexStart` report where the visible window sits in the full result. Setting either one numbers the data rows. When only the start is set, the total count is unknown. Group headers and detail panels are not numbered.",
+        "zh": "`Table`（数据表格）用来以行和列的方式整整齐齐地展示结构化数据。只要传入行数据 `data` 和列配置 `columns` 就能快速渲染出表格。每一列都要有唯一标识 `key`、表头文字 `header`，也可以用 `proportional()` 或 `pixel()` 来分配宽度。单元格默认直接显示数据字段的值，需要自定义内容时可以通过 `renderCell` 渲染徽标、链接或按钮。`idKey` 用来区分每一行的唯一身份，默认取数据里的 `id`。\n\n**什么时候用：**\n- 需要对比多条结构相似的数据（例如订单列表、用户清单、财务账目），或者需要对数据进行排序、筛选、分页和多选时。\n\n**什么时候不要用：**\n- 数据结构不规则，或者更适合用卡片呈现视觉封面时，请改用网格或卡片列表。\n- 在屏幕极窄的手机端，普通大表格容易被挤压，可以考虑使用精简列表或折叠详情面板。\n\n常用的高级功能可以通过配套的函数插件（`plugins`）按需开启：\n\n- `useTableSortable`：让用户点击表头在升序、降序和恢复默认之间切换。开启 `isMultiSortEnabled` 后，按住 Shift 键再点表头可以同时按多个列排序。搭配 `useTableSortableState` 保存排序规则并返回排好序的数据。\n- `useTableSelection`：在每行最左侧添加复选框，点击可以选中或高亮当前行。搭配 `useTableSelectionState` 保存选中的行 ID。选中之后把返回的 `selectionState` 交给 `TableSelectionToolbar`，就可以对选中项做批量操作；一个都没选中时这条不出现。周围已经用行底色表示别的含义时，把 `hasRowHighlight` 设为 `false`，选中行不再铺底色，读屏仍能读到已选中。\n- `useTablePagination`：在表格底部添加分页器。在传给表格前，用 `paginateData` 把总数据切出当前页的内容。\n- `useTableColumnSettings`：让用户自己勾选显示或隐藏哪些列，带有 `isAlwaysVisible` 的列会固定保留。\n- `useTableColumnResize`：允许用户拖动表头边缘自由调整列宽，最小宽度为 60px。\n- `useTableFiltering`：为指定列开启文字模糊搜索或选项精确匹配。搭配 `applyTableFilters` 过滤出符合条件的行。\n- `useTableGroupedRows`：把已经排好序的数据按某个分类整理成分组折叠行。\n- `useTableTreeState` 与 `useTableTreeData`：支持像文件夹树一样展开或折叠带有层级关系的子行。\n- `useTableRowExpansion`：允许点击行首箭头在某一行下方展开一整块详情面板。打开 `hasRowClickExpansion` 后点整行也能展开；点到按钮、链接、可编辑文字或已经选中的文字时不会切换。详情和第一列对齐，不把面板算进斑马纹。\n- `useTableStickyColumns`：当表格很宽需要横向滚动时，把左侧或右侧的指定列钉住固定不动。\n- `useTableRowStatus`：在行首显示成功、警告或错误等状态标记圆点，鼠标悬停时还可以看到文字解释。\n- `useTableRowIndex`：自动为真正的数据行生成连续的序号。\n- `useTableRowsVirtualization` 与 `useTableColumnsVirtualization`：行或列特别多时，只渲染视口里看得见的那部分，滚动手感不变。开启后单元格默认单行截断，行版本会让表格填满父元素给的高度并在里面上下滚动。\n\n没写宽度的列至少留 60px。写在表格上的 `style.minWidth` 如果比各列下限的总和还小，表格会抬到这个下限，避免列被压到读不清；写得更大时保留你给的值。表格放得下时，滚轮继续交给外面的页面；横向溢出之后才拦住回弹。\n\nTable 没有行点击属性。打开一行的详情有两种受支持的做法：要打开对话框、侧边面板或详情页，用 `renderCell` 在这一行的主单元格里放一个打开它的 `Link` 或 `Button`；要在点行上任意位置时就地展开详情，用 `useTableRowExpansion` 并打开 `hasRowClickExpansion`。`<tr>` 上的点击处理用键盘和读屏都够不着，别把它当成打开一行的唯一方式。\n\n```ts\nconst columns: TableColumn<User>[] = [\n  { key: 'name', header: 'Name', renderCell: user => h(Link, { href: `/users/${user.id}`, label: user.name }) },\n  { key: 'role', header: 'Role' },\n]\n```\n\n自定义插件就是一个由可选钩子组成的 `TablePlugin` 对象：`transformColumns` 增删、重排列；`rowPatch`、`cellPatch` 给行和格子加类名、属性和事件；`headerPatch` 在表头文字前面放东西；`above`、`below` 在表格上下方渲染内容；`bindScrollRoot` 拿到滚动区。插件按 `plugins` 对象里的顺序执行。\n\n传了 `columns` 的数据模式表格按列定义定宽，不按内容，所以 `textOverflow=\"wrap\"` 下，比列还宽的长单词（代码标识符、URL）会在单词中间断开。想让它们保持完整，给那一列一个装得下的下限，用 `proportional(1, { minWidth })` 或 `pixel()`；或者改用手写行列的模式，列宽跟着内容走。\n\n传入 `columns` 时，用 `minWidth` 或 `pixel()` 设置的列宽是最小值，单元格内容不会加宽列（只有手写行列的模式按内容确定列宽）。这些最小宽度加起来超过屏幕宽度时，表格在手机上会横向滚动：超出边缘的列在读者滑动之前一直看不到。主要在手机上阅读的页面，在断点以下改用一个带 `hasDividers` 的 `List` 展示数据（不要每一项一张 `Card`），而不是一张宽表格。同时渲染 `List` 和 `Table`，在主题的 `md` 断点（默认 768px；主题改了 `md` 就用主题的值）以下用 CSS 的 `display` 规则切换。CSS 在首次绘制时、无需脚本就能选对布局；`useMediaQuery` 要等页面脚本运行后才会切换。\n\n```css\n.people-list { display: none; }\n@media (not (min-width: 768px)) {\n  .people-list { display: block; }\n  .people-table { display: none; }\n}\n```\n\n表格的显示风格也很灵活：`density` 可以调节行高间距（紧凑 `compact`、适中 `balanced` 或宽松 `spacious`）；`dividers` 控制网格线的样式（仅行线 `rows`、仅列线 `columns`、全网格 `grid` 或无边框 `none`）；`isStriped` 开启隔行换色的斑马纹，`hasHover` 开启鼠标悬停高亮。当 `data` 为空时，表格会自动显示贴心的缺省提示，也可以通过 `empty` 插槽换成自己的图文。\n\n如果不需要配置式的驱动，也可以直接使用 `TableHeader`、`TableBody`、`TableFooter`、`TableRow`、`TableHeaderCell` 和 `TableCell` 这些原子组件像写普通 HTML 表格一样自由拼接。\n\n```vue\n<script setup lang=\"ts\">\nimport { proportional, Table } from '@astryx-vue/core/Table'\n\nconst rows = [\n  { id: '1', name: 'Alice Johnson', email: 'alice@example.com' },\n]\nconst columns = [\n  { key: 'name', header: 'Name', width: proportional(1) },\n  { key: 'email', header: 'Email', width: proportional(2) },\n]\n</script>\n\n<template>\n  <Table :data=\"rows\" :columns=\"columns\" has-hover />\n</template>\n```\n\n如果开启了列过滤，状态要用函数（getter）的形式传进去，表格才能敏锐察觉到过滤词的变化：\n\n```ts\nconst { filters, onFilterChange } = useTableFilterState()\nconst filterPlugin = useTableFiltering(() => ({\n  filters: filters.value,\n  onFilterChange,\n  fields,\n}))\n```\n\n`rowCount` 和 `rowIndexStart` 用来告诉读屏软件当前这一页数据在全表里的位置。两者只要填了一个，读屏就能准确播报当前行号。分组的表头和展开的详情面板不会占用行号。"
       },
       "practices": {
         "en": [
@@ -65705,12 +65689,24 @@
             "text": "Open a row from a link or button in its main cell."
           },
           {
+            "guidance": "Do",
+            "text": "Compose rich cells with `Text`, `StatusDot` and `Avatar` in `renderCell`. Pair a `StatusDot` with `Text`, and keep a solid `Badge` for the rare cell that needs attention."
+          },
+          {
             "guidance": "Don't",
             "text": "Sort or paginate inside `renderCell`. The cell only paints the row it is given."
           },
           {
             "guidance": "Don't",
             "text": "Rely on a click handler on the `` as the only way to open a row."
+          },
+          {
+            "guidance": "Don't",
+            "text": "Put a solid `Badge` (success, warning, error, info) in every cell of a column. The repeated fills compete with the data; pair a `StatusDot` with `Text` instead."
+          },
+          {
+            "guidance": "Don't",
+            "text": "Put a control (a button, link or input) in the header of a sortable column. The Sort control wraps the whole header, so the control nests inside it and assistive technology cannot operate it; the column warns in development. Keep header controls on columns that are not sortable."
           },
           {
             "guidance": "Don't",
@@ -66297,7 +66293,7 @@
         "zh": [
           {
             "heading": "建议",
-            "text": "- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 避免: 避免\n- 避免: 避免\n- 避免: 避免"
+            "text": "- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 避免: 避免\n- 避免: 避免\n- 避免: 避免\n- 避免: 避免\n- 避免: 避免"
           },
           {
             "heading": "useTableRowStatus",
@@ -67299,8 +67295,8 @@
         "zh": "`TableSelectionToolbar` 是配合「勾选行」用的批量操作条。`useTableSelectionState` 返回两份东西，分别交给对应的使用者：`selectionConfig` 交给 `useTableSelection`，`selectionState` 交给这条工具栏。工具栏从这份状态里读条数，并负责清空全部选中的键，所以永远跟勾选框对得上。老写法传 `count` 并自己处理 `clear` 也照样能用。"
       },
       "usage": {
-        "en": "`TableSelectionToolbar` is the bulk-action bar for a table with row selection. `useTableSelectionState` returns two pieces that go to matching consumers: `selectionConfig` to `useTableSelection`, `selectionState` to this bar. The bar reads the count from that state and clears every selected key, so it stays in step with the row checkboxes. Passing a plain `count` and handling `clear` yourself still works.\n\nProduct actions go in the `start` slot and the bar owns the count text and the clear command on the trailing side. The bar owns no table or sticky layout: place it in flow above the table, or pin it yourself with `class` or `style`.\n\n```ts\nimport { TableSelectionToolbar } from '@astryx-vue/core/Table'\n```",
-        "zh": "`TableSelectionToolbar` 是配合「勾选行」用的批量操作条。`useTableSelectionState` 返回两份东西，分别交给对应的使用者：`selectionConfig` 交给 `useTableSelection`，`selectionState` 交给这条工具栏。工具栏从这份状态里读条数，并负责清空全部选中的键，所以永远跟勾选框对得上。老写法传 `count` 并自己处理 `clear` 也照样能用。\n\n自己的操作按钮放进 `start` 插槽，计数文字和清空按钮由工具栏负责，排在末端。这条本身不管表格布局，也不管吸顶：放在表格上方跟着正常流排，或者用 `class`、`style` 自己固定住。\n\n```ts\nimport { TableSelectionToolbar } from '@astryx-vue/core/Table'\n```"
+        "en": "`TableSelectionToolbar` is the bulk-action bar for a table with row selection. `useTableSelectionState` returns two pieces that go to matching consumers: `selectionConfig` to `useTableSelection`, `selectionState` to this bar. The bar reads the count from that state and clears every selected key, so it stays in step with the row checkboxes. Passing a plain `count` and handling `clear` yourself still works.\n\nProduct actions go in the `start` slot and the bar owns the count text and the clear command on the trailing side. When the count appears or changes after the page loads, a screen reader hears it once, politely, without focus moving; changes made together speak only the latest count, and a count already shown while the page loads is not announced. The bar owns no table or sticky layout: place it in flow above the table, or pin it yourself with `class` or `style`.\n\n```ts\nimport { TableSelectionToolbar } from '@astryx-vue/core/Table'\n```",
+        "zh": "`TableSelectionToolbar` 是配合「勾选行」用的批量操作条。`useTableSelectionState` 返回两份东西，分别交给对应的使用者：`selectionConfig` 交给 `useTableSelection`，`selectionState` 交给这条工具栏。工具栏从这份状态里读条数，并负责清空全部选中的键，所以永远跟勾选框对得上。老写法传 `count` 并自己处理 `clear` 也照样能用。\n\n自己的操作按钮放进 `start` 插槽，计数文字和清空按钮由工具栏负责，排在末端。页面加载完成后计数出现或变化时，读屏会礼貌地念一次，焦点不动；一起发生的几次改动只念最后的计数，页面加载时就显示着的计数不念。这条本身不管表格布局，也不管吸顶：放在表格上方跟着正常流排，或者用 `class`、`style` 自己固定住。\n\n```ts\nimport { TableSelectionToolbar } from '@astryx-vue/core/Table'\n```"
       },
       "practices": {
         "en": [
@@ -76525,7 +76521,7 @@
                 "name": "`dialogLabel`",
                 "type": "`string | MaybeRefOrGetter`",
                 "default": "—",
-                "description": "Accessible label for the popover dialog. Provide one when there is no visible title."
+                "description": "Accessible label for the popover dialog. Provide one when there is no visible title. A dialog popover that code opens and that takes no focus announces this name politely, so a screen reader user learns it appeared."
               },
               {
                 "name": "`role`",
@@ -76537,7 +76533,13 @@
                 "name": "`isModal`",
                 "type": "`boolean | MaybeRefOrGetter`",
                 "default": "`true`",
-                "description": "Whether a dialog-role popover is modal (`aria-modal`)."
+                "description": "Whether a dialog-role popover is modal (`aria-modal`). A `tabBehavior: 'pageOrder'` popover is never modal."
+              },
+              {
+                "name": "`tabBehavior`",
+                "type": "`'contain' | 'pageOrder' | MaybeRefOrGetter`",
+                "default": "`'contain'`",
+                "description": "Where Tab goes while the popover is open: `contain` cycles inside it; `pageOrder` lets Tab pass through in page order, with the popover after its trigger (or a focusable anchor), takes Escape only while focus is inside it or on its anchor or trigger, and is never modal. Set it before the popover opens."
               },
               {
                 "name": "`onShow`",
@@ -76689,7 +76691,7 @@
                 "payload": "`dialogLabel`",
                 "type": "`string | MaybeRefOrGetter`",
                 "default": "—",
-                "description": "弹出层对话框的无障碍名称。没有可见标题时要传。"
+                "description": "弹出层对话框的无障碍名称。没有可见标题时要传。代码打开、又没拿到焦点的对话框浮层会以 polite 播报这个名称，读屏用户就知道它出现了。"
               },
               {
                 "name": "`role`",
@@ -76703,7 +76705,14 @@
                 "payload": "`isModal`",
                 "type": "`boolean | MaybeRefOrGetter`",
                 "default": "`true`",
-                "description": "`role=\"dialog\"` 时是否模态（`aria-modal`）。"
+                "description": "`role=\"dialog\"` 时是否模态（`aria-modal`）。`tabBehavior: 'pageOrder'` 的浮层永远不是模态。"
+              },
+              {
+                "name": "`tabBehavior`",
+                "payload": "`tabBehavior`",
+                "type": "`'contain' | 'pageOrder' | MaybeRefOrGetter`",
+                "default": "`'contain'`",
+                "description": "浮层打开期间 Tab 去哪：`contain` 在浮层里循环；`pageOrder` 让 Tab 按页面顺序穿过，浮层排在触发器（或能聚焦的锚点）后面，只在焦点在浮层、锚点或触发器上时接 Escape，也从不是模态。请在打开前设好。"
               },
               {
                 "name": "`onShow`",
@@ -82684,7 +82693,7 @@
                 "name": "`delay`",
                 "type": "`number | MaybeRefOrGetter`",
                 "default": "`200`",
-                "description": "Delay before showing on hover, in milliseconds."
+                "description": "Delay before showing on hover, in milliseconds. It starts when a mouse or pen first moves over the trigger, so a trigger that appears under a still pointer does not open."
               },
               {
                 "name": "`hideDelay`",
@@ -82810,7 +82819,7 @@
                 "payload": "`delay`",
                 "type": "`number | MaybeRefOrGetter`",
                 "default": "`200`",
-                "description": "悬停多久才显示，单位毫秒。"
+                "description": "悬停多久才显示，单位毫秒。从鼠标或笔第一次在触发元素上移动算起，触发元素出现在一只不动的指针下面时不会打开。"
               },
               {
                 "name": "`hideDelay`",
@@ -85013,13 +85022,13 @@
         "en": [
           {
             "heading": "Best practices",
-            "text": "- Set `rowHeight` to the full height of a row, padding and divider included. Rows never get shorter than that. When every row grows together (for example after the user enlarges the text), the table uses the measured height and warns in development.\n- With the plugin on, cells default to a single truncated line so every row has the same height. An explicit `textOverflow=\"wrap\"` renders every row instead.\n- The table renders every row, and explains why in development, for grouped, tree or expandable rows; duplicate or missing row ids; `rowIndexStart` or `rowCount`; columns with `renderCell`; and rows that turn out to have uneven heights or overflowing content once mounted.\n- A row that holds keyboard focus stays mounted after it scrolls out of view, so focus is never lost. Screen readers get the real row count and each row's position.\n- For wide tables, add `useTableColumnsVirtualization` and put both plugins in `plugins`."
+            "text": "- Set `rowHeight` to the full height of a row, padding and divider included. Rows never get shorter than that. When every row grows together (for example after the user enlarges the text), the table uses the measured height and warns in development.\n- With the plugin on, cells default to a single truncated line so every row has the same height. An explicit `textOverflow=\"wrap\"` renders every row instead.\n- The table renders every row, and explains why in development, for grouped, tree or expandable rows; duplicate or missing row ids; `rowIndexStart` or `rowCount`; columns with `renderCell`; and rows that turn out to have uneven heights or overflowing content once mounted.\n- What stays windowed: a column without `renderCell` (its cell shows the row's value as one line of text), the `useTableSelection` checkbox column and the `useTableRowIndex` number column. One column with its own `renderCell` turns windowing off for the whole table, because Table cannot check that the cell keeps the fixed row height; the development warning names that column. A `useTableRowStatus` column turns it off too. To window a table, put the text a column shows in the row data and leave `renderCell` off that column.\n- A row that holds keyboard focus stays mounted after it scrolls out of view, so focus is never lost. Screen readers get the real row count and each row's position.\n- For wide tables, add `useTableColumnsVirtualization` and put both plugins in `plugins`."
           }
         ],
         "zh": [
           {
             "heading": "建议",
-            "text": "- `rowHeight` 写一行的真实总高度（含内边距和分隔线）。行不会比它矮；所有行一起变高时（例如用户放大了字号），表格会改用量到的行高，并在开发环境提醒你。\n- 开启后，单元格默认单行显示、超出部分用省略号截断，这样每一行一样高。显式写 `textOverflow=\"wrap\"` 会退回全部渲染。\n- 下面这些情况表格会退回全部渲染，并在开发环境说明原因：分组、树形或可展开详情的行；有重复或缺失的行 ID；写了 `rowIndexStart` 或 `rowCount`；有 `renderCell` 的自定义列；挂载后发现行高不一致或内容溢出。\n- 键盘焦点所在的行滚出视口后会继续留在页面上，焦点不会丢。读屏会读到真实的总行数和每一行的位置。\n- 列也很多时，再加上 `useTableColumnsVirtualization`，两个插件一起放进 `plugins`。"
+            "text": "- `rowHeight` 写一行的真实总高度（含内边距和分隔线）。行不会比它矮；所有行一起变高时（例如用户放大了字号），表格会改用量到的行高，并在开发环境提醒你。\n- 开启后，单元格默认单行显示、超出部分用省略号截断，这样每一行一样高。显式写 `textOverflow=\"wrap\"` 会退回全部渲染。\n- 下面这些情况表格会退回全部渲染，并在开发环境说明原因：分组、树形或可展开详情的行；有重复或缺失的行 ID；写了 `rowIndexStart` 或 `rowCount`；有 `renderCell` 的自定义列；挂载后发现行高不一致或内容溢出。\n- 照样窗口化的列：没有 `renderCell` 的列（格子把行里的值显示成一行文字）、`useTableSelection` 的勾选列和 `useTableRowIndex` 的行号列。只要有一列带自己的 `renderCell`，整张表都不窗口化，因为 Table 没法确认那一格保持固定行高；开发环境的警告会点名这一列。`useTableRowStatus` 的状态列也会让表格不窗口化。想让表格窗口化，就把列要显示的文字放进行数据，那一列不写 `renderCell`。\n- 键盘焦点所在的行滚出视口后会继续留在页面上，焦点不会丢。读屏会读到真实的总行数和每一行的位置。\n- 列也很多时，再加上 `useTableColumnsVirtualization`，两个插件一起放进 `plugins`。"
           }
         ]
       },

@@ -61,6 +61,9 @@ import '@astryx-vue/lab/lab.css'
 | [Stat](/en/lab/stat) | Key metrics and trends. |
 | [SVGIcon](/en/lab/svg-icon) | Multi-variant SVG icons with per-shape roles. |
 | [TabBar](/en/lab/tab-bar) | A phone app's bottom tab bar, with iOS 26's floating capsule and a selection lens that follows the finger. |
+| [useTableServerPagination](/en/lab/use-table-server-pagination) | Page a Table through numbered server pages, with the controls and the loading state. |
+| [useTableRowExpansionDataSource](/en/lab/use-table-row-expansion-data-source) | Load a Table row's detail content when its panel opens. |
+| [useTableTreeDataSource](/en/lab/use-table-tree-data-source) | Load the children of a tree row when it expands. |
 | [EmojiPicker](/en/lab/emoji-picker) | Search every emoji by group and pick one, inline or in a popover. |
 | [ChatEmojiPicker](/en/lab/chat-emoji-picker) | Filter and pick an emoji from a popover grid. |
 | [ChatReactionBar](/en/lab/chat-reaction-bar) | Show emoji reactions under a message and add more. |

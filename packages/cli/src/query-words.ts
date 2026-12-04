@@ -1,4 +1,11 @@
 /**
+ * The fewest words a name needs for a query to name it with one word misspelled: two words
+ * apart read as plain language, so only a longer name, which plain language rarely spells out
+ * whole, counts.
+ */
+const SPELLED_NAME_WORDS = 3
+
+/**
  * Scores names by the words they share with a query. Exact spelling is handled
  * by the caller; this also reads PascalCase, spaces, dashes, and common word forms.
  * A longer name match outranks a shorter one, while an exact name remains highest.
@@ -25,12 +32,34 @@ export function compoundNameScore(query: string, names: readonly string[]): numb
       else if (containsWords(queryWords, variant))
         best = Math.max(best ?? 0, 90 + Math.min(variant.length, 6))
 
+      if (variant.length >= SPELLED_NAME_WORDS && spellsWithOneTypo(queryWords, variant))
+        best = Math.max(best ?? 0, 90 + Math.min(variant.length, 6))
+
       const prefix = commonPrefixLength(queryWords, variant)
       if (prefix >= 3 && prefix < variant.length)
         best = Math.max(best ?? 0, 90 + Math.min(prefix, 6))
     }
   }
   return best
+}
+
+/**
+ * Whether the query spells out every word of the name in order with at most one word
+ * misspelled: it keeps its first letter and is one edit away (two for a long word), as in
+ * `dropdown menu radio itm`.
+ */
+function spellsWithOneTypo(haystack: readonly string[], name: readonly string[]): boolean {
+  for (let start = 0; start <= haystack.length - name.length; start++) {
+    const run = haystack.slice(start, start + name.length)
+    const wrong = name.flatMap((word, index) => run[index] === word ? [] : [index])
+    if (wrong.length !== 1)
+      continue
+    const word = name[wrong[0]!]!
+    const typed = run[wrong[0]!]!
+    if (word.length >= 3 && typed[0] === word[0] && levenshtein(typed, word, true) <= (word.length >= 7 ? 2 : 1))
+      return true
+  }
+  return false
 }
 
 /**
@@ -110,4 +139,30 @@ export function stemWord(word: string): string {
   if (stem.length > 4 && stem.endsWith('e'))
     stem = stem.slice(0, -1)
   return stem
+}
+
+/**
+ * Edit distance. With `swaps`, two adjacent letters swapped count as one edit,
+ * which is how a slip of the fingers (`dasbhoard`) reads to the person who made it.
+ */
+export function levenshtein(a: string, b: string, swaps = false): number {
+  if (a === b)
+    return 0
+  if (Math.abs(a.length - b.length) > 4)
+    return 99
+  let beforePrevious: number[] = []
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index)
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i]
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+      let value = Math.min(previous[j]! + 1, current[j - 1]! + 1, previous[j - 1]! + cost)
+      if (swaps && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        value = Math.min(value, beforePrevious[j - 2]! + 1)
+      current[j] = value
+    }
+    beforePrevious = previous
+    previous = current
+  }
+  return previous[b.length]!
 }

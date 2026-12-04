@@ -80,6 +80,55 @@ export function resolveStickySide<T extends Record<string, unknown>>(
   return null
 }
 
+interface PinnedOffsets {
+  start: Map<string, number> | null
+  end: Map<string, number> | null
+}
+
+/**
+ * 按列数组读固定列偏移的读取器。偏移只取决于列和固定的 key，一次渲染里每个格子读同一份结果，
+ * 列数组或固定的 key 变了才重算。
+ */
+function createPinnedOffsetsReader<T extends Record<string, unknown>>(): (
+  columns: readonly TableColumn<T>[],
+  startKeys: readonly string[],
+  endKeys: readonly string[],
+) => PinnedOffsets {
+  let lastColumns: readonly TableColumn<T>[] | undefined
+  let lastStart: readonly string[] = []
+  let lastEnd: readonly string[] = []
+  let last: PinnedOffsets | undefined
+  return (columns, startKeys, endKeys) => {
+    if (
+      last === undefined
+      || columns !== lastColumns
+      || !sameKeys(startKeys, lastStart)
+      || !sameKeys(endKeys, lastEnd)
+    ) {
+      lastColumns = columns
+      lastStart = [...startKeys]
+      lastEnd = [...endKeys]
+      last = {
+        start: stickyOffsets(columns, startKeys, 'start'),
+        end: stickyOffsets(columns, endKeys, 'end'),
+      }
+    }
+    return last
+  }
+}
+
+function sameKeys(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((key, index) => key === b[index])
+}
+
+function sideFromOffsets(offsets: PinnedOffsets, columnKey: string): StickySide | null {
+  if (offsets.start?.has(columnKey))
+    return { edge: 'start', offset: offsets.start.get(columnKey) ?? 0 }
+  if (offsets.end?.has(columnKey))
+    return { edge: 'end', offset: offsets.end.get(columnKey) ?? 0 }
+  return null
+}
+
 function patchFor(side: StickySide, kind: 'header' | 'body'): TableCellPatch {
   const style = side.edge === 'start'
     ? { position: 'sticky' as const, insetInlineStart: `${side.offset}px`, zIndex: kind === 'header' ? 3 : 1 }
@@ -94,6 +143,7 @@ export function useTableStickyColumns<T extends Record<string, unknown>>(
   config: MaybeRefOrGetter<UseTableStickyColumnsConfig>,
 ): TablePlugin<T> {
   let detach: (() => void) | null = null
+  const readOffsets = createPinnedOffsetsReader<T>()
 
   function bindScrollRoot(element: HTMLElement | null): void {
     detach?.()
@@ -148,7 +198,7 @@ export function useTableStickyColumns<T extends Record<string, unknown>>(
       const end = current.endKeys ?? []
       if (start.length === 0 && end.length === 0)
         return null
-      const side = resolveStickySide(columns, column.key, start, end)
+      const side = sideFromOffsets(readOffsets(columns, start, end), column.key)
       return side == null ? null : patchFor(side, kind)
     },
   }

@@ -7,6 +7,7 @@ import { useComponentMessages } from '../../locale/context.js'
 import { tableMessages } from '../../locale/messages/table.js'
 import Tooltip from '../../Tooltip/Tooltip.vue'
 import { pixel } from '../columnUtils.js'
+import { registerWindowFallbackReason } from './virtualization/admission.js'
 
 export type TableRowStatusName = 'success' | 'warning' | 'error'
 
@@ -93,7 +94,7 @@ export function useTableRowStatus<T extends Record<string, unknown>>(
   const messages = useComponentMessages({ table: tableMessages })
   return {
     transformColumns(columns) {
-      return [{
+      return [registerWindowFallbackReason({
         key: '__rowStatus',
         header: messages.value.table.rowStatus,
         headerHidden: true,
@@ -115,7 +116,7 @@ export function useTableRowStatus<T extends Record<string, unknown>>(
             }, [statusMark(status)]),
           })
         },
-      }, ...columns]
+      }, 'the useTableRowStatus column is not one Table checks for a fixed row height'), ...columns]
     },
   }
 }

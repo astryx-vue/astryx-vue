@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { provide, useAttrs } from 'vue'
-import { buttonHitAreaContextKey } from '../Button/context.js'
+import { buttonHitAreaContextKey, buttonTooltipInNameContextKey } from '../Button/context.js'
 import IconButton from '../IconButton/IconButton.vue'
 import { useComponentMessages } from '../locale/context.js'
 import { inputMessages } from '../locale/messages/input.js'
@@ -21,6 +21,8 @@ const attrs = useAttrs()
 // 清除按钮用输入框自己的那一小圈触控范围（field.css），不画按钮的热区：
 // 它旁边的箭头、状态图标不是可点元素，按钮的热区挡不住，会盖过去。
 provide(buttonHitAreaContextKey, false)
+// 名称（「Clear Name」）已经包含提示文字「Clear」，提示不再挂成描述。
+provide(buttonTooltipInNameContextKey, true)
 
 const messages = useComponentMessages({ input: inputMessages })
 

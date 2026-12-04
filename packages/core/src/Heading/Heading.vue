@@ -66,7 +66,7 @@ const style = computed<CSSProperties>(() => {
     class="astryx-heading"
     :class="classes"
     :style="style"
-    @pointerenter="interest.onPointerenter"
+    @pointermove="interest.onPointermove"
     @pointerleave="interest.onPointerleave"
     @pointerdown="interest.onPointerdown"
     @focusin="interest.onFocusin"

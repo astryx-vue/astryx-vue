@@ -220,6 +220,27 @@ watch(
   { flush: 'pre' },
 )
 
+// 进场还没开始就被关掉的提示：行还是收起的，浏览器不会起收起的过渡，也就等不到
+// transitionend。离场样式落到 DOM 上之后看一眼，没有收起的过渡就直接出栈。
+watch(
+  () => visibleToasts.value.filter(t => t.isExiting).map(t => t.id).join(','),
+  (ids) => {
+    const viewport = viewportRef.value
+    if (ids === '' || viewport == null)
+      return
+    for (const id of ids.split(',')) {
+      const row = viewport.querySelector<HTMLElement>(`[data-toast-id="${CSS.escape(id)}"]`)
+      if (row == null || typeof row.getAnimations !== 'function')
+        continue
+      const collapses = row.getAnimations().some(animation =>
+        'transitionProperty' in animation && animation.transitionProperty === 'grid-template-rows')
+      if (!collapses)
+        toastStore.finalize(id)
+    }
+  },
+  { flush: 'post' },
+)
+
 watch(
   () => toastStore.toasts.map(t => t.id).join(','),
   () => {

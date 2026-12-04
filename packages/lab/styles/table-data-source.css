@@ -1,0 +1,46 @@
+@layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
+
+@layer astryx.components {
+  /* 分页控件和两侧放加载小圈的位置排成一行。 */
+  .astryx-table-data-pager {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  /* 小圈的位置一直占着，平时只是藏起来，所以小圈出现时控件不挪动，窄的一行也放得下它。 */
+  .astryx-table-data-pager__spinner {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+
+  .astryx-table-data-pager__spinner[data-side='before'] {
+    margin-inline-end: var(--astryx-spacing-2, 8px);
+  }
+
+  .astryx-table-data-pager__spinner[data-side='after'] {
+    margin-inline-start: var(--astryx-spacing-2, 8px);
+  }
+
+  .astryx-table-data-pager__spinner[data-hidden] {
+    visibility: hidden;
+  }
+
+  /* 加载下一页时当前页的行变淡，留在原地。 */
+  .astryx-table tbody tr.astryx-table-data-dimmed {
+    opacity: 0.5;
+  }
+
+  .astryx-table-data-placeholders__row {
+    padding: var(--astryx-spacing-3, 12px);
+  }
+
+  /* 和 Spinner 自带文字时一样：竖排、居中、间距 --spacing-2。 */
+  .astryx-table-data-loading {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--astryx-spacing-2, 8px);
+  }
+}

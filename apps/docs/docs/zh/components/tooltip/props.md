@@ -9,10 +9,10 @@ footer: false
 
 <div class="component-api-table" role="region" aria-label="Tooltip 属性" tabindex="0">
 <table><thead><tr><th>属性</th><th>类型</th><th>默认值</th><th>说明</th></tr></thead><tbody>
-<tr><td><code>content</code></td><td><code>string</code></td><td>—</td><td>提示文字。需要展示富文本时，改用 <code>content</code> 插槽。</td></tr>
+<tr><td><code>content</code></td><td><code>string</code></td><td>—</td><td>提示文字。需要展示富文本时，改用 <code>content</code> 插槽。文字和触发元素的无障碍名称（<code>aria-label</code> 或可见文字）一样时不加 <code>aria-describedby</code>，读屏只念一遍名称。</td></tr>
 <tr><td><code>placement</code></td><td><code>'above' | 'below' | 'start' | 'end'</code></td><td><code>'above'</code></td><td>提示相对触发元素的方向。所选方向空间不足时会自动翻转。</td></tr>
 <tr><td><code>alignment</code></td><td><code>'start' | 'center' | 'end'</code></td><td><code>'center'</code></td><td>气泡沿位置方向的对齐方式：靠起始端、居中或靠末端。</td></tr>
-<tr><td><code>delay</code></td><td><code>number</code></td><td><code>200</code></td><td>悬停或聚焦后，提示显示前的等待时间（毫秒）。</td></tr>
+<tr><td><code>delay</code></td><td><code>number</code></td><td><code>200</code></td><td>悬停或聚焦后，提示显示前的等待时间（毫秒）。悬停从鼠标或笔第一次在触发元素上移动算起，触发元素出现在一只不动的指针下面时不会打开。</td></tr>
 <tr><td><code>hideDelay</code></td><td><code>number</code></td><td><code>0</code></td><td>鼠标或焦点离开后，提示隐藏前的等待时间（毫秒）。为 0 时使用 100 毫秒，给鼠标移入气泡留出时间。</td></tr>
 <tr><td><code>focusTrigger</code></td><td><code>'auto' | 'always' | 'never'</code></td><td><code>'auto'</code></td><td>聚焦时是否显示提示：auto 在焦点到达时判断，焦点落在触发元素自己身上算，落在里面时要触发元素此刻可聚焦才算；always 里面任何焦点都算；never 从不算。鼠标按下之后挪到非文本触发器上的焦点不会打开提示。</td></tr>
 <tr><td><code>touchTrigger</code></td><td><code>'auto' | 'tap' | 'none'</code></td><td><code>'auto'</code></td><td>触摸设备上轻点触发元素时的行为：auto 时轻点切换提示，但按钮、链接和表单控件自身的轻点不触发，设置了 aria-disabled 的控件除外，轻点它会显示禁用原因；tap 总是切换；none 不打开。轻点打开的提示在外面轻点即关闭；从触发元素上开始的滚动不会打开提示。</td></tr>

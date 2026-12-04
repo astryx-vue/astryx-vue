@@ -10,12 +10,17 @@ function purge() {
     toastStore.finalize(toast.id)
 }
 
+// 浏览器给离场的行跑收起过渡；happy-dom 不跑 CSS 过渡，这里替它报一个。
+const proto = HTMLElement.prototype as unknown as Record<string, unknown>
+
 describe('useToast', () => {
   beforeEach(() => {
     purge()
+    proto.getAnimations = () => [{ transitionProperty: 'grid-template-rows' }]
   })
 
   afterEach(() => {
+    delete proto.getAnimations
     vi.useRealTimers()
   })
 

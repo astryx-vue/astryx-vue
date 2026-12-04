@@ -107,6 +107,19 @@
     border: 0;
   }
 
+  /*
+   * 尾部内容和标签一起被截短，长值不会把删除按钮挤出 token。
+   * 裁切框四周留出焦点环的宽度，里面的控件聚焦时环不被裁掉；同样大的负外边距保持布局不变。
+   */
+  .astryx-token-end {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+    padding: calc(var(--astryx-focus-outline-width, 2px) + var(--astryx-focus-outline-offset, 3px));
+    margin: calc(-1 * (var(--astryx-focus-outline-width, 2px) + var(--astryx-focus-outline-offset, 3px)));
+  }
+
   .astryx-token-action {
     display: inline-flex;
     align-items: center;
@@ -150,6 +163,23 @@
     .astryx-token.is-interactive:hover:not(.is-disabled) {
       background-image: linear-gradient(color-mix(in srgb, var(--astryx-color-text-primary, #171717) 8%, transparent), color-mix(in srgb, var(--astryx-color-text-primary, #171717) 8%, transparent));
     }
+  }
+
+  /* 删除按钮在自己的圆形底上画悬停和按压，和别的图标按钮同一层色。 */
+  @media (hover: hover) {
+    .astryx-token-remove:not([aria-disabled='true']):hover {
+      background-image: linear-gradient(var(--astryx-color-overlay-hover, light-dark(#0536590c, #ffffff0c)), var(--astryx-color-overlay-hover, light-dark(#0536590c, #ffffff0c)));
+    }
+  }
+
+  @media not all and (pointer: coarse) {
+    .astryx-token-remove:not([aria-disabled='true']):active {
+      background-image: linear-gradient(var(--astryx-color-overlay-pressed, light-dark(#05365919, #ffffff19)), var(--astryx-color-overlay-pressed, light-dark(#05365919, #ffffff19)));
+    }
+  }
+
+  .astryx-token-remove:not([aria-disabled='true'])[data-astryx-press] {
+    background-image: var(--_press-paint-image);
   }
 
   .astryx-token.is-disabled {

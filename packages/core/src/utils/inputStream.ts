@@ -113,6 +113,17 @@ export interface MousePoint {
 }
 
 /**
+ * Each held window's last two mouse points: `before` its latest
+ * `pointermove` and `at` it. `holds` counts the holds, and `stop` ends the
+ * subscription (holdMouseMoves). Its own key keeps the stream's first state
+ * readable by copies built before it.
+ */
+const mouseMoves = realmValue(
+  sharedKey('input-stream/mouse-moves', 1),
+  () => new WeakMap<Window, { before?: MousePoint, at?: MousePoint, holds: number, stop: () => void }>(),
+)
+
+/**
  * The type of the latest pointer event `view`'s stream delivered: `mouse`,
  * `pen` or `touch`, or `null` before any. The stream hears a pointer event
  * type only while a subscriber listens to it, as press feedback does on any
@@ -129,6 +140,47 @@ export function getLastPointerType(view: Window): string | null {
  */
 export function getLastMousePoint(view: Window): MousePoint | null {
   return lastMousePoints.get(view) ?? null
+}
+
+/**
+ * Keeps `view`'s stream hearing mouse moves while a hover target is mounted,
+ * and records the window's last two mouse points for isMouseMove. One
+ * counted subscription per window; it ends with the last release. Without a
+ * window it holds nothing.
+ */
+export function holdMouseMoves(view?: Window | null): () => void {
+  if (!view)
+    return () => {}
+  let moves = mouseMoves.get(view)
+  if (!moves) {
+    moves = { holds: 0, stop: subscribeInput(view, 'pointermove', () => {}) }
+    mouseMoves.set(view, moves)
+  }
+  const held = moves
+  held.holds++
+  let isHeld = true
+  return () => {
+    if (!isHeld)
+      return
+    isHeld = false
+    if (!--held.holds) {
+      held.stop()
+      mouseMoves.delete(view)
+    }
+  }
+}
+
+/**
+ * Whether a `pointermove` or `mousemove` moved the mouse, while
+ * holdMouseMoves holds the event's window. After a scroll, WebKit sends a
+ * trusted move at the point where a still mouse already was. A move at the
+ * point before the latest `pointermove` repeats it. The stream records each
+ * `pointermove` before this check runs. A `mousemove` follows its
+ * `pointermove`. An untrusted event counts.
+ */
+export function isMouseMove(event: MouseEvent): boolean {
+  const before = event.isTrusted ? mouseMoves.get(event.view ?? window)?.before : undefined
+  return before?.x !== event.clientX || before.y !== event.clientY
 }
 
 /**
@@ -262,7 +314,13 @@ function dispatch(view: Window, channel: Channel, event: Event): void {
     && typeof clientX === 'number'
     && typeof clientY === 'number'
   ) {
-    lastMousePoints.set(view, { x: clientX, y: clientY })
+    const point = { x: clientX, y: clientY }
+    lastMousePoints.set(view, point)
+    const moves = mouseMoves.get(view)
+    if (moves && event.type === 'pointermove') {
+      moves.before = moves.at
+      moves.at = point
+    }
   }
   if (pointerType === 'touch' || pointerType === 'pen') {
     recordPress(view, event)

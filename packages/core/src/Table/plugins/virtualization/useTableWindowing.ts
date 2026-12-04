@@ -6,7 +6,7 @@ import type { TableRowWindow } from './useTableRowWindow.js'
 import { computed } from 'vue'
 import { useListWindowGeometry } from '../../../composables/internal/listWindow/listWindowGeometry.js'
 import { pixel, resolveColumnFloorWidths, resolveTableMinWidth } from '../../columnUtils.js'
-import { isFixedHeightColumn, resolveTableIdentity, sharedFallbackReason } from './admission.js'
+import { describeCustomCellFallback, isFixedHeightColumn, resolveTableIdentity, sharedFallbackReason } from './admission.js'
 import { useTableColumnWindow } from './useTableColumnWindow.js'
 import { useTableRowWindow } from './useTableRowWindow.js'
 
@@ -70,12 +70,12 @@ export function useTableWindowing(options: UseTableWindowingOptions): TableWindo
   const rowsConfig = computed(() => contributions.value.find(item => item.rows)?.rows?.())
   const columnsConfig = computed(() => contributions.value.find(item => item.columns)?.columns?.())
   const identity = computed(() => resolveTableIdentity(options.rows(), options.idKey()))
-  const hasFixedHeightColumns = computed(() => options.layoutColumns().every(isFixedHeightColumn))
+  const customCellColumn = computed(() => options.layoutColumns().find(column => !isFixedHeightColumn(column)))
   const shared = computed(() => sharedFallbackReason({
     plugins: options.plugins(),
     identity: identity.value,
     textOverflow: options.textOverflow(),
-  }) ?? (hasFixedHeightColumns.value ? undefined : 'a custom cell renderer has no fixed-height admission'))
+  }) ?? (customCellColumn.value == null ? undefined : describeCustomCellFallback(customCellColumn.value)))
 
   const sizedColumns = computed(() => options.layoutColumns().map((column) => {
     const override = options.widthOverride(column)

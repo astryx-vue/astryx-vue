@@ -25,8 +25,12 @@ function renderTooltip(props: Record<string, unknown> = {}, slot = '<button type
   return { wrapper, trigger, bubble }
 }
 
+/**
+ * 气泡第一次显示时才挂上，挂上之前是同 id 的隐藏副本；所以按 id 现查，不用渲染时拿到的元素。
+ */
 function isShown(bubble: HTMLElement): boolean {
-  return bubble.style.display !== 'none'
+  const shown = document.querySelector<HTMLElement>(`.astryx-tooltip[id="${bubble.id}"]`)
+  return shown != null && shown.style.display !== 'none'
 }
 
 describe('tooltip', () => {
@@ -49,6 +53,8 @@ describe('tooltip', () => {
     expect(trigger.attributes('aria-describedby')).toBe(bubble.id)
 
     await trigger.trigger('mouseenter')
+
+    await trigger.trigger('mousemove')
     vi.advanceTimersByTime(200)
     await nextTick()
     expect(isShown(bubble)).toBe(true)
@@ -58,6 +64,8 @@ describe('tooltip', () => {
     const { wrapper, trigger, bubble } = renderTooltip()
 
     trigger.dispatchEvent(new Event('mouseenter'))
+
+    trigger.dispatchEvent(new MouseEvent('mousemove'))
     vi.advanceTimersByTime(199)
     await nextTick()
     expect(isShown(bubble)).toBe(false)
@@ -72,6 +80,8 @@ describe('tooltip', () => {
     const { wrapper, trigger, bubble } = renderTooltip({ delay: 0 })
 
     trigger.dispatchEvent(new Event('mouseenter'))
+
+    trigger.dispatchEvent(new MouseEvent('mousemove'))
     vi.advanceTimersByTime(0)
     await nextTick()
     trigger.dispatchEvent(new Event('mouseleave'))
@@ -89,6 +99,8 @@ describe('tooltip', () => {
     const { trigger, bubble } = renderTooltip({ delay: 0 })
 
     trigger.dispatchEvent(new Event('mouseenter'))
+
+    trigger.dispatchEvent(new MouseEvent('mousemove'))
     vi.advanceTimersByTime(0)
     await nextTick()
     trigger.dispatchEvent(new Event('pointerdown'))
@@ -130,6 +142,8 @@ describe('tooltip', () => {
     const { trigger, bubble } = renderTooltip({ isEnabled: false, delay: 0 })
 
     trigger.dispatchEvent(new Event('mouseenter'))
+
+    trigger.dispatchEvent(new MouseEvent('mousemove'))
     vi.advanceTimersByTime(1000)
     await nextTick()
 
@@ -171,12 +185,78 @@ describe('tooltip', () => {
     expect(anchor.getAttribute('aria-describedby')).toBe(bubble.id)
 
     anchor.dispatchEvent(new MouseEvent('mouseenter'))
+
+    anchor.dispatchEvent(new MouseEvent('mousemove'))
     vi.advanceTimersByTime(200)
     await nextTick()
-    expect(bubble.style.display).not.toBe('none')
+    expect(document.getElementById(bubble.id)!.style.display).not.toBe('none')
 
     wrapper.unmount()
     expect(anchor.hasAttribute('aria-describedby')).toBe(false)
     anchor.remove()
+  })
+})
+
+describe('tooltip hover arrival', () => {
+  it('opens nothing for a trigger that appears under a still pointer, until the pointer moves', async () => {
+    const { trigger, bubble } = renderTooltip()
+    trigger.dispatchEvent(new MouseEvent('mouseenter'))
+    vi.advanceTimersByTime(400)
+    await nextTick()
+    expect(isShown(bubble)).toBe(false)
+
+    trigger.dispatchEvent(new MouseEvent('mousemove'))
+    vi.advanceTimersByTime(200)
+    await nextTick()
+    expect(isShown(bubble)).toBe(true)
+  })
+
+  it('ends the arrival on a press before the first move', async () => {
+    const { trigger, bubble } = renderTooltip()
+    trigger.dispatchEvent(new MouseEvent('mouseenter'))
+    trigger.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse', bubbles: true }))
+    trigger.dispatchEvent(new MouseEvent('mousemove'))
+    vi.advanceTimersByTime(400)
+    await nextTick()
+    expect(isShown(bubble)).toBe(false)
+  })
+})
+
+describe('tooltip layer mount', () => {
+  it('mounts its layer at the first show; until then a hidden copy describes the trigger', async () => {
+    const { trigger } = renderTooltip()
+    expect(document.querySelector('.astryx-tooltip')).toBeNull()
+    const copy = document.getElementById(trigger.getAttribute('aria-describedby')!)!
+    expect(copy.textContent?.trim()).toBe('Helpful text')
+    expect(copy.style.display).toBe('none')
+
+    trigger.dispatchEvent(new MouseEvent('mouseenter'))
+    trigger.dispatchEvent(new MouseEvent('mousemove'))
+    vi.advanceTimersByTime(200)
+    await nextTick()
+    const surface = document.querySelector<HTMLElement>('.astryx-tooltip')!
+    expect(surface.id).toBe(copy.id)
+    expect(copy.isConnected).toBe(false)
+    expect(document.querySelectorAll(`[id="${copy.id}"]`)).toHaveLength(1)
+  })
+})
+
+describe('tooltip description', () => {
+  it('adds no description when its text repeats the trigger\'s name', () => {
+    const { trigger } = renderTooltip({ content: 'Save' }, '<button type="button">Save</button>')
+    expect(trigger.hasAttribute('aria-describedby')).toBe(false)
+  })
+
+  it('compares with the trigger\'s aria-label, and describes a trigger named by other elements', () => {
+    const labelled = renderTooltip({ content: 'Close' }, '<button type="button" aria-label="Close">×</button>')
+    expect(labelled.trigger.hasAttribute('aria-describedby')).toBe(false)
+    labelled.wrapper.unmount()
+    const named = renderTooltip({ content: 'Close' }, '<button type="button" aria-labelledby="elsewhere">Close</button>')
+    expect(named.trigger.hasAttribute('aria-describedby')).toBe(true)
+  })
+
+  it('describes the trigger when its text says more than the name', () => {
+    const { trigger } = renderTooltip({ content: 'Saves every minute' }, '<button type="button">Save</button>')
+    expect(trigger.getAttribute('aria-describedby')).toMatch(/astryx-layer-/)
   })
 })

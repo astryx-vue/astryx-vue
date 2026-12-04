@@ -87,7 +87,7 @@ function errorText(error: CliError): string {
 async function dispatch(name: string | null, args: CommandArgs): Promise<CommandResult> {
   const handler = name === null ? undefined : HANDLERS[name]
   if (name === null || handler === undefined || commandByName(name) === undefined) {
-    throw new CliError(`Unknown command "${name}".`, 'ERR_UNKNOWN_COMMAND', 2, unknownCommandHints(name ?? '', args.positionals))
+    throw new CliError(`Unknown command "${name}".`, 'ERR_UNKNOWN_COMMAND', 2, unknownCommandHints(name ?? '', args.positionals, args.options.json === true))
   }
   return handler(args)
 }
