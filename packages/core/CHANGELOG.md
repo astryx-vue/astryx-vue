@@ -1,5 +1,11 @@
 # @astryx-vue/core
 
+## 0.42.5
+
+### Patch Changes
+
+- [#686](https://github.com/astryx-vue/astryx-vue/pull/686) [`11907ea`](https://github.com/astryx-vue/astryx-vue/commit/11907ea84707d02bc75460f25542670bd33360aa) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Button、Badge、Token 的标签被截短时按文字自己的书写方向保留开头：右到左页面上的拉丁标签、左到右页面上的希伯来文或阿拉伯文标签都留下开头，省略号截在末尾；两种文字混排的标签照旧跟随页面方向（上游 [#13413](https://github.com/astryx-vue/astryx-vue/issues/13413)、[#13624](https://github.com/astryx-vue/astryx-vue/issues/13624)、[#13638](https://github.com/astryx-vue/astryx-vue/issues/13638)）。
+
 ## 0.42.4
 
 ### Patch Changes
