@@ -1,5 +1,11 @@
 # @astryx-vue/cli
 
+## 0.9.16
+
+### Patch Changes
+
+- [#709](https://github.com/astryx-vue/astryx-vue/pull/709) [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Selector 和 MultiSelector 没有可显示的选项时，弹出层改为以标签命名的 group，空状态文字作为它的内容，不再是一个空的 listbox。
+
 ## 0.9.15
 
 ### Patch Changes

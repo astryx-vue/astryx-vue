@@ -1,5 +1,19 @@
 # @astryx-vue/core
 
+## 0.45.0
+
+### Minor Changes
+
+- [#709](https://github.com/astryx-vue/astryx-vue/pull/709) [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - MultiSelector 新增 `labelTooltip`；用 `trigger` 插槽的自制控件在只读时以只读的 combobox 出现，带字段名称和隐藏的「只读」说明，不再声称有弹出面板。
+
+### Patch Changes
+
+- [#709](https://github.com/astryx-vue/astryx-vue/pull/709) [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Selector 用键盘清除后焦点回到触发器，指针按清除按钮不再抢走焦点；主题对所有人减少动效时，Selector、MultiSelector、ComplexSelector 的箭头直接转到位。
+
+- [#709](https://github.com/astryx-vue/astryx-vue/pull/709) [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Selector 和 MultiSelector 没有可显示的选项时，弹出层改为以标签命名的 group，空状态文字作为它的内容，不再是一个空的 listbox。
+
+- [#709](https://github.com/astryx-vue/astryx-vue/pull/709) [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - MultiSelector 触发器的高度和行高与 Selector 一致，文字放大时随之长高而不是被裁掉；ghost、secondary 触发器的行高不再封顶，`+N` 计数按数字格式显示。
+
 ## 0.44.2
 
 ### Patch Changes
