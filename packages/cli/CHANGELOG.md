@@ -1,5 +1,13 @@
 # @astryx-vue/cli
 
+## 0.9.7
+
+### Patch Changes
+
+- [#689](https://github.com/astryx-vue/astryx-vue/pull/689) [`7091216`](https://github.com/astryx-vue/astryx-vue/commit/7091216e126a2a6f4469aee51c75d0004d52c8d1) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 全屏或减少动效下打开的 Dialog 不再读取打开者的位置；关闭后焦点回到被页面滚出视野的打开者时，把它滚到刚好露出来；主题对所有人减少动效时，Dialog、Drawer 和 Toast 的位移直接落位；进场还没开始就被关掉的 Toast 立即离开堆叠；平移或捏合途中按下的 Lightbox 缩小键在松手时生效；Toast 卡片的属性表不再列出只属于 useToast 的选项。
+
+- [#694](https://github.com/astryx-vue/astryx-vue/pull/694) [`44f9b4d`](https://github.com/astryx-vue/astryx-vue/commit/44f9b4dfc6232d52e7462825aac507d44ee679c0) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Popover 和 usePopover 新增 `tabBehavior`：`'pageOrder'` 让 Tab 按页面顺序穿过浮层，浮层排在触发器后面，适合新手引导和导览步骤；代码打开、没拿到焦点的对话框浮层会播报自己的名称；浮层打开期间锚点控件按下不再缩小，浮层不跟着挪；强制配色下浮层的边画在盒子里面；细指针下触屏长出不再挡住页面输入。
+
 ## 0.9.6
 
 ### Patch Changes
