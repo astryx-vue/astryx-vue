@@ -3,8 +3,10 @@ import type { ChatToolCallItem } from './types.js'
 import { computed, ref, useId } from 'vue'
 import Badge from '../Badge/Badge.vue'
 import Icon from '../Icon/Icon.vue'
+import { cutTextAttrs } from '../utils/textDirection.js'
 import ChatStatusMark from './ChatStatusMark.vue'
 import '../../styles/chat.css'
+import '../../styles/cut-text.css'
 
 const props = defineProps<{
   call: ChatToolCallItem
@@ -32,11 +34,11 @@ function toggle(): void {
       @click="toggle"
     >
       <ChatStatusMark :status="status" :error-message="call.errorMessage" />
-      <span class="astryx-chat-tool-calls__name">{{ call.name }}</span>
+      <span class="astryx-chat-tool-calls__name" v-bind="cutTextAttrs(call.name)">{{ call.name }}</span>
       <Badge v-if="call.node" class="astryx-chat-tool-calls__node" variant="neutral">
         {{ call.node }}
       </Badge>
-      <span v-if="call.target" class="astryx-chat-tool-calls__target">{{ call.target }}</span>
+      <span v-if="call.target" class="astryx-chat-tool-calls__target" v-bind="cutTextAttrs(call.target)">{{ call.target }}</span>
       <span v-if="call.additions != null || call.deletions != null || call.stats" class="astryx-chat-tool-calls__stats">
         <span v-if="call.additions != null" class="astryx-chat-tool-calls__additions">+{{ call.additions }}</span>
         <span v-if="call.deletions != null" class="astryx-chat-tool-calls__deletions">-{{ call.deletions }}</span>
@@ -49,11 +51,11 @@ function toggle(): void {
     </button>
     <div v-else class="astryx-chat-tool-calls__row">
       <ChatStatusMark :status="status" :error-message="call.errorMessage" />
-      <span class="astryx-chat-tool-calls__name">{{ call.name }}</span>
+      <span class="astryx-chat-tool-calls__name" v-bind="cutTextAttrs(call.name)">{{ call.name }}</span>
       <Badge v-if="call.node" class="astryx-chat-tool-calls__node" variant="neutral">
         {{ call.node }}
       </Badge>
-      <span v-if="call.target" class="astryx-chat-tool-calls__target">{{ call.target }}</span>
+      <span v-if="call.target" class="astryx-chat-tool-calls__target" v-bind="cutTextAttrs(call.target)">{{ call.target }}</span>
       <span v-if="call.additions != null || call.deletions != null || call.stats" class="astryx-chat-tool-calls__stats">
         <span v-if="call.additions != null" class="astryx-chat-tool-calls__additions">+{{ call.additions }}</span>
         <span v-if="call.deletions != null" class="astryx-chat-tool-calls__deletions">-{{ call.deletions }}</span>
