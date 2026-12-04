@@ -59,7 +59,11 @@ export interface TransferListProps<T extends string = string> {
   hasClear?: boolean
   selectedEmptyText?: string
   availableEmptyText?: string
-  noResultsText?: string
+  /**
+   * 搜索在某一栏里一个都没匹配到时显示的文案。要放链接或按钮时用 `#emptySearch` 插槽。
+   * @default 'No results'
+   */
+  emptySearchText?: string
 }
 
 export interface TransferListEmits<T extends string = string> {
@@ -70,6 +74,8 @@ export interface TransferListEmits<T extends string = string> {
 export interface TransferListSlots<T extends string = string> {
   /** 自定义一行里的内容。 */
   option?: (props: { option: TransferListOption<T> }) => VNodeChild
+  /** 搜索在某一栏里一个都没匹配到时显示的内容，盖过 `emptySearchText`。可以放链接或按钮。 */
+  emptySearch?: () => VNodeChild
 }
 
 /** 面板里的一行：选项本身，加上它在这一栏里的位置。 */

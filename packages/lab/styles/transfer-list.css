@@ -34,7 +34,7 @@
     min-width: 0;
   }
 
-  .astryx-transfer-list-collection {
+  .astryx-transfer-list__panels {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 0;
@@ -158,7 +158,7 @@
 
   /* 窄的时候改成上下两栏，分隔线也从竖的换成横的。 */
   @container (max-width: 40rem) {
-    .astryx-transfer-list-collection {
+    .astryx-transfer-list__panels {
       grid-template-columns: minmax(0, 1fr);
     }
 

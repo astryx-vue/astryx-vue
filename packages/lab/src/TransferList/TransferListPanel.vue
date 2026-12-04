@@ -25,6 +25,8 @@ const props = defineProps<{
   isOrdering: boolean
   canMove: (value: T) => boolean
   isDisabled: boolean
+  /** 外面的选择器有改动在提交：按钮仍可聚焦，但标成 aria-disabled 和 aria-busy。 */
+  isBusy: boolean
   findRow: (value: T) => HTMLElement | null
   labels: {
     addOption: (label: string) => string
@@ -79,8 +81,9 @@ function rowProps(row: PanelRow<T>): Record<string, unknown> {
       </Text>
       <button
         v-if="showAction" type="button" class="astryx-transfer-list-header-action"
-        data-transfer-list-header-action="true" :aria-disabled="isActionDisabled ? 'true' : undefined"
-        @click="!isActionDisabled && emit('action')"
+        data-transfer-list-header-action="true" :aria-disabled="isActionDisabled || isBusy ? 'true' : undefined"
+        :aria-busy="isBusy && !isActionDisabled ? 'true' : undefined"
+        @click="!isActionDisabled && !isBusy && emit('action')"
       >
         {{ actionLabel }}
       </button>
@@ -117,6 +120,8 @@ function rowProps(row: PanelRow<T>): Record<string, unknown> {
                 :label="labels.addOption(row.option.label)" size="sm" variant="ghost"
                 :is-disabled="row.option.isTransferDisabled === true"
                 :tooltip="row.option.isTransferDisabled === true ? (row.option.disabledMessage ?? labels.transferDisabled(row.option.label)) : undefined"
+                :aria-disabled="isBusy ? 'true' : undefined"
+                :aria-busy="isBusy && row.option.isTransferDisabled !== true ? 'true' : undefined"
                 data-transfer-list-action="available"
                 @click="emit('add', row.option, row.index)"
               >
@@ -130,6 +135,8 @@ function rowProps(row: PanelRow<T>): Record<string, unknown> {
                   :label="labels.removeOption(row.option.label)" size="sm" variant="ghost"
                   :is-disabled="row.option.isTransferDisabled === true"
                   :tooltip="row.option.isTransferDisabled === true ? (row.option.disabledMessage ?? labels.transferDisabled(row.option.label)) : undefined"
+                  :aria-disabled="isBusy ? 'true' : undefined"
+                  :aria-busy="isBusy && row.option.isTransferDisabled !== true ? 'true' : undefined"
                   data-transfer-list-action="selected"
                   @click="emit('remove', row.option, row.index)"
                 >
@@ -147,7 +154,9 @@ function rowProps(row: PanelRow<T>): Record<string, unknown> {
       </List>
       <div v-else class="astryx-transfer-list-panel__empty" :data-transfer-list-empty="side">
         <Text type="supporting" color="secondary">
-          {{ emptyText }}
+          <slot name="empty">
+            {{ emptyText }}
+          </slot>
         </Text>
       </div>
     </div>
