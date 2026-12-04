@@ -40,8 +40,8 @@ export type ContextMenuVariant = 'default' | 'destructive'
 export type ContextMenuItemTarget = '_blank' | '_self'
 
 /**
- * The artwork of a row: a CSS icon class, or a Vue component that draws the
- * SVG. astryx-vue ships no icons of its own.
+ * The artwork of a row: a built-in meaning such as `'search'`, a CSS icon
+ * class, or any SVG component from your icon library.
  */
 export type ContextMenuItemIcon = string | Component
 

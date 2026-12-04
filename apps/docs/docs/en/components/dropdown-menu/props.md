@@ -31,7 +31,7 @@ footer: false
         <td><code>isMenuOpen</code></td>
         <td><code>boolean</code></td>
         <td>-</td>
-        <td>Controlled open state, paired with <code>v-model:is-menu-open</code>. Left out, the menu manages its own state. A menu mounted already open does not move focus.</td>
+        <td>Controlled open state, paired with <code>v-model:is-menu-open</code>. Left out, the menu manages its own state. An anchored popover mounted already open does not move focus. A menu presented as a bottom sheet is modal and manages its own initial focus, so focus moves inside it whenever it opens, on mount included.</td>
       </tr>
       <tr>
         <td><code>menuWidth</code></td>
@@ -97,7 +97,7 @@ footer: false
         <td><code>icon</code></td>
         <td><code>string | Component</code></td>
         <td>-</td>
-        <td>Icon before the label: a CSS icon class (an UnoCSS class such as <code>i-carbon-copy</code>, or one of your own), or a component that draws the SVG. astryx-vue ships no icons. Use the <code>icon</code> slot for arbitrary content.</td>
+        <td>Icon before the label: a built-in meaning such as <code>'search'</code>, a CSS icon class (an UnoCSS class such as <code>i-carbon-copy</code>, or one of your own), or any SVG component from your icon library. Use the <code>icon</code> slot for arbitrary content.</td>
       </tr>
       <tr>
         <td><code>isDisabled</code></td>

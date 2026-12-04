@@ -31,7 +31,7 @@ footer: false
         <td><code>isMenuOpen</code></td>
         <td><code>boolean</code></td>
         <td>-</td>
-        <td>受控的展开状态，配 <code>v-model:is-menu-open</code> 使用。留空时菜单自己管理开关。挂载时即为 <code>true</code> 不会移动焦点。</td>
+        <td>受控的展开状态，配 <code>v-model:is-menu-open</code> 使用。留空时菜单自己管理开关。以锚定浮层呈现时，挂载时即为 <code>true</code> 不会移动焦点。以底部面板呈现时它是模态的，自己管理初始焦点，所以每次打开（包括挂载时就打开）焦点都会移进去。</td>
       </tr>
       <tr>
         <td><code>menuWidth</code></td>
@@ -97,7 +97,7 @@ footer: false
         <td><code>icon</code></td>
         <td><code>string | Component</code></td>
         <td>-</td>
-        <td>标签前的图标：一个 CSS 图标类（例如 UnoCSS 的 <code>i-carbon-copy</code>，也可以是你自己的类名），或一个绘制 SVG 的组件。astryx-vue 不自带图标。想放任意内容时改用 <code>icon</code> 插槽。</td>
+        <td>标签前的图标：内置含义（如 <code>'search'</code>）、CSS 图标类（例如 UnoCSS 的 <code>i-carbon-copy</code>，也可以是你自己的类名），或图标库里任意 SVG 组件。想放任意内容时改用 <code>icon</code> 插槽。</td>
       </tr>
       <tr>
         <td><code>isDisabled</code></td>

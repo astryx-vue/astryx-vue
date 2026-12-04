@@ -1590,7 +1590,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "—",
-                "description": "Icon rendered before the label: a CSS icon class or a component that draws the SVG. Use the `icon` slot for arbitrary content."
+                "description": "Icon rendered before the label: a built-in meaning such as `'search'`, a CSS icon class, or any SVG component from your icon library. Use the `icon` slot for arbitrary content."
               },
               {
                 "name": "`endContent`",
@@ -1657,7 +1657,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "—",
-                "description": "标签前的图标：一个 CSS 图标类，或一个绘制 SVG 的组件。想放任意内容时改用 `icon` 插槽。"
+                "description": "标签前的图标：内置含义（如 `'search'`）、CSS 图标类，或图标库里任意 SVG 组件。想放任意内容时改用 `icon` 插槽。"
               },
               {
                 "name": "`endContent`",
@@ -1906,7 +1906,7 @@
                 "name": "`isMenuOpen`",
                 "type": "`boolean`",
                 "default": "-",
-                "description": "Controlled open state, paired with `v-model:is-menu-open`. Left out, the menu manages its own state. A menu mounted already open does not move focus."
+                "description": "Controlled open state, paired with `v-model:is-menu-open`. Left out, the menu manages its own state. An anchored popover mounted already open does not move focus. A menu presented as a bottom sheet is modal and manages its own initial focus, so focus moves inside it whenever it opens, on mount included."
               },
               {
                 "name": "`menuWidth`",
@@ -1965,7 +1965,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "-",
-                "description": "Icon before the label: a CSS icon class (an UnoCSS class such as `i-carbon-copy`, or one of your own), or a component that draws the SVG. astryx-vue ships no icons. Use the `icon` slot for arbitrary content."
+                "description": "Icon before the label: a built-in meaning such as `'search'`, a CSS icon class (an UnoCSS class such as `i-carbon-copy`, or one of your own), or any SVG component from your icon library. Use the `icon` slot for arbitrary content."
               },
               {
                 "name": "`isDisabled`",
@@ -2189,7 +2189,7 @@
                 "name": "`isMenuOpen`",
                 "type": "`boolean`",
                 "default": "-",
-                "description": "受控的展开状态，配 `v-model:is-menu-open` 使用。留空时菜单自己管理开关。挂载时即为 `true` 不会移动焦点。"
+                "description": "受控的展开状态，配 `v-model:is-menu-open` 使用。留空时菜单自己管理开关。以锚定浮层呈现时，挂载时即为 `true` 不会移动焦点。以底部面板呈现时它是模态的，自己管理初始焦点，所以每次打开（包括挂载时就打开）焦点都会移进去。"
               },
               {
                 "name": "`menuWidth`",
@@ -2248,7 +2248,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "-",
-                "description": "标签前的图标：一个 CSS 图标类（例如 UnoCSS 的 `i-carbon-copy`，也可以是你自己的类名），或一个绘制 SVG 的组件。astryx-vue 不自带图标。想放任意内容时改用 `icon` 插槽。"
+                "description": "标签前的图标：内置含义（如 `'search'`）、CSS 图标类（例如 UnoCSS 的 `i-carbon-copy`，也可以是你自己的类名），或图标库里任意 SVG 组件。想放任意内容时改用 `icon` 插槽。"
               },
               {
                 "name": "`isDisabled`",
@@ -2964,7 +2964,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "—",
-                "description": "Icon before the label: a CSS icon class (an UnoCSS class such as `i-carbon-copy`, or one of your own), or a component that draws the SVG. astryx-vue ships no icons. Use the `icon` slot for arbitrary content."
+                "description": "Icon before the label: a built-in meaning such as `'search'`, a CSS icon class (an UnoCSS class such as `i-carbon-copy`, or one of your own), or any SVG component from your icon library. Use the `icon` slot for arbitrary content."
               },
               {
                 "name": "`isDisabled`",
@@ -3031,7 +3031,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "—",
-                "description": "标签前的图标：一个 CSS 图标类（例如 UnoCSS 的 `i-carbon-copy`，也可以是你自己的类名），或一个绘制 SVG 的组件。astryx-vue 不自带图标。想放任意内容时改用 `icon` 插槽。"
+                "description": "标签前的图标：内置含义（如 `'search'`）、CSS 图标类（例如 UnoCSS 的 `i-carbon-copy`，也可以是你自己的类名），或图标库里任意 SVG 组件。想放任意内容时改用 `icon` 插槽。"
               },
               {
                 "name": "`isDisabled`",
@@ -3362,7 +3362,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "—",
-                "description": "Icon before the label."
+                "description": "Icon before the label: a built-in meaning such as `'search'`, a CSS icon class, or any SVG component from your icon library."
               },
               {
                 "name": "`isDisabled`",
@@ -3423,7 +3423,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "—",
-                "description": "标签前的图标。"
+                "description": "标签前的图标：内置含义（如 `'search'`）、CSS 图标类，或图标库里任意 SVG 组件。"
               },
               {
                 "name": "`isDisabled`",
@@ -4585,7 +4585,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "-",
-                "description": "Icon shown before the label: a CSS icon class (an UnoCSS class such as `i-carbon-copy`, or one of your own), or a component that draws the SVG. astryx-vue ships no icons."
+                "description": "Icon shown before the label: a built-in meaning such as `'search'`, a CSS icon class (an UnoCSS class such as `i-carbon-copy`, or one of your own), or any SVG component from your icon library."
               },
               {
                 "name": "`description`",
@@ -4755,7 +4755,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "-",
-                "description": "显示在文字之前的图标：一个 CSS 图标类（例如 UnoCSS 的 `i-carbon-copy`，也可以是你自己的类名），或一个绘制 SVG 的组件。astryx-vue 不自带图标。"
+                "description": "显示在文字之前的图标：内置含义（如 `'search'`）、CSS 图标类（例如 UnoCSS 的 `i-carbon-copy`，也可以是你自己的类名），或图标库里任意 SVG 组件。"
               },
               {
                 "name": "`description`",
@@ -4848,7 +4848,7 @@
             "rows": [
               {
                 "name": "`icon`",
-                "description": "Artwork of the trigger, replacing the default three-dot icon. The trigger stays icon-only and takes its accessible name from `label`."
+                "description": "Artwork of the trigger, replacing the default three-dot drawing (the theme's icon, else a registered or built-in drawing). The trigger stays icon-only and takes its accessible name from `label`."
               }
             ]
           }
@@ -4859,7 +4859,7 @@
             "rows": [
               {
                 "name": "`icon`",
-                "description": "触发器的图案，替换默认的三点图标。触发器始终是纯图标按钮，无障碍名称来自 `label`。"
+                "description": "触发器的图案，替换默认的三点图案（默认图案优先用主题的图标，其次是已注册或内置的画法）。触发器始终是纯图标按钮，无障碍名称来自 `label`。"
               }
             ]
           }
@@ -6916,7 +6916,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "-",
-                "description": "Icon before the label: a CSS icon class, or a component that draws one. Use the `icon` slot for anything else."
+                "description": "Icon before the label: a built-in meaning such as `'search'`, a CSS icon class, or any SVG component from your icon library. Use the `icon` slot for anything else."
               },
               {
                 "name": "`isDisabled`",
@@ -6959,7 +6959,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "-",
-                "description": "标签前的图标：一个 CSS 图标类，或一个绘制图标的组件。任意内容改用 `icon` 插槽。"
+                "description": "标签前的图标：内置含义（如 `'search'`）、CSS 图标类，或图标库里任意 SVG 组件。任意内容改用 `icon` 插槽。"
               },
               {
                 "name": "`isDisabled`",
@@ -7184,7 +7184,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "-",
-                "description": "Icon before the label. Use the `icon` slot for anything else."
+                "description": "Icon before the label: a built-in meaning such as `'search'`, a CSS icon class, or any SVG component from your icon library. Use the `icon` slot for anything else."
               },
               {
                 "name": "`isDisabled`",
@@ -7221,7 +7221,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "-",
-                "description": "标签前的图标。任意内容改用 `icon` 插槽。"
+                "description": "标签前的图标：内置含义（如 `'search'`）、CSS 图标类，或图标库里任意 SVG 组件。任意内容改用 `icon` 插槽。"
               },
               {
                 "name": "`isDisabled`",
