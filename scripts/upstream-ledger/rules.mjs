@@ -116,8 +116,8 @@ export const CORE_DIR_EXTRA_NODES = invert({
 
 /** packages/core/src/internal/ 下按文件归类的内部模块。key 是去掉 .test 和扩展名后的文件名。 */
 export const CORE_INTERNAL_NODES = invert({
-  B3: ['reorder', 'indicatorPress'],
-  B7: ['clipboard-copy', 'committed-ref', 'scroll-anchoring', 'shared-context'],
+  B3: ['reorder', 'reorderHandle', 'indicatorPress'],
+  B7: ['clipboard-copy', 'committed-ref', 'module-loader', 'scroll-anchoring', 'shared-context'],
   C5: ['calendar-system'],
   C7: ['dialog-context'],
   C10: ['page-scroller'],
@@ -125,10 +125,12 @@ export const CORE_INTERNAL_NODES = invert({
   C14: ['selectable-card'],
   C15: ['spinner-rotor'],
   C16: ['line-clamp'],
+  F3c: ['tour'],
 })
 
-/** packages/lab/src/<目录>/ 到节点。按 ROADMAP 里 F3a–F3e 的组件列表。 */
+/** packages/lab/src/<目录>/ 到节点。按 ROADMAP 里 F3a–F3e 的组件列表；lab 里给 core Table 配的数据源 hook 归 C11。 */
 export const LAB_DIR_NODES = invert({
+  C11: ['TableInfinity', 'TableRowExpansionDataSource', 'TableServerPagination', 'TableTreeDataSource'],
   F3a: ['ListInput', 'MobileTokenizer', 'TransferList', 'MobilePowerSearch', 'SelectableCardGroup'],
   F3b: ['Stat', 'CircularProgress', 'InfoTip', 'SVGIcon', 'LogStream', 'Schedule', 'MediaPlayer', 'TabBar', 'TabBarMoreList', 'CircleCheckIndicator', 'LineClamp', 'PageControl', 'RefreshControl', 'NavigationStack'],
   F3c: ['Drawer', 'Tour', 'DialogHeroHeader'],
@@ -166,7 +168,7 @@ export const SPEC_NODES = invert({
   B3: ['AST-081', 'AST-085', 'AST-090', 'AST-094', 'AST-099', 'AST-105', 'AST-107'],
   B4: ['AST-003', 'AST-027', 'AST-038', 'AST-059'],
   B5: ['AST-032', 'AST-084', 'AST-086', 'AST-087'],
-  B6: ['AST-002', 'AST-056', 'AST-071', 'AST-089'],
+  B6: ['AST-002', 'AST-056', 'AST-071', 'AST-089', 'AST-143'],
   B7: ['AST-005', 'AST-067'],
   C3: ['AST-001', 'AST-004', 'AST-011', 'AST-055', 'AST-058', 'AST-075', 'AST-079', 'AST-109'],
   C4: ['AST-083', 'AST-092'],
