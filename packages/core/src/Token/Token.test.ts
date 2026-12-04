@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, nextTick } from 'vue'
 import { linkComponentKey } from '../LinkProvider/context.js'
 import Token from './Token.vue'
 
@@ -101,7 +104,7 @@ describe('token', () => {
     })
 
     const children = [...(wrapper.element as HTMLElement).children]
-    const extra = children.findIndex(child => child.classList.contains('extra'))
+    const extra = children.findIndex(child => child.querySelector('.extra') != null)
     const remove = children.findIndex(child => child.classList.contains('astryx-token-remove'))
     expect(extra).toBeGreaterThan(-1)
     expect(extra).toBeLessThan(remove)
@@ -237,5 +240,57 @@ describe('token label direction', () => {
     expect(mount(Token, { props: { label: '@alice' } }).get('.astryx-token-label').attributes('dir')).toBe('ltr')
     expect(mount(Token, { props: { label: 'C++', removable: true } }).get('.astryx-token-label').attributes('dir')).toBe('ltr')
     expect(mount(Token, { props: { label: 'iPhone \u062C\u062F\u064A\u062F' } }).get('.astryx-token-label').attributes('dir')).toBeUndefined()
+  })
+})
+
+describe('token focus, press and end content', () => {
+  const LinkStub = defineComponent({
+    props: { to: String },
+    setup: (props, { slots }) => () => h('a', { 'data-router': '', 'href': props.to }, slots.default?.()),
+  })
+
+  it.each([
+    ['link', {}, '.astryx-token'],
+    ['link-and-remove link', { removable: true }, '.astryx-token-action'],
+    ['link-and-remove Remove', { removable: true }, '.astryx-token-remove'],
+  ])('keeps focus on the %s when a router link token is disabled and enabled again', async (_, extra, selector) => {
+    const wrapper = mount(Token, {
+      attachTo: document.body,
+      props: { label: 'Docs', href: '/docs', ...extra },
+      global: { provide: { [linkComponentKey as symbol]: LinkStub } },
+    })
+    const focused = (): Element | null => document.activeElement
+    ;(document.querySelector<HTMLElement>(selector))!.focus()
+    expect(focused()?.matches(selector)).toBe(true)
+
+    await wrapper.setProps({ disabled: true })
+    await nextTick()
+    expect(focused()?.matches(selector)).toBe(true)
+
+    await wrapper.setProps({ disabled: false })
+    await nextTick()
+    expect(focused()?.matches(selector)).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('lets the Remove button paint its own hover and press', () => {
+    const wrapper = mount(Token, { props: { label: 'Ada', removable: true } })
+    expect(wrapper.get('.astryx-token-remove').attributes()).toHaveProperty('data-astryx-pressable')
+    const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../styles/token.css'), 'utf8')
+    expect(css).toMatch(/\.astryx-token-remove:not\(\[aria-disabled='true'\]\):hover \{\s*background-image:/)
+    expect(css).toMatch(/\.astryx-token-remove:not\(\[aria-disabled='true'\]\)\[data-astryx-press\] \{\s*background-image: var\(--_press-paint-image\);/)
+  })
+
+  it('holds end content in a box that shrinks with the label, so Remove stays in view', () => {
+    const wrapper = mount(Token, {
+      props: { label: 'Ada', removable: true },
+      slots: { end: '<span class="extra">a long value</span>' },
+    })
+    expect(wrapper.find('.astryx-token-end .extra').exists()).toBe(true)
+    expect(mount(Token, { props: { label: 'Ada' } }).find('.astryx-token-end').exists()).toBe(false)
+    const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../styles/token.css'), 'utf8')
+    const rule = /\.astryx-token-end \{([^}]*)\}/.exec(css)?.[1] ?? ''
+    expect(rule).toMatch(/min-width: 0;/)
+    expect(rule).toMatch(/overflow: hidden;/)
   })
 })

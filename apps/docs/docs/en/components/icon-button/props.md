@@ -42,7 +42,7 @@ These props are also inherited. See [Button props](/en/components/button/props) 
 ## Slot
 
 - The default slot is required.
-- The default slot must contain one icon that represents the action.
+- The default slot must contain one icon that represents the action: `<Icon icon="close" />` for a built-in meaning, or `<Icon :icon="TrashIcon" />` for any SVG component from your icon library.
 - `IconButton` does not display text.
 - `IconButton` does not provide an `end` slot.
 

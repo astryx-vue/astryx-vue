@@ -17,7 +17,8 @@
     flex-shrink: 0;
     width: max-content;
     max-width: none;
-    height: var(--astryx-spacing-5, 20px);
+    /* 默认字号下一行不比芯片高，高度不变；字号变大时芯片跟着文字长高。用 min-height 会把边框算进行高。 */
+    height: max(var(--astryx-spacing-5, 20px), 1lh);
     margin-inline-start: var(--astryx-spacing-0-5, 2px);
     padding-inline: var(--astryx-spacing-2, 8px);
     overflow: visible;
@@ -44,7 +45,11 @@
     align-items: center;
     justify-content: center;
     min-width: var(--astryx-spacing-5, 20px);
-    height: var(--astryx-spacing-5, 20px);
+    /*
+     * 默认字号下保持间距尺寸；字号变大时跟着长高，但最多 1.5em，足够装下常见界面字体的字框。
+     * 上标徽标和行一样高会把整行顶高。
+     */
+    height: max(var(--astryx-spacing-5, 20px), min(1lh, 1.5em));
     padding-inline: var(--astryx-spacing-1, 4px);
     vertical-align: super;
     border-radius: var(--astryx-radius-full, 9999px);

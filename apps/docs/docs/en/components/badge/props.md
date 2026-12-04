@@ -17,7 +17,7 @@ footer: false
         <td><code>variant</code></td>
         <td><code>BadgeVariant</code></td>
         <td><code>'neutral'</code></td>
-        <td>Sets the visual variant of the badge. Optional: neutral, info, success, warning, error, blue, cyan, green, orange, pink, purple, red, teal, yellow.</td>
+        <td>Sets the visual variant of the badge. A status repeated on every item reads quieter as a <code>StatusDot</code> with <code>Text</code> (a <code>neutral</code> dot for done states such as Resolved), so keep a solid semantic badge for the rare item that needs attention. Optional: neutral, info, success, warning, error, blue, cyan, green, orange, pink, purple, red, teal, yellow.</td>
       </tr>
       <tr>
         <td><code>label</code></td>

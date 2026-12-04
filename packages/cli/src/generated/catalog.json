@@ -3765,7 +3765,7 @@
           },
           {
             "heading": "Slot",
-            "text": "- The default slot is required.\n- The default slot must contain one icon that represents the action.\n- `IconButton` does not display text.\n- `IconButton` does not provide an `end` slot."
+            "text": "- The default slot is required.\n- The default slot must contain one icon that represents the action: `<Icon icon=\"close\" />` for a built-in meaning, or `<Icon :icon=\"TrashIcon\" />` for any SVG component from your icon library.\n- `IconButton` does not display text.\n- `IconButton` does not provide an `end` slot."
           },
           {
             "heading": "Events",
@@ -3787,7 +3787,7 @@
           },
           {
             "heading": "插槽",
-            "text": "- 默认插槽为必需项。\n- 默认插槽必须提供一个表示操作的图标。\n- `IconButton` 不提供可见文字。\n- `IconButton` 不提供 `end` 插槽。"
+            "text": "- 默认插槽为必需项。\n- 默认插槽必须提供一个表示操作的图标：内置含义写 `<Icon icon=\"close\" />`，图标库里的任意 SVG 组件写 `<Icon :icon=\"TrashIcon\" />`。\n- `IconButton` 不提供可见文字。\n- `IconButton` 不提供 `end` 插槽。"
           },
           {
             "heading": "事件",
@@ -16657,7 +16657,7 @@
                 "name": "`hasTruncateTooltip`",
                 "type": "`boolean | 'above' | 'below' | 'start' | 'end'`",
                 "default": "`true`",
-                "description": "Puts the full text in a tooltip after truncation. `false` turns it off and skips the measurement. It stays closed when the text fits. The tooltip mounts on the first hover, tap or keyboard focus; until then the element has no tooltip layer and no `aria-describedby`."
+                "description": "Puts the full text in a tooltip after truncation. `false` turns it off and skips the measurement. It stays closed when the text fits. The tooltip mounts on the first hover, tap or keyboard focus; until then the element has no tooltip layer. Its text is the element's own, so it adds no `aria-describedby` and a screen reader reads the text once."
               },
               {
                 "name": "`maxLines`",
@@ -16742,7 +16742,7 @@
                 "name": "`hasTruncateTooltip`",
                 "type": "`boolean | 'above' | 'below' | 'start' | 'end'`",
                 "default": "`true`",
-                "description": "截断之后要不要把全文放进提示。`false` 关掉，同时也不再测量。没被截断时不会弹出。提示等到第一次悬停、轻点或键盘聚焦才挂载，在那之前元素上没有提示层，也没有 `aria-describedby`。"
+                "description": "截断之后要不要把全文放进提示。`false` 关掉，同时也不再测量。没被截断时不会弹出。提示等到第一次悬停、轻点或键盘聚焦才挂载，在那之前元素上没有提示层。提示的内容就是元素自己的文字，所以不加 `aria-describedby`，读屏只读一遍。"
               },
               {
                 "name": "`maxLines`",
@@ -16852,18 +16852,18 @@
       "importPath": "@astryx-vue/core/Kbd",
       "exportName": "Kbd",
       "summary": {
-        "en": "`Kbd` presents a keyboard shortcut as a small group of painted key badges, such as `⌘K` or `⇧↵`. It belongs next to the action it triggers — on the right of a menu item, inside a tooltip, or at the end of a line of help text — so you can mention the shortcut without writing out \"hold Command and press K\".",
-        "zh": "`Kbd` 把一段键盘快捷键画成一组按键徽章，例如 `⌘K`、`⇧↵`。它常出现在菜单项、工具提示和帮助文字里，让你在说明某个操作时顺带告诉用户它的快捷方式，而不必用一句“先按住 Command 再按 K”来描述。"
+        "en": "`Kbd` presents a keyboard shortcut as a small group of painted key badges, such as `⌘K` or `⇧↵`. It belongs next to the action it triggers — on the right of a menu item or at the end of a line of help text — so you can mention the shortcut without writing out \"hold Command and press K\".",
+        "zh": "`Kbd` 把一段键盘快捷键画成一组按键徽章，例如 `⌘K`、`⇧↵`。它常出现在菜单项和帮助文字里，让你在说明某个操作时顺带告诉用户它的快捷方式，而不必用一句“先按住 Command 再按 K”来描述。"
       },
       "usage": {
-        "en": "`Kbd` presents a keyboard shortcut as a small group of painted key badges, such as `⌘K` or `⇧↵`. It belongs next to the action it triggers — on the right of a menu item, inside a tooltip, or at the end of a line of help text — so you can mention the shortcut without writing out \"hold Command and press K\".\n\nPass the shortcut as one string and separate the keys with `+`:\n\n```vue\n<script setup lang=\"ts\">\nimport { Kbd } from '@astryx-vue/core/Kbd'\n</script>\n\n<template>\n  <Kbd keys=\"mod+k\" />\n</template>\n```\n\nEvery segment becomes its own badge, so `mod+k` paints two keys. Whitespace around a segment is ignored and the case does not matter, which makes `mod + K` and `mod+k` the same shortcut. Anything the component does not recognize is uppercased as written, so `f1` shows as `F1`.\n\nThe modifiers follow the platform: on Apple platforms they paint Apple's symbols, and elsewhere they paint the text printed on the keycap. A server render does not know the platform yet, so before hydration every modifier shows its text. `mod` is the Command key on Apple platforms and Control elsewhere, so reach for `mod` when you describe a shortcut that works across platforms, and use `ctrl` only when the shortcut really is bound to the Control key. The other named keys have a fixed glyph:\n\n`esc` is an alias for `escape`, and `return` is an alias for `enter`; an alias paints and is announced exactly like the key it names. Because `+` separates the keys, write `plus` for the plus key itself, as in `shift+plus`.\n\nTo a screen reader the whole group is one image named \"Command + K\"; the glyphs inside the badges are hidden because `⌘` and `⇧` are announced as nothing useful. The keys are spoken as words instead. Note that `Kbd` only presents a shortcut: it does not listen for keystrokes, and the shortcut still has to be implemented by the product.\n\nEach key badge keeps the theme's height at the default text size and grows with a larger text size, so a bigger glyph stays inside its badge.",
-        "zh": "`Kbd` 把一段键盘快捷键画成一组按键徽章，例如 `⌘K`、`⇧↵`。它常出现在菜单项、工具提示和帮助文字里，让你在说明某个操作时顺带告诉用户它的快捷方式，而不必用一句“先按住 Command 再按 K”来描述。\n\n快捷键用字符串传入，按键之间用 `+` 分隔：\n\n```vue\n<script setup lang=\"ts\">\nimport { Kbd } from '@astryx-vue/core/Kbd'\n</script>\n\n<template>\n  <Kbd keys=\"mod+k\" />\n</template>\n```\n\n每个分段都会得到一枚独立的徽章，所以 `mod+k` 会画出两枚按键。分段周围的空格会被忽略，大小写也不敏感，`mod + K` 和 `mod+k` 完全等价；无法识别的分段会原样转成大写，例如 `f1` 显示为 `F1`。\n\n修饰键会随平台变化：在 Apple 平台上显示 Apple 的符号，在其他平台上显示键帽上印的文字。服务端渲染时还不知道平台，所以水合之前修饰键一律显示文字。`mod` 在 Apple 平台上是 Command 键，在其他平台上是 Control 键，因此描述跨平台快捷键时优先写 `mod`，只有快捷键确实固定在 Control 键上时才写 `ctrl`。其余具名按键都有固定的字形：\n\n`esc` 是 `escape` 的别名，`return` 是 `enter` 的别名，两者的渲染和朗读完全一致。由于 `+` 本身是分隔符，要表示加号键请写 `plus`，例如 `shift+plus`。\n\n对屏幕阅读器来说，整组按键是一个名为 “Command + K” 的整体，徽章里的图形字符不会被逐个朗读——`⌘`、`⇧` 这类字形读出来没有意义，所以组件改用 `Command`、`Shift` 这样的词来描述这组快捷键。这也意味着 `Kbd` 只负责提示，它不会真的监听键盘，快捷键本身需要在产品里真正实现。\n\n每枚按键徽章在默认字号下保持主题给的高度，字号变大时跟着长高，大一号的字形也不会溢出徽章。"
+        "en": "`Kbd` presents a keyboard shortcut as a small group of painted key badges, such as `⌘K` or `⇧↵`. It belongs next to the action it triggers — on the right of a menu item or at the end of a line of help text — so you can mention the shortcut without writing out \"hold Command and press K\".\n\nPass the shortcut as one string and separate the keys with `+`:\n\n```vue\n<script setup lang=\"ts\">\nimport { Kbd } from '@astryx-vue/core/Kbd'\n</script>\n\n<template>\n  <Kbd keys=\"mod+k\" />\n</template>\n```\n\nEvery segment becomes its own badge, so `mod+k` paints two keys. Whitespace around a segment is ignored and the case does not matter, which makes `mod + K` and `mod+k` the same shortcut. Anything the component does not recognize is uppercased as written, so `f1` shows as `F1`.\n\nThe modifiers follow the platform: on Apple platforms they paint Apple's symbols, and elsewhere they paint the text printed on the keycap. A server render does not know the platform yet, so before hydration every modifier shows its text. `mod` is the Command key on Apple platforms and Control elsewhere, so reach for `mod` when you describe a shortcut that works across platforms, and use `ctrl` only when the shortcut really is bound to the Control key. The other named keys have a fixed glyph:\n\n`esc` is an alias for `escape`, and `return` is an alias for `enter`; an alias paints and is announced exactly like the key it names. Because `+` separates the keys, write `plus` for the plus key itself, as in `shift+plus`.\n\nTo a screen reader the whole group is one image named \"Command + K\"; the glyphs inside the badges are hidden because `⌘` and `⇧` are announced as nothing useful. The keys are spoken as words instead. Note that `Kbd` only presents a shortcut: it does not listen for keystrokes, and the shortcut still has to be implemented by the product.\n\nEach key badge keeps the theme's height at the default text size and grows with a larger text size, so a bigger glyph stays inside its badge.",
+        "zh": "`Kbd` 把一段键盘快捷键画成一组按键徽章，例如 `⌘K`、`⇧↵`。它常出现在菜单项和帮助文字里，让你在说明某个操作时顺带告诉用户它的快捷方式，而不必用一句“先按住 Command 再按 K”来描述。\n\n快捷键用字符串传入，按键之间用 `+` 分隔：\n\n```vue\n<script setup lang=\"ts\">\nimport { Kbd } from '@astryx-vue/core/Kbd'\n</script>\n\n<template>\n  <Kbd keys=\"mod+k\" />\n</template>\n```\n\n每个分段都会得到一枚独立的徽章，所以 `mod+k` 会画出两枚按键。分段周围的空格会被忽略，大小写也不敏感，`mod + K` 和 `mod+k` 完全等价；无法识别的分段会原样转成大写，例如 `f1` 显示为 `F1`。\n\n修饰键会随平台变化：在 Apple 平台上显示 Apple 的符号，在其他平台上显示键帽上印的文字。服务端渲染时还不知道平台，所以水合之前修饰键一律显示文字。`mod` 在 Apple 平台上是 Command 键，在其他平台上是 Control 键，因此描述跨平台快捷键时优先写 `mod`，只有快捷键确实固定在 Control 键上时才写 `ctrl`。其余具名按键都有固定的字形：\n\n`esc` 是 `escape` 的别名，`return` 是 `enter` 的别名，两者的渲染和朗读完全一致。由于 `+` 本身是分隔符，要表示加号键请写 `plus`，例如 `shift+plus`。\n\n对屏幕阅读器来说，整组按键是一个名为 “Command + K” 的整体，徽章里的图形字符不会被逐个朗读——`⌘`、`⇧` 这类字形读出来没有意义，所以组件改用 `Command`、`Shift` 这样的词来描述这组快捷键。这也意味着 `Kbd` 只负责提示，它不会真的监听键盘，快捷键本身需要在产品里真正实现。\n\n每枚按键徽章在默认字号下保持主题给的高度，字号变大时跟着长高，大一号的字形也不会溢出徽章。"
       },
       "practices": {
         "en": [
           {
             "guidance": "Do",
-            "text": "Place the shortcut next to the action it triggers: on the right of a menu item, in a tooltip, or straight after the wording it belongs to."
+            "text": "Place the shortcut next to the action it triggers: on the right of a menu item, or straight after the wording it belongs to."
           },
           {
             "guidance": "Do",
@@ -16888,12 +16888,16 @@
           {
             "guidance": "Don't",
             "text": "Hand-write `⌘` or `⇧` characters instead of using the component. Hand-written glyphs do not follow the platform, and screen readers cannot announce what they mean."
+          },
+          {
+            "guidance": "Don't",
+            "text": "Put `Kbd` inside a `Tooltip`. Its keys keep their own surface colors on the tooltip's inverted surface and almost disappear. Write the shortcut in the tooltip's own text instead, for example `Search (/)`."
           }
         ],
         "zh": [
           {
             "guidance": "推荐",
-            "text": "把快捷键放在它触发的操作旁边：菜单项右侧、工具提示里，或紧跟在说明文字之后。"
+            "text": "把快捷键放在它触发的操作旁边：菜单项右侧，或紧跟在说明文字之后。"
           },
           {
             "guidance": "推荐",
@@ -16918,6 +16922,10 @@
           {
             "guidance": "避免",
             "text": "为了省事手写 `⌘`、`⇧` 等字符代替组件。手写的字符不会随平台切换，屏幕阅读器也读不出它们的含义。"
+          },
+          {
+            "guidance": "避免",
+            "text": "把 `Kbd` 放进 `Tooltip`。工具提示是反色底，按键徽章仍用自己的表面颜色，几乎看不见。改为把快捷键直接写进提示文字，例如 `搜索 (/)`。"
           }
         ]
       },
@@ -17703,7 +17711,7 @@
                 "name": "`hasTruncateTooltip`",
                 "type": "`boolean | 'above' | 'below' | 'start' | 'end'`",
                 "default": "`true`",
-                "description": "Puts the full text in a tooltip after truncation. `false` turns it off and skips the measurement. It stays closed when the text fits. The tooltip mounts on the first hover, tap or keyboard focus; until then the element has no tooltip layer and no `aria-describedby`."
+                "description": "Puts the full text in a tooltip after truncation. `false` turns it off and skips the measurement. It stays closed when the text fits. The tooltip mounts on the first hover, tap or keyboard focus; until then the element has no tooltip layer. Its text is the element's own, so it adds no `aria-describedby` and a screen reader reads the text once."
               },
               {
                 "name": "`maxLines`",
@@ -17794,7 +17802,7 @@
                 "name": "`hasTruncateTooltip`",
                 "type": "`boolean | 'above' | 'below' | 'start' | 'end'`",
                 "default": "`true`",
-                "description": "截断之后要不要把全文放进提示。`false` 关掉，同时也不再测量。没被截断时不会弹出。提示等到第一次悬停、轻点或键盘聚焦才挂载，在那之前元素上没有提示层，也没有 `aria-describedby`。"
+                "description": "截断之后要不要把全文放进提示。`false` 关掉，同时也不再测量。没被截断时不会弹出。提示等到第一次悬停、轻点或键盘聚焦才挂载，在那之前元素上没有提示层。提示的内容就是元素自己的文字，所以不加 `aria-describedby`，读屏只读一遍。"
               },
               {
                 "name": "`maxLines`",
@@ -19820,7 +19828,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "—",
-                "description": "A semantic name, a CSS icon class, or your own component. A semantic name resolves to an Iconify id from the nearest theme, and falls back to the built-in glyph until that icon is registered. Ignored when `name` is set."
+                "description": "A built-in meaning (a semantic name), a CSS icon class, or any SVG component from your icon library (`:icon=\"TrashIcon\"`). A semantic name resolves to an Iconify id from the nearest theme, and falls back to the built-in glyph until that icon is registered. Ignored when `name` is set."
               },
               {
                 "name": "`color`",
@@ -19863,7 +19871,7 @@
                 "name": "`icon`",
                 "type": "`string | Component`",
                 "default": "—",
-                "description": "语义名、CSS 图标类，或你自己的组件。语义名由最近的主题换成 Iconify id；该图标尚未注册时用内置字形。设置了 `name` 时忽略它。"
+                "description": "内置含义（语义名）、CSS 图标类，或图标库里的任意 SVG 组件（`:icon=\"TrashIcon\"`）。语义名由最近的主题换成 Iconify id；该图标尚未注册时用内置字形。设置了 `name` 时忽略它。"
               },
               {
                 "name": "`color`",
@@ -22956,7 +22964,7 @@
                 "name": "`variant`",
                 "type": "`BadgeVariant`",
                 "default": "`'neutral'`",
-                "description": "Sets the visual variant of the badge. Optional: neutral, info, success, warning, error, blue, cyan, green, orange, pink, purple, red, teal, yellow."
+                "description": "Sets the visual variant of the badge. A status repeated on every item reads quieter as a `StatusDot` with `Text` (a `neutral` dot for done states such as Resolved), so keep a solid semantic badge for the rare item that needs attention. Optional: neutral, info, success, warning, error, blue, cyan, green, orange, pink, purple, red, teal, yellow."
               },
               {
                 "name": "`label`",
@@ -22975,7 +22983,7 @@
                 "name": "`variant`",
                 "type": "`BadgeVariant`",
                 "default": "`'neutral'`",
-                "description": "徽标的视觉变体。语义变体：neutral、info、success、warning、error；分类颜色：blue、cyan、green、orange、pink、purple、red、teal、yellow。"
+                "description": "徽标的视觉变体。每一项都显示的状态用 `StatusDot` 加 `Text` 更安静（Resolved 这类已完成状态用 `neutral` 圆点），实色语义徽标只留给少数需要注意的项。语义变体：neutral、info、success、warning、error；分类颜色：blue、cyan、green、orange、pink、purple、red、teal、yellow。"
               },
               {
                 "name": "`label`",

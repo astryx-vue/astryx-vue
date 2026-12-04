@@ -1,6 +1,7 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
+import { installFakeResizeObserver } from '../composables/testing/fakeResizeObserver.js'
 import Carousel from './Carousel.vue'
 import { readOverflow } from './useCarouselScroll.js'
 
@@ -301,6 +302,71 @@ describe('carousel', () => {
       names.value = ['One', 'Two']
       await nextTick()
       expect(slides(wrapper)).toEqual(['One', 'Two'])
+    })
+
+    it.each([
+      ['a theme that reduces motion for everyone', true],
+      ['a theme with the system setting', false],
+    ])('scrolls without animation under %s', async (_, isMarked) => {
+      const Marked = defineComponent({
+        setup: () => () => h('div', isMarked ? { 'data-astryx-reduced-motion': '' } : {}, [
+          h(Carousel, { label: 'Cards' }, { default: () => ['One', 'Two', 'Three'].map(name => h('div', { key: name }, name)) }),
+        ]),
+      })
+      const wrapper = mount(Marked, { attachTo: document.body })
+      const scroller = wrapper.get<HTMLElement>('.astryx-carousel__scroller').element
+      Object.defineProperties(scroller, {
+        scrollWidth: { configurable: true, value: 400 },
+        clientWidth: { configurable: true, value: 100 },
+      })
+      scroller.dispatchEvent(new Event('scroll'))
+      await new Promise(resolve => requestAnimationFrame(resolve))
+      await nextTick()
+      const scrollBy = vi.fn()
+      scroller.scrollBy = scrollBy
+      ;(wrapper.getComponent(Carousel).vm as unknown as { scrollNext: () => void }).scrollNext()
+      expect(scrollBy).toHaveBeenCalledOnce()
+      expect(scrollBy.mock.calls[0]![0].behavior).toBe(isMarked ? 'auto' : 'smooth')
+    })
+
+    it('reads no layout as it mounts, and shows the first measurement at once without a fade', async () => {
+      const resize = installFakeResizeObserver()
+      const reads: string[] = []
+      const prototype = window.HTMLElement.prototype
+      const scrollWidth = Object.getOwnPropertyDescriptor(prototype, 'scrollWidth')
+      Object.defineProperty(prototype, 'scrollWidth', {
+        configurable: true,
+        get(this: HTMLElement) {
+          if (this.classList.contains('astryx-carousel__scroller'))
+            reads.push('scrollWidth')
+          return 400
+        },
+      })
+      try {
+        const wrapper = mount(Host, { attachTo: document.body })
+        await nextTick()
+        expect(reads).toEqual([])
+
+        const scroller = wrapper.get<HTMLElement>('.astryx-carousel__scroller').element
+        Object.defineProperty(scroller, 'clientWidth', { configurable: true, value: 100 })
+        resize.notify()
+        await nextTick()
+        expect(reads).toHaveLength(1)
+        const end = wrapper.get('.astryx-carousel__pill--end')
+        expect(end.attributes('data-hidden')).toBeUndefined()
+        expect(end.attributes('data-unfaded')).toBeDefined()
+
+        await new Promise(resolve => requestAnimationFrame(resolve))
+        await nextTick()
+        expect(end.attributes('data-unfaded')).toBeUndefined()
+      }
+      finally {
+        if (scrollWidth)
+          Object.defineProperty(prototype, 'scrollWidth', scrollWidth)
+        else
+          delete (prototype as unknown as Record<string, unknown>).scrollWidth
+        resize.restore()
+      }
     })
 
     it('measures the overflow again after the slides change', async () => {
