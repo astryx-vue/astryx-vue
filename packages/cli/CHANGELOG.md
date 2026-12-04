@@ -1,5 +1,13 @@
 # @astryx-vue/cli
 
+## 0.9.12
+
+### Patch Changes
+
+- [#702](https://github.com/astryx-vue/astryx-vue/pull/702) [`f33fd07`](https://github.com/astryx-vue/astryx-vue/commit/f33fd077dad03b27ca2996a69277eb0696e9bbea) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ClickableCard 和 SelectableCard 只在卡片自己的链接、按钮或复选框获得键盘焦点时画焦点环，卡片里的控件只显示自己的焦点环；ClickableCard 上的 aria-current、aria-describedby、aria-expanded、aria-pressed 落到隐藏控件上；禁用的 SelectableCard 在主题目标上带 data-disabled="disabled"，选中的卡片在强制颜色模式下画出 Highlight 环。
+
+- [#699](https://github.com/astryx-vue/astryx-vue/pull/699) [`8fe804a`](https://github.com/astryx-vue/astryx-vue/commit/8fe804aba6acbde953926d53cdc318fd32ee2b0a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - useResizable 的 autoSaveId 只保存人选过的尺寸：在分隔条上按一下没挪动、把区域调到它已有的尺寸都不再写入存储。
+
 ## 0.9.11
 
 ### Patch Changes

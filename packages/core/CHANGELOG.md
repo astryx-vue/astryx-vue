@@ -1,5 +1,23 @@
 # @astryx-vue/core
 
+## 0.43.5
+
+### Patch Changes
+
+- [#699](https://github.com/astryx-vue/astryx-vue/pull/699) [`8fe804a`](https://github.com/astryx-vue/astryx-vue/commit/8fe804aba6acbde953926d53cdc318fd32ee2b0a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - AppShell 的跳过链接只把焦点移到主区域，不再改动地址，哈希路由不会把它当成一次跳转；带修饰键的点击仍照浏览器自己的意思处理。
+
+- [#702](https://github.com/astryx-vue/astryx-vue/pull/702) [`f33fd07`](https://github.com/astryx-vue/astryx-vue/commit/f33fd077dad03b27ca2996a69277eb0696e9bbea) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ClickableCard 和 SelectableCard 只在卡片自己的链接、按钮或复选框获得键盘焦点时画焦点环，卡片里的控件只显示自己的焦点环；ClickableCard 上的 aria-current、aria-describedby、aria-expanded、aria-pressed 落到隐藏控件上；禁用的 SelectableCard 在主题目标上带 data-disabled="disabled"，选中的卡片在强制颜色模式下画出 Highlight 环。
+
+- [#699](https://github.com/astryx-vue/astryx-vue/pull/699) [`7526e05`](https://github.com/astryx-vue/astryx-vue/commit/7526e058b7f8ddad47c3304d37f8fab63ea7fdef) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 减少动效时（系统设置或主题 reducedMotion: 'always'），ResizeHandle 握把的显隐、变色和位移立刻落定；主题对所有人减少动效时 Collapsible 的箭头也不再转动过渡。
+
+- [#699](https://github.com/astryx-vue/astryx-vue/pull/699) [`8fe804a`](https://github.com/astryx-vue/astryx-vue/commit/8fe804aba6acbde953926d53cdc318fd32ee2b0a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - AppShell 主区域和可滚动的 LayoutContent、LayoutPanel、StackItem 挂载时不再读布局，等浏览器排好版后的第一次尺寸通知再量是否溢出；带底部分隔线的三道 Toolbar 同样等排版之后才判断有没有换行。
+
+- [#699](https://github.com/astryx-vue/astryx-vue/pull/699) [`8fe804a`](https://github.com/astryx-vue/astryx-vue/commit/8fe804aba6acbde953926d53cdc318fd32ee2b0a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - useResizable 的 autoSaveId 只保存人选过的尺寸：在分隔条上按一下没挪动、把区域调到它已有的尺寸都不再写入存储。
+
+- [#699](https://github.com/astryx-vue/astryx-vue/pull/699) [`8fe804a`](https://github.com/astryx-vue/astryx-vue/commit/8fe804aba6acbde953926d53cdc318fd32ee2b0a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Section 设了 minHeight 时，带底色、分隔线和内边距的那层撑满区域达到的高度；外层 Section 显式给的 padding 不再穿过 AppShell 和浮层传给里面的 Section。
+
+- [#699](https://github.com/astryx-vue/astryx-vue/pull/699) [`8fe804a`](https://github.com/astryx-vue/astryx-vue/commit/8fe804aba6acbde953926d53cdc318fd32ee2b0a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 主题设成对所有人减少动效（reducedMotion: 'always'）时，MobileNav 抽屉立即关上、进场压到 0.01ms，Resizable 拉过限位后的分隔条直接归位不再回弹，和系统的减少动效设置一样。
+
 ## 0.43.4
 
 ### Patch Changes
