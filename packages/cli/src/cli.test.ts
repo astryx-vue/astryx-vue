@@ -278,6 +278,22 @@ describe('json envelopes', () => {
     expect(parseResponse(option.stdout)).toMatchObject({ code: 'ERR_INVALID_OPTION' })
   })
 
+  it('names a typo of a command, or the help, for an unknown command and never every command', async () => {
+    const typo = await run(['compnent'])
+    expect(typo.exitCode).toBe(2)
+    expect(typo.stderr).toBe('Unknown command "compnent".\nDid you mean: component\n')
+
+    const nothing = await run(['swizzle'])
+    expect(nothing.stderr).toBe('Unknown command "swizzle".\nRun: astryx-vue --help\n')
+
+    const json = await run(['swizzle', '--json'])
+    expect(parseResponse(json.stdout)).toMatchObject({ code: 'ERR_UNKNOWN_COMMAND', suggestions: [{ name: 'astryx-vue --help --json', reason: 'do this instead' }] })
+
+    // `edit` is two edits from `init`: too loose to be a typo.
+    expect((await run(['edit'])).stderr).toBe('Unknown command "edit".\nRun: astryx-vue --help\n')
+    expect((await run(['icons'])).stderr).toBe('Unknown command "icons".\nRun: astryx-vue docs guide/icons\n')
+  })
+
   it('answers a confirm-style option with the run without it', async () => {
     const json = await run(['template', 'login-card', './src/pages', '--yes', '--json'])
     expect(json.exitCode).toBe(2)
