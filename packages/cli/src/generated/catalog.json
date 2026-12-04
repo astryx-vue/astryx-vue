@@ -41455,7 +41455,7 @@
                 "name": "`menuWidth`",
                 "type": "`number`",
                 "default": "-",
-                "description": "Exact pixel width of the field menu. It does not size the value editor."
+                "description": "Pixel width of the field menu. The menu never shrinks below the input width. It does not size the value editor."
               },
               {
                 "name": "`popoverSaveButtonLabel`",
@@ -41497,7 +41497,7 @@
                 "name": "`components`",
                 "type": "`PowerSearchComponents`",
                 "default": "-",
-                "description": "Replace the token or the editor for one value type."
+                "description": "Per-type overrides for the filter token and the filter editor. Keys are operator value types, such as `'string'`, `'enum'` or `'date_absolute'`. An entry's `token` replaces the token for filters of that type, and its `editor` replaces the editor content."
               },
               {
                 "name": "`containerClass`",
@@ -41630,7 +41630,7 @@
                 "name": "`menuWidth`",
                 "type": "`number`",
                 "default": "-",
-                "description": "字段菜单的精确宽度，单位是像素。不作用于值编辑器。"
+                "description": "字段菜单的宽度，单位是像素，菜单不会窄于输入框。不作用于值编辑器。"
               },
               {
                 "name": "`popoverSaveButtonLabel`",
@@ -41672,7 +41672,7 @@
                 "name": "`components`",
                 "type": "`PowerSearchComponents`",
                 "default": "-",
-                "description": "按值的类型替换标签或编辑器。"
+                "description": "按值的类型覆盖筛选标签和筛选编辑器。键是运算符的值类型，例如 `'string'`、`'enum'` 或 `'date_absolute'`。条目的 `token` 替换该类型筛选的标签，`editor` 替换编辑器内容。"
               },
               {
                 "name": "`containerClass`",
@@ -41765,6 +41765,10 @@
       "notes": {
         "en": [
           {
+            "heading": "Anatomy",
+            "text": "- Label: Names the search field for assistive technology. Defaults to the localized \"Search\" and is visually hidden unless `isLabelHidden` is `false`.\n- Filter tokens: One token per filter, reading field, operator and value. A date range reads as the days it covers, such as `Mar 9 – 10, 2026`. Activating a token opens its editor, except for an operator that takes no value. A remove button follows it unless the field is read-only or disabled, or the filter is read-only.\n- Search input: The combobox after the tokens. Typing lists fields and field-and-operator pairs. Choosing a field opens the editor; an operator that takes no value adds the filter at once.\n- Filter editor: A popover that picks the operator and the value and applies them. For a built-in token it opens as a dialog named by the token text.\n- Clear all: Removes every editable filter and keeps read-only ones. Shows while `hasClear` is set, the field is neither read-only nor disabled, and an editable filter exists.\n- End content: The result count, `endContent` and the status icon, at the end of the field.\n- Sheet trigger and sheets: In the bottom-sheet presentation the field is one button with display-only tokens. It opens the Filters sheet when a filter exists or the field is read-only, otherwise the Add filter sheet; a value step opens above them."
+          },
+          {
             "heading": "Slots",
             "text": "The icon sits before the tokens. <code>endContent</code> (also accepted as <code>end</code>) sits before the clear button and is the place for another action. The token and editor slots win over a component registered for a value type.\n\nThe component also exposes focus and blur methods, so a button outside the field can send the cursor back."
           },
@@ -41774,6 +41778,10 @@
           }
         ],
         "zh": [
+          {
+            "heading": "结构",
+            "text": "- 标签: 标签\n- 筛选标签: 筛选标签\n- 搜索输入框: 搜索输入框\n- 筛选编辑器: 筛选编辑器\n- 全部清除: 全部清除\n- 末尾内容: 末尾内容\n- 底部弹层触发器和弹层: 底部弹层触发器和弹层"
+          },
           {
             "heading": "建议",
             "text": "- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 避免: 避免\n- 避免: 避免"

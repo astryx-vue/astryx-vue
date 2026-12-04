@@ -1,9 +1,10 @@
 import type { PowerSearchMessages } from '../locale/messages/power-search.js'
 import type { CalendarSystem } from '../utils/calendarSystem.js'
-import type { EnumItem, FilterValue, OperatorValue } from './types.js'
-import { formatCalendarInstant } from '../utils/calendarFormat.js'
+import type { DateTimeRange, EnumItem, FilterValue, OperatorValue } from './types.js'
+import { formatCalendarInstant, formatCalendarInstantRange } from '../utils/calendarFormat.js'
 import { characterCount, truncateCharacters } from '../utils/characters.js'
 import { isDateOnlyOperator, resolveDateZone } from './dateZone.js'
+import { resolveDateTimeRangePart } from './range.js'
 
 function truncate(value: string, maxLength: number): string {
   return truncateCharacters(value, maxLength)
@@ -38,6 +39,21 @@ export function formatDateAbsoluteCompact(unixSeconds: number, locale: string, t
   }, locale, timeZone || undefined)
 }
 
+/**
+ * 日期区间的读法：两端各自在 `timeZone`（没给就是 UTC）里是哪一天，和区间编辑器读的一致。
+ * 「现在」和相对的一端先落到具体时刻；两端共有的字段只写一次，同一天只写一天。
+ * `canReadClock` 为假（服务端、hydration 那一趟）时，带「现在」或相对端的区间没有读法，返回 null，
+ * 以免服务端和浏览器写出不同的日子。
+ */
+export function formatDateRange(range: DateTimeRange, locale: string, timeZone?: string, calendar: CalendarSystem = 'gregory', canReadClock = true): string | null {
+  const readsClock = range.start.type !== 'ABSOLUTE' || range.end.type !== 'ABSOLUTE'
+  if (readsClock && !canReadClock)
+    return null
+  const nowSeconds = readsClock ? Date.now() / 1000 : 0
+  const [start, end] = [range.start, range.end].map(part => new Date(resolveDateTimeRangePart(part, nowSeconds) * 1000)) as [Date, Date]
+  return formatCalendarInstantRange(calendar, start, end, { year: 'numeric', month: 'short', day: 'numeric' }, locale, resolveDateZone(timeZone, true))
+}
+
 function joinOrCount(labels: readonly string[], maxLength: number, countLabel: (count: number) => string): string {
   if (labels.length === 0)
     return ''
@@ -57,6 +73,7 @@ export function formatFilterValue(
   locale: string,
   timeZone?: string,
   calendar: CalendarSystem = 'gregory',
+  canReadClock = true,
 ): string {
   switch (filterValue.type) {
     case 'empty':
@@ -90,8 +107,10 @@ export function formatFilterValue(
       )
     case 'date_relative':
       return filterValue.value
-    case 'date_range':
-      return messages.dateRange
+    case 'date_range': {
+      const days = formatDateRange(filterValue.value, locale, timeZone, calendar, canReadClock)
+      return days == null ? messages.dateRange : truncate(days, maxLength)
+    }
     case 'custom':
       return truncate(operatorValue.type === 'custom' ? operatorValue.getString(filterValue.value) : filterValue.value, maxLength)
     case 'nested':

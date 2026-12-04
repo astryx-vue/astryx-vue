@@ -14,6 +14,8 @@ export interface SheetFilterTextContext {
   locale: string
   timeZone?: string
   calendar: CalendarSystem
+  /** 服务端和 hydration 那一趟为假：带「现在」或相对端的日期区间先读作「日期范围」。默认能读。 */
+  canReadClock?: boolean
 }
 
 export interface SheetFilterParts {
@@ -39,7 +41,7 @@ export function describeSheetFilterParts(filter: PowerSearchFilter, context: She
     const relative = filter.value.value
     return { label, value: buildRelativeDateOptions(operator.value, context.sheet).find(option => option.value === relative)?.label ?? relative }
   }
-  const value = formatFilterValue(operator.value, filter.value, Number.MAX_SAFE_INTEGER, context.messages, context.locale, context.timeZone, context.calendar)
+  const value = formatFilterValue(operator.value, filter.value, Number.MAX_SAFE_INTEGER, context.messages, context.locale, context.timeZone, context.calendar, context.canReadClock)
   return { label, value: value || null }
 }
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { powerSearchMessages } from '../locale/messages/power-search.js'
 import { characterCount } from '../utils/characters.js'
 import { formatFilterValue } from './format.js'
@@ -42,5 +42,46 @@ describe('formatFilterValue date_absolute', () => {
     )
     expect(out).toContain('Mar 10, 2026')
     expect(out).toMatch(/12:00\s?AM/)
+  })
+})
+
+describe('formatFilterValue date_range', () => {
+  const operator = { type: 'date_range' } as const
+  const abs = (unixSeconds: number) => ({ type: 'ABSOLUTE', unixSeconds }) as const
+  const value = (start: number, end: number) => ({ type: 'date_range', value: { start: abs(start), end: abs(end) } }) as const
+  const march9 = Date.UTC(2026, 2, 9) / 1000
+  const read = (filter: Parameters<typeof formatFilterValue>[1], timeZone?: string, canReadClock?: boolean) =>
+    // Intl 在区间的短横两侧写窄空格，统一成普通空格再比。
+    formatFilterValue(operator, filter, 80, powerSearchMessages.en, 'en', timeZone, 'gregory', canReadClock).replace(/\s/g, ' ')
+
+  it('reads the two days, sharing the fields they have in common', () => {
+    expect(read(value(march9, march9 + 86400 + 86399))).toBe('Mar 9 – 10, 2026')
+  })
+
+  it('reads one day once when both ends fall on it', () => {
+    expect(read(value(march9, march9 + 86399))).toBe('Mar 9, 2026')
+  })
+
+  it('reads the days in the given zone, and as UTC days without one', () => {
+    const tokyoStart = Date.UTC(2026, 2, 9, 15) / 1000
+    expect(read(value(tokyoStart, tokyoStart + 86399), 'Asia/Tokyo')).toBe('Mar 10, 2026')
+    expect(read(value(tokyoStart, tokyoStart + 86399))).toBe('Mar 9 – 10, 2026')
+  })
+
+  it('resolves a now or relative end to its day', () => {
+    const range = { type: 'date_range', value: { start: abs(march9), end: { type: 'NOW' } } } as const
+    vi.useFakeTimers({ now: Date.UTC(2026, 2, 12, 8) })
+    try {
+      expect(read(range)).toBe('Mar 9 – 12, 2026')
+    }
+    finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('reads "date range" for a clock-reading range when the clock cannot be read', () => {
+    const range = { type: 'date_range', value: { start: abs(march9), end: { type: 'NOW' } } } as const
+    expect(read(range, undefined, false)).toBe('date range')
+    expect(read(value(march9, march9 + 86399), undefined, false)).toBe('Mar 9, 2026')
   })
 })
