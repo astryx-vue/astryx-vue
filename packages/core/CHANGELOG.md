@@ -1,5 +1,31 @@
 # @astryx-vue/core
 
+## 0.43.4
+
+### Patch Changes
+
+- [#704](https://github.com/astryx-vue/astryx-vue/pull/704) [`f7c1a86`](https://github.com/astryx-vue/astryx-vue/commit/f7c1a86654c7fff8030a1684dc101a8b603e503b) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - SegmentedControl 的分段标签、Outline 的条目、ChatToolCalls 的工具名和目标、Chat 触发菜单的默认条目标签，截短时按文字自己的方向截：右到左页面上的拉丁标签、左到右页面上的希伯来文或阿拉伯文标签都保留开头，两种文字混排的沿用页面方向。
+
+- [#698](https://github.com/astryx-vue/astryx-vue/pull/698) [`56b84f5`](https://github.com/astryx-vue/astryx-vue/commit/56b84f57c774caa3796e9c3c181d6c95f01a56f0) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - DropdownMenu 的自定义触发控件用 `aria-labelledby` 给自己命名时，打开的菜单也指向同一组 id，读屏念出「Project actions」这样的菜单名，而不是没有名字的菜单。
+
+- [#704](https://github.com/astryx-vue/astryx-vue/pull/704) [`f7c1a86`](https://github.com/astryx-vue/astryx-vue/commit/f7c1a86654c7fff8030a1684dc101a8b603e503b) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 右到左页面上，字段的标签、描述和状态文字里没有右到左字母时保持写下的顺序（`Prefix https://`、`+3` 不再显示成 `//:Prefix https`、`3+`），文字放进一个 `dir="ltr"` 的内层 span，对齐和标记仍跟页面；隐藏的标签原样输出；Selector、MultiSelector 状态图标的提示文字同样保持写下的顺序。
+
+- [#698](https://github.com/astryx-vue/astryx-vue/pull/698) [`56b84f5`](https://github.com/astryx-vue/astryx-vue/commit/56b84f57c774caa3796e9c3c181d6c95f01a56f0) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - `firstCharacter` 对大多数拉丁文名字不再走字素分割，Avatar 取首字母更省；结果不变。
+
+- [#698](https://github.com/astryx-vue/astryx-vue/pull/698) [`56b84f5`](https://github.com/astryx-vue/astryx-vue/commit/56b84f57c774caa3796e9c3c181d6c95f01a56f0) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 触屏上，紧挨着 TextInput、NumberInput、Selector 的按钮，热区停在输入框外框的边上，不再伸进外框的内边距；输入框里的清除按钮和输入框照常分热区。
+
+- [#698](https://github.com/astryx-vue/astryx-vue/pull/698) [`56b84f5`](https://github.com/astryx-vue/astryx-vue/commit/56b84f57c774caa3796e9c3c181d6c95f01a56f0) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 触屏上，控件旁边的邻居被禁用、在 inert 区域里、`pointer-events: none` 或被隐藏时，点在控件放大热区上的一下不再被吞掉；透明的控件照样算邻居。
+
+- [#704](https://github.com/astryx-vue/astryx-vue/pull/704) [`f7c1a86`](https://github.com/astryx-vue/astryx-vue/commit/f7c1a86654c7fff8030a1684dc101a8b603e503b) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - MultiSelector 的 labels 触发器按当前语言连接已选标签，`+N` 放在列表最后；每个标签和 `+N` 各自隔开排，两种方向的标签不再把逗号或 `+2` 拉进别人的一段，`+N` 取语言的方向。
+
+- [#698](https://github.com/astryx-vue/astryx-vue/pull/698) [`56b84f5`](https://github.com/astryx-vue/astryx-vue/commit/56b84f57c774caa3796e9c3c181d6c95f01a56f0) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 从渲染内容读出的名字照页面上的样子连：Table 函数式列头的调整列宽把手名称、List 重排播报里带标记的行标签，行内标记不拆词，块级内容（包括被行内元素包着的）和旁边的文字隔开。
+
+- [#705](https://github.com/astryx-vue/astryx-vue/pull/705) [`d7fbdab`](https://github.com/astryx-vue/astryx-vue/commit/d7fbdab2f769e163dd5af789758600111070a8b3) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Selector 和 MultiSelector 的底部弹层改为按需加载：只用锚定浮层的页面不再加载 BottomSheet，会用底部弹层时挂载后先加载好；加载完成前列表不会先在页面上露出来。
+
+- [#698](https://github.com/astryx-vue/astryx-vue/pull/698) [`56b84f5`](https://github.com/astryx-vue/astryx-vue/commit/56b84f57c774caa3796e9c3c181d6c95f01a56f0) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - BottomSheet 里手指按在 `touch-action` 不允许单指平移的内容上（`none`、`pinch-zoom`）时，面板不再跟着拖动，那段内容保留自己的手势；允许任一方向平移的内容照旧能拉动面板。
+
+- [#704](https://github.com/astryx-vue/astryx-vue/pull/704) [`f7c1a86`](https://github.com/astryx-vue/astryx-vue/commit/f7c1a86654c7fff8030a1684dc101a8b603e503b) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - TimeInput、DateTimeInput 的时间和日期文字按格式化它们的语言的方向排：英文时间在右到左页面上仍是 "9:00 AM"，`he-IL` 的时间在左到右页面上也从右往左读；输入框上显式的 `dir` 优先，对齐和图标位置仍跟页面。
+
 ## 0.43.3
 
 ### Patch Changes
