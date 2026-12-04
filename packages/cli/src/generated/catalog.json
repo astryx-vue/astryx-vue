@@ -2641,7 +2641,7 @@
           },
           {
             "heading": "Native attributes",
-            "text": "Apart from the props above, native attributes fall through to the menu panel element:\n\n- HTML and <code>data-*</code> attributes.\n- <code>aria-*</code> attributes.\n- <code>class</code> and <code>style</code>.\n\nThe panel carries a generated <code>id</code> that the trigger's <code>aria-controls</code> points at. Passing <code>id</code> explicitly replaces both that generated id and the value of <code>aria-controls</code>, so the two cannot drift apart. Passing <code>aria-label</code> or <code>aria-labelledby</code> overrides the menu's default name, which comes from the trigger button's label, or from the control itself when the <code>trigger</code> slot is used.\n\nThe trigger button carries <code>aria-haspopup=\"menu\"</code>, <code>aria-expanded</code> and <code>aria-controls</code>. It sits inside a <code>span.astryx-dropdown-menu-trigger</code> that anchors the panel."
+            "text": "Apart from the props above, native attributes fall through to the menu panel element:\n\n- HTML and <code>data-*</code> attributes.\n- <code>aria-*</code> attributes.\n- <code>class</code> and <code>style</code>.\n\nThe panel carries a generated <code>id</code> that the trigger's <code>aria-controls</code> points at. Passing <code>id</code> explicitly replaces both that generated id and the value of <code>aria-controls</code>, so the two cannot drift apart. Passing <code>aria-label</code> or <code>aria-labelledby</code> overrides the menu's default name, which comes from the trigger button's label, or from the control itself when the <code>trigger</code> slot is used. When that control names itself with its own <code>aria-labelledby</code> and those ids resolve to text, the menu points at the same ids.\n\nThe trigger button carries <code>aria-haspopup=\"menu\"</code>, <code>aria-expanded</code> and <code>aria-controls</code>. It sits inside a <code>span.astryx-dropdown-menu-trigger</code> that anchors the panel."
           }
         ],
         "zh": [
@@ -2659,7 +2659,7 @@
           },
           {
             "heading": "原生属性",
-            "text": "除下表列出的属性外，其余原生属性会落到菜单浮层元素上：\n\n- HTML 属性、<code>data-*</code> 属性。\n- <code>aria-*</code> 属性。\n- <code>class</code>、<code>style</code>。\n\n菜单元素默认带一个生成的 <code>id</code>，触发按钮的 <code>aria-controls</code> 指向它。显式传入 <code>id</code> 会同时替换这个生成的 id 和 <code>aria-controls</code> 的值，两者不会脱节。传入 <code>aria-label</code> 或 <code>aria-labelledby</code> 会覆盖菜单默认的名称（默认取自触发按钮的文字，自定义触发控件时则指向控件自身）。\n\n触发按钮上会带上 <code>aria-haspopup=\"menu\"</code>、<code>aria-expanded</code> 和 <code>aria-controls</code>；触发按钮外层是一个用于定位的 <code>span.astryx-dropdown-menu-trigger</code>。"
+            "text": "除下表列出的属性外，其余原生属性会落到菜单浮层元素上：\n\n- HTML 属性、<code>data-*</code> 属性。\n- <code>aria-*</code> 属性。\n- <code>class</code>、<code>style</code>。\n\n菜单元素默认带一个生成的 <code>id</code>，触发按钮的 <code>aria-controls</code> 指向它。显式传入 <code>id</code> 会同时替换这个生成的 id 和 <code>aria-controls</code> 的值，两者不会脱节。传入 <code>aria-label</code> 或 <code>aria-labelledby</code> 会覆盖菜单默认的名称（默认取自触发按钮的文字，自定义触发控件时则指向控件自身；控件用自己的 <code>aria-labelledby</code> 命名、并且指向的文字不为空时，菜单直接指向那些 id）。\n\n触发按钮上会带上 <code>aria-haspopup=\"menu\"</code>、<code>aria-expanded</code> 和 <code>aria-controls</code>；触发按钮外层是一个用于定位的 <code>span.astryx-dropdown-menu-trigger</code>。"
           }
         ]
       },
