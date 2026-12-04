@@ -1,12 +1,18 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { useAppShellMobile } from '../composables/useAppShellMobile.js'
 import { provideLayoutContainer, useLayoutContainer, useLayoutDividers } from '../Layout/context.js'
 import Layout from '../Layout/Layout.vue'
+import { loadMobileNavDrawer } from '../MobileNav/lazyMobileNav.js'
 import SideNav from '../SideNav/SideNav.vue'
 import SideNavHeading from '../SideNav/SideNavHeading.vue'
 import AppShell from './AppShell.vue'
+
+// 抽屉按需加载：先加载好，测试里一打开就有。
+beforeAll(async () => {
+  await loadMobileNavDrawer()
+})
 
 enableAutoUnmount(afterEach)
 

@@ -6,7 +6,8 @@ import { useAppShellMobile } from '../composables/useAppShellMobile.js'
 import { useMediaQuery } from '../composables/useMediaQuery.js'
 import { useComponentMessages } from '../locale/context.js'
 import { navMessages } from '../locale/messages/nav.js'
-import MobileNav from '../MobileNav/MobileNav.vue'
+import { loadedMobileNav } from '../MobileNav/lazyMobileNav.js'
+import MobileNavDrawer from '../MobileNav/MobileNavDrawer.vue'
 import MobileNavScope from '../MobileNav/MobileNavScope.vue'
 import MobileNavToggle from '../MobileNav/MobileNavToggle.vue'
 import '../../styles/top-nav.css'
@@ -92,7 +93,8 @@ const label = computed(() => props.label || messages.value.nav.topNav)
       <MobileNavToggle v-else-if="ownsDrawer && hasDrawer()" v-model:is-open="mobileOpen" :controls="drawerId" />
     </div>
   </nav>
-  <Teleport v-if="shellCompact && hasDrawer()" defer :to="`#${shell.mobileNavId}-items`">
+  <!-- 外壳的抽屉加载完才有投放点：加载前抽屉位只是空的占位 dialog。 -->
+  <Teleport v-if="shellCompact && hasDrawer() && loadedMobileNav" defer :to="`#${shell.mobileNavId}-items`">
     <MobileNavScope :close="shell.closeMobileNav">
       <div class="astryx-top-nav__drawer">
         <slot name="start" />
@@ -101,7 +103,7 @@ const label = computed(() => props.label || messages.value.nav.topNav)
       </div>
     </MobileNavScope>
   </Teleport>
-  <MobileNav
+  <MobileNavDrawer
     v-if="ownsDrawer && hasDrawer()"
     :id="drawerId"
     v-model:is-open="mobileOpen"
@@ -112,5 +114,5 @@ const label = computed(() => props.label || messages.value.nav.topNav)
       <slot />
       <slot name="center" />
     </div>
-  </MobileNav>
+  </MobileNavDrawer>
 </template>
