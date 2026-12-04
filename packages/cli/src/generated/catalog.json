@@ -51360,12 +51360,12 @@
       "importPath": "@astryx-vue/core/NavItem",
       "exportName": "NavIcon",
       "summary": {
-        "en": "`NavIcon` is a circular icon container with an accent-colored background. Use it in navigation headers such as `TopNavHeading` and `PageNavHeader` to visually identify a section or application.",
-        "zh": "`NavIcon` 是一个圆形底、带强调色的图标容器。放在 `TopNavHeading`、`PageNavHeader` 这类导航标题里，让人一眼认出这是哪个分区或哪个应用。"
+        "en": "`NavIcon` is a circular icon container with an accent-colored background. Use it in navigation headers such as `TopNavHeading` and `SideNavHeading` to visually identify a section or application.",
+        "zh": "`NavIcon` 是一个圆形底、带强调色的图标容器。放在 `TopNavHeading`、`SideNavHeading` 这类导航标题里，让人一眼认出这是哪个分区或哪个应用。"
       },
       "usage": {
-        "en": "`NavIcon` is a circular icon container with an accent-colored background. Use it in navigation headers such as `TopNavHeading` and `PageNavHeader` to visually identify a section or application.\n\n```ts\nimport { NavIcon } from '@astryx-vue/core/NavItem'\n```\n\nPass a CSS icon class through `iconClass`, or put the icon element itself in the default slot.",
-        "zh": "`NavIcon` 是一个圆形底、带强调色的图标容器。放在 `TopNavHeading`、`PageNavHeader` 这类导航标题里，让人一眼认出这是哪个分区或哪个应用。\n\n```ts\nimport { NavIcon } from '@astryx-vue/core/NavItem'\n```\n\n图标可以用 `iconClass` 传一个 CSS 图标类，也可以把图标元素直接放进默认插槽。"
+        "en": "`NavIcon` is a circular icon container with an accent-colored background. Use it in navigation headers such as `TopNavHeading` and `SideNavHeading` to visually identify a section or application.\n\n```ts\nimport { NavIcon } from '@astryx-vue/core/NavItem'\n```\n\nPass a CSS icon class through `iconClass`, or put the icon element itself in the default slot.",
+        "zh": "`NavIcon` 是一个圆形底、带强调色的图标容器。放在 `TopNavHeading`、`SideNavHeading` 这类导航标题里，让人一眼认出这是哪个分区或哪个应用。\n\n```ts\nimport { NavIcon } from '@astryx-vue/core/NavItem'\n```\n\n图标可以用 `iconClass` 传一个 CSS 图标类，也可以把图标元素直接放进默认插槽。"
       },
       "practices": {
         "en": [
@@ -51376,6 +51376,10 @@
           {
             "guidance": "Do",
             "text": "Pass an `Icon` or similarly sized icon component to ensure proper proportions."
+          },
+          {
+            "guidance": "Do",
+            "text": "Decide what assistive technology announces: without `label`, `NavIcon` is hidden from screen readers and the heading's text names the section; with `label` it is announced as an image with that name."
           },
           {
             "guidance": "Don't",
@@ -51390,6 +51394,10 @@
           {
             "guidance": "推荐",
             "text": "传 `Icon`，或尺寸接近的图标组件，比例才不会变形。"
+          },
+          {
+            "guidance": "推荐",
+            "text": "想清楚读屏读什么：不传 `label` 时 `NavIcon` 对读屏隐藏，由标题文字说明是哪个分区；传了 `label` 就作为一张有这个名字的图片读出来。"
           },
           {
             "guidance": "避免",
@@ -52397,6 +52405,10 @@
             "text": "Do"
           },
           {
+            "guidance": "Do",
+            "text": "Do"
+          },
+          {
             "guidance": "Don't",
             "text": "Don't"
           },
@@ -52421,6 +52433,10 @@
           {
             "guidance": "推荐",
             "text": "每一页都有自己的地址时传 `getPageHref`，这样页面可以在新标签页打开、可以复制地址。"
+          },
+          {
+            "guidance": "推荐",
+            "text": "一个页面里有不止一个分页时，给每个分页不同的 `label`，读屏用户才分得清这几个导航区。"
           },
           {
             "guidance": "避免",
@@ -52453,13 +52469,19 @@
                 "name": "`total`",
                 "type": "`number`",
                 "default": "`0`",
-                "description": "Total number of items."
+                "description": "Total number of items. Used to calculate the page count when `totalPages` is not given."
               },
               {
                 "name": "`totalItems`",
                 "type": "`number`",
                 "default": "—",
-                "description": "Total number of items, the original name for `total`. Wins over `total` and `totalPages` when both are set."
+                "description": "Total number of items, the original name for `total`. Wins over `total`. Used to calculate the page count when `totalPages` is not given; with both, it is only the count the total shows."
+              },
+              {
+                "name": "`totalPages`",
+                "type": "`number`",
+                "default": "—",
+                "description": "Total number of pages. Use it when you know the page count but not the item count, as with dots. Takes precedence over `totalItems` and `total` if both are given."
               },
               {
                 "name": "`label`",
@@ -52592,13 +52614,19 @@
                 "name": "`total`",
                 "type": "`number`",
                 "default": "`0`",
-                "description": "总条目数。"
+                "description": "总条目数。没给 `totalPages` 时用来算页数。"
               },
               {
                 "name": "`totalItems`",
                 "type": "`number`",
                 "default": "—",
-                "description": "总条目数，`total` 的原版名字。同时设置时优先于 `total` 和 `totalPages`。"
+                "description": "总条目数，`total` 的原版名字，优先于 `total`。没给 `totalPages` 时用来算页数；两个都给时只用于显示总数。"
+              },
+              {
+                "name": "`totalPages`",
+                "type": "`number`",
+                "default": "—",
+                "description": "总页数。知道页数、不知道条目数时用，例如圆点。和 `totalItems`、`total` 同时给时，页数以它为准。"
               },
               {
                 "name": "`label`",

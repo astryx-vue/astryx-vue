@@ -156,4 +156,9 @@
       animation-duration: 0.01ms;
     }
   }
+
+  /* 主题对所有人减少动效时，抽屉同样直接滑到位。 */
+  :where([data-astryx-reduced-motion]) .astryx-mobile-nav__drawer {
+    animation-duration: 0.01ms;
+  }
 }

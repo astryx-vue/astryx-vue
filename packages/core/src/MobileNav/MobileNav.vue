@@ -9,6 +9,7 @@ import { provideLayerDepth } from '../layer/layerDepth.js'
 import { resetLayerScopedContext } from '../layer/scopedProvide.js'
 import { useComponentMessages } from '../locale/context.js'
 import { navMessages } from '../locale/messages/nav.js'
+import { themeReducesMotion } from '../motion/reducedMotionMark.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import { resolveAutoSide } from './autoSide.js'
 import { mobileNavCloseKey, mobileNavKey } from './context.js'
@@ -94,7 +95,10 @@ function finishClose(dialog: HTMLDialogElement): void {
   closing.value = false
 }
 
+/** 关闭时不等滑出：系统设置减少动效，或者抽屉所在的主题对所有人减少动效。 */
 function reduceMotion(): boolean {
+  if (themeReducesMotion(dialogRef.value))
+    return true
   return typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches
