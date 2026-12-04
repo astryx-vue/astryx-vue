@@ -42,6 +42,7 @@ import { HStack, Stack, StackItem, VStack } from '@astryx-vue/core/Stack'
 | <Badge variant="success">Do</Badge> | Use the gap prop for spacing between items; don't add margins manually. |
 | <Badge variant="success">Do</Badge> | Use StackItem with size="fill" to make one item stretch and fill the leftover space. |
 | <Badge variant="error">Don't</Badge> | Nest stacks inside stacks; try wrap="wrap" first to let items flow to the next line. |
+| <Badge variant="error">Don't</Badge> | Use Stack for a layout of rows and columns together; use Grid for two-dimensional layout. |
 
 ## Examples
 
