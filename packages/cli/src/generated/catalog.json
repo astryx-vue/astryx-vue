@@ -61346,18 +61346,6 @@
                 "description": "Older name of `autoHideDuration`. Both work; `autoHideDuration` wins."
               },
               {
-                "name": "`uniqueID`",
-                "type": "`string`",
-                "default": "-",
-                "description": "Identity shared by toasts that collapse into one."
-              },
-              {
-                "name": "`collisionBehavior`",
-                "type": "`'ignore' | 'overwrite'`",
-                "default": "`'overwrite'`",
-                "description": "What happens when a toast reuses a visible `uniqueID`."
-              },
-              {
                 "name": "`endContent`",
                 "type": "`Component`",
                 "default": "-",
@@ -61368,12 +61356,6 @@
                 "type": "`(reason: 'auto' | 'manual') => void`",
                 "default": "-",
                 "description": "Runs when the toast is dismissed from inside the card: the timer, the close button, or custom content. Options for `useToast()` only."
-              },
-              {
-                "name": "`onHide`",
-                "type": "`(reason: 'auto' | 'manual') => void`",
-                "default": "-",
-                "description": "Runs when the toast is removed, however it was dismissed, including the dismiss function returned by `useToast()`. Options for `useToast()` only."
               }
             ]
           },
@@ -61430,18 +61412,6 @@
                 "description": "`autoHideDuration` 的旧名字，写哪个都行，同名时以 `autoHideDuration` 为准。"
               },
               {
-                "name": "`uniqueID`",
-                "type": "`string`",
-                "default": "-",
-                "description": "用来把同一条提示合并成一个的标识。"
-              },
-              {
-                "name": "`collisionBehavior`",
-                "type": "`'ignore' | 'overwrite'`",
-                "default": "`'overwrite'`",
-                "description": "屏幕上已有同 `uniqueID` 的提示时怎么办。"
-              },
-              {
                 "name": "`endContent`",
                 "type": "`Component`",
                 "default": "-",
@@ -61452,12 +61422,6 @@
                 "type": "`(reason: 'auto' | 'manual') => void`",
                 "default": "-",
                 "description": "卡片自己关掉提示时触发：计时器、关闭按钮或自定义内容。`useToast()` 的参数里使用。"
-              },
-              {
-                "name": "`onHide`",
-                "type": "`(reason: 'auto' | 'manual') => void`",
-                "default": "-",
-                "description": "提示被移除时触发，包括用 `useToast()` 返回的函数关掉的情况。`useToast()` 的参数里使用。"
               }
             ]
           },
