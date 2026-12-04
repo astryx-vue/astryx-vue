@@ -1,7 +1,7 @@
 import type { SelectableCardProps } from '@astryx-vue/core'
 import type { InjectionKey } from 'vue'
 
-export type SelectableCardGroupSelectionMode = 'single' | 'multiple'
+export type SelectableCardGroupType = 'single' | 'multiple'
 export type SelectableCardGroupOrientation = 'horizontal' | 'vertical'
 
 export interface SelectableCardGroupProps {
@@ -12,11 +12,11 @@ export interface SelectableCardGroupProps {
   /** 标签下方的说明，和组关联。 */
   description?: string
   /**
-   * 选择方式。`single` 是单选组（一个 Tab 停靠点、方向键切换、读出「第 2 项，共 3 项」），
+   * 选择方式，和 core 里各种组的 `type` 一样。`single` 是单选组（一个 Tab 停靠点、方向键切换、读出「第 2 项，共 3 项」），
    * `multiple` 是一组复选框。
    * @default 'single'
    */
-  selectionMode?: SelectableCardGroupSelectionMode
+  type?: SelectableCardGroupType
   /**
    * 选中的卡片值。`single` 下是一个值，还没选时为 `null`；`multiple` 下是值的数组。
    * 用 `v-model` 绑定。
