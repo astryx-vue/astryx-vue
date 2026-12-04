@@ -46,6 +46,8 @@ const options = [
 
 方向键上下移动高亮项，Home 和 End 跳到首尾，Enter 选中当前项，Escape 关闭列表。搜索框打开后，方向键和回车作用在搜索框上，空格仍用于输入。
 
+角色沿用 WAI-ARIA APG 的 [select-only combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/) 示例：触发器是 combobox，打开的列表是以标签命名的 listbox。开启 `searchable` 且字段不是只读时，combobox 换成打开后列表里的搜索框。没有可显示的选项时，弹出层是一个以标签命名的 group，空状态文字是它的内容，因为空的 listbox 不合法。用键盘按清除按钮后焦点回到触发器；用指针按下时焦点留在原处。
+
 菜单至少和触发器一样宽，选项更长时会跟着变宽。组件自带文案默认是英文，调用 `provideAstryxLocale('zh-CN')` 后改为中文。文档页会按当前语言自动提供。
 
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { StyleValue } from 'vue'
 import type { SideNavItemCollapsible, SideNavItemEmits, SideNavItemProps, SideNavItemSlots } from './types.js'
-import { computed, getCurrentInstance, provide, ref, useAttrs, useId, useSlots } from 'vue'
+import { computed, getCurrentInstance, provide, ref, shallowRef, useAttrs, useId, useSlots } from 'vue'
 import { hasSlotContent } from '../composables/internal/slotContent.js'
 import Icon from '../Icon/Icon.vue'
 import { useComponentMessages } from '../locale/context.js'
@@ -90,7 +90,14 @@ const rowStyle = computed<StyleValue>(() => [
 function setNested(next: boolean): void {
   if (config.value.isCollapsed === undefined)
     localNested.value = next
+  config.value.onCollapsedChange?.(next)
 }
+
+/**
+ * 收起的轨道上带下级的项：键盘把焦点移到它上面时，和叶子项一样显示名字的提示。
+ * 悬停打开的是弹出层，不显示提示；弹出层打开时提示收起。
+ */
+const isGroupLabelShown = shallowRef(false)
 
 function toggleNested(): void {
   setNested(!nestedCollapsed.value)
@@ -156,24 +163,33 @@ const toggleLabel = computed(() =>
       :label="messages.nav.submenu(label)"
     >
       <template #trigger="{ isOpen, panelId }">
-        <button
-          type="button"
-          class="astryx-nav-item astryx-nav-item--block astryx-nav-item--icon-only"
-          v-bind="{ [SIDE_NAV_ROW_ATTRIBUTE]: 'kept' }"
-          :class="[
-            `astryx-nav-item--${size}`,
-            { 'astryx-nav-item--selected': isSelected },
-          ]"
-          :aria-expanded="isOpen ? 'true' : 'false'"
-          :aria-controls="panelId"
-          aria-haspopup="menu"
-          :aria-label="accessibleLabel"
+        <Tooltip
+          :content="label"
+          placement="end"
+          :is-open="isGroupLabelShown && !isOpen"
+          @open-change="isGroupLabelShown = $event"
         >
-          <span class="astryx-nav-item__icon" aria-hidden="true">
-            <span v-if="iconClass" class="astryx-nav-item__glyph" :class="isSelected && selectedIconClass ? selectedIconClass : iconClass" />
-            <slot v-else name="icon" />
-          </span>
-        </button>
+          <button
+            v-bind="{ ...attrs, [SIDE_NAV_ROW_ATTRIBUTE]: 'kept' }"
+            type="button"
+            class="astryx-nav-item astryx-nav-item--block astryx-nav-item--icon-only"
+            :class="[
+              `astryx-nav-item--${size}`,
+              { 'astryx-nav-item--selected': isSelected },
+            ]"
+            :style="rowStyle"
+            :aria-expanded="isOpen ? 'true' : 'false'"
+            :aria-controls="panelId"
+            aria-haspopup="menu"
+            :aria-label="accessibleLabel"
+            @blur="isGroupLabelShown = false"
+          >
+            <span class="astryx-nav-item__icon" aria-hidden="true">
+              <span v-if="iconClass" class="astryx-nav-item__glyph" :class="isSelected && selectedIconClass ? selectedIconClass : iconClass" />
+              <slot v-else name="icon" />
+            </span>
+          </button>
+        </Tooltip>
       </template>
       <template #default>
         <div class="astryx-side-nav-item__popover" role="group" :aria-label="label">

@@ -197,4 +197,9 @@
       transition: none;
     }
   }
+
+  /* 主题对所有人减少动效时箭头的旋转同样立刻落定。 */
+  :where([data-astryx-reduced-motion]) .astryx-collapsible-chevron {
+    transition: none;
+  }
 }

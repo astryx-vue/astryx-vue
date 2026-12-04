@@ -14,9 +14,9 @@ const addOns = [
 // 附加项可以同时开几个：每张卡片是一个复选框，各自开关。
 const selected = ref(new Set(['backups']))
 
-function toggle(id: string, isNow: boolean) {
+function toggle(id: string, isSelected: boolean) {
   const next = new Set(selected.value)
-  if (isNow)
+  if (isSelected)
     next.add(id)
   else
     next.delete(id)
@@ -32,7 +32,7 @@ function toggle(id: string, isNow: boolean) {
       :label="addOn.name"
       :is-selected="selected.has(addOn.id)"
       :width="180"
-      @change="toggle(addOn.id, $event)"
+      @update:is-selected="toggle(addOn.id, $event)"
     >
       <Stack direction="vertical" :gap="1">
         <Heading :level="4">

@@ -15,6 +15,32 @@ function visibleText(element: Element): string {
   return (copy.textContent ?? '').replace(/\s+/g, ' ').trim()
 }
 
+/** `element` 用自己的 `aria-labelledby` 指向的文字；没有一个 id 指到非空文字时为 `undefined`。 */
+export function labelledByText(element: HTMLElement): string | undefined {
+  const labelledBy = element.getAttribute('aria-labelledby')
+  if (labelledBy == null || labelledBy.trim() === '')
+    return undefined
+  const text = labelledBy
+    .trim()
+    .split(/\s+/)
+    .map(id => element.ownerDocument.getElementById(id))
+    .filter((node): node is HTMLElement => node != null)
+    .map(visibleText)
+    .join(' ')
+    .trim()
+  return text === '' ? undefined : text
+}
+
+/**
+ * `element` 用 `aria-labelledby` 给自己命名、而且指向的文字不为空时，那串 id；
+ * 悬空或指到空文字的引用什么也不命名，元素仍用别处来的名字。
+ */
+export function readNameReference(element: HTMLElement | null): string | undefined {
+  if (element == null || labelledByText(element) == null)
+    return undefined
+  return element.getAttribute('aria-labelledby')?.trim()
+}
+
 /**
  * 自定义触发器给它所开菜单的名字，按顺序取：自己的 `aria-labelledby` 指向的文字、
  * `aria-label`、表单控件的 `<label>`、input 按钮的 value、自己的文字、`title`。
@@ -22,18 +48,9 @@ function visibleText(element: Element): string {
 export function readAccessibleName(element: HTMLElement | null): string | undefined {
   if (element == null)
     return undefined
-  const labelledBy = element.getAttribute('aria-labelledby')
-  if (labelledBy != null && labelledBy.trim() !== '') {
-    const text = labelledBy
-      .split(/\s+/)
-      .map(id => element.ownerDocument.getElementById(id))
-      .filter((node): node is HTMLElement => node != null)
-      .map(visibleText)
-      .join(' ')
-      .trim()
-    if (text !== '')
-      return text
-  }
+  const labelledBy = labelledByText(element)
+  if (labelledBy != null)
+    return labelledBy
   const label = element.getAttribute('aria-label')?.trim()
   if (label)
     return label

@@ -199,6 +199,26 @@ describe('mobile-nav', () => {
     }
   })
 
+  it('closes without a delay under a theme that reduces motion for everyone', async () => {
+    document.documentElement.setAttribute('data-astryx-reduced-motion', '')
+    try {
+      const wrapper = mount(MobileNav, {
+        attachTo: document.body,
+        props: { isOpen: true },
+      })
+      await nextTick()
+      await wrapper.setProps({ isOpen: false })
+      await nextTick()
+
+      expect(wrapper.get('dialog').attributes('open')).toBeUndefined()
+      expect(wrapper.get('dialog').classes()).not.toContain('astryx-mobile-nav--closing')
+      wrapper.unmount()
+    }
+    finally {
+      document.documentElement.removeAttribute('data-astryx-reduced-motion')
+    }
+  })
+
   it('lets a nested layer take Escape before the drawer closes', async () => {
     const wrapper = mount(MobileNav, {
       attachTo: document.body,

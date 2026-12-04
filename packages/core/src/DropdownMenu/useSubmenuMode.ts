@@ -1,7 +1,7 @@
 import type { ComputedRef } from 'vue'
 import type { DropdownMenuSubMenuPresentation } from './types.js'
 import type { MenuDrillIn } from './useMenuDrillIn.js'
-import { computed } from 'vue'
+import { computed, onBeforeUnmount } from 'vue'
 
 export interface UseSubmenuModeOptions {
   presentation: ComputedRef<DropdownMenuSubMenuPresentation>
@@ -47,6 +47,10 @@ export function useSubmenuMode(options: UseSubmenuModeOptions): {
     options.drillIn.value?.pop()
     return true
   }
+
+  // A sub-menu whose row leaves the menu, or whose last row goes, takes its
+  // open view with it: the menu shows the deepest level that is still there.
+  onBeforeUnmount(() => options.drillIn.value?.remove(options.viewId))
 
   return { closeDrill, isDrill, isOnStack, isTop, openDrill }
 }

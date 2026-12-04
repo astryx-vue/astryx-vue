@@ -1,6 +1,6 @@
 import type { UseScrollableAreaOptions } from './useScrollableArea.js'
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { attachScrollKeyboardDelegation } from './internal/scrollKeyboardDelegation.js'
 import { findNearestScrollOwner, getRegisteredScrollOwnerState } from './internal/scrollOwnerRegistry.js'
@@ -41,13 +41,50 @@ function mountArea(options: UseScrollableAreaOptions, box: Box) {
 
 async function remeasure(viewport: HTMLElement): Promise<void> {
   viewport.dispatchEvent(new Event('scroll'))
-  await Promise.resolve()
+  await settle()
+}
+
+/** 等排着的微任务（尺寸通知、测量）和随后的渲染都跑完。 */
+async function settle(): Promise<void> {
+  await new Promise(resolve => setTimeout(resolve, 0))
   await nextTick()
 }
 
+/**
+ * 浏览器里尺寸观察器开始观察后，排好版就送来第一次通知。happy-dom 不送，这里补上：
+ * `autoNotify` 为假时通知攒着，由测试自己 `notifyResize()` 送。
+ */
+let autoNotify = true
+const pendingNotifications: Array<() => void> = []
+class FirstNotifyingResizeObserver {
+  constructor(private readonly callback: ResizeObserverCallback) {}
+  observe(): void {
+    const notify = (): void => this.callback([], this as unknown as ResizeObserver)
+    if (autoNotify)
+      queueMicrotask(notify)
+    else
+      pendingNotifications.push(notify)
+  }
+
+  unobserve(): void {}
+  disconnect(): void {}
+}
+
+function notifyResize(): void {
+  for (const notify of pendingNotifications.splice(0))
+    notify()
+}
+
+beforeEach(() => {
+  autoNotify = true
+  vi.stubGlobal('ResizeObserver', FirstNotifyingResizeObserver)
+})
+
 afterEach(() => {
+  pendingNotifications.length = 0
   document.body.innerHTML = ''
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 const fitting = (): Box => ({ clientWidth: 200, clientHeight: 100, scrollWidth: 200, scrollHeight: 100, scrollTop: 0, scrollLeft: 0 })
@@ -213,5 +250,25 @@ describe('焦点进入时的滚动键盘委托', () => {
     expect(viewport.getAttribute('tabindex')).toBe('0')
     detach()
     vi.useRealTimers()
+  })
+
+  it('挂载时不读布局：第一次测量等尺寸观察器的第一次通知，一直包住内容的视口除外', async () => {
+    autoNotify = false
+    const spy = vi.spyOn(window, 'getComputedStyle')
+    const { viewport } = mountArea({ label: 'Files' }, tall())
+    await settle()
+    expect(spy).not.toHaveBeenCalled()
+    expect(viewport.style.overflowY).toBe('clip')
+    notifyResize()
+    await settle()
+    expect(spy).toHaveBeenCalled()
+    expect(viewport.style.overflowY).toBe('auto')
+
+    // 一直包住内容的视口照样在挂载时量：第一帧就按量出来的状态给出 Tab 停靠点。
+    spy.mockClear()
+    const always = mountArea({ label: 'Files', stickyContainment: 'always' }, tall())
+    await settle()
+    expect(spy).toHaveBeenCalled()
+    expect(always.viewport.getAttribute('data-scrollable-block')).toBe('true')
   })
 })

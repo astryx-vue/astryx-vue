@@ -4,10 +4,12 @@ import { computed, ref, toRef, useAttrs } from 'vue'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
 import { useComponentMessages } from '../locale/context.js'
 import { outlineMessages } from '../locale/messages/outline.js'
+import { cutTextAttrs } from '../utils/textDirection.js'
 import { indentLevel } from './scrollGeometry.js'
 import { useOutlineIndicator } from './useIndicator.js'
 import { useScrollSpy } from './useScrollSpy.js'
 import '../../styles/outline.css'
+import '../../styles/cut-text.css'
 
 defineOptions({ name: 'AstryxOutline', inheritAttrs: false })
 
@@ -108,7 +110,7 @@ function onItemKeyDown(id: string, event: KeyboardEvent): void {
           @click="onClick(item.id, $event)"
           @keydown="onItemKeyDown(item.id, $event)"
         >
-          <span class="astryx-outline__label">{{ item.label }}</span>
+          <span class="astryx-outline__label" v-bind="cutTextAttrs(item.label)">{{ item.label }}</span>
         </a>
       </li>
     </ul>

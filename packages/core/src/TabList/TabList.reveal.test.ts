@@ -112,3 +112,41 @@ describe('选中下划线是 tab-indicator 部位', () => {
     expect(wrapper.get('.astryx-tab-menu').find('.astryx-tab-indicator').exists()).toBe(true)
   })
 })
+
+describe('挂载时不读布局', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('选中的标签等观察器第一次通知时才露出，挂载本身不量', async () => {
+    const callbacks: Array<() => void> = []
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback: () => void) {
+        callbacks.push(callback)
+      }
+
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    })
+    const reads = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return this.dataset.tabValue === 'b' ? box(250, 80) : box(0, 200)
+    })
+    const scrolled: ScrollToOptions[] = []
+    vi.spyOn(HTMLElement.prototype, 'scrollBy').mockImplementation(function (this: HTMLElement, options?: ScrollToOptions | number) {
+      if (this.classList.contains('astryx-tab-list__strip'))
+        scrolled.push(typeof options === 'object' && options != null ? options : {})
+    })
+
+    const wrapper = mount(TabList, { attachTo: document.body, props: { value: 'b' }, slots: { default: tabs } })
+    await nextTick()
+    expect(reads).not.toHaveBeenCalled()
+    expect(scrolled).toEqual([])
+
+    for (const callback of callbacks)
+      callback()
+    expect(scrolled.at(-1)).toEqual({ behavior: 'instant', left: 130 })
+    wrapper.unmount()
+  })
+})

@@ -12,9 +12,9 @@ const updates = [
 // 每张卡片是一个复选框，各自开关。
 const selected = ref(new Set(['digest']))
 
-function toggle(id: string, isNow: boolean) {
+function toggle(id: string, isSelected: boolean) {
   const next = new Set(selected.value)
-  if (isNow)
+  if (isSelected)
     next.add(id)
   else
     next.delete(id)
