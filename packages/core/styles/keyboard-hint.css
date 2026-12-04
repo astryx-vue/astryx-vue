@@ -20,6 +20,24 @@
     pointer-events: none;
   }
 
+  /* 提示淡入淡出 150ms。精细指针下打开「减弱动态效果」时直接出现、直接消失；手指下照常淡入淡出。 */
+  .astryx-keyboard-hint-enter-active,
+  .astryx-keyboard-hint-leave-active {
+    transition: opacity 150ms;
+  }
+
+  .astryx-keyboard-hint-enter-from,
+  .astryx-keyboard-hint-leave-to {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) and (not (pointer: coarse)) {
+    .astryx-keyboard-hint-enter-active,
+    .astryx-keyboard-hint-leave-active {
+      transition-duration: 0s;
+    }
+  }
+
   .astryx-keyboard-hint__keys {
     display: inline-flex;
     align-items: center;

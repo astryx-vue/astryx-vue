@@ -216,5 +216,18 @@ describe('emptyState', () => {
       expect(polite()).toBe('')
       inLog.unmount()
     })
+
+    it('inside a live container, reads no visibility, which forces a style update', async () => {
+      const log = document.createElement('div')
+      log.setAttribute('role', 'status')
+      document.body.append(log)
+      const checkVisibility = vi.fn(() => true)
+      Object.defineProperty(HTMLElement.prototype, 'checkVisibility', { configurable: true, value: checkVisibility })
+      const inLog = mount(EmptyState, { attachTo: log, props: { title: 'Delivered by the status' } })
+      await frame()
+      expect(checkVisibility).not.toHaveBeenCalled()
+      inLog.unmount()
+      delete (HTMLElement.prototype as { checkVisibility?: unknown }).checkVisibility
+    })
   })
 })

@@ -110,7 +110,7 @@ describe('useHotkeys：macOS 上 Option 改写了敲出的字符', () => {
     return mountComposable(() => useHotkeys(entries))
   }
 
-  it('Option+A 敲出 å 时命中 alt+a', () => {
+  it('option+A 敲出 å 时命中 alt+a', () => {
     const onPress = vi.fn()
     const { wrapper } = mountOnMac([{ keys: 'alt+a', onPress }])
     const event = press('å', { code: 'KeyA', altKey: true })
@@ -119,7 +119,7 @@ describe('useHotkeys：macOS 上 Option 改写了敲出的字符', () => {
     wrapper.unmount()
   })
 
-  it('Option 死键（带 keyCode 229 但没有拼字）也命中', () => {
+  it('option 死键（带 keyCode 229 但没有拼字）也命中', () => {
     const onPress = vi.fn()
     const { wrapper } = mountOnMac(['n', 'e', 'u', 'i', '`'].map(key => ({ keys: `alt+${key}`, onPress })))
     for (const code of ['KeyN', 'KeyE', 'KeyU', 'KeyI', 'Backquote'])
@@ -168,7 +168,7 @@ describe('useHotkeys：macOS 上 Option 改写了敲出的字符', () => {
     wrapper.unmount()
   })
 
-  it('AZERTY Mac：敲出普通字符时跟布局走，被改写时跟美式位置走', () => {
+  it('法语 AZERTY 布局的 Mac：敲出普通字符时跟布局走，被改写时跟美式位置走', () => {
     const onA = vi.fn()
     const onQ = vi.fn()
     const { wrapper } = mountOnMac([{ keys: 'alt+a', onPress: onA }, { keys: 'alt+q', onPress: onQ }])
@@ -180,7 +180,7 @@ describe('useHotkeys：macOS 上 Option 改写了敲出的字符', () => {
     wrapper.unmount()
   })
 
-  it('Option 敲出普通 ASCII 字符时按字符匹配（德语 Mac 的 Option+L 是 @）', () => {
+  it('德语 Mac 的 Option+L 敲出 @：普通 ASCII 字符按字符匹配', () => {
     const onL = vi.fn()
     const onAt = vi.fn()
     const { wrapper } = mountOnMac([{ keys: 'alt+l', onPress: onL }, { keys: 'alt+@', onPress: onAt }])

@@ -67,16 +67,19 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div
-    v-show="visible"
-    ref="hint"
-    class="astryx-keyboard-hint"
-    aria-hidden="true"
-    :style="style"
-  >
-    <span class="astryx-keyboard-hint__keys">
-      <Kbd v-for="key in keys" :key="key" :keys="key" />
-    </span>
-    <span class="astryx-keyboard-hint__label">{{ messages.keyboardHint.navigate }}</span>
-  </div>
+  <!-- 提示淡入淡出；关闭时留在原来的锚点旁边淡出，不跟着焦点挪走。 -->
+  <Transition name="astryx-keyboard-hint">
+    <div
+      v-show="visible"
+      ref="hint"
+      class="astryx-keyboard-hint"
+      aria-hidden="true"
+      :style="style"
+    >
+      <span class="astryx-keyboard-hint__keys">
+        <Kbd v-for="key in keys" :key="key" :keys="key" />
+      </span>
+      <span class="astryx-keyboard-hint__label">{{ messages.keyboardHint.navigate }}</span>
+    </div>
+  </Transition>
 </template>

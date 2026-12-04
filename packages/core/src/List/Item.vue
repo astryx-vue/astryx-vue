@@ -3,6 +3,7 @@ import type { Component, ComponentPublicInstance, CSSProperties, FunctionalCompo
 import type { ItemProps, ItemSlots } from './types.js'
 import { computed, h, provide, toRaw, toValue, useAttrs, useId, useSlots, useTemplateRef } from 'vue'
 import { useFocusAcrossSwap } from '../composables/internal/focusAcrossSwap.js'
+import { labelledControl } from '../composables/internal/interactiveAncestor.js'
 import { useInteractiveRole } from '../composables/useInteractiveRole.js'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
 import { isInLayerSurface, isLayerSurface } from '../layer/layerSurfacePress.js'
@@ -75,8 +76,19 @@ function isRenderable(value: ItemProps['label']): boolean {
   return value != null && value !== ''
 }
 
+/** 点在表单控件的 label 上，浏览器会把点击送给那个控件，这次按压归控件，不归行。 */
 function isInteractiveElement(element: Element): boolean {
-  return element.matches(INTERACTIVE_SELECTOR) && !element.matches('[aria-readonly="true"]')
+  return (element.matches(INTERACTIVE_SELECTOR) && !element.matches('[aria-readonly="true"]'))
+    || labelledControl(element) != null
+}
+
+/** `target` 到 `row` 之间有给表单控件命名的 label。 */
+function isInControlLabel(target: Element, row: Element): boolean {
+  for (let node: Element | null = target; node != null && node !== row; node = node.parentElement) {
+    if (labelledControl(node) != null)
+      return true
+  }
+  return false
 }
 
 function toElement(value: ComponentPublicInstance | HTMLElement | null): HTMLElement | null {
@@ -301,6 +313,9 @@ function handleContainerClick(event: MouseEvent): void {
   }
 
   if (target instanceof HTMLElement && target.closest(NATIVE_CONTROL_SELECTOR) != null)
+    return
+
+  if (target instanceof Element && isInControlLabel(target, event.currentTarget as Element))
     return
 
   // 打开着的 Tooltip、HoverCard 里的按下属于气泡自己。

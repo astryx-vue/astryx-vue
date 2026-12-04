@@ -1,5 +1,5 @@
 import type { ComputedRef, Ref } from 'vue'
-import { getFocusables } from '../layer/focus.js'
+import { getFocusables, isTabStop } from '../layer/focus.js'
 
 /**
  * Controls Tab can land on inside a header or footer, in DOM order.
@@ -12,7 +12,7 @@ export function tabbablesIn(region: HTMLElement | null): HTMLElement[] {
     return []
 
   return getFocusables(region).filter((element) => {
-    if (element.tabIndex < 0)
+    if (!isTabStop(element))
       return false
     let node: HTMLElement | null = element
     while (node != null && node !== region.parentElement) {

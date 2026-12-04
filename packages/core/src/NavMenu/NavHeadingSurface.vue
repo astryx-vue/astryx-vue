@@ -128,7 +128,7 @@ const textProps = computed(() => ({
     v-else-if="mode === 'trigger' || mode === 'mixed'"
     hover
     overlap
-    :show-delay="0"
+    :show-delay="kind === 'top' ? 0 : undefined"
     :label="heading || logoName"
     :panel-class="`${block}__panel`"
   >
@@ -167,8 +167,9 @@ const textProps = computed(() => ({
         </span>
       </div>
     </template>
-    <template #default="{ close, focusRequest }">
-      <button type="button" :class="[block, `${block}--echo`]" @click="close()">
+    <template #default="{ close, confirmHoverOpen, focusRequest }">
+      <!-- 面板盖住了标题块：确认悬停打开的那一下点在这里，钉住菜单；之后再点才关闭。 -->
+      <button type="button" :class="[block, `${block}--echo`]" @click="confirmHoverOpen() || close()">
         <span v-if="hasSlotContent($slots.icon)" :class="`${block}__icon`">
           <slot name="icon" />
         </span>
