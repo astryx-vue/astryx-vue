@@ -19,7 +19,8 @@
 - [ ] [`ee2afa844`](https://github.com/meta/astryx/commit/ee2afa844) chore: land batch 155 (1 pull requests) (#13475)
 - [ ] [`4c3bcab99`](https://github.com/meta/astryx/commit/4c3bcab99) perf(Table): a default cell measures its truncation on first hover or focus (#11933)
 - [ ] [`31edb22a1`](https://github.com/meta/astryx/commit/31edb22a1) fix(core): a truncating Table loads its cut-heading module after the first paint (#13385)
-- [ ] [`170df1595`](https://github.com/meta/astryx/commit/170df1595) docs(Button): FR18 names its real-browser cut-label spec (#13469)
+- [x] [`170df1595`](https://github.com/meta/astryx/commit/170df1595) docs(Button): FR18 names its real-browser cut-label spec (#13469)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`425b81087`](https://github.com/meta/astryx/commit/425b81087) fix(core): on a right-to-left page, a cut Latin label keeps its start in Button, SegmentedControl and a plain-text Table heading (#13413)
 - [ ] [`424064441`](https://github.com/meta/astryx/commit/424064441) chore: land batch 162 (7 pull requests) (#13503)
 - [ ] [`183848ebb`](https://github.com/meta/astryx/commit/183848ebb) fix(Token): the remove button paints its own hover and press (#13569)
@@ -31,23 +32,30 @@
 - [ ] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
 - [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
 - [ ] [`c46deaa0f`](https://github.com/meta/astryx/commit/c46deaa0f) feat(Icon, List): a drag icon; the reorder handle is its grip alone, with a 24px target (#11445)
-- [ ] [`47e850502`](https://github.com/meta/astryx/commit/47e850502) fix(ButtonGroup): in forced colors, a last child with the hidden attribute leaves the outer edge closed on the last visible button (#13724)
+- [x] [`47e850502`](https://github.com/meta/astryx/commit/47e850502) fix(ButtonGroup): in forced colors, a last child with the hidden attribute leaves the outer edge closed on the last visible button (#13724)
+  - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [ ] [`12a513c41`](https://github.com/meta/astryx/commit/12a513c41) fix(Button): a tooltip that a built-in name already contains is not read again (#11967)
 - [ ] [`932072f28`](https://github.com/meta/astryx/commit/932072f28) fix(Popover): a press does not shrink a control that an open popover points at (#13712)
 - [ ] [`6b4ecb50a`](https://github.com/meta/astryx/commit/6b4ecb50a) perf(core): the scroll hooks, TabList and SegmentedControl read no layout as they mount (#13387)
 - [ ] [`9642f4f03`](https://github.com/meta/astryx/commit/9642f4f03) perf(core): a scrollable area measures once as it mounts (#13779)
 - [ ] [`0c7e06140`](https://github.com/meta/astryx/commit/0c7e06140) docs(Button, IconButton): the tooltip prop says it shows above, and points to Tooltip for more (#13814)
 - [ ] [`3fd98b28b`](https://github.com/meta/astryx/commit/3fd98b28b) fix(Token): end content shrinks with the label, so Remove stays in view (#13818)
-- [ ] [`e23098c92`](https://github.com/meta/astryx/commit/e23098c92) fix(Tooltip): a wrapping Tooltip whose text repeats its trigger's name adds no description (#13817)
-- [ ] [`5f50d3959`](https://github.com/meta/astryx/commit/5f50d3959) test(Token): the end-content focus-ring check measures Core's ring (#13824)
+- [x] [`e23098c92`](https://github.com/meta/astryx/commit/e23098c92) fix(Tooltip): a wrapping Tooltip whose text repeats its trigger's name adds no description (#13817)
+  - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
+- [x] [`5f50d3959`](https://github.com/meta/astryx/commit/5f50d3959) test(Token): the end-content focus-ring check measures Core's ring (#13824)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`bafed151a`](https://github.com/meta/astryx/commit/bafed151a) fix(Token): disabling a link token with a rejected destination adds no tab stop (#14043)
 - [ ] [`0f1938198`](https://github.com/meta/astryx/commit/0f1938198) fix(Button): preserve disabled link focus and block caller activation (#11514)
-- [ ] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
-- [ ] [`3678d46b2`](https://github.com/meta/astryx/commit/3678d46b2) docs(Button): record the owner decision that keeps the anchored-press exception (FR19) (#14091)
+- [x] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`3678d46b2`](https://github.com/meta/astryx/commit/3678d46b2) docs(Button): record the owner decision that keeps the anchored-press exception (FR19) (#14091)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`8204874b7`](https://github.com/meta/astryx/commit/8204874b7) fix(Link): preserve focus when becoming disabled (#11392)
 - [ ] [`2608fe44d`](https://github.com/meta/astryx/commit/2608fe44d) fix(Button): let a Control- or Command-click on a busy link open a new tab (#14070)
-- [ ] [`b2914afe1`](https://github.com/meta/astryx/commit/b2914afe1) fix(core): a click on a form control's label in a card or a list row without a parent role belongs to that control (#14137)
-- [ ] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
+- [x] [`b2914afe1`](https://github.com/meta/astryx/commit/b2914afe1) fix(core): a click on a form control's label in a card or a list row without a parent role belongs to that control (#14137)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`86d39a90b`](https://github.com/meta/astryx/commit/86d39a90b) fix(Button, IconButton, ToggleButton): a held Enter key is one press (#9997)
 
 ## 底部抽屉（area:core）
@@ -56,22 +64,29 @@
 
 - [ ] [`7dfa42821`](https://github.com/meta/astryx/commit/7dfa42821) chore: land batch 116 (1 pull requests) (#13119)
 - [ ] [`8b5d5e97f`](https://github.com/meta/astryx/commit/8b5d5e97f) fix(BottomSheet): a finger drag yields to content whose touch-action allows no one-finger pan (#12888)
-- [ ] [`8229be900`](https://github.com/meta/astryx/commit/8229be900) test(BottomSheet): the drag restyle proof keeps its trace, a screenshot and its rendering events on failure (#13408)
+- [x] [`8229be900`](https://github.com/meta/astryx/commit/8229be900) test(BottomSheet): the drag restyle proof keeps its trace, a screenshot and its rendering events on failure (#13408)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
 - [ ] [`3ad8639cc`](https://github.com/meta/astryx/commit/3ad8639cc) refactor(core): the remaining Reduce Motion script readers read a theme's reducedMotion 'always' (#13138)
 - [ ] [`15d47effb`](https://github.com/meta/astryx/commit/15d47effb) docs(BottomSheet): the switcher's scrim comment says each handler checks for the active dialog (#13642)
 - [ ] [`ac8736832`](https://github.com/meta/astryx/commit/ac8736832) fix(BottomSheet): a resize while the sheet settles lands it on its detent in the new window (#13704)
-- [ ] [`d63c24970`](https://github.com/meta/astryx/commit/d63c24970) test(BottomSheet): the drag-restyle proof names each oversized restyle's invalidations (#13721)
+- [x] [`d63c24970`](https://github.com/meta/astryx/commit/d63c24970) test(BottomSheet): the drag-restyle proof names each oversized restyle's invalidations (#13721)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
 - [ ] [`312a4199c`](https://github.com/meta/astryx/commit/312a4199c) fix(focusReturn): a returning focus shows a Tab-stop opener the page scrolled out of view (FR9) (#13826)
-- [ ] [`8345a0a4f`](https://github.com/meta/astryx/commit/8345a0a4f) fix(useFocusTrap): a modal focus region's Tab cycle skips elements with a negative tabindex (#12265)
-- [ ] [`e1255b30a`](https://github.com/meta/astryx/commit/e1255b30a) test(BottomSheetSwitcher): the lock's backdrop-drag case runs in WebKit with the harness's real touch input (#13862)
+- [x] [`8345a0a4f`](https://github.com/meta/astryx/commit/8345a0a4f) fix(useFocusTrap): a modal focus region's Tab cycle skips elements with a negative tabindex (#12265)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`e1255b30a`](https://github.com/meta/astryx/commit/e1255b30a) test(BottomSheetSwitcher): the lock's backdrop-drag case runs in WebKit with the harness's real touch input (#13862)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`3866c72b4`](https://github.com/meta/astryx/commit/3866c72b4) docs(BottomSheetSwitcher): put the scrim comment in active voice (#13667) (#13930)
-- [ ] [`9f234dda6`](https://github.com/meta/astryx/commit/9f234dda6) spec(BottomSheet): define the peek once (#14169)
-- [ ] [`4d07b8af3`](https://github.com/meta/astryx/commit/4d07b8af3) spec(BottomSheet): an owner holds a sheet at its peek with isClosePending (#14171)
+- [x] [`9f234dda6`](https://github.com/meta/astryx/commit/9f234dda6) spec(BottomSheet): define the peek once (#14169)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`4d07b8af3`](https://github.com/meta/astryx/commit/4d07b8af3) spec(BottomSheet): an owner holds a sheet at its peek with isClosePending (#14171)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`476096a36`](https://github.com/meta/astryx/commit/476096a36) fix(BottomSheet): an autoFocus field in a standalone modal sheet's open commit is not recorded as the opener, when an HTML opener in the same document had focus (#14143)
 - [ ] [`ee4414bea`](https://github.com/meta/astryx/commit/ee4414bea) fix(BottomSheetSwitcher): a step's autoFocus field is not recorded as a modal flow's opener, when a focused HTML opener is in the page (#14192)
-- [ ] [`7cacc4ca2`](https://github.com/meta/astryx/commit/7cacc4ca2) test(bottom-sheet): assert coarse pointer before backdrop drag (#14142)
+- [x] [`7cacc4ca2`](https://github.com/meta/astryx/commit/7cacc4ca2) test(bottom-sheet): assert coarse pointer before backdrop drag (#14142)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`d9b15940e`](https://github.com/meta/astryx/commit/d9b15940e) fix(BottomSheet): a standalone no-scrim sheet returns focus when its focused content closes with it (#14226)
 - [ ] [`323ac4d7c`](https://github.com/meta/astryx/commit/323ac4d7c) revert(Dialog): drop the development stand-in for a missing onOpenChange; the props stay typed required (#14096)
 - [ ] [`a51b53bdc`](https://github.com/meta/astryx/commit/a51b53bdc) chore(BottomSheetSwitcher): drop a comment that repeats the opener note (#14264)
@@ -80,9 +95,12 @@
 
 ### v0.7.18
 
-- [ ] [`85efed987`](https://github.com/meta/astryx/commit/85efed987) fix(build): normalize Windows path separators for library pattern matching (#11810) (#11847)
-- [ ] [`a90cd4a11`](https://github.com/meta/astryx/commit/a90cd4a11) perf(build): each StyleX relation names its rule's class, not a bare * (#13619)
-- [ ] [`89d125ce0`](https://github.com/meta/astryx/commit/89d125ce0) fix(build): under a relative Vite base, the stylesheet link added to a nested page points to the shared StyleX stylesheet (#14217)
+- [x] [`85efed987`](https://github.com/meta/astryx/commit/85efed987) fix(build): normalize Windows path separators for library pattern matching (#11810) (#11847)
+  - 不适用：build 包只服务 StyleX，不移植（ADR 0001）、只改上游测试（自动初筛）
+- [x] [`a90cd4a11`](https://github.com/meta/astryx/commit/a90cd4a11) perf(build): each StyleX relation names its rule's class, not a bare * (#13619)
+  - 不适用：build 包只服务 StyleX，不移植（ADR 0001）、只改上游测试（自动初筛）
+- [x] [`89d125ce0`](https://github.com/meta/astryx/commit/89d125ce0) fix(build): under a relative Vite base, the stylesheet link added to a nested page points to the shared StyleX stylesheet (#14217)
+  - 不适用：只改上游测试、build 包只服务 StyleX，不移植（ADR 0001）（自动初筛）
 
 ## 图表包（area:charts）
 
@@ -91,7 +109,8 @@
 - [ ] [`895e84eab`](https://github.com/meta/astryx/commit/895e84eab) chore: land batch 146 (1 pull requests) (#13384)
 - [ ] [`cd11e7674`](https://github.com/meta/astryx/commit/cd11e7674) feat(charts): streamGL's handleRef accepts a callback ref (#12559)
 - [ ] [`c77f5f221`](https://github.com/meta/astryx/commit/c77f5f221) fix(charts): skip tooltip rows for series without a value key (#12778)
-- [ ] [`7716d266a`](https://github.com/meta/astryx/commit/7716d266a) test(charts): cover the remaining AST-115 FR14 tooltip and table cases (#13703) (#13772)
+- [x] [`7716d266a`](https://github.com/meta/astryx/commit/7716d266a) test(charts): cover the remaining AST-115 FR14 tooltip and table cases (#13703) (#13772)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`12211d52a`](https://github.com/meta/astryx/commit/12211d52a) feat(charts): read empty values as "No data" in the tooltip and data table (#13145)
 - [ ] [`5d14a16a7`](https://github.com/meta/astryx/commit/5d14a16a7) feat(charts): rename ChartAxis tickFormat to formatTick and pass it the locale and calendar (#13146)
 - [ ] [`841322a24`](https://github.com/meta/astryx/commit/841322a24) feat(charts): format series and x values in the tooltip and data table (#14150)
@@ -110,14 +129,18 @@
 - [ ] [`5569fe6e8`](https://github.com/meta/astryx/commit/5569fe6e8) fix(Chat): dictation's interim words use secondary text at full opacity, so they keep 4.5:1 on the composer (#13434)
 - [ ] [`b8d210461`](https://github.com/meta/astryx/commit/b8d210461) refactor(core): a theme's reducedMotion 'always' reaches the hooks that hold no element; the chat scroll and streaming text read it (#9763)
 - [ ] [`e4721c0cb`](https://github.com/meta/astryx/commit/e4721c0cb) fix(Outline, Chat, TopNav): a cut Latin label keeps its start on a right-to-left page (#13584)
-- [ ] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
+- [x] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`a54af7f87`](https://github.com/meta/astryx/commit/a54af7f87) fix(ChatComposerInput): restore tokens from loaded or recalled drafts through deserialize (#9739)
 - [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
-- [ ] [`653ffa09f`](https://github.com/meta/astryx/commit/653ffa09f) fix(Theme): a nested Theme's focus ring takes its own accent where a build lowers light-dark() (#13923)
-- [ ] [`4595ece14`](https://github.com/meta/astryx/commit/4595ece14) test(rtl): re-verify the Chat parts' verified-N/A receipts; ChatToolCalls and ChatComposerInput leave the registry (#13983)
+- [x] [`653ffa09f`](https://github.com/meta/astryx/commit/653ffa09f) fix(Theme): a nested Theme's focus ring takes its own accent where a build lowers light-dark() (#13923)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`4595ece14`](https://github.com/meta/astryx/commit/4595ece14) test(rtl): re-verify the Chat parts' verified-N/A receipts; ChatToolCalls and ChatComposerInput leave the registry (#13983)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`080c1e3b2`](https://github.com/meta/astryx/commit/080c1e3b2) fix(ChatComposerInput): keep the draft when a parent commits each emitted value late, in order, and sets no value of its own (#14188)
 - [ ] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
-- [ ] [`6b50f10f8`](https://github.com/meta/astryx/commit/6b50f10f8) spec(ChatComposerInput): a loaded draft restores its tokens through a trigger's deserialize (#14245)
+- [x] [`6b50f10f8`](https://github.com/meta/astryx/commit/6b50f10f8) spec(ChatComposerInput): a loaded draft restores its tokens through a trigger's deserialize (#14245)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 
 ## 样式分层自动迁移脚本（area:cli）
 
@@ -130,7 +153,8 @@
 
 ### v0.7.18
 
-- [ ] [`63b6b254f`](https://github.com/meta/astryx/commit/63b6b254f) docs(Kbd): don't place Kbd inside a Tooltip; write the shortcut in the tooltip's text (#12379)
+- [x] [`63b6b254f`](https://github.com/meta/astryx/commit/63b6b254f) docs(Kbd): don't place Kbd inside a Tooltip; write the shortcut in the tooltip's text (#12379)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`5521d250c`](https://github.com/meta/astryx/commit/5521d250c) chore: land batch 101 (1 pull requests) (#13064)
 - [ ] [`16fde59f7`](https://github.com/meta/astryx/commit/16fde59f7) chore: land batch 103 (1 pull requests) (#13068)
 - [ ] [`f58e64459`](https://github.com/meta/astryx/commit/f58e64459) [Component Audit] NavIcon: docs name the headings it belongs in and who decides what its icon announces (#12067)
@@ -140,20 +164,24 @@
 - [ ] [`aeedc8d72`](https://github.com/meta/astryx/commit/aeedc8d72) chore: land batch 108 (3 pull requests) (#13097)
 - [ ] [`fd968d342`](https://github.com/meta/astryx/commit/fd968d342) chore: land batch 113 (1 pull requests) (#13111)
 - [ ] [`938dbc46e`](https://github.com/meta/astryx/commit/938dbc46e) chore: land batch 112 (1 pull requests) (#13110)
-- [ ] [`93c91a7cb`](https://github.com/meta/astryx/commit/93c91a7cb) test(cli): keep the packed-gather-cache CLI from installing the published Core in the background (#13136)
+- [x] [`93c91a7cb`](https://github.com/meta/astryx/commit/93c91a7cb) test(cli): keep the packed-gather-cache CLI from installing the published Core in the background (#13136)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`135af1314`](https://github.com/meta/astryx/commit/135af1314) chore: land batch 119 (1 pull requests) (#13149)
 - [ ] [`7c777550b`](https://github.com/meta/astryx/commit/7c777550b) chore: land batch 107 (5 pull requests) (#13083)
 - [ ] [`bafaeba61`](https://github.com/meta/astryx/commit/bafaeba61) chore: land batch 121 (1 pull requests) (#13162)
 - [ ] [`51d94100f`](https://github.com/meta/astryx/commit/51d94100f) chore: land batch 118 (1 pull requests) (#13140)
 - [ ] [`d24135bde`](https://github.com/meta/astryx/commit/d24135bde) chore: land batch 120 (2 pull requests) (#13161)
 - [ ] [`982c1f38e`](https://github.com/meta/astryx/commit/982c1f38e) chore: land batch 122 (1 pull requests) (#13163)
-- [ ] [`77097e339`](https://github.com/meta/astryx/commit/77097e339) chore: land batch 124 (1 pull requests) (#13165)
+- [x] [`77097e339`](https://github.com/meta/astryx/commit/77097e339) chore: land batch 124 (1 pull requests) (#13165)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`bd7b188a8`](https://github.com/meta/astryx/commit/bd7b188a8) chore: land batch 125 (1 pull requests) (#13166)
 - [ ] [`f31af8015`](https://github.com/meta/astryx/commit/f31af8015) chore: land batch 127 (1 pull requests) (#13177)
 - [ ] [`7ee32e5f8`](https://github.com/meta/astryx/commit/7ee32e5f8) chore: land batch 126 (1 pull requests) (#13173)
 - [ ] [`eafcbfe61`](https://github.com/meta/astryx/commit/eafcbfe61) chore: land batch 131 (2 pull requests) (#13189)
-- [ ] [`b0f2ca7fd`](https://github.com/meta/astryx/commit/b0f2ca7fd) test(cli): one helper removes the background Core step from test CLI copies (#13157)
-- [ ] [`96c180617`](https://github.com/meta/astryx/commit/96c180617) test(cli): packed-search-catalog's CLI runs install from an offline registry (#13158)
+- [x] [`b0f2ca7fd`](https://github.com/meta/astryx/commit/b0f2ca7fd) test(cli): one helper removes the background Core step from test CLI copies (#13157)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`96c180617`](https://github.com/meta/astryx/commit/96c180617) test(cli): packed-search-catalog's CLI runs install from an offline registry (#13158)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`08a1c09ee`](https://github.com/meta/astryx/commit/08a1c09ee) chore: land batch 135 (1 pull requests) (#13221)
 - [ ] [`00c318190`](https://github.com/meta/astryx/commit/00c318190) chore: land batch 136 (2 pull requests) (#13236)
 - [ ] [`70bc14918`](https://github.com/meta/astryx/commit/70bc14918) chore: land batch 138 (4 pull requests) (#13249)
@@ -162,36 +190,47 @@
 - [ ] [`e4fa4895f`](https://github.com/meta/astryx/commit/e4fa4895f) chore: land batch 140 (1 pull requests) (#13291)
 - [ ] [`7869990ec`](https://github.com/meta/astryx/commit/7869990ec) chore: land batch 141 (1 pull requests) (#13292)
 - [ ] [`9aab75fbf`](https://github.com/meta/astryx/commit/9aab75fbf) chore: land batch fe-theme-3 (7 pull requests) (#13276)
-- [ ] [`67b821f39`](https://github.com/meta/astryx/commit/67b821f39) [Component Audit] PowerSearch: docs describe each prop once and correctly, and name the field's parts (#13094)
-- [ ] [`30e7021ff`](https://github.com/meta/astryx/commit/30e7021ff) chore: land batch 142 (2 pull requests) (#13318)
-- [ ] [`66b90a5c1`](https://github.com/meta/astryx/commit/66b90a5c1) test(cli): the stopped-request test waits for the server's close (#13056)
+- [x] [`67b821f39`](https://github.com/meta/astryx/commit/67b821f39) [Component Audit] PowerSearch: docs describe each prop once and correctly, and name the field's parts (#13094)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`30e7021ff`](https://github.com/meta/astryx/commit/30e7021ff) chore: land batch 142 (2 pull requests) (#13318)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`66b90a5c1`](https://github.com/meta/astryx/commit/66b90a5c1) test(cli): the stopped-request test waits for the server's close (#13056)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`98c4c6db7`](https://github.com/meta/astryx/commit/98c4c6db7) chore: land batch 144 (2 pull requests) (#13353)
 - [ ] [`7916ed572`](https://github.com/meta/astryx/commit/7916ed572) chore: land batch fe-theme-4 (9 pull requests) (#13315)
-- [ ] [`b620a1040`](https://github.com/meta/astryx/commit/b620a1040) fix(cli): the IDE template's History entries use a clock Icon, not a hand-drawn dot (#11556)
+- [x] [`b620a1040`](https://github.com/meta/astryx/commit/b620a1040) fix(cli): the IDE template's History entries use a clock Icon, not a hand-drawn dot (#11556)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`ba566d7b2`](https://github.com/meta/astryx/commit/ba566d7b2) chore: land batch fe-theme-5 (8 pull requests) (#13377)
-- [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
-- [ ] [`9980c381d`](https://github.com/meta/astryx/commit/9980c381d) chore: land batch 149 (1 pull requests) (#13419)
+- [x] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`9980c381d`](https://github.com/meta/astryx/commit/9980c381d) chore: land batch 149 (1 pull requests) (#13419)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`2cfb4d422`](https://github.com/meta/astryx/commit/2cfb4d422) fix(cli): the official package list is derived when the CLI is packed, so a Lab component needs no CLI edit (#13122)
 - [ ] [`b8e1516d4`](https://github.com/meta/astryx/commit/b8e1516d4) fix(cli): a rendered file's note tells an offline reader to install the CLI first (#12977)
 - [ ] [`2d84baba4`](https://github.com/meta/astryx/commit/2d84baba4) chore: land batch fe-theme-6 (13 pull requests) (#13412)
 - [ ] [`b660bba92`](https://github.com/meta/astryx/commit/b660bba92) chore: land batch 152 (1 pull requests) (#13465)
-- [ ] [`420408d5f`](https://github.com/meta/astryx/commit/420408d5f) docs(Toast): the card's doc marks isAutoHide and autoHideDuration required, and the show-only options leave its table (#13259)
+- [x] [`420408d5f`](https://github.com/meta/astryx/commit/420408d5f) docs(Toast): the card's doc marks isAutoHide and autoHideDuration required, and the show-only options leave its table (#13259)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`7f31956e9`](https://github.com/meta/astryx/commit/7f31956e9) fix(cli): the theme preview gives each part the callbacks its doc requires (#13279)
 - [ ] [`f8e8066de`](https://github.com/meta/astryx/commit/f8e8066de) chore: land batch 154 (1 pull requests) (#13467)
-- [ ] [`82d60eb91`](https://github.com/meta/astryx/commit/82d60eb91) test(cli): name a process id no machine can run in the damaged step record temp-file case (#12117)
+- [x] [`82d60eb91`](https://github.com/meta/astryx/commit/82d60eb91) test(cli): name a process id no machine can run in the damaged step record temp-file case (#12117)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`8609d5300`](https://github.com/meta/astryx/commit/8609d5300) chore: land batch 156 (1 pull requests) (#13482)
 - [ ] [`1da637df2`](https://github.com/meta/astryx/commit/1da637df2) chore: land batch fe-theme-7 (18 pull requests) (#13470)
 - [ ] [`7c5f10a0f`](https://github.com/meta/astryx/commit/7c5f10a0f) chore: land batch 157 (1 pull requests) (#13485)
 - [ ] [`1a9768400`](https://github.com/meta/astryx/commit/1a9768400) chore: land batch 158 (1 pull requests) (#13487)
 - [ ] [`7c5d6b396`](https://github.com/meta/astryx/commit/7c5d6b396) chore: land batch 160 (2 pull requests) (#13491)
-- [ ] [`e489e6fac`](https://github.com/meta/astryx/commit/e489e6fac) TEST: Cover the failed-install memory that keeps offline runs from re… (#11714)
+- [x] [`e489e6fac`](https://github.com/meta/astryx/commit/e489e6fac) TEST: Cover the failed-install memory that keeps offline runs from re… (#11714)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`673377394`](https://github.com/meta/astryx/commit/673377394) chore: land batch 161 (1 pull requests) (#13497)
 - [ ] [`1a72fa650`](https://github.com/meta/astryx/commit/1a72fa650) chore: land batch 164 (1 pull requests) (#13508)
-- [ ] [`32556bb8b`](https://github.com/meta/astryx/commit/32556bb8b) fix(docsite): add footer destinations to the SideNav showcase (#11267)
+- [x] [`32556bb8b`](https://github.com/meta/astryx/commit/32556bb8b) fix(docsite): add footer destinations to the SideNav showcase (#11267)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`493edb923`](https://github.com/meta/astryx/commit/493edb923) fix(cli): theme build --check ignores the command on each member line of a theme family (#11542)
 - [ ] [`f202288e9`](https://github.com/meta/astryx/commit/f202288e9) docs(cli): add the visualization namespace and a data-colors guide (#12203)
 - [ ] [`b72692796`](https://github.com/meta/astryx/commit/b72692796) refactor(Table): row plugins publish row state, and Table alone writes the row fill (#13472)
-- [ ] [`df0209b08`](https://github.com/meta/astryx/commit/df0209b08) perf(theme): an adaptation's token block selects the scope root by its theme attribute (#12679)
+- [x] [`df0209b08`](https://github.com/meta/astryx/commit/df0209b08) perf(theme): an adaptation's token block selects the scope root by its theme attribute (#12679)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`a8c3ae20e`](https://github.com/meta/astryx/commit/a8c3ae20e) chore: land batch 159 (2 pull requests) (#13489)
 - [ ] [`424064441`](https://github.com/meta/astryx/commit/424064441) chore: land batch 162 (7 pull requests) (#13503)
 - [ ] [`e957aad2b`](https://github.com/meta/astryx/commit/e957aad2b) chore: land batch 163 (2 pull requests) (#13505)
@@ -207,59 +246,90 @@
 - [ ] [`c1250bc04`](https://github.com/meta/astryx/commit/c1250bc04) chore: land batch 176 (1 pull requests) (#13574)
 - [ ] [`9f0f023c9`](https://github.com/meta/astryx/commit/9f0f023c9) chore: land batch 175 (5 pull requests) (#13570)
 - [ ] [`66a8b4245`](https://github.com/meta/astryx/commit/66a8b4245) chore: land batch 178 (4 pull requests) (#13582)
-- [ ] [`19b4b421e`](https://github.com/meta/astryx/commit/19b4b421e) test(cli): split render.test.mjs by describe block so no render file sets a Node leg's floor (#13531)
+- [x] [`19b4b421e`](https://github.com/meta/astryx/commit/19b4b421e) test(cli): split render.test.mjs by describe block so no render file sets a Node leg's floor (#13531)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`fa22c93d4`](https://github.com/meta/astryx/commit/fa22c93d4) chore: land batch 181 (3 pull requests) (#13587)
 - [ ] [`cc566c39e`](https://github.com/meta/astryx/commit/cc566c39e) chore: land batch 182 (1 pull requests) (#13589)
 - [ ] [`6edc1c947`](https://github.com/meta/astryx/commit/6edc1c947) chore: land batch 183 (2 pull requests) (#13591)
 - [ ] [`c552976d9`](https://github.com/meta/astryx/commit/c552976d9) chore: land batch 184 (1 pull requests) (#13596)
 - [ ] [`085246aba`](https://github.com/meta/astryx/commit/085246aba) chore: land batch 185 (6 pull requests) (#13599)
-- [ ] [`0a54ff567`](https://github.com/meta/astryx/commit/0a54ff567) test(cli): the shipped-recipe check freezes palette colors, not diagnostics (#13629)
-- [ ] [`592768c81`](https://github.com/meta/astryx/commit/592768c81) test: keep the Node run's temp folder name short enough for Chromium's socket (#13630)
-- [ ] [`57c971098`](https://github.com/meta/astryx/commit/57c971098) test(cli): the stylesheet show test expects the Node version refusal before Node 22.15 (#13631)
-- [ ] [`7032abfec`](https://github.com/meta/astryx/commit/7032abfec) test(cli): packed-docs-routes starts no background Core download (#13634)
-- [ ] [`276a2b6d8`](https://github.com/meta/astryx/commit/276a2b6d8) test(cli): packed-search-catalog's kept-store case starts no background Core download (#13639)
-- [ ] [`c8aed8459`](https://github.com/meta/astryx/commit/c8aed8459) refactor(docsite): the SideNav showcase uses the shared template icons instead of inline SVGs (#13517) (#13529)
+- [x] [`0a54ff567`](https://github.com/meta/astryx/commit/0a54ff567) test(cli): the shipped-recipe check freezes palette colors, not diagnostics (#13629)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`592768c81`](https://github.com/meta/astryx/commit/592768c81) test: keep the Node run's temp folder name short enough for Chromium's socket (#13630)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`57c971098`](https://github.com/meta/astryx/commit/57c971098) test(cli): the stylesheet show test expects the Node version refusal before Node 22.15 (#13631)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`7032abfec`](https://github.com/meta/astryx/commit/7032abfec) test(cli): packed-docs-routes starts no background Core download (#13634)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`276a2b6d8`](https://github.com/meta/astryx/commit/276a2b6d8) test(cli): packed-search-catalog's kept-store case starts no background Core download (#13639)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`c8aed8459`](https://github.com/meta/astryx/commit/c8aed8459) refactor(docsite): the SideNav showcase uses the shared template icons instead of inline SVGs (#13517) (#13529)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`2de464d31`](https://github.com/meta/astryx/commit/2de464d31) docs(motion): use the motion tokens in your own CSS, with the Reduce Motion fallback (#12535)
-- [ ] [`c94ee1c88`](https://github.com/meta/astryx/commit/c94ee1c88) test(cli): stopped-process fixtures name a PID no process can hold (#13711)
+- [x] [`c94ee1c88`](https://github.com/meta/astryx/commit/c94ee1c88) test(cli): stopped-process fixtures name a PID no process can hold (#13711)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`44ac32b64`](https://github.com/meta/astryx/commit/44ac32b64) docs(Layer, Popover): no top layer without the Popover API (#13714)
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`c46deaa0f`](https://github.com/meta/astryx/commit/c46deaa0f) feat(Icon, List): a drag icon; the reorder handle is its grip alone, with a 24px target (#11445)
 - [ ] [`d3da5da25`](https://github.com/meta/astryx/commit/d3da5da25) perf(core): the breakpoint vocabulary has its own module (#13507)
 - [ ] [`e45003c68`](https://github.com/meta/astryx/commit/e45003c68) fix(cli): a recorded promise read of a refused URL rejects instead of throwing (#13793)
-- [ ] [`f9f5f59af`](https://github.com/meta/astryx/commit/f9f5f59af) feat(lab): Tour takes its steps as data and the app names the active step (#13775)
-- [ ] [`dd6f7a00f`](https://github.com/meta/astryx/commit/dd6f7a00f) test: the dialog-header whole-sheet case takes a Node leg of its own (#13820)
-- [ ] [`941f04212`](https://github.com/meta/astryx/commit/941f04212) test(cli): door conformance runs at most 4 examples at a time, 2 on a busy box, and names what killed a run (#13857)
-- [ ] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
-- [ ] [`00417ea53`](https://github.com/meta/astryx/commit/00417ea53) test(theme-editor): the pill-token radio case reads a census with that radius instead of skipping on every current Core (#13890)
+- [x] [`f9f5f59af`](https://github.com/meta/astryx/commit/f9f5f59af) feat(lab): Tour takes its steps as data and the app names the active step (#13775)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`dd6f7a00f`](https://github.com/meta/astryx/commit/dd6f7a00f) test: the dialog-header whole-sheet case takes a Node leg of its own (#13820)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`941f04212`](https://github.com/meta/astryx/commit/941f04212) test(cli): door conformance runs at most 4 examples at a time, 2 on a busy box, and names what killed a run (#13857)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`00417ea53`](https://github.com/meta/astryx/commit/00417ea53) test(theme-editor): the pill-token radio case reads a census with that radius instead of skipping on every current Core (#13890)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`872c34672`](https://github.com/meta/astryx/commit/872c34672) test(cli): the Windows per-user folder case runs on every host (#13891)
 - [ ] [`a6f026b16`](https://github.com/meta/astryx/commit/a6f026b16) fix(cli): theme build reads SFMono-Regular as SF Mono, not a webfont (#13918)
 - [ ] [`dc30bfe03`](https://github.com/meta/astryx/commit/dc30bfe03) chore(lint): fix curly's warnings and make it a strict-mode error (#13887)
-- [ ] [`e704e5853`](https://github.com/meta/astryx/commit/e704e5853) [Component Audit] MultiSelector: docs list every prop and the keys it follows (#11868)
+- [x] [`e704e5853`](https://github.com/meta/astryx/commit/e704e5853) [Component Audit] MultiSelector: docs list every prop and the keys it follows (#11868)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`3997a5cac`](https://github.com/meta/astryx/commit/3997a5cac) fix(palette): the palette's single-mode token reads (#13927)
 - [ ] [`3803eed2c`](https://github.com/meta/astryx/commit/3803eed2c) fix(cli): doctor and theme build name the next/font fix when the root layout imports next/font (#13935)
-- [ ] [`2fb858137`](https://github.com/meta/astryx/commit/2fb858137) test(cli): the swizzle proof renders Lab's Table Infinity hook with valid geometry (#13944)
+- [x] [`2fb858137`](https://github.com/meta/astryx/commit/2fb858137) test(cli): the swizzle proof renders Lab's Table Infinity hook with valid geometry (#13944)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`df2dbf8a8`](https://github.com/meta/astryx/commit/df2dbf8a8) fix(cli): the next/font fix reaches pages/_app and a relative or paths-aliased font module one import away, printed once (#13942)
 - [ ] [`d955e4448`](https://github.com/meta/astryx/commit/d955e4448) docs(cli): theme build names where its outputs go and the extensionAlias trap (#13953)
-- [ ] [`bd9224d77`](https://github.com/meta/astryx/commit/bd9224d77) test(cli): off CI, the cut-short picture cases skip, saying why, where no browser can take a picture (#12185)
+- [x] [`bd9224d77`](https://github.com/meta/astryx/commit/bd9224d77) test(cli): off CI, the cut-short picture cases skip, saying why, where no browser can take a picture (#12185)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`451bd729a`](https://github.com/meta/astryx/commit/451bd729a) docs(cli): a palette seed's dark accent, and how to keep one brand fill (#13954)
-- [ ] [`2b59050a0`](https://github.com/meta/astryx/commit/2b59050a0) test(cli): the swizzle import check reads code, not import text in comments (#13967)
-- [ ] [`702d8bbc8`](https://github.com/meta/astryx/commit/702d8bbc8) test(cli): packed-docs-routes retries its cleanup on a directory that is not yet empty (#13968)
-- [ ] [`b2dbe99c4`](https://github.com/meta/astryx/commit/b2dbe99c4) test(cli): split experimental-isolation into its no-icon-set and icon-set suites (#13988)
-- [ ] [`2711074c1`](https://github.com/meta/astryx/commit/2711074c1) test(cli): git in a test run's environment starts no detached automatic maintenance (#14026)
-- [ ] [`4025f1315`](https://github.com/meta/astryx/commit/4025f1315) test(cli): the icons template case runs its three CLI calls through cliRun, in this process outside golden regeneration (#14027)
-- [ ] [`eddff3267`](https://github.com/meta/astryx/commit/eddff3267) test(cli): doctor's text-mirrors-JSON test reads a home folder of its own (#14037)
+- [x] [`2b59050a0`](https://github.com/meta/astryx/commit/2b59050a0) test(cli): the swizzle import check reads code, not import text in comments (#13967)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`702d8bbc8`](https://github.com/meta/astryx/commit/702d8bbc8) test(cli): packed-docs-routes retries its cleanup on a directory that is not yet empty (#13968)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`b2dbe99c4`](https://github.com/meta/astryx/commit/b2dbe99c4) test(cli): split experimental-isolation into its no-icon-set and icon-set suites (#13988)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`2711074c1`](https://github.com/meta/astryx/commit/2711074c1) test(cli): git in a test run's environment starts no detached automatic maintenance (#14026)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`4025f1315`](https://github.com/meta/astryx/commit/4025f1315) test(cli): the icons template case runs its three CLI calls through cliRun, in this process outside golden regeneration (#14027)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`eddff3267`](https://github.com/meta/astryx/commit/eddff3267) test(cli): doctor's text-mirrors-JSON test reads a home folder of its own (#14037)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`3db6eff23`](https://github.com/meta/astryx/commit/3db6eff23) docs(cli): NO_UPDATE_NOTIFIER turns off the update check, not the Core download (#14038)
-- [ ] [`a816d1aac`](https://github.com/meta/astryx/commit/a816d1aac) [Component Audit] Selector: docs name the combobox pattern and its keys, and the ref and clear focus are described as they work (#14033)
+- [x] [`a816d1aac`](https://github.com/meta/astryx/commit/a816d1aac) [Component Audit] Selector: docs name the combobox pattern and its keys, and the ref and clear focus are described as they work (#14033)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`9080ff916`](https://github.com/meta/astryx/commit/9080ff916) fix(cli): use pathToFileURL in importTemplateModule (#13900)
-- [ ] [`a62211fd8`](https://github.com/meta/astryx/commit/a62211fd8) [Component Audit] SideNavHeading: docs place end content after the menu chevron and list `as`, and each form is tested (#14066)
-- [ ] [`a0c31578e`](https://github.com/meta/astryx/commit/a0c31578e) test(cli): drop the icon vocabulary tests; the docs wording stays (#14093)
-- [ ] [`55fae7430`](https://github.com/meta/astryx/commit/55fae7430) ci: CI's concurrency ceiling is 120 jobs (#14097)
+- [x] [`a62211fd8`](https://github.com/meta/astryx/commit/a62211fd8) [Component Audit] SideNavHeading: docs place end content after the menu chevron and list `as`, and each form is tested (#14066)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`a0c31578e`](https://github.com/meta/astryx/commit/a0c31578e) test(cli): drop the icon vocabulary tests; the docs wording stays (#14093)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`55fae7430`](https://github.com/meta/astryx/commit/55fae7430) ci: CI's concurrency ceiling is 120 jobs (#14097)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`17a1feb06`](https://github.com/meta/astryx/commit/17a1feb06) fix(docsite): no Webpack cache warning from the template image loader (#14109)
-- [ ] [`daa1167c0`](https://github.com/meta/astryx/commit/daa1167c0) test(cli): the swizzle proof renders three new Lab Table hooks with valid configs (#14120)
-- [ ] [`cb78492e4`](https://github.com/meta/astryx/commit/cb78492e4) test(cli): the eight theme picture cases skip without a usable browser, fail on CI (#14090)
-- [ ] [`3158f39f5`](https://github.com/meta/astryx/commit/3158f39f5) test(cli): five more picture cases skip without a usable browser, fail on CI (#14138)
+- [x] [`daa1167c0`](https://github.com/meta/astryx/commit/daa1167c0) test(cli): the swizzle proof renders three new Lab Table hooks with valid configs (#14120)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`cb78492e4`](https://github.com/meta/astryx/commit/cb78492e4) test(cli): the eight theme picture cases skip without a usable browser, fail on CI (#14090)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`3158f39f5`](https://github.com/meta/astryx/commit/3158f39f5) test(cli): five more picture cases skip without a usable browser, fail on CI (#14138)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`a13093a12`](https://github.com/meta/astryx/commit/a13093a12) chore(deps): next 16.3.6 → 16.4.5 (security releases) (#9788)
-- [ ] [`860d41029`](https://github.com/meta/astryx/commit/860d41029) test(cli): the swizzle sample check reads a hook doc's required arguments (#14126)
+- [x] [`860d41029`](https://github.com/meta/astryx/commit/860d41029) test(cli): the swizzle sample check reads a hook doc's required arguments (#14126)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`d232868c1`](https://github.com/meta/astryx/commit/d232868c1) cli: remove the experimental theme editor (#14212)
 - [ ] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
 - [ ] [`7bafdbfd7`](https://github.com/meta/astryx/commit/7bafdbfd7) fix(cli): the experimental icon commands say "look" for a set's look again (#13556)
@@ -273,9 +343,11 @@
 - [ ] [`0d28afda8`](https://github.com/meta/astryx/commit/0d28afda8) chore: land batch 115 (1 pull requests) (#13118)
 - [ ] [`37867054f`](https://github.com/meta/astryx/commit/37867054f) chore: land batch 117 (1 pull requests) (#13126)
 - [ ] [`bafaeba61`](https://github.com/meta/astryx/commit/bafaeba61) chore: land batch 121 (1 pull requests) (#13162)
-- [ ] [`98c4c6db7`](https://github.com/meta/astryx/commit/98c4c6db7) chore: land batch 144 (2 pull requests) (#13353)
+- [x] [`98c4c6db7`](https://github.com/meta/astryx/commit/98c4c6db7) chore: land batch 144 (2 pull requests) (#13353)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`b620a1040`](https://github.com/meta/astryx/commit/b620a1040) fix(cli): the IDE template's History entries use a clock Icon, not a hand-drawn dot (#11556)
-- [ ] [`9980c381d`](https://github.com/meta/astryx/commit/9980c381d) chore: land batch 149 (1 pull requests) (#13419)
+- [x] [`9980c381d`](https://github.com/meta/astryx/commit/9980c381d) chore: land batch 149 (1 pull requests) (#13419)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`1a9768400`](https://github.com/meta/astryx/commit/1a9768400) chore: land batch 158 (1 pull requests) (#13487)
 - [ ] [`673377394`](https://github.com/meta/astryx/commit/673377394) chore: land batch 161 (1 pull requests) (#13497)
 - [ ] [`32556bb8b`](https://github.com/meta/astryx/commit/32556bb8b) fix(docsite): add footer destinations to the SideNav showcase (#11267)
@@ -285,14 +357,17 @@
 - [ ] [`a60f664fa`](https://github.com/meta/astryx/commit/a60f664fa) docs(useIndicatorFocusRing): add live custom checkbox focus ring example block (#11373)
 - [ ] [`23b7c18cd`](https://github.com/meta/astryx/commit/23b7c18cd) docs(useLongPress): add live touch and right-click context actions example block (#11371)
 - [ ] [`a54af7f87`](https://github.com/meta/astryx/commit/a54af7f87) fix(ChatComposerInput): restore tokens from loaded or recalled drafts through deserialize (#9739)
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
-- [ ] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`64e8039e0`](https://github.com/meta/astryx/commit/64e8039e0) docs(useLongPress): open the Actions panel below the button on narrow cards (#13701) (#13773)
 - [ ] [`76ab75633`](https://github.com/meta/astryx/commit/76ab75633) docs(SelectableCard): the showcase and elevated examples are multi-select (#14030)
 - [ ] [`a9d911648`](https://github.com/meta/astryx/commit/a9d911648) docs(SideNav): heading menus in stories and the header-menu block hold menu items (#14081)
 - [ ] [`17a1feb06`](https://github.com/meta/astryx/commit/17a1feb06) fix(docsite): no Webpack cache warning from the template image loader (#14109)
 - [ ] [`ba9a8cdd7`](https://github.com/meta/astryx/commit/ba9a8cdd7) docs(Table): a block renders a custom full-width row with a plugin (#14008)
-- [ ] [`d232868c1`](https://github.com/meta/astryx/commit/d232868c1) cli: remove the experimental theme editor (#14212)
+- [x] [`d232868c1`](https://github.com/meta/astryx/commit/d232868c1) cli: remove the experimental theme editor (#14212)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`3cc6a3e80`](https://github.com/meta/astryx/commit/3cc6a3e80) docs(useLongPress): the example's Actions button opens a Core DropdownMenu (#14182)
 - [ ] [`7bafdbfd7`](https://github.com/meta/astryx/commit/7bafdbfd7) fix(cli): the experimental icon commands say "look" for a set's look again (#13556)
 
@@ -300,38 +375,52 @@
 
 ### v0.7.18
 
-- [ ] [`5ebe00f5b`](https://github.com/meta/astryx/commit/5ebe00f5b) fix(ClickableCard, SelectableCard): a control inside rings itself, not the card too (#8872)
-- [ ] [`3f864102b`](https://github.com/meta/astryx/commit/3f864102b) test: disabled text entry fields ignore paste and drop and submit nothing (#13074)
-- [ ] [`dbc4d8d1c`](https://github.com/meta/astryx/commit/dbc4d8d1c) fix(Field): label, description and status text, the status tooltip included, keep their written order on right-to-left pages (#11220)
+- [x] [`5ebe00f5b`](https://github.com/meta/astryx/commit/5ebe00f5b) fix(ClickableCard, SelectableCard): a control inside rings itself, not the card too (#8872)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`3f864102b`](https://github.com/meta/astryx/commit/3f864102b) test: disabled text entry fields ignore paste and drop and submit nothing (#13074)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`dbc4d8d1c`](https://github.com/meta/astryx/commit/dbc4d8d1c) fix(Field): label, description and status text, the status tooltip included, keep their written order on right-to-left pages (#11220)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`b8d210461`](https://github.com/meta/astryx/commit/b8d210461) refactor(core): a theme's reducedMotion 'always' reaches the hooks that hold no element; the chat scroll and streaming text read it (#9763)
 - [ ] [`3ad8639cc`](https://github.com/meta/astryx/commit/3ad8639cc) refactor(core): the remaining Reduce Motion script readers read a theme's reducedMotion 'always' (#13138)
-- [ ] [`cd11e7674`](https://github.com/meta/astryx/commit/cd11e7674) feat(charts): streamGL's handleRef accepts a callback ref (#12559)
+- [x] [`cd11e7674`](https://github.com/meta/astryx/commit/cd11e7674) feat(charts): streamGL's handleRef accepts a callback ref (#12559)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
 - [ ] [`47e850502`](https://github.com/meta/astryx/commit/47e850502) fix(ButtonGroup): in forced colors, a last child with the hidden attribute leaves the outer edge closed on the last visible button (#13724)
 - [ ] [`db19fddef`](https://github.com/meta/astryx/commit/db19fddef) feat(List): createReorderable's handle option places the reorder handle and sets how it reveals (#11575)
-- [ ] [`a90cd4a11`](https://github.com/meta/astryx/commit/a90cd4a11) perf(build): each StyleX relation names its rule's class, not a bare * (#13619)
+- [x] [`a90cd4a11`](https://github.com/meta/astryx/commit/a90cd4a11) perf(build): each StyleX relation names its rule's class, not a bare * (#13619)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`9d8b4bbac`](https://github.com/meta/astryx/commit/9d8b4bbac) fix(List): a dropped row rides above the rows it passes until its glide rests (#13782)
-- [ ] [`d7c7aa428`](https://github.com/meta/astryx/commit/d7c7aa428) perf(Table): a Table that does not window its rows loads no windowing code (#13791)
-- [ ] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
-- [ ] [`33a90f80d`](https://github.com/meta/astryx/commit/33a90f80d) fix(VisuallyHidden): declare the ignored xstyle where the lint rule reads it; require-baseprops-passthrough errors in strict (#13881)
-- [ ] [`9286b3747`](https://github.com/meta/astryx/commit/9286b3747) docs(architecture): name type-alias props in the passthrough rule's known gap (#13928)
+- [x] [`d7c7aa428`](https://github.com/meta/astryx/commit/d7c7aa428) perf(Table): a Table that does not window its rows loads no windowing code (#13791)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`33a90f80d`](https://github.com/meta/astryx/commit/33a90f80d) fix(VisuallyHidden): declare the ignored xstyle where the lint rule reads it; require-baseprops-passthrough errors in strict (#13881)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`9286b3747`](https://github.com/meta/astryx/commit/9286b3747) docs(architecture): name type-alias props in the passthrough rule's known gap (#13928)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`2b2e4c686`](https://github.com/meta/astryx/commit/2b2e4c686) fix(CodeBlock): code in a nested Theme whose theme sets Core color tokens takes that theme's syntax colors (#13972)
 - [ ] [`b3411f865`](https://github.com/meta/astryx/commit/b3411f865) fix(Comments): Mark as resolved and Reopen hand focus to the replacing control in the comment header (#14155)
-- [ ] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
+- [x] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 
 ## 日期与时间（area:core）
 
 ### v0.7.18
 
 - [ ] [`22b21da58`](https://github.com/meta/astryx/commit/22b21da58) fix(NumberInput, DateInput, TimeInput, DateTimeInput, DateRangeInput, FileInput, InputGroup): fields grow with larger text instead of cutting their line (#12550)
-- [ ] [`867804972`](https://github.com/meta/astryx/commit/867804972) test(Calendar): month buttons keep focus at a bound and do not scale under reduced motion (#12363)
+- [x] [`867804972`](https://github.com/meta/astryx/commit/867804972) test(Calendar): month buttons keep focus at a bound and do not scale under reduced motion (#12363)
+  - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [ ] [`a6a910c5f`](https://github.com/meta/astryx/commit/a6a910c5f) fix(date inputs): clear rejected text on controlled clear (#12096)
 - [ ] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
 - [ ] [`f896f3ce2`](https://github.com/meta/astryx/commit/f896f3ce2) perf(Timestamp): format the hover card's rows only when it shows (#13115)
-- [ ] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
+- [x] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`cbb4c42a0`](https://github.com/meta/astryx/commit/cbb4c42a0) fix(TimeInput, DateTimeInput): time and date text read in the formatting locale's direction (#13151)
-- [ ] [`b29bc4d47`](https://github.com/meta/astryx/commit/b29bc4d47) fix(focus return): a layer that closes while focus moves from inside it to another control leaves focus there (#13555)
-- [ ] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
+- [x] [`b29bc4d47`](https://github.com/meta/astryx/commit/b29bc4d47) fix(focus return): a layer that closes while focus moves from inside it to another control leaves focus there (#13555)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
 - [ ] [`6f0a2685a`](https://github.com/meta/astryx/commit/6f0a2685a) fix(DateTimeInput): open the time list on the first click when React owns the document root (#11776)
 - [ ] [`12a513c41`](https://github.com/meta/astryx/commit/12a513c41) fix(Button): a tooltip that a built-in name already contains is not read again (#11967)
@@ -341,10 +430,14 @@
 - [ ] [`60e5e2149`](https://github.com/meta/astryx/commit/60e5e2149) fix(core): disabled SegmentedControl, DateInput and DateTimeInput run no caller handler but focus and blur (#13940)
 - [ ] [`3088c4a36`](https://github.com/meta/astryx/commit/3088c4a36) fix(TimeInput): a disabled TimeInput runs no caller handler but focus and blur (#14073)
 - [ ] [`5d14a16a7`](https://github.com/meta/astryx/commit/5d14a16a7) feat(charts): rename ChartAxis tickFormat to formatTick and pass it the locale and calendar (#13146)
-- [ ] [`9d34d287b`](https://github.com/meta/astryx/commit/9d34d287b) test(DateTimeInput): settle each pending changeAction after its case (#14100)
-- [ ] [`5719986b1`](https://github.com/meta/astryx/commit/5719986b1) test(DateRangeInput): the cases without Temporal restore the Temporal the file installed (#14098)
-- [ ] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
-- [ ] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
+- [x] [`9d34d287b`](https://github.com/meta/astryx/commit/9d34d287b) test(DateTimeInput): settle each pending changeAction after its case (#14100)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`5719986b1`](https://github.com/meta/astryx/commit/5719986b1) test(DateRangeInput): the cases without Temporal restore the Temporal the file installed (#14098)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
+  - 不适用：只改上游测试（自动初筛）
 
 ## 状态反馈与加载（area:core）
 
@@ -353,63 +446,90 @@
 - [ ] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
 - [ ] [`42644215f`](https://github.com/meta/astryx/commit/42644215f) fix(Stepper): the compact summary description carries the step-description target (#12228)
 - [ ] [`229af21f8`](https://github.com/meta/astryx/commit/229af21f8) [Component Audit] ProgressBar: the bar slides with its label in mixed-direction pages and a theme-added variant keeps its fill (#13307)
-- [ ] [`fff84c9de`](https://github.com/meta/astryx/commit/fff84c9de) [Component Audit] RadioIndicator: tests now catch a wrong size, color, motion or forced-colors dot (#13338)
+- [x] [`fff84c9de`](https://github.com/meta/astryx/commit/fff84c9de) [Component Audit] RadioIndicator: tests now catch a wrong size, color, motion or forced-colors dot (#13338)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`18aef2bd4`](https://github.com/meta/astryx/commit/18aef2bd4) docs(StatusDot): size playground icon to 6px (#12259)
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
-- [ ] [`e10edef00`](https://github.com/meta/astryx/commit/e10edef00) perf(EmptyState): look for a live-region ancestor before the visibility read (#13747)
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`e10edef00`](https://github.com/meta/astryx/commit/e10edef00) perf(EmptyState): look for a live-region ancestor before the visibility read (#13747)
+  - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [ ] [`12a513c41`](https://github.com/meta/astryx/commit/12a513c41) fix(Button): a tooltip that a built-in name already contains is not read again (#11967)
 - [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
-- [ ] [`e23098c92`](https://github.com/meta/astryx/commit/e23098c92) fix(Tooltip): a wrapping Tooltip whose text repeats its trigger's name adds no description (#13817)
-- [ ] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
-- [ ] [`56fba22e0`](https://github.com/meta/astryx/commit/56fba22e0) test(a11y-spec): a known failure can be scoped to an engine build, and ProgressBar's value text is checked in its markup on every engine (#13864)
-- [ ] [`09f5c9bab`](https://github.com/meta/astryx/commit/09f5c9bab) docs(List, StatusDot): readiness cells state gaps instead of build status (#13871)
-- [ ] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
+- [x] [`e23098c92`](https://github.com/meta/astryx/commit/e23098c92) fix(Tooltip): a wrapping Tooltip whose text repeats its trigger's name adds no description (#13817)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`56fba22e0`](https://github.com/meta/astryx/commit/56fba22e0) test(a11y-spec): a known failure can be scoped to an engine build, and ProgressBar's value text is checked in its markup on every engine (#13864)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`09f5c9bab`](https://github.com/meta/astryx/commit/09f5c9bab) docs(List, StatusDot): readiness cells state gaps instead of build status (#13871)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
 
 ## 界面文案与图标（area:core）
 
 ### v0.7.18
 
-- [ ] [`135af1314`](https://github.com/meta/astryx/commit/135af1314) chore: land batch 119 (1 pull requests) (#13149)
-- [ ] [`51d94100f`](https://github.com/meta/astryx/commit/51d94100f) chore: land batch 118 (1 pull requests) (#13140)
+- [x] [`135af1314`](https://github.com/meta/astryx/commit/135af1314) chore: land batch 119 (1 pull requests) (#13149)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`51d94100f`](https://github.com/meta/astryx/commit/51d94100f) chore: land batch 118 (1 pull requests) (#13140)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`ffd00b388`](https://github.com/meta/astryx/commit/ffd00b388) fix(PowerSearch): the popover token reads its value in the provider locale (#13131)
 - [ ] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
-- [ ] [`6f88f4e39`](https://github.com/meta/astryx/commit/6f88f4e39) docs(rtl-audit-evidence): admit reason-backed verified N/A as the audit already applies it (OQ1) (#10089)
-- [ ] [`dbc4d8d1c`](https://github.com/meta/astryx/commit/dbc4d8d1c) fix(Field): label, description and status text, the status tooltip included, keep their written order on right-to-left pages (#11220)
+- [x] [`6f88f4e39`](https://github.com/meta/astryx/commit/6f88f4e39) docs(rtl-audit-evidence): admit reason-backed verified N/A as the audit already applies it (OQ1) (#10089)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`dbc4d8d1c`](https://github.com/meta/astryx/commit/dbc4d8d1c) fix(Field): label, description and status text, the status tooltip included, keep their written order on right-to-left pages (#11220)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`f3c70498c`](https://github.com/meta/astryx/commit/f3c70498c) fix(i18n): getLocaleDirection reports rtl in engines without Intl.Locale text info (#13174)
 - [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
-- [ ] [`ba042615d`](https://github.com/meta/astryx/commit/ba042615d) fix(Toast): a body that mixes text and a component is announced with the words it shows (#11966)
+- [x] [`ba042615d`](https://github.com/meta/astryx/commit/ba042615d) fix(Toast): a body that mixes text and a component is announced with the words it shows (#11966)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`ee2afa844`](https://github.com/meta/astryx/commit/ee2afa844) chore: land batch 155 (1 pull requests) (#13475)
-- [ ] [`7c5f10a0f`](https://github.com/meta/astryx/commit/7c5f10a0f) chore: land batch 157 (1 pull requests) (#13485)
+- [x] [`7c5f10a0f`](https://github.com/meta/astryx/commit/7c5f10a0f) chore: land batch 157 (1 pull requests) (#13485)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`17fd06b97`](https://github.com/meta/astryx/commit/17fd06b97) fix(MultiSelector): the labels trigger keeps labels in two directions in order (#13244)
 - [ ] [`424064441`](https://github.com/meta/astryx/commit/424064441) chore: land batch 162 (7 pull requests) (#13503)
-- [ ] [`a1260d061`](https://github.com/meta/astryx/commit/a1260d061) chore: land batch 167 (1 pull requests) (#13545)
+- [x] [`a1260d061`](https://github.com/meta/astryx/commit/a1260d061) chore: land batch 167 (1 pull requests) (#13545)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`cbb4c42a0`](https://github.com/meta/astryx/commit/cbb4c42a0) fix(TimeInput, DateTimeInput): time and date text read in the formatting locale's direction (#13151)
-- [ ] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
+- [x] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`c46deaa0f`](https://github.com/meta/astryx/commit/c46deaa0f) feat(Icon, List): a drag icon; the reorder handle is its grip alone, with a 24px target (#11445)
 - [ ] [`f9f5f59af`](https://github.com/meta/astryx/commit/f9f5f59af) feat(lab): Tour takes its steps as data and the app names the active step (#13775)
-- [ ] [`033e53f3d`](https://github.com/meta/astryx/commit/033e53f3d) fix(Selector, MultiSelector): an empty popup is a named group, not a listbox (#12087)
-- [ ] [`45274c7e9`](https://github.com/meta/astryx/commit/45274c7e9) docs(Selector, MultiSelector): the empty group is named as its listbox is, and the announcement hook's example is the empty popup (#13874)
+- [x] [`033e53f3d`](https://github.com/meta/astryx/commit/033e53f3d) fix(Selector, MultiSelector): an empty popup is a named group, not a listbox (#12087)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`45274c7e9`](https://github.com/meta/astryx/commit/45274c7e9) docs(Selector, MultiSelector): the empty group is named as its listbox is, and the announcement hook's example is the empty popup (#13874)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`32e9090de`](https://github.com/meta/astryx/commit/32e9090de) i18n: complete Vietnamese (vi-VN) catalog to full parity (700/700) (#13990)
 - [ ] [`12211d52a`](https://github.com/meta/astryx/commit/12211d52a) feat(charts): read empty values as "No data" in the tooltip and data table (#13145)
 - [ ] [`61fed4525`](https://github.com/meta/astryx/commit/61fed4525) fix(ListInput): records without an itemName take a translated noun (#13759)
 - [ ] [`9064cbb97`](https://github.com/meta/astryx/commit/9064cbb97) feat(PowerSearch): an operator opts into value-only matches in the typeahead (#14163)
 - [ ] [`f0e3016ee`](https://github.com/meta/astryx/commit/f0e3016ee) fix(ListInput): the English empty state adds no plural ending or article to the noun (#13760)
 - [ ] [`267688b84`](https://github.com/meta/astryx/commit/267688b84) fix(CommentComposer): the agent command menu words its rows through the catalog (#14158)
-- [ ] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
+- [x] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 
 ## 工程质量与同步基础设施（area:sync）
 
 ### v0.7.18
 
-- [ ] [`04ff3cb44`](https://github.com/meta/astryx/commit/04ff3cb44) test(interaction-harness): a late page freeze fails by name (#13130)
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
-- [ ] [`d63c24970`](https://github.com/meta/astryx/commit/d63c24970) test(BottomSheet): the drag-restyle proof names each oversized restyle's invalidations (#13721)
-- [ ] [`cc1e69214`](https://github.com/meta/astryx/commit/cc1e69214) test(interaction-harness): waitForRest waits out its layer's input hold (#13731)
-- [ ] [`157be7986`](https://github.com/meta/astryx/commit/157be7986) test(interaction-harness): page tasks in touch proofs clear their windows (#13802)
-- [ ] [`6e25f5122`](https://github.com/meta/astryx/commit/6e25f5122) test(interaction-harness): the freeze case reads its box with a check (#13849)
-- [ ] [`56fba22e0`](https://github.com/meta/astryx/commit/56fba22e0) test(a11y-spec): a known failure can be scoped to an engine build, and ProgressBar's value text is checked in its markup on every engine (#13864)
-- [ ] [`66899e72e`](https://github.com/meta/astryx/commit/66899e72e) test: a failed request in a spec reports its first line and status (#13905)
+- [x] [`04ff3cb44`](https://github.com/meta/astryx/commit/04ff3cb44) test(interaction-harness): a late page freeze fails by name (#13130)
+  - 不适用：上游内部工具包（自动初筛）
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - 不适用：上游内部工具包（自动初筛）
+- [x] [`d63c24970`](https://github.com/meta/astryx/commit/d63c24970) test(BottomSheet): the drag-restyle proof names each oversized restyle's invalidations (#13721)
+  - 不适用：上游内部工具包（自动初筛）
+- [x] [`cc1e69214`](https://github.com/meta/astryx/commit/cc1e69214) test(interaction-harness): waitForRest waits out its layer's input hold (#13731)
+  - 不适用：上游内部工具包（自动初筛）
+- [x] [`157be7986`](https://github.com/meta/astryx/commit/157be7986) test(interaction-harness): page tasks in touch proofs clear their windows (#13802)
+  - 不适用：上游内部工具包（自动初筛）
+- [x] [`6e25f5122`](https://github.com/meta/astryx/commit/6e25f5122) test(interaction-harness): the freeze case reads its box with a check (#13849)
+  - 不适用：上游内部工具包（自动初筛）
+- [x] [`56fba22e0`](https://github.com/meta/astryx/commit/56fba22e0) test(a11y-spec): a known failure can be scoped to an engine build, and ProgressBar's value text is checked in its markup on every engine (#13864)
+  - 不适用：上游内部规范和架构文档、上游内部工具包（自动初筛）
+- [x] [`66899e72e`](https://github.com/meta/astryx/commit/66899e72e) test: a failed request in a spec reports its first line and status (#13905)
+  - 不适用：上游内部工具包（自动初筛）
 
 ## 基础输入框（area:core）
 
@@ -417,40 +537,53 @@
 
 - [ ] [`22b21da58`](https://github.com/meta/astryx/commit/22b21da58) fix(NumberInput, DateInput, TimeInput, DateTimeInput, DateRangeInput, FileInput, InputGroup): fields grow with larger text instead of cutting their line (#12550)
 - [ ] [`9e40cf11f`](https://github.com/meta/astryx/commit/9e40cf11f) [Component Audit] NumberInput: docs say when the clear button shows and what a focused field shows (#12074)
-- [ ] [`4b718430e`](https://github.com/meta/astryx/commit/4b718430e) test(NumberInput): split the rest and themed audits by story (#13100)
+- [x] [`4b718430e`](https://github.com/meta/astryx/commit/4b718430e) test(NumberInput): split the rest and themed audits by story (#13100)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`53393f4bb`](https://github.com/meta/astryx/commit/53393f4bb) fix(FileInput): the input-mode prompt wraps inside the border, breaking a word that does not fit (#13079)
 - [ ] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
 - [ ] [`0385dd4d2`](https://github.com/meta/astryx/commit/0385dd4d2) fix(InputClearButton): a 24 px target under a fine pointer, grown away from the text (#12125)
 - [ ] [`dbc4d8d1c`](https://github.com/meta/astryx/commit/dbc4d8d1c) fix(Field): label, description and status text, the status tooltip included, keep their written order on right-to-left pages (#11220)
 - [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
-- [ ] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
+- [x] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
 - [ ] [`12a513c41`](https://github.com/meta/astryx/commit/12a513c41) fix(Button): a tooltip that a built-in name already contains is not read again (#11967)
-- [ ] [`286b4a1a1`](https://github.com/meta/astryx/commit/286b4a1a1) test(StatusMessage): wait for the mark tooltip without a duplicate description (#13828)
-- [ ] [`295b67c59`](https://github.com/meta/astryx/commit/295b67c59) test(StatusMessage): the mount wait reads the mark label from its state (#13834)
-- [ ] [`a228dddd1`](https://github.com/meta/astryx/commit/a228dddd1) docs(families): input-fields no longer lists FR10 prop targets as an open gap (#14056)
-- [ ] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
+- [x] [`286b4a1a1`](https://github.com/meta/astryx/commit/286b4a1a1) test(StatusMessage): wait for the mark tooltip without a duplicate description (#13828)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`295b67c59`](https://github.com/meta/astryx/commit/295b67c59) test(StatusMessage): the mount wait reads the mark label from its state (#13834)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`a228dddd1`](https://github.com/meta/astryx/commit/a228dddd1) docs(families): input-fields no longer lists FR10 prop targets as an open gap (#14056)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`b05e2e33a`](https://github.com/meta/astryx/commit/b05e2e33a) fix(MultiSelector): the trigger grows with a larger text size instead of holding a fixed height (#13937)
-- [ ] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
+- [x] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
 
 ## 交互逻辑常用函数（area:core）
 
 ### v0.7.18
 
-- [ ] [`5ebe00f5b`](https://github.com/meta/astryx/commit/5ebe00f5b) fix(ClickableCard, SelectableCard): a control inside rings itself, not the card too (#8872)
+- [x] [`5ebe00f5b`](https://github.com/meta/astryx/commit/5ebe00f5b) fix(ClickableCard, SelectableCard): a control inside rings itself, not the card too (#8872)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`1ad6b688a`](https://github.com/meta/astryx/commit/1ad6b688a) fix(useHotkeys): alt combos fire on macOS, where Option rewrites the typed character (#12213)
 - [ ] [`0b72d7605`](https://github.com/meta/astryx/commit/0b72d7605) feat(usePopover): tabBehavior lets Tab pass through a popover (#11156)
-- [ ] [`5305e9b25`](https://github.com/meta/astryx/commit/5305e9b25) spec(AST-094, AST-099): real Pixel runs count as Android evidence (DEC-27 amended) (#13104)
+- [x] [`5305e9b25`](https://github.com/meta/astryx/commit/5305e9b25) spec(AST-094, AST-099): real Pixel runs count as Android evidence (DEC-27 amended) (#13104)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`dbc4d8d1c`](https://github.com/meta/astryx/commit/dbc4d8d1c) fix(Field): label, description and status text, the status tooltip included, keep their written order on right-to-left pages (#11220)
 - [ ] [`3d7065c1b`](https://github.com/meta/astryx/commit/3d7065c1b) fix(animatedLayout): a glide from rest starts at the next frame (#13212)
 - [ ] [`ba042615d`](https://github.com/meta/astryx/commit/ba042615d) fix(Toast): a body that mixes text and a component is announced with the words it shows (#11966)
-- [ ] [`07cd7cbad`](https://github.com/meta/astryx/commit/07cd7cbad) docs(AST-099): Safari takes touches just above the address bar while the keyboard is up (#11846)
-- [ ] [`2cfb4d422`](https://github.com/meta/astryx/commit/2cfb4d422) fix(cli): the official package list is derived when the CLI is packed, so a Lab component needs no CLI edit (#13122)
-- [ ] [`318e519a8`](https://github.com/meta/astryx/commit/318e519a8) docs(specs): format AST-094 and AST-099 with the repository's Prettier (#13386)
+- [x] [`07cd7cbad`](https://github.com/meta/astryx/commit/07cd7cbad) docs(AST-099): Safari takes touches just above the address bar while the keyboard is up (#11846)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`2cfb4d422`](https://github.com/meta/astryx/commit/2cfb4d422) fix(cli): the official package list is derived when the CLI is packed, so a Lab component needs no CLI edit (#13122)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`318e519a8`](https://github.com/meta/astryx/commit/318e519a8) docs(specs): format AST-094 and AST-099 with the repository's Prettier (#13386)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`b8d210461`](https://github.com/meta/astryx/commit/b8d210461) refactor(core): a theme's reducedMotion 'always' reaches the hooks that hold no element; the chat scroll and streaming text read it (#9763)
 - [ ] [`2d2b019b1`](https://github.com/meta/astryx/commit/2d2b019b1) feat(DropdownMenu): a finger's open grows the menu out of its trigger (#8080)
-- [ ] [`183848ebb`](https://github.com/meta/astryx/commit/183848ebb) fix(Token): the remove button paints its own hover and press (#13569)
+- [x] [`183848ebb`](https://github.com/meta/astryx/commit/183848ebb) fix(Token): the remove button paints its own hover and press (#13569)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`898c93b7b`](https://github.com/meta/astryx/commit/898c93b7b) fix(menu press): cancel a pick's touchend on the node the touch began on (#11859)
 - [ ] [`3ad8639cc`](https://github.com/meta/astryx/commit/3ad8639cc) refactor(core): the remaining Reduce Motion script readers read a theme's reducedMotion 'always' (#13138)
 - [ ] [`b29bc4d47`](https://github.com/meta/astryx/commit/b29bc4d47) fix(focus return): a layer that closes while focus moves from inside it to another control leaves focus there (#13555)
@@ -468,28 +601,35 @@
 - [ ] [`9642f4f03`](https://github.com/meta/astryx/commit/9642f4f03) perf(core): a scrollable area measures once as it mounts (#13779)
 - [ ] [`ad09f0e61`](https://github.com/meta/astryx/commit/ad09f0e61) fix(List): under Reduce Motion a drop's cross-fade is timed from the release (#13789)
 - [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
-- [ ] [`afa53dafa`](https://github.com/meta/astryx/commit/afa53dafa) fix(TableSelectionToolbar): the selected count is announced as it changes (#13811)
+- [x] [`afa53dafa`](https://github.com/meta/astryx/commit/afa53dafa) fix(TableSelectionToolbar): the selected count is announced as it changes (#13811)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`312a4199c`](https://github.com/meta/astryx/commit/312a4199c) fix(focusReturn): a returning focus shows a Tab-stop opener the page scrolled out of view (FR9) (#13826)
 - [ ] [`8345a0a4f`](https://github.com/meta/astryx/commit/8345a0a4f) fix(useFocusTrap): a modal focus region's Tab cycle skips elements with a negative tabindex (#12265)
 - [ ] [`3ce6c7079`](https://github.com/meta/astryx/commit/3ce6c7079) fix(focusReturn): a returning focus shows a contenteditable or media Tab stop too, through the shared isTabStop (#13838)
-- [ ] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
+- [x] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`378ca30ff`](https://github.com/meta/astryx/commit/378ca30ff) fix(core): a scroll area that scrolls from its first frame is a tab stop from that frame (#13856)
 - [ ] [`45274c7e9`](https://github.com/meta/astryx/commit/45274c7e9) docs(Selector, MultiSelector): the empty group is named as its listbox is, and the announcement hook's example is the empty popup (#13874)
 - [ ] [`7467725bb`](https://github.com/meta/astryx/commit/7467725bb) fix(useKeyboardHint): keep the visual hint out of the accessibility tree (#13962)
 - [ ] [`a42e5850d`](https://github.com/meta/astryx/commit/a42e5850d) fix(useKeyboardHint): dismiss the open hint when disabled (#13960)
 - [ ] [`33c00b81f`](https://github.com/meta/astryx/commit/33c00b81f) docs(core): split the first sentence of the defaultPrefersReducedMotion comment in two (#14024)
-- [ ] [`054356a03`](https://github.com/meta/astryx/commit/054356a03) fix(storybook): follow the toolbar direction in the keyboard hint example (#13957)
+- [x] [`054356a03`](https://github.com/meta/astryx/commit/054356a03) fix(storybook): follow the toolbar direction in the keyboard hint example (#13957)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`3656d7973`](https://github.com/meta/astryx/commit/3656d7973) fix(useKeyboardHint): keep the closing hint beside its anchor (#13959)
 - [ ] [`7b13906ed`](https://github.com/meta/astryx/commit/7b13906ed) fix(core): a fired touch long press cancels its lift and arms the click guard, so in Chromium a link under the finger does not open (#14092)
-- [ ] [`8d0a87e07`](https://github.com/meta/astryx/commit/8d0a87e07) test(usePager, EmojiPicker, DropdownMenu): cases hold when an earlier case leaves state behind (#14129)
-- [ ] [`8d89502a3`](https://github.com/meta/astryx/commit/8d89502a3) test(gestures): restore every GestureHost spy after its case (#14134)
+- [x] [`8d0a87e07`](https://github.com/meta/astryx/commit/8d0a87e07) test(usePager, EmojiPicker, DropdownMenu): cases hold when an earlier case leaves state behind (#14129)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`8d89502a3`](https://github.com/meta/astryx/commit/8d89502a3) test(gestures): restore every GestureHost spy after its case (#14134)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`716a6c59d`](https://github.com/meta/astryx/commit/716a6c59d) docs(useAnimatedLayout): say which content around a size change glides (#14110)
 - [ ] [`b2914afe1`](https://github.com/meta/astryx/commit/b2914afe1) fix(core): a click on a form control's label in a card or a list row without a parent role belongs to that control (#14137)
-- [ ] [`4d07b8af3`](https://github.com/meta/astryx/commit/4d07b8af3) spec(BottomSheet): an owner holds a sheet at its peek with isClosePending (#14171)
+- [x] [`4d07b8af3`](https://github.com/meta/astryx/commit/4d07b8af3) spec(BottomSheet): an owner holds a sheet at its peek with isClosePending (#14171)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`4b33c7d87`](https://github.com/meta/astryx/commit/4b33c7d87) fix(SideNavHeading, TopNavHeading): SideNavHeading's first hover-open waits the delay, and both open panels' headings confirm or close (#14133)
 - [ ] [`b3411f865`](https://github.com/meta/astryx/commit/b3411f865) fix(Comments): Mark as resolved and Reopen hand focus to the replacing control in the comment header (#14155)
 - [ ] [`2246f59a0`](https://github.com/meta/astryx/commit/2246f59a0) fix(MultiSelector): after keyboard input, the active option draws the focus ring (#12258)
-- [ ] [`704a41bc6`](https://github.com/meta/astryx/commit/704a41bc6) spec: another merge never voids an owner pass (#14230)
+- [x] [`704a41bc6`](https://github.com/meta/astryx/commit/704a41bc6) spec: another merge never voids an owner pass (#14230)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 
 ## 实验包：图表与编辑器（area:lab）
 
@@ -499,19 +639,26 @@
 - [ ] [`920f895ae`](https://github.com/meta/astryx/commit/920f895ae) fix(DiffViewer): changed lines keep their marker under forced colors (#12668)
 - [ ] [`8140ba274`](https://github.com/meta/astryx/commit/8140ba274) fix(DiffViewer): the header chevron rotates on its Icon, inside one mirroring box (#12669)
 - [ ] [`0c9df81ed`](https://github.com/meta/astryx/commit/0c9df81ed) feat(DiffViewer): one collapsible prop configures the file disclosure, as on Banner (#13699)
-- [ ] [`c42653093`](https://github.com/meta/astryx/commit/c42653093) feat(charts): add a trendLine utility mark (#14196)
-- [ ] [`36545df89`](https://github.com/meta/astryx/commit/36545df89) feat(charts): shade an x range with referenceLine x and x2 (#14227)
-- [ ] [`8c76540fd`](https://github.com/meta/astryx/commit/8c76540fd) feat(charts): a band can take the color of the line it belongs to (#14151)
-- [ ] [`1b5e64fed`](https://github.com/meta/astryx/commit/1b5e64fed) feat(charts): an error bar can draw on the bar it belongs to (#14152)
+- [x] [`c42653093`](https://github.com/meta/astryx/commit/c42653093) feat(charts): add a trendLine utility mark (#14196)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`36545df89`](https://github.com/meta/astryx/commit/36545df89) feat(charts): shade an x range with referenceLine x and x2 (#14227)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`8c76540fd`](https://github.com/meta/astryx/commit/8c76540fd) feat(charts): a band can take the color of the line it belongs to (#14151)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`1b5e64fed`](https://github.com/meta/astryx/commit/1b5e64fed) feat(charts): an error bar can draw on the bar it belongs to (#14152)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 
 ## 实验包：对话类组件（area:lab）
 
 ### v0.7.18
 
-- [ ] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
+- [x] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`f65e36259`](https://github.com/meta/astryx/commit/f65e36259) fix(OverflowList): each child is one item, whatever DOM it renders, so rows with tooltips collapse (#14106)
-- [ ] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
-- [ ] [`8d0a87e07`](https://github.com/meta/astryx/commit/8d0a87e07) test(usePager, EmojiPicker, DropdownMenu): cases hold when an earlier case leaves state behind (#14129)
+- [x] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`8d0a87e07`](https://github.com/meta/astryx/commit/8d0a87e07) test(usePager, EmojiPicker, DropdownMenu): cases hold when an earlier case leaves state behind (#14129)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`4732d0bfb`](https://github.com/meta/astryx/commit/4732d0bfb) fix(CommentComposer): the caller's onClick runs, and a click bubbles outside a thread (#14157)
 - [ ] [`95db19f0d`](https://github.com/meta/astryx/commit/95db19f0d) fix(Comments): a selected or highlighted thread shows its focus ring (#14156)
 - [ ] [`b3411f865`](https://github.com/meta/astryx/commit/b3411f865) fix(Comments): Mark as resolved and Reopen hand focus to the replacing control in the comment header (#14155)
@@ -525,12 +672,16 @@
 - [ ] [`aa31a9eaa`](https://github.com/meta/astryx/commit/aa31a9eaa) perf(MediaPlayer): a marker's popover loads on demand (#12989)
 - [ ] [`6f1e780e3`](https://github.com/meta/astryx/commit/6f1e780e3) fix(MediaPlayer): before playback, a marker popover the bar opened keeps the bar drawn (#13160)
 - [ ] [`47d48fd68`](https://github.com/meta/astryx/commit/47d48fd68) fix(NavigationStack): a platform-animated history back or forward plays no second animation (#12004)
-- [ ] [`66b3b4fa7`](https://github.com/meta/astryx/commit/66b3b4fa7) test(VideoPlayer): three cases no longer race the control bar's auto-hide (#13250)
+- [x] [`66b3b4fa7`](https://github.com/meta/astryx/commit/66b3b4fa7) test(VideoPlayer): three cases no longer race the control bar's auto-hide (#13250)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
 - [ ] [`6b4ecb50a`](https://github.com/meta/astryx/commit/6b4ecb50a) perf(core): the scroll hooks, TabList and SegmentedControl read no layout as they mount (#13387)
-- [ ] [`378ca30ff`](https://github.com/meta/astryx/commit/378ca30ff) fix(core): a scroll area that scrolls from its first frame is a tab stop from that frame (#13856)
-- [ ] [`56fba22e0`](https://github.com/meta/astryx/commit/56fba22e0) test(a11y-spec): a known failure can be scoped to an engine build, and ProgressBar's value text is checked in its markup on every engine (#13864)
-- [ ] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
+- [x] [`378ca30ff`](https://github.com/meta/astryx/commit/378ca30ff) fix(core): a scroll area that scrolls from its first frame is a tab stop from that frame (#13856)
+  - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
+- [x] [`56fba22e0`](https://github.com/meta/astryx/commit/56fba22e0) test(a11y-spec): a known failure can be scoped to an engine build, and ProgressBar's value text is checked in its markup on every engine (#13864)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
+  - 不适用：只改上游测试（自动初筛）
 
 ## 实验包：使用文档（area:lab）
 
@@ -552,17 +703,21 @@
 - [ ] [`f3d7d9716`](https://github.com/meta/astryx/commit/f3d7d9716) spec(AST-103): opt-in shift feedback for reordering (FR9) (#8817)
 - [ ] [`31186b607`](https://github.com/meta/astryx/commit/31186b607) refactor(SelectableCardGroup): type picks one choice or several, as in Core's groups (#12672)
 - [ ] [`0744c42c5`](https://github.com/meta/astryx/commit/0744c42c5) docs(SelectableCardGroup): a plan-picker showcase, a shipping-speed example, and the item's example (#12673)
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`c46deaa0f`](https://github.com/meta/astryx/commit/c46deaa0f) feat(Icon, List): a drag icon; the reorder handle is its grip alone, with a 24px target (#11445)
 - [ ] [`db19fddef`](https://github.com/meta/astryx/commit/db19fddef) feat(List): createReorderable's handle option places the reorder handle and sets how it reveals (#11575)
 - [ ] [`9fc6ce7bf`](https://github.com/meta/astryx/commit/9fc6ce7bf) fix(ListInput): a start reorder handle's finger target is at least an end handle's (#13757)
-- [ ] [`b9c247fd4`](https://github.com/meta/astryx/commit/b9c247fd4) spec(AST-103): DEC-8 names the owner decision behind the reorder grip (#13750)
-- [ ] [`ac3e9a57b`](https://github.com/meta/astryx/commit/ac3e9a57b) test(ListInput): the first-record mouse-drop case holds the animation clock across the release (#13778)
+- [x] [`b9c247fd4`](https://github.com/meta/astryx/commit/b9c247fd4) spec(AST-103): DEC-8 names the owner decision behind the reorder grip (#13750)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`ac3e9a57b`](https://github.com/meta/astryx/commit/ac3e9a57b) test(ListInput): the first-record mouse-drop case holds the animation clock across the release (#13778)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`69d8ad2f7`](https://github.com/meta/astryx/commit/69d8ad2f7) test(ListInput): the finger-target cases run for both reveal behaviours (#13841)
 - [ ] [`a01fd681f`](https://github.com/meta/astryx/commit/a01fd681f) test(ListInput): the clipping-host case stops when the field root has no box to clip; the start-handle comment is active (#13878)
 - [ ] [`8794d226c`](https://github.com/meta/astryx/commit/8794d226c) fix(ListInput): a change announces and moves focus only once the owner applies it (#13758)
 - [ ] [`a2d5ef424`](https://github.com/meta/astryx/commit/a2d5ef424) fix(TransferListSelector): a pending change keeps the list from announcing transfers it drops (#13766)
-- [ ] [`cc800fde2`](https://github.com/meta/astryx/commit/cc800fde2) docs(spec): AST-103 says what is absent, not what is not built (#14089)
+- [x] [`cc800fde2`](https://github.com/meta/astryx/commit/cc800fde2) docs(spec): AST-103 says what is absent, not what is not built (#14089)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`61fed4525`](https://github.com/meta/astryx/commit/61fed4525) fix(ListInput): records without an itemName take a translated noun (#13759)
 - [ ] [`c0629a97d`](https://github.com/meta/astryx/commit/c0629a97d) fix(TransferList): the panels' layout wrapper is no theme target (#13767)
 - [ ] [`f0e3016ee`](https://github.com/meta/astryx/commit/f0e3016ee) fix(ListInput): the English empty state adds no plural ending or article to the noun (#13760)
@@ -579,23 +734,29 @@
 
 ### v0.7.18
 
-- [ ] [`d7e2f1e5a`](https://github.com/meta/astryx/commit/d7e2f1e5a) docs(layer-runtime): a closed dialog that renders, for presses and focus (#11894)
+- [x] [`d7e2f1e5a`](https://github.com/meta/astryx/commit/d7e2f1e5a) docs(layer-runtime): a closed dialog that renders, for presses and focus (#11894)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`0b72d7605`](https://github.com/meta/astryx/commit/0b72d7605) feat(usePopover): tabBehavior lets Tab pass through a popover (#11156)
 - [ ] [`084319f8d`](https://github.com/meta/astryx/commit/084319f8d) [Component Audit] Overlay: keyboard users reach actions in hover and focus overlays (#12628)
-- [ ] [`6dfc0b6b9`](https://github.com/meta/astryx/commit/6dfc0b6b9) docs(layer-runtime): record that a StyleX build reading Core's built layer viewport inset gets undefined variables (#12314)
+- [x] [`6dfc0b6b9`](https://github.com/meta/astryx/commit/6dfc0b6b9) docs(layer-runtime): record that a StyleX build reading Core's built layer viewport inset gets undefined variables (#12314)
+  - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [ ] [`3560b58cb`](https://github.com/meta/astryx/commit/3560b58cb) fix(Layer): hold a press that landed during an input hold but arrives late (#13436)
-- [ ] [`def4e62e9`](https://github.com/meta/astryx/commit/def4e62e9) test(rtl): LayerProvider gets a verified-N/A RTL coverage reason (#9287)
+- [x] [`def4e62e9`](https://github.com/meta/astryx/commit/def4e62e9) test(rtl): LayerProvider gets a verified-N/A RTL coverage reason (#9287)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`3b1719aa1`](https://github.com/meta/astryx/commit/3b1719aa1) fix(Layer): hold a press that reaches the page just after an input hold ends (#13526)
-- [ ] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
+- [x] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`2d2b019b1`](https://github.com/meta/astryx/commit/2d2b019b1) feat(DropdownMenu): a finger's open grows the menu out of its trigger (#8080)
 - [ ] [`44ac32b64`](https://github.com/meta/astryx/commit/44ac32b64) docs(Layer, Popover): no top layer without the Popover API (#13714)
 - [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
-- [ ] [`932072f28`](https://github.com/meta/astryx/commit/932072f28) fix(Popover): a press does not shrink a control that an open popover points at (#13712)
+- [x] [`932072f28`](https://github.com/meta/astryx/commit/932072f28) fix(Popover): a press does not shrink a control that an open popover points at (#13712)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`c5176c1c4`](https://github.com/meta/astryx/commit/c5176c1c4) perf(core): load the Selector bottom-sheet frame on demand (#12018) (#12075)
 - [ ] [`ed385c901`](https://github.com/meta/astryx/commit/ed385c901) fix(Layer, DropdownMenu): a portalled layer carries its copied direction on dir, so sub-menu chevrons follow it (#13720)
 - [ ] [`f9f5f59af`](https://github.com/meta/astryx/commit/f9f5f59af) feat(lab): Tour takes its steps as data and the app names the active step (#13775)
 - [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
-- [ ] [`e14830529`](https://github.com/meta/astryx/commit/e14830529) test(Layer): the shared-stack family test covers menus opened inside a Dialog (#13813)
+- [x] [`e14830529`](https://github.com/meta/astryx/commit/e14830529) test(Layer): the shared-stack family test covers menus opened inside a Dialog (#13813)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`518fb7172`](https://github.com/meta/astryx/commit/518fb7172) fix(Layer): a press that closes a layer while down or as it lifts and brings no click (a cancel, or a touch lifting more than 45 px) no longer blocks the trigger (#13973)
 
 ## 布局与排版容器（area:core）
@@ -605,7 +766,8 @@
 - [ ] [`5ebe00f5b`](https://github.com/meta/astryx/commit/5ebe00f5b) fix(ClickableCard, SelectableCard): a control inside rings itself, not the card too (#8872)
 - [ ] [`ab1c5f532`](https://github.com/meta/astryx/commit/ab1c5f532) perf(core): a scroll region reads no layout while it attaches (#13013)
 - [ ] [`5360d6e35`](https://github.com/meta/astryx/commit/5360d6e35) perf(Card): skip the empty sizing style so an unsized Card hits StyleX's cache (#12188)
-- [ ] [`2fddf3057`](https://github.com/meta/astryx/commit/2fddf3057) chore: land batch 133 (1 pull requests) (#13198)
+- [x] [`2fddf3057`](https://github.com/meta/astryx/commit/2fddf3057) chore: land batch 133 (1 pull requests) (#13198)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`70bc14918`](https://github.com/meta/astryx/commit/70bc14918) chore: land batch 138 (4 pull requests) (#13249)
 - [ ] [`3d7065c1b`](https://github.com/meta/astryx/commit/3d7065c1b) fix(animatedLayout): a glide from rest starts at the next frame (#13212)
 - [ ] [`4d1170ed9`](https://github.com/meta/astryx/commit/4d1170ed9) fix(core): useResizable saves a size after the region is resized (#13156)
@@ -613,17 +775,23 @@
 - [ ] [`f9d21f7f4`](https://github.com/meta/astryx/commit/f9d21f7f4) perf(AppShell, SideNav, TopNav, MobileNav): load the mobile drawer on first intent or open (#11932)
 - [ ] [`3ad8639cc`](https://github.com/meta/astryx/commit/3ad8639cc) refactor(core): the remaining Reduce Motion script readers read a theme's reducedMotion 'always' (#13138)
 - [ ] [`5ad8d3c44`](https://github.com/meta/astryx/commit/5ad8d3c44) [Component Audit] ResizeHandle: caller focus and double-click handlers no longer switch off the grip and collapse (#13662)
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`d3da5da25`](https://github.com/meta/astryx/commit/d3da5da25) perf(core): the breakpoint vocabulary has its own module (#13507)
-- [ ] [`6b4ecb50a`](https://github.com/meta/astryx/commit/6b4ecb50a) perf(core): the scroll hooks, TabList and SegmentedControl read no layout as they mount (#13387)
+- [x] [`6b4ecb50a`](https://github.com/meta/astryx/commit/6b4ecb50a) perf(core): the scroll hooks, TabList and SegmentedControl read no layout as they mount (#13387)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`c5176c1c4`](https://github.com/meta/astryx/commit/c5176c1c4) perf(core): load the Selector bottom-sheet frame on demand (#12018) (#12075)
 - [ ] [`9642f4f03`](https://github.com/meta/astryx/commit/9642f4f03) perf(core): a scrollable area measures once as it mounts (#13779)
 - [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
 - [ ] [`3d0a78665`](https://github.com/meta/astryx/commit/3d0a78665) fix(AppShell): the skip link moves focus to main and leaves the URL alone (#13835)
-- [ ] [`7a1339528`](https://github.com/meta/astryx/commit/7a1339528) [Component Audit] ScrollableArea: keyboard scrolling and focus are checked in a real browser (#13830)
-- [ ] [`f22f71168`](https://github.com/meta/astryx/commit/f22f71168) test(AppShell): the skip-link cases check the URL after the link's task (#13840)
-- [ ] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
-- [ ] [`378ca30ff`](https://github.com/meta/astryx/commit/378ca30ff) fix(core): a scroll area that scrolls from its first frame is a tab stop from that frame (#13856)
+- [x] [`7a1339528`](https://github.com/meta/astryx/commit/7a1339528) [Component Audit] ScrollableArea: keyboard scrolling and focus are checked in a real browser (#13830)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`f22f71168`](https://github.com/meta/astryx/commit/f22f71168) test(AppShell): the skip-link cases check the URL after the link's task (#13840)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`378ca30ff`](https://github.com/meta/astryx/commit/378ca30ff) fix(core): a scroll area that scrolls from its first frame is a tab stop from that frame (#13856)
+  - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [ ] [`33a90f80d`](https://github.com/meta/astryx/commit/33a90f80d) fix(VisuallyHidden): declare the ignored xstyle where the lint rule reads it; require-baseprops-passthrough errors in strict (#13881)
 - [ ] [`dbfe87cbe`](https://github.com/meta/astryx/commit/dbfe87cbe) fix(ClickableCard): aria-current and aria-describedby apply to the card's hidden control (#13880)
 - [ ] [`1765472dc`](https://github.com/meta/astryx/commit/1765472dc) [Component Audit] Section: docs give the full padding order, and tests check paint, dividers and RTL edges (#13892)
@@ -634,12 +802,18 @@
 - [ ] [`c8f02732a`](https://github.com/meta/astryx/commit/c8f02732a) [Component Audit] SelectableCard: the Storybook page stops teaching single-select, and the label docs name the option (#13970)
 - [ ] [`8927295ab`](https://github.com/meta/astryx/commit/8927295ab) [Component Audit] SelectableCard: themes can style a disabled card (#14017)
 - [ ] [`170306240`](https://github.com/meta/astryx/commit/170306240) fix(SelectableCard): a selected card shows a Highlight ring under forced colors (#14029)
-- [ ] [`87ef5e368`](https://github.com/meta/astryx/commit/87ef5e368) docs(SelectableCard): the forced-colors ring can scroll out of view, and disabled dims it (#14047)
-- [ ] [`3656d7973`](https://github.com/meta/astryx/commit/3656d7973) fix(useKeyboardHint): keep the closing hint beside its anchor (#13959)
-- [ ] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
-- [ ] [`dae681c0e`](https://github.com/meta/astryx/commit/dae681c0e) test(SideNav, AppShell): three tests no longer depend on the tests that run before them (#14094)
-- [ ] [`b2914afe1`](https://github.com/meta/astryx/commit/b2914afe1) fix(core): a click on a form control's label in a card or a list row without a parent role belongs to that control (#14137)
-- [ ] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
+- [x] [`87ef5e368`](https://github.com/meta/astryx/commit/87ef5e368) docs(SelectableCard): the forced-colors ring can scroll out of view, and disabled dims it (#14047)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`3656d7973`](https://github.com/meta/astryx/commit/3656d7973) fix(useKeyboardHint): keep the closing hint beside its anchor (#13959)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`dae681c0e`](https://github.com/meta/astryx/commit/dae681c0e) test(SideNav, AppShell): three tests no longer depend on the tests that run before them (#14094)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`b2914afe1`](https://github.com/meta/astryx/commit/b2914afe1) fix(core): a click on a form control's label in a card or a list row without a parent role belongs to that control (#14137)
+  - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
+- [x] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`a86efe626`](https://github.com/meta/astryx/commit/a86efe626) [Component Audit] Stack: each axis, padding edge and styling input is tested, and the docs point two-dimensional layout to Grid (#14256)
 
 ## 列表与树形结构（area:core）
@@ -650,37 +824,51 @@
 - [ ] [`5a3a9f3e3`](https://github.com/meta/astryx/commit/5a3a9f3e3) fix(Item): the row's onClick ignores clicks from portals and role-based controls (#9393)
 - [ ] [`4c7e896af`](https://github.com/meta/astryx/commit/4c7e896af) fix(MetadataList): pass ARIA naming props to the dl (#13089) (#13106)
 - [ ] [`e4721c0cb`](https://github.com/meta/astryx/commit/e4721c0cb) fix(Outline, Chat, TopNav): a cut Latin label keeps its start on a right-to-left page (#13584)
-- [ ] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
+- [x] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`823baf305`](https://github.com/meta/astryx/commit/823baf305) fix(DropdownMenu, ContextMenu): a tap on a sheet row's icon, end content or padding runs the row (#11827)
-- [ ] [`5bf1e0adc`](https://github.com/meta/astryx/commit/5bf1e0adc) fix(core): names built from a node's text keep inline markup's words whole (#13710)
-- [ ] [`40ccf520d`](https://github.com/meta/astryx/commit/40ccf520d) test(List): measure the label instead of a hidden tooltip description (#13726)
+- [x] [`5bf1e0adc`](https://github.com/meta/astryx/commit/5bf1e0adc) fix(core): names built from a node's text keep inline markup's words whole (#13710)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`40ccf520d`](https://github.com/meta/astryx/commit/40ccf520d) test(List): measure the label instead of a hidden tooltip description (#13726)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`c46deaa0f`](https://github.com/meta/astryx/commit/c46deaa0f) feat(Icon, List): a drag icon; the reorder handle is its grip alone, with a 24px target (#11445)
 - [ ] [`db19fddef`](https://github.com/meta/astryx/commit/db19fddef) feat(List): createReorderable's handle option places the reorder handle and sets how it reveals (#11575)
-- [ ] [`97070ced4`](https://github.com/meta/astryx/commit/97070ced4) test(List): the re-grab-during-glide case holds the motion clock still (#13755)
+- [x] [`97070ced4`](https://github.com/meta/astryx/commit/97070ced4) test(List): the re-grab-during-glide case holds the motion clock still (#13755)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`2a419f39b`](https://github.com/meta/astryx/commit/2a419f39b) docs(List): consolidate iOS measured fact beside touchAction in ListReorderHandle (#13746) (#13749)
 - [ ] [`9d8b4bbac`](https://github.com/meta/astryx/commit/9d8b4bbac) fix(List): a dropped row rides above the rows it passes until its glide rests (#13782)
 - [ ] [`ad09f0e61`](https://github.com/meta/astryx/commit/ad09f0e61) fix(List): under Reduce Motion a drop's cross-fade is timed from the release (#13789)
 - [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
-- [ ] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
-- [ ] [`09f5c9bab`](https://github.com/meta/astryx/commit/09f5c9bab) docs(List, StatusDot): readiness cells state gaps instead of build status (#13871)
-- [ ] [`dc30bfe03`](https://github.com/meta/astryx/commit/dc30bfe03) chore(lint): fix curly's warnings and make it a strict-mode error (#13887)
+- [x] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`09f5c9bab`](https://github.com/meta/astryx/commit/09f5c9bab) docs(List, StatusDot): readiness cells state gaps instead of build status (#13871)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`dc30bfe03`](https://github.com/meta/astryx/commit/dc30bfe03) chore(lint): fix curly's warnings and make it a strict-mode error (#13887)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`f65e36259`](https://github.com/meta/astryx/commit/f65e36259) fix(OverflowList): each child is one item, whatever DOM it renders, so rows with tooltips collapse (#14106)
-- [ ] [`3e9743a3d`](https://github.com/meta/astryx/commit/3e9743a3d) fix(knowledge): status phrases are matched across wrapped lines (#14101)
-- [ ] [`716a6c59d`](https://github.com/meta/astryx/commit/716a6c59d) docs(useAnimatedLayout): say which content around a size change glides (#14110)
-- [ ] [`b2914afe1`](https://github.com/meta/astryx/commit/b2914afe1) fix(core): a click on a form control's label in a card or a list row without a parent role belongs to that control (#14137)
+- [x] [`3e9743a3d`](https://github.com/meta/astryx/commit/3e9743a3d) fix(knowledge): status phrases are matched across wrapped lines (#14101)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`716a6c59d`](https://github.com/meta/astryx/commit/716a6c59d) docs(useAnimatedLayout): say which content around a size change glides (#14110)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`b2914afe1`](https://github.com/meta/astryx/commit/b2914afe1) fix(core): a click on a form control's label in a card or a list row without a parent role belongs to that control (#14137)
+  - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [ ] [`b3411f865`](https://github.com/meta/astryx/commit/b3411f865) fix(Comments): Mark as resolved and Reopen hand focus to the replacing control in the comment header (#14155)
 
 ## 文档排版与代码高亮（area:core）
 
 ### v0.7.18
 
-- [ ] [`6ed92b30c`](https://github.com/meta/astryx/commit/6ed92b30c) test(Markdown): the swizzled fence test loads only the plugin modules again (#12704)
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+- [x] [`6ed92b30c`](https://github.com/meta/astryx/commit/6ed92b30c) test(Markdown): the swizzled fence test loads only the plugin modules again (#12704)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
 - [ ] [`dc30bfe03`](https://github.com/meta/astryx/commit/dc30bfe03) chore(lint): fix curly's warnings and make it a strict-mode error (#13887)
 - [ ] [`2b2e4c686`](https://github.com/meta/astryx/commit/2b2e4c686) fix(CodeBlock): code in a nested Theme whose theme sets Core color tokens takes that theme's syntax colors (#13972)
-- [ ] [`023dd1c18`](https://github.com/meta/astryx/commit/023dd1c18) test(Popover, CodeBlock): the file's popover and clipboard stubs hold in any test order (#14122)
-- [ ] [`1874dc6eb`](https://github.com/meta/astryx/commit/1874dc6eb) feat(RichTextView): ref reaches the view root; close richtext's require-ref-prop lint backlog (#13882)
+- [x] [`023dd1c18`](https://github.com/meta/astryx/commit/023dd1c18) test(Popover, CodeBlock): the file's popover and clipboard stubs hold in any test order (#14122)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`1874dc6eb`](https://github.com/meta/astryx/commit/1874dc6eb) feat(RichTextView): ref reaches the view root; close richtext's require-ref-prop lint backlog (#13882)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 
 ## 菜单家族（area:core）
 
@@ -688,9 +876,12 @@
 
 - [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
 - [ ] [`2d2b019b1`](https://github.com/meta/astryx/commit/2d2b019b1) feat(DropdownMenu): a finger's open grows the menu out of its trigger (#8080)
-- [ ] [`898c93b7b`](https://github.com/meta/astryx/commit/898c93b7b) fix(menu press): cancel a pick's touchend on the node the touch began on (#11859)
-- [ ] [`1e550d45c`](https://github.com/meta/astryx/commit/1e550d45c) docs(DropdownMenu): AR4 states where focus lands after a pointer open (#13628)
-- [ ] [`dd706d072`](https://github.com/meta/astryx/commit/dd706d072) fix(menu press): swallow a Home Screen app's late click after a pick (#12179)
+- [x] [`898c93b7b`](https://github.com/meta/astryx/commit/898c93b7b) fix(menu press): cancel a pick's touchend on the node the touch began on (#11859)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`1e550d45c`](https://github.com/meta/astryx/commit/1e550d45c) docs(DropdownMenu): AR4 states where focus lands after a pointer open (#13628)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`dd706d072`](https://github.com/meta/astryx/commit/dd706d072) fix(menu press): swallow a Home Screen app's late click after a pick (#12179)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`823baf305`](https://github.com/meta/astryx/commit/823baf305) fix(DropdownMenu, ContextMenu): a tap on a sheet row's icon, end content or padding runs the row (#11827)
 - [ ] [`453b401fb`](https://github.com/meta/astryx/commit/453b401fb) docs(DropdownMenu): isMenuOpen's focus note covers the bottom-sheet presentation (#13660) (#13680)
 - [ ] [`fc47a7898`](https://github.com/meta/astryx/commit/fc47a7898) fix(DropdownMenu): emit onOpenChange only once when closing via trigger click (#13653) (#13663)
@@ -707,13 +898,18 @@
 - [ ] [`0526bd846`](https://github.com/meta/astryx/commit/0526bd846) fix(DropdownMenu): a custom trigger named by aria-labelledby names its menu (#13730)
 - [ ] [`ed385c901`](https://github.com/meta/astryx/commit/ed385c901) fix(Layer, DropdownMenu): a portalled layer carries its copied direction on dir, so sub-menu chevrons follow it (#13720)
 - [ ] [`f51e61da6`](https://github.com/meta/astryx/commit/f51e61da6) fix(DropdownMenu): an open sheet sub-menu shows the current items after a re-render (#12582)
-- [ ] [`0967bb5ff`](https://github.com/meta/astryx/commit/0967bb5ff) docs(DropdownMenu): FR25 records how the touch sheet names and keeps its open sub-menus (#13790)
+- [x] [`0967bb5ff`](https://github.com/meta/astryx/commit/0967bb5ff) docs(DropdownMenu): FR25 records how the touch sheet names and keeps its open sub-menus (#13790)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`b45555586`](https://github.com/meta/astryx/commit/b45555586) docs(DropdownMenu): shorten the observeMenu comment in useMenuOverflow (#13696) (#13781)
-- [ ] [`bd51b29f2`](https://github.com/meta/astryx/commit/bd51b29f2) test(DropdownMenu): the forced-colors ring check accepts the system color each browser forces (#13798)
+- [x] [`bd51b29f2`](https://github.com/meta/astryx/commit/bd51b29f2) test(DropdownMenu): the forced-colors ring check accepts the system color each browser forces (#13798)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`8345a0a4f`](https://github.com/meta/astryx/commit/8345a0a4f) fix(useFocusTrap): a modal focus region's Tab cycle skips elements with a negative tabindex (#12265)
-- [ ] [`80f663002`](https://github.com/meta/astryx/commit/80f663002) test(ContextMenu): after a touch open, the first arrow key moves focus without focusVisible: false (#13965)
-- [ ] [`7b13906ed`](https://github.com/meta/astryx/commit/7b13906ed) fix(core): a fired touch long press cancels its lift and arms the click guard, so in Chromium a link under the finger does not open (#14092)
-- [ ] [`8d0a87e07`](https://github.com/meta/astryx/commit/8d0a87e07) test(usePager, EmojiPicker, DropdownMenu): cases hold when an earlier case leaves state behind (#14129)
+- [x] [`80f663002`](https://github.com/meta/astryx/commit/80f663002) test(ContextMenu): after a touch open, the first arrow key moves focus without focusVisible: false (#13965)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`7b13906ed`](https://github.com/meta/astryx/commit/7b13906ed) fix(core): a fired touch long press cancels its lift and arms the click guard, so in Chromium a link under the finger does not open (#14092)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`8d0a87e07`](https://github.com/meta/astryx/commit/8d0a87e07) test(usePager, EmojiPicker, DropdownMenu): cases hold when an earlier case leaves state behind (#14129)
+  - 不适用：只改上游测试（自动初筛）
 
 ## 页面导航（area:core）
 
@@ -723,20 +919,26 @@
 - [ ] [`f58e64459`](https://github.com/meta/astryx/commit/f58e64459) [Component Audit] NavIcon: docs name the headings it belongs in and who decides what its icon announces (#12067)
 - [ ] [`2773b025d`](https://github.com/meta/astryx/commit/2773b025d) fix(NavHeadingMenu): after keyboard input, the focused item draws the focus ring (#12261)
 - [ ] [`5f530a7aa`](https://github.com/meta/astryx/commit/5f530a7aa) [Component Audit] Pagination: page dots are easier to tap on touch screens and stop fading under reduced motion (#12632)
-- [ ] [`fa4eefefd`](https://github.com/meta/astryx/commit/fa4eefefd) test(NavMenu): the With icons story opens its menu from a SideNavHeading, and a story test walks the keyboard path (#12328)
+- [x] [`fa4eefefd`](https://github.com/meta/astryx/commit/fa4eefefd) test(NavMenu): the With icons story opens its menu from a SideNavHeading, and a story test walks the keyboard path (#12328)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`5c2b94a02`](https://github.com/meta/astryx/commit/5c2b94a02) fix(Tab): paint the hover and press layer under the label (#12662)
-- [ ] [`3d7065c1b`](https://github.com/meta/astryx/commit/3d7065c1b) fix(animatedLayout): a glide from rest starts at the next frame (#13212)
+- [x] [`3d7065c1b`](https://github.com/meta/astryx/commit/3d7065c1b) fix(animatedLayout): a glide from rest starts at the next frame (#13212)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
 - [ ] [`eda9078b9`](https://github.com/meta/astryx/commit/eda9078b9) fix(SideNav): an open nested group keeps the nav's width when a label is long (#13192)
 - [ ] [`a0a2030ad`](https://github.com/meta/astryx/commit/a0a2030ad) fix(SideNav): a collapsed rail parent shows its label on keyboard focus (#11985)
 - [ ] [`f9d21f7f4`](https://github.com/meta/astryx/commit/f9d21f7f4) perf(AppShell, SideNav, TopNav, MobileNav): load the mobile drawer on first intent or open (#11932)
-- [ ] [`2cb5eb785`](https://github.com/meta/astryx/commit/2cb5eb785) [Component Audit] NavHeadingMenuItem: the accessibility audit reaches menu rows, and long labels are proven to stay on one line (#13549)
+- [x] [`2cb5eb785`](https://github.com/meta/astryx/commit/2cb5eb785) [Component Audit] NavHeadingMenuItem: the accessibility audit reaches menu rows, and long labels are proven to stay on one line (#13549)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`e4721c0cb`](https://github.com/meta/astryx/commit/e4721c0cb) fix(Outline, Chat, TopNav): a cut Latin label keeps its start on a right-to-left page (#13584)
 - [ ] [`3ad8639cc`](https://github.com/meta/astryx/commit/3ad8639cc) refactor(core): the remaining Reduce Motion script readers read a theme's reducedMotion 'always' (#13138)
-- [ ] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
+- [x] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`b795facd7`](https://github.com/meta/astryx/commit/b795facd7) fix(NavHeadingMenuItem): keep disabled rows focused and inert (#11416)
-- [ ] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+- [x] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`6b4ecb50a`](https://github.com/meta/astryx/commit/6b4ecb50a) perf(core): the scroll hooks, TabList and SegmentedControl read no layout as they mount (#13387)
 - [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
 - [ ] [`61da79ce6`](https://github.com/meta/astryx/commit/61da79ce6) [Component Audit] SideNavCollapseButton: docs say a label names the icon-only button, and each placement is tested (#14064)
@@ -744,10 +946,13 @@
 - [ ] [`5f9d5ee72`](https://github.com/meta/astryx/commit/5f9d5ee72) fix(SideNavHeading): DOM props reach the root in the menu and collapsed forms; the menu's own handlers run first (#14077)
 - [ ] [`0df1b7882`](https://github.com/meta/astryx/commit/0df1b7882) fix(SideNavCollapseButton): follow an uncontrolled SideNav through handleRef and report the rail state (#14079)
 - [ ] [`ba07e391d`](https://github.com/meta/astryx/commit/ba07e391d) fix(SideNavHeading): links and end content stay outside the menu's trigger area (#14078)
-- [ ] [`a9d911648`](https://github.com/meta/astryx/commit/a9d911648) docs(SideNav): heading menus in stories and the header-menu block hold menu items (#14081)
+- [x] [`a9d911648`](https://github.com/meta/astryx/commit/a9d911648) docs(SideNav): heading menus in stories and the header-menu block hold menu items (#14081)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`a86403850`](https://github.com/meta/astryx/commit/a86403850) fix(SideNavHeading): the open menu's heading button repeats the lines as text, with no link inside it (#14076)
-- [ ] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
-- [ ] [`dae681c0e`](https://github.com/meta/astryx/commit/dae681c0e) test(SideNav, AppShell): three tests no longer depend on the tests that run before them (#14094)
+- [x] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`dae681c0e`](https://github.com/meta/astryx/commit/dae681c0e) test(SideNav, AppShell): three tests no longer depend on the tests that run before them (#14094)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`8f969c09a`](https://github.com/meta/astryx/commit/8f969c09a) [Component Audit] SideNavItem: a collapsed parent keeps your mouse enter and leave handlers, and the docs name the split row toggle (#14141)
 - [ ] [`e8cd0bfad`](https://github.com/meta/astryx/commit/e8cd0bfad) [Component Audit] SideNavSection: end content docs follow the reading direction, and the header parts are tested (#14144)
 - [ ] [`878b83392`](https://github.com/meta/astryx/commit/878b83392) fix(SideNavSection): a hidden header's end content is inert (#14178)
@@ -763,56 +968,79 @@
 - [ ] [`7dfa42821`](https://github.com/meta/astryx/commit/7dfa42821) chore: land batch 116 (1 pull requests) (#13119)
 - [ ] [`edcc9efc1`](https://github.com/meta/astryx/commit/edcc9efc1) fix(Toast): a toast inset edge of 0 replaces the provider's inset on that edge (#13112)
 - [ ] [`0b72d7605`](https://github.com/meta/astryx/commit/0b72d7605) feat(usePopover): tabBehavior lets Tab pass through a popover (#11156)
-- [ ] [`5305e9b25`](https://github.com/meta/astryx/commit/5305e9b25) spec(AST-094, AST-099): real Pixel runs count as Android evidence (DEC-27 amended) (#13104)
+- [x] [`5305e9b25`](https://github.com/meta/astryx/commit/5305e9b25) spec(AST-094, AST-099): real Pixel runs count as Android evidence (DEC-27 amended) (#13104)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`7a58272c5`](https://github.com/meta/astryx/commit/7a58272c5) fix(Toast): useToast loads react-dom/client only for the first fallback toast (#12728)
 - [ ] [`b1e0fe93b`](https://github.com/meta/astryx/commit/b1e0fe93b) docs(core): prop types name only types the package exports (#12337)
 - [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
 - [ ] [`ba042615d`](https://github.com/meta/astryx/commit/ba042615d) fix(Toast): a body that mixes text and a component is announced with the words it shows (#11966)
 - [ ] [`420408d5f`](https://github.com/meta/astryx/commit/420408d5f) docs(Toast): the card's doc marks isAutoHide and autoHideDuration required, and the show-only options leave its table (#13259)
-- [ ] [`a25ee378b`](https://github.com/meta/astryx/commit/a25ee378b) test(Toast): a fallback toast keeps its Theme under a host-themed root, in Chromium (#12995)
+- [x] [`a25ee378b`](https://github.com/meta/astryx/commit/a25ee378b) test(Toast): a fallback toast keeps its Theme under a host-themed root, in Chromium (#12995)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`186d556e9`](https://github.com/meta/astryx/commit/186d556e9) fix(Dialog): a full-screen or reduced-motion Dialog does not read its opener's position (#13498)
-- [ ] [`7bddc5a2c`](https://github.com/meta/astryx/commit/7bddc5a2c) test(AlertDialog): keep press timestamps on the event clock (#13522)
-- [ ] [`891cff541`](https://github.com/meta/astryx/commit/891cff541) test(a11y): a Firefox project runs the hover specs (#13524)
-- [ ] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
+- [x] [`7bddc5a2c`](https://github.com/meta/astryx/commit/7bddc5a2c) test(AlertDialog): keep press timestamps on the event clock (#13522)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`891cff541`](https://github.com/meta/astryx/commit/891cff541) test(a11y): a Firefox project runs the hover specs (#13524)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
+  - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [ ] [`2d2b019b1`](https://github.com/meta/astryx/commit/2d2b019b1) feat(DropdownMenu): a finger's open grows the menu out of its trigger (#8080)
 - [ ] [`d83410490`](https://github.com/meta/astryx/commit/d83410490) fix(Text, Heading): the truncation tooltip adds no description, so the cut text is read once (#12653)
 - [ ] [`3ad8639cc`](https://github.com/meta/astryx/commit/3ad8639cc) refactor(core): the remaining Reduce Motion script readers read a theme's reducedMotion 'always' (#13138)
-- [ ] [`b29bc4d47`](https://github.com/meta/astryx/commit/b29bc4d47) fix(focus return): a layer that closes while focus moves from inside it to another control leaves focus there (#13555)
+- [x] [`b29bc4d47`](https://github.com/meta/astryx/commit/b29bc4d47) fix(focus return): a layer that closes while focus moves from inside it to another control leaves focus there (#13555)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`c1edfa4d7`](https://github.com/meta/astryx/commit/c1edfa4d7) fix(Popover): a children-mode trigger attaches only when what it reads changes (#13155)
-- [ ] [`91a773ed0`](https://github.com/meta/astryx/commit/91a773ed0) test(AlertDialog): stamp test touches on the page clock (#13643)
-- [ ] [`f2d42e7d2`](https://github.com/meta/astryx/commit/f2d42e7d2) test(Popover): the pageOrder Escape test reads its own status, not the page's shared live region (#13679)
+- [x] [`91a773ed0`](https://github.com/meta/astryx/commit/91a773ed0) test(AlertDialog): stamp test touches on the page clock (#13643)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`f2d42e7d2`](https://github.com/meta/astryx/commit/f2d42e7d2) test(Popover): the pageOrder Escape test reads its own status, not the page's shared live region (#13679)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
 - [ ] [`9d60dc5df`](https://github.com/meta/astryx/commit/9d60dc5df) fix(DropdownMenu, Popover): the forced-colors edge sits inside the surface, so a capped menu keeps its gutter (#13690)
-- [ ] [`5bf1e0adc`](https://github.com/meta/astryx/commit/5bf1e0adc) fix(core): names built from a node's text keep inline markup's words whole (#13710)
+- [x] [`5bf1e0adc`](https://github.com/meta/astryx/commit/5bf1e0adc) fix(core): names built from a node's text keep inline markup's words whole (#13710)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`44ac32b64`](https://github.com/meta/astryx/commit/44ac32b64) docs(Layer, Popover): no top layer without the Popover API (#13714)
 - [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
-- [ ] [`6d1ed2ed5`](https://github.com/meta/astryx/commit/6d1ed2ed5) test(Tooltip): cover the Escape-dismissed hover cases as regression tests (#11895) (#13752)
-- [ ] [`cc1e69214`](https://github.com/meta/astryx/commit/cc1e69214) test(interaction-harness): waitForRest waits out its layer's input hold (#13731)
+- [x] [`6d1ed2ed5`](https://github.com/meta/astryx/commit/6d1ed2ed5) test(Tooltip): cover the Escape-dismissed hover cases as regression tests (#11895) (#13752)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`cc1e69214`](https://github.com/meta/astryx/commit/cc1e69214) test(interaction-harness): waitForRest waits out its layer's input hold (#13731)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`932072f28`](https://github.com/meta/astryx/commit/932072f28) fix(Popover): a press does not shrink a control that an open popover points at (#13712)
 - [ ] [`d3da5da25`](https://github.com/meta/astryx/commit/d3da5da25) perf(core): the breakpoint vocabulary has its own module (#13507)
 - [ ] [`f9f5f59af`](https://github.com/meta/astryx/commit/f9f5f59af) feat(lab): Tour takes its steps as data and the app names the active step (#13775)
 - [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
 - [ ] [`988918d72`](https://github.com/meta/astryx/commit/988918d72) docs(Toast): a toast does not handle Escape; the topmost present layer receives it (#13812)
 - [ ] [`e23098c92`](https://github.com/meta/astryx/commit/e23098c92) fix(Tooltip): a wrapping Tooltip whose text repeats its trigger's name adds no description (#13817)
-- [ ] [`8390901c4`](https://github.com/meta/astryx/commit/8390901c4) docs(overlay-dismissal): the FR9 gap line names Popover's and ContextMenu's plain-focus return (#13821)
-- [ ] [`8dd2287f5`](https://github.com/meta/astryx/commit/8dd2287f5) spec(overlay-dismissal): a returning focus reveals a hidden Tab stop that fits the view, never another target (FR9, DEC-3) (#12360)
+- [x] [`8390901c4`](https://github.com/meta/astryx/commit/8390901c4) docs(overlay-dismissal): the FR9 gap line names Popover's and ContextMenu's plain-focus return (#13821)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`8dd2287f5`](https://github.com/meta/astryx/commit/8dd2287f5) spec(overlay-dismissal): a returning focus reveals a hidden Tab stop that fits the view, never another target (FR9, DEC-3) (#12360)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`312a4199c`](https://github.com/meta/astryx/commit/312a4199c) fix(focusReturn): a returning focus shows a Tab-stop opener the page scrolled out of view (FR9) (#13826)
-- [ ] [`de0442286`](https://github.com/meta/astryx/commit/de0442286) docs(overlay-dismissal): a DropdownMenu's centred opener comes from its keyboard open, not the close; drop the false FR9 gap line (#13831)
-- [ ] [`3ce6c7079`](https://github.com/meta/astryx/commit/3ce6c7079) fix(focusReturn): a returning focus shows a contenteditable or media Tab stop too, through the shared isTabStop (#13838)
-- [ ] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
-- [ ] [`f52bb8672`](https://github.com/meta/astryx/commit/f52bb8672) [Component Audit] Popover: keyboard, pointer, placement, and narrow-screen behavior is checked in a real browser (#12932)
+- [x] [`de0442286`](https://github.com/meta/astryx/commit/de0442286) docs(overlay-dismissal): a DropdownMenu's centred opener comes from its keyboard open, not the close; drop the false FR9 gap line (#13831)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`3ce6c7079`](https://github.com/meta/astryx/commit/3ce6c7079) fix(focusReturn): a returning focus shows a contenteditable or media Tab stop too, through the shared isTabStop (#13838)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`f52bb8672`](https://github.com/meta/astryx/commit/f52bb8672) [Component Audit] Popover: keyboard, pointer, placement, and narrow-screen behavior is checked in a real browser (#12932)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`3c8f8ca5c`](https://github.com/meta/astryx/commit/3c8f8ca5c) fix(Popover, HoverCard): surfaces paint the theme's text color, not the browser's CanvasText (#11451)
-- [ ] [`af675d419`](https://github.com/meta/astryx/commit/af675d419) test(Popover): reset Popover audit evidence folder per run and per repeat (#13904) (#13916)
+- [x] [`af675d419`](https://github.com/meta/astryx/commit/af675d419) test(Popover): reset Popover audit evidence folder per run and per repeat (#13904) (#13916)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`e06191a4a`](https://github.com/meta/astryx/commit/e06191a4a) docs(Popover): shorten the default surface style comment in usePopover (#13921)
 - [ ] [`8f5ded1d7`](https://github.com/meta/astryx/commit/8f5ded1d7) fix(Lightbox): an open caption ending in a clipped inline-block keeps its lines as the window widens (#14059)
 - [ ] [`1544ba505`](https://github.com/meta/astryx/commit/1544ba505) fix(Lightbox): a zoom-out key pressed during a pan or pinch runs when the gesture ends (#14084)
-- [ ] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
-- [ ] [`d2f371f8b`](https://github.com/meta/astryx/commit/d2f371f8b) test(Lightbox): WebKit's busy zoom proof judges every frame its cast can resolve (#14112)
+- [x] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`d2f371f8b`](https://github.com/meta/astryx/commit/d2f371f8b) test(Lightbox): WebKit's busy zoom proof judges every frame its cast can resolve (#14112)
+  - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [ ] [`cf34d2ef5`](https://github.com/meta/astryx/commit/cf34d2ef5) fix(Toast): a toast dismissed while it opens leaves the stack (#14132)
-- [ ] [`d40cac5fb`](https://github.com/meta/astryx/commit/d40cac5fb) test(Tooltip): each case starts with the popover shims and the keyboard modality (#14099)
-- [ ] [`023dd1c18`](https://github.com/meta/astryx/commit/023dd1c18) test(Popover, CodeBlock): the file's popover and clipboard stubs hold in any test order (#14122)
+- [x] [`d40cac5fb`](https://github.com/meta/astryx/commit/d40cac5fb) test(Tooltip): each case starts with the popover shims and the keyboard modality (#14099)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`023dd1c18`](https://github.com/meta/astryx/commit/023dd1c18) test(Popover, CodeBlock): the file's popover and clipboard stubs hold in any test order (#14122)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`a92c1cefc`](https://github.com/meta/astryx/commit/a92c1cefc) fix(Dialog): an autoFocus field in the open commit is not recorded as the opener, when an HTML opener had focus in the same document (#14058)
-- [ ] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
+- [x] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`e0fa0822d`](https://github.com/meta/astryx/commit/e0fa0822d) perf(Toast): the fallback viewport creates its React root with a static react-dom/client import (#14239)
 - [ ] [`323ac4d7c`](https://github.com/meta/astryx/commit/323ac4d7c) revert(Dialog): drop the development stand-in for a missing onOpenChange; the props stay typed required (#14096)
 
@@ -828,9 +1056,12 @@
 
 ### v0.7.18
 
-- [ ] [`c701ba428`](https://github.com/meta/astryx/commit/c701ba428) spec(release): admit unpublished owner recuts (#13081)
-- [ ] [`08a1c09ee`](https://github.com/meta/astryx/commit/08a1c09ee) chore: land batch 135 (1 pull requests) (#13221)
-- [ ] [`8ce4a965c`](https://github.com/meta/astryx/commit/8ce4a965c) chore: land batch 172 (5 pull requests) (#13559)
+- [x] [`c701ba428`](https://github.com/meta/astryx/commit/c701ba428) spec(release): admit unpublished owner recuts (#13081)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`08a1c09ee`](https://github.com/meta/astryx/commit/08a1c09ee) chore: land batch 135 (1 pull requests) (#13221)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`8ce4a965c`](https://github.com/meta/astryx/commit/8ce4a965c) chore: land batch 172 (5 pull requests) (#13559)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`8646d92e6`](https://github.com/meta/astryx/commit/8646d92e6) docs: distinguish contributor Node from the CLI minimum (#12612)
 - [ ] [`cd18d28b9`](https://github.com/meta/astryx/commit/cd18d28b9) Update license badge link in README.md (#13732)
 
@@ -838,12 +1069,15 @@
 
 ### v0.7.18
 
-- [ ] [`dbc4d8d1c`](https://github.com/meta/astryx/commit/dbc4d8d1c) fix(Field): label, description and status text, the status tooltip included, keep their written order on right-to-left pages (#11220)
+- [x] [`dbc4d8d1c`](https://github.com/meta/astryx/commit/dbc4d8d1c) fix(Field): label, description and status text, the status tooltip included, keep their written order on right-to-left pages (#11220)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`424064441`](https://github.com/meta/astryx/commit/424064441) chore: land batch 162 (7 pull requests) (#13503)
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`82b601816`](https://github.com/meta/astryx/commit/82b601816) [Component Audit] RichTextEditorToolbar: the divider before extra toolbar controls shows again (#13786)
 - [ ] [`331146027`](https://github.com/meta/astryx/commit/331146027) chore(richtext): close the base-props and ref-name lint backlog (#13885)
-- [ ] [`8a99abbaf`](https://github.com/meta/astryx/commit/8a99abbaf) test(RichTextEditor): stub Range rects for the whole file, so a case that focuses the editor through a dialog does not throw in any order (#14118)
+- [x] [`8a99abbaf`](https://github.com/meta/astryx/commit/8a99abbaf) test(RichTextEditor): stub Range rects for the whole file, so a case that focuses the editor through a dialog does not throw in any order (#14118)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`4a12de940`](https://github.com/meta/astryx/commit/4a12de940) docs(RichTextEditor): the Markdown helpers create no DOM; apps parsing untrusted HTML with @lexical/headless/dom override happy-dom to 21.0.4+ (#14172)
 - [ ] [`0244bc1bf`](https://github.com/meta/astryx/commit/0244bc1bf) [Component Audit] RichTextView: labelled read-only fields use the editor, and failed values are tested (split from #13829) (#14204)
 - [ ] [`1874dc6eb`](https://github.com/meta/astryx/commit/1874dc6eb) feat(RichTextView): ref reaches the view root; close richtext's require-ref-prop lint backlog (#13882)
@@ -852,26 +1086,39 @@
 
 ### v0.7.18
 
-- [ ] [`5521d250c`](https://github.com/meta/astryx/commit/5521d250c) chore: land batch 101 (1 pull requests) (#13064)
-- [ ] [`938dbc46e`](https://github.com/meta/astryx/commit/938dbc46e) chore: land batch 112 (1 pull requests) (#13110)
+- [x] [`5521d250c`](https://github.com/meta/astryx/commit/5521d250c) chore: land batch 101 (1 pull requests) (#13064)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`938dbc46e`](https://github.com/meta/astryx/commit/938dbc46e) chore: land batch 112 (1 pull requests) (#13110)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`ffd00b388`](https://github.com/meta/astryx/commit/ffd00b388) fix(PowerSearch): the popover token reads its value in the provider locale (#13131)
-- [ ] [`3d313c666`](https://github.com/meta/astryx/commit/3d313c666) chore: land batch 139 (2 pull requests) (#13258)
+- [x] [`3d313c666`](https://github.com/meta/astryx/commit/3d313c666) chore: land batch 139 (2 pull requests) (#13258)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`67b821f39`](https://github.com/meta/astryx/commit/67b821f39) [Component Audit] PowerSearch: docs describe each prop once and correctly, and name the field's parts (#13094)
 - [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
 - [ ] [`feba1948e`](https://github.com/meta/astryx/commit/feba1948e) fix(PowerSearch): a sheet step change moves focus and speaks from its handler (#13391)
-- [ ] [`5d7ae4c1a`](https://github.com/meta/astryx/commit/5d7ae4c1a) chore: land batch 165 (2 pull requests) (#13541)
-- [ ] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
-- [ ] [`c552976d9`](https://github.com/meta/astryx/commit/c552976d9) chore: land batch 184 (1 pull requests) (#13596)
-- [ ] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
-- [ ] [`5b0948efa`](https://github.com/meta/astryx/commit/5b0948efa) perf(DateRangeInput): the popover's Calendar loads on the field's first intent, not with the page (#13808)
+- [x] [`5d7ae4c1a`](https://github.com/meta/astryx/commit/5d7ae4c1a) chore: land batch 165 (2 pull requests) (#13541)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`c552976d9`](https://github.com/meta/astryx/commit/c552976d9) chore: land batch 184 (1 pull requests) (#13596)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`5b0948efa`](https://github.com/meta/astryx/commit/5b0948efa) perf(DateRangeInput): the popover's Calendar loads on the field's first intent, not with the page (#13808)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`4dd9b9b53`](https://github.com/meta/astryx/commit/4dd9b9b53) fix(PowerSearch): a date range token shows the days it covers (#13796)
 - [ ] [`6df0cb18d`](https://github.com/meta/astryx/commit/6df0cb18d) fix(CommandPalette): a close by any route ends its pending search (#14140)
-- [ ] [`4d0a3d823`](https://github.com/meta/astryx/commit/4d0a3d823) test(CommandPalette): the tests settle inside act and print no warnings (#14184)
-- [ ] [`4d07b8af3`](https://github.com/meta/astryx/commit/4d07b8af3) spec(BottomSheet): an owner holds a sheet at its peek with isClosePending (#14171)
-- [ ] [`85ebe3125`](https://github.com/meta/astryx/commit/85ebe3125) feat(Typeahead, Tokenizer): open on a package-internal opening query (#14159)
+- [x] [`4d0a3d823`](https://github.com/meta/astryx/commit/4d0a3d823) test(CommandPalette): the tests settle inside act and print no warnings (#14184)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`4d07b8af3`](https://github.com/meta/astryx/commit/4d07b8af3) spec(BottomSheet): an owner holds a sheet at its peek with isClosePending (#14171)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`85ebe3125`](https://github.com/meta/astryx/commit/85ebe3125) feat(Typeahead, Tokenizer): open on a package-internal opening query (#14159)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`9064cbb97`](https://github.com/meta/astryx/commit/9064cbb97) feat(PowerSearch): an operator opts into value-only matches in the typeahead (#14163)
-- [ ] [`35e92a8a1`](https://github.com/meta/astryx/commit/35e92a8a1) spec(PowerSearch): the sheet's value-only matches follow incremental search results (#14185)
+- [x] [`35e92a8a1`](https://github.com/meta/astryx/commit/35e92a8a1) spec(PowerSearch): the sheet's value-only matches follow incremental search results (#14185)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`b5e771e5e`](https://github.com/meta/astryx/commit/b5e771e5e) feat(PowerSearch): list value-only matches in the sheet's content search (#14170)
 
 ## 勾选与开关（area:core）
@@ -879,36 +1126,50 @@
 ### v0.7.18
 
 - [ ] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
-- [ ] [`dbc4d8d1c`](https://github.com/meta/astryx/commit/dbc4d8d1c) fix(Field): label, description and status text, the status tooltip included, keep their written order on right-to-left pages (#11220)
+- [x] [`dbc4d8d1c`](https://github.com/meta/astryx/commit/dbc4d8d1c) fix(Field): label, description and status text, the status tooltip included, keep their written order on right-to-left pages (#11220)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`123c39fed`](https://github.com/meta/astryx/commit/123c39fed) fix(SegmentedControl): a segment grows with its label when the text grows past it (#12457)
 - [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
-- [ ] [`b9a33333e`](https://github.com/meta/astryx/commit/b9a33333e) test(Switch): P14's jump check measures a catch-up after a frame stall across the stall (#13261)
+- [x] [`b9a33333e`](https://github.com/meta/astryx/commit/b9a33333e) test(Switch): P14's jump check measures a catch-up after a frame stall across the stall (#13261)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`b6ba5ee38`](https://github.com/meta/astryx/commit/b6ba5ee38) fix(Slider): a text value reserves room for its longest value, so a numeric track keeps its length (#12496)
 - [ ] [`425b81087`](https://github.com/meta/astryx/commit/425b81087) fix(core): on a right-to-left page, a cut Latin label keeps its start in Button, SegmentedControl and a plain-text Table heading (#13413)
-- [ ] [`6366281e8`](https://github.com/meta/astryx/commit/6366281e8) test(Switch): P14 counts frame stalls and fails on more than two (#13514)
+- [x] [`6366281e8`](https://github.com/meta/astryx/commit/6366281e8) test(Switch): P14 counts frame stalls and fails on more than two (#13514)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`dd1db77d8`](https://github.com/meta/astryx/commit/dd1db77d8) [Component Audit] RadioList: docs name the parts and props it really has, and tests guard its labels, entry focus and form values (#13564)
 - [ ] [`38ea12773`](https://github.com/meta/astryx/commit/38ea12773) perf(Switch): read no computed style at mount (#13480)
 - [ ] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
-- [ ] [`c00904601`](https://github.com/meta/astryx/commit/c00904601) test(Switch): every screencast proof reports its unscripted frame stalls beside its neighbours' (#13635)
+- [x] [`c00904601`](https://github.com/meta/astryx/commit/c00904601) test(Switch): every screencast proof reports its unscripted frame stalls beside its neighbours' (#13635)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`04f0e4b7b`](https://github.com/meta/astryx/commit/04f0e4b7b) [Component Audit] RadioListItem: docs place start content correctly, and tests guard its click routing and row props (#13661)
 - [ ] [`f2a31d295`](https://github.com/meta/astryx/commit/f2a31d295) fix(RadioList): a group disabled without a reason keeps its radios in the tab order with aria-disabled (#13670)
-- [ ] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
+- [x] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
 - [ ] [`6b4ecb50a`](https://github.com/meta/astryx/commit/6b4ecb50a) perf(core): the scroll hooks, TabList and SegmentedControl read no layout as they mount (#13387)
 - [ ] [`0dda0820f`](https://github.com/meta/astryx/commit/0dda0820f) perf(ToggleButton): a standalone toggle reads its group without loading the group's press tracking (#12150)
 - [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
 - [ ] [`b0048ac16`](https://github.com/meta/astryx/commit/b0048ac16) [Component Audit] SegmentedControl: an app focus handler no longer turns off arrow selection or the keyboard hint (#13893)
-- [ ] [`41ea1657c`](https://github.com/meta/astryx/commit/41ea1657c) docs(specs): Slider lists the input-fields family that binds it (#13896)
-- [ ] [`72b110275`](https://github.com/meta/astryx/commit/72b110275) docs(specs): Slider's relationships name the input-fields clauses that bind it (#13903)
-- [ ] [`66899e72e`](https://github.com/meta/astryx/commit/66899e72e) test: a failed request in a spec reports its first line and status (#13905)
-- [ ] [`dc30bfe03`](https://github.com/meta/astryx/commit/dc30bfe03) chore(lint): fix curly's warnings and make it a strict-mode error (#13887)
-- [ ] [`5b74d40a7`](https://github.com/meta/astryx/commit/5b74d40a7) docs(specs): Slider's record states where container* takes effect (#13913)
-- [ ] [`9389d3451`](https://github.com/meta/astryx/commit/9389d3451) test(SegmentedControl): cover disabled input, disabled dimming and the listener budget (#13925)
+- [x] [`41ea1657c`](https://github.com/meta/astryx/commit/41ea1657c) docs(specs): Slider lists the input-fields family that binds it (#13896)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`72b110275`](https://github.com/meta/astryx/commit/72b110275) docs(specs): Slider's relationships name the input-fields clauses that bind it (#13903)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`66899e72e`](https://github.com/meta/astryx/commit/66899e72e) test: a failed request in a spec reports its first line and status (#13905)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`dc30bfe03`](https://github.com/meta/astryx/commit/dc30bfe03) chore(lint): fix curly's warnings and make it a strict-mode error (#13887)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`5b74d40a7`](https://github.com/meta/astryx/commit/5b74d40a7) docs(specs): Slider's record states where container* takes effect (#13913)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`9389d3451`](https://github.com/meta/astryx/commit/9389d3451) test(SegmentedControl): cover disabled input, disabled dimming and the listener budget (#13925)
+  - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [ ] [`f17ff34f6`](https://github.com/meta/astryx/commit/f17ff34f6) [Component Audit] SegmentedControlItem: each segment's state, paint and size are checked in a real browser (#13961)
-- [ ] [`a9c161f35`](https://github.com/meta/astryx/commit/a9c161f35) test(SegmentedControl): cover the disabled-reason tooltip in the resource budget (#13986)
+- [x] [`a9c161f35`](https://github.com/meta/astryx/commit/a9c161f35) test(SegmentedControl): cover the disabled-reason tooltip in the resource budget (#13986)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`60e5e2149`](https://github.com/meta/astryx/commit/60e5e2149) fix(core): disabled SegmentedControl, DateInput and DateTimeInput run no caller handler but focus and blur (#13940)
-- [ ] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
-- [ ] [`86d39a90b`](https://github.com/meta/astryx/commit/86d39a90b) fix(Button, IconButton, ToggleButton): a held Enter key is one press (#9997)
+- [x] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`86d39a90b`](https://github.com/meta/astryx/commit/86d39a90b) fix(Button, IconButton, ToggleButton): a held Enter key is one press (#9997)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`4368cfe46`](https://github.com/meta/astryx/commit/4368cfe46) [Component Audit] Slider: docs say when onChange and onChangeEnd fire and that a disabled thumb stays focusable (#14207)
 
 ## 选择器家族（area:core）
@@ -920,9 +1181,12 @@
 - [ ] [`b1e0fe93b`](https://github.com/meta/astryx/commit/b1e0fe93b) docs(core): prop types name only types the package exports (#12337)
 - [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
 - [ ] [`17fd06b97`](https://github.com/meta/astryx/commit/17fd06b97) fix(MultiSelector): the labels trigger keeps labels in two directions in order (#13244)
-- [ ] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
-- [ ] [`2c3b7cab2`](https://github.com/meta/astryx/commit/2c3b7cab2) docs: repair links to the search prop specification (#13471)
-- [ ] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
+- [x] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`2c3b7cab2`](https://github.com/meta/astryx/commit/2c3b7cab2) docs: repair links to the search prop specification (#13471)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`72d06aa61`](https://github.com/meta/astryx/commit/72d06aa61) fix(Typeahead): Enter selects nothing before the typed text is searched (#13707)
 - [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
 - [ ] [`932072f28`](https://github.com/meta/astryx/commit/932072f28) fix(Popover): a press does not shrink a control that an open popover points at (#13712)
@@ -930,26 +1194,34 @@
 - [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
 - [ ] [`73ca17f5c`](https://github.com/meta/astryx/commit/73ca17f5c) fix(Selector, MultiSelector): the highlight keys are held back while a sheet open waits to load (#13843)
 - [ ] [`033e53f3d`](https://github.com/meta/astryx/commit/033e53f3d) fix(Selector, MultiSelector): an empty popup is a named group, not a listbox (#12087)
-- [ ] [`45274c7e9`](https://github.com/meta/astryx/commit/45274c7e9) docs(Selector, MultiSelector): the empty group is named as its listbox is, and the announcement hook's example is the empty popup (#13874)
+- [x] [`45274c7e9`](https://github.com/meta/astryx/commit/45274c7e9) docs(Selector, MultiSelector): the empty group is named as its listbox is, and the announcement hook's example is the empty popup (#13874)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`e704e5853`](https://github.com/meta/astryx/commit/e704e5853) [Component Audit] MultiSelector: docs list every prop and the keys it follows (#11868)
 - [ ] [`03560dc9d`](https://github.com/meta/astryx/commit/03560dc9d) docs(MultiSelector): ref says 'not read-only'; the 320 px audit case measures reflow (#13936)
-- [ ] [`2f86febea`](https://github.com/meta/astryx/commit/2f86febea) test(MultiSelector): delegated theming owners (FR4) and one panel tree in the popover and the sheet (FR5) (#13939)
+- [x] [`2f86febea`](https://github.com/meta/astryx/commit/2f86febea) test(MultiSelector): delegated theming owners (FR4) and one panel tree in the popover and the sheet (FR5) (#13939)
+  - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [ ] [`a816d1aac`](https://github.com/meta/astryx/commit/a816d1aac) [Component Audit] Selector: docs name the combobox pattern and its keys, and the ref and clear focus are described as they work (#14033)
 - [ ] [`d6154ba51`](https://github.com/meta/astryx/commit/d6154ba51) [Component Audit] SelectorOption: docs describe the inline layout, and tests and a story cover end content and layouts (#14036)
 - [ ] [`f07a6a2d6`](https://github.com/meta/astryx/commit/f07a6a2d6) feat(SelectorOption): the ref and DOM props reach the row; the option row and Item keep the props they own (#14051)
-- [ ] [`750d41030`](https://github.com/meta/astryx/commit/750d41030) test(SelectorOption): the caller's xstyle applies after the row's base reset (ORD2) (#14052)
+- [x] [`750d41030`](https://github.com/meta/astryx/commit/750d41030) test(SelectorOption): the caller's xstyle applies after the row's base reset (ORD2) (#14052)
+  - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [ ] [`373adc53f`](https://github.com/meta/astryx/commit/373adc53f) docs(SelectorOption): a caller id lands on the content row, not on the option the listbox announces (#14060)
-- [ ] [`128656e8b`](https://github.com/meta/astryx/commit/128656e8b) test(Selector, MultiSelector): each sheet-load case starts from a frame no case has loaded, so the cases pass in any order (#14061)
-- [ ] [`147b858e3`](https://github.com/meta/astryx/commit/147b858e3) test(Selector): the reason-tooltip keyboard case states that Tab focus is focus-visible, so it passes in any order (#14063)
+- [x] [`128656e8b`](https://github.com/meta/astryx/commit/128656e8b) test(Selector, MultiSelector): each sheet-load case starts from a frame no case has loaded, so the cases pass in any order (#14061)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`147b858e3`](https://github.com/meta/astryx/commit/147b858e3) test(Selector): the reason-tooltip keyboard case states that Tab focus is focus-visible, so it passes in any order (#14063)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`d832b842d`](https://github.com/meta/astryx/commit/d832b842d) fix(Selector, MultiSelector): a typed letter keeps a held sheet open at its opening option (#14057)
-- [ ] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
+- [x] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`b05e2e33a`](https://github.com/meta/astryx/commit/b05e2e33a) fix(MultiSelector): the trigger grows with a larger text size instead of holding a fixed height (#13937)
-- [ ] [`4d07b8af3`](https://github.com/meta/astryx/commit/4d07b8af3) spec(BottomSheet): an owner holds a sheet at its peek with isClosePending (#14171)
+- [x] [`4d07b8af3`](https://github.com/meta/astryx/commit/4d07b8af3) spec(BottomSheet): an owner holds a sheet at its peek with isClosePending (#14171)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`85ebe3125`](https://github.com/meta/astryx/commit/85ebe3125) feat(Typeahead, Tokenizer): open on a package-internal opening query (#14159)
 - [ ] [`2d599be7c`](https://github.com/meta/astryx/commit/2d599be7c) fix(MultiSelector): preserve read-only caller trigger semantics (#11484)
 - [ ] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
 - [ ] [`2246f59a0`](https://github.com/meta/astryx/commit/2246f59a0) fix(MultiSelector): after keyboard input, the active option draws the focus ring (#12258)
-- [ ] [`9de1dd4e4`](https://github.com/meta/astryx/commit/9de1dd4e4) docs(MultiSelector): the verification map names the read-only test by its current title (#14258)
+- [x] [`9de1dd4e4`](https://github.com/meta/astryx/commit/9de1dd4e4) docs(MultiSelector): the verification map names the read-only test by its current title (#14258)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 
 ## 数据表格（area:core）
 
@@ -959,34 +1231,43 @@
 - [ ] [`b9329f65a`](https://github.com/meta/astryx/commit/b9329f65a) chore: land batch 110 (1 pull requests) (#13101)
 - [ ] [`4a1bc36c4`](https://github.com/meta/astryx/commit/4a1bc36c4) chore: land batch 114 (1 pull requests) (#13113)
 - [ ] [`9a11c3ca1`](https://github.com/meta/astryx/commit/9a11c3ca1) perf(Table): pinned offsets are computed once per column list, not once per cell (#11893)
-- [ ] [`95e6dea44`](https://github.com/meta/astryx/commit/95e6dea44) fix(Table): when only its columns window, a scroll that keeps its columns commits nothing (#11844)
+- [x] [`95e6dea44`](https://github.com/meta/astryx/commit/95e6dea44) fix(Table): when only its columns window, a scroll that keeps its columns commits nothing (#11844)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`70bc14918`](https://github.com/meta/astryx/commit/70bc14918) chore: land batch 138 (4 pull requests) (#13249)
 - [ ] [`95dd7cd7f`](https://github.com/meta/astryx/commit/95dd7cd7f) perf(core): a cut label's tooltip and its measurement load after the first paint (#12443)
 - [ ] [`b3cb0beea`](https://github.com/meta/astryx/commit/b3cb0beea) chore: land batch 145 (1 pull requests) (#13364)
-- [ ] [`1d99135a6`](https://github.com/meta/astryx/commit/1d99135a6) test(Table): the rows-and-columns focus test reports the scroll again before reading rows (#12529)
+- [x] [`1d99135a6`](https://github.com/meta/astryx/commit/1d99135a6) test(Table): the rows-and-columns focus test reports the scroll again before reading rows (#12529)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`82231bc0f`](https://github.com/meta/astryx/commit/82231bc0f) fix(Table): a sortable column whose header holds its own control warns in development (#12437)
 - [ ] [`01e916db7`](https://github.com/meta/astryx/commit/01e916db7) fix(Table): a truncating header carries no native title (#13109)
 - [ ] [`4c3bcab99`](https://github.com/meta/astryx/commit/4c3bcab99) perf(Table): a default cell measures its truncation on first hover or focus (#11933)
 - [ ] [`fdf9bbcc4`](https://github.com/meta/astryx/commit/fdf9bbcc4) docs(Table): the windowing warning names a custom renderCell column and what stays windowed (#13175)
-- [ ] [`31edb22a1`](https://github.com/meta/astryx/commit/31edb22a1) fix(core): a truncating Table loads its cut-heading module after the first paint (#13385)
-- [ ] [`c01997d35`](https://github.com/meta/astryx/commit/c01997d35) docs(spec): row windowing's record states it is released in 0.7.12 (#13509)
+- [x] [`31edb22a1`](https://github.com/meta/astryx/commit/31edb22a1) fix(core): a truncating Table loads its cut-heading module after the first paint (#13385)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`c01997d35`](https://github.com/meta/astryx/commit/c01997d35) docs(spec): row windowing's record states it is released in 0.7.12 (#13509)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`77f7f3597`](https://github.com/meta/astryx/commit/77f7f3597) fix(Table): a row expansion toggle re-renders no other row (#13359)
-- [ ] [`4b910f2c7`](https://github.com/meta/astryx/commit/4b910f2c7) test(Table): the release proof times column windowing (#11962)
+- [x] [`4b910f2c7`](https://github.com/meta/astryx/commit/4b910f2c7) test(Table): the release proof times column windowing (#11962)
+  - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [ ] [`b72692796`](https://github.com/meta/astryx/commit/b72692796) refactor(Table): row plugins publish row state, and Table alone writes the row fill (#13472)
 - [ ] [`425b81087`](https://github.com/meta/astryx/commit/425b81087) fix(core): on a right-to-left page, a cut Latin label keeps its start in Button, SegmentedControl and a plain-text Table heading (#13413)
 - [ ] [`fca850888`](https://github.com/meta/astryx/commit/fca850888) perf(Table): a collapsed expansion chevron has no positioned box at rest (#13455)
-- [ ] [`9c275fcb4`](https://github.com/meta/astryx/commit/9c275fcb4) test(Table): count only the fresh table's own Tooltip loads (#13563)
+- [x] [`9c275fcb4`](https://github.com/meta/astryx/commit/9c275fcb4) test(Table): count only the fresh table's own Tooltip loads (#13563)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`0474f4c09`](https://github.com/meta/astryx/commit/0474f4c09) fix(Table): a cut Latin label in a sortable heading keeps its start on a right-to-left page (#13578)
 - [ ] [`5fed5e922`](https://github.com/meta/astryx/commit/5fed5e922) fix(Table): a resizable plain-text heading cuts its label in its own column, and a cut Latin label keeps its start on a right-to-left page (#13611)
 - [ ] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
-- [ ] [`5bf1e0adc`](https://github.com/meta/astryx/commit/5bf1e0adc) fix(core): names built from a node's text keep inline markup's words whole (#13710)
+- [x] [`5bf1e0adc`](https://github.com/meta/astryx/commit/5bf1e0adc) fix(core): names built from a node's text keep inline markup's words whole (#13710)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`c46deaa0f`](https://github.com/meta/astryx/commit/c46deaa0f) feat(Icon, List): a drag icon; the reorder handle is its grip alone, with a 24px target (#11445)
 - [ ] [`d7c7aa428`](https://github.com/meta/astryx/commit/d7c7aa428) perf(Table): a Table that does not window its rows loads no windowing code (#13791)
 - [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
 - [ ] [`afa53dafa`](https://github.com/meta/astryx/commit/afa53dafa) fix(TableSelectionToolbar): the selected count is announced as it changes (#13811)
 - [ ] [`5edeaa854`](https://github.com/meta/astryx/commit/5edeaa854) feat(lab): virtualize both axes in Table Infinity (#13822)
-- [ ] [`7e39a8a2a`](https://github.com/meta/astryx/commit/7e39a8a2a) test(Table): the infinite-loading story finishes rendering after its automatic loads settle (#13985)
-- [ ] [`3832cdc5e`](https://github.com/meta/astryx/commit/3832cdc5e) test(lab): showcase two-axis Table Infinity scrolling (#13823)
+- [x] [`7e39a8a2a`](https://github.com/meta/astryx/commit/7e39a8a2a) test(Table): the infinite-loading story finishes rendering after its automatic loads settle (#13985)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`3832cdc5e`](https://github.com/meta/astryx/commit/3832cdc5e) test(lab): showcase two-axis Table Infinity scrolling (#13823)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`8f71ddf3a`](https://github.com/meta/astryx/commit/8f71ddf3a) refactor(Table): the runtime context says whether the Table windows, not the seed height (#11005)
 - [ ] [`892a2d734`](https://github.com/meta/astryx/commit/892a2d734) feat(lab): load the children of a tree row when it expands (#14003)
 - [ ] [`bdabdd7c8`](https://github.com/meta/astryx/commit/bdabdd7c8) feat(lab): load a Table row's detail content when it opens (#14002)
@@ -997,25 +1278,33 @@
 
 ### v0.7.18
 
-- [ ] [`22b21da58`](https://github.com/meta/astryx/commit/22b21da58) fix(NumberInput, DateInput, TimeInput, DateTimeInput, DateRangeInput, FileInput, InputGroup): fields grow with larger text instead of cutting their line (#12550)
+- [x] [`22b21da58`](https://github.com/meta/astryx/commit/22b21da58) fix(NumberInput, DateInput, TimeInput, DateTimeInput, DateRangeInput, FileInput, InputGroup): fields grow with larger text instead of cutting their line (#12550)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`7c777550b`](https://github.com/meta/astryx/commit/7c777550b) chore: land batch 107 (5 pull requests) (#13083)
 - [ ] [`d24135bde`](https://github.com/meta/astryx/commit/d24135bde) chore: land batch 120 (2 pull requests) (#13161)
 - [ ] [`eafcbfe61`](https://github.com/meta/astryx/commit/eafcbfe61) chore: land batch 131 (2 pull requests) (#13189)
-- [ ] [`0385dd4d2`](https://github.com/meta/astryx/commit/0385dd4d2) fix(InputClearButton): a 24 px target under a fine pointer, grown away from the text (#12125)
+- [x] [`0385dd4d2`](https://github.com/meta/astryx/commit/0385dd4d2) fix(InputClearButton): a 24 px target under a fine pointer, grown away from the text (#12125)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`4fa97f5cb`](https://github.com/meta/astryx/commit/4fa97f5cb) perf(theme): theme/tokens no longer loads the theme builder (#12949)
 - [ ] [`b1e0fe93b`](https://github.com/meta/astryx/commit/b1e0fe93b) docs(core): prop types name only types the package exports (#12337)
 - [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
 - [ ] [`a23240c45`](https://github.com/meta/astryx/commit/a23240c45) perf(core): skip the kebab-case regex for lowercase theme prop names (#12088)
-- [ ] [`77f7f3597`](https://github.com/meta/astryx/commit/77f7f3597) fix(Table): a row expansion toggle re-renders no other row (#13359)
+- [x] [`77f7f3597`](https://github.com/meta/astryx/commit/77f7f3597) fix(Table): a row expansion toggle re-renders no other row (#13359)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`b8d210461`](https://github.com/meta/astryx/commit/b8d210461) refactor(core): a theme's reducedMotion 'always' reaches the hooks that hold no element; the chat scroll and streaming text read it (#9763)
 - [ ] [`df0209b08`](https://github.com/meta/astryx/commit/df0209b08) perf(theme): an adaptation's token block selects the scope root by its theme attribute (#12679)
-- [ ] [`7c1c76e6e`](https://github.com/meta/astryx/commit/7c1c76e6e) chore: land batch 169 (2 pull requests) (#13548)
-- [ ] [`3ad8639cc`](https://github.com/meta/astryx/commit/3ad8639cc) refactor(core): the remaining Reduce Motion script readers read a theme's reducedMotion 'always' (#13138)
-- [ ] [`db19fddef`](https://github.com/meta/astryx/commit/db19fddef) feat(List): createReorderable's handle option places the reorder handle and sets how it reveals (#11575)
-- [ ] [`932072f28`](https://github.com/meta/astryx/commit/932072f28) fix(Popover): a press does not shrink a control that an open popover points at (#13712)
+- [x] [`7c1c76e6e`](https://github.com/meta/astryx/commit/7c1c76e6e) chore: land batch 169 (2 pull requests) (#13548)
+  - 不适用：上游仓库脚本（自动初筛）
+- [x] [`3ad8639cc`](https://github.com/meta/astryx/commit/3ad8639cc) refactor(core): the remaining Reduce Motion script readers read a theme's reducedMotion 'always' (#13138)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`db19fddef`](https://github.com/meta/astryx/commit/db19fddef) feat(List): createReorderable's handle option places the reorder handle and sets how it reveals (#11575)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`932072f28`](https://github.com/meta/astryx/commit/932072f28) fix(Popover): a press does not shrink a control that an open popover points at (#13712)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`d3da5da25`](https://github.com/meta/astryx/commit/d3da5da25) perf(core): the breakpoint vocabulary has its own module (#13507)
 - [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
-- [ ] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
+- [x] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`dc30bfe03`](https://github.com/meta/astryx/commit/dc30bfe03) chore(lint): fix curly's warnings and make it a strict-mode error (#13887)
 - [ ] [`3997a5cac`](https://github.com/meta/astryx/commit/3997a5cac) fix(palette): the palette's single-mode token reads (#13927)
 - [ ] [`653ffa09f`](https://github.com/meta/astryx/commit/653ffa09f) fix(Theme): a nested Theme's focus ring takes its own accent where a build lowers light-dark() (#13923)
@@ -1023,8 +1312,10 @@
 - [ ] [`2b2e4c686`](https://github.com/meta/astryx/commit/2b2e4c686) fix(CodeBlock): code in a nested Theme whose theme sets Core color tokens takes that theme's syntax colors (#13972)
 - [ ] [`40eacae02`](https://github.com/meta/astryx/commit/40eacae02) fix(theme): the Text size override carries a theme's own size fontSize (#13955)
 - [ ] [`761e8d686`](https://github.com/meta/astryx/commit/761e8d686) fix(theme): an adaptation's Text size font size holds in later blocks and in media surfaces (#13998)
-- [ ] [`1019a8d91`](https://github.com/meta/astryx/commit/1019a8d91) test(theme): keep the hit-border comment beside its entry in derivedVarRegistry.test.ts (#14025)
-- [ ] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
+- [x] [`1019a8d91`](https://github.com/meta/astryx/commit/1019a8d91) test(theme): keep the hit-border comment beside its entry in derivedVarRegistry.test.ts (#14025)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
 
 ## 主题包
@@ -1033,8 +1324,10 @@
 
 - [ ] [`123c39fed`](https://github.com/meta/astryx/commit/123c39fed) fix(SegmentedControl): a segment grows with its label when the text grows past it (#12457)
 - [ ] [`c46deaa0f`](https://github.com/meta/astryx/commit/c46deaa0f) feat(Icon, List): a drag icon; the reorder handle is its grip alone, with a 24px target (#11445)
-- [ ] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
-- [ ] [`dc30bfe03`](https://github.com/meta/astryx/commit/dc30bfe03) chore(lint): fix curly's warnings and make it a strict-mode error (#13887)
+- [x] [`48ebdde89`](https://github.com/meta/astryx/commit/48ebdde89) docs(records): describe the system instead of temporary project status (#13846)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`dc30bfe03`](https://github.com/meta/astryx/commit/dc30bfe03) chore(lint): fix curly's warnings and make it a strict-mode error (#13887)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`8927295ab`](https://github.com/meta/astryx/commit/8927295ab) [Component Audit] SelectableCard: themes can style a disabled card (#14017)
 - [ ] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
 
@@ -1055,7 +1348,8 @@
 - [ ] [`cbb4c42a0`](https://github.com/meta/astryx/commit/cbb4c42a0) fix(TimeInput, DateTimeInput): time and date text read in the formatting locale's direction (#13151)
 - [ ] [`898c93b7b`](https://github.com/meta/astryx/commit/898c93b7b) fix(menu press): cancel a pick's touchend on the node the touch began on (#11859)
 - [ ] [`e4721c0cb`](https://github.com/meta/astryx/commit/e4721c0cb) fix(Outline, Chat, TopNav): a cut Latin label keeps its start on a right-to-left page (#13584)
-- [ ] [`b29bc4d47`](https://github.com/meta/astryx/commit/b29bc4d47) fix(focus return): a layer that closes while focus moves from inside it to another control leaves focus there (#13555)
+- [x] [`b29bc4d47`](https://github.com/meta/astryx/commit/b29bc4d47) fix(focus return): a layer that closes while focus moves from inside it to another control leaves focus there (#13555)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
 - [ ] [`dd706d072`](https://github.com/meta/astryx/commit/dd706d072) fix(menu press): swallow a Home Screen app's late click after a pick (#12179)
 - [ ] [`b795facd7`](https://github.com/meta/astryx/commit/b795facd7) fix(NavHeadingMenuItem): keep disabled rows focused and inert (#11416)
@@ -1071,10 +1365,14 @@
 - [ ] [`0526bd846`](https://github.com/meta/astryx/commit/0526bd846) fix(DropdownMenu): a custom trigger named by aria-labelledby names its menu (#13730)
 - [ ] [`9642f4f03`](https://github.com/meta/astryx/commit/9642f4f03) perf(core): a scrollable area measures once as it mounts (#13779)
 - [ ] [`e23098c92`](https://github.com/meta/astryx/commit/e23098c92) fix(Tooltip): a wrapping Tooltip whose text repeats its trigger's name adds no description (#13817)
-- [ ] [`312a4199c`](https://github.com/meta/astryx/commit/312a4199c) fix(focusReturn): a returning focus shows a Tab-stop opener the page scrolled out of view (FR9) (#13826)
-- [ ] [`de0442286`](https://github.com/meta/astryx/commit/de0442286) docs(overlay-dismissal): a DropdownMenu's centred opener comes from its keyboard open, not the close; drop the false FR9 gap line (#13831)
-- [ ] [`3ce6c7079`](https://github.com/meta/astryx/commit/3ce6c7079) fix(focusReturn): a returning focus shows a contenteditable or media Tab stop too, through the shared isTabStop (#13838)
-- [ ] [`c6ad171f2`](https://github.com/meta/astryx/commit/c6ad171f2) test(core): hold the clock still in the touch hit-area pass tests (#13978)
+- [x] [`312a4199c`](https://github.com/meta/astryx/commit/312a4199c) fix(focusReturn): a returning focus shows a Tab-stop opener the page scrolled out of view (FR9) (#13826)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`de0442286`](https://github.com/meta/astryx/commit/de0442286) docs(overlay-dismissal): a DropdownMenu's centred opener comes from its keyboard open, not the close; drop the false FR9 gap line (#13831)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`3ce6c7079`](https://github.com/meta/astryx/commit/3ce6c7079) fix(focusReturn): a returning focus shows a contenteditable or media Tab stop too, through the shared isTabStop (#13838)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`c6ad171f2`](https://github.com/meta/astryx/commit/c6ad171f2) test(core): hold the clock still in the touch hit-area pass tests (#13978)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`7b13906ed`](https://github.com/meta/astryx/commit/7b13906ed) fix(core): a fired touch long press cancels its lift and arms the click guard, so in Chromium a link under the finger does not open (#14092)
 - [ ] [`8204874b7`](https://github.com/meta/astryx/commit/8204874b7) fix(Link): preserve focus when becoming disabled (#11392)
 - [ ] [`b3411f865`](https://github.com/meta/astryx/commit/b3411f865) fix(Comments): Mark as resolved and Reopen hand focus to the replacing control in the comment header (#14155)
