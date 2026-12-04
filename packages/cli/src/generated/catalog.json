@@ -61711,7 +61711,7 @@
                 "name": "`content`",
                 "type": "`string`",
                 "default": "—",
-                "description": "Tooltip text. Use the `content` slot for rich content."
+                "description": "Tooltip text. Use the `content` slot for rich content. Text that repeats the trigger's accessible name (its `aria-label` or visible text) adds no `aria-describedby`, so a screen reader reads the name once."
               },
               {
                 "name": "`placement`",
@@ -61729,7 +61729,7 @@
                 "name": "`delay`",
                 "type": "`number`",
                 "default": "`200`",
-                "description": "Milliseconds before showing on hover."
+                "description": "Milliseconds before showing on hover. It starts when a mouse or pen first moves over the trigger, so a trigger that appears under a still pointer does not open."
               },
               {
                 "name": "`hideDelay`",
@@ -61796,7 +61796,7 @@
                 "name": "`content`",
                 "type": "`string`",
                 "default": "—",
-                "description": "提示文字。需要展示富文本时，改用 `content` 插槽。"
+                "description": "提示文字。需要展示富文本时，改用 `content` 插槽。文字和触发元素的无障碍名称（`aria-label` 或可见文字）一样时不加 `aria-describedby`，读屏只念一遍名称。"
               },
               {
                 "name": "`placement`",
@@ -61814,7 +61814,7 @@
                 "name": "`delay`",
                 "type": "`number`",
                 "default": "`200`",
-                "description": "悬停或聚焦后，提示显示前的等待时间（毫秒）。"
+                "description": "悬停或聚焦后，提示显示前的等待时间（毫秒）。悬停从鼠标或笔第一次在触发元素上移动算起，触发元素出现在一只不动的指针下面时不会打开。"
               },
               {
                 "name": "`hideDelay`",
@@ -82693,7 +82693,7 @@
                 "name": "`delay`",
                 "type": "`number | MaybeRefOrGetter`",
                 "default": "`200`",
-                "description": "Delay before showing on hover, in milliseconds."
+                "description": "Delay before showing on hover, in milliseconds. It starts when a mouse or pen first moves over the trigger, so a trigger that appears under a still pointer does not open."
               },
               {
                 "name": "`hideDelay`",
@@ -82819,7 +82819,7 @@
                 "payload": "`delay`",
                 "type": "`number | MaybeRefOrGetter`",
                 "default": "`200`",
-                "description": "悬停多久才显示，单位毫秒。"
+                "description": "悬停多久才显示，单位毫秒。从鼠标或笔第一次在触发元素上移动算起，触发元素出现在一只不动的指针下面时不会打开。"
               },
               {
                 "name": "`hideDelay`",

@@ -29,7 +29,7 @@ footer: false
         <td><code>delay</code></td>
         <td><code>number | MaybeRefOrGetter</code></td>
         <td><code>200</code></td>
-        <td>Delay before showing on hover, in milliseconds.</td>
+        <td>Delay before showing on hover, in milliseconds. It starts when a mouse or pen first moves over the trigger, so a trigger that appears under a still pointer does not open.</td>
       </tr>
       <tr>
         <td><code>hideDelay</code></td>

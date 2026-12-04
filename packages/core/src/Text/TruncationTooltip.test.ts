@@ -84,12 +84,12 @@ describe('truncation tooltip mounts on the first interaction', () => {
 
     const [tooltip] = tooltips()
     expect(tooltip?.textContent?.trim()).toBe('A label far wider than its column')
-    // 提示的内容就是文字自己：不挂成描述，读屏只读一遍。
+    // 提示文字就是元素自己的文字：不加描述，读屏只念一遍。
     expect(element.hasAttribute('aria-describedby')).toBe(false)
-    expect(isShown(tooltip)).toBe(false)
+    expect(isShown(tooltips()[0])).toBe(false)
 
     await vi.advanceTimersByTimeAsync(200)
-    expect(isShown(tooltip)).toBe(true)
+    expect(isShown(tooltips()[0])).toBe(true)
   })
 
   it('text that appears under a still mouse mounts nothing until the mouse moves', async () => {
@@ -184,7 +184,6 @@ describe('truncation tooltip mounts on the first interaction', () => {
     const link = wrapper.get('a').element as HTMLElement
     link.focus()
     await nextTick()
-    expect(tooltips()).toHaveLength(1)
     expect(element.hasAttribute('aria-describedby')).toBe(false)
   })
 

@@ -68,6 +68,8 @@ describe('useTooltip', () => {
     const { tooltip, trigger } = setupTooltip({ delay: 200, onShow, onHide })
 
     trigger!.dispatchEvent(new Event('mouseenter'))
+
+    trigger!.dispatchEvent(new MouseEvent('mousemove'))
     vi.advanceTimersByTime(199)
     await nextTick()
     expect(tooltip.isOpen.value).toBe(false)
@@ -92,6 +94,8 @@ describe('useTooltip', () => {
     const { tooltip, trigger } = setupTooltip({ delay: 0, hideDelay: 500 })
 
     trigger!.dispatchEvent(new Event('mouseenter'))
+
+    trigger!.dispatchEvent(new MouseEvent('mousemove'))
     vi.advanceTimersByTime(0)
     await nextTick()
     trigger!.dispatchEvent(new Event('mouseleave'))
@@ -109,12 +113,15 @@ describe('useTooltip', () => {
     const { tooltip, trigger } = setupTooltip({ delay: 0, isEnabled: enabled })
 
     trigger!.dispatchEvent(new Event('mouseenter'))
+
+    trigger!.dispatchEvent(new MouseEvent('mousemove'))
     vi.advanceTimersByTime(1000)
     await nextTick()
     expect(tooltip.isOpen.value).toBe(false)
 
     enabled.value = true
     trigger!.dispatchEvent(new Event('mouseenter'))
+    trigger!.dispatchEvent(new MouseEvent('mousemove'))
     vi.advanceTimersByTime(0)
     await nextTick()
     expect(tooltip.isOpen.value).toBe(true)
@@ -127,6 +134,8 @@ describe('useTooltip', () => {
     const { tooltip, trigger } = setupTooltip({ delay: 200, isEnabled: enabled, onShow, onHide })
 
     trigger!.dispatchEvent(new Event('mouseenter'))
+
+    trigger!.dispatchEvent(new MouseEvent('mousemove'))
     vi.advanceTimersByTime(100)
     enabled.value = false
     await nextTick()
@@ -137,6 +146,7 @@ describe('useTooltip', () => {
 
     enabled.value = true
     trigger!.dispatchEvent(new Event('mouseenter'))
+    trigger!.dispatchEvent(new MouseEvent('mousemove'))
     vi.advanceTimersByTime(200)
     await nextTick()
     trigger!.dispatchEvent(new Event('mouseleave'))
@@ -157,6 +167,8 @@ describe('useTooltip', () => {
     surface.addEventListener('mouseleave', tooltip.contentProps.value.onMouseleave as EventListener)
 
     trigger!.dispatchEvent(new Event('mouseenter'))
+
+    trigger!.dispatchEvent(new MouseEvent('mousemove'))
     vi.advanceTimersByTime(0)
     await nextTick()
     expect(tooltip.isOpen.value).toBe(true)
@@ -202,6 +214,8 @@ describe('useTooltip', () => {
     const { tooltip, trigger } = setupTooltip({ delay: 0, onHide })
 
     trigger!.dispatchEvent(new Event('mouseenter'))
+
+    trigger!.dispatchEvent(new MouseEvent('mousemove'))
     vi.advanceTimersByTime(0)
     await nextTick()
 
@@ -215,6 +229,8 @@ describe('useTooltip', () => {
     const { tooltip, trigger } = setupTooltip({ delay: 0 })
 
     trigger!.dispatchEvent(new Event('mouseenter'))
+
+    trigger!.dispatchEvent(new MouseEvent('mousemove'))
     vi.advanceTimersByTime(0)
     await nextTick()
     trigger!.dispatchEvent(new Event('pointerdown'))
