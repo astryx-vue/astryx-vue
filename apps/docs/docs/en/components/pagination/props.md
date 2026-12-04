@@ -13,8 +13,9 @@ footer: false
     <tbody>
       <tr><td><code>page</code></td><td><code>number</code></td><td><code>1</code></td><td>Current page, starting at 1.</td></tr>
       <tr><td><code>pageSize</code></td><td><code>number</code></td><td><code>10</code></td><td>Items per page.</td></tr>
-      <tr><td><code>total</code></td><td><code>number</code></td><td><code>0</code></td><td>Total number of items.</td></tr>
-      <tr><td><code>totalItems</code></td><td><code>number</code></td><td>—</td><td>Total number of items, the original name for <code>total</code>. Wins over <code>total</code> and <code>totalPages</code> when both are set.</td></tr>
+      <tr><td><code>total</code></td><td><code>number</code></td><td><code>0</code></td><td>Total number of items. Used to calculate the page count when <code>totalPages</code> is not given.</td></tr>
+      <tr><td><code>totalItems</code></td><td><code>number</code></td><td>—</td><td>Total number of items, the original name for <code>total</code>. Wins over <code>total</code>. Used to calculate the page count when <code>totalPages</code> is not given; with both, it is only the count the total shows.</td></tr>
+      <tr><td><code>totalPages</code></td><td><code>number</code></td><td>—</td><td>Total number of pages. Use it when you know the page count but not the item count, as with dots. Takes precedence over <code>totalItems</code> and <code>total</code> if both are given.</td></tr>
       <tr><td><code>label</code></td><td><code>string</code></td><td><code>Pagination</code> / <code>分页</code></td><td>Accessible name of the navigation landmark.</td></tr>
       <tr><td><code>showSizeChanger</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Shows the page-size selector.</td></tr>
       <tr><td><code>pageSizeOptions</code></td><td><code>number[]</code></td><td><code>[10, 20, 50, 100]</code></td><td>Page-size choices.</td></tr>

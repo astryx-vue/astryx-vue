@@ -191,7 +191,10 @@ export function useScrollableArea(options: UseScrollableAreaOptions): UseScrolla
     if (element == null || inner == null)
       return
     onCleanup(watchScrollInvalidation(element, inner, queueMeasure, onScroll))
-    queueMeasure()
+    // 尺寸观察器的第一次通知在浏览器排好版之后到，第一次测量就等它：挂载时不逼浏览器提前排版。
+    // 一直包住内容的视口照样在挂载时量，第一帧就按量出来的状态给出 Tab 停靠点和滚动阴影。
+    if (typeof ResizeObserver === 'undefined' || stickyContainment.value === 'always')
+      queueMeasure()
   }, { immediate: true })
 
   watch(axis, queueMeasure)

@@ -15,6 +15,7 @@
 import type { OvershootDrawing } from './overshootDrawing.js'
 import type { RegionPaneSlot, ResizablePane } from './resizablePane.js'
 import { project } from '../motion/projection.js'
+import { themeReducesMotion } from '../motion/reducedMotionMark.js'
 import { resolveMotion } from '../motion/resolveMotion.js'
 import { rubberBand, rubberBandInverse, rubberBandSlope } from '../motion/rubberBand.js'
 import { springs } from '../motion/uikit/springs.js'
@@ -67,8 +68,10 @@ export interface RegionMotion {
   dispose: () => void
 }
 
+/** 减少动效：系统设置，或者对所有人减少动效的主题（reducedMotion: 'always'）。 */
 function reducesMotion(element: Element | undefined): boolean {
   return element?.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+    || themeReducesMotion(element)
 }
 
 export function createRegionMotion(host: RegionMotionHost): RegionMotion {
@@ -178,11 +181,12 @@ export function createRegionMotion(host: RegionMotionHost): RegionMotion {
     const view = element?.ownerDocument.defaultView
     if (closingSlide == null || element == null || view == null)
       return 0
-    // 面板自己的滑动告诉我们走到哪了；按住的滑动保留时间，落地的读到终点之后。
-    const elapsed = typeof element.getAnimations === 'function'
+    // 面板自己的滑动告诉我们走到哪了；按住的滑动保留时间，落地的读到终点之后；
+    // 还没画出第一帧的读到负的时间，显示的是起点。
+    const elapsed = Math.max(0, typeof element.getAnimations === 'function'
       ? Number(element.getAnimations().find(motion =>
           (motion.playState === 'running' || motion.playState === 'paused') && isScriptMotion(motion))?.currentTime ?? Number.POSITIVE_INFINITY)
-      : view.performance.now() - closingSlide.startedAt
+      : view.performance.now() - closingSlide.startedAt)
     const share = closingSlide.remaining(elapsed)
     if (!(share > 0))
       return 0
@@ -205,8 +209,12 @@ export function createRegionMotion(host: RegionMotionHost): RegionMotion {
       return
     }
     const motions = pane == null ? [] : slideMotionsOf(pane)
-    for (const motion of motions)
+    for (const motion of motions) {
       motion.pause()
+      // 还没画出第一帧的滑动把起始时间放在时间线前面，读到的时间是负的；在那里接住，就从第一帧开始。
+      if (Number(motion.currentTime) < 0)
+        motion.currentTime = 0
+    }
     const elapsed = Number(motions[0]?.currentTime ?? 0)
     const share = slide.remaining(Number.isFinite(elapsed) ? elapsed : 0)
     // 显示的尺寸跟着还没走完的比例变：从松手时排版的尺寸走到合上时的尺寸。

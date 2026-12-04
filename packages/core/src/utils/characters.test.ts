@@ -131,3 +131,45 @@ describe('code-point fallback (no Intl.Segmenter)', () => {
     expect(fallback.characterCount(FLAG)).toBe(2)
   })
 })
+
+describe('firstCharacter fast path', () => {
+  // The same segmenter the slow path uses, called directly so the fast path is
+  // checked against it, not against itself.
+  const reference = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+  const referenceFirst = (str: string): string => {
+    const first = reference.segment(str)[Symbol.iterator]().next()
+    return first.done ? '' : first.value.segment
+  }
+
+  it('skips the segmenter for most Latin-script names', () => {
+    const segment = vi.spyOn(Intl.Segmenter.prototype, 'segment')
+    expect(firstCharacter('Alice')).toBe('A')
+    expect(firstCharacter('Zoë')).toBe('Z')
+    expect(firstCharacter('Ëmile')).toBe('Ë')
+    expect(firstCharacter('Łukasz')).toBe('Ł')
+    expect(firstCharacter('x')).toBe('x')
+    expect(segment).not.toHaveBeenCalled()
+    segment.mockRestore()
+  })
+
+  it('defers to the segmenter for CR, and when either of the first two units is U+0300 or above', () => {
+    expect(firstCharacter('\r\nabc')).toBe('\r\n')
+    expect(firstCharacter('́a')).toBe('́')
+    expect(firstCharacter('❤️')).toBe('❤️')
+    expect(firstCharacter('a‍')).toBe('a‍')
+    expect(firstCharacter('àb')).toBe('à')
+  })
+
+  it('matches Intl.Segmenter for every first unit below U+0300 and a spread of next units', () => {
+    const seconds = [null, 0x00, 0x0A, 0x0D, 0x1F, 0x20, 0x41, 0x7F, 0x9F, 0xAD, 0xE9, 0x2FF, 0x300, 0x301, 0x200D, 0x20E3, 0xFE0F, 0xD83D, 0xDC00]
+    const tails = ['', 'a', '́', '\r\n']
+    for (let first = 0; first < 0x300; first++) {
+      for (const second of seconds) {
+        for (const tail of tails) {
+          const str = String.fromCharCode(first) + (second === null ? '' : String.fromCharCode(second)) + tail
+          expect(firstCharacter(str), JSON.stringify(str)).toBe(referenceFirst(str))
+        }
+      }
+    }
+  })
+})

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { VNode } from 'vue'
 import type { TopNavProps, TopNavSlots } from './types.js'
 import { computed, ref, Text, useId, useSlots } from 'vue'
 import { hasSlotContent } from '../composables/internal/slotContent.js'
@@ -10,6 +11,8 @@ import { loadedMobileNav } from '../MobileNav/lazyMobileNav.js'
 import MobileNavDrawer from '../MobileNav/MobileNavDrawer.vue'
 import MobileNavScope from '../MobileNav/MobileNavScope.vue'
 import MobileNavToggle from '../MobileNav/MobileNavToggle.vue'
+import { CUT_TEXT_PAGE_ALIGN_CLASS, cutTextDirection, plainSlotText } from '../utils/textDirection.js'
+import '../../styles/cut-text.css'
 import '../../styles/top-nav.css'
 
 defineOptions({ name: 'AstryxTopNav' })
@@ -47,6 +50,14 @@ function headingIsPlainText(): boolean {
   const nodes = slots.heading?.() ?? []
   return nodes.length > 0 && nodes.every(node => node.type === Text)
 }
+/**
+ * 手机条上截短的纯文字标题按文字自己的方向截：右到左页面上的拉丁标题保留开头，
+ * 对齐仍跟页面。
+ */
+function headingTextDirection(): { dir?: 'ltr' | 'rtl', class?: string } {
+  const dir = cutTextDirection(plainSlotText(slots.heading?.() as VNode[] | undefined))
+  return dir == null ? {} : { dir, class: CUT_TEXT_PAGE_ALIGN_CLASS }
+}
 function showShellToggle(): boolean {
   return shellCompact.value && shell.hasAutoToggle && (hasDrawer() || shell.hasSideNav)
 }
@@ -69,7 +80,7 @@ const label = computed(() => props.label || messages.value.nav.topNav)
   >
     <div class="astryx-top-nav__start">
       <div v-if="hasHeading()" class="astryx-top-nav__heading">
-        <span v-if="isCompact && headingIsPlainText()" class="astryx-top-nav__heading-text">
+        <span v-if="isCompact && headingIsPlainText()" class="astryx-top-nav__heading-text" v-bind="headingTextDirection()">
           <slot name="heading" />
         </span>
         <slot v-else name="heading" />

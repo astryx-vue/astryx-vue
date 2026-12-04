@@ -52,11 +52,16 @@ describe('top-nav 抽屉里的分组', () => {
     expect(section.hasAttribute('inert')).toBe(true)
     expect(section.getAttribute('aria-hidden')).toBe('true')
 
+    // 抽屉里的箭头和栏上的一样带转动的过渡。
+    const chevron = trigger.querySelector('.astryx-icon')!
+    expect(chevron.classList.contains('astryx-top-nav-menu__chevron')).toBe(true)
+
     trigger.click()
     await nextTick()
     expect(section.classList.contains('astryx-top-nav-drawer-section--collapsed')).toBe(false)
     expect(section.hasAttribute('inert')).toBe(false)
     expect(section.hasAttribute('aria-hidden')).toBe(false)
+    expect(chevron.classList.contains('astryx-top-nav-menu__chevron--open')).toBe(true)
     wrapper.unmount()
   })
 
@@ -165,6 +170,29 @@ describe('top-nav 插槽判空和手机条', () => {
     expect(wrapper.get('nav').attributes('data-mode')).toBe('mobile-bar')
     expect(wrapper.get('.astryx-top-nav__heading-text').text()).toContain('A very long product name')
     wrapper.unmount()
+  })
+
+  it('纯文字标题按文字自己的方向截短：拉丁标题标 ltr，含右到左字母的沿用页面方向', async () => {
+    stubPhone()
+    const latin = mount(TopNav, {
+      attachTo: document.body,
+      props: { mobileQuery: '(max-width: 600px)' },
+      slots: { heading: () => 'Monthly report' },
+    })
+    await nextTick()
+    const text = latin.get('.astryx-top-nav__heading-text')
+    expect(text.attributes('dir')).toBe('ltr')
+    expect(text.classes()).toContain('astryx-cut-text-page-align')
+    latin.unmount()
+
+    const mixed = mount(TopNav, {
+      attachTo: document.body,
+      props: { mobileQuery: '(max-width: 600px)' },
+      slots: { heading: () => 'Acme דוח' },
+    })
+    await nextTick()
+    expect(mixed.get('.astryx-top-nav__heading-text').attributes('dir')).toBeUndefined()
+    mixed.unmount()
   })
 
   it('标题是元素时不另包文字层', async () => {

@@ -20,6 +20,7 @@ import {
   landLayoutGlide,
   layoutMotionFor,
   layoutStartFor,
+  layoutStartReaderFor,
   playLayoutFrames,
   playLayoutSwap,
   reportLayoutChange,
@@ -54,7 +55,7 @@ export function useAppShellRail(elements: AppShellRailElements): SideNavShell {
   const contentLayout = createAnimatedLayout(() => elements.root.value)
   let pending: PendingContent | null = null
   // 正在播的交换：什么时候开始、两层各自的起始透明度，下一次变化好接着它的样子走。
-  let lastSwap: { startedAt: number, held: number, entering: number } | null = null
+  let lastSwap: { startedAt: () => number, held: number, entering: number } | null = null
 
   const shell: SideNavShell = {
     animatedLayout: contentLayout,
@@ -81,7 +82,7 @@ export function useAppShellRail(elements: AppShellRailElements): SideNavShell {
       const last = lastSwap
       if (last != null && motion.kind === 'glide') {
         // 在这次变化自己的起点读：它接手的那段滑动从那里继续。
-        const elapsed = Math.max(0, layoutStartFor(main.ownerDocument) - last.startedAt)
+        const elapsed = Math.max(0, layoutStartFor(main.ownerDocument) - last.startedAt())
         if (elapsed < motion.progress.durationMs) {
           const p = 1 - motion.progress.remaining(elapsed)
           held = last.entering + (1 - last.entering) * p
@@ -126,7 +127,8 @@ export function useAppShellRail(elements: AppShellRailElements): SideNavShell {
       if (!glides && isPainted)
         noted.swap.copy.style.backgroundColor = color
       const { held, entering } = noted
-      lastSwap = { startedAt: layoutStartFor(main.ownerDocument), held, entering }
+      // 静止时起的变化要等到第一帧才定起点，所以留的是读起点的函数，用的时候再读。
+      lastSwap = { startedAt: layoutStartReaderFor(main.ownerDocument), held, entering }
       return playLayoutSwap(noted.swap, {
         host: column.parentElement,
         copy: p => ({ opacity: held * (1 - p) }),

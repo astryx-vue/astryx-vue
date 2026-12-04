@@ -6,10 +6,12 @@ import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useDismiss } from '../composables/useDismiss.js'
 import { usePositionedLayer } from '../layer/usePositionedLayer.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
+import { cutTextAttrs } from '../utils/textDirection.js'
 import { groupSearchItems } from './groupSearchItems.js'
 import '../../styles/popover.css'
 import '../../styles/layer.css'
 import '../../styles/chat.css'
+import '../../styles/cut-text.css'
 
 const props = defineProps<{
   open: boolean
@@ -161,7 +163,7 @@ function onSelect(item: SearchableItem, event: MouseEvent): void {
               >
                 <component :is="itemView" v-if="itemView" :item="item" />
                 <span v-else class="astryx-chat-trigger__copy">
-                  <span class="astryx-chat-trigger__label">{{ item.label }}</span>
+                  <span class="astryx-chat-trigger__label" v-bind="cutTextAttrs(item.label)">{{ item.label }}</span>
                   <span v-if="item.description" class="astryx-chat-trigger__description">{{ item.description }}</span>
                 </span>
               </div>
@@ -182,7 +184,7 @@ function onSelect(item: SearchableItem, event: MouseEvent): void {
               >
                 <component :is="itemView" v-if="itemView" :item="item" />
                 <span v-else class="astryx-chat-trigger__copy">
-                  <span class="astryx-chat-trigger__label">{{ item.label }}</span>
+                  <span class="astryx-chat-trigger__label" v-bind="cutTextAttrs(item.label)">{{ item.label }}</span>
                   <span v-if="item.description" class="astryx-chat-trigger__description">{{ item.description }}</span>
                 </span>
               </div>

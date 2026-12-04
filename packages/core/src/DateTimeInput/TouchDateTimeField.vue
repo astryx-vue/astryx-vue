@@ -8,10 +8,12 @@ import { formatDisplayTime, formatISOTime, parseISOTime } from '../composables/u
 import { formatCommittedDate } from '../DateInput/dateText.js'
 import TouchDateSheet from '../DateInput/TouchDateSheet.vue'
 import Icon from '../Icon/Icon.vue'
+import { getLocaleDirection } from '../InternationalizationProvider/direction.js'
 import { useAstryxLocale, useComponentMessages } from '../locale/context.js'
 import { dateInputMessages } from '../locale/messages/date-input.js'
 import { dateTimeInputMessages } from '../locale/messages/date-time-input.js'
 import TouchTimeWheels from '../TimeInput/TouchTimeWheels.vue'
+import { CUT_TEXT_PAGE_ALIGN_CLASS } from '../utils/textDirection.js'
 import { resolveHourFormat } from '../utils/timeFormat.js'
 
 const props = withDefaults(defineProps<{
@@ -57,6 +59,8 @@ function datePart(value: string | null): Date | null {
 
 const dateText = computed(() => formatCommittedDate(props.date, 'date_long', locale.value, props.calendar))
 const hourFormat = computed(() => resolveHourFormat(locale.value, props.hourFormat))
+/** 日期和时间按格式化它们的语言的方向排，对齐仍跟页面。 */
+const textDir = computed(() => getLocaleDirection(locale.value))
 const timeText = computed(() => props.time ? formatDisplayTime(props.time, hourFormat.value, props.hasSeconds, locale.value) : '')
 
 function clockBound(value?: string): string | undefined {
@@ -114,7 +118,7 @@ function close(): void {
       @click="show('date')"
     >
       <Icon class="astryx-date-time-toggle-icon" icon="calendar" size="sm" />
-      <span :data-placeholder="!dateText || undefined">{{ dateText || placeholder || messages.dateTimeInput.placeholder }}</span>
+      <span :data-placeholder="!dateText || undefined" :dir="textDir" :class="CUT_TEXT_PAGE_ALIGN_CLASS">{{ dateText || placeholder || messages.dateTimeInput.placeholder }}</span>
     </button>
     <button
       :id="inputId"
@@ -126,7 +130,7 @@ function close(): void {
       @click="show('time')"
     >
       <Icon class="astryx-date-time-clock-icon" icon="clock" size="sm" />
-      <span :data-placeholder="!timeText || undefined">{{ timeText || timePlaceholder || messages.dateTimeInput.timePlaceholder }}</span>
+      <span :data-placeholder="!timeText || undefined" :dir="textDir" :class="CUT_TEXT_PAGE_ALIGN_CLASS">{{ timeText || timePlaceholder || messages.dateTimeInput.timePlaceholder }}</span>
     </button>
   </div>
   <BottomSheet v-model:is-open="open" :label="messages.dateTimeInput.dialogLabel" height="hug" :padding="0">

@@ -2,9 +2,10 @@
 import type { PaginationDensity } from '../composables/usePagination.js'
 import type { SelectorOption } from '../Selector/types.js'
 import type { PaginationEmits, PaginationProps, PaginationSlots, PaginationVariant } from './types.js'
-import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useFocusAcrossSwap } from '../composables/internal/focusAcrossSwap.js'
 import { focusForLastInput } from '../composables/internal/focusReturn.js'
+import { useTouchHitAreas } from '../composables/internal/useTouchHitArea.js'
 import { useListFocus } from '../composables/useListFocus.js'
 import { paginationDensityForWidth, siblingCountForDensity, usePagination } from '../composables/usePagination.js'
 import { usePendingChange } from '../composables/usePendingChange.js'
@@ -46,13 +47,12 @@ const resolvedPageSizeLabel = computed(() => props.pageSizeLabel ?? messages.val
 const resolvedPageLabel = computed(() => props.pageLabel ?? messages.value.pagination.pageLabel)
 const pending = usePendingChange(() => props.changeAction)
 
+/** 页数优先按 `totalPages` 算；没给时才由条目总数（`totalItems`、`total`）推出来。 */
 function resolvedItemTotal(): number {
-  if (props.totalItems != null && props.totalItems > 0)
-    return props.totalItems
-  if (props.total > 0)
-    return props.total
   if (props.totalPages != null && props.totalPages > 0)
     return props.totalPages * props.pageSize
+  if (props.totalItems != null && props.totalItems > 0)
+    return props.totalItems
   return props.total
 }
 
@@ -207,8 +207,15 @@ const fromIndex = computed(() => {
   return (pageRef.value - 1) * pageSizeRef.value + 1
 })
 
+/** 显示的条目总数：给了条目数就用它，页数来自 `totalPages` 时也一样；只给页数时按页数乘每页条数。 */
+const itemTotal = computed(() => {
+  if (props.totalItems != null && props.totalItems > 0)
+    return props.totalItems
+  return props.total > 0 ? props.total : totalRef.value
+})
+
 const toIndex = computed(() => {
-  return Math.min(pageRef.value * pageSizeRef.value, totalRef.value)
+  return Math.min(pageRef.value * pageSizeRef.value, itemTotal.value)
 })
 
 function isEllipsis(page: number): boolean {
@@ -231,6 +238,10 @@ const dotsFocus = useListFocus({
   wrap: true,
   orientation: 'horizontal',
 })
+
+// 粗指针下每个圆点的热区往 44px 长，碰到邻居时收在一半间距处。
+const dotElements = useTemplateRef<HTMLButtonElement[]>('dots')
+useTouchHitAreas(dotElements, () => props.variant === 'dots' && !disabledControl.value)
 
 function setDotsList(element: unknown): void {
   dotsFocus.listRef.value = element as HTMLElement | null
@@ -272,8 +283,8 @@ function onDotClick(event: MouseEvent): void {
     :aria-busy="pending.busy.value || undefined"
   >
     <div v-if="props.showTotal" class="astryx-pagination-total">
-      <slot name="total" :total="totalRef" :from="fromIndex" :to="toIndex">
-        {{ messages.pagination.total(totalRef, fromIndex, toIndex) }}
+      <slot name="total" :total="itemTotal" :from="fromIndex" :to="toIndex">
+        {{ messages.pagination.total(itemTotal, fromIndex, toIndex) }}
       </slot>
     </div>
 
@@ -330,7 +341,7 @@ function onDotClick(event: MouseEvent): void {
       </span>
 
       <span v-else-if="variant === 'count' && !pagination.isCursor.value" class="astryx-pagination-count">
-        {{ messages.pagination.total(totalRef, fromIndex, toIndex) }}
+        {{ messages.pagination.total(itemTotal, fromIndex, toIndex) }}
       </span>
 
       <span v-else-if="variant === 'compact' && !pagination.isCursor.value" class="astryx-pagination-count">
@@ -348,11 +359,12 @@ function onDotClick(event: MouseEvent): void {
       >
         <button
           v-for="dotPage in pagination.totalPages.value"
+          ref="dots"
           :key="dotPage"
           type="button"
           role="radio"
           class="astryx-pagination-dot"
-          :class="{ 'is-active': dotPage === pageRef }"
+          :class="{ 'is-active': dotPage === pageRef, 'astryx-touch-hit-area': !disabledControl }"
           :data-page="dotPage"
           :tabindex="dotPage === pageRef ? 0 : -1"
           :aria-disabled="disabledControl || undefined"

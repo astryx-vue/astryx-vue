@@ -209,6 +209,27 @@ describe('list reorderable', () => {
     expect(handleOf('Reorder Account')).toBeDefined()
   })
 
+  it('reads a rich label as it renders: inline markup keeps its words whole, a block stands apart', async () => {
+    const reorderable = createReorderable({ onReorder: () => {} })
+    const wrapper = mount(List, {
+      props: { reorderable },
+      slots: {
+        default: () => [
+          h(ListItem, { itemKey: 'one' }, { label: () => h('span', ['un', h('b', 'read'), h('span', [h('div', 'Inbox')])]) }),
+          h(ListItem, { itemKey: 'two' }, { label: () => h('span', 'Sent') }),
+        ],
+      },
+      attachTo: document.body,
+    })
+    mounted.push(wrapper)
+    await settle()
+    const handle = handles()[0]!
+    handle.focus()
+    await click(handle)
+    await key(handle, 'Escape')
+    await announced('Done, unread Inbox at position 1 of 2')
+  })
+
   it('names the handle of a row that shows no text after its place, and warns once in development', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const reorderable = createReorderable({ onReorder: () => {} })

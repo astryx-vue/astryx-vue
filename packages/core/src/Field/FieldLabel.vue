@@ -6,6 +6,7 @@ import Icon from '../Icon/Icon.vue'
 import InfoTip from '../InfoTip/InfoTip.vue'
 import { useComponentMessages } from '../locale/context.js'
 import { fieldMessages } from '../locale/messages/field.js'
+import { DirectionText } from './DirectionText.js'
 import '../../styles/field.css'
 
 defineOptions({ name: 'AstryxFieldLabel' })
@@ -53,11 +54,15 @@ function focusFromDescription(event: MouseEvent): void {
             <component :is="icon" v-else-if="icon" />
           </slot>
         </span>
-        {{ label }}
+        <!-- 没有右到左字母的纯文字在右到左页面上保持写下的顺序；隐藏的标签没有视觉顺序，原样输出。 -->
+        <template v-if="isLabelHidden">
+          {{ label }}
+        </template>
+        <DirectionText v-else :text="label" />
         <span v-if="showOptional || showRequired" class="astryx-field-optionality"><span aria-hidden="true"> ∙ </span>{{ showOptional ? optionalLabel : requiredLabel }}</span>
       </component>
       <InfoTip v-if="labelTooltip" class="astryx-field-label-info-tip" :content="labelTooltip" :label="messages.field.labelTooltip(label)" />
     </div>
-    <span v-if="description" :id="descriptionId" class="astryx-field-description" role="presentation" @click="focusFromDescription">{{ description }}</span>
+    <span v-if="description" :id="descriptionId" class="astryx-field-description" role="presentation" @click="focusFromDescription"><template v-if="isLabelHidden">{{ description }}</template><DirectionText v-else :text="description" /></span>
   </div>
 </template>

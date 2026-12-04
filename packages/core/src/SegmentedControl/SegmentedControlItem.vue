@@ -6,7 +6,9 @@ import { hasSlotContent } from '../composables/internal/slotContent.js'
 import { useTouchHitArea } from '../composables/internal/useTouchHitArea.js'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
 import { readLayerScoped } from '../layer/scopedProvide.js'
+import { cutTextAttrs } from '../utils/textDirection.js'
 import { segmentedControlContextKey } from './context.js'
+import '../../styles/cut-text.css'
 
 defineOptions({ name: 'AstryxSegmentedControlItem', inheritAttrs: false })
 
@@ -113,6 +115,7 @@ const rootClass = computed(() => ['astryx-segmented-control-item', { 'astryx-tou
     <span
       v-if="!isLabelHidden"
       class="astryx-segmented-control-item__label"
+      v-bind="cutTextAttrs(label)"
     >
       {{ label }}
     </span>

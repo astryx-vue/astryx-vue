@@ -60,4 +60,19 @@
   .astryx-section__inner[data-divider-end] {
     border-inline-end: 1px solid var(--astryx-color-border, #ebebeb);
   }
+
+  /*
+   * 有 minHeight 时，height: 100% 解析成内容高度，所以外层变成纵向弹性容器，上色的内层长到外层达到的高度。
+   * 只在这时这样做：作为弹性项目，内层会包住子元素的外边距和浮动。
+   */
+  .astryx-section--fills-min-height {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .astryx-section--fills-min-height > .astryx-section__inner {
+    flex-grow: 1;
+    /* 外层被设了 height 而内容更高时，内容照常溢出上色的内层，不把它撑高。 */
+    min-height: 0;
+  }
 }

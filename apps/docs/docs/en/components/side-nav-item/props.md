@@ -19,7 +19,7 @@ footer: false
 <tr><td><code>isSelected</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Whether this is the current page. Sets <code>aria-current="page"</code> and the selected styles.</td></tr>
 <tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Whether the item is disabled. It stays focusable (<code>aria-disabled="true"</code>, keeping its Tab stop) but blocks the default action, emits nothing, and runs none of your handlers except focus and blur.</td></tr>
 <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>Height and horizontal padding of the row.</td></tr>
-<tr><td><code>collapsible</code></td><td><code>boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean }</code></td><td>—</td><td>Whether the children can be folded. Left unset, a row with children folds. <code>false</code> keeps them open. The object form sets the starting or the controlled state.</td></tr>
+<tr><td><code>collapsible</code></td><td><code>boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean, onCollapsedChange?: (isCollapsed: boolean) =&gt; void }</code></td><td>—</td><td>Whether the children can be folded. Left unset, a row with children folds. <code>false</code> keeps them open. The object form starts folded (<code>defaultIsCollapsed</code>) or controls the state (<code>isCollapsed</code> with <code>onCollapsedChange</code>, which receives the requested state). In an expanded rail, a row with <code>href</code> or a <code>click</code> listener navigates or emits <code>click</code> from its label, and a separate chevron button folds and unfolds the children; without either, clicking the row toggles them.</td></tr>
 </tbody></table>
 </div>
 
@@ -32,4 +32,4 @@ footer: false
 - `default`: child items. A row with children folds them into a group. Child rows span the full width of the list like top-level rows; only their content is indented, one step per level.
 - `icon`: icon element before the label. An alternative to `iconClass`.
 - `selectedIcon`: icon element used while the item is selected. Falls back to `icon`.
-- `end`: content at the trailing edge of the row, such as a badge or a count.
+- `end`: passive content only, such as a badge or a count, after the label and before any chevron, expand toggle or `actions`: on the right of the label in a left-to-right layout, on the left in a right-to-left one. Interactive controls go in `actions`.

@@ -1,6 +1,8 @@
+import type { FakeResizeObserver } from '../composables/testing/fakeResizeObserver.js'
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { h, nextTick } from 'vue'
+import { installFakeResizeObserver } from '../composables/testing/fakeResizeObserver.js'
 import StackItem from '../Stack/StackItem.vue'
 import LayoutContent from './LayoutContent.vue'
 import LayoutPanel from './LayoutPanel.vue'
@@ -13,7 +15,16 @@ function stubOverflow(element: HTMLElement, overflows: boolean): void {
   element.style.overflowY = 'auto'
 }
 
+// 第一次测量等尺寸观察器的第一次通知；happy-dom 自带的观察器从不发通知。
+let resizeObserver: FakeResizeObserver
+beforeAll(() => {
+  resizeObserver = installFakeResizeObserver()
+})
+afterAll(() => resizeObserver.restore())
+
 async function remeasure(): Promise<void> {
+  await nextTick()
+  resizeObserver.notify()
   window.dispatchEvent(new Event('resize'))
   await new Promise(resolve => requestAnimationFrame(() => resolve(undefined)))
   await nextTick()
