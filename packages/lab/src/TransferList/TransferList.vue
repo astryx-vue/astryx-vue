@@ -159,6 +159,21 @@ function reorderSelected({ key, to }: ReorderMove<T>): void {
   reorderableOptions(source).onReorder({ key, to: nextValue.indexOf(key) })
 }
 
+/**
+ * 已选栏手柄的摆法：对象 `handle` 选项的位置和显现方式。管顺序的列表要按顺序读，默认一直显示手柄。
+ * 没有管顺序的对象时为 null，各行不留手柄的位置。
+ */
+const handleLayout = computed(() => {
+  const source = owner.value
+  if (source == null)
+    return null
+  const handle = reorderableOptions(source).handle
+  return {
+    placement: handle?.placement === 'start' ? 'start' as const : 'end' as const,
+    isAlwaysVisible: (handle?.revealBehavior ?? 'always') === 'always',
+  }
+})
+
 // 引擎是调用方对象自带的，这里不另外加载；调用方的 `start(key)` 也能找到这个列表。
 const reorderable = computed(() => {
   const source = owner.value
@@ -296,7 +311,8 @@ const labels = {
         :is-action-disabled="isClearDisabled" :groups="selectedGroups" :show-group-headings="false"
         :ungrouped-label="messages.transferList.ungroupedLabel"
         :empty-text="normalizedQuery === '' ? selectedEmptyText : noResultsText"
-        :reorderable="reorderable" :is-ordering="isOrdering" :can-move="canMove" :is-disabled="isDisabled"
+        :reorderable="reorderable" :is-ordering="isOrdering" :handle-layout="handleLayout"
+        :can-move="canMove" :is-disabled="isDisabled"
         :find-row="rowElement" :labels="labels"
         @action="clearSelected" @remove="removeOption"
       >
@@ -311,7 +327,7 @@ const labels = {
         :is-action-disabled="isAddAllDisabled" :groups="availableGroups" :show-group-headings="true"
         :ungrouped-label="messages.transferList.ungroupedLabel"
         :empty-text="normalizedQuery === '' ? availableEmptyText : noResultsText"
-        :is-ordering="false" :can-move="canMove" :is-disabled="isDisabled"
+        :is-ordering="false" :handle-layout="null" :can-move="canMove" :is-disabled="isDisabled"
         :find-row="rowElement" :labels="labels"
         @action="addAll" @add="addOption"
       >

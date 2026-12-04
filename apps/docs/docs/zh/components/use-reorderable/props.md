@@ -35,7 +35,7 @@ footer: false
         <td><code>options.handle</code></td>
         <td><code>{ placement?: 'start' | 'end', revealBehavior?: 'always' | 'adaptive' }</code></td>
         <td>—</td>
-        <td>每一项的手柄放在哪、什么时候显示。<code>placement</code> 为 <code>'end'</code>（默认，在内容之后）或 <code>'start'</code>（在内容之前）。<code>revealBehavior</code> 为 <code>'always'</code> 时手柄占自己的位置、一直显示；为 <code>'adaptive'</code> 时，主指针是细指针就只在这一项悬停或含焦点时显示，粗指针下一直显示。只在悬停或焦点时显示的手柄挂在文字外面，文字不挪，列表从容器的内边距里借出这块位置。不传时 <code>List</code> 和 <code>TransferList</code> 用 <code>'always'</code>。</td>
+        <td>每一项的手柄放在哪、什么时候显示。<code>placement</code> 为 <code>'end'</code>（默认，在内容之后）或 <code>'start'</code>（在内容之前）。<code>revealBehavior</code> 为 <code>'always'</code> 时手柄占自己的位置、一直显示；为 <code>'adaptive'</code> 时，主指针是细指针就只在这一项悬停或含焦点时显示，粗指针下一直显示。只在悬停或焦点时显示的手柄挂在文字外面，文字不挪，列表从容器的内边距里借出这块位置。不传时 <code>List</code> 和 <code>TransferList</code> 用 <code>'always'</code>，<code>ListInput</code> 用 <code>'adaptive'</code>。</td>
       </tr>
     </tbody>
   </table>

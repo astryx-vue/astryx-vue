@@ -37,7 +37,7 @@ import { ListInput } from '@astryx-vue/lab'
 | `status` | `FieldStatus` | `undefined` | 整个列表的校验状态。 |
 | `getItemStatus` | `(item, index) => FieldStatus` | `undefined` | 单条记录的校验状态。 |
 | `getFieldStatus` | `(item, columnKey, index) => FieldStatus` | `undefined` | 单元格的校验状态。 |
-| `reorderable` | `Reorderable` | `undefined` | 传 `useReorderable` 或 `createReorderable` 做的对象就能重排。挪动交给它的 `onReorder`（`{ key, to }`，`key` 来自 `getItemKey`），由你更新数组；它的 `isReorderable` 返回 false 的记录没有手柄、留在原位。 |
+| `reorderable` | `Reorderable` | `undefined` | 传 `useReorderable` 或 `createReorderable` 做的对象就能重排。挪动交给它的 `onReorder`（`{ key, to }`，`key` 来自 `getItemKey`），由你更新数组；它的 `isReorderable` 返回 false 的记录没有手柄、留在原位。它的 `handle` 选项决定手柄怎么摆：默认手柄随删除按钮在记录悬停或含焦点时出现；`revealBehavior: 'always'` 让它一直显示，`placement: 'start'` 把它放到第一个字段前面，只在悬停时显示的话挂在记录外面。 |
 | `isReorderable` | `boolean` | `false` | **已弃用**，请改用 `reorderable`。仍可用：内部换成默认的重排对象，挪动走 `v-model` 和 `reorder` 类型的 `change`，开发环境会提示一次。 |
 | `isDisabled` / `isLoading` | `boolean` | `false` | 禁用或忙碌状态。 |
 | `maxItems` | `number` | `undefined` | 最大记录数。 |

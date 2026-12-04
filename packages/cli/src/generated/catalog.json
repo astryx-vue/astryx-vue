@@ -88053,7 +88053,7 @@
                 "name": "`options.handle`",
                 "type": "`{ placement?: 'start' | 'end', revealBehavior?: 'always' | 'adaptive' }`",
                 "default": "—",
-                "description": "Where each item's handle sits and when it shows. `placement` is `'end'` (the default, after the item's content) or `'start'` (before it). `revealBehavior` `'always'` gives the handle its own place, always shown; `'adaptive'` shows it while its item is hovered or holds the focus where the primary pointer is fine, and always where it is coarse. A handle that shows only on hover or focus hangs outside the item's text, so the text keeps its place, and the list takes that room from its container's padding. Without it, `List` and `TransferList` use `'always'`."
+                "description": "Where each item's handle sits and when it shows. `placement` is `'end'` (the default, after the item's content) or `'start'` (before it). `revealBehavior` `'always'` gives the handle its own place, always shown; `'adaptive'` shows it while its item is hovered or holds the focus where the primary pointer is fine, and always where it is coarse. A handle that shows only on hover or focus hangs outside the item's text, so the text keeps its place, and the list takes that room from its container's padding. Without it, `List` and `TransferList` use `'always'` and `ListInput` uses `'adaptive'`."
               }
             ]
           },
@@ -88094,7 +88094,7 @@
                 "name": "`options.handle`",
                 "type": "`{ placement?: 'start' | 'end', revealBehavior?: 'always' | 'adaptive' }`",
                 "default": "—",
-                "description": "每一项的手柄放在哪、什么时候显示。`placement` 为 `'end'`（默认，在内容之后）或 `'start'`（在内容之前）。`revealBehavior` 为 `'always'` 时手柄占自己的位置、一直显示；为 `'adaptive'` 时，主指针是细指针就只在这一项悬停或含焦点时显示，粗指针下一直显示。只在悬停或焦点时显示的手柄挂在文字外面，文字不挪，列表从容器的内边距里借出这块位置。不传时 `List` 和 `TransferList` 用 `'always'`。"
+                "description": "每一项的手柄放在哪、什么时候显示。`placement` 为 `'end'`（默认，在内容之后）或 `'start'`（在内容之前）。`revealBehavior` 为 `'always'` 时手柄占自己的位置、一直显示；为 `'adaptive'` 时，主指针是细指针就只在这一项悬停或含焦点时显示，粗指针下一直显示。只在悬停或焦点时显示的手柄挂在文字外面，文字不挪，列表从容器的内边距里借出这块位置。不传时 `List` 和 `TransferList` 用 `'always'`，`ListInput` 用 `'adaptive'`。"
               }
             ]
           },

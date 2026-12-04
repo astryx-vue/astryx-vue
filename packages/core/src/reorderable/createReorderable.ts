@@ -34,7 +34,7 @@ export interface ReorderHandleOptions {
    * takes no space: it hangs outside the item's content, so the content keeps
    * its place, and the collection takes that room from its container's
    * padding. Without it, the collection decides: List and TransferList use
-   * `'always'`.
+   * `'always'`, and ListInput uses `'adaptive'`.
    */
   readonly revealBehavior?: 'always' | 'adaptive'
 }
