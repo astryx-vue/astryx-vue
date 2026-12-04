@@ -16,11 +16,13 @@ import { useSize } from '../SizeContext/SizeContext.js'
 import { hasCallerTooltip } from '../Text/cutText.js'
 import CutTextTooltip from '../Text/CutTextTooltip.vue'
 import { useCutTextOnKeyboardFocus } from '../Text/useCutTextOnKeyboardFocus.js'
+import { isApplePlatform } from '../utils/isApplePlatform.js'
+import { useRootFocusHandoff } from '../utils/rootFocusHandoff.js'
 import { CUT_TEXT_PAGE_ALIGN_CLASS, cutTextDirection, plainSlotText } from '../utils/textDirection.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
 import ButtonSpinner from './ButtonSpinner.vue'
 import ButtonTooltip from './ButtonTooltip.vue'
-import { buttonGroupContextKey, buttonHitAreaContextKey } from './context.js'
+import { buttonGroupContextKey, buttonHitAreaContextKey, buttonTooltipInNameContextKey } from './context.js'
 import { invokeNativeEventHandler } from './eventHandlers.js'
 import { useButtonAction } from './useButtonAction.js'
 import { useButtonTooltip } from './useButtonTooltip.js'
@@ -159,6 +161,8 @@ const element = computed<ButtonRootElement | null>(() => {
 })
 
 useTouchHitArea(element, hasHitArea)
+// 禁用的链接退回 <button>，恢复时换回链接；焦点跟到新元素上。
+useRootFocusHandoff(() => element.value, () => rootComponent.value)
 
 const buttonTooltip = useButtonTooltip(hasTooltip)
 // 标签被行宽截短时，键盘焦点到达就在提示里显示完整标签；调用方自己的提示优先。
@@ -218,11 +222,15 @@ const accessibleName = computed(() => {
 })
 
 // 同上游 #9681：提示文字和名称一样时，再挂成描述只会让读屏器把同一句话读两遍。
-const isTooltipName = computed(() =>
-  hasTooltip.value
-  && accessibleName.value != null
-  && (props.tooltip ?? '').trim() === accessibleName.value.trim(),
-)
+// 库内部的按钮名称已经包含提示文字时（关闭横幅、清除输入），包含就算。
+const isTooltipInName = readLayerScoped(buttonTooltipInNameContextKey)
+const isTooltipName = computed(() => {
+  const tooltip = (props.tooltip ?? '').trim()
+  const name = accessibleName.value
+  if (!hasTooltip.value || name == null)
+    return false
+  return isTooltipInName ? name.includes(tooltip) : tooltip === name.trim()
+})
 
 const ariaDescribedBy = computed(() => {
   const consumerDescription = attrs['aria-describedby']
@@ -256,10 +264,15 @@ function callerAria(name: 'aria-busy' | 'aria-disabled'): unknown {
   return value === false || value == null || value === '' ? undefined : value
 }
 
+/** 真正禁用时，调用方的事件监听除了焦点和失焦都不交给元素，和原生 disabled 一样什么都不触发。 */
+function isWithheldListener(key: string): boolean {
+  return isTrueDisabled.value && /^on[A-Z]/.test(key) && !/^on(?:Focus|Blur)/.test(key)
+}
+
 function getForwardedAttrs(): Record<string, unknown> {
   return {
     ...Object.fromEntries(
-      Object.entries(attrs).filter(([key]) => !controlledAttrs.has(key)),
+      Object.entries(attrs).filter(([key]) => !controlledAttrs.has(key) && !isWithheldListener(key)),
     ),
     ...press.pressableProps,
     ...groupItemProps.value,
@@ -267,6 +280,13 @@ function getForwardedAttrs(): Record<string, unknown> {
 }
 
 function handleRootClick(event: MouseEvent): Promise<void> | void {
+  // 忙碌的链接只挡激活：平台的新标签页点击（Apple 上 Command，其余 Control）保留浏览器默认行为，
+  // 但调用方和祖先都收不到这次点击。
+  const isBusy = isLoadingState.value && !props.isInterruptible
+  if (renderAsLink.value && isBusy && (isApplePlatform() ? event.metaKey : event.ctrlKey)) {
+    event.stopPropagation()
+    return
+  }
   return action.handleClick(event)
 }
 
@@ -282,6 +302,9 @@ function handleRootKeydown(event: KeyboardEvent): void {
   }
 
   invokeNativeEventHandler(attrs.onKeydown ?? attrs.onKeyDown, event)
+  // 原生按钮在按住 Enter 的每次自动重复上都会点击一次。调用方处理之后取消重复，按住 Enter 只算一次按下。
+  if (event.key === 'Enter' && event.repeat)
+    event.preventDefault()
 }
 
 defineExpose({
