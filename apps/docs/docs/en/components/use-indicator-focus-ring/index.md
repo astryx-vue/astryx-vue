@@ -7,6 +7,7 @@ footer: false
 
 <script setup lang="ts">
 import { Badge } from '@astryx-vue/core/Badge'
+import { useIndicatorFocusRingCustomCheckbox } from '../../../../components/demos/use-indicator-focus-ring'
 </script>
 
 ## Usage
@@ -26,3 +27,14 @@ The ring is drawn by the `styles/indicator-focus-ring.css` stylesheet that this 
 | <Badge variant="success">Do</Badge> | Wrap only the indicator in the ref'd element; a wrapper holding label text would ring the whole row. |
 | <Badge variant="success">Do</Badge> | Bind `focusProps` on the element that contains the hidden input (`@focusin` / `@focusout`), not on the input itself. |
 | <Badge variant="error">Don't</Badge> | Ask a themeable indicator to draw its own focus ring; a replacement that ignores the prop leaves the control with no visible focus. |
+
+## Examples
+
+Common configurations, variations, and states.
+
+<DemoExample
+  :demo="useIndicatorFocusRingCustomCheckbox"
+  description="Renders a custom checkbox backed by a visually hidden native input: binds useIndicatorFocusRing focusProps on the label that holds the input and wraps only CheckboxIndicator in the target ref so the focus ring hugs the indicator."
+  locale="en"
+  title="useIndicatorFocusRing — Custom Checkbox Ring"
+/>
