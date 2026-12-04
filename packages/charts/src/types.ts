@@ -202,6 +202,7 @@ export const UTILITY_MARK_TYPES: ReadonlySet<string> = new Set([
   'referenceLine',
   'errorBar',
   'band',
+  'trendLine',
 ])
 
 /** 这个标记类型是不是纯标注类。 */

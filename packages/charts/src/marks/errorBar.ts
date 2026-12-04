@@ -1,6 +1,8 @@
 import type { ResolvedPoint, SeriesDef } from '../types.js'
+import type { FollowedSeries } from './follow.js'
 import { h } from 'vue'
 import { xPixel } from '../utils.js'
+import { attachSeries } from './follow.js'
 
 export interface ErrorBarOptions {
   /** 上界的数据列 */
@@ -13,6 +15,13 @@ export interface ErrorBarOptions {
   strokeWidth?: number
   /** 须线两端小横杠的宽度（像素） */
   capWidth?: number
+  /**
+   * 这些误差条跟随的柱子：`follow(bar)`，`bar` 是图表 `series` 里的一个 `bar()` 定义。
+   * 每根须线画在那根柱子同一行的点的 x 上，分组、堆叠时也一样。上下界仍然读 `high`
+   * 和 `low`。柱子不在图表的 `series` 里时，须线保留自己的 x（分类轴上是分类中心，
+   * 线性轴上是数据的 x），开发期图表警告一次。
+   */
+  series?: FollowedSeries
 }
 
 /**
@@ -21,9 +30,19 @@ export interface ErrorBarOptions {
  * 而不是贴着坐标轴画一根误导人的零高度须线。
  * 属于标注类标记，不进图例和提示框。
  *
+ * 给 `series: follow(bar)`（同一张图里的 `bar()` 定义），每根须线就画在那根柱子上，
+ * 柱子分组或堆叠并排时也一样。
+ *
  * @example
  * ```
- * series={[bar('mean'), errorBar({high: 'upper95', low: 'lower95'})]}
+ * const control = bar('control', { group: 'variant' })
+ * const test = bar('test', { group: 'variant' })
+ * const series = [
+ *   control,
+ *   test,
+ *   errorBar({ series: follow(control), high: 'controlHi', low: 'controlLo' }),
+ *   errorBar({ series: follow(test), high: 'testHi', low: 'testLo' }),
+ * ]
  * ```
  */
 export function errorBar(options: ErrorBarOptions): SeriesDef {
@@ -32,7 +51,7 @@ export function errorBar(options: ErrorBarOptions): SeriesDef {
   const strokeWidth = options.strokeWidth ?? 1.5
   const capWidth = options.capWidth ?? 8
 
-  return {
+  const def: SeriesDef = {
     type: 'errorBar',
     key: `errorBar-${high}-${low}`,
     dataKeys: [high, low],
@@ -72,4 +91,7 @@ export function errorBar(options: ErrorBarOptions): SeriesDef {
       }))
     },
   }
+
+  attachSeries(def, 'errorBar', options.series)
+  return def
 }

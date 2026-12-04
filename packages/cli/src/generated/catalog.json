@@ -20357,6 +20357,12 @@
                 "default": "`'var(--color-accent)'`"
               },
               {
+                "name": "`series`",
+                "description": "`series`",
+                "type": "`FollowedSeries`",
+                "default": "`undefined`"
+              },
+              {
                 "name": "`opacity`",
                 "description": "`opacity`",
                 "type": "`number`",
@@ -20382,8 +20388,14 @@
               {
                 "name": "`x`",
                 "description": "`x`",
-                "type": "`number`",
-                "default": "`undefined`"
+                "type": "`number \\",
+                "default": "string`"
+              },
+              {
+                "name": "`x2`",
+                "description": "`x2`",
+                "type": "`number \\",
+                "default": "string`"
               },
               {
                 "name": "`color`",
@@ -20401,7 +20413,7 @@
                 "name": "`strokeDasharray`",
                 "description": "`strokeDasharray`",
                 "type": "`string`",
-                "default": "`undefined`"
+                "default": "`'6 3'`"
               },
               {
                 "name": "`label`",
@@ -20455,6 +20467,47 @@
                 "description": "`capWidth`",
                 "type": "`number`",
                 "default": "`8`"
+              },
+              {
+                "name": "`series`",
+                "description": "`series`",
+                "type": "`FollowedSeries`",
+                "default": "`undefined`"
+              }
+            ]
+          },
+          {
+            "heading": "Trend line (`trendLine`)",
+            "rows": [
+              {
+                "name": "`color`",
+                "description": "`color`",
+                "type": "`string`",
+                "default": "`'var(--astryx-color-text-secondary)'`"
+              },
+              {
+                "name": "`curve`",
+                "description": "`curve`",
+                "type": "`'linear' \\",
+                "default": "'monotone' \\"
+              },
+              {
+                "name": "`strokeWidth`",
+                "description": "`strokeWidth`",
+                "type": "`number`",
+                "default": "`1.5`"
+              },
+              {
+                "name": "`strokeDasharray`",
+                "description": "`strokeDasharray`",
+                "type": "`string`",
+                "default": "`'6 3'`"
+              },
+              {
+                "name": "`label`",
+                "description": "`label`",
+                "type": "`string`",
+                "default": "`undefined`"
               }
             ]
           },
@@ -21386,6 +21439,12 @@
                 "default": "`'var(--color-accent)'`"
               },
               {
+                "name": "`series`",
+                "description": "`series`",
+                "type": "`FollowedSeries`",
+                "default": "`undefined`"
+              },
+              {
                 "name": "`opacity`",
                 "description": "`opacity`",
                 "type": "`number`",
@@ -21411,8 +21470,14 @@
               {
                 "name": "`x`",
                 "description": "`x`",
-                "type": "`number`",
-                "default": "`undefined`"
+                "type": "`number \\",
+                "default": "string`"
+              },
+              {
+                "name": "`x2`",
+                "description": "`x2`",
+                "type": "`number \\",
+                "default": "string`"
               },
               {
                 "name": "`color`",
@@ -21430,7 +21495,7 @@
                 "name": "`strokeDasharray`",
                 "description": "`strokeDasharray`",
                 "type": "`string`",
-                "default": "`undefined`"
+                "default": "`'6 3'`"
               },
               {
                 "name": "`label`",
@@ -21484,6 +21549,47 @@
                 "description": "`capWidth`",
                 "type": "`number`",
                 "default": "`8`"
+              },
+              {
+                "name": "`series`",
+                "description": "`series`",
+                "type": "`FollowedSeries`",
+                "default": "`undefined`"
+              }
+            ]
+          },
+          {
+            "heading": "趋势线（trendLine）",
+            "rows": [
+              {
+                "name": "`color`",
+                "description": "`color`",
+                "type": "`string`",
+                "default": "`'var(--astryx-color-text-secondary)'`"
+              },
+              {
+                "name": "`curve`",
+                "description": "`curve`",
+                "type": "`'linear' \\",
+                "default": "'monotone' \\"
+              },
+              {
+                "name": "`strokeWidth`",
+                "description": "`strokeWidth`",
+                "type": "`number`",
+                "default": "`1.5`"
+              },
+              {
+                "name": "`strokeDasharray`",
+                "description": "`strokeDasharray`",
+                "type": "`string`",
+                "default": "`'6 3'`"
+              },
+              {
+                "name": "`label`",
+                "description": "`label`",
+                "type": "`string`",
+                "default": "`undefined`"
               }
             ]
           },
@@ -22339,15 +22445,19 @@
           },
           {
             "heading": "Band (`band`)",
-            "text": "A band series fills a translucent area between an upper and a lower boundary field. It is often used to show forecast confidence intervals. Band marks are annotations, so they do not appear in legends or tooltips.\n\n```ts\ndeclare function band(options: BandOptions): SeriesDef\n```"
+            "text": "A band series fills a translucent area between an upper and a lower boundary field. It is often used to show forecast confidence intervals. Band marks are annotations, so they do not appear in legends or tooltips.\n\nWhen a band shows the range of one line, pass `follow(line)` as the band's `series`, such as `band({ series: follow(forecast), upper: 'hi', lower: 'lo' })`, and put the same line definition in the chart's `series`. The band then keeps the line's color, also when the line takes a palette color. The band keeps its own place in `series`, so it can come before its line and paint under it.\n\n```ts\nconst forecast = line('forecast')\nconst series = [\n  band({ series: follow(forecast), upper: 'hi95', lower: 'lo95', opacity: 0.1 }),\n  band({ series: follow(forecast), upper: 'hi80', lower: 'lo80' }),\n  forecast,\n]\n```\n\n```ts\ndeclare function band(options: BandOptions): SeriesDef\n```"
           },
           {
             "heading": "Reference line (`referenceLine`)",
-            "text": "A reference line marks a specific horizontal or vertical threshold on the chart, or fills a shaded region between two horizontal values. Reference lines are annotations, so they do not appear in legends or tooltips.\n\n```ts\ndeclare function referenceLine(options: ReferenceLineOptions): SeriesDef\n```"
+            "text": "A reference line marks a horizontal or vertical threshold on the chart, or fills a shaded region between two values, such as a target range or an outage window. Reference lines are annotations, so they do not appear in legends or tooltips.\n\nOn a numeric x axis, `x` and `x2` take numbers. On a categorical x axis they take category names: a line sits at the category center, and a range from `x` to `x2` covers both categories whole, so ranges on adjacent categories meet. The plot clips what runs past it, and a range entirely outside the plot draws nothing. When `x2` has no position on the x axis, only the line at `x` draws, and a warning shows once in development.\n\n```ts\nreferenceLine({ y: 100, label: 'Target' })\nreferenceLine({ x: 'Jun 10', x2: 'Jun 11', label: 'Outage' })\n```\n\n```ts\ndeclare function referenceLine(options: ReferenceLineOptions): SeriesDef\n```"
           },
           {
             "heading": "Error bar (`errorBar`)",
-            "text": "An error bar (whisker) displays value uncertainty. It is usually paired with `bar()` or `dot()`. Boundary fields use absolute values, allowing asymmetric error intervals. If a row lacks an upper or lower bound, the chart skips that point instead of drawing misleading lines to zero. Error bars are annotations, so they do not appear in legends or tooltips.\n\n```ts\ndeclare function errorBar(options: ErrorBarOptions): SeriesDef\n```"
+            "text": "An error bar (whisker) displays value uncertainty. It is usually paired with `bar()` or `dot()`. Boundary fields use absolute values, allowing asymmetric error intervals. If a row lacks an upper or lower bound, the chart skips that point instead of drawing misleading lines to zero. Error bars are annotations, so they do not appear in legends or tooltips.\n\nWhen error bars show the interval of one bar series, pass `follow(bar)` as the error bar's `series`, such as `errorBar({ series: follow(control), high: 'hi', low: 'lo' })`, and put the same bar definition in the chart's `series`. Each whisker then sits on its own bar, also when bars are grouped or stacked side by side; without it, whiskers sit at the category center.\n\n```ts\ndeclare function errorBar(options: ErrorBarOptions): SeriesDef\n```"
+          },
+          {
+            "heading": "Trend line (`trendLine`)",
+            "text": "A trend line is an annotation drawn through one value per data row, such as a fitted trend, a moving average, a forecast or a target path. You compute the values in your data; the chart draws them like `line()` does, dashed by default, and leaves them out of the tooltip, the legend, the palette and the hidden data table.\n\n```ts\ndeclare function trendLine(dataKey: string, options?: TrendLineOptions): SeriesDef\n```\n\nIts finite values take part in the automatic y domain like other series values; set `yDomain` on the chart to keep an exact scale. A forecast needs data rows for its future x values. Unlike `line()`, the line joins across a missing or non-finite value, because on an annotation a missing row states no value; draw two marks where a visible gap matters. Rows join in data order, so sort scatter data by x first. State what the trend shows in the chart's `subtitle` or in visible text beside the chart (the subtitle is the chart's accessible description), and give exact values a reader needs, such as a forecast, outside the chart, because the mark exposes none."
           },
           {
             "heading": "Candlestick (`candlestick`)",
@@ -22493,15 +22603,19 @@
           },
           {
             "heading": "区间带（band）",
-            "text": "区间带用于在上下两个边界字段之间涂满一层半透明的带状区域，通常用来展示预测区间的波动范围。它属于辅助标注标记，不会出现在图例和悬停提示框中。\n\n```ts\ndeclare function band(options: BandOptions): SeriesDef\n```"
+            "text": "区间带用于在上下两个边界字段之间涂满一层半透明的带状区域，通常用来展示预测区间的波动范围。它属于辅助标注标记，不会出现在图例和悬停提示框中。\n\n区间带表示某一条折线的范围时，把 `follow(line)` 传给带的 `series`，例如 `band({ series: follow(forecast), upper: 'hi', lower: 'lo' })`，并把同一个折线定义放进图表的 `series`。这样带始终和折线同色，折线用的是调色板自动分配的颜色时也一样。带在 `series` 里保留自己的位置，可以排在折线前面、画在折线下面。\n\n```ts\nconst forecast = line('forecast')\nconst series = [\n  band({ series: follow(forecast), upper: 'hi95', lower: 'lo95', opacity: 0.1 }),\n  band({ series: follow(forecast), upper: 'hi80', lower: 'lo80' }),\n  forecast,\n]\n```\n\n```ts\ndeclare function band(options: BandOptions): SeriesDef\n```"
           },
           {
             "heading": "参考线（referenceLine）",
-            "text": "参考线可以在图表指定的数值位置画一条横线、竖线，或者在两条横线之间涂上一段浅色参考带，常用于标记阈值或目标值。它属于辅助标注标记，不进入图例和提示框。\n\n```ts\ndeclare function referenceLine(options: ReferenceLineOptions): SeriesDef\n```"
+            "text": "参考线可以在图表指定的位置画一条横线、竖线，或者在两个值之间涂上一段浅色参考带，常用于标记阈值、目标值或一段时间（比如故障窗口）。它属于辅助标注标记，不进入图例和提示框。\n\n数值 x 轴上 `x`、`x2` 写数字；分类 x 轴上写分类名，竖线落在分类中央，`x` 到 `x2` 的参考带把两端的分类整个盖住，相邻分类的带正好接上。超出绘图区的部分被裁掉，完全在绘图区外的区间什么也不画。`x2` 在这条 x 轴上没有位置时只画 `x` 处的竖线，开发环境下警告一次。\n\n```ts\nreferenceLine({ y: 100, label: '目标' })\nreferenceLine({ x: 'Jun 10', x2: 'Jun 11', label: '故障' })\n```\n\n```ts\ndeclare function referenceLine(options: ReferenceLineOptions): SeriesDef\n```"
           },
           {
             "heading": "误差条（errorBar）",
-            "text": "误差条（须线）用于展示数值的不确定性范围。它通常配合 `bar()` 或 `dot()` 一起使用。需要注意的是，误差条传入的上下界字段是绝对数值，因此即使上下误差不对称也可以正确绘制。如果某一行缺失了上界或下界，则会直接跳过该点，不会绘制零刻度须线。它属于辅助标注标记，不进入图例和提示框。\n\n```ts\ndeclare function errorBar(options: ErrorBarOptions): SeriesDef\n```"
+            "text": "误差条（须线）用于展示数值的不确定性范围。它通常配合 `bar()` 或 `dot()` 一起使用。需要注意的是，误差条传入的上下界字段是绝对数值，因此即使上下误差不对称也可以正确绘制。如果某一行缺失了上界或下界，则会直接跳过该点，不会绘制零刻度须线。它属于辅助标注标记，不进入图例和提示框。\n\n误差条表示某一组柱子的区间时，把 `follow(bar)` 传给误差条的 `series`，例如 `errorBar({ series: follow(control), high: 'hi', low: 'lo' })`，并把同一个柱子定义放进图表的 `series`。每根须线就画在自己的柱子上，柱子分组或堆叠并排时也一样；没有跟随时须线画在分类中央。\n\n```ts\ndeclare function errorBar(options: ErrorBarOptions): SeriesDef\n```"
+          },
+          {
+            "heading": "趋势线（trendLine）",
+            "text": "趋势线是穿过每行数据一个值的标注，比如拟合趋势、移动平均、预测或目标路径。值由你算好放在数据里，图表像 `line()` 一样把它画出来，默认是虚线，不进入提示框、图例、调色板和隐藏数据表。\n\n```ts\ndeclare function trendLine(dataKey: string, options?: TrendLineOptions): SeriesDef\n```\n\n它的有限值和其他系列一样参与自动 y 轴范围；要固定刻度就给图表设 `yDomain`。预测需要为未来的 x 准备数据行。和 `line()` 不同，遇到缺失值或非有限值时趋势线会连过去，因为标注上缺一行只是没给这个值；确实需要断开时画成两个标记。数据行按顺序连接，散点数据先按 x 排序。在图表的 `subtitle` 或图旁的可见文字里说明趋势表示什么（`subtitle` 就是图表的无障碍描述）；读者需要的确切数值，比如预测值，放在图表之外给出，这个标记不对外暴露任何值。"
           },
           {
             "heading": "蜡烛图（candlestick）",
@@ -22667,7 +22781,7 @@
             "en": "Band and reference line: shaded forecast interval in the background, actual line in the middle, and a dashed target threshold on top.",
             "zh": "区间带与参考线：底层绘制预测波动的带状面积，中间绘制实际折线，上方横穿一条虚线目标参考线。"
           },
-          "code": "<script setup lang=\"ts\">\nimport { band, Chart, ChartAxis, ChartGrid, line, referenceLine } from '@astryx-vue/charts'\nimport { forecast } from './data'\n\n// 区间带画在最前面，折线和参考线叠在它上面。\nconst series = [\n  band({ upper: 'high', lower: 'low' }),\n  line('actual', { label: '实际值', dots: true }),\n  referenceLine({ y: 60, label: '目标 60', strokeDasharray: '4 4' }),\n]\n</script>\n\n<template>\n  <Chart :data=\"forecast\" x-key=\"week\" :series=\"series\" :height=\"260\" title=\"预测区间与目标线\" tooltip>\n    <template #grid>\n      <ChartGrid />\n    </template>\n    <template #axes>\n      <ChartAxis position=\"bottom\" />\n      <ChartAxis position=\"left\" />\n    </template>\n  </Chart>\n</template>"
+          "code": "<script setup lang=\"ts\">\nimport { band, Chart, ChartAxis, ChartGrid, follow, line, referenceLine } from '@astryx-vue/charts'\nimport { forecast } from './data'\n\n// 区间带用 follow() 跟随折线，颜色跟着折线分到的调色板颜色走。\n// 带排在最前面，折线和参考线叠在它上面。\nconst actual = line('actual', { label: '实际值', dots: true })\nconst series = [\n  band({ series: follow(actual), upper: 'high', lower: 'low' }),\n  actual,\n  referenceLine({ y: 60, label: '目标 60', strokeDasharray: '4 4' }),\n]\n</script>\n\n<template>\n  <Chart :data=\"forecast\" x-key=\"week\" :series=\"series\" :height=\"260\" title=\"预测区间与目标线\" tooltip>\n    <template #grid>\n      <ChartGrid />\n    </template>\n    <template #axes>\n      <ChartAxis position=\"bottom\" />\n      <ChartAxis position=\"left\" />\n    </template>\n  </Chart>\n</template>"
         },
         {
           "title": {
@@ -22675,10 +22789,21 @@
             "zh": "误差条"
           },
           "description": {
-            "en": "Error bars: paired with a bar chart to display group averages alongside 95% confidence intervals.",
-            "zh": "误差条：配合柱状图使用，直观展示各实验组均值及对应的 95% 置信区间。"
+            "en": "Error bars: control and test bars sit side by side, and each set of error bars uses follow() to draw on its own bar, showing group means with 95% confidence intervals.",
+            "zh": "误差条：对照组和实验组的柱子并排，每组误差条用 follow() 画在自己的柱子上，展示均值及 95% 置信区间。"
           },
-          "code": "<script setup lang=\"ts\">\nimport { bar, Chart, ChartAxis, ChartGrid, errorBar } from '@astryx-vue/charts'\nimport { experiments } from './data'\n\n// errorBar 读的是上下界的绝对值，所以不对称的区间也能画。\nconst series = [\n  bar('mean', { label: '均值', radius: 4 }),\n  errorBar({ high: 'upper95', low: 'lower95' }),\n]\n</script>\n\n<template>\n  <Chart :data=\"experiments\" x-key=\"group\" :series=\"series\" :height=\"260\" title=\"各组均值与 95% 区间\" tooltip>\n    <template #grid>\n      <ChartGrid />\n    </template>\n    <template #axes>\n      <ChartAxis position=\"bottom\" />\n      <ChartAxis position=\"left\" />\n    </template>\n  </Chart>\n</template>"
+          "code": "<script setup lang=\"ts\">\nimport { bar, Chart, ChartAxis, ChartGrid, errorBar, follow } from '@astryx-vue/charts'\nimport { experiments } from './data'\n\n// 两组柱子并排；每组误差条用 follow() 跟随自己的柱子，须线就画在那根柱子上。\n// errorBar 读的是上下界的绝对值，所以不对称的区间也能画。\nconst control = bar('control', { label: '对照组', group: 'variant' })\nconst test = bar('test', { label: '实验组', group: 'variant' })\nconst series = [\n  control,\n  test,\n  errorBar({ series: follow(control), high: 'controlHi', low: 'controlLo' }),\n  errorBar({ series: follow(test), high: 'testHi', low: 'testLo' }),\n]\n</script>\n\n<template>\n  <Chart :data=\"experiments\" x-key=\"group\" :series=\"series\" :height=\"260\" title=\"各组均值与 95% 区间\" legend tooltip>\n    <template #grid>\n      <ChartGrid />\n    </template>\n    <template #axes>\n      <ChartAxis position=\"bottom\" />\n      <ChartAxis position=\"left\" />\n    </template>\n  </Chart>\n</template>"
+        },
+        {
+          "title": {
+            "en": "Trend line",
+            "zh": "趋势线"
+          },
+          "description": {
+            "en": "Dots with a trend line: the dashed line is the linear trend of the scores with a Trend label, over a pilot period shaded with referenceLine x and x2.",
+            "zh": "散点加趋势线：虚线是得分的线性趋势并带“趋势”标签，背后一段用 referenceLine 的 x、x2 涂出的试点期。"
+          },
+          "code": "<script setup lang=\"ts\">\nimport { Chart, ChartAxis, ChartGrid, dot, referenceLine, trendLine } from '@astryx-vue/charts'\nimport { samples } from './data'\n\n// 趋势值由调用方算好放在数据里；trendLine 只负责画成虚线，不进图例和提示框。\nconst series = [\n  referenceLine({ x: 25, x2: 35, label: '试点期' }),\n  dot('score', { label: '得分', radius: 5 }),\n  trendLine('scoreTrend', { label: '趋势' }),\n]\n</script>\n\n<template>\n  <Chart\n    :data=\"samples\"\n    x-key=\"size\"\n    :x-domain=\"[0, 70]\"\n    :series=\"series\"\n    :height=\"260\"\n    title=\"样本量与得分\"\n    subtitle=\"虚线是得分的线性趋势，每多 10 个样本约高 7 分\"\n    tooltip\n  >\n    <template #grid>\n      <ChartGrid vertical />\n    </template>\n    <template #axes>\n      <ChartAxis position=\"bottom\" />\n      <ChartAxis position=\"left\" />\n    </template>\n  </Chart>\n</template>"
         },
         {
           "title": {

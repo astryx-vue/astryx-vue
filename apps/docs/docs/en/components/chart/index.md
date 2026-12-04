@@ -25,6 +25,7 @@ import {
   chartsThreeDBar,
   chartsThreeDScatter,
   chartsThreeDSurface,
+  chartsTrendLine,
   chartsZoom,
 } from '../../../../components/demos/chart'
 </script>
@@ -175,7 +176,7 @@ declare function area(dataKey: string, options?: AreaOptions): SeriesDef
 | :--- | :--- | :--- | :--- |
 | `color` | `string` | Auto from theme palette | Area fill color. |
 | `opacity` | `number` | `0.3` | Area fill opacity. |
-| `curve` | `'linear' \| 'monotone' \| 'natural' \| 'step'` | `'linear'` | Curve interpolation algorithm. Straight segments by default. |
+| `curve` | `'linear' \| 'monotone' \| 'natural' \| 'step'` | `'linear'` | Curve interpolation algorithm. Straight segments by default, which measured data keeps so each value reads as a point; `'monotone'` and `'natural'` draw smoothed values between the points. |
 | `stack` | `string` | `undefined` | Stack group name. Areas sharing a `stack` stack sequentially. |
 | `gradient` | `boolean` | `false` | Whether to apply a vertical gradient fill. |
 | `stroke` | `boolean` | `true` | Whether to draw a stroke line along the top edge of the area. |
@@ -215,6 +216,17 @@ declare function dot(dataKey: string, options?: DotOptions): SeriesDef
 
 A band series fills a translucent area between an upper and a lower boundary field. It is often used to show forecast confidence intervals. Band marks are annotations, so they do not appear in legends or tooltips.
 
+When a band shows the range of one line, pass `follow(line)` as the band's `series`, such as `band({ series: follow(forecast), upper: 'hi', lower: 'lo' })`, and put the same line definition in the chart's `series`. The band then keeps the line's color, also when the line takes a palette color. The band keeps its own place in `series`, so it can come before its line and paint under it.
+
+```ts
+const forecast = line('forecast')
+const series = [
+  band({ series: follow(forecast), upper: 'hi95', lower: 'lo95', opacity: 0.1 }),
+  band({ series: follow(forecast), upper: 'hi80', lower: 'lo80' }),
+  forecast,
+]
+```
+
 ```ts
 declare function band(options: BandOptions): SeriesDef
 ```
@@ -223,12 +235,20 @@ declare function band(options: BandOptions): SeriesDef
 | :--- | :--- | :--- | :--- |
 | `upper` | `string` | **Required** | Field name for the upper boundary value. |
 | `lower` | `string` | **Required** | Field name for the lower boundary value. |
-| `color` | `string` | `'var(--color-accent)'` | Fill color for the band area. |
+| `color` | `string` | `'var(--color-accent)'` | Fill color of a standalone band. Not allowed together with `series`. |
+| `series` | `FollowedSeries` | `undefined` | The line this band follows, written `follow(line)`. The band paints with that line's color (its explicit color, else its palette color) and takes no palette slot, legend item, tooltip row or table column. If that line is not in the chart's `series`, the band paints with the fallback series color and the chart warns once in development. |
 | `opacity` | `number` | `0.15` | Fill opacity for the band area. |
 
 ### Reference line (`referenceLine`)
 
-A reference line marks a specific horizontal or vertical threshold on the chart, or fills a shaded region between two horizontal values. Reference lines are annotations, so they do not appear in legends or tooltips.
+A reference line marks a horizontal or vertical threshold on the chart, or fills a shaded region between two values, such as a target range or an outage window. Reference lines are annotations, so they do not appear in legends or tooltips.
+
+On a numeric x axis, `x` and `x2` take numbers. On a categorical x axis they take category names: a line sits at the category center, and a range from `x` to `x2` covers both categories whole, so ranges on adjacent categories meet. The plot clips what runs past it, and a range entirely outside the plot draws nothing. When `x2` has no position on the x axis, only the line at `x` draws, and a warning shows once in development.
+
+```ts
+referenceLine({ y: 100, label: 'Target' })
+referenceLine({ x: 'Jun 10', x2: 'Jun 11', label: 'Outage' })
+```
 
 ```ts
 declare function referenceLine(options: ReferenceLineOptions): SeriesDef
@@ -238,13 +258,14 @@ declare function referenceLine(options: ReferenceLineOptions): SeriesDef
 | :--- | :--- | :--- | :--- |
 | `y` | `number` | `undefined` | Draws a horizontal line at this y-axis value. |
 | `y2` | `number` | `undefined` | Second y-axis value. Providing both `y` and `y2` shades a reference band between them. |
-| `x` | `number` | `undefined` | Draws a vertical line at this x-axis value. |
+| `x` | `number \| string` | `undefined` | Draws a vertical line at this x: a number on a numeric x axis, or a category name on a categorical x axis. |
+| `x2` | `number \| string` | `undefined` | Second x value. Providing both `x` and `x2` shades a band between them, with a dashed edge on each side. On a categorical x axis the band covers both categories whole. Not allowed together with `y` or `y2`. |
 | `color` | `string` | `'var(--astryx-color-border-emphasized)'` | Line or band fill color. |
 | `strokeWidth` | `number` | `1` | Stroke width in pixels. |
-| `strokeDasharray` | `string` | `undefined` | Dash pattern string, such as `'4 4'`. |
-| `label` | `string` | `undefined` | Text label displayed alongside the line. |
-| `labelPosition` | `'start' \| 'end'` | `'end'` | Label placement along the line: start/end corresponds to left/right for horizontal lines, and bottom/top for vertical lines. |
-| `bandOpacity` | `number` | `0.1` | Fill opacity for the reference band (active only when `y2` is set). |
+| `strokeDasharray` | `string` | `'6 3'` | Dash pattern string, such as `'4 4'`. |
+| `label` | `string` | `undefined` | Text label displayed alongside the line. An x range centers its badge over the visible part, and draws none when the plot is too small for it. |
+| `labelPosition` | `'start' \| 'end'` | `'end'` | Label placement: start/end corresponds to left/right for horizontal lines, and bottom/top for vertical lines and x ranges. |
+| `bandOpacity` | `number` | `0.1` | Fill opacity for the reference band (active when `y2` or `x2` is set). |
 
 <DemoExample
   :demo="chartsBandReference"
@@ -257,6 +278,8 @@ declare function referenceLine(options: ReferenceLineOptions): SeriesDef
 
 An error bar (whisker) displays value uncertainty. It is usually paired with `bar()` or `dot()`. Boundary fields use absolute values, allowing asymmetric error intervals. If a row lacks an upper or lower bound, the chart skips that point instead of drawing misleading lines to zero. Error bars are annotations, so they do not appear in legends or tooltips.
 
+When error bars show the interval of one bar series, pass `follow(bar)` as the error bar's `series`, such as `errorBar({ series: follow(control), high: 'hi', low: 'lo' })`, and put the same bar definition in the chart's `series`. Each whisker then sits on its own bar, also when bars are grouped or stacked side by side; without it, whiskers sit at the category center.
+
 ```ts
 declare function errorBar(options: ErrorBarOptions): SeriesDef
 ```
@@ -268,12 +291,38 @@ declare function errorBar(options: ErrorBarOptions): SeriesDef
 | `color` | `string` | `'var(--astryx-color-text-primary)'` | Stroke color. |
 | `strokeWidth` | `number` | `1.5` | Stroke width in pixels. |
 | `capWidth` | `number` | `8` | Width in pixels of the horizontal end caps. |
+| `series` | `FollowedSeries` | `undefined` | The bar these error bars follow, written `follow(bar)`. Each whisker draws at the x of that bar's point for the same row; the bounds stay `high` and `low`, and the color and caps stay the same. If the bar is not in the chart's `series`, the whiskers keep their own x and the chart warns once in development. |
 
 <DemoExample
   :demo="chartsErrorBar"
-  description="Error bars: paired with a bar chart to display group averages alongside 95% confidence intervals."
+  description="Error bars: control and test bars sit side by side, and each set of error bars uses follow() to draw on its own bar, showing group means with 95% confidence intervals."
   locale="en"
   title="Error bars"
+/>
+
+### Trend line (`trendLine`)
+
+A trend line is an annotation drawn through one value per data row, such as a fitted trend, a moving average, a forecast or a target path. You compute the values in your data; the chart draws them like `line()` does, dashed by default, and leaves them out of the tooltip, the legend, the palette and the hidden data table.
+
+```ts
+declare function trendLine(dataKey: string, options?: TrendLineOptions): SeriesDef
+```
+
+Its finite values take part in the automatic y domain like other series values; set `yDomain` on the chart to keep an exact scale. A forecast needs data rows for its future x values. Unlike `line()`, the line joins across a missing or non-finite value, because on an annotation a missing row states no value; draw two marks where a visible gap matters. Rows join in data order, so sort scatter data by x first. State what the trend shows in the chart's `subtitle` or in visible text beside the chart (the subtitle is the chart's accessible description), and give exact values a reader needs, such as a forecast, outside the chart, because the mark exposes none.
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `color` | `string` | `'var(--astryx-color-text-secondary)'` | Stroke and label color. |
+| `curve` | `'linear' \| 'monotone' \| 'natural' \| 'step'` | `'linear'` | How points join, as on `line()`. |
+| `strokeWidth` | `number` | `1.5` | Stroke width in pixels. |
+| `strokeDasharray` | `string` | `'6 3'` | Dash pattern. |
+| `label` | `string` | `undefined` | Text of a badge at the last visible point of the line. The badge width is estimated from the character count; the badge is left out when the plot is too small for it. |
+
+<DemoExample
+  :demo="chartsTrendLine"
+  description="Dots with a trend line: the dashed line is the linear trend of the scores with a Trend label, over a pilot period shaded with referenceLine x and x2."
+  locale="en"
+  title="Trend line"
 />
 
 ### Candlestick (`candlestick`)

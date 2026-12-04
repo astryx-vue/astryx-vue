@@ -35,6 +35,8 @@ import threeDScatterDemo from './three-d-scatter.vue'
 import threeDScatterSource from './three-d-scatter.vue?raw&highlighted'
 import threeDSurfaceDemo from './three-d-surface.vue'
 import threeDSurfaceSource from './three-d-surface.vue?raw&highlighted'
+import trendLineDemo from './trend-line.vue'
+import trendLineSource from './trend-line.vue?raw&highlighted'
 import zoomDemo from './zoom.vue'
 import zoomSource from './zoom.vue?raw&highlighted'
 
@@ -55,6 +57,7 @@ export const chartsThreeDSurface = defineDemo(threeDSurfaceDemo, threeDSurfaceSo
 export const chartsStackedArea = defineDemo(areaDemo, areaSource, { className: chartClass })
 export const chartsDot = defineDemo(dotDemo, dotSource, { className: chartClass })
 export const chartsBandReference = defineDemo(bandDemo, bandSource, { className: chartClass })
+export const chartsTrendLine = defineDemo(trendLineDemo, trendLineSource, { className: chartClass })
 export const chartsErrorBar = defineDemo(errorBarDemo, errorBarSource, { className: chartClass })
 export const chartsCandlestick = defineDemo(candlestickDemo, candlestickSource, { className: chartClass })
 export const chartsCustomTooltip = defineDemo(tooltipDemo, tooltipSource, { className: chartClass })
