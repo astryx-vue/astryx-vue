@@ -131,10 +131,10 @@ function rowReorder(item: T, index: number) {
 const focusableFieldSelector = '[data-list-input-cell] input, [data-list-input-cell] select, [data-list-input-cell] textarea, [data-list-input-cell] button, [data-list-input-cell] [tabindex]:not([tabindex="-1"])'
 
 /** 改完数据之后要落在哪个元素上：新加的那条的格子、下一条的删除按钮，或者 Add。 */
-type PendingFocus =
-  | { target: 'add' }
-  | { target: 'first-field', itemKey: string }
-  | { target: 'remove', itemKey: string, removedIndex: number }
+type PendingFocus
+  = | { target: 'add' }
+    | { target: 'first-field', itemKey: string }
+    | { target: 'remove', itemKey: string, removedIndex: number }
 
 /** ListInput 向使用方要的一次改动，等值里真的应用了才播报、才移焦点。 */
 interface PendingChange {

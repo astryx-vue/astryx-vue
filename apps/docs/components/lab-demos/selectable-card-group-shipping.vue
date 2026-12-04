@@ -15,7 +15,7 @@ const speed = ref<string | null>('standard')
 <template>
   <SelectableCardGroup v-model="speed" label="Shipping speed" orientation="vertical">
     <SelectableCardGroupItem v-for="item in SPEEDS" :key="item.value" :value="item.value" :label="item.name" :max-width="420">
-      <HStack :gap="3" v-align="center">
+      <HStack align="center" :gap="3">
         <StackItem size="fill">
           <VStack :gap="1">
             <Text type="body" weight="bold">
