@@ -83,7 +83,7 @@ footer: false
         <td><code>hasTruncateTooltip</code></td>
         <td><code>boolean | 'above' | 'below' | 'start' | 'end'</code></td>
         <td><code>true</code></td>
-        <td>截断之后要不要把全文放进提示。<code>false</code> 关掉，同时也不再测量。没被截断时不会弹出。提示等到第一次悬停、轻点或键盘聚焦才挂载，在那之前元素上没有提示层，也没有 <code>aria-describedby</code>。</td>
+        <td>截断之后要不要把全文放进提示。<code>false</code> 关掉，同时也不再测量。没被截断时不会弹出。提示等到第一次悬停、轻点或键盘聚焦才挂载，在那之前元素上没有提示层。提示的内容就是元素自己的文字，所以不加 <code>aria-describedby</code>，读屏只读一遍。</td>
       </tr>
       <tr>
         <td><code>maxLines</code></td>

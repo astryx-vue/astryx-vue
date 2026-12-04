@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cutTextDirection, textDirection } from './textDirection.js'
+import { createCommentVNode, createTextVNode, h } from 'vue'
+import { cutTextDirection, plainSlotText, textDirection } from './textDirection.js'
 
 describe('textDirection', () => {
   it('lays out plain text with no right-to-left letter left to right', () => {
@@ -42,15 +43,26 @@ describe('textDirection', () => {
 })
 
 describe('cutTextDirection', () => {
-  it('gives a cut label in one script that script\'s direction', () => {
-    expect(cutTextDirection('Monthly revenue')).toBe('ltr')
-    expect(cutTextDirection(2026)).toBe('ltr')
+  it('gives text in one script its own direction', () => {
+    expect(cutTextDirection('Monthly report')).toBe('ltr')
+    expect(cutTextDirection(42)).toBe('ltr')
+    expect(cutTextDirection('\u05D3\u05D5\u05D7 \u05D7\u05D5\u05D3\u05E9\u05D9')).toBe('rtl')
     expect(cutTextDirection('\u05D3\u05D5\u05D7 2026')).toBe('rtl')
-    expect(cutTextDirection('\u0627\u0644\u0625\u064A\u0631\u0627\u062F\u0627\u062A')).toBe('rtl')
+    expect(cutTextDirection('\u062A\u0642\u0631\u064A\u0631')).toBe('rtl')
   })
 
-  it('leaves mixed scripts and rich content to the page', () => {
-    expect(cutTextDirection('iPhone \u062C\u062F\u064A\u062F')).toBeUndefined()
-    expect(cutTextDirection({})).toBeUndefined()
+  it('leaves text that mixes both scripts, and a rich node, to the page', () => {
+    expect(cutTextDirection('Invoice for \u05E9\u05D9\u05E8\u05D4')).toBeUndefined()
+    expect(cutTextDirection('iPhone \u05E9\u05DC \u05D3\u05E0\u05D4')).toBeUndefined()
+    expect(cutTextDirection(null)).toBeUndefined()
+    expect(cutTextDirection(['a'])).toBeUndefined()
+  })
+})
+
+describe('plainSlotText', () => {
+  it('joins text nodes and skips comments, and gives up on an element', () => {
+    expect(plainSlotText([createTextVNode('Save '), createCommentVNode('x'), createTextVNode('draft')])).toBe('Save draft')
+    expect(plainSlotText([h('b', 'Save')])).toBeUndefined()
+    expect(plainSlotText(undefined)).toBeUndefined()
   })
 })

@@ -17,7 +17,7 @@ footer: false
         <td><code>variant</code></td>
         <td><code>BadgeVariant</code></td>
         <td><code>'neutral'</code></td>
-        <td>徽标的视觉变体。语义变体：neutral、info、success、warning、error；分类颜色：blue、cyan、green、orange、pink、purple、red、teal、yellow。</td>
+        <td>徽标的视觉变体。每一项都显示的状态用 <code>StatusDot</code> 加 <code>Text</code> 更安静（Resolved 这类已完成状态用 <code>neutral</code> 圆点），实色语义徽标只留给少数需要注意的项。语义变体：neutral、info、success、warning、error；分类颜色：blue、cyan、green、orange、pink、purple、red、teal、yellow。</td>
       </tr>
       <tr>
         <td><code>label</code></td>
