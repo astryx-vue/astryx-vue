@@ -236,6 +236,37 @@ describe('useFocusTrap', () => {
     outside.remove()
   })
 
+  it('负 tabindex 的元素不当 Tab 循环的头尾', async () => {
+    // 漫游焦点组里没轮到的成员排在最后：它不是 Tab 落脚点，从 button2 按 Tab 也要绕回开头。
+    const roving = document.createElement('button')
+    roving.tabIndex = -1
+    container.append(roving)
+    mountComposable(() => useFocusTrap({ container: ref(container), isEnabled: ref(true) }))
+    await nextTick()
+    button2.focus()
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
+    button2.dispatchEvent(tab)
+    expect(tab.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(button1)
+  })
+
+  it('绕回的目标把焦点转给别的元素时，也拦下这次 Tab', async () => {
+    const proxy = document.createElement('div')
+    proxy.tabIndex = 0
+    const inner = document.createElement('input')
+    proxy.append(inner)
+    container.prepend(proxy)
+    // 目标在自己的 focus 处理里把焦点交给里面的输入框。
+    proxy.addEventListener('focus', () => inner.focus())
+    mountComposable(() => useFocusTrap({ container: ref(container), isEnabled: ref(true) }))
+    await nextTick()
+    button2.focus()
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
+    button2.dispatchEvent(tab)
+    expect(document.activeElement).toBe(inner)
+    expect(tab.defaultPrevented).toBe(true)
+  })
+
   it('程序把焦点放在容器自己身上时，Tab 进入循环，Shift+Tab 到最后一个', async () => {
     container.tabIndex = -1
     mountComposable(() => useFocusTrap({ container: ref(container), isEnabled: ref(true), initialFocus: () => container }))

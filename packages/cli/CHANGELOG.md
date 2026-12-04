@@ -1,5 +1,11 @@
 # @astryx-vue/cli
 
+## 0.9.9
+
+### Patch Changes
+
+- [#691](https://github.com/astryx-vue/astryx-vue/pull/691) [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - useKeyboardHint 的 isEnabled 可以传 ref 或 getter，变成禁用时关掉正开着的提示；提示淡入淡出 150ms，关闭时留在原来的控件旁边。
+
 ## 0.9.8
 
 ### Patch Changes

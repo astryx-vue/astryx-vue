@@ -1,5 +1,6 @@
 import type { Ref } from 'vue'
 import { onScopeDispose, watch } from 'vue'
+import { revealReturnTarget } from '../layer/revealReturnTarget.js'
 import { focusForLastInput } from './internal/focusReturn.js'
 import { trackInteractionModality } from './internal/interactionModality.js'
 
@@ -11,7 +12,7 @@ export interface UseRestoreFocusOptions {
   /**
    * 归还焦点时不滚动页面。打开者在浮层打开时就在屏幕上，页面之后没动过，归还不该再露出任何东西。
    * WebKit 会把轻点按钮时落到的最近可聚焦祖先（如 `tabindex="-1"` 的主区域）记成打开者，
-   * 带滚动的聚焦会把页面卷回那个区域的顶边。
+   * 带滚动的聚焦会把页面卷回那个区域的顶边。被页面滚出视野的 Tab 停靠点仍然会滚到刚好看见。
    * @default false
    */
   preventScroll?: boolean
@@ -50,6 +51,9 @@ export function useRestoreFocus(options: UseRestoreFocusOptions): RestoreFocus {
     // 只在元素仍在文档中且可聚焦时恢复焦点
     if (savedElement.isConnected && !savedElement.hasAttribute('disabled')) {
       focusForLastInput(savedElement, options.preventScroll === true ? { preventScroll: true } : undefined)
+      // 不滚动的归还之后，页面滚走了的 Tab 停靠点仍然滚到刚好看见。
+      if (options.preventScroll === true)
+        revealReturnTarget(savedElement)
     }
     savedElement = null
   }

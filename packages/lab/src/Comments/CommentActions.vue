@@ -15,6 +15,7 @@ import {
   useClipboard,
   useComponentMessages,
 } from '@astryx-vue/core'
+import { useFocusAcrossSwap } from '@astryx-vue/core/internal/touch'
 import { computed, nextTick, ref } from 'vue'
 import { commentMoreMenuTrigger, visibleCommentAction } from './commentActionLookup.js'
 import { reactionDescription } from './i18n.js'
@@ -54,6 +55,13 @@ const cluster = ref<HTMLElement | null>(null)
 function setClusterRef(el: unknown): void {
   cluster.value = toElement(el)
 }
+
+// 宿主的更新把「标记为已解决」换成「重新打开」，反过来也一样。按下的那个控件有焦点时，替换上来的接着拿焦点。
+useFocusAcrossSwap(
+  () => cluster.value,
+  '[data-comment-action="resolve"], [data-comment-action="reopen"]',
+  () => props.resolveAction?.kind,
+)
 const href = computed(() => `#${commentAnchorId(props.comment.id)}`)
 const linkLabel = computed(() => {
   if (isLinkFailed.value)

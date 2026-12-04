@@ -65,7 +65,8 @@ export function useAnnounceRenderedText(
     }
     if (options.skipFirstRender === true) {
       // 页面加载期间渲染的内容属于页面本身，读屏用户读页面时会读到。
-      if (!isDocumentLoaded(element) || !isShown(element) || element.parentElement?.closest(LIVE_CONTAINER) != null) {
+      // 往上找 live 容器很便宜，放在可见性读取前面：读可见性会逼浏览器先算一遍样式。
+      if (!isDocumentLoaded(element) || element.parentElement?.closest(LIVE_CONTAINER) != null || !isShown(element)) {
         lastText = null
         return
       }

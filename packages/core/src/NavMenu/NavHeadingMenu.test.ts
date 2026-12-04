@@ -1,7 +1,7 @@
 import type { NavMenuFocusRequest } from './context.js'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, ref, watch } from 'vue'
 import { navMenuFocusKey } from './context.js'
 import NavHeadingMenu from './NavHeadingMenu.vue'
 import NavHeadingMenuItem from './NavHeadingMenuItem.vue'
@@ -50,6 +50,62 @@ describe('nav heading menu', () => {
     await items[1].trigger('keydown', { key: 'Enter' })
     expect(onClick).toHaveBeenCalledOnce()
     wrapper.unmount()
+  })
+
+  it('keeps a row focused when it becomes disabled, and a disabled row runs no caller handler', async () => {
+    const isDisabled = ref(false)
+    const onKeydown = vi.fn()
+    const onMouseenter = vi.fn()
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(NavHeadingMenu, null, {
+          default: () => [
+            h(NavHeadingMenuItem, { href: '/a', label: 'Reports', isDisabled: isDisabled.value, onKeydown, onMouseenter }),
+          ],
+        })
+      },
+    }), { attachTo: document.body })
+    const before = wrapper.get('[role="menuitem"]').element as HTMLElement
+    expect(before.tagName).toBe('A')
+    before.focus()
+    isDisabled.value = true
+    await nextTick()
+    await nextTick()
+    const after = wrapper.get('[role="menuitem"]').element as HTMLElement
+    expect(after).not.toBe(before)
+    expect(after.getAttribute('tabindex')).toBe('-1')
+    expect(document.activeElement).toBe(after)
+
+    await wrapper.get('[role="menuitem"]').trigger('keydown', { key: 'x' })
+    await wrapper.get('[role="menuitem"]').trigger('mouseenter')
+    expect(onKeydown).not.toHaveBeenCalled()
+    expect(onMouseenter).not.toHaveBeenCalled()
+    const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    after.dispatchEvent(down)
+    expect(down.defaultPrevented).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('does not take focus back when the app moved it during the swap', async () => {
+    const isDisabled = ref(false)
+    const elsewhere = document.createElement('button')
+    document.body.append(elsewhere)
+    const wrapper = mount(defineComponent({
+      setup() {
+        // 应用在同一次更新里把焦点交给了别处。
+        watch(isDisabled, () => elsewhere.focus(), { flush: 'post' })
+        return () => h(NavHeadingMenu, null, {
+          default: () => [h(NavHeadingMenuItem, { href: '/a', label: 'Reports', isDisabled: isDisabled.value })],
+        })
+      },
+    }), { attachTo: document.body })
+    ;(wrapper.get('[role="menuitem"]').element as HTMLElement).focus()
+    isDisabled.value = true
+    await nextTick()
+    await nextTick()
+    expect(document.activeElement).toBe(elsewhere)
+    wrapper.unmount()
+    elsewhere.remove()
   })
 
   it('uses a custom link component and focuses the requested item', async () => {

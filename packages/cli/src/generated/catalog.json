@@ -5,7 +5,7 @@
     {
       "name": "@astryx-vue/core",
       "directory": "packages/core",
-      "version": "0.43.1",
+      "version": "0.43.2",
       "description": "Vue 3 components for the unofficial astryx-vue port of Astryx. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -21,7 +21,7 @@
     {
       "name": "@astryx-vue/lab",
       "directory": "packages/lab",
-      "version": "0.18.1",
+      "version": "0.18.2",
       "description": "Astryx lab components for Vue 3 — experimental components that may change.",
       "canary": false,
       "published": true
@@ -29,7 +29,7 @@
     {
       "name": "@astryx-vue/richtext",
       "directory": "packages/richtext",
-      "version": "0.43.1",
+      "version": "0.43.2",
       "description": "Astryx rich text for Vue — Lexical nodes and lossless Markdown import/export. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -37,7 +37,7 @@
     {
       "name": "@astryx-vue/themes",
       "directory": "packages/themes",
-      "version": "0.43.1",
+      "version": "0.43.2",
       "description": "CSS themes for the unofficial astryx-vue port of Astryx. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -72391,7 +72391,7 @@
                 "name": "`hotkeys[].keys`",
                 "type": "`string`",
                 "default": "—",
-                "description": "A `\"+\"`-separated combo like `\"mod+k\"`, `\"?\"`, `\"escape\"`. Register a punctuation key that shift changes as the character it produces: `\"?\"`, not `\"shift+/\"`, because the final key is compared against `event.key`. `mod` is ⌘ on macOS and Ctrl elsewhere. Aliases: `esc`, `space`, `up`, `down`, `left`, `right`, `return`, and `plus` for a literal `+`. Without `shift` in the combo, the shift state is ignored, so a single letter does not care about case."
+                "description": "A `\"+\"`-separated combo like `\"mod+k\"`, `\"?\"`, `\"escape\"`. Register a punctuation key that shift changes as the character it produces: `\"?\"`, not `\"shift+/\"`, because the final key is compared against `event.key`. `mod` is ⌘ on macOS and Ctrl elsewhere. Aliases: `esc`, `space`, `up`, `down`, `left`, `right`, `return`, and `plus` for a literal `+`. Without `shift` in the combo, the shift state is ignored, so a single letter does not care about case. On Apple platforms (macOS, and iPadOS or iOS with a hardware keyboard), where Option changes the typed character (Option+A types `\"å\"`), an `alt` combo with a letter, digit, punctuation or space key also matches that key at its US position, on every layout, when Option typed a dead key or a non-ASCII character; when Option types a plain ASCII character, the combo matches that character (a German Mac types `\"@\"` for Option+L, so it fires `\"alt+@\"`). On Apple platforms, name shifted punctuation as `\"alt+shift+/\"`, not `\"alt+?\"`."
               },
               {
                 "name": "`hotkeys[].onPress`",
@@ -72438,7 +72438,7 @@
                 "name": "`hotkeys[].keys`",
                 "type": "`string`",
                 "default": "—",
-                "description": "用 `\"+\"` 串起来的组合，例如 `\"mod+k\"`、`\"?\"`、`\"escape\"`。会被 shift 改变的标点按它敲出来的字符注册：写 `\"?\"`，不要写 `\"shift+/\"`，因为最后一个键是和 `event.key` 比的。`mod` 在 macOS 上是 ⌘，其他平台是 Ctrl。别名有 `esc`、`space`、`up`、`down`、`left`、`right`、`return`，字面量 `+` 写成 `plus`。组合里不写 `shift` 时忽略 shift 状态，所以单个字母不区分大小写。"
+                "description": "用 `\"+\"` 串起来的组合，例如 `\"mod+k\"`、`\"?\"`、`\"escape\"`。会被 shift 改变的标点按它敲出来的字符注册：写 `\"?\"`，不要写 `\"shift+/\"`，因为最后一个键是和 `event.key` 比的。`mod` 在 macOS 上是 ⌘，其他平台是 Ctrl。别名有 `esc`、`space`、`up`、`down`、`left`、`right`、`return`，字面量 `+` 写成 `plus`。组合里不写 `shift` 时忽略 shift 状态，所以单个字母不区分大小写。Apple 平台（macOS，以及接了硬件键盘的 iPadOS、iOS）上 Option 会改掉敲出的字符（Option+A 敲出 `\"å\"`）：带 `alt` 的组合如果最后一个键是字母、数字、标点或空格，而 Option 敲出的是死键或非 ASCII 字符，就按这个键在美式布局上的位置匹配，不管实际布局；Option 敲出普通 ASCII 字符时按字符匹配（德语 Mac 的 Option+L 敲出 `\"@\"`，命中 `\"alt+@\"`）。Apple 平台上被 shift 改变的标点要写成 `\"alt+shift+/\"`，不要写 `\"alt+?\"`。"
               },
               {
                 "name": "`hotkeys[].onPress`",
@@ -74279,9 +74279,9 @@
               },
               {
                 "name": "`options.isEnabled`",
-                "type": "`boolean`",
+                "type": "`MaybeRefOrGetter<boolean>`",
                 "default": "`true`",
-                "description": "Whether the hint is enabled. Set to false to suppress it for a specific instance (e.g. a disabled or read-only widget)."
+                "description": "Whether the hint is enabled. Set to false to suppress it for a specific instance (e.g. a disabled or read-only widget). Passed as a ref or getter, turning it false closes a hint that is open."
               }
             ]
           },
@@ -74350,9 +74350,9 @@
               },
               {
                 "name": "`options.isEnabled`",
-                "type": "`boolean`",
+                "type": "`MaybeRefOrGetter<boolean>`",
                 "default": "`true`",
-                "description": "是否启用提示。某处不想提示时（例如控件被禁用或只读）设为 false。"
+                "description": "是否启用提示。某处不想提示时（例如控件被禁用或只读）设为 false。传 ref 或 getter 时，变成 false 会马上关掉正开着的提示。"
               }
             ]
           },
