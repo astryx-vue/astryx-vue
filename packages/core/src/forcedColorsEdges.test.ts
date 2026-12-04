@@ -74,8 +74,13 @@ describe('forced-colors edges', () => {
       .toContain('border-block-end-width: 0')
   })
 
+  it('draws the popover surface\'s edge inside its box, so a capped popover keeps its gutters', () => {
+    const declarations = declarationsFor(forcedColorsRules('popover.css'), '.astryx-popover:not(:focus-visible) {')
+    expect(declarations).toContain('outline: 1px solid CanvasText')
+    expect(declarations).toContain('outline-offset: -1px')
+  })
+
   it.each([
-    ['popover.css', '.astryx-popover {'],
     ['context-menu.css', '.astryx-context-menu {'],
     ['dropdown-menu.css', '.astryx-dropdown-menu:not(.is-sheet, .is-in-frame),'],
     ['dropdown-menu.css', '.astryx-dropdown-menu-popover {'],

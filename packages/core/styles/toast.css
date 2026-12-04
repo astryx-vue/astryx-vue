@@ -233,4 +233,10 @@
       transition-duration: 0.01ms;
     }
   }
+
+  /* 主题对所有人减少动效（Theme 写在根上的标记）：和系统设置一样，滑动直接落位，过渡仍会结束。 */
+  :where([data-astryx-reduced-motion]) .astryx-toast-viewport__row,
+  :where([data-astryx-reduced-motion]) .astryx-toast {
+    transition-duration: 0.01ms;
+  }
 }

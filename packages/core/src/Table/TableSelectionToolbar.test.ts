@@ -1,7 +1,8 @@
 import type { TableSelectionState } from './plugins/selection.js'
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
-import { ref } from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { nextTick, ref } from 'vue'
+import { resetLiveRegionsForTest } from '../composables/internal/announce.js'
 import { useTableSelectionState } from './plugins/selection.js'
 import TableSelectionToolbar from './TableSelectionToolbar.vue'
 
@@ -133,5 +134,44 @@ describe('table selection state', () => {
     expect(selected.value?.size).toBe(0)
     expect(selectionState.selectedCount).toBe(0)
     expect(selectionState.hasSelection).toBe(false)
+  })
+})
+
+describe('table selection toolbar announcement', () => {
+  afterEach(() => {
+    resetLiveRegionsForTest()
+  })
+
+  const frame = (): Promise<void> => new Promise(resolve => requestAnimationFrame(() => resolve()))
+  const polite = (): string => document.querySelector('[data-astryx-live-region="polite"]')?.textContent ?? ''
+
+  it('announces the selected count as it appears and changes, and only the latest of a burst', async () => {
+    const { selectionState, selected } = createSelection([])
+    const wrapper = mount(TableSelectionToolbar, { attachTo: document.body, props: { selection: selectionState } })
+    await frame()
+    expect(polite()).toBe('')
+
+    selected.value = new Set(['1'])
+    await nextTick()
+    await frame()
+    expect(polite()).toBe('1 selected')
+
+    selected.value = new Set(['1', '2'])
+    await nextTick()
+    selected.value = new Set(['1', '2', '3'])
+    await nextTick()
+    await frame()
+    expect(polite()).toBe('3 selected')
+    wrapper.unmount()
+  })
+
+  it('stays silent for a count already shown while the page loads', async () => {
+    const readyState = vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading')
+    const { selectionState } = createSelection(['1'])
+    const wrapper = mount(TableSelectionToolbar, { attachTo: document.body, props: { selection: selectionState } })
+    await frame()
+    expect(polite()).toBe('')
+    wrapper.unmount()
+    readyState.mockRestore()
   })
 })

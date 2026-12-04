@@ -57,4 +57,20 @@ describe('table stylesheet', () => {
   it('lets a theme\'s table-row background reach a pinned column', () => {
     expect(DERIVED_VARS['table-row']).toEqual([{ property: 'backgroundColor', vars: ['--table-row-overlay'] }])
   })
+
+  it('gives a collapsed expansion chevron no positioned or transformed box at rest', () => {
+    const box = rule('.astryx-table__chevron-icon--slot')
+    expect(box).not.toMatch(/position:/)
+    expect(box).toMatch(/display:\s*inline-block/)
+    const glyph = rule('.astryx-table__chevron-glyph')
+    expect(glyph).not.toMatch(/position:/)
+    expect(glyph).toMatch(/float:\s*inline-start/)
+    expect(css).not.toMatch(/\.astryx-table__chevron-icon--slot > \.astryx-icon/)
+    expect(rule('.astryx-table__chevron-icon')).not.toMatch(/transform:/)
+  })
+
+  it('cuts a plain-text heading in its own box and keeps the page alignment beside its own direction', () => {
+    expect(rule('.astryx-table__cut-heading')).toMatch(/overflow:\s*hidden/)
+    expect(rule('.astryx-table__cut-heading[dir]')).toMatch(/text-align:\s*match-parent/)
+  })
 })

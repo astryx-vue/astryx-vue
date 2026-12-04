@@ -1,6 +1,6 @@
-import type { MaybeRefOrGetter, Ref } from 'vue'
+import type { MaybeRefOrGetter, Ref, WatchSource } from 'vue'
 import type { AnnouncePoliteness } from './announceChannel.js'
-import { onMounted, onUpdated, toValue } from 'vue'
+import { onMounted, onUpdated, toValue, watch } from 'vue'
 import { renderedText } from '../../Tooltip/renderedText.js'
 import { useAnnouncer } from './announce.js'
 
@@ -20,6 +20,16 @@ export interface AnnounceRenderedTextOptions {
   key?: MaybeRefOrGetter<string>
   /** 元素里没有可读文字时播报的名字。 */
   fallbackText?: MaybeRefOrGetter<string | undefined>
+  /**
+   * 新的播报收回这里上一条还没念出去的，同一批改动只念最后的状态（例如选中计数）。
+   * @default false
+   */
+  hasReplace?: boolean
+  /**
+   * 文字在子组件的插槽里渲染时，变了不会触发调用方组件自己的更新钩子；
+   * 给出文字依赖的值，它变了、DOM 更新之后再看一遍。
+   */
+  trigger?: WatchSource
 }
 
 function isShown(element: HTMLElement): boolean {
@@ -44,7 +54,7 @@ export function useAnnounceRenderedText(
   enabled: MaybeRefOrGetter<boolean>,
   options: AnnounceRenderedTextOptions = {},
 ): void {
-  const announce = useAnnouncer()
+  const announce = useAnnouncer({ hasReplace: options.hasReplace === true })
   let lastText: string | null = null
 
   function check(): void {
@@ -77,4 +87,6 @@ export function useAnnounceRenderedText(
 
   onMounted(check)
   onUpdated(check)
+  if (options.trigger != null)
+    watch(options.trigger, check, { flush: 'post' })
 }

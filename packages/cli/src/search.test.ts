@@ -42,6 +42,14 @@ describe('search compound names and word forms', () => {
     expect(results[0]).toMatchObject({ name: 'DropdownMenuRadioItem', reason: 'name' })
   })
 
+  it('leads with a name of three or more words that the query spells with one word misspelled', async () => {
+    const results = await search(['dropdown menu radio itm', '--type', 'component', '--limit', '5'])
+    expect(results[0]).toMatchObject({ name: 'DropdownMenuRadioItem', reason: 'name' })
+    // Two words apart stay plain language, and a word that changes its first letter is no typo.
+    expect(searchCatalog('table cel', 'en', { limit: 3 }).results[0]?.name).not.toBe('TableCell')
+    expect(searchCatalog('dropdown menu radio qtem', 'en', { limit: 3 }).results[0]?.name).not.toBe('DropdownMenuRadioItem')
+  })
+
   it('finds a concept written as separate words', async () => {
     const results = await search(['key value pairs', '--limit', '5'])
     expect(results[0]).toMatchObject({ domain: 'component', name: 'MetadataList' })

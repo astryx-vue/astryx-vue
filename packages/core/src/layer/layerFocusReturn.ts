@@ -1,7 +1,7 @@
 import { focusForLastInput } from '../composables/internal/focusReturn.js'
-import { revealReturnTarget } from '../composables/internal/focusReveal.js'
 import { devWarn } from '../composables/useDevWarning.js'
 import { FOCUSABLE_SELECTOR } from './focus.js'
+import { revealReturnTarget } from './revealReturnTarget.js'
 
 /**
  * 浮层关闭时的焦点归还，Popover（含 usePopover）和 Dialog 共用。
@@ -201,7 +201,7 @@ function focusWithTemporaryStop(element: HTMLElement): void {
   // WebKit 会把轻点按钮时落到的最近可聚焦祖先（如 tabindex="-1" 的主区域）记成打开者，
   // 带滚动的聚焦会把页面卷回那个区域的顶边。
   focusForLastInput(element, { preventScroll: true })
-  // 页面滚走了的 Tab 停靠点打开者，焦点回来时滚到刚好看见。
+  // 页面滚走了的 Tab 停靠点打开者，焦点回来时滚到刚好看见。临时加了 `tabindex="-1"` 的落点不是停靠点，不滚。
   revealReturnTarget(element)
 }
 

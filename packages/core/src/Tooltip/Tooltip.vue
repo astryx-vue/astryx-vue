@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { VNode } from 'vue'
 import type { TooltipProps } from './types.js'
-import { computed, getCurrentInstance, nextTick, onMounted, onUpdated, ref, Teleport, useAttrs, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, onMounted, onUpdated, ref, Teleport, useAttrs, useSlots, watch } from 'vue'
 import TooltipSurface from './TooltipSurface.vue'
-import { useTooltip } from './useTooltip.js'
+import { useTooltipInternal } from './useTooltip.js'
 import '../../styles/tooltip.css'
 
 defineOptions({ name: 'AstryxTooltip', inheritAttrs: false })
@@ -25,9 +25,10 @@ const props = withDefaults(defineProps<TooltipProps>(), {
 const emit = defineEmits<{ openChange: [isOpen: boolean] }>()
 
 const attrs = useAttrs()
+const slots = useSlots()
 const instance = getCurrentInstance()
 
-const tooltip = useTooltip({
+const tooltip = useTooltipInternal({
   placement: () => props.placement,
   alignment: () => props.alignment,
   delay: () => props.delay,
@@ -39,6 +40,10 @@ const tooltip = useTooltip({
   isDefaultOpen: props.isDefaultOpen,
   onShow: () => emit('openChange', true),
   onHide: () => emit('openChange', false),
+}, {
+  // 提示文字和触发器的名称一样时不加描述（截断文字的完整内容、只重复按钮名称的提示）。
+  // 用内容插槽时文字可能是别的，照常描述。
+  repeatedText: () => slots.content == null ? props.content : undefined,
 })
 
 const { triggerRef } = tooltip

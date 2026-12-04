@@ -16,6 +16,26 @@ export function isFixedHeightColumn(column: TableColumn): boolean {
   return column.renderCell == null || fixedHeightColumns.has(column)
 }
 
+/** 内置列自己说明为什么挡住了行窗口化，开发期警告用。 */
+const fallbackReasons = new WeakMap<object, string>()
+
+/** 给一个挡住窗口化的内置列登记原因。没登记的列，警告按调用方自己的 renderCell 来写。 */
+export function registerWindowFallbackReason<T extends Row>(column: TableColumn<T>, reason: string): TableColumn<T> {
+  fallbackReasons.set(column, reason)
+  return column
+}
+
+/**
+ * 某一列让表格不能窗口化时，开发期警告里的原因：内置列用它登记的原因，
+ * 调用方的 renderCell 点名那一列，并说明哪些列照样窗口化、怎么改。
+ */
+export function describeCustomCellFallback(column: TableColumn): string {
+  return fallbackReasons.get(column)
+    ?? `column "${column.key}" has a custom renderCell, which Table cannot check keeps the fixed row height. `
+    + 'Columns without renderCell, the selection column and the useTableRowIndex column stay windowed; '
+    + 'render this column\'s value without renderCell to window the rows'
+}
+
 /**
  * 插件合起来的行结构。声明了 `flat` 以外的结构，或者改行、改单元格却没声明 `flat` 的插件，
  * 决定了整张表的结构。

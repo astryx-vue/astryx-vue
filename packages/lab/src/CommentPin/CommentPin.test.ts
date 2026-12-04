@@ -424,9 +424,11 @@ describe('commentPin', () => {
       expect(tooltip?.textContent).toContain('Open annotation from Ada')
       expect(tooltip?.style.display).toBe('none')
       marker.dispatchEvent(new Event('mouseenter'))
+      marker.dispatchEvent(new MouseEvent('mousemove'))
       vi.advanceTimersByTime(200)
       await nextTick()
-      expect(tooltip?.style.display).not.toBe('none')
+      // 气泡第一次显示时才挂上，替换掉同 id 的隐藏副本。
+      expect(document.getElementById(tooltip!.id)?.style.display).not.toBe('none')
     }
     finally {
       vi.useRealTimers()

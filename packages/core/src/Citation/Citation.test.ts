@@ -93,6 +93,11 @@ describe('citation', () => {
     expect(variantRule('number')).toMatch(/vertical-align: super;/)
   })
 
+  it('grows a pill with its text at a larger text size, and keeps its spacing size by default', () => {
+    expect(variantRule('label')).toMatch(/height: max\(var\(--astryx-spacing-5, 20px\), 1lh\);/)
+    expect(variantRule('number')).toMatch(/height: max\(var\(--astryx-spacing-5, 20px\), min\(1lh, 1\.5em\)\);/)
+  })
+
   it('names the prop and the fix in development when source is missing', () => {
     expect(() => mount(Citation, {
       props: { number: 1 } as unknown as CitationProps,

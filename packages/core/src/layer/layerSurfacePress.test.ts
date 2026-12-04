@@ -12,7 +12,7 @@ afterEach(() => {
 
 /** 触发元素放在段落里，气泡就挂到段落外、仍在容器里面。 */
 function tooltipInParagraph() {
-  return h('p', [h(Tooltip, { content: 'Helpful text' }, { default: () => h('span', { tabindex: 0 }, '?') })])
+  return h('p', [h(Tooltip, { content: 'Helpful text', isDefaultOpen: true }, { default: () => h('span', { tabindex: 0 }, '?') })])
 }
 
 describe('a press inside an open Tooltip or HoverCard surface', () => {

@@ -13,7 +13,7 @@ import { Badge } from '@astryx-vue/core/Badge'
 
 `TableSelectionToolbar` 是配合「勾选行」用的批量操作条。`useTableSelectionState` 返回两份东西，分别交给对应的使用者：`selectionConfig` 交给 `useTableSelection`，`selectionState` 交给这条工具栏。工具栏从这份状态里读条数，并负责清空全部选中的键，所以永远跟勾选框对得上。老写法传 `count` 并自己处理 `clear` 也照样能用。
 
-自己的操作按钮放进 `start` 插槽，计数文字和清空按钮由工具栏负责，排在末端。这条本身不管表格布局，也不管吸顶：放在表格上方跟着正常流排，或者用 `class`、`style` 自己固定住。
+自己的操作按钮放进 `start` 插槽，计数文字和清空按钮由工具栏负责，排在末端。页面加载完成后计数出现或变化时，读屏会礼貌地念一次，焦点不动；一起发生的几次改动只念最后的计数，页面加载时就显示着的计数不念。这条本身不管表格布局，也不管吸顶：放在表格上方跟着正常流排，或者用 `class`、`style` 自己固定住。
 
 ```ts
 import { TableSelectionToolbar } from '@astryx-vue/core/Table'

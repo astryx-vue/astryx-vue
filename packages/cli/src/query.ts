@@ -8,7 +8,7 @@ import { keywordSuggestions, otherCommandHints } from './query-hints.ts'
 import { componentKeywordScore } from './query-keywords.ts'
 import { compareText, queryFit } from './query-order.ts'
 import { topicByWords, topicsByWords } from './query-topics.ts'
-import { compoundNameScore, extraWordCount, nameWords, splitWords, stemWord } from './query-words.ts'
+import { compoundNameScore, extraWordCount, levenshtein, nameWords, splitWords, stemWord } from './query-words.ts'
 import { BINARY, DOCS_PACKAGE } from './spec.ts'
 
 export interface SearchHit {
@@ -443,30 +443,4 @@ function unique<T>(items: readonly T[], lookup: Lookup<T>): T[] {
 
 function normalize(value: string): string {
   return value.trim().toLowerCase().replace(/[\s_]+/g, '-')
-}
-
-/**
- * Edit distance. With `swaps`, two adjacent letters swapped count as one edit,
- * which is how a slip of the fingers (`dasbhoard`) reads to the person who made it.
- */
-function levenshtein(a: string, b: string, swaps = false): number {
-  if (a === b)
-    return 0
-  if (Math.abs(a.length - b.length) > 4)
-    return 99
-  let beforePrevious: number[] = []
-  let previous = Array.from({ length: b.length + 1 }, (_, index) => index)
-  for (let i = 1; i <= a.length; i++) {
-    const current = [i]
-    for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1
-      let value = Math.min(previous[j]! + 1, current[j - 1]! + 1, previous[j - 1]! + cost)
-      if (swaps && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
-        value = Math.min(value, beforePrevious[j - 2]! + 1)
-      current[j] = value
-    }
-    beforePrevious = previous
-    previous = current
-  }
-  return previous[b.length]!
 }

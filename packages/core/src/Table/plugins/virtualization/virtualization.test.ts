@@ -7,6 +7,7 @@ import { pixel } from '../../columnUtils.js'
 import Table from '../../Table.vue'
 import { useTableRowExpansion } from '../rowExpansion.js'
 import { useTableRowIndex } from '../rowIndex.js'
+import { useTableRowStatus } from '../rowStatus.js'
 import { useTableSelection } from '../selection.js'
 import { useTableSortable } from '../sortable.js'
 import { useTableStickyColumns } from '../stickyColumns.js'
@@ -196,6 +197,28 @@ describe('useTableRowsVirtualization', () => {
     expect(wrapper.find('tbody tr[data-window-gap]').exists()).toBe(false)
     expect(wrapper.findAll('tbody tr').length).toBeGreaterThanOrEqual(100)
     expect(warn).toHaveBeenCalled()
+  })
+
+  it('点名挡住窗口化的自定义单元格列，并说明哪些列照样窗口化', () => {
+    mountTable({ rows: makeRows(100), columns: [
+      { key: 'id', header: 'Id' },
+      { key: 'name', header: 'Name', renderCell: (row: Row) => String(row.name) },
+    ] })
+    const message = warn.mock.calls.map((call: unknown[]) => String(call[0])).find((text: string) => text.includes('Windowing disabled'))
+    expect(message).toContain('column "name" has a custom renderCell')
+    expect(message).toContain('Columns without renderCell')
+  })
+
+  it('行状态列挡住窗口化时说出它自己的原因', () => {
+    mountTable({
+      rows: makeRows(100),
+      plugins: () => ({
+        rows: useTableRowsVirtualization<Row>({ rowHeight: 40, initialViewportHeight: 400 }),
+        status: useTableRowStatus<Row>({ getStatus: () => null }),
+      }),
+    })
+    const message = warn.mock.calls.map((call: unknown[]) => String(call[0])).find((text: string) => text.includes('Windowing disabled'))
+    expect(message).toContain('the useTableRowStatus column is not one Table checks for a fixed row height')
   })
 })
 

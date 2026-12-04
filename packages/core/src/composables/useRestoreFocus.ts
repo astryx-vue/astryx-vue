@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
 import { onScopeDispose, watch } from 'vue'
+import { revealReturnTarget } from '../layer/revealReturnTarget.js'
 import { focusForLastInput } from './internal/focusReturn.js'
-import { revealReturnTarget } from './internal/focusReveal.js'
 import { trackInteractionModality } from './internal/interactionModality.js'
 
 export interface UseRestoreFocusOptions {

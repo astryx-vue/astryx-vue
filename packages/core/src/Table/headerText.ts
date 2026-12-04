@@ -1,6 +1,7 @@
 import type { VNodeChild } from 'vue'
 import type { TableColumn } from './types.js'
 import { isVNode } from 'vue'
+import { cutTextDirection } from '../utils/textDirection.js'
 
 /**
  * 从渲染结果里收集能直接读到的文字：字符串、数字、元素的文本子节点和数组。
@@ -33,4 +34,14 @@ export function columnHeaderText(column: TableColumn): string {
   const text = typeof header === 'function' ? vnodeText(header()) : header ?? ''
   const trimmed = text.replace(/\s+/g, ' ').trim()
   return trimmed === '' ? column.key : trimmed
+}
+
+/**
+ * 截短的纯文字列标题自己的方向：只有一种文字时取那种文字的方向，省略号截在结尾，
+ * 右到左页面上的拉丁标题、左到右页面上的希伯来文标题都保留开头。函数式列头和不截短的表格不设。
+ */
+export function columnHeaderCutDirection(column: TableColumn, textOverflow: string | undefined): 'ltr' | 'rtl' | undefined {
+  if (textOverflow !== 'truncate' || typeof column.header === 'function')
+    return undefined
+  return cutTextDirection(columnHeaderText(column))
 }
