@@ -10,53 +10,84 @@
 
 ### v0.7.18
 
-- [ ] [`63b6b254f`](https://github.com/meta/astryx/commit/63b6b254f) docs(Kbd): don't place Kbd inside a Tooltip; write the shortcut in the tooltip's text (#12379)
-- [ ] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
-- [ ] [`e10484a49`](https://github.com/meta/astryx/commit/e10484a49) fix(Citation): a citation pill grows with its label when the text grows past it (#12461)
-- [ ] [`70bc14918`](https://github.com/meta/astryx/commit/70bc14918) chore: land batch 138 (4 pull requests) (#13249)
-- [ ] [`95dd7cd7f`](https://github.com/meta/astryx/commit/95dd7cd7f) perf(core): a cut label's tooltip and its measurement load after the first paint (#12443)
-- [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
-- [ ] [`ee2afa844`](https://github.com/meta/astryx/commit/ee2afa844) chore: land batch 155 (1 pull requests) (#13475)
-- [ ] [`4c3bcab99`](https://github.com/meta/astryx/commit/4c3bcab99) perf(Table): a default cell measures its truncation on first hover or focus (#11933)
-- [ ] [`31edb22a1`](https://github.com/meta/astryx/commit/31edb22a1) fix(core): a truncating Table loads its cut-heading module after the first paint (#13385)
+- [x] [`63b6b254f`](https://github.com/meta/astryx/commit/63b6b254f) docs(Kbd): don't place Kbd inside a Tooltip; write the shortcut in the tooltip's text (#12379)
+  - 已移植：[#693](https://github.com/astryx-vue/astryx-vue/pull/693)。Kbd 文档（中英）去掉“放在工具提示里”，加一条避免把 Kbd 放进 Tooltip、改把快捷键写进提示文字
+- [x] [`35bda7f8f`](https://github.com/meta/astryx/commit/35bda7f8f) fix(core): five components' assembled built-in text follows the locale (#13132)
+  - 不适用：本清单只涉及 Thumbnail：上游把“{label} — {alt}”拼名改成目录消息，但 v0.7.18 只给 en.json 加了 nameWithAlt，Vue 的 Thumbnail 文案走 locale/messages 两种语言、拼名结果与上游英文一致，无用户可见差异；目录对齐归 i18n 目录同步
+- [x] [`e10484a49`](https://github.com/meta/astryx/commit/e10484a49) fix(Citation): a citation pill grows with its label when the text grows past it (#12461)
+  - 已移植：[#693](https://github.com/astryx-vue/astryx-vue/pull/693)。Citation 标签芯片高度 max(20px, 1lh)，编号徽标 max(20px, min(1lh, 1.5em))，大字号下随文字长高，补 CSS 测试
+- [x] [`70bc14918`](https://github.com/meta/astryx/commit/70bc14918) chore: land batch 138 (4 pull requests) (#13249)
+  - 已移植：[#693](https://github.com/astryx-vue/astryx-vue/pull/693)。Badge variant 说明（中英）补“逐项重复的状态用 StatusDot 加 Text，实色语义 Badge 留给少数需要注意的项”
+- [x] [`95dd7cd7f`](https://github.com/meta/astryx/commit/95dd7cd7f) perf(core): a cut label's tooltip and its measurement load after the first paint (#12443)
+  - 不适用：上游把 Button 首屏 bundle 里 Text 截断提示与 interest 代码拆成首绘后加载的 React 模块；Vue Button 不引入 Text 截断代码，测量只在键盘聚焦时做（useCutTextOnKeyboardFocus），提示 v-if 才挂，无对应的首屏模块可拆
+- [x] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
+  - 已移植：[#693](https://github.com/astryx-vue/astryx-vue/pull/693)。Icon 的 icon 属性、IconButton 默认插槽说明（中英）改写为“内置含义或图标库里任意 SVG 组件”，附示例
+- [x] [`ee2afa844`](https://github.com/meta/astryx/commit/ee2afa844) chore: land batch 155 (1 pull requests) (#13475)
+  - Vue 版已有：只加搜索关键词“semantic icon name”和用词替换；Vue 文档本身以“semantic names”组织，CLI 搜索已能命中，icon 属性说明已在 ec22ee55c 一并改为“内置含义（语义名）”
+- [x] [`4c3bcab99`](https://github.com/meta/astryx/commit/4c3bcab99) perf(Table): a default cell measures its truncation on first hover or focus (#11933)
+  - Vue 版已有：Vue Table 默认单元格只用 CSS 截断、不挂 Text 截断测量；Text 的 useTruncation 首次测量走共享 ResizeObserver 首次通知，挂载时不强制排版，无可延后的挂载测量
+- [x] [`31edb22a1`](https://github.com/meta/astryx/commit/31edb22a1) fix(core): a truncating Table loads its cut-heading module after the first paint (#13385)
+  - 不适用：依赖 95dd7cd7f 的 React 延迟模块（表头截断模块在首绘后加载）；Vue useHeaderCutText 随 Table 同步加载且只在聚焦时测量，没有可推迟的模块请求
 - [x] [`170df1595`](https://github.com/meta/astryx/commit/170df1595) docs(Button): FR18 names its real-browser cut-label spec (#13469)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`425b81087`](https://github.com/meta/astryx/commit/425b81087) fix(core): on a right-to-left page, a cut Latin label keeps its start in Button, SegmentedControl and a plain-text Table heading (#13413)
-- [ ] [`424064441`](https://github.com/meta/astryx/commit/424064441) chore: land batch 162 (7 pull requests) (#13503)
-- [ ] [`183848ebb`](https://github.com/meta/astryx/commit/183848ebb) fix(Token): the remove button paints its own hover and press (#13569)
-- [ ] [`d83410490`](https://github.com/meta/astryx/commit/d83410490) fix(Text, Heading): the truncation tooltip adds no description, so the cut text is read once (#12653)
-- [ ] [`3ad8639cc`](https://github.com/meta/astryx/commit/3ad8639cc) refactor(core): the remaining Reduce Motion script readers read a theme's reducedMotion 'always' (#13138)
-- [ ] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
-- [ ] [`9be5ccc22`](https://github.com/meta/astryx/commit/9be5ccc22) fix(Badge, Token): a cut Hebrew or Arabic label in a Badge, a static Token or a link Token without Remove keeps its start on a left-to-right page (#13638)
-- [ ] [`c29077c83`](https://github.com/meta/astryx/commit/c29077c83) fix(Token): preserve focus across disabled link transitions (#11399)
-- [ ] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+- [x] [`425b81087`](https://github.com/meta/astryx/commit/425b81087) fix(core): on a right-to-left page, a cut Latin label keeps its start in Button, SegmentedControl and a plain-text Table heading (#13413)
+  - 已移植：[#686](https://github.com/astryx-vue/astryx-vue/pull/686)。Button 标签（prop 或纯文字插槽）按 cutTextDirection 设 dir，加页面对齐类；Table 一侧由 table 代理复用
+- [x] [`424064441`](https://github.com/meta/astryx/commit/424064441) chore: land batch 162 (7 pull requests) (#13503)
+  - Vue 版已有：useIcon 文档加关键词和用词替换；Vue 对应 useSemanticIcon，说明在 Icon 页，已用语义名描述，CLI 搜索可命中
+- [x] [`183848ebb`](https://github.com/meta/astryx/commit/183848ebb) fix(Token): the remove button paints its own hover and press (#13569)
+  - 已移植：[#693](https://github.com/astryx-vue/astryx-vue/pull/693)。Token 删除按钮带 data-astryx-pressable，在自己的圆形底上画悬停、:active 和触屏按压色，补测试
+- [x] [`d83410490`](https://github.com/meta/astryx/commit/d83410490) fix(Text, Heading): the truncation tooltip adds no description, so the cut text is read once (#12653)
+  - 已移植：[#693](https://github.com/astryx-vue/astryx-vue/pull/693)。截断提示（Text、Heading、LineClamp 共用 TruncationTooltip）不再给锚点加 aria-describedby，改测试并更新中英 props 文档
+- [x] [`3ad8639cc`](https://github.com/meta/astryx/commit/3ad8639cc) refactor(core): the remaining Reduce Motion script readers read a theme's reducedMotion 'always' (#13138)
+  - 已移植：[#693](https://github.com/astryx-vue/astryx-vue/pull/693)。Carousel 按钮驱动的滚动和 CSS 平滑滚动同时读主题 reducedMotion: 'always' 标记（themeReducesMotion），补测试
+- [x] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
+  - 已移植：[#686](https://github.com/astryx-vue/astryx-vue/pull/686)。共享 cutTextDirection：单一文字按自己方向（含 rtl），混排沿用页面；Button 部分已接，共享函数在 utils/textDirection.ts
+- [x] [`9be5ccc22`](https://github.com/meta/astryx/commit/9be5ccc22) fix(Badge, Token): a cut Hebrew or Arabic label in a Badge, a static Token or a link Token without Remove keeps its start on a left-to-right page (#13638)
+  - 已移植：[#686](https://github.com/astryx-vue/astryx-vue/pull/686)。Badge、Token 三种结构的标签改用 cutTextDirection 加页面对齐类，补测试
+- [x] [`c29077c83`](https://github.com/meta/astryx/commit/c29077c83) fix(Token): preserve focus across disabled link transitions (#11399)
+  - 已移植：[#693](https://github.com/astryx-vue/astryx-vue/pull/693)。新增 Token/useTokenFocusHandoff.ts：路由链接 Token 禁用或恢复时把焦点交给新的根、动作链接或删除按钮，补测试
+- [x] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
+  - 已移植：[#693](https://github.com/astryx-vue/astryx-vue/pull/693)。Text、Heading 截断提示的悬停从第一次 pointermove 算起，出现在静止指针下不挂载；鼠标按下结束本次悬停直到离开；Tooltip 本体归 popover
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - Vue 版已有：Button 一侧：Vue Button 的提示是传送到 body 的轻量 div（ButtonTooltip），不是层运行时，也不在按钮组里占兄弟位，组圆角不受影响；Tooltip 本体的延迟挂载归 popover
 - [ ] [`c46deaa0f`](https://github.com/meta/astryx/commit/c46deaa0f) feat(Icon, List): a drag icon; the reorder handle is its grip alone, with a 24px target (#11445)
+  - 暂缓：Icon 一侧要新增共享内置名 drag（连带 IconName、各主题和 CLI 主题模板的图标映射），它的用途是 List 重排把手只留握柄、24px 目标，在 List 一侧且不在本清单，留给 List 族一起做
 - [x] [`47e850502`](https://github.com/meta/astryx/commit/47e850502) fix(ButtonGroup): in forced colors, a last child with the hidden attribute leaves the outer edge closed on the last visible button (#13724)
   - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
-- [ ] [`12a513c41`](https://github.com/meta/astryx/commit/12a513c41) fix(Button): a tooltip that a built-in name already contains is not read again (#11967)
-- [ ] [`932072f28`](https://github.com/meta/astryx/commit/932072f28) fix(Popover): a press does not shrink a control that an open popover points at (#13712)
-- [ ] [`6b4ecb50a`](https://github.com/meta/astryx/commit/6b4ecb50a) perf(core): the scroll hooks, TabList and SegmentedControl read no layout as they mount (#13387)
-- [ ] [`9642f4f03`](https://github.com/meta/astryx/commit/9642f4f03) perf(core): a scrollable area measures once as it mounts (#13779)
-- [ ] [`0c7e06140`](https://github.com/meta/astryx/commit/0c7e06140) docs(Button, IconButton): the tooltip prop says it shows above, and points to Tooltip for more (#13814)
-- [ ] [`3fd98b28b`](https://github.com/meta/astryx/commit/3fd98b28b) fix(Token): end content shrinks with the label, so Remove stays in view (#13818)
+- [x] [`12a513c41`](https://github.com/meta/astryx/commit/12a513c41) fix(Button): a tooltip that a built-in name already contains is not read again (#11967)
+  - 已移植：[#690](https://github.com/astryx-vue/astryx-vue/pull/690)。内部 buttonTooltipInNameContextKey 与 ButtonTooltipInName：Banner 关闭按钮、输入框清除按钮的提示不再挂成描述；Timestamp 复制按钮在 Vue 版无提示
+- [x] [`932072f28`](https://github.com/meta/astryx/commit/932072f28) fix(Popover): a press does not shrink a control that an open popover points at (#13712)
+  - 已移植：[#690](https://github.com/astryx-vue/astryx-vue/pull/690)。Button 按压缩放改读 --_astryx-press-scale（按钮上默认 initial），弹层可在锚点上设为 1；usePopover 一侧归 popover
+- [x] [`6b4ecb50a`](https://github.com/meta/astryx/commit/6b4ecb50a) perf(core): the scroll hooks, TabList and SegmentedControl read no layout as they mount (#13387)
+  - 已移植：[#693](https://github.com/astryx-vue/astryx-vue/pull/693)。Carousel 挂载时不再强制排版，首次测量放到 ResizeObserver 第一次通知；那一帧两端按钮不淡入（data-unfaded），补测试
+- [x] [`9642f4f03`](https://github.com/meta/astryx/commit/9642f4f03) perf(core): a scrollable area measures once as it mounts (#13779)
+  - 已移植：[#693](https://github.com/astryx-vue/astryx-vue/pull/693)。Carousel 首次通知里滚动区和卡片的条目一起到，只量一遍，之后才走 rAF 合并测量
+- [x] [`0c7e06140`](https://github.com/meta/astryx/commit/0c7e06140) docs(Button, IconButton): the tooltip prop says it shows above, and points to Tooltip for more (#13814)
+  - 已移植：[#690](https://github.com/astryx-vue/astryx-vue/pull/690)。Button、IconButton 的 tooltip 说明（中英）补“显示在上方，其他需求改用 Tooltip（placement、content 插槽、isOpen）”
+- [x] [`3fd98b28b`](https://github.com/meta/astryx/commit/3fd98b28b) fix(Token): end content shrinks with the label, so Remove stays in view (#13818)
+  - 已移植：[#693](https://github.com/astryx-vue/astryx-vue/pull/693)。Token 尾部内容装进 astryx-token-end（min-width:0、overflow:hidden，四周留焦点环宽度），删除按钮不再被挤出，补测试
 - [x] [`e23098c92`](https://github.com/meta/astryx/commit/e23098c92) fix(Tooltip): a wrapping Tooltip whose text repeats its trigger's name adds no description (#13817)
   - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [x] [`5f50d3959`](https://github.com/meta/astryx/commit/5f50d3959) test(Token): the end-content focus-ring check measures Core's ring (#13824)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`bafed151a`](https://github.com/meta/astryx/commit/bafed151a) fix(Token): disabling a link token with a rejected destination adds no tab stop (#14043)
-- [ ] [`0f1938198`](https://github.com/meta/astryx/commit/0f1938198) fix(Button): preserve disabled link focus and block caller activation (#11514)
+- [x] [`bafed151a`](https://github.com/meta/astryx/commit/bafed151a) fix(Token): disabling a link token with a rejected destination adds no tab stop (#14043)
+  - Vue 版已有：Vue Token 遇到被拒绝的地址（javascript: 等）时不是链接结构而是静态 span，禁用前后都不增加 Tab 停留点
+- [x] [`0f1938198`](https://github.com/meta/astryx/commit/0f1938198) fix(Button): preserve disabled link focus and block caller activation (#11514)
+  - 已移植：[#690](https://github.com/astryx-vue/astryx-vue/pull/690)。禁用的链接 Button 退回 button 时焦点交给新元素（utils/rootFocusHandoff.ts），真正禁用时调用方监听除焦点、失焦外不再交给元素，补测试
 - [x] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`3678d46b2`](https://github.com/meta/astryx/commit/3678d46b2) docs(Button): record the owner decision that keeps the anchored-press exception (FR19) (#14091)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`8204874b7`](https://github.com/meta/astryx/commit/8204874b7) fix(Link): preserve focus when becoming disabled (#11392)
-- [ ] [`2608fe44d`](https://github.com/meta/astryx/commit/2608fe44d) fix(Button): let a Control- or Command-click on a busy link open a new tab (#14070)
+- [x] [`8204874b7`](https://github.com/meta/astryx/commit/8204874b7) fix(Link): preserve focus when becoming disabled (#11392)
+  - 已移植：[#690](https://github.com/astryx-vue/astryx-vue/pull/690)。Link 禁用、恢复时根在路由链接与 a 之间切换，焦点交给新元素；Link 的 tabindex 已用调用方值优先，补测试
+- [x] [`2608fe44d`](https://github.com/meta/astryx/commit/2608fe44d) fix(Button): let a Control- or Command-click on a busy link open a new tab (#14070)
+  - 已移植：[#690](https://github.com/astryx-vue/astryx-vue/pull/690)。忙碌链接按钮的平台新标签页点击（Apple 上 Command，其余 Control）保留默认，调用方和祖先收不到，补测试
 - [x] [`b2914afe1`](https://github.com/meta/astryx/commit/b2914afe1) fix(core): a click on a form control's label in a card or a list row without a parent role belongs to that control (#14137)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`86d39a90b`](https://github.com/meta/astryx/commit/86d39a90b) fix(Button, IconButton, ToggleButton): a held Enter key is one press (#9997)
+- [x] [`86d39a90b`](https://github.com/meta/astryx/commit/86d39a90b) fix(Button, IconButton, ToggleButton): a held Enter key is one press (#9997)
+  - 已移植：[#690](https://github.com/astryx-vue/astryx-vue/pull/690)。Button 在调用方 keydown 之后取消自动重复的 Enter，按住 Enter 只算一次（IconButton、ToggleButton 同样生效），补测试
 
 ## 底部抽屉（area:core）
 
@@ -155,78 +186,122 @@
 
 - [x] [`63b6b254f`](https://github.com/meta/astryx/commit/63b6b254f) docs(Kbd): don't place Kbd inside a Tooltip; write the shortcut in the tooltip's text (#12379)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`5521d250c`](https://github.com/meta/astryx/commit/5521d250c) chore: land batch 101 (1 pull requests) (#13064)
-- [ ] [`16fde59f7`](https://github.com/meta/astryx/commit/16fde59f7) chore: land batch 103 (1 pull requests) (#13068)
-- [ ] [`f58e64459`](https://github.com/meta/astryx/commit/f58e64459) [Component Audit] NavIcon: docs name the headings it belongs in and who decides what its icon announces (#12067)
-- [ ] [`ab882aaa4`](https://github.com/meta/astryx/commit/ab882aaa4) chore: land batch 104 (1 pull requests) (#13071)
-- [ ] [`1f5f1cb77`](https://github.com/meta/astryx/commit/1f5f1cb77) chore: land batch 106 (1 pull requests) (#13080)
-- [ ] [`de3e9ff26`](https://github.com/meta/astryx/commit/de3e9ff26) chore: land batch 109 (1 pull requests) (#13098)
-- [ ] [`aeedc8d72`](https://github.com/meta/astryx/commit/aeedc8d72) chore: land batch 108 (3 pull requests) (#13097)
-- [ ] [`fd968d342`](https://github.com/meta/astryx/commit/fd968d342) chore: land batch 113 (1 pull requests) (#13111)
-- [ ] [`938dbc46e`](https://github.com/meta/astryx/commit/938dbc46e) chore: land batch 112 (1 pull requests) (#13110)
+- [x] [`5521d250c`](https://github.com/meta/astryx/commit/5521d250c) chore: land batch 101 (1 pull requests) (#13064)
+  - 不适用：search 里家族根节点领先部件（rootLeads、weakRootsOf）这套排序机制在我们的 query.ts 里不存在，本条只是在它上面加限制
+- [x] [`16fde59f7`](https://github.com/meta/astryx/commit/16fde59f7) chore: land batch 103 (1 pull requests) (#13068)
+  - 不适用：上游主题编辑器与 theme build 的损坏安装报错（ERR_DEP_MISSING、missing-dependency），我们的 CLI 没有这些命令和依赖
+- [x] [`f58e64459`](https://github.com/meta/astryx/commit/f58e64459) [Component Audit] NavIcon: docs name the headings it belongs in and who decides what its icon announces (#12067)
+  - 不适用：只改上游搜索卡片数据 _cards.json（NavIcon 文档措辞），我们的搜索直接读 catalog，文档措辞归导航族
+- [x] [`ab882aaa4`](https://github.com/meta/astryx/commit/ab882aaa4) chore: land batch 104 (1 pull requests) (#13071)
+  - 不适用：上游 doctor 对项目集成加载失败、组件替换与 integration 警告的处理，只服务上游集成管理器，我们没有集成机制
+- [x] [`1f5f1cb77`](https://github.com/meta/astryx/commit/1f5f1cb77) chore: land batch 106 (1 pull requests) (#13080)
+  - 不适用：只服务上游 swizzle（源码拷贝）命令的模块图与记录读取
+- [x] [`de3e9ff26`](https://github.com/meta/astryx/commit/de3e9ff26) chore: land batch 109 (1 pull requests) (#13098)
+  - 不适用：上游 doctor 对项目集成加载失败、组件替换与 integration 警告的处理，只服务上游集成管理器，我们没有集成机制
+- [x] [`aeedc8d72`](https://github.com/meta/astryx/commit/aeedc8d72) chore: land batch 108 (3 pull requests) (#13097)
+  - 不适用：上游 doctor/render/export 用 TypeScript 读 React JSX 页面检查 Core 属性名并渲染，我们没有 render 命令也不检查 React 页面
+- [x] [`fd968d342`](https://github.com/meta/astryx/commit/fd968d342) chore: land batch 113 (1 pull requests) (#13111)
+  - 不适用：上游 hook 命令（给 Claude Code 钩子注入属性文档），我们的 CLI 没有该命令
+- [x] [`938dbc46e`](https://github.com/meta/astryx/commit/938dbc46e) chore: land batch 112 (1 pull requests) (#13110)
+  - 已移植：[#687](https://github.com/astryx-vue/astryx-vue/pull/687)。三个词以上的名称，查询逐词写出且至多拼错一个词（首字母不变）时领先，compoundNameScore 新增容错并补测试
 - [x] [`93c91a7cb`](https://github.com/meta/astryx/commit/93c91a7cb) test(cli): keep the packed-gather-cache CLI from installing the published Core in the background (#13136)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`135af1314`](https://github.com/meta/astryx/commit/135af1314) chore: land batch 119 (1 pull requests) (#13149)
-- [ ] [`7c777550b`](https://github.com/meta/astryx/commit/7c777550b) chore: land batch 107 (5 pull requests) (#13083)
-- [ ] [`bafaeba61`](https://github.com/meta/astryx/commit/bafaeba61) chore: land batch 121 (1 pull requests) (#13162)
-- [ ] [`51d94100f`](https://github.com/meta/astryx/commit/51d94100f) chore: land batch 118 (1 pull requests) (#13140)
-- [ ] [`d24135bde`](https://github.com/meta/astryx/commit/d24135bde) chore: land batch 120 (2 pull requests) (#13161)
-- [ ] [`982c1f38e`](https://github.com/meta/astryx/commit/982c1f38e) chore: land batch 122 (1 pull requests) (#13163)
+- [x] [`135af1314`](https://github.com/meta/astryx/commit/135af1314) chore: land batch 119 (1 pull requests) (#13149)
+  - 不适用：上游图标集（icon sets）与图标查找命令（experimental icon、icon-index、图标集校验），我们没有这些命令，图标是 Icon 组件加搜索关键词
+- [x] [`7c777550b`](https://github.com/meta/astryx/commit/7c777550b) chore: land batch 107 (5 pull requests) (#13083)
+  - 不适用：上游实验性主题编辑器（experimental theme editor 的 how/set/show/undo、调色板生成、预览渲染与检查），我们的 theme 命令只列内置主题，没有这套能力
+- [x] [`bafaeba61`](https://github.com/meta/astryx/commit/bafaeba61) chore: land batch 121 (1 pull requests) (#13162)
+  - 不适用：上游图标集（icon sets）与图标查找命令（experimental icon、icon-index、图标集校验），我们没有这些命令，图标是 Icon 组件加搜索关键词
+- [x] [`51d94100f`](https://github.com/meta/astryx/commit/51d94100f) chore: land batch 118 (1 pull requests) (#13140)
+  - 已移植：[#687](https://github.com/astryx-vue/astryx-vue/pull/687)。未知命令只提示拼写相近（1 到 2 个编辑，交换算一次）的命令，其余指向帮助而不再列出全部命令，icons 指向 docs guide/icons；update 早已指向 upgrade，补测试
+- [x] [`d24135bde`](https://github.com/meta/astryx/commit/d24135bde) chore: land batch 120 (2 pull requests) (#13161)
+  - 不适用：上游实验性主题编辑器（experimental theme editor 的 how/set/show/undo、调色板生成、预览渲染与检查），我们的 theme 命令只列内置主题，没有这套能力
+- [x] [`982c1f38e`](https://github.com/meta/astryx/commit/982c1f38e) chore: land batch 122 (1 pull requests) (#13163)
+  - 不适用：上游 doctor/render/export 用 TypeScript 读 React JSX 页面检查 Core 属性名并渲染，我们没有 render 命令也不检查 React 页面
 - [x] [`77097e339`](https://github.com/meta/astryx/commit/77097e339) chore: land batch 124 (1 pull requests) (#13165)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`bd7b188a8`](https://github.com/meta/astryx/commit/bd7b188a8) chore: land batch 125 (1 pull requests) (#13166)
-- [ ] [`f31af8015`](https://github.com/meta/astryx/commit/f31af8015) chore: land batch 127 (1 pull requests) (#13177)
-- [ ] [`7ee32e5f8`](https://github.com/meta/astryx/commit/7ee32e5f8) chore: land batch 126 (1 pull requests) (#13173)
-- [ ] [`eafcbfe61`](https://github.com/meta/astryx/commit/eafcbfe61) chore: land batch 131 (2 pull requests) (#13189)
+- [x] [`bd7b188a8`](https://github.com/meta/astryx/commit/bd7b188a8) chore: land batch 125 (1 pull requests) (#13166)
+  - 不适用：上游实验性主题编辑器（experimental theme editor 的 how/set/show/undo、调色板生成、预览渲染与检查），我们的 theme 命令只列内置主题，没有这套能力
+- [x] [`f31af8015`](https://github.com/meta/astryx/commit/f31af8015) chore: land batch 127 (1 pull requests) (#13177)
+  - 不适用：纯性能优化（上游词法搜索器按词预算、复合名只访问可能命名的片段），不改结果，我们的评分器规模小没有对应热点
+- [x] [`7ee32e5f8`](https://github.com/meta/astryx/commit/7ee32e5f8) chore: land batch 126 (1 pull requests) (#13173)
+  - 不适用：上游实验性主题编辑器（experimental theme editor 的 how/set/show/undo、调色板生成、预览渲染与检查），我们的 theme 命令只列内置主题，没有这套能力
+- [x] [`eafcbfe61`](https://github.com/meta/astryx/commit/eafcbfe61) chore: land batch 131 (2 pull requests) (#13189)
+  - 不适用：上游实验性主题编辑器（experimental theme editor 的 how/set/show/undo、调色板生成、预览渲染与检查），我们的 theme 命令只列内置主题，没有这套能力
 - [x] [`b0f2ca7fd`](https://github.com/meta/astryx/commit/b0f2ca7fd) test(cli): one helper removes the background Core step from test CLI copies (#13157)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`96c180617`](https://github.com/meta/astryx/commit/96c180617) test(cli): packed-search-catalog's CLI runs install from an offline registry (#13158)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`08a1c09ee`](https://github.com/meta/astryx/commit/08a1c09ee) chore: land batch 135 (1 pull requests) (#13221)
-- [ ] [`00c318190`](https://github.com/meta/astryx/commit/00c318190) chore: land batch 136 (2 pull requests) (#13236)
-- [ ] [`70bc14918`](https://github.com/meta/astryx/commit/70bc14918) chore: land batch 138 (4 pull requests) (#13249)
-- [ ] [`3d313c666`](https://github.com/meta/astryx/commit/3d313c666) chore: land batch 139 (2 pull requests) (#13258)
-- [ ] [`2b726d3c7`](https://github.com/meta/astryx/commit/2b726d3c7) chore: land batch fe-theme-2 (7 pull requests) (#13226)
-- [ ] [`e4fa4895f`](https://github.com/meta/astryx/commit/e4fa4895f) chore: land batch 140 (1 pull requests) (#13291)
-- [ ] [`7869990ec`](https://github.com/meta/astryx/commit/7869990ec) chore: land batch 141 (1 pull requests) (#13292)
-- [ ] [`9aab75fbf`](https://github.com/meta/astryx/commit/9aab75fbf) chore: land batch fe-theme-3 (7 pull requests) (#13276)
+- [x] [`08a1c09ee`](https://github.com/meta/astryx/commit/08a1c09ee) chore: land batch 135 (1 pull requests) (#13221)
+  - 不适用：上游 agent 块里 experimental export 单文件分享那一行，我们没有 export 命令
+- [x] [`00c318190`](https://github.com/meta/astryx/commit/00c318190) chore: land batch 136 (2 pull requests) (#13236)
+  - 不适用：纯性能优化（上游词法搜索器按词预算、复合名只访问可能命名的片段），不改结果，我们的评分器规模小没有对应热点
+- [x] [`70bc14918`](https://github.com/meta/astryx/commit/70bc14918) chore: land batch 138 (4 pull requests) (#13249)
+  - 已移植：[#687](https://github.com/astryx-vue/astryx-vue/pull/687)。回退到帮助时保留已输入的 --json；项目 package.json 脚本同名的提示我们没有对应能力，未做
+- [x] [`3d313c666`](https://github.com/meta/astryx/commit/3d313c666) chore: land batch 139 (2 pull requests) (#13258)
+  - 不适用：上游「每词都命中」档位对非文档条目要求两个强词，以及 theme build 读 package.json 名字缓存；我们的评分没有这一档位，也没有 theme build
+- [x] [`2b726d3c7`](https://github.com/meta/astryx/commit/2b726d3c7) chore: land batch fe-theme-2 (7 pull requests) (#13226)
+  - 不适用：上游实验性主题编辑器（experimental theme editor 的 how/set/show/undo、调色板生成、预览渲染与检查），我们的 theme 命令只列内置主题，没有这套能力
+- [x] [`e4fa4895f`](https://github.com/meta/astryx/commit/e4fa4895f) chore: land batch 140 (1 pull requests) (#13291)
+  - 不适用：只改上游 unknown-command 的文件头注释与发版说明，行为已随 51d94100f 对齐
+- [x] [`7869990ec`](https://github.com/meta/astryx/commit/7869990ec) chore: land batch 141 (1 pull requests) (#13292)
+  - 不适用：上游 theme build 的文档（.modules 目录）与 --check 对主题家族成员行的处理，我们没有 theme build
+- [x] [`9aab75fbf`](https://github.com/meta/astryx/commit/9aab75fbf) chore: land batch fe-theme-3 (7 pull requests) (#13276)
+  - 不适用：上游实验性主题编辑器（experimental theme editor 的 how/set/show/undo、调色板生成、预览渲染与检查），我们的 theme 命令只列内置主题，没有这套能力
 - [x] [`67b821f39`](https://github.com/meta/astryx/commit/67b821f39) [Component Audit] PowerSearch: docs describe each prop once and correctly, and name the field's parts (#13094)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`30e7021ff`](https://github.com/meta/astryx/commit/30e7021ff) chore: land batch 142 (2 pull requests) (#13318)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`66b90a5c1`](https://github.com/meta/astryx/commit/66b90a5c1) test(cli): the stopped-request test waits for the server's close (#13056)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`98c4c6db7`](https://github.com/meta/astryx/commit/98c4c6db7) chore: land batch 144 (2 pull requests) (#13353)
-- [ ] [`7916ed572`](https://github.com/meta/astryx/commit/7916ed572) chore: land batch fe-theme-4 (9 pull requests) (#13315)
+- [x] [`98c4c6db7`](https://github.com/meta/astryx/commit/98c4c6db7) chore: land batch 144 (2 pull requests) (#13353)
+  - 不适用：上游命令在 Core 未构建时的自动构建（ensure-core-built），只服务上游仓库内开发
+- [x] [`7916ed572`](https://github.com/meta/astryx/commit/7916ed572) chore: land batch fe-theme-4 (9 pull requests) (#13315)
+  - 不适用：上游实验性主题编辑器（experimental theme editor 的 how/set/show/undo、调色板生成、预览渲染与检查），我们的 theme 命令只列内置主题，没有这套能力
 - [x] [`b620a1040`](https://github.com/meta/astryx/commit/b620a1040) fix(cli): the IDE template's History entries use a clock Icon, not a hand-drawn dot (#11556)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`ba566d7b2`](https://github.com/meta/astryx/commit/ba566d7b2) chore: land batch fe-theme-5 (8 pull requests) (#13377)
+- [x] [`ba566d7b2`](https://github.com/meta/astryx/commit/ba566d7b2) chore: land batch fe-theme-5 (8 pull requests) (#13377)
+  - 不适用：上游实验性主题编辑器（experimental theme editor 的 how/set/show/undo、调色板生成、预览渲染与检查），我们的 theme 命令只列内置主题，没有这套能力
 - [x] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`9980c381d`](https://github.com/meta/astryx/commit/9980c381d) chore: land batch 149 (1 pull requests) (#13419)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`2cfb4d422`](https://github.com/meta/astryx/commit/2cfb4d422) fix(cli): the official package list is derived when the CLI is packed, so a Lab component needs no CLI edit (#13122)
-- [ ] [`b8e1516d4`](https://github.com/meta/astryx/commit/b8e1516d4) fix(cli): a rendered file's note tells an offline reader to install the CLI first (#12977)
-- [ ] [`2d84baba4`](https://github.com/meta/astryx/commit/2d84baba4) chore: land batch fe-theme-6 (13 pull requests) (#13412)
-- [ ] [`b660bba92`](https://github.com/meta/astryx/commit/b660bba92) chore: land batch 152 (1 pull requests) (#13465)
+- [x] [`2cfb4d422`](https://github.com/meta/astryx/commit/2cfb4d422) fix(cli): the official package list is derived when the CLI is packed, so a Lab component needs no CLI edit (#13122)
+  - 不适用：上游 discover 命令的官方包列表在打包时派生，我们没有 discover
+- [x] [`b8e1516d4`](https://github.com/meta/astryx/commit/b8e1516d4) fix(cli): a rendered file's note tells an offline reader to install the CLI first (#12977)
+  - 不适用：上游 render 命令的文件头说明与包解析钩子，我们没有 render
+- [x] [`2d84baba4`](https://github.com/meta/astryx/commit/2d84baba4) chore: land batch fe-theme-6 (13 pull requests) (#13412)
+  - 不适用：上游实验性主题编辑器（experimental theme editor 的 how/set/show/undo、调色板生成、预览渲染与检查），我们的 theme 命令只列内置主题，没有这套能力
+- [x] [`b660bba92`](https://github.com/meta/astryx/commit/b660bba92) chore: land batch 152 (1 pull requests) (#13465)
+  - 不适用：上游 render 命令的文件头说明与包解析钩子，我们没有 render
 - [x] [`420408d5f`](https://github.com/meta/astryx/commit/420408d5f) docs(Toast): the card's doc marks isAutoHide and autoHideDuration required, and the show-only options leave its table (#13259)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`7f31956e9`](https://github.com/meta/astryx/commit/7f31956e9) fix(cli): the theme preview gives each part the callbacks its doc requires (#13279)
-- [ ] [`f8e8066de`](https://github.com/meta/astryx/commit/f8e8066de) chore: land batch 154 (1 pull requests) (#13467)
+- [x] [`7f31956e9`](https://github.com/meta/astryx/commit/7f31956e9) fix(cli): the theme preview gives each part the callbacks its doc requires (#13279)
+  - 不适用：上游实验性主题编辑器（experimental theme editor 的 how/set/show/undo、调色板生成、预览渲染与检查），我们的 theme 命令只列内置主题，没有这套能力
+- [x] [`f8e8066de`](https://github.com/meta/astryx/commit/f8e8066de) chore: land batch 154 (1 pull requests) (#13467)
+  - 不适用：上游 docs 路由跳级建议只对多级文档树有意义，我们的 docs 话题是扁平的 guide/xxx 共 37 个，没有跳级
 - [x] [`82d60eb91`](https://github.com/meta/astryx/commit/82d60eb91) test(cli): name a process id no machine can run in the damaged step record temp-file case (#12117)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`8609d5300`](https://github.com/meta/astryx/commit/8609d5300) chore: land batch 156 (1 pull requests) (#13482)
-- [ ] [`1da637df2`](https://github.com/meta/astryx/commit/1da637df2) chore: land batch fe-theme-7 (18 pull requests) (#13470)
-- [ ] [`7c5f10a0f`](https://github.com/meta/astryx/commit/7c5f10a0f) chore: land batch 157 (1 pull requests) (#13485)
-- [ ] [`1a9768400`](https://github.com/meta/astryx/commit/1a9768400) chore: land batch 158 (1 pull requests) (#13487)
-- [ ] [`7c5d6b396`](https://github.com/meta/astryx/commit/7c5d6b396) chore: land batch 160 (2 pull requests) (#13491)
+- [x] [`8609d5300`](https://github.com/meta/astryx/commit/8609d5300) chore: land batch 156 (1 pull requests) (#13482)
+  - 不适用：上游图标集（icon sets）与图标查找命令（experimental icon、icon-index、图标集校验），我们没有这些命令，图标是 Icon 组件加搜索关键词
+- [x] [`1da637df2`](https://github.com/meta/astryx/commit/1da637df2) chore: land batch fe-theme-7 (18 pull requests) (#13470)
+  - 不适用：上游实验性主题编辑器（experimental theme editor 的 how/set/show/undo、调色板生成、预览渲染与检查），我们的 theme 命令只列内置主题，没有这套能力
+- [x] [`7c5f10a0f`](https://github.com/meta/astryx/commit/7c5f10a0f) chore: land batch 157 (1 pull requests) (#13485)
+  - 不适用：上游图标集（icon sets）与图标查找命令（experimental icon、icon-index、图标集校验），我们没有这些命令，图标是 Icon 组件加搜索关键词
+- [x] [`1a9768400`](https://github.com/meta/astryx/commit/1a9768400) chore: land batch 158 (1 pull requests) (#13487)
+  - 不适用：上游图标集（icon sets）与图标查找命令（experimental icon、icon-index、图标集校验），我们没有这些命令，图标是 Icon 组件加搜索关键词
+- [x] [`7c5d6b396`](https://github.com/meta/astryx/commit/7c5d6b396) chore: land batch 160 (2 pull requests) (#13491)
+  - 不适用：上游组件查找未命中时补建议「只有家族文档、没有同名组件文件」的目录，我们的建议来自 catalog 记录，没有这类目录
 - [x] [`e489e6fac`](https://github.com/meta/astryx/commit/e489e6fac) TEST: Cover the failed-install memory that keeps offline runs from re… (#11714)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`673377394`](https://github.com/meta/astryx/commit/673377394) chore: land batch 161 (1 pull requests) (#13497)
-- [ ] [`1a72fa650`](https://github.com/meta/astryx/commit/1a72fa650) chore: land batch 164 (1 pull requests) (#13508)
+- [x] [`673377394`](https://github.com/meta/astryx/commit/673377394) chore: land batch 161 (1 pull requests) (#13497)
+  - 不适用：上游图标集（icon sets）与图标查找命令（experimental icon、icon-index、图标集校验），我们没有这些命令，图标是 Icon 组件加搜索关键词
+- [x] [`1a72fa650`](https://github.com/meta/astryx/commit/1a72fa650) chore: land batch 164 (1 pull requests) (#13508)
+  - 不适用：上游图标集（icon sets）与图标查找命令（experimental icon、icon-index、图标集校验），我们没有这些命令，图标是 Icon 组件加搜索关键词
 - [x] [`32556bb8b`](https://github.com/meta/astryx/commit/32556bb8b) fix(docsite): add footer destinations to the SideNav showcase (#11267)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`493edb923`](https://github.com/meta/astryx/commit/493edb923) fix(cli): theme build --check ignores the command on each member line of a theme family (#11542)
+- [x] [`493edb923`](https://github.com/meta/astryx/commit/493edb923) fix(cli): theme build --check ignores the command on each member line of a theme family (#11542)
+  - 不适用：上游 theme build 的文档（.modules 目录）与 --check 对主题家族成员行的处理，我们没有 theme build
 - [ ] [`f202288e9`](https://github.com/meta/astryx/commit/f202288e9) docs(cli): add the visualization namespace and a data-colors guide (#12203)
 - [ ] [`b72692796`](https://github.com/meta/astryx/commit/b72692796) refactor(Table): row plugins publish row state, and Table alone writes the row fill (#13472)
 - [x] [`df0209b08`](https://github.com/meta/astryx/commit/df0209b08) perf(theme): an adaptation's token block selects the scope root by its theme attribute (#12679)
@@ -1227,52 +1302,80 @@
 
 ### v0.7.18
 
-- [ ] [`77a11ae0d`](https://github.com/meta/astryx/commit/77a11ae0d) docs(Table): on a phone, floors scroll sideways; a List below a breakpoint reads better (#13072)
-- [ ] [`b9329f65a`](https://github.com/meta/astryx/commit/b9329f65a) chore: land batch 110 (1 pull requests) (#13101)
-- [ ] [`4a1bc36c4`](https://github.com/meta/astryx/commit/4a1bc36c4) chore: land batch 114 (1 pull requests) (#13113)
-- [ ] [`9a11c3ca1`](https://github.com/meta/astryx/commit/9a11c3ca1) perf(Table): pinned offsets are computed once per column list, not once per cell (#11893)
+- [x] [`77a11ae0d`](https://github.com/meta/astryx/commit/77a11ae0d) docs(Table): on a phone, floors scroll sideways; a List below a breakpoint reads better (#13072)
+  - 已移植：[#688](https://github.com/astryx-vue/astryx-vue/pull/688)。Table 文档补上列宽下限超过屏幕时手机上横向滚动、手机为主的页面在断点下改用 List，用 CSS display 切换（中英）
+- [x] [`b9329f65a`](https://github.com/meta/astryx/commit/b9329f65a) chore: land batch 110 (1 pull requests) (#13101)
+  - 已移植：[#688](https://github.com/astryx-vue/astryx-vue/pull/688)。文档改为状态列用 StatusDot 配 Text，新增「避免每格一个实心 Badge」，renderCell 注释同步
+- [x] [`4a1bc36c4`](https://github.com/meta/astryx/commit/4a1bc36c4) chore: land batch 114 (1 pull requests) (#13113)
+  - 已移植：[#688](https://github.com/astryx-vue/astryx-vue/pull/688)。断点取主题 md（默认 768px，@media (not (min-width: 768px))），列宽下限只是最小值，中文同步写
+- [x] [`9a11c3ca1`](https://github.com/meta/astryx/commit/9a11c3ca1) perf(Table): pinned offsets are computed once per column list, not once per cell (#11893)
+  - 已移植：[#688](https://github.com/astryx-vue/astryx-vue/pull/688)。useTableStickyColumns 按列数组缓存固定列偏移，一次渲染只算一次，补测试
 - [x] [`95e6dea44`](https://github.com/meta/astryx/commit/95e6dea44) fix(Table): when only its columns window, a scroll that keeps its columns commits nothing (#11844)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`70bc14918`](https://github.com/meta/astryx/commit/70bc14918) chore: land batch 138 (4 pull requests) (#13249)
-- [ ] [`95dd7cd7f`](https://github.com/meta/astryx/commit/95dd7cd7f) perf(core): a cut label's tooltip and its measurement load after the first paint (#12443)
-- [ ] [`b3cb0beea`](https://github.com/meta/astryx/commit/b3cb0beea) chore: land batch 145 (1 pull requests) (#13364)
+- [x] [`70bc14918`](https://github.com/meta/astryx/commit/70bc14918) chore: land batch 138 (4 pull requests) (#13249)
+  - 已移植：[#688](https://github.com/astryx-vue/astryx-vue/pull/688)。Table 部分：手机上用一个带 hasDividers 的 List，不是每项一张 Card（中英文档）
+- [x] [`95dd7cd7f`](https://github.com/meta/astryx/commit/95dd7cd7f) perf(core): a cut label's tooltip and its measurement load after the first paint (#12443)
+  - Vue 版已有：useCutTextOnKeyboardFocus 只在键盘聚焦那一刻测量，平时不量；isSuppressed 只有 Button 传，表头不让位给调用方提示；分包延迟加载属 React 打包边界
+- [x] [`b3cb0beea`](https://github.com/meta/astryx/commit/b3cb0beea) chore: land batch 145 (1 pull requests) (#13364)
+  - 已移植：[#688](https://github.com/astryx-vue/astryx-vue/pull/688)。文档写明打开一行详情的两种受支持做法：主单元格里的 Link/Button，或 useTableRowExpansion 加 hasRowClickExpansion
 - [x] [`1d99135a6`](https://github.com/meta/astryx/commit/1d99135a6) test(Table): the rows-and-columns focus test reports the scroll again before reading rows (#12529)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`82231bc0f`](https://github.com/meta/astryx/commit/82231bc0f) fix(Table): a sortable column whose header holds its own control warns in development (#12437)
-- [ ] [`01e916db7`](https://github.com/meta/astryx/commit/01e916db7) fix(Table): a truncating header carries no native title (#13109)
-- [ ] [`4c3bcab99`](https://github.com/meta/astryx/commit/4c3bcab99) perf(Table): a default cell measures its truncation on first hover or focus (#11933)
-- [ ] [`fdf9bbcc4`](https://github.com/meta/astryx/commit/fdf9bbcc4) docs(Table): the windowing warning names a custom renderCell column and what stays windowed (#13175)
+- [x] [`82231bc0f`](https://github.com/meta/astryx/commit/82231bc0f) fix(Table): a sortable column whose header holds its own control warns in development (#12437)
+  - 已移植：[#688](https://github.com/astryx-vue/astryx-vue/pull/688)。可排序列的表头里有控件时开发环境按列警告一次（sortHeaderControl.ts），文档加「避免」，补测试
+- [x] [`01e916db7`](https://github.com/meta/astryx/commit/01e916db7) fix(Table): a truncating header carries no native title (#13109)
+  - Vue 版已有：Vue 的表头从来不渲染原生 title（TableData.vue、TableHeaderCell.vue），截短标题只靠键盘焦点提示
+- [x] [`4c3bcab99`](https://github.com/meta/astryx/commit/4c3bcab99) perf(Table): a default cell measures its truncation on first hover or focus (#11933)
+  - Vue 版已有：Vue 默认单元格（TableDataRenderers.ts 的 CellContent）输出纯文字，挂载时不做截断测量和观察
+- [x] [`fdf9bbcc4`](https://github.com/meta/astryx/commit/fdf9bbcc4) docs(Table): the windowing warning names a custom renderCell column and what stays windowed (#13175)
+  - 已移植：[#688](https://github.com/astryx-vue/astryx-vue/pull/688)。行窗口化被自定义 renderCell 列挡住时警告点名该列并说明哪些列照样窗口化；行状态列登记自己的原因；行虚拟化文档补「哪些列照样窗口化」，补测试
 - [x] [`31edb22a1`](https://github.com/meta/astryx/commit/31edb22a1) fix(core): a truncating Table loads its cut-heading module after the first paint (#13385)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`c01997d35`](https://github.com/meta/astryx/commit/c01997d35) docs(spec): row windowing's record states it is released in 0.7.12 (#13509)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`77f7f3597`](https://github.com/meta/astryx/commit/77f7f3597) fix(Table): a row expansion toggle re-renders no other row (#13359)
+- [x] [`77f7f3597`](https://github.com/meta/astryx/commit/77f7f3597) fix(Table): a row expansion toggle re-renders no other row (#13359)
+  - Vue 版已有：Vue 的单元格组件 props 不变就不重渲染，切换只重算行补丁；展开行的分隔线让给面板已由 tr[data-expanded] 的 CSS 处理（table.css），服务端渲染也带
 - [x] [`4b910f2c7`](https://github.com/meta/astryx/commit/4b910f2c7) test(Table): the release proof times column windowing (#11962)
   - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
-- [ ] [`b72692796`](https://github.com/meta/astryx/commit/b72692796) refactor(Table): row plugins publish row state, and Table alone writes the row fill (#13472)
-- [ ] [`425b81087`](https://github.com/meta/astryx/commit/425b81087) fix(core): on a right-to-left page, a cut Latin label keeps its start in Button, SegmentedControl and a plain-text Table heading (#13413)
-- [ ] [`fca850888`](https://github.com/meta/astryx/commit/fca850888) perf(Table): a collapsed expansion chevron has no positioned box at rest (#13455)
+- [x] [`b72692796`](https://github.com/meta/astryx/commit/b72692796) refactor(Table): row plugins publish row state, and Table alone writes the row fill (#13472)
+  - Vue 版已有：Vue 的行底色只由 table.css 按 aria-selected/data-selected 写，选择插件不直接写底色，不存在多个写入方竞争
+- [x] [`425b81087`](https://github.com/meta/astryx/commit/425b81087) fix(core): on a right-to-left page, a cut Latin label keeps its start in Button, SegmentedControl and a plain-text Table heading (#13413)
+  - 已移植：[#688](https://github.com/astryx-vue/astryx-vue/pull/688)。Table 部分：截短的纯文字表头（含手写模式的 TableHeaderCell）在自己的盒子里截并带文字方向，Button/SegmentedControl 部分归 button 族
+- [x] [`fca850888`](https://github.com/meta/astryx/commit/fca850888) perf(Table): a collapsed expansion chevron has no positioned box at rest (#13455)
+  - 已移植：[#688](https://github.com/astryx-vue/astryx-vue/pull/688)。展开箭头的图标盒静止时不定位、不变换，图标由浮动的 flex 盒居中，补 CSS 测试
 - [x] [`9c275fcb4`](https://github.com/meta/astryx/commit/9c275fcb4) test(Table): count only the fresh table's own Tooltip loads (#13563)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`0474f4c09`](https://github.com/meta/astryx/commit/0474f4c09) fix(Table): a cut Latin label in a sortable heading keeps its start on a right-to-left page (#13578)
-- [ ] [`5fed5e922`](https://github.com/meta/astryx/commit/5fed5e922) fix(Table): a resizable plain-text heading cuts its label in its own column, and a cut Latin label keeps its start on a right-to-left page (#13611)
-- [ ] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
+- [x] [`0474f4c09`](https://github.com/meta/astryx/commit/0474f4c09) fix(Table): a cut Latin label in a sortable heading keeps its start on a right-to-left page (#13578)
+  - 已移植：[#688](https://github.com/astryx-vue/astryx-vue/pull/688)。可排序表头的标题同样带 cutTextDirection 的方向，补测试
+- [x] [`5fed5e922`](https://github.com/meta/astryx/commit/5fed5e922) fix(Table): a resizable plain-text heading cuts its label in its own column, and a cut Latin label keeps its start on a right-to-left page (#13611)
+  - 已移植：[#688](https://github.com/astryx-vue/astryx-vue/pull/688)。Vue 可拖宽表头本来就在 .astryx-table__header-label 自己的盒子里截断，这里补上方向；CSS 加 match-parent 对齐
+- [x] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
+  - 已移植：[#688](https://github.com/astryx-vue/astryx-vue/pull/688)。Table 部分：新增 cutTextDirection，只有一种文字时取那种文字的方向，希伯来文、阿拉伯文标题在左到右页面也保留开头；其余组件归各自族
 - [x] [`5bf1e0adc`](https://github.com/meta/astryx/commit/5bf1e0adc) fix(core): names built from a node's text keep inline markup's words whole (#13710)
   - 不适用：只改上游测试（自动初筛）
 - [ ] [`c46deaa0f`](https://github.com/meta/astryx/commit/c46deaa0f) feat(Icon, List): a drag icon; the reorder handle is its grip alone, with a 24px target (#11445)
-- [ ] [`d7c7aa428`](https://github.com/meta/astryx/commit/d7c7aa428) perf(Table): a Table that does not window its rows loads no windowing code (#13791)
-- [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
-- [ ] [`afa53dafa`](https://github.com/meta/astryx/commit/afa53dafa) fix(TableSelectionToolbar): the selected count is announced as it changes (#13811)
+  - 暂缓：只是在 useTableRowStatus 文档的图标名清单里加 drag，Vue 版 Icon 还没有 drag 图标（归 Icon/List 族），等它加上再补清单
+- [x] [`d7c7aa428`](https://github.com/meta/astryx/commit/d7c7aa428) perf(Table): a Table that does not window its rows loads no windowing code (#13791)
+  - 不适用：上游把行窗口化代码挪到 rows 能力对象里按需加载，属 React 打包边界；Vue 的窗口化由插件开关在运行时启用，没有对应的首屏分包
+- [x] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
+  - Vue 版已有：table.css 在 prefers-reduced-motion 下已去掉展开箭头的 transform 过渡；主题的 reducedMotion always 标记上游也还是内部、没有主题能设
+- [x] [`afa53dafa`](https://github.com/meta/astryx/commit/afa53dafa) fix(TableSelectionToolbar): the selected count is announced as it changes (#13811)
+  - 已移植：[#688](https://github.com/astryx-vue/astryx-vue/pull/688)。TableSelectionToolbar 的选中计数出现或变化时礼貌播报，一批改动只念最后的计数，页面加载时已有的不念；announceRenderedText 加 hasReplace 和 trigger，补测试
 - [ ] [`5edeaa854`](https://github.com/meta/astryx/commit/5edeaa854) feat(lab): virtualize both axes in Table Infinity (#13822)
+  - 暂缓：useTableInfinityVirtualization 要让 Table 接受外部给的两轴窗口（tableProps 注入行列切片和占位）并自绘可键盘操作的滚动条、超出浏览器布局上限的有界滚动，Vue Table 还没有接外部窗口的入口，体量大，单独做
 - [x] [`7e39a8a2a`](https://github.com/meta/astryx/commit/7e39a8a2a) test(Table): the infinite-loading story finishes rendering after its automatic loads settle (#13985)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`3832cdc5e`](https://github.com/meta/astryx/commit/3832cdc5e) test(lab): showcase two-axis Table Infinity scrolling (#13823)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`8f71ddf3a`](https://github.com/meta/astryx/commit/8f71ddf3a) refactor(Table): the runtime context says whether the Table windows, not the seed height (#11005)
-- [ ] [`892a2d734`](https://github.com/meta/astryx/commit/892a2d734) feat(lab): load the children of a tree row when it expands (#14003)
-- [ ] [`bdabdd7c8`](https://github.com/meta/astryx/commit/bdabdd7c8) feat(lab): load a Table row's detail content when it opens (#14002)
-- [ ] [`2999b1585`](https://github.com/meta/astryx/commit/2999b1585) feat(lab): page a Table through numbered server pages (#14000)
-- [ ] [`a56b4f69c`](https://github.com/meta/astryx/commit/a56b4f69c) fix(lab): align useTableServerPagination's loading plugin with the cursor and Relay copies (#14127)
+- [x] [`8f71ddf3a`](https://github.com/meta/astryx/commit/8f71ddf3a) refactor(Table): the runtime context says whether the Table windows, not the seed height (#11005)
+  - 不适用：上游内部重构：运行时 context 改为传是否窗口化而不是首帧高度；Vue 的 TableData 直接从 useTableWindowing 拿 hasBlockViewport，没有这个 context
+- [x] [`892a2d734`](https://github.com/meta/astryx/commit/892a2d734) feat(lab): load the children of a tree row when it expands (#14003)
+  - 已移植：[#692](https://github.com/astryx-vue/astryx-vue/pull/692)。新增 lab useTableTreeDataSource：展开时加载子行，加载行和错误行、重试焦点回到展开按钮、空结果焦点留在格子里，配测试和中英文档
+- [x] [`bdabdd7c8`](https://github.com/meta/astryx/commit/bdabdd7c8) feat(lab): load a Table row's detail content when it opens (#14002)
+  - 已移植：[#692](https://github.com/astryx-vue/astryx-vue/pull/692)。新增 lab useTableRowExpansionDataSource：面板打开时加载内容，加载、失败重试、resetKey 重新加载、收起中止，配测试和中英文档
+- [x] [`2999b1585`](https://github.com/meta/astryx/commit/2999b1585) feat(lab): page a Table through numbered server pages (#14000)
+  - 已移植：[#692](https://github.com/astryx-vue/astryx-vue/pull/692)。新增 lab useTableServerPagination：编号分页、加载期间 busy、行变淡 inert、控件停用加小圈、播报、占位行、失败重试、总数缩小回到最后一页，配测试和中英文档
+- [x] [`a56b4f69c`](https://github.com/meta/astryx/commit/a56b4f69c) fix(lab): align useTableServerPagination's loading plugin with the cursor and Relay copies (#14127)
+  - 已移植：[#692](https://github.com/astryx-vue/astryx-vue/pull/692)。小圈放在控件两侧常驻的位置里，控件不挪动；选每页条数只按新条数加载一次第 1 页，已含在 useTableServerPagination 里并补测试
 
 ## 主题系统与设计变量（area:core）
 
