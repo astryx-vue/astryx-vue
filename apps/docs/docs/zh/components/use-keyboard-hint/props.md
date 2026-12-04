@@ -33,9 +33,9 @@ footer: false
       </tr>
       <tr>
         <td><code>options.isEnabled</code></td>
-        <td><code>boolean</code></td>
+        <td><code>MaybeRefOrGetter&lt;boolean&gt;</code></td>
         <td><code>true</code></td>
-        <td>是否启用提示。某处不想提示时（例如控件被禁用或只读）设为 false。</td>
+        <td>是否启用提示。某处不想提示时（例如控件被禁用或只读）设为 false。传 ref 或 getter 时，变成 false 会马上关掉正开着的提示。</td>
       </tr>
     </tbody>
   </table>

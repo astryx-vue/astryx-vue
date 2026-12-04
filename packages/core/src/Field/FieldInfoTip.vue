@@ -4,6 +4,7 @@ import { computed, onScopeDispose, shallowRef, useId, useTemplateRef, watch } fr
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
 import { useButtonTooltip } from '../Button/useButtonTooltip.js'
 import IconButton from '../IconButton/IconButton.vue'
+import { isolateTextDirection } from '../utils/textDirection.js'
 import FieldIcon from './FieldIcon.vue'
 
 const props = defineProps<{ text: string, type?: FieldStatusType | 'info' }>()
@@ -12,6 +13,8 @@ const anchor = computed(() => button.value?.element ?? null)
 const id = `astryx-field-tooltip-${useId()}`
 const tooltip = useButtonTooltip(computed(() => !!props.text))
 const pinned = shallowRef(false)
+// 右到左页面上，没有右到左字母的状态文字仍按书写顺序显示（`https://` 不会变成 `//:https`）。
+const tooltipText = computed(() => isolateTextDirection(props.text))
 
 function close(): void {
   pinned.value = false
@@ -71,5 +74,5 @@ onScopeDispose(() => {
   >
     <FieldIcon :type="type ?? 'info'" />
   </IconButton>
-  <ButtonTooltip :id="id" :anchor="anchor" :open="tooltip.isOpen.value" :text="text" @pointer-enter="tooltip.onTooltipPointerEnter" @pointer-leave="leave" />
+  <ButtonTooltip :id="id" :anchor="anchor" :open="tooltip.isOpen.value" :text="tooltipText" @pointer-enter="tooltip.onTooltipPointerEnter" @pointer-leave="leave" />
 </template>

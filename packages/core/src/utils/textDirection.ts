@@ -3,11 +3,13 @@
  * @input 组件里装调用方文字的那段内容（字符串、数字，或别的节点）
  * @output textDirection：纯文字里一个从右往左的字母都没有时答 `'ltr'`，
  *   其余情况答 `undefined`，让文字沿用页面方向；cutTextDirection：自己用省略号截短的标签
- *   该用的方向；plainSlotText：插槽内容全是纯文字时拼出的文字
+ *   该用的方向；plainSlotText：插槽内容全是纯文字时拼出的文字；isolateTextDirection：
+ *   和 textDirection 同一判断下给纯文字包上一对从左到右的隔离符
  * @position 内部工具，不从包里导出。InputGroupText 把 textDirection 放在装调用方文字的
  *   元素上，和 `unicode-bidi: isolate` 搭配使用。Badge、Token、Button 这类自己截短标签的
  *   元素用 cutTextDirection，并在同一个元素上加 `CUT_TEXT_PAGE_ALIGN_CLASS`
- *   （styles/cut-text.css），保持页面的对齐
+ *   （styles/cut-text.css），保持页面的对齐。状态气泡（FieldInfoTip）只能交出字符串，
+ *   用 isolateTextDirection
  */
 
 import type { VNode } from 'vue'
@@ -39,6 +41,21 @@ export function textDirection(content: unknown): 'ltr' | undefined {
   if (typeof content !== 'string' && typeof content !== 'number')
     return undefined
   return hasStrongRightToLeft(String(content)) ? undefined : 'ltr'
+}
+
+/** 从左到右隔离（LRI，U+2066）和弹出隔离（PDI，U+2069）。 */
+const LEFT_TO_RIGHT_ISOLATE = '⁦'
+const POP_DIRECTIONAL_ISOLATE = '⁩'
+
+/**
+ * 只能交出一段纯文字、没法给装文字的元素标 `dir` 的地方（例如一个只收字符串的气泡）用：
+ * `textDirection` 答 `'ltr'` 的文字包进一对从左到右的隔离符，等同于套一层 `dir="ltr"` 的 span。
+ * 只改文字的排列顺序，不改对齐。空字符串原样返回。
+ */
+export function isolateTextDirection(text: string): string {
+  return text === '' || textDirection(text) !== 'ltr'
+    ? text
+    : `${LEFT_TO_RIGHT_ISOLATE}${text}${POP_DIRECTIONAL_ISOLATE}`
 }
 
 const LETTER = unicodeRegExp('\\p{Letter}')

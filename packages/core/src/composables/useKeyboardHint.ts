@@ -1,4 +1,4 @@
-import type { Component, ComputedRef, Ref } from 'vue'
+import type { Component, ComputedRef, MaybeRefOrGetter, Ref } from 'vue'
 import { computed, defineComponent, h, onBeforeUnmount, ref, toValue, watch } from 'vue'
 import { pushLayer } from '../layer/dismissStack.js'
 import KeyboardHintView from './KeyboardHint.vue'
@@ -13,8 +13,8 @@ export interface UseKeyboardHintOptions {
    * 时限可能让人没读完就看不到了（WCAG 1.4.13），所以默认不设。
    */
   dismissAfterMs?: number
-  /** 为 false 时这个实例不再提示。 */
-  isEnabled?: boolean
+  /** 为 false 时这个实例不再提示。可以传 ref 或 getter：变成 false 时正开着的提示马上关掉。 */
+  isEnabled?: MaybeRefOrGetter<boolean | undefined>
 }
 
 const ARROW_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
@@ -41,6 +41,10 @@ export function useKeyboardHint(options: UseKeyboardHintOptions = {}): UseKeyboa
   let dismissed = false
   let timer: ReturnType<typeof setTimeout> | undefined
 
+  function isDisabled(): boolean {
+    return toValue(options.isEnabled) === false
+  }
+
   function hide(): void {
     visible.value = false
     if (timer != null) {
@@ -50,7 +54,7 @@ export function useKeyboardHint(options: UseKeyboardHintOptions = {}): UseKeyboa
   }
 
   function show(target: HTMLElement): void {
-    if (dismissed || options.isEnabled === false)
+    if (dismissed || isDisabled())
       return
     anchor.value = target
     visible.value = true
@@ -88,8 +92,14 @@ export function useKeyboardHint(options: UseKeyboardHintOptions = {}): UseKeyboa
     })
   }, { flush: 'post' })
 
+  // 控件变成禁用时焦点还留在它身上，没有 blur 来关提示，这里关掉。
+  watch(isDisabled, (disabled) => {
+    if (disabled && visible.value)
+      hide()
+  })
+
   function onFocus(event: FocusEvent): void {
-    if (dismissed || options.isEnabled === false)
+    if (dismissed || isDisabled())
       return
     const target = event.target
     const current = event.currentTarget

@@ -440,6 +440,32 @@ describe('comments resolved, inline, and host selection', () => {
     expect(onReopenThread).toHaveBeenCalledWith('done')
   })
 
+  it('hands focus to Reopen after a resolve, and back after Reopen', async () => {
+    const isResolved = ref(false)
+    const Host = defineComponent({
+      setup: () => () => h('div', { style: 'height: 600px' }, [
+        h(Comments, {
+          comments: [{ id: 'open', author: OTHER, body: 'Open thread', createdAt: '2026-09-30T19:00:00Z', isResolved: isResolved.value }],
+          currentUser: VIEWER,
+          onResolveThread: () => { isResolved.value = true },
+          onReopenThread: () => { isResolved.value = false },
+        }),
+      ]),
+    })
+    mount(Host, { attachTo: document.body })
+    await settle()
+    const resolve = threadSurface('open').querySelector<HTMLElement>('[data-comment-action="resolve"]')!
+    resolve.focus()
+    resolve.click()
+    await settle()
+    const reopen = threadSurface('open').querySelector<HTMLElement>('[data-comment-action="reopen"]')
+    expect(reopen).not.toBeNull()
+    expect(document.activeElement).toBe(reopen)
+    reopen!.click()
+    await settle()
+    expect(document.activeElement).toBe(threadSurface('open').querySelector('[data-comment-action="resolve"]'))
+  })
+
   it('quotes anchored passages and marks orphaned ones Outdated', () => {
     mountPanel({
       highlightColor: 'blue',

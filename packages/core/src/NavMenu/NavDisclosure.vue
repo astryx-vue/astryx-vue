@@ -113,6 +113,19 @@ function onTriggerClick(event: MouseEvent): void {
   close(false)
 }
 
+/**
+ * 面板盖住了触发器时（标题块的展开面板），确认悬停打开的那一下点在面板里的标题行上。
+ * 悬停打开后不久的这一下钉住菜单、把焦点交给第一个菜单项，返回 true；其余时候返回 false，由调用方关闭。
+ */
+function confirmHoverOpen(): boolean {
+  if (!(hoverOpenedAt > 0 && Date.now() - hoverOpenedAt < MENU_HOVER_CLICK_GUARD_MS))
+    return false
+  hoverOpenedAt = 0
+  clearTimers()
+  focusRequest.value = 'first'
+  return true
+}
+
 function onTriggerKeydown(event: KeyboardEvent): void {
   if (event.target instanceof Element && event.target.closest('a, input, textarea, select'))
     return
@@ -200,7 +213,7 @@ watch(isOpen, (open) => {
       @pointerenter="onPointerEnter"
       @pointerleave="onPointerLeave"
     >
-      <slot :close="() => close(true)" :focus-request="focusRequest" />
+      <slot :close="() => close(true)" :confirm-hover-open="confirmHoverOpen" :focus-request="focusRequest" />
     </div>
   </Teleport>
 </template>

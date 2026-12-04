@@ -1,4 +1,5 @@
 import { hasInteractiveAncestor } from '../useClickableContainer.js'
+import { innermostInteractive, labelledControl } from './interactiveAncestor.js'
 import { isPressHeld } from './pressHeld.js'
 
 /**
@@ -42,6 +43,14 @@ function landsOnNestedControl(target: Element, container: HTMLElement): boolean 
   const action = target.closest(`[${PRESS_ACTION_ATTRIBUTE}]`)
   if (action != null && container.contains(action))
     return false
+  // 按在容器自己动作的 label 上，也是按容器的动作；label 里的链接、按钮除外，它们自己接走按压。
+  const owner = innermostInteractive(target, container)
+  const control = owner == null ? null : labelledControl(owner)
+  if (control != null) {
+    const ownAction = container.querySelector(`[${PRESS_ACTION_ATTRIBUTE}]`)
+    if (ownAction?.contains(control) === true)
+      return false
+  }
   return hasInteractiveAncestor(target, container)
 }
 
