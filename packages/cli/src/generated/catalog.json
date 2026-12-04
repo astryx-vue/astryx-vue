@@ -30680,8 +30680,8 @@
         "zh": "`MultiSelector` 从固定列表里选多项。触发器在没有搜索框时是 combobox，列表是 `aria-multiselectable` 的 listbox。选中一项不会关闭列表。"
       },
       "usage": {
-        "en": "`MultiSelector` picks several values from a fixed list. Without a search field, the trigger is a combobox. The menu is a listbox with `aria-multiselectable`. Choosing an option leaves the menu open.\n\nAn option can be a string, an object with a description, a divider, or a labeled section. `selectAll` adds a row that toggles every enabled option and skips disabled ones. `searchable` filters that same list. It does not call a remote source.\n\n`triggerDisplay` controls the closed trigger. `count` shows how many are selected, `labels` joins the text, and `badges` uses tokens. `maxBadges` limits how many are visible, and the rest collapse to `+N`. A narrower trigger collapses further.\n\nRead-only keeps the selection, stays focusable, and still submits. It does not open, and it has no clear button or chevron. It does not dim. While loading, the trigger shows a spinner, the create row stays hidden, and the menu does not claim the list is empty. `disabledMessage` explains a disabled field: a tooltip follows hover and keyboard focus, the trigger stays focusable through `aria-disabled`, and the menu still does not open.\n\nA function can replace the closed text for the count and labels displays. Badges ignore it. An empty selection does not call it and keeps the placeholder.\n\nCreate works together with search. When the typed text matches no option label, ignoring case, the first row offers to create it. Choosing that row adds a description to the change event: the kind is create, and the text is the query. Add that option to the list in the same update. Without search, the create row never appears.\n\nTo open the menu from outside, pass the handle object itself from script. A template unwraps a ref, so pass a function that receives the handle. Open does nothing while the field is read-only or disabled.\n\nArrow keys move the highlight. Enter and Space toggle the highlighted option. Space inside the search field still types. Enter creates the current text when nothing is highlighted. Escape closes the menu. When the menu is closed and the user is not searching, Backspace clears the selection.",
-        "zh": "`MultiSelector` 从固定列表里选多项。触发器在没有搜索框时是 combobox，列表是 `aria-multiselectable` 的 listbox。选中一项不会关闭列表。\n\n选项可以是字符串、带说明的对象、分隔线，或带标题的分组。`selectAll` 在列表顶部加一行全选，禁用项不会被全选带上。`searchable` 会在列表里显示搜索框，只过滤当前列表，不请求远程数据。\n\n`triggerDisplay` 决定关闭后怎么展示已选项：`count` 显示「已选 N 项」，`labels` 拼接文字，`badges` 用标签。`maxBadges` 限制露出的个数，放不下时末尾显示 `+N`。宽度更窄时还会再收一次。\n\n只读时已选值还在，可以聚焦并提交，但打不开列表，也没有清除和展开箭头，外观不会变暗。加载时触发器显示旋转指示，这时不提供创建行，也不说没有选项。`disabledMessage` 用来解释为什么禁用：悬停和键盘聚焦时弹出提示，触发器靠 `aria-disabled` 保持可聚焦，菜单仍然打不开。\n\n关闭后的文字可以用函数改写，只对数量和标签两种展示生效，标签模式会忽略它。没有任何选中项时不调用，继续显示占位符。\n\n和搜索一起打开创建后，输入的文字和任何选项标签都不相同（忽略大小写）时，列表第一行是创建。选中后，变更事件会多带一段描述，里面是创建和当时的文字。调用方要在同一次更新里把这个选项加进列表。没有搜索时不会出现创建行。\n\n从外面开关列表时，在脚本里把句柄对象本身传进去。模板会把 ref 自动拆开，所以模板里要传一个接收句柄的函数。只读和禁用时，打开不会生效。\n\n方向键移动高亮项，Enter 和空格切换选中。搜索框里的空格仍用于输入。没有高亮项时，Enter 会创建当前文字。Escape 关闭列表。关闭且没有在搜索时，Backspace 清空已选项。"
+        "en": "`MultiSelector` picks several values from a fixed list. Without a search field, the trigger is a combobox. The menu is a listbox with `aria-multiselectable`. Choosing an option leaves the menu open.\n\nAn option can be a string, an object with a description, a divider, or a labeled section. `selectAll` adds a row that toggles every enabled option and skips disabled ones. `searchable` filters that same list. It does not call a remote source.\n\n`triggerDisplay` controls the closed trigger. `count` shows how many are selected, `labels` joins the text, and `badges` uses tokens. `maxBadges` limits how many are visible, and the rest collapse to `+N`. A narrower trigger collapses further.\n\nRead-only keeps the selection, stays focusable, and still submits. It does not open, and it has no clear button or chevron. It does not dim. While loading, the trigger shows a spinner, the create row stays hidden, and the menu does not claim the list is empty. `disabledMessage` explains a disabled field: a tooltip follows hover and keyboard focus, the trigger stays focusable through `aria-disabled`, and the menu still does not open.\n\nA function can replace the closed text for the count and labels displays. Badges ignore it. An empty selection does not call it and keeps the placeholder.\n\nCreate works together with search. When the typed text matches no option label, ignoring case, the first row offers to create it. Choosing that row adds a description to the change event: the kind is create, and the text is the query. Add that option to the list in the same update. Without search, the create row never appears.\n\nTo open the menu from outside, pass the handle object itself from script. A template unwraps a ref, so pass a function that receives the handle. Open does nothing while the field is read-only or disabled.\n\nArrow keys move the highlight. Enter and Space toggle the highlighted option. Space inside the search field still types. Enter creates the current text when nothing is highlighted. Escape closes the menu. When the menu is closed and the user is not searching, Backspace clears the selection.\n\nMultiSelector follows the WAI-ARIA APG [combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) with a multi-select listbox, or a grid once an option carries an action: ArrowDown on the trigger opens the list, the arrows move the highlight, Enter toggles an option and keeps the list open, and Escape closes it and returns focus to the trigger. Give it a `label` even when `isLabelHidden` hides it. With no option to show, the popup is a group named by the label, and the empty message is its content, since an empty listbox is not valid.",
+        "zh": "`MultiSelector` 从固定列表里选多项。触发器在没有搜索框时是 combobox，列表是 `aria-multiselectable` 的 listbox。选中一项不会关闭列表。\n\n选项可以是字符串、带说明的对象、分隔线，或带标题的分组。`selectAll` 在列表顶部加一行全选，禁用项不会被全选带上。`searchable` 会在列表里显示搜索框，只过滤当前列表，不请求远程数据。\n\n`triggerDisplay` 决定关闭后怎么展示已选项：`count` 显示「已选 N 项」，`labels` 拼接文字，`badges` 用标签。`maxBadges` 限制露出的个数，放不下时末尾显示 `+N`。宽度更窄时还会再收一次。\n\n只读时已选值还在，可以聚焦并提交，但打不开列表，也没有清除和展开箭头，外观不会变暗。加载时触发器显示旋转指示，这时不提供创建行，也不说没有选项。`disabledMessage` 用来解释为什么禁用：悬停和键盘聚焦时弹出提示，触发器靠 `aria-disabled` 保持可聚焦，菜单仍然打不开。\n\n关闭后的文字可以用函数改写，只对数量和标签两种展示生效，标签模式会忽略它。没有任何选中项时不调用，继续显示占位符。\n\n和搜索一起打开创建后，输入的文字和任何选项标签都不相同（忽略大小写）时，列表第一行是创建。选中后，变更事件会多带一段描述，里面是创建和当时的文字。调用方要在同一次更新里把这个选项加进列表。没有搜索时不会出现创建行。\n\n从外面开关列表时，在脚本里把句柄对象本身传进去。模板会把 ref 自动拆开，所以模板里要传一个接收句柄的函数。只读和禁用时，打开不会生效。\n\n方向键移动高亮项，Enter 和空格切换选中。搜索框里的空格仍用于输入。没有高亮项时，Enter 会创建当前文字。Escape 关闭列表。关闭且没有在搜索时，Backspace 清空已选项。\n\nMultiSelector 按 WAI-ARIA APG 的 [combobox 模式](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) 实现，列表是可多选的 listbox，一旦有选项带操作就变成 grid：在触发器上按向下键打开列表，方向键移动高亮，Enter 切换选中且列表保持打开，Escape 关闭并把焦点还给触发器。即使用 `isLabelHidden` 隐藏标签，也要给出 `label`。没有可显示的选项时，弹出层是一个以标签命名的 group，空状态文字是它的内容，因为空的 listbox 不合法。"
       },
       "practices": {
         "en": [
@@ -30741,6 +30741,12 @@
                 "type": "`boolean`",
                 "default": "`false`",
                 "description": "Hides the label visually while keeping it accessible. `labelHidden` is the older name; either one hides it."
+              },
+              {
+                "name": "`labelTooltip`",
+                "type": "`string`",
+                "default": "—",
+                "description": "Tooltip text on an info icon at the end of the label. No effect inside an InputGroup (set the group's `labelTooltip`) or with the `trigger` slot, where MultiSelector renders no label of its own."
               },
               {
                 "name": "`placeholder`",
@@ -30936,6 +30942,12 @@
                 "description": "视觉上隐藏标签，读屏仍然读得到。旧名 `labelHidden` 同样可用，两者任一为真就隐藏。"
               },
               {
+                "name": "`labelTooltip`",
+                "type": "`string`",
+                "default": "—",
+                "description": "标签末尾信息图标里的提示文字。在 InputGroup 内（请设置该组的 `labelTooltip`）或使用 `trigger` 插槽时无效，因为此时 MultiSelector 不渲染自己的标签。"
+              },
+              {
                 "name": "`placeholder`",
                 "type": "`string`",
                 "default": "`Select…` / `请选择`",
@@ -31120,7 +31132,7 @@
               },
               {
                 "name": "`trigger`",
-                "description": "`{ id, onClick, onKeyDown, onFocus, aria-haspopup, aria-expanded, aria-controls, aria-busy, triggerRef }`"
+                "description": "`{ id, onClick, onKeyDown, onFocus, aria-haspopup, aria-expanded, aria-controls, aria-busy, triggerRef }; read-only: role, aria-label, aria-labelledby, aria-describedby, aria-readonly`"
               }
             ]
           }
@@ -31146,8 +31158,8 @@
               },
               {
                 "name": "`trigger`",
-                "payload": "`{ id, onClick, onKeyDown, onFocus, aria-haspopup, aria-expanded, aria-controls, aria-busy, triggerRef }`",
-                "description": "用一个自制控件（行内图标、芯片、图标按钮）替掉整个字段和触发器。把绑定铺到控件上，并把 `triggerRef` 作为 `:ref` 传进去，列表就以它为锚点。字段外壳（标签、状态、清除、加载）都不再渲染。"
+                "payload": "`{ id, onClick, onKeyDown, onFocus, aria-haspopup, aria-expanded, aria-controls, aria-busy, triggerRef }；只读时：role、aria-label、aria-labelledby、aria-describedby、aria-readonly`",
+                "description": "用一个自制控件（行内图标、芯片、图标按钮）替掉整个字段和触发器。把绑定铺到控件上，并把 `triggerRef` 作为 `:ref` 传进去，列表就以它为锚点。字段外壳（标签、状态、清除、加载）都不再渲染。只读时控件打不开，不再带弹出相关的属性，而是得到 `role=\"combobox\"`、`aria-readonly`、`aria-expanded=\"false\"`，以字段的 `label` 命名（MultiSelector 上写了 `aria-label` 或 `aria-labelledby` 时用它们），并由 `aria-describedby` 指向一段隐藏的「只读」说明。"
               }
             ]
           }
@@ -33457,8 +33469,8 @@
         "zh": "`Selector` 是一个下拉选择器组件，用户点击后展开选项列表，选择一项后收起。它支持搜索过滤、清除选择、禁用选项等功能。"
       },
       "usage": {
-        "en": "`Selector` opens a list when the trigger is clicked. Choosing one option closes the list. It can filter the list, clear the current value, and disable individual options.\n\nPass the options and bind the value:\n\n```vue\n<script setup lang=\"ts\">\nimport { Selector } from '@astryx-vue/core/Selector'\nimport { ref } from 'vue'\n\nconst selected = ref(null)\nconst options = [\n  { value: 'apple', label: 'Apple' },\n  { value: 'banana', label: 'Banana' },\n  { value: 'cherry', label: 'Cherry' },\n]\n</script>\n\n<template>\n  <Selector v-model=\"selected\" :options=\"options\" placeholder=\"Select a fruit\" />\n</template>\n```\n\nEach option has a `value` and a `label`. Set `disabled` to skip an option, or `description` to add a second line of text.\n\n`searchable` shows a search field that filters the list. `hasClear` adds a clear button next to the current value; `clearable` is the older name. The menu is at least as wide as the trigger, and grows when an option label is longer.\n\nA read-only field keeps the current value, stays focusable, and still submits with the form. It does not open, and it has no clear button or chevron. It does not dim. Disabled wins when both are set. While loading, the trigger shows a spinner and the menu does not claim that nothing was found. An empty catalog and a search with no matches use different sentences. The check mark sits at the end of a selected row by default, and can move to the start. An unselected row does not reserve space for it. `disabledMessage` explains a disabled field: a tooltip follows hover and keyboard focus, the trigger stays focusable through `aria-disabled`, and the list still does not open.\n\nThe list is named by the field label in every presentation. A caller `aria-labelledby` is appended after the field label, and with `searchable` the trigger's name ends with the selected value, because a role-less button does not read its value. With `searchable`, `aria-required` goes on the search field in the open list, since ARIA does not allow it on a button. A selection returns focus to the trigger. Opening the list highlights the selected option, or the first enabled option, never a disabled one. If the options change while the list is open, the highlight follows its option by value, and moves to the next enabled option when that option is gone.\n\nArrow keys move the highlight. Home and End jump to the ends. Enter selects the highlighted option, and Escape closes the list. Once the search field is open, the arrow keys and Enter apply there, and Space still types a character.\n\nTyping a letter jumps to the next option that starts with it, ignoring case and accents, and a letter typed with AltGr counts too.\n\nBuilt-in strings such as the placeholder and the empty state are English. Call `provideAstryxLocale('zh-CN')` to use the Chinese strings.",
-        "zh": "`Selector` 是一个下拉选择器组件，用户点击后展开选项列表，选择一项后收起。它支持搜索过滤、清除选择、禁用选项等功能。\n\n基本用法只需要传入选项数组和绑定值：\n\n```vue\n<script setup lang=\"ts\">\nimport { Selector } from '@astryx-vue/core/Selector'\nimport { ref } from 'vue'\n\nconst selected = ref(null)\nconst options = [\n  { value: 'apple', label: '苹果' },\n  { value: 'banana', label: '香蕉' },\n  { value: 'cherry', label: '樱桃' },\n]\n</script>\n\n<template>\n  <Selector v-model=\"selected\" :options=\"options\" placeholder=\"选择水果\" />\n</template>\n```\n\n每个选项对象包含 `value`（唯一标识）和 `label`（显示文本）。可选的 `disabled` 属性可以禁用特定选项，`description` 可以添加辅助说明。\n\n开启 `searchable` 属性后，选择器会显示搜索框，用户可以输入文字过滤选项。开启 `hasClear` 后，已选中的值旁边会出现清除按钮；`clearable` 是旧名字。\n\n只读时当前值还在，可以聚焦，也会随表单提交，但打不开列表，也没有清除和展开箭头，外观不会变暗。同时禁用时按禁用处理。加载时触发器里是旋转指示，列表在选项到达之前不说「没有结果」。没有任何选项，和搜索之后没有命中，是两句不同的话。选中标记默认画在行尾，也可以改到行首；没选中时标记不占位。`disabledMessage` 用来解释为什么禁用：悬停和键盘聚焦时弹出提示，触发器靠 `aria-disabled` 保持可聚焦，但列表仍然打不开。\n\n列表在每种呈现方式下都由字段标签命名。调用方给的 `aria-labelledby` 接在字段标签后面；带 `searchable` 时，触发器的名字末尾带上所选的值，因为不带角色的按钮不会念它的值。带 `searchable` 时 `aria-required` 放在打开后的搜索框上，因为 ARIA 不允许按钮带它。选中之后焦点回到触发器。打开列表时高亮所选的选项，没有选中项就是第一个可用选项，不会落在禁用项上。列表开着时选项变了，高亮按值跟着原来的选项走，那个选项没了就落到后面第一个可用的。\n\n输入字母会跳到下一个以它开头的选项，忽略大小写和重音符号，用 AltGr 键入的字母也算。\n\n方向键上下移动高亮项，Home 和 End 跳到首尾，Enter 选中当前项，Escape 关闭列表。搜索框打开后，方向键和回车作用在搜索框上，空格仍用于输入。\n\n菜单至少和触发器一样宽，选项更长时会跟着变宽。组件自带文案默认是英文，调用 `provideAstryxLocale('zh-CN')` 后改为中文。文档页会按当前语言自动提供。"
+        "en": "`Selector` opens a list when the trigger is clicked. Choosing one option closes the list. It can filter the list, clear the current value, and disable individual options.\n\nPass the options and bind the value:\n\n```vue\n<script setup lang=\"ts\">\nimport { Selector } from '@astryx-vue/core/Selector'\nimport { ref } from 'vue'\n\nconst selected = ref(null)\nconst options = [\n  { value: 'apple', label: 'Apple' },\n  { value: 'banana', label: 'Banana' },\n  { value: 'cherry', label: 'Cherry' },\n]\n</script>\n\n<template>\n  <Selector v-model=\"selected\" :options=\"options\" placeholder=\"Select a fruit\" />\n</template>\n```\n\nEach option has a `value` and a `label`. Set `disabled` to skip an option, or `description` to add a second line of text.\n\n`searchable` shows a search field that filters the list. `hasClear` adds a clear button next to the current value; `clearable` is the older name. The menu is at least as wide as the trigger, and grows when an option label is longer.\n\nA read-only field keeps the current value, stays focusable, and still submits with the form. It does not open, and it has no clear button or chevron. It does not dim. Disabled wins when both are set. While loading, the trigger shows a spinner and the menu does not claim that nothing was found. An empty catalog and a search with no matches use different sentences. The check mark sits at the end of a selected row by default, and can move to the start. An unselected row does not reserve space for it. `disabledMessage` explains a disabled field: a tooltip follows hover and keyboard focus, the trigger stays focusable through `aria-disabled`, and the list still does not open.\n\nThe list is named by the field label in every presentation. A caller `aria-labelledby` is appended after the field label, and with `searchable` the trigger's name ends with the selected value, because a role-less button does not read its value. With `searchable`, `aria-required` goes on the search field in the open list, since ARIA does not allow it on a button. A selection returns focus to the trigger. Opening the list highlights the selected option, or the first enabled option, never a disabled one. If the options change while the list is open, the highlight follows its option by value, and moves to the next enabled option when that option is gone.\n\nArrow keys move the highlight. Home and End jump to the ends. Enter selects the highlighted option, and Escape closes the list. Once the search field is open, the arrow keys and Enter apply there, and Space still types a character.\n\nThese are the roles of the WAI-ARIA APG [select-only combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/): the trigger is the combobox and the open list is a listbox named by the label. With `searchable` on a field that is not read-only, the search field in the open list is the combobox instead. With no option to show, the popup is a group named by the label, and the empty message is its content, since an empty listbox is not valid. A keyboard press on the clear button returns focus to the trigger; a pointer press leaves focus where it was.\n\nTyping a letter jumps to the next option that starts with it, ignoring case and accents, and a letter typed with AltGr counts too.\n\nBuilt-in strings such as the placeholder and the empty state are English. Call `provideAstryxLocale('zh-CN')` to use the Chinese strings.",
+        "zh": "`Selector` 是一个下拉选择器组件，用户点击后展开选项列表，选择一项后收起。它支持搜索过滤、清除选择、禁用选项等功能。\n\n基本用法只需要传入选项数组和绑定值：\n\n```vue\n<script setup lang=\"ts\">\nimport { Selector } from '@astryx-vue/core/Selector'\nimport { ref } from 'vue'\n\nconst selected = ref(null)\nconst options = [\n  { value: 'apple', label: '苹果' },\n  { value: 'banana', label: '香蕉' },\n  { value: 'cherry', label: '樱桃' },\n]\n</script>\n\n<template>\n  <Selector v-model=\"selected\" :options=\"options\" placeholder=\"选择水果\" />\n</template>\n```\n\n每个选项对象包含 `value`（唯一标识）和 `label`（显示文本）。可选的 `disabled` 属性可以禁用特定选项，`description` 可以添加辅助说明。\n\n开启 `searchable` 属性后，选择器会显示搜索框，用户可以输入文字过滤选项。开启 `hasClear` 后，已选中的值旁边会出现清除按钮；`clearable` 是旧名字。\n\n只读时当前值还在，可以聚焦，也会随表单提交，但打不开列表，也没有清除和展开箭头，外观不会变暗。同时禁用时按禁用处理。加载时触发器里是旋转指示，列表在选项到达之前不说「没有结果」。没有任何选项，和搜索之后没有命中，是两句不同的话。选中标记默认画在行尾，也可以改到行首；没选中时标记不占位。`disabledMessage` 用来解释为什么禁用：悬停和键盘聚焦时弹出提示，触发器靠 `aria-disabled` 保持可聚焦，但列表仍然打不开。\n\n列表在每种呈现方式下都由字段标签命名。调用方给的 `aria-labelledby` 接在字段标签后面；带 `searchable` 时，触发器的名字末尾带上所选的值，因为不带角色的按钮不会念它的值。带 `searchable` 时 `aria-required` 放在打开后的搜索框上，因为 ARIA 不允许按钮带它。选中之后焦点回到触发器。打开列表时高亮所选的选项，没有选中项就是第一个可用选项，不会落在禁用项上。列表开着时选项变了，高亮按值跟着原来的选项走，那个选项没了就落到后面第一个可用的。\n\n输入字母会跳到下一个以它开头的选项，忽略大小写和重音符号，用 AltGr 键入的字母也算。\n\n方向键上下移动高亮项，Home 和 End 跳到首尾，Enter 选中当前项，Escape 关闭列表。搜索框打开后，方向键和回车作用在搜索框上，空格仍用于输入。\n\n角色沿用 WAI-ARIA APG 的 [select-only combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/) 示例：触发器是 combobox，打开的列表是以标签命名的 listbox。开启 `searchable` 且字段不是只读时，combobox 换成打开后列表里的搜索框。没有可显示的选项时，弹出层是一个以标签命名的 group，空状态文字是它的内容，因为空的 listbox 不合法。用键盘按清除按钮后焦点回到触发器；用指针按下时焦点留在原处。\n\n菜单至少和触发器一样宽，选项更长时会跟着变宽。组件自带文案默认是英文，调用 `provideAstryxLocale('zh-CN')` 后改为中文。文档页会按当前语言自动提供。"
       },
       "practices": {
         "en": [
@@ -33519,9 +33531,9 @@
               },
               {
                 "name": "`options`",
-                "type": "`SelectorOption[]`",
+                "type": "`SelectorEntry[]`",
                 "default": "Required",
-                "description": "Options. An `action` on any item latches the popup into a two-column grid. Activating the action does not change the selection."
+                "description": "Options: `SelectorOption` objects, strings, or `{ type: 'section', title, options }` groups. An `action` on any item latches the popup into a two-column grid. Activating the action does not change the selection."
               },
               {
                 "name": "`placeholder`",
@@ -33545,7 +33557,7 @@
                 "name": "`hasClear`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "Shows a clear button when a value is selected. The clear also passes `null` to `change`. `clearable` is the older name; either one turns it on."
+                "description": "Shows a clear button when a value is selected. The clear also passes `null` to `change`. A keyboard clear returns focus to the trigger; a pointer press leaves focus where it was. `clearable` is the older name; either one turns it on."
               },
               {
                 "name": "`disabled`",
@@ -33670,9 +33682,9 @@
               },
               {
                 "name": "`options`",
-                "type": "`SelectorOption[]`",
+                "type": "`SelectorEntry[]`",
                 "default": "必需",
-                "description": "选项数组。每项可以带 `disabled`、`description` 和 `action`。只要有一项的 `action` 不是空的，弹出层就变成两列网格，点操作不会改选择。"
+                "description": "选项数组：`SelectorOption` 对象、字符串，或 `{ type: 'section', title, options }` 分组。每项可以带 `disabled`、`description` 和 `action`。只要有一项的 `action` 不是空的，弹出层就变成两列网格，点操作不会改选择。"
               },
               {
                 "name": "`placeholder`",
@@ -33696,7 +33708,7 @@
                 "name": "`hasClear`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "选中值时显示清除按钮，清除会把 `null` 交给 `change`。和旧名 `clearable` 等价，两者任一为真即生效。"
+                "description": "选中值时显示清除按钮，清除会把 `null` 交给 `change`。用键盘清除后焦点回到触发器，用指针按下时焦点留在原处。和旧名 `clearable` 等价，两者任一为真即生效。"
               },
               {
                 "name": "`disabled`",
@@ -34257,7 +34269,7 @@
               {
                 "name": "`icon`",
                 "description": "`icon`",
-                "type": "`string`",
+                "type": "`string | Component`",
                 "default": "—"
               },
               {
@@ -34294,7 +34306,7 @@
               {
                 "name": "`icon`",
                 "description": "`icon`",
-                "type": "`string`",
+                "type": "`string | Component`",
                 "default": "—"
               },
               {
@@ -38923,7 +38935,7 @@
                 "name": "`startIcon`",
                 "type": "`string | Component`",
                 "default": "—",
-                "description": "Icon at the start of the input: a semantic icon name such as `'search'`, or an icon component. An `icon` slot replaces it."
+                "description": "Icon at the start of the input: a built-in meaning such as `'search'`, or an icon component. An `icon` slot replaces it."
               },
               {
                 "name": "`placeholder`",
@@ -39345,7 +39357,7 @@
                 "name": "`startIcon`",
                 "type": "`string | Component`",
                 "default": "—",
-                "description": "输入框起始侧的图标：可以直接写语义图标名（如 `'search'`），也可以传图标组件。已有 `icon` 插槽时以插槽为准。"
+                "description": "输入框起始侧的图标：可以直接写内置含义（如 `'search'`），也可以传图标组件。已有 `icon` 插槽时以插槽为准。"
               },
               {
                 "name": "`placeholder`",
