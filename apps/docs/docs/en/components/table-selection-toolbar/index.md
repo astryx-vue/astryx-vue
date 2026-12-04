@@ -13,7 +13,7 @@ import { Badge } from '@astryx-vue/core/Badge'
 
 `TableSelectionToolbar` is the bulk-action bar for a table with row selection. `useTableSelectionState` returns two pieces that go to matching consumers: `selectionConfig` to `useTableSelection`, `selectionState` to this bar. The bar reads the count from that state and clears every selected key, so it stays in step with the row checkboxes. Passing a plain `count` and handling `clear` yourself still works.
 
-Product actions go in the `start` slot and the bar owns the count text and the clear command on the trailing side. The bar owns no table or sticky layout: place it in flow above the table, or pin it yourself with `class` or `style`.
+Product actions go in the `start` slot and the bar owns the count text and the clear command on the trailing side. When the count appears or changes after the page loads, a screen reader hears it once, politely, without focus moving; changes made together speak only the latest count, and a count already shown while the page loads is not announced. The bar owns no table or sticky layout: place it in flow above the table, or pin it yourself with `class` or `style`.
 
 ```ts
 import { TableSelectionToolbar } from '@astryx-vue/core/Table'

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { TableCellProps } from './types.js'
 import CutTextTooltip from '../Text/CutTextTooltip.vue'
+import { CutHeading } from './cutHeading.js'
 import { useHeaderCutText } from './useHeaderCutText.js'
 
 defineOptions({ name: 'AstryxTableHeaderCell' })
@@ -20,7 +21,7 @@ const headerCutText = useHeaderCutText()
     @pointerdown="headerCutText.onPointerdown"
     @keydown="headerCutText.onKeydown"
   >
-    <slot />
+    <CutHeading><slot /></CutHeading>
     <CutTextTooltip
       v-if="headerCutText.cutText.value != null"
       :anchor="headerCutText.cell.value"

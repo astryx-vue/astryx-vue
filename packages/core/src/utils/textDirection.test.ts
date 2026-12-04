@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { textDirection } from './textDirection.js'
+import { cutTextDirection, textDirection } from './textDirection.js'
 
 describe('textDirection', () => {
   it('lays out plain text with no right-to-left letter left to right', () => {
@@ -38,5 +38,19 @@ describe('textDirection', () => {
     expect(textDirection(null)).toBeUndefined()
     expect(textDirection(undefined)).toBeUndefined()
     expect(textDirection(['a', 'b'])).toBeUndefined()
+  })
+})
+
+describe('cutTextDirection', () => {
+  it('gives a cut label in one script that script\'s direction', () => {
+    expect(cutTextDirection('Monthly revenue')).toBe('ltr')
+    expect(cutTextDirection(2026)).toBe('ltr')
+    expect(cutTextDirection('\u05D3\u05D5\u05D7 2026')).toBe('rtl')
+    expect(cutTextDirection('\u0627\u0644\u0625\u064A\u0631\u0627\u062F\u0627\u062A')).toBe('rtl')
+  })
+
+  it('leaves mixed scripts and rich content to the page', () => {
+    expect(cutTextDirection('iPhone \u062C\u062F\u064A\u062F')).toBeUndefined()
+    expect(cutTextDirection({})).toBeUndefined()
   })
 })
