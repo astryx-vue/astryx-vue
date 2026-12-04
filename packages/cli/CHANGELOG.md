@@ -1,5 +1,35 @@
 # @astryx-vue/cli
 
+## 0.9.12
+
+### Patch Changes
+
+- [#702](https://github.com/astryx-vue/astryx-vue/pull/702) [`f33fd07`](https://github.com/astryx-vue/astryx-vue/commit/f33fd077dad03b27ca2996a69277eb0696e9bbea) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ClickableCard 和 SelectableCard 只在卡片自己的链接、按钮或复选框获得键盘焦点时画焦点环，卡片里的控件只显示自己的焦点环；ClickableCard 上的 aria-current、aria-describedby、aria-expanded、aria-pressed 落到隐藏控件上；禁用的 SelectableCard 在主题目标上带 data-disabled="disabled"，选中的卡片在强制颜色模式下画出 Highlight 环。
+
+- [#699](https://github.com/astryx-vue/astryx-vue/pull/699) [`8fe804a`](https://github.com/astryx-vue/astryx-vue/commit/8fe804aba6acbde953926d53cdc318fd32ee2b0a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - useResizable 的 autoSaveId 只保存人选过的尺寸：在分隔条上按一下没挪动、把区域调到它已有的尺寸都不再写入存储。
+
+## 0.9.11
+
+### Patch Changes
+
+- [#698](https://github.com/astryx-vue/astryx-vue/pull/698) [`56b84f5`](https://github.com/astryx-vue/astryx-vue/commit/56b84f57c774caa3796e9c3c181d6c95f01a56f0) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - DropdownMenu 的自定义触发控件用 `aria-labelledby` 给自己命名时，打开的菜单也指向同一组 id，读屏念出「Project actions」这样的菜单名，而不是没有名字的菜单。
+
+- [#697](https://github.com/astryx-vue/astryx-vue/pull/697) [`c29486d`](https://github.com/astryx-vue/astryx-vue/commit/c29486db9405087373bf4cdaf3330a04abe6e157) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 主题文档新增「在自己的 CSS 里用动效 token」（含减少动态效果的退路）一节，颜色文档补充 SVG、Canvas 与配置驱动的图表渲染器各自怎么拿数据色。
+
+- [#704](https://github.com/astryx-vue/astryx-vue/pull/704) [`f7c1a86`](https://github.com/astryx-vue/astryx-vue/commit/f7c1a86654c7fff8030a1684dc101a8b603e503b) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - TimeInput、DateTimeInput 的时间和日期文字按格式化它们的语言的方向排：英文时间在右到左页面上仍是 "9:00 AM"，`he-IL` 的时间在左到右页面上也从右往左读；输入框上显式的 `dir` 优先，对齐和图标位置仍跟页面。
+
+## 0.9.10
+
+### Patch Changes
+
+- [#695](https://github.com/astryx-vue/astryx-vue/pull/695) [`c387dde`](https://github.com/astryx-vue/astryx-vue/commit/c387dded79adb8ed3e0006ea4edf2742ccd48ccd) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - useAnimatedLayout 的文档说明变化组件前后的内容都会滑动。
+
+## 0.9.9
+
+### Patch Changes
+
+- [#691](https://github.com/astryx-vue/astryx-vue/pull/691) [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - useKeyboardHint 的 isEnabled 可以传 ref 或 getter，变成禁用时关掉正开着的提示；提示淡入淡出 150ms，关闭时留在原来的控件旁边。
+
 ## 0.9.8
 
 ### Patch Changes

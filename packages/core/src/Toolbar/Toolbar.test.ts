@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
+import { installFakeResizeObserver } from '../composables/testing/fakeResizeObserver.js'
 import Toolbar from './Toolbar.vue'
 
 describe('toolbar', () => {
@@ -175,14 +176,41 @@ describe('toolbar', () => {
     })
 
     it('keeps the tab indicator on its tab once the lanes wrap', async () => {
-      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-        return this.classList.contains('astryx-toolbar__slot--end') ? rectAt(60) : rectAt(0)
-      })
-      const wrapper = mountThreeLanes()
-      await nextTick()
-      await nextTick()
-      expect((wrapper.get('[role="toolbar"]').element as HTMLElement).style.getPropertyValue('--_tab-indicator-bottom')).toBe('')
-      wrapper.unmount()
+      const resizeObserver = installFakeResizeObserver()
+      try {
+        const reads = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+          return this.classList.contains('astryx-toolbar__slot--end') ? rectAt(60) : rectAt(0)
+        })
+        const wrapper = mountThreeLanes()
+        await nextTick()
+        // 挂载时不读道的盒子，等排版之后的第一次尺寸通知。
+        expect(reads).not.toHaveBeenCalled()
+        resizeObserver.notify()
+        await nextTick()
+        expect(reads).toHaveBeenCalled()
+        expect((wrapper.get('[role="toolbar"]').element as HTMLElement).style.getPropertyValue('--_tab-indicator-bottom')).toBe('')
+        wrapper.unmount()
+      }
+      finally {
+        resizeObserver.restore()
+      }
+    })
+
+    it('reads the lanes at once where no ResizeObserver exists', async () => {
+      vi.stubGlobal('ResizeObserver', undefined)
+      try {
+        vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+          return this.classList.contains('astryx-toolbar__slot--end') ? rectAt(60) : rectAt(0)
+        })
+        const wrapper = mountThreeLanes()
+        await nextTick()
+        await nextTick()
+        expect((wrapper.get('[role="toolbar"]').element as HTMLElement).style.getPropertyValue('--_tab-indicator-bottom')).toBe('')
+        wrapper.unmount()
+      }
+      finally {
+        vi.unstubAllGlobals()
+      }
     })
   })
 })

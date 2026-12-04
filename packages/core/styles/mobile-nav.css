@@ -157,7 +157,7 @@
     }
   }
 
-  /* 主题对所有人减少动效时，抽屉同样直接滑到位。 */
+  /* 主题对所有人减少动效时一样压到 0.01ms。 */
   :where([data-astryx-reduced-motion]) .astryx-mobile-nav__drawer {
     animation-duration: 0.01ms;
   }

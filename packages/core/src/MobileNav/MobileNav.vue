@@ -95,13 +95,12 @@ function finishClose(dialog: HTMLDialogElement): void {
   closing.value = false
 }
 
-/** 关闭时不等滑出：系统设置减少动效，或者抽屉所在的主题对所有人减少动效。 */
-function reduceMotion(): boolean {
-  if (themeReducesMotion(dialogRef.value))
-    return true
-  return typeof window !== 'undefined'
+/** 减少动效：系统设置，或者对所有人减少动效的主题（reducedMotion: 'always'）。抽屉那时立即关上。 */
+function reduceMotion(element: Element | null | undefined): boolean {
+  return (typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  || themeReducesMotion(element)
 }
 
 function syncDialog(open: boolean): void {
@@ -122,7 +121,7 @@ function syncDialog(open: boolean): void {
     })
     return
   }
-  if (!dialog.open || reduceMotion()) {
+  if (!dialog.open || reduceMotion(dialog)) {
     finishClose(dialog)
     return
   }
@@ -158,7 +157,7 @@ watch(isOpen, (open) => {
   if (open)
     resolvedSide.value = resolveSide()
   // Keep the modal and its focus boundary alive while the exit animation runs.
-  if (!open && dialogRef.value?.open && !reduceMotion())
+  if (!open && dialogRef.value?.open && !reduceMotion(dialogRef.value))
     closing.value = true
   void nextTick(() => syncDialog(open))
 }, { flush: 'pre' })

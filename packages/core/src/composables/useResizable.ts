@@ -104,6 +104,10 @@ function useSingleRegion(options: UseResizableSingleOptions, cascade?: CascadeLi
   let settledDefault = false
   let dragging = false
   let dragLimits: { min: number, max: number } | null = null
+  // 存储只记人选过的尺寸：默认值第一次算出的尺寸、恢复出来的尺寸、什么都没挪动的按压都不算。
+  let hasBeenResized = false
+  let restoredSize: number | null = null
+  let stateAtGestureStart: { size: number, isCollapsed: boolean } | null = null
 
   function observesContainer(): boolean {
     return options.containerRef != null && (
@@ -173,6 +177,7 @@ function useSingleRegion(options: UseResizableSingleOptions, cascade?: CascadeLi
       options.onSizeChange?.(0)
     },
     endGesture() {
+      noteGestureEnd()
       dragging = false
       dragLimits = null
       persist()
@@ -205,6 +210,7 @@ function useSingleRegion(options: UseResizableSingleOptions, cascade?: CascadeLi
     const saved = options.autoSaveId ? loadPersistedState(options.autoSaveId) : null
     const collapsed = controlledCollapse.value ?? saved?.isCollapsed ?? (collapsible && options.defaultIsCollapsed === true)
     const starting = saved?.size ?? initial
+    restoredSize = saved?.size ?? null
     if (options.containerRef != null && !basis.measured) {
       basisMeasured.value = false
       applySize(starting, Boolean(collapsed))
@@ -218,8 +224,13 @@ function useSingleRegion(options: UseResizableSingleOptions, cascade?: CascadeLi
 
   restore()
 
+  /**
+   * 第一次调整之前，只有被边界或吸附点改过的恢复尺寸才写回；之后存储记下区域显示的尺寸。
+   */
   function persist(): void {
     if (!options.autoSaveId || !basisMeasured.value)
+      return
+    if (!hasBeenResized && (restoredSize == null || restoredSize === expandedSize.value))
       return
     savePersistedState(options.autoSaveId, expandedSize.value, isCollapsed.value)
   }
@@ -227,6 +238,8 @@ function useSingleRegion(options: UseResizableSingleOptions, cascade?: CascadeLi
   function setCollapsed(next: boolean): void {
     if (!collapsible && next)
       return
+    if (next !== isCollapsed.value)
+      hasBeenResized = true
     if (options.isCollapsed != null) {
       options.onCollapseChange?.(next)
       return
@@ -238,13 +251,24 @@ function useSingleRegion(options: UseResizableSingleOptions, cascade?: CascadeLi
   }
 
   function resize(next: number): void {
+    if (isCollapsed.value || clampSize(next, limits().min, limits().max, snaps) !== size.value)
+      hasBeenResized = true
     applySize(next, false)
     cascade?.settle()
     options.onSizeChange?.(size.value)
     persist()
   }
 
+  /** 一次手势只有真的挪动了尺寸或收起状态，才算人调整过。 */
+  function noteGestureEnd(): void {
+    const start = stateAtGestureStart
+    stateAtGestureStart = null
+    if (start != null && (start.size !== size.value || start.isCollapsed !== isCollapsed.value))
+      hasBeenResized = true
+  }
+
   function onResizeStart(): void {
+    stateAtGestureStart = { size: size.value, isCollapsed: isCollapsed.value }
     dragging = true
     dragLimits = limits()
     motion.start()
@@ -317,8 +341,10 @@ function useSingleRegion(options: UseResizableSingleOptions, cascade?: CascadeLi
     observer?.disconnect()
     motion.dispose()
     // 拖动中卸载时没有松手事件，把拖到的尺寸写在退场时。
-    if (dragging)
+    if (dragging) {
+      noteGestureEnd()
       persist()
+    }
   })
 
   watch(controlledCollapse, (next) => {
