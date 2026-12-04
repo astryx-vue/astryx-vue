@@ -129,6 +129,10 @@
     }
   }
 
+  :where([data-astryx-reduced-motion]) .astryx-text-input {
+    transition: none;
+  }
+
   @media (forced-colors: active) {
     .astryx-text-input {
       border-color: ButtonText;
