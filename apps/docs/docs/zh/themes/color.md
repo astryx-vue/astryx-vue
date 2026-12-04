@@ -53,6 +53,8 @@ title: 颜色
 
 在 CSS 以外画图的代码（比如 canvas 图表），可以从 `@astryx-vue/core/Theme` 导入 `DATA_TOKEN_DEFAULTS` 读同一组默认值，或者调用 `useTheme().token('--color-data-categorical-blue')`。
 
+图表怎么拿颜色，取决于渲染器怎么画。SVG 和 DOM 渲染器（比如 Recharts，或者 D3 画进 SVG）可以直接把 `var(--astryx-color-data-categorical-blue)` 写进 `fill`、`stroke`，会自己跟着主题和明暗走。Canvas 不认 `var()` 字符串；Vega-Lite 这类配置驱动的渲染器只在编译时读一次配置对象。这两类要用 `useTheme().token(...)` 或 `tokens` 取到具体的颜色，主题或明暗变化后再取一次，Vega-Lite 的示例要重新编译并替换视图。
+
 ## 颜色变量参考
 
 <TokenReference locale="zh" :headings="false" :sections="['color']" />
