@@ -1039,20 +1039,30 @@
 
 ### v0.7.18
 
-- [ ] [`e833d923d`](https://github.com/meta/astryx/commit/e833d923d) fix(Toast): the card's text takes its side's on-color, so the dark error toast reads at 4.5:1 (#13058)
-- [ ] [`7dfa42821`](https://github.com/meta/astryx/commit/7dfa42821) chore: land batch 116 (1 pull requests) (#13119)
-- [ ] [`edcc9efc1`](https://github.com/meta/astryx/commit/edcc9efc1) fix(Toast): a toast inset edge of 0 replaces the provider's inset on that edge (#13112)
+- [x] [`e833d923d`](https://github.com/meta/astryx/commit/e833d923d) fix(Toast): the card's text takes its side's on-color, so the dark error toast reads at 4.5:1 (#13058)
+  - Vue 版已有：MediaTheme 的 [data-astryx-media] 已同时写 color 和 --astryx-color-text-primary 为卡片所在侧的 on-color
+- [x] [`7dfa42821`](https://github.com/meta/astryx/commit/7dfa42821) chore: land batch 116 (1 pull requests) (#13119)
+  - 不适用：开发期缺 onOpenChange 的替身被 323ac4d7c 撤回，净变化为零
+- [x] [`edcc9efc1`](https://github.com/meta/astryx/commit/edcc9efc1) fix(Toast): a toast inset edge of 0 replaces the provider's inset on that edge (#13112)
+  - Vue 版已有：LayerProvider 的 mergeInset 用 ?? 合并，toast 的 0 也替换 provider 的值；偏移写成内边距，不会把堆叠挪到对边
 - [ ] [`0b72d7605`](https://github.com/meta/astryx/commit/0b72d7605) feat(usePopover): tabBehavior lets Tab pass through a popover (#11156)
+  - 暂缓：#694 已做大部分；剩：同一触发器打开的另一个图层关闭时，浮层退出 Tab 顺序（依赖浏览器 popover invoker）。usePopover 和 Popover 新增 tabBehavior（pageOrder 按页面顺序穿过、Escape 只在范围内、从不模态），代码打开且没拿到焦点的对话框浮层播报名称，补测试和中英文档；同一触发器打开的另一层关闭后移出 Tab 顺序这一小块未做
 - [x] [`5305e9b25`](https://github.com/meta/astryx/commit/5305e9b25) spec(AST-094, AST-099): real Pixel runs count as Android evidence (DEC-27 amended) (#13104)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`7a58272c5`](https://github.com/meta/astryx/commit/7a58272c5) fix(Toast): useToast loads react-dom/client only for the first fallback toast (#12728)
-- [ ] [`b1e0fe93b`](https://github.com/meta/astryx/commit/b1e0fe93b) docs(core): prop types name only types the package exports (#12337)
-- [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
-- [ ] [`ba042615d`](https://github.com/meta/astryx/commit/ba042615d) fix(Toast): a body that mixes text and a component is announced with the words it shows (#11966)
-- [ ] [`420408d5f`](https://github.com/meta/astryx/commit/420408d5f) docs(Toast): the card's doc marks isAutoHide and autoHideDuration required, and the show-only options leave its table (#13259)
+- [x] [`7a58272c5`](https://github.com/meta/astryx/commit/7a58272c5) fix(Toast): useToast loads react-dom/client only for the first fallback toast (#12728)
+  - 不适用：React 的 react-dom/client 按需加载
+- [x] [`b1e0fe93b`](https://github.com/meta/astryx/commit/b1e0fe93b) docs(core): prop types name only types the package exports (#12337)
+  - Vue 版已有：Vue 文档的 show 类型已经写导出的 ImperativeDialogOptions 和 ImperativeAlertDialogOptions
+- [x] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
+  - Vue 版已有：Vue 的 InfoTip 文档没有 icon registry 的措辞
+- [x] [`ba042615d`](https://github.com/meta/astryx/commit/ba042615d) fix(Toast): a body that mixes text and a component is announced with the words it shows (#11966)
+  - Vue 版已有：Vue 的提示卡片自己是 aria-atomic 的 live 区域，播报的就是渲染出来的文字
+- [x] [`420408d5f`](https://github.com/meta/astryx/commit/420408d5f) docs(Toast): the card's doc marks isAutoHide and autoHideDuration required, and the show-only options leave its table (#13259)
+  - 已移植：[#689](https://github.com/astryx-vue/astryx-vue/pull/689)。Toast 卡片属性表去掉只属于 useToast 的 uniqueID、collisionBehavior、onHide（中英）；Vue 卡片自己解析 isAutoHide 和 autoHideDuration 默认值，不改成必填
 - [x] [`a25ee378b`](https://github.com/meta/astryx/commit/a25ee378b) test(Toast): a fallback toast keeps its Theme under a host-themed root, in Chromium (#12995)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`186d556e9`](https://github.com/meta/astryx/commit/186d556e9) fix(Dialog): a full-screen or reduced-motion Dialog does not read its opener's position (#13498)
+- [x] [`186d556e9`](https://github.com/meta/astryx/commit/186d556e9) fix(Dialog): a full-screen or reduced-motion Dialog does not read its opener's position (#13498)
+  - 已移植：[#689](https://github.com/astryx-vue/astryx-vue/pull/689)。全屏或减少动效下打开的 Dialog 不读打开者的位置，设置关掉时重新对准，补测试
 - [x] [`7bddc5a2c`](https://github.com/meta/astryx/commit/7bddc5a2c) test(AlertDialog): keep press timestamps on the event clock (#13522)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`891cff541`](https://github.com/meta/astryx/commit/891cff541) test(a11y): a Firefox project runs the hover specs (#13524)
@@ -1060,36 +1070,51 @@
 - [x] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
   - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [ ] [`2d2b019b1`](https://github.com/meta/astryx/commit/2d2b019b1) feat(DropdownMenu): a finger's open grows the menu out of its trigger (#8080)
-- [ ] [`d83410490`](https://github.com/meta/astryx/commit/d83410490) fix(Text, Heading): the truncation tooltip adds no description, so the cut text is read once (#12653)
-- [ ] [`3ad8639cc`](https://github.com/meta/astryx/commit/3ad8639cc) refactor(core): the remaining Reduce Motion script readers read a theme's reducedMotion 'always' (#13138)
+  - 暂缓：#694 已做 Popover 一侧；剩 DropdownMenu 手指打开时从触发器长出（缺 rect morph，归动效任务）。触屏长出接受 isTouch、新增 holdUntilFirstFrame、从触发器的 settledBox 长出、细指针下不挡输入、保持挂在外层 [popover]，补测试；DropdownMenu 接入不在本任务文件范围
+- [x] [`d83410490`](https://github.com/meta/astryx/commit/d83410490) fix(Text, Heading): the truncation tooltip adds no description, so the cut text is read once (#12653)
+  - 已移植：[#696](https://github.com/astryx-vue/astryx-vue/pull/696)。截断提示的内容就是元素自己的文字，不再给它加 aria-describedby（由 Tooltip 的重复名称判断实现），改测试
+- [x] [`3ad8639cc`](https://github.com/meta/astryx/commit/3ad8639cc) refactor(core): the remaining Reduce Motion script readers read a theme's reducedMotion 'always' (#13138)
+  - 已移植：[#689](https://github.com/astryx-vue/astryx-vue/pull/689)。Dialog 的打开者位置读取同样认主题的 data-astryx-reduced-motion 标记，补测试
 - [x] [`b29bc4d47`](https://github.com/meta/astryx/commit/b29bc4d47) fix(focus return): a layer that closes while focus moves from inside it to another control leaves focus there (#13555)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`c1edfa4d7`](https://github.com/meta/astryx/commit/c1edfa4d7) fix(Popover): a children-mode trigger attaches only when what it reads changes (#13155)
+- [x] [`c1edfa4d7`](https://github.com/meta/astryx/commit/c1edfa4d7) fix(Popover): a children-mode trigger attaches only when what it reads changes (#13155)
+  - Vue 版已有：usePopover 的 bind 只在触发器元素变化时重新绑定，onUpdated 的同步不会反复挂监听
 - [x] [`91a773ed0`](https://github.com/meta/astryx/commit/91a773ed0) test(AlertDialog): stamp test touches on the page clock (#13643)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`f2d42e7d2`](https://github.com/meta/astryx/commit/f2d42e7d2) test(Popover): the pageOrder Escape test reads its own status, not the page's shared live region (#13679)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
-- [ ] [`9d60dc5df`](https://github.com/meta/astryx/commit/9d60dc5df) fix(DropdownMenu, Popover): the forced-colors edge sits inside the surface, so a capped menu keeps its gutter (#13690)
+- [x] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
+  - 已移植：[#696](https://github.com/astryx-vue/astryx-vue/pull/696)。鼠标到达触发器后等第一次移动才开始悬停计时，inputStream 加 holdMouseMoves 和 isMouseMove，补测试和中英文档
+- [x] [`9d60dc5df`](https://github.com/meta/astryx/commit/9d60dc5df) fix(DropdownMenu, Popover): the forced-colors edge sits inside the surface, so a capped menu keeps its gutter (#13690)
+  - 已移植：[#694](https://github.com/astryx-vue/astryx-vue/pull/694)。强制配色下 Popover 的边改成盒子内 1px outline，键盘聚焦时换成焦点环，补测试
 - [x] [`5bf1e0adc`](https://github.com/meta/astryx/commit/5bf1e0adc) fix(core): names built from a node's text keep inline markup's words whole (#13710)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`44ac32b64`](https://github.com/meta/astryx/commit/44ac32b64) docs(Layer, Popover): no top layer without the Popover API (#13714)
-- [ ] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+- [x] [`44ac32b64`](https://github.com/meta/astryx/commit/44ac32b64) docs(Layer, Popover): no top layer without the Popover API (#13714)
+  - 不适用：Vue 的 Popover 不用 Popover API，内容挂进 body 或对话框并 fixed 定位，没有那段说明描述的退化
+- [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
+  - 已移植：[#696](https://github.com/astryx-vue/astryx-vue/pull/696)。Tooltip 和 InfoTip 的气泡首次显示才挂浮层，之前用同 id 的隐藏副本描述触发器，改测试
 - [x] [`6d1ed2ed5`](https://github.com/meta/astryx/commit/6d1ed2ed5) test(Tooltip): cover the Escape-dismissed hover cases as regression tests (#11895) (#13752)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`cc1e69214`](https://github.com/meta/astryx/commit/cc1e69214) test(interaction-harness): waitForRest waits out its layer's input hold (#13731)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`932072f28`](https://github.com/meta/astryx/commit/932072f28) fix(Popover): a press does not shrink a control that an open popover points at (#13712)
-- [ ] [`d3da5da25`](https://github.com/meta/astryx/commit/d3da5da25) perf(core): the breakpoint vocabulary has its own module (#13507)
-- [ ] [`f9f5f59af`](https://github.com/meta/astryx/commit/f9f5f59af) feat(lab): Tour takes its steps as data and the app names the active step (#13775)
-- [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
-- [ ] [`988918d72`](https://github.com/meta/astryx/commit/988918d72) docs(Toast): a toast does not handle Escape; the topmost present layer receives it (#13812)
-- [ ] [`e23098c92`](https://github.com/meta/astryx/commit/e23098c92) fix(Tooltip): a wrapping Tooltip whose text repeats its trigger's name adds no description (#13817)
+- [x] [`932072f28`](https://github.com/meta/astryx/commit/932072f28) fix(Popover): a press does not shrink a control that an open popover points at (#13712)
+  - 已移植：[#694](https://github.com/astryx-vue/astryx-vue/pull/694)。浮层打开期间锚点本身或包着它的可按控件按下不缩，浮层不再随按压挪动，补测试和中英文档
+- [x] [`d3da5da25`](https://github.com/meta/astryx/commit/d3da5da25) perf(core): the breakpoint vocabulary has its own module (#13507)
+  - 不适用：React 打包的断点模块拆分
+- [x] [`f9f5f59af`](https://github.com/meta/astryx/commit/f9f5f59af) feat(lab): Tour takes its steps as data and the app names the active step (#13775)
+  - 不适用：core 里只是给 lab Tour 的 React 组合加的内部选项（surfaceProps、surfaceRef、getInvoker），Vue 的锚点和触发器在显示时现读 ref
+- [x] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
+  - 已移植：[#689](https://github.com/astryx-vue/astryx-vue/pull/689)。主题对所有人减少动效时 Dialog 直接出现、Drawer 和 Toast 的位移压到 0.01s，补 CSS 测试
+- [x] [`988918d72`](https://github.com/meta/astryx/commit/988918d72) docs(Toast): a toast does not handle Escape; the topmost present layer receives it (#13812)
+  - Vue 版已有：Vue 的 Toast 不处理 Escape，交给最上层
+- [x] [`e23098c92`](https://github.com/meta/astryx/commit/e23098c92) fix(Tooltip): a wrapping Tooltip whose text repeats its trigger's name adds no description (#13817)
+  - 已移植：[#696](https://github.com/astryx-vue/astryx-vue/pull/696)。纯文字提示和触发器名称相同时不加 aria-describedby，补测试和中英文档
 - [x] [`8390901c4`](https://github.com/meta/astryx/commit/8390901c4) docs(overlay-dismissal): the FR9 gap line names Popover's and ContextMenu's plain-focus return (#13821)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`8dd2287f5`](https://github.com/meta/astryx/commit/8dd2287f5) spec(overlay-dismissal): a returning focus reveals a hidden Tab stop that fits the view, never another target (FR9, DEC-3) (#12360)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`312a4199c`](https://github.com/meta/astryx/commit/312a4199c) fix(focusReturn): a returning focus shows a Tab-stop opener the page scrolled out of view (FR9) (#13826)
+- [x] [`312a4199c`](https://github.com/meta/astryx/commit/312a4199c) fix(focusReturn): a returning focus shows a Tab-stop opener the page scrolled out of view (FR9) (#13826)
+  - 已移植：[#689](https://github.com/astryx-vue/astryx-vue/pull/689)。新增 revealReturnTarget，Dialog 归还焦点后把滚出视野的 Tab 停靠点打开者滚到最近的边，补测试
 - [x] [`de0442286`](https://github.com/meta/astryx/commit/de0442286) docs(overlay-dismissal): a DropdownMenu's centred opener comes from its keyboard open, not the close; drop the false FR9 gap line (#13831)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`3ce6c7079`](https://github.com/meta/astryx/commit/3ce6c7079) fix(focusReturn): a returning focus shows a contenteditable or media Tab stop too, through the shared isTabStop (#13838)
@@ -1098,26 +1123,34 @@
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`f52bb8672`](https://github.com/meta/astryx/commit/f52bb8672) [Component Audit] Popover: keyboard, pointer, placement, and narrow-screen behavior is checked in a real browser (#12932)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`3c8f8ca5c`](https://github.com/meta/astryx/commit/3c8f8ca5c) fix(Popover, HoverCard): surfaces paint the theme's text color, not the browser's CanvasText (#11451)
+- [x] [`3c8f8ca5c`](https://github.com/meta/astryx/commit/3c8f8ca5c) fix(Popover, HoverCard): surfaces paint the theme's text color, not the browser's CanvasText (#11451)
+  - Vue 版已有：popover.css 和 hover-card.css 已写主题前景色，不用浏览器的 CanvasText
 - [x] [`af675d419`](https://github.com/meta/astryx/commit/af675d419) test(Popover): reset Popover audit evidence folder per run and per repeat (#13904) (#13916)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`e06191a4a`](https://github.com/meta/astryx/commit/e06191a4a) docs(Popover): shorten the default surface style comment in usePopover (#13921)
-- [ ] [`8f5ded1d7`](https://github.com/meta/astryx/commit/8f5ded1d7) fix(Lightbox): an open caption ending in a clipped inline-block keeps its lines as the window widens (#14059)
-- [ ] [`1544ba505`](https://github.com/meta/astryx/commit/1544ba505) fix(Lightbox): a zoom-out key pressed during a pan or pinch runs when the gesture ends (#14084)
+- [x] [`e06191a4a`](https://github.com/meta/astryx/commit/e06191a4a) docs(Popover): shorten the default surface style comment in usePopover (#13921)
+  - 不适用：只改注释
+- [x] [`8f5ded1d7`](https://github.com/meta/astryx/commit/8f5ded1d7) fix(Lightbox): an open caption ending in a clipped inline-block keeps its lines as the window widens (#14059)
+  - 不适用：Vue 的灯箱图注是纯文本，不会以 inline-block 结尾，也不按行网格摆放展开按钮
+- [x] [`1544ba505`](https://github.com/meta/astryx/commit/1544ba505) fix(Lightbox): a zoom-out key pressed during a pan or pinch runs when the gesture ends (#14084)
+  - 已移植：[#689](https://github.com/astryx-vue/astryx-vue/pull/689)。平移或捏合途中按下的缩小键等松手再缩回适应大小，补测试
 - [x] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`d2f371f8b`](https://github.com/meta/astryx/commit/d2f371f8b) test(Lightbox): WebKit's busy zoom proof judges every frame its cast can resolve (#14112)
   - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
-- [ ] [`cf34d2ef5`](https://github.com/meta/astryx/commit/cf34d2ef5) fix(Toast): a toast dismissed while it opens leaves the stack (#14132)
+- [x] [`cf34d2ef5`](https://github.com/meta/astryx/commit/cf34d2ef5) fix(Toast): a toast dismissed while it opens leaves the stack (#14132)
+  - 已移植：[#689](https://github.com/astryx-vue/astryx-vue/pull/689)。进场前被关掉的 Toast 行上没有收起过渡时立即出栈，补测试
 - [x] [`d40cac5fb`](https://github.com/meta/astryx/commit/d40cac5fb) test(Tooltip): each case starts with the popover shims and the keyboard modality (#14099)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`023dd1c18`](https://github.com/meta/astryx/commit/023dd1c18) test(Popover, CodeBlock): the file's popover and clipboard stubs hold in any test order (#14122)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`a92c1cefc`](https://github.com/meta/astryx/commit/a92c1cefc) fix(Dialog): an autoFocus field in the open commit is not recorded as the opener, when an HTML opener had focus in the same document (#14058)
+- [x] [`a92c1cefc`](https://github.com/meta/astryx/commit/a92c1cefc) fix(Dialog): an autoFocus field in the open commit is not recorded as the opener, when an HTML opener had focus in the same document (#14058)
+  - Vue 版已有：Dialog 在 showModal 之前读取打开者，关着的 dialog 里的控件拿不到焦点，不会被记成打开者
 - [x] [`7aa6e8a03`](https://github.com/meta/astryx/commit/7aa6e8a03) spec(AST-143): runtime checks need a named reason; diagnostics stay out of production (#14102)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`e0fa0822d`](https://github.com/meta/astryx/commit/e0fa0822d) perf(Toast): the fallback viewport creates its React root with a static react-dom/client import (#14239)
-- [ ] [`323ac4d7c`](https://github.com/meta/astryx/commit/323ac4d7c) revert(Dialog): drop the development stand-in for a missing onOpenChange; the props stay typed required (#14096)
+- [x] [`e0fa0822d`](https://github.com/meta/astryx/commit/e0fa0822d) perf(Toast): the fallback viewport creates its React root with a static react-dom/client import (#14239)
+  - 不适用：React 的 react-dom/client 导入方式
+- [x] [`323ac4d7c`](https://github.com/meta/astryx/commit/323ac4d7c) revert(Dialog): drop the development stand-in for a missing onOpenChange; the props stay typed required (#14096)
+  - 不适用：撤回 7dfa42821 的开发期替身，净变化为零
 
 ## 在线演练场同步更新（area:docs）
 
