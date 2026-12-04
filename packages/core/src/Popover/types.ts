@@ -4,6 +4,8 @@ import type { LayerAlignment, LayerPlacement } from '../layer/position.js'
 export type PopoverPlacement = LayerPlacement
 export type PopoverAlignment = LayerAlignment
 export type PopoverRole = 'dialog' | 'none'
+/** 浮层打开期间 Tab 的去向：在浮层里循环，或按页面顺序穿过浮层。 */
+export type PopoverTabBehavior = 'contain' | 'pageOrder'
 /**
  * 内容放在哪：锚定在触发器上、底部弹层，或自适应（紧凑触屏上用底部弹层，
  * 其余用浮层）。
@@ -29,8 +31,15 @@ export interface PopoverProps {
   label?: string
   /** `dialog` 为对话框，适用于包含交互内容的浮层；`none` 适用于内容自带角色的弹出列表或菜单。 */
   role?: PopoverRole
-  /** 为 true 时焦点保持在浮层内，直到浮层关闭。 */
+  /** 为 true 时浮层是模态对话框（带 `aria-modal`，页面其余部分不可用）。`tabBehavior` 为 `'pageOrder'` 时不生效。 */
   isModal?: boolean
+  /**
+   * 浮层打开期间 Tab 去哪。`'contain'` 在浮层里循环；`'pageOrder'` 不圈焦点，
+   * Tab 按页面顺序走，浮层排在触发器后面，Escape 只在焦点在浮层、锚点或触发器上时关闭它。
+   * 适合新手引导、导览步骤。请在打开前设好。
+   * @default 'contain'
+   */
+  tabBehavior?: PopoverTabBehavior
   /** 是否显示关闭按钮。关闭按钮默认隐藏，聚焦时显示。 */
   hasCloseButton?: boolean
   /** 关闭按钮的文字，同时作为其无障碍名称。 */

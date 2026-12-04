@@ -65,7 +65,7 @@ footer: false
         <td><code>dialogLabel</code></td>
         <td><code>string | MaybeRefOrGetter</code></td>
         <td>—</td>
-        <td>Accessible label for the popover dialog. Provide one when there is no visible title.</td>
+        <td>Accessible label for the popover dialog. Provide one when there is no visible title. A dialog popover that code opens and that takes no focus announces this name politely, so a screen reader user learns it appeared.</td>
       </tr>
       <tr>
         <td><code>role</code></td>
@@ -77,7 +77,13 @@ footer: false
         <td><code>isModal</code></td>
         <td><code>boolean | MaybeRefOrGetter</code></td>
         <td><code>true</code></td>
-        <td>Whether a dialog-role popover is modal (<code>aria-modal</code>).</td>
+        <td>Whether a dialog-role popover is modal (<code>aria-modal</code>). A <code>tabBehavior: 'pageOrder'</code> popover is never modal.</td>
+      </tr>
+      <tr>
+        <td><code>tabBehavior</code></td>
+        <td><code>'contain' | 'pageOrder' | MaybeRefOrGetter</code></td>
+        <td><code>'contain'</code></td>
+        <td>Where Tab goes while the popover is open: <code>contain</code> cycles inside it; <code>pageOrder</code> lets Tab pass through in page order, with the popover after its trigger (or a focusable anchor), takes Escape only while focus is inside it or on its anchor or trigger, and is never modal. Set it before the popover opens.</td>
       </tr>
       <tr>
         <td><code>onShow</code></td>
@@ -116,7 +122,7 @@ footer: false
       <tr>
         <td><code>anchorRef</code></td>
         <td><code>Ref&lt;HTMLElement | null&gt;</code></td>
-        <td>Positioning anchor. Falls back to <code>triggerRef</code> when unset.</td>
+        <td>Positioning anchor. Falls back to <code>triggerRef</code> when unset. While the popover is open, a press does not scale a pressable control that is the anchor or holds it, so the popover does not move.</td>
       </tr>
       <tr>
         <td><code>contentRef</code></td>
