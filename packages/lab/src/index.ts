@@ -344,15 +344,13 @@ export type {
 export { useTableTreeDataSource } from './TableTreeDataSource/index.js'
 export type { UseTableTreeDataSourceConfig, UseTableTreeDataSourceResult } from './TableTreeDataSource/index.js'
 
-export { Tour, TourStep, useTour } from './Tour/index.js'
+export { Tour } from './Tour/index.js'
 export type {
-  TourDismissSource,
   TourEmits,
+  TourEndReason,
+  TourMissingAnchorBehavior,
   TourProps,
-  TourSlots,
-  TourStepProps,
-  TourStepSlots,
-  UseTourReturn,
+  TourStep,
 } from './Tour/index.js'
 
 export { TransferList, TransferListSelector } from './TransferList/index.js'

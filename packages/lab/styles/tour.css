@@ -34,6 +34,28 @@
     outline-offset: var(--astryx-focus-outline-offset, 2px);
   }
 
+  /* 没有锚点的一步显示在视口正中。 */
+  .astryx-tour-callout.is-centered {
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    translate: -50% -50%;
+  }
+
+  [dir='rtl'] .astryx-tour-callout.is-centered {
+    translate: 50% -50%;
+  }
+
+  /* 一步开始时焦点落在标题上，键盘操作下显示焦点环。 */
+  .astryx-tour-step__title:focus {
+    outline: none;
+  }
+
+  .astryx-tour-step__title:focus-visible {
+    outline: var(--astryx-focus-outline-width, 2px) var(--astryx-focus-outline-style, solid) var(--astryx-focus-outline-color, currentcolor);
+    outline-offset: var(--astryx-focus-outline-offset, 2px);
+    border-radius: var(--astryx-radius-element, 0.375rem);
+  }
+
   .astryx-tour-step {
     display: flex;
     flex-direction: column;
@@ -47,6 +69,11 @@
 
   .astryx-tour-step__footer {
     align-items: center;
+    justify-content: space-between;
+  }
+
+  .astryx-tour-step__footer--no-count {
+    justify-content: flex-end;
   }
 
   .astryx-tour-highlight-root {
@@ -98,5 +125,9 @@
     .astryx-tour-highlight {
       transition: none;
     }
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-tour-highlight {
+    transition: none;
   }
 }
