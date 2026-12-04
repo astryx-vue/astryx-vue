@@ -12730,7 +12730,7 @@
             "rows": [
               {
                 "name": "`default`",
-                "description": "The card's content, usually a `Stack` holding a heading, text, and actions."
+                "description": "The card's content, usually a `Stack` holding a heading, text, and actions. One card holds one discrete item. A page's people, principles, or contacts are page content: set them under headings with `Divider`s or in one `List`, not a card each, on a phone too."
               }
             ]
           }
@@ -12741,7 +12741,7 @@
             "rows": [
               {
                 "name": "`default`",
-                "description": "卡片的内容，通常是一个装着标题、文字和操作的 `Stack`。"
+                "description": "卡片的内容，通常是一个装着标题、文字和操作的 `Stack`。一张卡片放一个独立的项目；页面上的人员、原则或联系方式是页面内容，应放在标题下用 `Divider` 分隔或放进一个 `List`，而不是每项一张卡片，手机上也一样。"
               }
             ]
           }
@@ -13282,12 +13282,12 @@
       "importPath": "@astryx-vue/core/ClickableCard",
       "exportName": "ClickableCard",
       "summary": {
-        "en": "`ClickableCard` is a card whose whole surface activates one action. The keyboard stop is a visually hidden link when `href` is set, and a button otherwise. Nested buttons and links keep their own clicks.",
-        "zh": "`ClickableCard` 是整张卡片触发同一个动作的卡片。有 `href` 时，键盘焦点落在一个视觉上隐藏的链接上，否则落在按钮上。里面的按钮和链接仍走自己的点击。"
+        "en": "`ClickableCard` is a card whose whole surface activates one action. The keyboard stop is a visually hidden link when `href` is set, and a button otherwise. Nested buttons and links keep their own clicks, and a focused nested control shows only its own focus ring, not a second one around the card. The `aria-current`, `aria-describedby`, `aria-expanded`, and `aria-pressed` attributes given to the card apply to that hidden control, where assistive technology reads them. `aria-pressed` applies only when the card renders as a button (no `href`); for navigation state, use `aria-current`.",
+        "zh": "`ClickableCard` 是整张卡片触发同一个动作的卡片。有 `href` 时，键盘焦点落在一个视觉上隐藏的链接上，否则落在按钮上。里面的按钮和链接仍走自己的点击，聚焦到里面的控件时只显示它自己的焦点环，卡片不再套一圈。给卡片的 `aria-current`、`aria-describedby`、`aria-expanded` 和 `aria-pressed` 落在这个隐藏控件上，读屏在那里读它们。`aria-pressed` 只在卡片渲染成按钮（没有 `href`）时适用；导航状态用 `aria-current`。"
       },
       "usage": {
-        "en": "`ClickableCard` is a card whose whole surface activates one action. The keyboard stop is a visually hidden link when `href` is set, and a button otherwise. Nested buttons and links keep their own clicks.\n\n```vue\n<script setup lang=\"ts\">\nimport { ClickableCard } from '@astryx-vue/core/ClickableCard'\nimport { Heading } from '@astryx-vue/core/Heading'\n</script>\n\n<template>\n  <ClickableCard href=\"/settings\" label=\"Settings\">\n    <Heading :level=\"4\">\n      Settings\n    </Heading>\n  </ClickableCard>\n</template>\n```\n\n`target=\"_blank\"` opens `href` in a new tab. Modifier clicks and the middle button do the same. `elevation` and `variant` are forwarded to `Card`.",
-        "zh": "`ClickableCard` 是整张卡片触发同一个动作的卡片。有 `href` 时，键盘焦点落在一个视觉上隐藏的链接上，否则落在按钮上。里面的按钮和链接仍走自己的点击。\n\n```vue\n<script setup lang=\"ts\">\nimport { ClickableCard } from '@astryx-vue/core/ClickableCard'\nimport { Heading } from '@astryx-vue/core/Heading'\n</script>\n\n<template>\n  <ClickableCard href=\"/settings\" label=\"Settings\">\n    <Heading :level=\"4\">\n      Settings\n    </Heading>\n  </ClickableCard>\n</template>\n```\n\n`target=\"_blank\"` 会在新标签页打开 `href`。按住修饰键或用中键点击也一样。`elevation` 和 `variant` 传给 `Card`。"
+        "en": "`ClickableCard` is a card whose whole surface activates one action. The keyboard stop is a visually hidden link when `href` is set, and a button otherwise. Nested buttons and links keep their own clicks, and a focused nested control shows only its own focus ring, not a second one around the card. The `aria-current`, `aria-describedby`, `aria-expanded`, and `aria-pressed` attributes given to the card apply to that hidden control, where assistive technology reads them. `aria-pressed` applies only when the card renders as a button (no `href`); for navigation state, use `aria-current`.\n\n```vue\n<script setup lang=\"ts\">\nimport { ClickableCard } from '@astryx-vue/core/ClickableCard'\nimport { Heading } from '@astryx-vue/core/Heading'\n</script>\n\n<template>\n  <ClickableCard href=\"/settings\" label=\"Settings\">\n    <Heading :level=\"4\">\n      Settings\n    </Heading>\n  </ClickableCard>\n</template>\n```\n\n`target=\"_blank\"` opens `href` in a new tab. Modifier clicks and the middle button do the same. `elevation` and `variant` are forwarded to `Card`.",
+        "zh": "`ClickableCard` 是整张卡片触发同一个动作的卡片。有 `href` 时，键盘焦点落在一个视觉上隐藏的链接上，否则落在按钮上。里面的按钮和链接仍走自己的点击，聚焦到里面的控件时只显示它自己的焦点环，卡片不再套一圈。给卡片的 `aria-current`、`aria-describedby`、`aria-expanded` 和 `aria-pressed` 落在这个隐藏控件上，读屏在那里读它们。`aria-pressed` 只在卡片渲染成按钮（没有 `href`）时适用；导航状态用 `aria-current`。\n\n```vue\n<script setup lang=\"ts\">\nimport { ClickableCard } from '@astryx-vue/core/ClickableCard'\nimport { Heading } from '@astryx-vue/core/Heading'\n</script>\n\n<template>\n  <ClickableCard href=\"/settings\" label=\"Settings\">\n    <Heading :level=\"4\">\n      Settings\n    </Heading>\n  </ClickableCard>\n</template>\n```\n\n`target=\"_blank\"` 会在新标签页打开 `href`。按住修饰键或用中键点击也一样。`elevation` 和 `variant` 传给 `Card`。"
       },
       "practices": {
         "en": [],
@@ -13565,7 +13565,7 @@
                 "name": "`label`",
                 "type": "`string`",
                 "default": "-",
-                "description": "Accessible name of the hidden checkbox."
+                "description": "Accessible name of the card's checkbox. Name the option the card stands for: a screen reader announces it with the checked state."
               },
               {
                 "name": "`isSelected`",
@@ -13626,7 +13626,7 @@
                 "name": "`label`",
                 "type": "`string`",
                 "default": "-",
-                "description": "隐藏复选框的无障碍名称。"
+                "description": "卡片复选框的无障碍名称。写卡片代表的那个选项：读屏会连同选中状态一起读出它。"
               },
               {
                 "name": "`isSelected`",
@@ -13744,7 +13744,7 @@
             "en": "Starter and Pro sit on a low shadow. The selection ring layers on top.",
             "zh": "Starter 和 Pro 停在低阴影上。选中描边叠在阴影上面。"
           },
-          "code": "<script setup lang=\"ts\">\nimport { Grid } from '@astryx-vue/core/Grid'\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { Text } from '@astryx-vue/core/Text'\nimport { ref } from 'vue'\n\nconst plans = [\n  { id: 'starter', name: 'Starter' },\n  { id: 'pro', name: 'Pro' },\n]\n\nconst selected = ref('pro')\n\nfunction choose(id: string, next: boolean) {\n  if (next)\n    selected.value = id\n}\n</script>\n\n<template>\n  <Grid :columns=\"2\" :gap=\"3\" :width=\"420\">\n    <SelectableCard\n      v-for=\"plan in plans\"\n      :key=\"plan.id\"\n      elevation=\"low\"\n      :is-selected=\"selected === plan.id\"\n      :label=\"plan.name\"\n      @update:is-selected=\"choose(plan.id, $event)\"\n    >\n      <Text type=\"body\" weight=\"bold\">\n        {{ plan.name }}\n      </Text>\n      <Text color=\"secondary\" type=\"supporting\">\n        The resting shadow stays put — the selection ring layers on top.\n      </Text>\n    </SelectableCard>\n  </Grid>\n</template>"
+          "code": "<script setup lang=\"ts\">\nimport { Grid } from '@astryx-vue/core/Grid'\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { Text } from '@astryx-vue/core/Text'\nimport { ref } from 'vue'\n\nconst plans = [\n  { id: 'starter', name: 'Starter' },\n  { id: 'pro', name: 'Pro' },\n]\n\n// 每张卡片是一个复选框，各自切换：选中一张不会取消另一张。\nconst selected = ref(new Set(['pro']))\n\nfunction toggle(id: string, isSelected: boolean) {\n  const next = new Set(selected.value)\n  if (isSelected)\n    next.add(id)\n  else\n    next.delete(id)\n  selected.value = next\n}\n</script>\n\n<template>\n  <Grid :columns=\"2\" :gap=\"3\" :width=\"420\">\n    <SelectableCard\n      v-for=\"plan in plans\"\n      :key=\"plan.id\"\n      elevation=\"low\"\n      :is-selected=\"selected.has(plan.id)\"\n      :label=\"plan.name\"\n      @update:is-selected=\"toggle(plan.id, $event)\"\n    >\n      <Text type=\"body\" weight=\"bold\">\n        {{ plan.name }}\n      </Text>\n      <Text color=\"secondary\" type=\"supporting\">\n        The resting shadow stays put — the selection ring layers on top.\n      </Text>\n    </SelectableCard>\n  </Grid>\n</template>"
         },
         {
           "title": {
@@ -44831,6 +44831,10 @@
           {
             "guidance": "Don't",
             "text": "Nest stacks inside stacks; try wrap=\"wrap\" first to let items flow to the next line."
+          },
+          {
+            "guidance": "Don't",
+            "text": "Use Stack for a layout of rows and columns together; use Grid for two-dimensional layout."
           }
         ],
         "zh": [
@@ -44845,6 +44849,10 @@
           {
             "guidance": "避免",
             "text": "为了换行而嵌套堆叠布局，优先给 `Stack` 设置 `wrap=\"wrap\"` 让项目自动换行，结构会更扁平。"
+          },
+          {
+            "guidance": "避免",
+            "text": "用 `Stack` 同时排行和列；二维布局用 `Grid`。"
           }
         ]
       },

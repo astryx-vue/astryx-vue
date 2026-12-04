@@ -11,7 +11,7 @@ import { clickableCardElevated, clickableCardNested } from '../../../../componen
 
 ## 使用方法
 
-`ClickableCard` 是整张卡片触发同一个动作的卡片。有 `href` 时，键盘焦点落在一个视觉上隐藏的链接上，否则落在按钮上。里面的按钮和链接仍走自己的点击。
+`ClickableCard` 是整张卡片触发同一个动作的卡片。有 `href` 时，键盘焦点落在一个视觉上隐藏的链接上，否则落在按钮上。里面的按钮和链接仍走自己的点击，聚焦到里面的控件时只显示它自己的焦点环，卡片不再套一圈。给卡片的 `aria-current`、`aria-describedby`、`aria-expanded` 和 `aria-pressed` 落在这个隐藏控件上，读屏在那里读它们。`aria-pressed` 只在卡片渲染成按钮（没有 `href`）时适用；导航状态用 `aria-current`。
 
 ```vue
 <script setup lang="ts">

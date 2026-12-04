@@ -69,7 +69,7 @@ footer: false
     <tbody>
       <tr>
         <td><code>default</code></td>
-        <td>卡片的内容，通常是一个装着标题、文字和操作的 <code>Stack</code>。</td>
+        <td>卡片的内容，通常是一个装着标题、文字和操作的 <code>Stack</code>。一张卡片放一个独立的项目；页面上的人员、原则或联系方式是页面内容，应放在标题下用 <code>Divider</code> 分隔或放进一个 <code>List</code>，而不是每项一张卡片，手机上也一样。</td>
       </tr>
     </tbody>
   </table>

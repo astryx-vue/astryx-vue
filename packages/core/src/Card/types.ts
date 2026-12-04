@@ -107,6 +107,9 @@ export interface CardProps {
 export interface CardSlots {
   /**
    * The card's content. Often a Stack holding a heading, text, and actions.
+   * One card holds one discrete item: a page's people, principles, or
+   * contacts belong under headings with Dividers or in one List, not in a
+   * card each, on a phone too.
    */
   default?: () => unknown
 }
