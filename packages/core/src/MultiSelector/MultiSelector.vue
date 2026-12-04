@@ -2,7 +2,7 @@
 import type { FieldStatusInput } from '../Field/types.js'
 import type { MultiSelectorEmits, MultiSelectorHandle, MultiSelectorProps, MultiSelectorSlots, MultiSelectorTriggerProps } from './types.js'
 import { computed, nextTick, onMounted, ref, shallowRef, useAttrs, useId, useTemplateRef } from 'vue'
-import BottomSheet from '../BottomSheet/BottomSheet.vue'
+import { LazyBottomSheet } from '../BottomSheet/lazyBottomSheet.js'
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
 import { useButtonTooltip } from '../Button/useButtonTooltip.js'
 import { useBusyAnnouncement } from '../composables/internal/busyAnnouncement.js'
@@ -408,7 +408,7 @@ defineExpose({
       <input v-for="value in hiddenCarrierValues" :key="value" type="hidden" :name="props.name" :value="value" :disabled="!props.name">
     </div>
   </Field>
-  <BottomSheet
+  <LazyBottomSheet
     v-if="isSheet"
     v-model:is-open="sheetOpen"
     height="hug"
@@ -421,10 +421,10 @@ defineExpose({
         {{ props.label }}
       </div>
     </div>
-  </BottomSheet>
+  </LazyBottomSheet>
   <Teleport :to="listboxTarget">
     <div
-      v-show="combobox.isOpen.value"
+      v-show="combobox.isOpen.value && (!isSheet || sheetSlot != null)"
       :id="listboxId"
       ref="listboxRef"
       class="astryx-multi-selector-listbox astryx-layer"
