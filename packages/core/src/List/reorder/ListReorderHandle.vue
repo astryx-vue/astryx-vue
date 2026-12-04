@@ -12,6 +12,7 @@ import { computed, onMounted, shallowRef, useId, useTemplateRef, watch } from 'v
 import { useTouchHitArea } from '../../composables/internal/useTouchHitArea.js'
 import { useComponentMessages } from '../../locale/context.js'
 import { listMessages } from '../../locale/messages/list.js'
+import { renderedText } from '../../Tooltip/renderedText.js'
 import { useListContext } from '../context.js'
 import { useItemLabelId } from '../itemSlots.js'
 import { listReorderHandleAttrs } from './reorderMarks.js'
@@ -38,7 +39,8 @@ const byLabel = computed(() => labelId.value != null && labelledBy.value === lab
 function labelText(): string {
   const id = labelId.value
   const element = id == null ? null : (button.value?.ownerDocument.getElementById(id) ?? null)
-  return (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
+  // 照页面上的样子读：行内标记不拆词，块级内容和旁边隔开。
+  return element == null ? '' : renderedText(element)
 }
 
 // 会话的读数（按位置命名、是否在模式里）不是响应式的：订阅它的通知，每次通知时重读。

@@ -42,6 +42,7 @@ import { HStack, Stack, StackItem, VStack } from '@astryx-vue/core/Stack'
 | <Badge variant="success">推荐</Badge> | 用 `gap` 属性控制项目间距，而不是给子元素手动添加外边距，间距更容易保持一致。 |
 | <Badge variant="success">推荐</Badge> | 希望某个项目拉伸并填满剩余空间时，给它包一层 `size="fill"` 的 `StackItem`，其余项目仍保持固有尺寸。 |
 | <Badge variant="error">避免</Badge> | 为了换行而嵌套堆叠布局，优先给 `Stack` 设置 `wrap="wrap"` 让项目自动换行，结构会更扁平。 |
+| <Badge variant="error">避免</Badge> | 用 `Stack` 同时排行和列；二维布局用 `Grid`。 |
 
 ## 示例
 

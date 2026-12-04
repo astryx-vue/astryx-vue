@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { computed, defineComponent, ref } from 'vue'
@@ -117,5 +119,31 @@ describe('selectable card as a group radio', () => {
   it('stays a checkbox outside a group', () => {
     const wrapper = mount(SelectableCard, { props: { label: 'A', isSelected: false } })
     expect(wrapper.get('input').attributes('type')).toBe('checkbox')
+  })
+
+  it('reflects disabled on the selectable-card target, so a theme can style a disabled card', () => {
+    const enabled = mount(SelectableCard, { props: { isSelected: true, label: 'Pro', variant: 'blue' } })
+    const card = enabled.get('.astryx-selectable-card')
+    expect(card.attributes('data-variant')).toBe('blue')
+    expect(card.attributes('data-disabled')).toBeUndefined()
+    const disabled = mount(SelectableCard, { props: { isSelected: true, isDisabled: true, label: 'Pro' } })
+    expect(disabled.get('.astryx-selectable-card').attributes('data-disabled')).toBe('disabled')
+  })
+
+  it('rings only for its own checkbox; a control in its children rings itself', () => {
+    const wrapper = mount(Harness)
+    expect(wrapper.get('input[type="checkbox"]').attributes()).toHaveProperty('data-astryx-focus-owner')
+    expect(wrapper.get('[data-testid="info"]').attributes()).not.toHaveProperty('data-astryx-focus-owner')
+    const css = readFileSync(resolve(process.cwd(), 'packages/core/styles/clickable-card.css'), 'utf8')
+    expect(css).toContain('.astryx-clickable-card:has(> [data-astryx-focus-owner]:focus-visible)')
+    expect(css).not.toContain(':focus-within')
+  })
+
+  it('draws a Highlight ring on a selected card under forced colors, on a layer that takes no space', () => {
+    const css = readFileSync(resolve(process.cwd(), 'packages/core/styles/clickable-card.css'), 'utf8')
+    const forced = css.slice(css.indexOf('@media (forced-colors: active)'))
+    expect(forced).toMatch(/\.astryx-selectable-card\[data-selected='true'\]::after \{\s*border: 2px solid Highlight;/)
+    // 禁用的卡片也保留这一层：它的 ::after 不随禁用去掉。
+    expect(css).toMatch(/\.astryx-clickable-card::after \{[^}]*content: '';[^}]*position: absolute;[^}]*inset: 0;/)
   })
 })

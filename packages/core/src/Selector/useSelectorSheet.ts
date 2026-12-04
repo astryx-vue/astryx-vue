@@ -1,6 +1,7 @@
 import type { ComputedRef, WritableComputedRef } from 'vue'
 import type { AdaptivePresentation } from '../composables/internal/presentation.js'
-import { computed } from 'vue'
+import { computed, onMounted, watch } from 'vue'
+import { preloadBottomSheet } from '../BottomSheet/lazyBottomSheet.js'
 import { useHeldPresentation } from '../layer/useHeldPresentation.js'
 
 export interface SelectorSheet {
@@ -20,6 +21,14 @@ export function useSelectorSheet(
   combobox: { isOpen: { value: boolean }, close: () => void },
 ): SelectorSheet {
   const { isSheet, settle } = useHeldPresentation(presentation, () => combobox.isOpen.value)
+  // 底部弹层按需加载（LazyBottomSheet）：只用浮层的页面不请求它；会用底部弹层时挂载后就先加载好，
+  // 打开时它已经在了。
+  onMounted(() => {
+    watch(isSheet, (sheet) => {
+      if (sheet)
+        void preloadBottomSheet()
+    }, { immediate: true })
+  })
   const sheetOpen = computed({
     get: () => isSheet.value && combobox.isOpen.value,
     set: (open: boolean) => {

@@ -6,6 +6,7 @@ import { useButtonTooltip } from '../Button/useButtonTooltip.js'
 import Icon from '../Icon/Icon.vue'
 import { useComponentMessages } from '../locale/context.js'
 import { inputMessages } from '../locale/messages/input.js'
+import { isolateTextDirection } from '../utils/textDirection.js'
 
 defineOptions({ inheritAttrs: false })
 
@@ -21,6 +22,8 @@ const anchor = computed(() => button.value)
 const tooltipId = `astryx-status-tooltip-${useId()}`
 const showsTooltip = computed(() => props.tooltip === true && Boolean(props.message))
 const tooltip = useButtonTooltip(showsTooltip)
+// 右到左页面上，没有右到左字母的状态文字仍按书写顺序显示（`https://` 不会变成 `//:https`）。
+const tooltipText = computed(() => isolateTextDirection(props.message ?? ''))
 const label = computed(() => {
   if (props.type === 'warning')
     return messages.value.input.statusWarning
@@ -54,7 +57,7 @@ const label = computed(() => {
     :id="tooltipId"
     :anchor="anchor"
     :open="tooltip.isOpen.value"
-    :text="message ?? ''"
+    :text="tooltipText"
     @pointer-enter="tooltip.onTooltipPointerEnter"
     @pointer-leave="tooltip.onPointerLeave"
   />

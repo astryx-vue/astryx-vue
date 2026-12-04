@@ -445,6 +445,6 @@ Apart from the props above, native attributes fall through to the menu panel ele
 - <code>aria-*</code> attributes.
 - <code>class</code> and <code>style</code>.
 
-The panel carries a generated <code>id</code> that the trigger's <code>aria-controls</code> points at. Passing <code>id</code> explicitly replaces both that generated id and the value of <code>aria-controls</code>, so the two cannot drift apart. Passing <code>aria-label</code> or <code>aria-labelledby</code> overrides the menu's default name, which comes from the trigger button's label, or from the control itself when the <code>trigger</code> slot is used.
+The panel carries a generated <code>id</code> that the trigger's <code>aria-controls</code> points at. Passing <code>id</code> explicitly replaces both that generated id and the value of <code>aria-controls</code>, so the two cannot drift apart. Passing <code>aria-label</code> or <code>aria-labelledby</code> overrides the menu's default name, which comes from the trigger button's label, or from the control itself when the <code>trigger</code> slot is used. When that control names itself with its own <code>aria-labelledby</code> and those ids resolve to text, the menu points at the same ids.
 
 The trigger button carries <code>aria-haspopup="menu"</code>, <code>aria-expanded</code> and <code>aria-controls</code>. It sits inside a <code>span.astryx-dropdown-menu-trigger</code> that anchors the panel.

@@ -16,7 +16,7 @@ export interface ResizeHandleProps {
   isDisabled?: boolean
   /** 画出 1px 分隔线。线本身就是把手。 @default false */
   hasDivider?: boolean
-  /** 静止时也显示握把。 @default true */
+  /** 静止时也显示握把。为 false 时握把只在悬停、键盘聚焦和拖动时出现。 @default true */
   isAlwaysVisible?: boolean
   /**
    * 握把相对分隔线的位置。auto 靠面板一侧，面板收到 0 时翻到另一侧。

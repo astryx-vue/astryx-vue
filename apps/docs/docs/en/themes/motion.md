@@ -54,6 +54,43 @@ Replay the samples below. With reduced motion on, they sit at the end state.
 
 <TokenReference locale="en" motion :sections="['duration', 'ease']" />
 
+## Motion tokens in your CSS
+
+The motion tokens are CSS custom properties, so plain CSS reads them with `var()`. For the Web Animations API, read a token's value with `getComputedStyle` first. Time an animation with a `--astryx-duration-*` token and ease it with an `--astryx-ease-*` token, so it follows the theme's motion. Under Reduce Motion, keep the change but drop the travel: nothing moves, scales or clips. With a mouse or trackpad the change happens at once; under a finger it cross-fades, opacity only, in 200ms or less.
+
+```css
+.panel {
+  transition:
+    transform var(--astryx-duration-medium) var(--astryx-ease-entrance),
+    opacity var(--astryx-duration-medium) var(--astryx-ease-entrance);
+}
+.panel[data-hidden] {
+  transform: translateY(16px);
+  opacity: 0;
+  /* Leaving eases on the exit tokens. */
+  transition:
+    transform var(--astryx-duration-exit) var(--astryx-ease-exit),
+    opacity var(--astryx-duration-exit) var(--astryx-ease-exit);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No travel: the panel appears in its final place. */
+  .panel,
+  .panel[data-hidden] {
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (pointer: coarse) {
+  /* Under a finger, a short cross-fade instead, both ways. */
+  .panel,
+  .panel[data-hidden] {
+    transition: opacity 200ms linear;
+  }
+}
+```
+
 ## Touch entrances and exits
 
 On a phone or a tablet, where the primary pointer is a finger, a modal layer takes no taps while it enters:
