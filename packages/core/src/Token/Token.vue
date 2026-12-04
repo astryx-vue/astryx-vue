@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
 import type { TokenEmits, TokenProps, TokenSlots } from './types.js'
-import { computed, inject, toRaw, useAttrs } from 'vue'
+import { computed, inject, toRaw, useAttrs, useTemplateRef } from 'vue'
+import { hasSlotContent } from '../composables/internal/slotContent.js'
 import { useInteractiveRole } from '../composables/useInteractiveRole.js'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
 import { useResolvedLabelHidden } from '../composables/useResolvedLabelHidden.js'
@@ -11,6 +13,7 @@ import { tokenMessages } from '../locale/messages/token.js'
 import { disabledInteractionProps } from '../utils/disabledInteraction.js'
 import { CUT_TEXT_PAGE_ALIGN_CLASS, cutTextDirection } from '../utils/textDirection.js'
 import { tokenNamingKey } from './namingContext.js'
+import { useTokenFocusHandoff } from './useTokenFocusHandoff.js'
 import '../../styles/token.css'
 import '../../styles/cut-text.css'
 import '../../styles/visually-hidden-utility.css'
@@ -35,6 +38,8 @@ const hideLabel = useResolvedLabelHidden(() => props.isLabelHidden, () => props.
 const linkComponent = useLinkComponent()
 /** 删除按钮、尾部插槽里的控件被手指按下时，Token 自己的动作不执行，所以 Token 不亮。 */
 const press = usePressFeedback({ isContainer: true })
+/** 删除按钮在自己的圆形底上画悬停和按压，按下去看得出落在哪里。 */
+const removePress = usePressFeedback({ hasOverlay: false })
 /** 有链接时用的根组件，没有 provider 时还是 `<a>`。危险协议退回普通锚点。 */
 const safeHref = computed(() => {
   const href = props.href
@@ -46,6 +51,9 @@ const linkRoot = computed(() => {
   return toRaw(linkComponent.value)
 })
 const naming = inject(tokenNamingKey, null)
+const rootRef = useTemplateRef<Element | ComponentPublicInstance>('root')
+// 禁用会把路由链接换成普通 `<a>`，焦点跟到新元素上。
+useTokenFocusHandoff(() => rootRef.value, () => props.disabled)
 const removeLabel = computed(() => messages.value.token.remove(naming?.value.removeName ?? props.label))
 const clickable = computed(() => attrs.onClick != null)
 const linked = computed(() => safeHref.value != null)
@@ -153,6 +161,7 @@ function onKeydown(event: KeyboardEvent): void {
 <template>
   <component
     :is="rootIsLink ? (props.disabled ? 'a' : linkRoot) : 'span'"
+    ref="root"
     v-bind="rootAttrs"
     class="astryx-token"
     :class="[`size-${props.size}`, { 'is-interactive': interactive, 'is-disabled': props.disabled }]"
@@ -194,16 +203,18 @@ function onKeydown(event: KeyboardEvent): void {
       <span class="astryx-token-label" :class="labelClass" :dir="labelDir">{{ props.label }}</span>
     </button>
     <span v-else class="astryx-token-label" :class="labelClass" :dir="labelDir">{{ props.label }}</span>
-    <slot name="end">
-      <slot name="endContent" />
-    </slot>
+    <span v-if="hasSlotContent($slots.end) || hasSlotContent($slots.endContent)" class="astryx-token-end">
+      <slot name="end">
+        <slot name="endContent" />
+      </slot>
+    </span>
     <button
       v-if="props.removable"
       type="button"
       class="astryx-token-remove"
       :aria-label="removeLabel"
       :aria-disabled="props.disabled || undefined"
-      v-bind="disabledInteraction"
+      v-bind="{ ...removePress.pressableProps, ...disabledInteraction }"
       @click="onRemoveClick"
     >
       <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">

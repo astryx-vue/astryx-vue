@@ -32,6 +32,12 @@ function pointer(type: string, pointerType: string): PointerEvent {
   return new PointerEvent(type, { bubbles: type !== 'pointerenter' && type !== 'pointerleave', pointerType })
 }
 
+/** 鼠标移到元素上：浏览器先发 pointerenter，再发同一帧里的 pointermove。 */
+function hover(element: HTMLElement): void {
+  element.dispatchEvent(pointer('pointerenter', 'mouse'))
+  element.dispatchEvent(pointer('pointermove', 'mouse'))
+}
+
 function tooltips(): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>('[role="tooltip"]')]
 }
@@ -73,16 +79,46 @@ describe('truncation tooltip mounts on the first interaction', () => {
 
   it('a first mouse hover mounts the tooltip, which opens after its delay', async () => {
     const { element } = await mountTruncatedText()
-    element.dispatchEvent(pointer('pointerenter', 'mouse'))
+    hover(element)
     await nextTick()
 
     const [tooltip] = tooltips()
     expect(tooltip?.textContent?.trim()).toBe('A label far wider than its column')
-    expect(element.getAttribute('aria-describedby')).toBe(tooltip?.id)
+    // 提示的内容就是文字自己：不挂成描述，读屏只读一遍。
+    expect(element.hasAttribute('aria-describedby')).toBe(false)
     expect(isShown(tooltip)).toBe(false)
 
     await vi.advanceTimersByTimeAsync(200)
     expect(isShown(tooltip)).toBe(true)
+  })
+
+  it('text that appears under a still mouse mounts nothing until the mouse moves', async () => {
+    const { element } = await mountTruncatedText()
+    element.dispatchEvent(pointer('pointerenter', 'mouse'))
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(300)
+    expect(tooltips()).toHaveLength(0)
+
+    element.dispatchEvent(pointer('pointermove', 'mouse'))
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(200)
+    expect(isShown(tooltips()[0])).toBe(true)
+  })
+
+  it('a mouse press ends the hover, so a later move mounts nothing until the mouse leaves', async () => {
+    const { element } = await mountTruncatedText()
+    element.dispatchEvent(pointer('pointerenter', 'mouse'))
+    element.dispatchEvent(pointer('pointerdown', 'mouse'))
+    element.dispatchEvent(pointer('pointermove', 'mouse'))
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(300)
+    expect(tooltips()).toHaveLength(0)
+
+    element.dispatchEvent(pointer('pointerleave', 'mouse'))
+    hover(element)
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(200)
+    expect(isShown(tooltips()[0])).toBe(true)
   })
 
   it('a first tap mounts the tooltip open at once', async () => {
@@ -96,7 +132,7 @@ describe('truncation tooltip mounts on the first interaction', () => {
 
   it('a hover that leaves before the tooltip mounts opens nothing', async () => {
     const { element } = await mountTruncatedText()
-    element.dispatchEvent(pointer('pointerenter', 'mouse'))
+    hover(element)
     element.dispatchEvent(pointer('pointerleave', 'mouse'))
     await nextTick()
     await vi.advanceTimersByTimeAsync(300)
@@ -106,7 +142,7 @@ describe('truncation tooltip mounts on the first interaction', () => {
 
   it('a mouse press before the tooltip mounts cancels the hover', async () => {
     const { element } = await mountTruncatedText()
-    element.dispatchEvent(pointer('pointerenter', 'mouse'))
+    hover(element)
     element.dispatchEvent(pointer('pointerdown', 'mouse'))
     await nextTick()
     await vi.advanceTimersByTimeAsync(300)
@@ -118,7 +154,7 @@ describe('truncation tooltip mounts on the first interaction', () => {
     restoreWidths()
     restoreWidths = () => {}
     const { element } = await mountTruncatedText()
-    element.dispatchEvent(pointer('pointerenter', 'mouse'))
+    hover(element)
     await nextTick()
     await vi.advanceTimersByTimeAsync(300)
 
@@ -127,7 +163,7 @@ describe('truncation tooltip mounts on the first interaction', () => {
 
   it('a hover with the truncation tooltip off mounts nothing', async () => {
     const { element } = await mountTruncatedText({ hasTruncateTooltip: false })
-    element.dispatchEvent(pointer('pointerenter', 'mouse'))
+    hover(element)
     await nextTick()
     await vi.advanceTimersByTimeAsync(300)
 
@@ -148,7 +184,8 @@ describe('truncation tooltip mounts on the first interaction', () => {
     const link = wrapper.get('a').element as HTMLElement
     link.focus()
     await nextTick()
-    expect(element.getAttribute('aria-describedby')).toBe(tooltips()[0]?.id)
+    expect(tooltips()).toHaveLength(1)
+    expect(element.hasAttribute('aria-describedby')).toBe(false)
   })
 
   it('a tap on a link inside keeps the tap when the browser then focuses the link', async () => {
@@ -180,10 +217,11 @@ describe('truncation tooltip mounts on the first interaction', () => {
     const element = wrapper.get('h2').element as HTMLElement
     expect(tooltips()).toHaveLength(0)
 
-    element.dispatchEvent(pointer('pointerenter', 'mouse'))
+    hover(element)
     await nextTick()
     await vi.advanceTimersByTimeAsync(200)
     expect(isShown(tooltips()[0])).toBe(true)
     expect(element.hasAttribute('title')).toBe(false)
+    expect(element.hasAttribute('aria-describedby')).toBe(false)
   })
 })

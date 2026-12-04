@@ -27,7 +27,7 @@ const scroller = ref<HTMLElement | null>(null)
 const startButton = ref<HTMLButtonElement | null>(null)
 const endButton = ref<HTMLButtonElement | null>(null)
 const focusedNav = ref<'start' | 'end' | null>(null)
-const { followShown, measure, onKeyDown, overflow, scrollByDirection, scrollToIndex } = useCarouselScroller(scroller)
+const { followShown, isFirstMeasurement, measure, onKeyDown, overflow, scrollByDirection, scrollToIndex } = useCarouselScroller(scroller)
 useCarouselPaging(scroller, () => props.hasSnap, followShown)
 
 const regionLabel = computed(() => props.label ?? messages.value.carousel.label)
@@ -163,7 +163,7 @@ function slideLabel(position: number, total: number): string {
     </div>
     <div v-if="hasButtons" class="astryx-carousel__controls">
       <!-- 隐藏的按钮不是 Tab 停靠点，也不在无障碍树里；光靠禁用态它仍可聚焦。 -->
-      <div class="astryx-carousel__pill astryx-carousel__pill--start" :data-hidden="!canScrollStart || undefined" :inert="!canScrollStart || undefined">
+      <div class="astryx-carousel__pill astryx-carousel__pill--start" :data-hidden="!canScrollStart || undefined" :data-unfaded="isFirstMeasurement || undefined" :inert="!canScrollStart || undefined">
         <IconButton
           variant="ghost"
           size="sm"
@@ -176,7 +176,7 @@ function slideLabel(position: number, total: number): string {
           <Icon icon="chevronLeft" size="xsm" />
         </IconButton>
       </div>
-      <div class="astryx-carousel__pill astryx-carousel__pill--end" :data-hidden="!canScrollEnd || undefined" :inert="!canScrollEnd || undefined">
+      <div class="astryx-carousel__pill astryx-carousel__pill--end" :data-hidden="!canScrollEnd || undefined" :data-unfaded="isFirstMeasurement || undefined" :inert="!canScrollEnd || undefined">
         <IconButton
           variant="ghost"
           size="sm"

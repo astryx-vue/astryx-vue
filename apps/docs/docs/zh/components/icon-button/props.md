@@ -42,7 +42,7 @@ IconButton 继承 Button 的大部分属性，但不提供 <code>isIconOnly</cod
 ## 插槽
 
 - 默认插槽为必需项。
-- 默认插槽必须提供一个表示操作的图标。
+- 默认插槽必须提供一个表示操作的图标：内置含义写 `<Icon icon="close" />`，图标库里的任意 SVG 组件写 `<Icon :icon="TrashIcon" />`。
 - `IconButton` 不提供可见文字。
 - `IconButton` 不提供 `end` 插槽。
 
