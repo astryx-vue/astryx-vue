@@ -33,7 +33,7 @@ import { ListInput } from '@astryx-vue/lab'
 | `columns` | `ListInputColumn<T>[]` | Required | Column definitions and input renderers. |
 | `getItemKey` | `(item) => string \| number` | Required | Returns a stable record key. |
 | `createItem` | `() => T` | Required | Creates a record for the add action. |
-| `description` / `itemName` | `string` | `undefined` | List description and singular item noun. |
+| `description` / `itemName` | `string` | `undefined` | List description and singular item noun, such as "guest" in "Add guest". Without `itemName`, ListInput uses the translated catalog noun, "item" in English. |
 | `status` | `FieldStatus` | `undefined` | Whole-list validation status. |
 | `getItemStatus` | `(item, index) => FieldStatus` | `undefined` | Per-record validation status. |
 | `getFieldStatus` | `(item, columnKey, index) => FieldStatus` | `undefined` | Per-cell validation status. |

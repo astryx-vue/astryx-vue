@@ -31,6 +31,7 @@ export const overlaysUpstreamMap: UpstreamMapPart = {
   '@astryx.thumbnail.remove': [{ path: 'thumbnail.remove', args: ['accessibleName'] }],
   '@astryx.thumbnail.open': [{ path: 'thumbnail.open', args: ['accessibleName'] }],
   '@astryx.thumbnail.fallbackName': [{ path: 'thumbnail.fallbackName' }],
+  '@astryx.thumbnail.nameWithAlt': [{ path: 'thumbnail.nameWithAlt', args: ['label', 'alt'] }],
   '@astryx.citation.label': [{ path: 'citation.label', args: ['number', 'title'] }],
 
   '@astryx.codeBlock.copied': [{ path: 'codeBlock.copied' }],

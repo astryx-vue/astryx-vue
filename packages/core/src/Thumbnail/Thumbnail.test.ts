@@ -3,7 +3,9 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
 import { resetLiveRegionsForTest } from '../composables/internal/announce.js'
+import InternationalizationProvider from '../InternationalizationProvider/InternationalizationProvider.vue'
 import Thumbnail from './Thumbnail.vue'
 
 const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../styles/thumbnail.css'), 'utf8')
@@ -91,6 +93,16 @@ describe('thumbnail', () => {
     expect(document.activeElement).toBe(open.element)
     expect(open.attributes('aria-disabled')).toBe('true')
     wrapper.unmount()
+  })
+
+  it('joins the label and the image description through the locale\'s message', () => {
+    const english = mount(Thumbnail, { props: { src: '/page.png', label: 'Invoice.pdf', alt: 'First page' } })
+    expect(english.find('[aria-label="Invoice.pdf — First page"]').exists()).toBe(true)
+    const chinese = mount(InternationalizationProvider, {
+      props: { locale: 'zh-CN' },
+      slots: { default: () => h(Thumbnail, { src: '/page.png', label: '发票.pdf', alt: '第一页' }) },
+    })
+    expect(chinese.find('[aria-label="发票.pdf：第一页"]').exists()).toBe(true)
   })
 
   it('lets an interactive Open call the click listener', async () => {
