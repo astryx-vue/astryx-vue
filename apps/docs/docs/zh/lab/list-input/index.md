@@ -45,6 +45,10 @@ import { ListInput } from '@astryx-vue/lab'
 
 列包含 `key`、`header`、可选 `width` 和 `renderInput`。渲染器会收到当前记录、无障碍标签、校验状态、禁用状态以及 `updateItem`，示例演示了如何接入 core 的 `TextInput`。
 
+`class` 和 `style` 落在字段外框上。其余属性，包括 `id`、`data-*` 和事件监听，落在 `role="group"` 元素上；`aria-labelledby` 和 `aria-describedby` 接在组自己的标签和说明后面。
+
 ## 事件
 
 `change` 同时返回新数组和本次改动，改动类型为 `add`、`update`、`remove` 或 `reorder`。`reorder` 只在用已弃用的 `isReorderable` 时出现；传了 `reorderable` 时挪动只交给它的 `onReorder`。
+
+新增和删除要等绑定的值真的应用了才播报、才把焦点移到新记录的格子或下一个删除按钮：使用方拒绝或推迟改动时不会听到播报；这期间用户自己移走的焦点也留在原处。

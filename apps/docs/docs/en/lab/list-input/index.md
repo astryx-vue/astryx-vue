@@ -45,6 +45,10 @@ import { ListInput } from '@astryx-vue/lab'
 
 A column contains `key`, `header`, optional `width`, and `renderInput`. The renderer receives the record, accessible label, status, disabled state, and `updateItem`; the example connects core's `TextInput`.
 
+`class` and `style` land on the field box. Other attributes, including `id`, `data-*` and handlers, land on the `role="group"` element; `aria-labelledby` and `aria-describedby` join the group's own label and description.
+
 ## Events
 
 `change` emits both the new array and the change details: `add`, `update`, `remove`, or `reorder`. `reorder` only comes with the deprecated `isReorderable`; with `reorderable`, moves go to its `onReorder` alone.
+
+An add or a removal is announced, and focus moves to its new field or the next Remove button, only once the bound value applies it: an owner that refuses or defers the change hears nothing, and focus the person moved elsewhere in the meantime stays there.
