@@ -69,6 +69,12 @@ import svgIconDemo from './svg-icon.vue'
 import svgIconSource from './svg-icon.vue?raw&highlighted'
 import tabBarDemo from './tab-bar.vue'
 import tabBarSource from './tab-bar.vue?raw&highlighted'
+import tableRowExpansionDataSourceDemo from './table-row-expansion-data-source.vue'
+import tableRowExpansionDataSourceSource from './table-row-expansion-data-source.vue?raw&highlighted'
+import tableServerPaginationDemo from './table-server-pagination.vue'
+import tableServerPaginationSource from './table-server-pagination.vue?raw&highlighted'
+import tableTreeDataSourceDemo from './table-tree-data-source.vue'
+import tableTreeDataSourceSource from './table-tree-data-source.vue?raw&highlighted'
 import tourOverviewDemo from './tour-overview.vue'
 import tourOverviewSource from './tour-overview.vue?raw&highlighted'
 import tourDemo from './tour.vue'
@@ -120,6 +126,9 @@ export const labSchedule = defineDemo(scheduleDemo, scheduleSource, options)
 export const labStat = defineDemo(statDemo, statSource, options)
 export const labSvgIcon = defineDemo(svgIconDemo, svgIconSource, options)
 export const labTabBar = defineDemo(tabBarDemo, tabBarSource, options)
+export const labTableRowExpansionDataSource = defineDemo(tableRowExpansionDataSourceDemo, tableRowExpansionDataSourceSource, options)
+export const labTableServerPagination = defineDemo(tableServerPaginationDemo, tableServerPaginationSource, options)
+export const labTableTreeDataSource = defineDemo(tableTreeDataSourceDemo, tableTreeDataSourceSource, options)
 export const labWeightedSvgIcon = defineDemo(weightedSvgIconDemo, weightedSvgIconSource, options)
 export const labTransferList = defineDemo(transferListDemo, transferListSource, options)
 export const labTransferListOverview = defineDemo(transferListOverviewDemo, transferListOverviewSource, options)
