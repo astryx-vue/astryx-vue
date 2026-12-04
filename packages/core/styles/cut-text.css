@@ -10,4 +10,9 @@
     text-align: -webkit-match-parent;
     text-align: match-parent;
   }
+
+  /* 列表里的一项自成一段，方向由它自己的 `dir` 决定，不和相邻的项混排。 */
+  .astryx-text-isolate {
+    unicode-bidi: isolate;
+  }
 }

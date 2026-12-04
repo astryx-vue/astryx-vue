@@ -15,7 +15,8 @@ import Field from '../Field/Field.vue'
 import FieldIcon from '../Field/FieldIcon.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
 import IconButton from '../IconButton/IconButton.vue'
-import { useComponentMessages } from '../locale/context.js'
+import { getLocaleDirection } from '../InternationalizationProvider/direction.js'
+import { useAstryxLocale, useComponentMessages } from '../locale/context.js'
 import { dateInputMessages } from '../locale/messages/date-input.js'
 import { dateTimeInputMessages } from '../locale/messages/date-time-input.js'
 import { useSize } from '../SizeContext/SizeContext.js'
@@ -43,6 +44,9 @@ const size = useSize(() => props.size, 'md')
 
 const model = defineModel<string | null>({ default: null })
 const attrs = useAttrs()
+const locale = useAstryxLocale()
+// 日期和时间按格式化它们的语言的方向排，调用方给的 `dir` 优先；对齐仍跟页面（date-time-input.css）。
+const textDir = computed(() => (attrs.dir as string | undefined) ?? getLocaleDirection(locale.value))
 const parts = useFieldPartStyling({
   component: 'DateTimeInput',
   props,
@@ -230,7 +234,7 @@ watch(model, (value) => {
         />
         <div v-else class="astryx-date-time-fields">
           <DateInput
-            :id="generatedId" :model-value="dateValue" :label="messages.dateTimeInput.dateLabel"
+            :id="generatedId" :model-value="dateValue" :label="messages.dateTimeInput.dateLabel" :dir="textDir"
             is-label-hidden
             :placeholder="placeholder" :disabled="locked" :size="size" :described-by="[attrs['aria-describedby'], field.describedBy].filter(Boolean).join(' ') || undefined"
             :date-constraints="dateConstraints" :number-of-months="numberOfMonths" :week-starts-on="weekStartsOn"
@@ -241,7 +245,7 @@ watch(model, (value) => {
             @entry-error-change="onDateEntryError"
           />
           <TimeField
-            :model-value="timeValue" :label="resolvedTimeLabel" :described-by="[attrs['aria-describedby'], field.describedBy].filter(Boolean).join(' ') || undefined"
+            :model-value="timeValue" :label="resolvedTimeLabel" :dir="textDir" :described-by="[attrs['aria-describedby'], field.describedBy].filter(Boolean).join(' ') || undefined"
             :placeholder="timePlaceholder"
             :hour-format="hourFormat" :presentation="presentation" :native-picker="nativePicker"
             :has-seconds="hasSeconds" :increment="timeIncrement" :option-interval="timeOptionInterval"
