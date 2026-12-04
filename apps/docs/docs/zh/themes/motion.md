@@ -44,6 +44,19 @@ const calm = defineTheme({
 - 子主题（`extends`）没写的旋钮沿用父主题的。自适应规则（`adaptations`）里也能写这两个旋钮，比如触屏上放慢一点。
 - 不写 `motion` 的主题不会输出任何动效 token，渲染结果和以前完全一样。
 
+## 对所有人减少动效：reducedMotion
+
+`reducedMotion` 决定主题跟谁的「减少动态效果」设置走。`'system'`（默认）跟每个人自己的系统设置；`'always'` 让主题里的所有人都按减少动效来，不管系统里开没开：
+
+```ts
+const calm = defineTheme({
+  name: 'calm',
+  motion: { reducedMotion: 'always' },
+})
+```
+
+`Theme` 会在自己的根元素上写 `data-astryx-reduced-motion` 标记，根主题还会写到 `<html>` 上，所以传送到 `<body>` 的对话框、菜单、Toast 也跟着走。读这个标记的组件样式（Dialog、Drawer、Toast、Carousel 翻页、上面那组共享动效类等）和脚本里的读取方（动画器和它的弹簧、流式文字、聊天滚动）都把它当成设置已开启；只按 `prefers-reduced-motion` 写的组件样式仍然只跟个人的系统设置。服务端渲染会输出这个标记，水合时不会突然动起来。嵌套主题可以再加上 `'always'`，但取消不了外层主题的：没有哪个值能放松减少动效。`reducedMotion` 是整个主题的设置：子主题通过 `extends` 继承它，自适应规则（`adaptations`）里不能写。
+
 ## 共享进出场关键帧
 
 在 `@astryx-vue/core` 的 `styles/motion.css` 中，我们预制了一组通用的进入与退出 CSS 类名。只要你的项目引入了 `@astryx-vue/core/styles.css` 或者使用了带样式的组件，就可以在任何你自己的 HTML 元素或 Vue 过渡（`<Transition>`）中直接复用它们：

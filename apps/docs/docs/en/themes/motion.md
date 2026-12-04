@@ -22,6 +22,19 @@ const calm = defineTheme({
 
 A duration scale (`fast`, `medium`, `ratio`) wins over `tempo` for the durations it sets, and must supply all three. Explicit `tokens` win over both. A child theme keeps each knob it leaves out, and an adaptation rule can set them. A theme with no `motion` writes no motion token.
 
+## Reduce motion for everyone
+
+`reducedMotion` decides whose Reduce Motion setting the theme follows. `'system'` (the default) follows each person's own setting. `'always'` reduces motion for everyone inside the theme, as if the setting were on, whatever the person chose:
+
+```ts
+const calm = defineTheme({
+  name: 'calm',
+  motion: { reducedMotion: 'always' },
+})
+```
+
+`Theme` marks its root with `data-astryx-reduced-motion`, and the root theme also marks `<html>`, so dialogs, menus and toasts teleported to `<body>` follow. Component styles that read the mark (Dialog, Drawer, Toast, Carousel paging and the shared motion classes above, among others) and the script readers (the animator and its springs, streaming text, chat scroll) treat it as the setting being on; a component style that keys only on `prefers-reduced-motion` still follows the person's setting alone. The server renders the mark, so nothing moves at hydration. A nested theme can add `'always'` but never lifts an ancestor's: no value loosens Reduce Motion. `reducedMotion` is theme-wide: a child theme inherits it through `extends`, and an adaptation rule cannot set it.
+
 ## Shared keyframes
 
 Shared enter and exit keyframes live in `@astryx-vue/core` at `styles/motion.css`. They are available when you import `@astryx-vue/core/styles.css`, or any component sheet that pulls that file in. Existing components still use their own animation names, and these shared utility classes provide reusable motion primitives:
