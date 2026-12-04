@@ -12,7 +12,7 @@ function rule(css: string, selector: string): string {
   return css.slice(start, css.indexOf('}', start))
 }
 
-describe('MultiSelector 触发器行', () => {
+describe('multiSelector 触发器行', () => {
   it('高度是尺寸 token，一行文字加边框更高时随之长高，行高与 Selector 同样封顶', () => {
     const control = rule(multi, '  .astryx-multi-selector-control')
     expect(control).toContain('--_multi-selector-size: var(--astryx-size-element-md, 32px);')

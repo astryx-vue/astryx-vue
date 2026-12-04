@@ -17,7 +17,7 @@ afterEach(() => {
 function mountClearable() {
   return mount(Selector, {
     attachTo: document.body,
-    props: { label: 'Fruit', options, modelValue: 'banana', hasClear: true, 'onUpdate:modelValue': () => {} },
+    props: { 'label': 'Fruit', options, 'modelValue': 'banana', 'hasClear': true, 'onUpdate:modelValue': () => {} },
   })
 }
 
