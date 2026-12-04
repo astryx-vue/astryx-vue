@@ -31,7 +31,7 @@ const COLOR_SECTIONS: Array<[string, string[]]> = [
   ['Surface Variants', ['--color-background-surface', '--color-background-body', '--color-background-muted', '--color-background-card', '--color-background-popover', '--color-background-inverted', '--color-background-error-inverted']],
   ['Category Colors', ['blue', 'cyan', 'gray', 'green', 'orange', 'pink', 'purple', 'red', 'teal', 'yellow'].map(hue => `--color-background-${hue}`)],
   ['Status/Sentiment', ['--color-success', '--color-success-muted', '--color-error', '--color-error-muted', '--color-warning', '--color-warning-muted']],
-  ['Divider', ['--color-border', '--color-border-emphasized']],
+  ['Divider', ['--color-border', '--color-border-emphasized', '--color-border-control']],
   ['Effects', ['--color-skeleton', '--color-shadow', '--color-tint-hover']],
 ]
 

@@ -4,7 +4,7 @@
   :root,
   [data-astryx-theme='neutral'] {
     --astryx-checkbox-background: var(--astryx-color-background-surface);
-    --astryx-checkbox-border: var(--astryx-color-border-emphasized);
+    --astryx-checkbox-border: var(--astryx-color-border-control);
     --astryx-checkbox-accent: var(--astryx-color-accent);
     --astryx-checkbox-on-accent: var(--astryx-color-on-accent);
     --astryx-checkbox-focus: var(--astryx-color-accent);

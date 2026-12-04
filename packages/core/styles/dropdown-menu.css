@@ -335,7 +335,7 @@
     justify-content: center;
     width: 24px;
     height: 24px;
-    border: 1px solid var(--astryx-input-border, #d4d4d4);
+    border: 1px solid var(--astryx-input-border, var(--astryx-color-border-control, light-dark(#848484, #777777)));
     border-radius: var(--astryx-radio-radius, 999px);
     background: var(--astryx-input-background, #fff);
     transition:

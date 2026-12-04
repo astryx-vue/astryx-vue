@@ -8,7 +8,7 @@
     width: 100%;
     min-width: 0;
     height: var(--astryx-input-height-md, 32px);
-    border: var(--astryx-border-width, 1px) solid var(--astryx-input-border, #d4d4d4);
+    border: var(--astryx-border-width, 1px) solid var(--astryx-input-border, var(--astryx-color-border-control, light-dark(#848484, #777777)));
     border-radius: var(--astryx-radius-element, 0.625rem);
     background: var(--astryx-input-background, #fff);
     color: var(--astryx-color-text-primary, light-dark(#171717, #fafafa));
