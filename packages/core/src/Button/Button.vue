@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ComponentPublicInstance, CSSProperties, StyleValue } from 'vue'
+import type { ComponentPublicInstance, CSSProperties, StyleValue, VNode } from 'vue'
 import type { ButtonEmits, ButtonLinkElement, ButtonProps, ButtonRootElement, ButtonSlots } from './types.js'
 import { computed, onBeforeUnmount, onMounted, ref, toRaw, useAttrs, useId, useSlots, useTemplateRef } from 'vue'
 import { hasSlotContent } from '../composables/internal/slotContent.js'
@@ -16,6 +16,7 @@ import { useSize } from '../SizeContext/SizeContext.js'
 import { hasCallerTooltip } from '../Text/cutText.js'
 import CutTextTooltip from '../Text/CutTextTooltip.vue'
 import { useCutTextOnKeyboardFocus } from '../Text/useCutTextOnKeyboardFocus.js'
+import { CUT_TEXT_PAGE_ALIGN_CLASS, cutTextDirection, plainSlotText } from '../utils/textDirection.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
 import ButtonSpinner from './ButtonSpinner.vue'
 import ButtonTooltip from './ButtonTooltip.vue'
@@ -24,6 +25,7 @@ import { invokeNativeEventHandler } from './eventHandlers.js'
 import { useButtonAction } from './useButtonAction.js'
 import { useButtonTooltip } from './useButtonTooltip.js'
 import '../../styles/button.css'
+import '../../styles/cut-text.css'
 
 defineOptions({
   name: 'AstryxButton',
@@ -167,6 +169,17 @@ const cutLabel = useCutTextOnKeyboardFocus({
   isEnabled: () => !props.isIconOnly && !hasTooltip.value,
   isSuppressed: hasCallerTooltip,
 })
+
+/**
+ * 标签自己截短，所以只有一种文字的标签用它自己的方向：右到左页面上的拉丁标签、
+ * 左到右页面上的希伯来文或阿拉伯文标签截短时都保留开头。混排的标签和富内容沿用页面方向。
+ */
+function labelDirection(): { dir?: 'ltr' | 'rtl', class?: string } {
+  const dir = slots.default != null
+    ? cutTextDirection(plainSlotText(slots.default() as VNode[]))
+    : cutTextDirection(props.label)
+  return dir == null ? {} : { dir, class: CUT_TEXT_PAGE_ALIGN_CLASS }
+}
 
 const rootClass = computed(() => ['astryx-button', attrs.class])
 
@@ -337,7 +350,7 @@ defineExpose({
         </slot>
       </span>
 
-      <span v-if="!isIconOnly" ref="labelText" class="astryx-button__label">
+      <span v-if="!isIconOnly" ref="labelText" class="astryx-button__label" v-bind="labelDirection()">
         <slot>{{ label }}</slot>
       </span>
 

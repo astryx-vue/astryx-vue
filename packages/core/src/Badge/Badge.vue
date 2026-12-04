@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import type { VNode } from 'vue'
 import type { BadgeProps } from './types.js'
 import { computed, useSlots } from 'vue'
-import { textDirection } from '../utils/textDirection.js'
+import { CUT_TEXT_PAGE_ALIGN_CLASS, cutTextDirection, plainSlotText } from '../utils/textDirection.js'
 import '../../styles/badge.css'
+import '../../styles/cut-text.css'
 
 defineOptions({
   name: 'Badge',
@@ -35,6 +37,14 @@ const hasLabel = computed(() => {
   const label = props.label
   return label != null && label !== ''
 })
+
+/** 标签自己截短，所以只有一种文字的标签用它自己的方向，截短时保留开头；混排的沿用页面方向。 */
+function labelDirection(): { dir?: 'ltr' | 'rtl', class?: string } {
+  const dir = slots.default != null
+    ? cutTextDirection(plainSlotText(slots.default() as VNode[]))
+    : cutTextDirection(props.label)
+  return dir == null ? {} : { dir, class: CUT_TEXT_PAGE_ALIGN_CLASS }
+}
 </script>
 
 <template>
@@ -45,7 +55,7 @@ const hasLabel = computed(() => {
     :title="labelTitle"
   >
     <slot name="icon" />
-    <span class="astryx-badge__label" :dir="$slots.default ? undefined : textDirection(label)">
+    <span class="astryx-badge__label" v-bind="labelDirection()">
       <slot>{{ label }}</slot>
     </span>
   </span>
