@@ -78,11 +78,12 @@ describe('truncation tooltip mounts on the first interaction', () => {
 
     const [tooltip] = tooltips()
     expect(tooltip?.textContent?.trim()).toBe('A label far wider than its column')
-    expect(element.getAttribute('aria-describedby')).toBe(tooltip?.id)
-    expect(isShown(tooltip)).toBe(false)
+    // 提示文字就是元素自己的文字：不加描述，读屏只念一遍。
+    expect(element.hasAttribute('aria-describedby')).toBe(false)
+    expect(isShown(tooltips()[0])).toBe(false)
 
     await vi.advanceTimersByTimeAsync(200)
-    expect(isShown(tooltip)).toBe(true)
+    expect(isShown(tooltips()[0])).toBe(true)
   })
 
   it('a first tap mounts the tooltip open at once', async () => {
@@ -148,7 +149,7 @@ describe('truncation tooltip mounts on the first interaction', () => {
     const link = wrapper.get('a').element as HTMLElement
     link.focus()
     await nextTick()
-    expect(element.getAttribute('aria-describedby')).toBe(tooltips()[0]?.id)
+    expect(element.hasAttribute('aria-describedby')).toBe(false)
   })
 
   it('a tap on a link inside keeps the tap when the browser then focuses the link', async () => {

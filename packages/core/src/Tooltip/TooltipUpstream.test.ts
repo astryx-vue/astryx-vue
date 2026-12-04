@@ -36,6 +36,7 @@ describe('tooltip 上游场景回归', () => {
 
     expect(anchor.getAttribute('aria-describedby')).toBe(bubble.id)
     anchor.dispatchEvent(new MouseEvent('mouseenter'))
+    anchor.dispatchEvent(new MouseEvent('mousemove'))
     vi.advanceTimersByTime(0)
     await nextTick()
     expect(openChange).toHaveBeenCalledWith(true)
@@ -55,9 +56,10 @@ describe('tooltip 上游场景回归', () => {
 
     expect(icon.attributes('aria-describedby')).toBe(bubble.id)
     icon.trigger('mouseenter')
+    icon.trigger('mousemove')
     vi.advanceTimersByTime(0)
     await nextTick()
-    expect(bubble.style.display).not.toBe('none')
+    expect(document.getElementById(bubble.id)!.style.display).not.toBe('none')
     expect(wrapper.emitted('openChange')).toEqual([[true]])
   })
 })

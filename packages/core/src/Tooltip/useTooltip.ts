@@ -1,6 +1,6 @@
-import type { ComputedRef, CSSProperties, MaybeRefOrGetter, Ref } from 'vue'
-import type { LayerPlacement } from '../layer/position.js'
-import type { TooltipAlignment, TooltipFocusTrigger, TooltipPlacement, TooltipTouchTrigger } from './types.js'
+import type { MaybeRefOrGetter } from 'vue'
+import type { TooltipFocusTrigger, TooltipTouchTrigger } from './types.js'
+import type { UseTooltipOptions, UseTooltipReturn } from './useTooltipTypes.js'
 import { computed, inject, onMounted, onScopeDispose, shallowRef, toValue, watch } from 'vue'
 import { trackInteractionModality } from '../composables/internal/interactionModality.js'
 import { useTouchTriggerInternal } from '../composables/internal/useTouchTriggerInternal.js'
@@ -8,92 +8,13 @@ import { useAnnounce } from '../composables/useAnnounce.js'
 import { useLayer } from '../composables/useLayer.js'
 import { useHoverLayerDismiss } from '../layer/useHoverLayerDismiss.js'
 import { listenOutside, listenPressEnd } from './documentListeners.js'
+import { createHoverArrival } from './hoverArrival.js'
 import { renderedText } from './renderedText.js'
 import { createFocusGate, opensOnFocus } from './tooltipFocusRules.js'
 import { answerPresentInterest, tooltipPresentInterestKey } from './tooltipPresentInterest.js'
+import { useTriggerDescription } from './triggerDescription.js'
 
-export interface UseTooltipOptions {
-  /**
-   * 相对触发元素的方位。
-   * @default 'above'
-   */
-  placement?: MaybeRefOrGetter<TooltipPlacement>
-  /**
-   * 沿方位轴的对齐方式。
-   * @default 'center'
-   */
-  alignment?: MaybeRefOrGetter<TooltipAlignment>
-  /**
-   * 悬停多久才显示，单位毫秒。
-   * @default 200
-   */
-  delay?: MaybeRefOrGetter<number>
-  /**
-   * 指针或焦点离开后多久隐藏，单位毫秒。0 表示走内部默认的 100 毫秒桥接时间。
-   * @default 0
-   */
-  hideDelay?: MaybeRefOrGetter<number>
-  /**
-   * 焦点是否打开气泡，焦点到达时判断：`auto` 在焦点落到触发器自己身上，或落在里面而触发器此刻可聚焦时打开，
-   * `always` 里面任何焦点都打开，`never` 从不。
-   * @default 'auto'
-   */
-  focusTrigger?: MaybeRefOrGetter<TooltipFocusTrigger>
-  /**
-   * 触摸轻点的行为。`auto` 在触发器自己有动作时不打开，`tap` 总是打开，`none` 从不打开。
-   * @default 'auto'
-   */
-  touchTrigger?: MaybeRefOrGetter<TooltipTouchTrigger>
-  /**
-   * 是否启用悬停与焦点触发。
-   * @default true
-   */
-  isEnabled?: MaybeRefOrGetter<boolean>
-  /**
-   * 受控的打开状态。true 强制显示，false 强制隐藏（本该打开的焦点只调用 `onShow`），undefined 交给悬停/焦点管理。
-   */
-  isOpen?: MaybeRefOrGetter<boolean | undefined>
-  /**
-   * 挂载时是否显示。
-   * @default false
-   */
-  isDefaultOpen?: boolean
-  /** 气泡显示后调用。 */
-  onShow?: () => void
-  /** 气泡隐藏后调用。 */
-  onHide?: () => void
-}
-
-export interface UseTooltipReturn {
-  /** 气泡当前是否显示。受控时以 `isOpen` 为准。 */
-  isOpen: ComputedRef<boolean>
-  /** 触发器元素。绑到触发元素上，hook 会自动挂事件和 aria 关系。 */
-  triggerRef: Ref<HTMLElement | null>
-  /** 气泡内容容器。 */
-  contentRef: Ref<HTMLElement | null>
-  /** 气泡的唯一 ID。 */
-  id: string
-  /** 锚点的 CSS 标识，用于高级定位场景。 */
-  anchorId: string
-  /** 要拼进触发器 `aria-describedby` 的 ID。hook 已经自动写好，手写 ARIA 时用得上。 */
-  describedBy: string
-  /** 气泡的内联定位样式。 */
-  contentStyle: ComputedRef<CSSProperties>
-  /** 实际生效的方位（空间不够时会翻转）。 */
-  resolvedPlacement: ComputedRef<LayerPlacement>
-  /** 直接摊到气泡元素上的属性：ID、`role="tooltip"`，以及保持显示的指针事件。 */
-  contentProps: ComputedRef<Record<string, unknown>>
-  /**
-   * 立刻打开气泡并一直保持，直到 `hide()`、Escape、点到外面、滚动外面，或焦点离开触发器和气泡。
-   * 文字会被读屏播报一次。受控的 `isOpen` 下只调用 `onShow`，不改 `isOpen`。`isEnabled` 为 false 时什么都不做。
-   *
-   * 用 `show()` 和 `hide()` 做开关式触发器：自己的按钮调用它们，把 `aria-describedby`、
-   * `aria-controls` 设为 `describedBy`，`aria-expanded` 在显示时为 true，并保留自己的无障碍名称。
-   */
-  show: () => void
-  /** 立刻关闭气泡并结束保持。受控的 `isOpen` 下只调用 `onHide`，不改 `isOpen`。 */
-  hide: () => void
-}
+export type { UseTooltipOptions, UseTooltipReturn } from './useTooltipTypes.js'
 
 const GAP = 4
 const HOVER_BRIDGE_DELAY = 100 // 指针离开触发器到进入气泡之间的宽限时间。
@@ -107,6 +28,17 @@ const HOVER_BRIDGE_DELAY = 100 // 指针离开触发器到进入气泡之间的�
  * ```
  */
 export function useTooltip(options: UseTooltipOptions = {}): UseTooltipReturn {
+  return useTooltipInternal(options)
+}
+
+/** Tooltip 组件自己用的扩展点，不对外公开。 */
+export interface TooltipInternals {
+  /** 可能重复触发器名称的纯文字内容：一样时不给触发器加描述。 */
+  repeatedText?: MaybeRefOrGetter<string | undefined>
+}
+
+/** `useTooltip` 加上 Tooltip 组件自己的扩展点（见 `TooltipInternals`）。 */
+export function useTooltipInternal(options: UseTooltipOptions, internals: TooltipInternals = {}): UseTooltipReturn {
   const triggerRef = shallowRef<HTMLElement | null>(null)
   const isControlled = computed(() => toValue(options.isOpen) !== undefined)
   let bound: HTMLElement | null = null
@@ -126,6 +58,7 @@ export function useTooltip(options: UseTooltipOptions = {}): UseTooltipReturn {
   })
 
   const isOpen = computed(() => toValue(options.isOpen) ?? layer.isOpen.value)
+  useTriggerDescription(triggerRef, layer.id, internals.repeatedText)
 
   const isEnabled = (): boolean => toValue(options.isEnabled) ?? true
   const focusTriggerMode = (): TooltipFocusTrigger => toValue(options.focusTrigger) ?? 'auto'
@@ -173,6 +106,9 @@ export function useTooltip(options: UseTooltipOptions = {}): UseTooltipReturn {
     hide: hideNow,
   }, { isTextEntryTapIgnored: true })
   const isTouchPointer = touch.isTouchPointer
+  // 悬停从鼠标在触发器上第一次移动算起，触发器自己挪到不动的鼠标下面不算。
+  const arrival = createHoverArrival({ isTouchPointer: () => isTouchPointer.value, onHover: scheduleShow })
+  let detachArrival: (() => void) | null = null
 
   function showNow(): void {
     clearTimers()
@@ -208,13 +144,8 @@ export function useTooltip(options: UseTooltipOptions = {}): UseTooltipReturn {
     hideTimer = undefined
   }
 
-  function onMouseEnter(): void {
-    if (isTouchPointer.value)
-      return
-    scheduleShow()
-  }
-
   function onMouseLeave(event: MouseEvent): void {
+    arrival.reset()
     if (isTouchPointer.value)
       return
     // 快速从触发器移进气泡时，气泡的 mouseenter 可能先取消隐藏，
@@ -251,6 +182,7 @@ export function useTooltip(options: UseTooltipOptions = {}): UseTooltipReturn {
   }
 
   function onPointerDown(event: PointerEvent): void {
+    arrival.reset()
     trackTriggerPress()
     // 应用的 hide() 才关保持中的气泡：按压既不关它，也不等触摸的判断。
     if (isHeld.value) {
@@ -382,8 +314,6 @@ export function useTooltip(options: UseTooltipOptions = {}): UseTooltipReturn {
     },
   })
 
-  let describedByBefore: string | null = null
-
   function bind(element: HTMLElement): void {
     if (bound === element)
       return
@@ -391,14 +321,13 @@ export function useTooltip(options: UseTooltipOptions = {}): UseTooltipReturn {
     bound = element
     trackInteractionModality()
     element.addEventListener('pointerenter', touch.handlePointerEnter as EventListener)
-    element.addEventListener('mouseenter', onMouseEnter)
+    element.addEventListener('mouseenter', arrival.onEnter)
+    detachArrival = arrival.attach(element)
     element.addEventListener('mouseleave', onMouseLeave)
     element.addEventListener('pointerdown', onPointerDown as EventListener)
     element.addEventListener('focusout', onHeldFocusOut as EventListener)
     element.addEventListener('focusin', onFocusIn as EventListener)
     element.addEventListener('focusout', onFocusOut as EventListener)
-    describedByBefore = element.getAttribute('aria-describedby')
-    element.setAttribute('aria-describedby', [describedByBefore, layer.id].filter(Boolean).join(' '))
     answerPresentInterest(presentInterest, element, {
       hover: scheduleShow,
       tap: (tapEvent) => {
@@ -413,19 +342,16 @@ export function useTooltip(options: UseTooltipOptions = {}): UseTooltipReturn {
     if (bound == null)
       return
     bound.removeEventListener('pointerenter', touch.handlePointerEnter as EventListener)
-    bound.removeEventListener('mouseenter', onMouseEnter)
+    bound.removeEventListener('mouseenter', arrival.onEnter)
+    detachArrival?.()
+    detachArrival = null
     bound.removeEventListener('mouseleave', onMouseLeave)
     bound.removeEventListener('pointerdown', onPointerDown as EventListener)
     bound.removeEventListener('focusout', onHeldFocusOut as EventListener)
     stopPressTracking?.()
     bound.removeEventListener('focusin', onFocusIn as EventListener)
     bound.removeEventListener('focusout', onFocusOut as EventListener)
-    if (describedByBefore)
-      bound.setAttribute('aria-describedby', describedByBefore)
-    else
-      bound.removeAttribute('aria-describedby')
     bound = null
-    describedByBefore = null
   }
 
   // 同步监听：组件在 onMounted / onUpdated 里写 ref，属性要立刻落到元素上。
