@@ -1,5 +1,12 @@
 # @astryx-vue/richtext
 
+## 0.45.1
+
+### Patch Changes
+
+- Updated dependencies [[`274f610`](https://github.com/astryx-vue/astryx-vue/commit/274f610062114e0a254ad3fdd9adc62634cd85d2)]:
+  - @astryx-vue/core@0.45.1
+
 ## 0.45.0
 
 ### Patch Changes

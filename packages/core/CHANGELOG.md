@@ -1,5 +1,11 @@
 # @astryx-vue/core
 
+## 0.45.1
+
+### Patch Changes
+
+- [#707](https://github.com/astryx-vue/astryx-vue/pull/707) [`274f610`](https://github.com/astryx-vue/astryx-vue/commit/274f610062114e0a254ad3fdd9adc62634cd85d2) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 菜单各行的 `icon` 说明改为可以传内置含义（如 `'search'`）、CSS 图标类或图标库里任意 SVG 组件；`isMenuOpen` 说明补上底部面板呈现时挂载即打开也会把焦点移进去。
+
 ## 0.45.0
 
 ### Minor Changes
