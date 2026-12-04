@@ -46653,7 +46653,7 @@
           },
           {
             "heading": "useAppShellMobile",
-            "text": "Import it from <code>@astryx-vue/core</code>. It returns the nearest shell:\n\nThe main region is <code>#astryx-app-shell-main</code>, a <code>div</code> with <code>role=\"main\"</code> and <code>tabindex=\"-1\"</code>. The first outermost shell on a page keeps that id; a second shell, or one nested in another shell's content, gets its own generated id, and its skip link points there. The skip link label follows the active locale."
+            "text": "Import it from <code>@astryx-vue/core</code>. It returns the nearest shell:\n\nThe main region is <code>#astryx-app-shell-main</code>, a <code>div</code> with <code>role=\"main\"</code> and <code>tabindex=\"-1\"</code>. The first outermost shell on a page keeps that id; a second shell, or one nested in another shell's content, gets its own generated id, and its skip link points there. The skip link label follows the active locale. Activating the skip link moves focus to main and leaves the URL alone, so a hash router does not read it as a route; the <code>href</code> stays for a page without script, and a modified click keeps its browser meaning."
           },
           {
             "heading": "Native attributes",
@@ -46667,7 +46667,7 @@
           },
           {
             "heading": "useAppShellMobile",
-            "text": "从 <code>@astryx-vue/core</code> 引入。它返回最近的外壳：\n\n主区域是 <code>#astryx-app-shell-main</code>，一个带 <code>role=\"main\"</code> 和 <code>tabindex=\"-1\"</code> 的 <code>div</code>。跳过链接的文案跟随当前语言。页面上第一个外层外壳保持这个 id；第二个外壳，或嵌在别的外壳内容里的外壳，会拿到自己生成的 id，它的跳过链接也指向那个 id。"
+            "text": "从 <code>@astryx-vue/core</code> 引入。它返回最近的外壳：\n\n主区域是 <code>#astryx-app-shell-main</code>，一个带 <code>role=\"main\"</code> 和 <code>tabindex=\"-1\"</code> 的 <code>div</code>。跳过链接的文案跟随当前语言。激活跳过链接会把焦点移到主区域，不改动地址，哈希路由不会把它当成路由；<code>href</code> 留给没有脚本的页面，带修饰键的点击仍照浏览器自己的意思处理。页面上第一个外层外壳保持这个 id；第二个外壳，或嵌在别的外壳内容里的外壳，会拿到自己生成的 id，它的跳过链接也指向那个 id。"
           },
           {
             "heading": "原生属性",
@@ -48714,7 +48714,7 @@
                 "name": "`isAlwaysVisible`",
                 "type": "`boolean`",
                 "default": "`true`",
-                "description": "Keeps the grip visible at rest."
+                "description": "Keeps the grip visible at rest. When `false`, the grip shows only on hover, keyboard focus, and drag. Keep it `true` when the handle must be easy to find."
               },
               {
                 "name": "`pillPlacement`",
@@ -48870,7 +48870,7 @@
                 "name": "`isAlwaysVisible`",
                 "type": "`boolean`",
                 "default": "`true`",
-                "description": "静止时也显示握把。"
+                "description": "静止时也显示握把。设为 `false` 时，握把只在悬停、键盘聚焦和拖动时出现。需要让人容易发现把手时保持 `true`。"
               },
               {
                 "name": "`pillPlacement`",
@@ -49598,7 +49598,7 @@
                 "name": "`padding`",
                 "type": "`SpacingStep`",
                 "default": "`4`",
-                "description": "Padding on every edge. `0` is edge-to-edge content."
+                "description": "Padding on every edge. `0` is edge-to-edge content. When omitted, each edge takes the nearest ancestor Section's explicit padding (not across an overlay or a layout root such as AppShell), then the theme's section padding, then step 4."
               },
               {
                 "name": "`paddingInline`",
@@ -49664,7 +49664,7 @@
                 "name": "`minHeight`",
                 "type": "`number | string`",
                 "default": "-",
-                "description": "Minimum height. Numbers are pixels, strings are used as they are."
+                "description": "Minimum height. Numbers are pixels, strings are used as they are. The painted container, with its background, dividers, and padding, fills the height the section reaches."
               }
             ]
           }
@@ -49683,7 +49683,7 @@
                 "name": "`padding`",
                 "type": "`SpacingStep`",
                 "default": "`4`",
-                "description": "四边内边距。`0` 表示内容贴边。"
+                "description": "四边内边距。`0` 表示内容贴边。省略时，每条边依次取最近的上层 Section 显式设置的 padding（不跨越浮层或 AppShell 这类布局根）、主题的区域内边距，最后是 4。"
               },
               {
                 "name": "`paddingInline`",
@@ -49749,7 +49749,7 @@
                 "name": "`minHeight`",
                 "type": "`number | string`",
                 "default": "-",
-                "description": "最小高度。数字按像素处理，字符串原样使用。"
+                "description": "最小高度。数字按像素处理，字符串原样使用。带底色、分隔线和内边距的那层会撑满区域达到的高度。"
               }
             ]
           }
@@ -77113,7 +77113,7 @@
                 "name": "`autoSaveId`",
                 "type": "`string`",
                 "default": "—",
-                "description": "Key for localStorage persistence of size and collapse state across sessions, stored under `astryx-resizable:`."
+                "description": "Key for localStorage persistence of size and collapse state across sessions, stored under `astryx-resizable:`. Only a size a person chose is saved: nothing is written until the first drag, resize, collapse, or expand, so the default's resolved size, a restored size, and a press that moves nothing are not stored."
               },
               {
                 "name": "`defaultIsCollapsed`",
@@ -77233,7 +77233,7 @@
                 "name": "`autoSaveId`",
                 "type": "`string`",
                 "default": "—",
-                "description": "把尺寸和收起状态存进 localStorage 的键名，实际键名前面带 `astryx-resizable:`。"
+                "description": "把尺寸和收起状态存进 localStorage 的键名，实际键名前面带 `astryx-resizable:`。只存人选过的尺寸：第一次拖动、调整、收起或展开之后才写，默认值算出的尺寸、恢复出来的尺寸和没挪动的按压都不写。"
               },
               {
                 "name": "`defaultIsCollapsed`",
