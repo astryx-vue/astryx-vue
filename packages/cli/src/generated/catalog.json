@@ -60917,7 +60917,13 @@
                 "name": "`isModal`",
                 "type": "`boolean`",
                 "default": "`true`",
-                "description": "Keeps Tab focus inside the surface while it is open. Applies to `dialog` only."
+                "description": "Makes a `dialog` popover modal (`aria-modal`), so the rest of the page is not in use. Ignored with `tabBehavior=\"pageOrder\"`."
+              },
+              {
+                "name": "`tabBehavior`",
+                "type": "`'contain' | 'pageOrder'`",
+                "default": "`'contain'`",
+                "description": "Where Tab and Shift+Tab go while the popover is open. `contain` cycles inside it. `pageOrder` holds nothing: Tab moves in the page's order, with the popover after its trigger (or after an anchor that takes focus when there is no trigger); Escape closes it only while focus is inside it or on its anchor or trigger, and it is never modal. Use it for a coachmark or a tour step, whose reader must reach the control it describes. A Tab pressed elsewhere is never pulled into the popover. Set it before the popover opens."
               },
               {
                 "name": "`hasCloseButton`",
@@ -61020,7 +61026,13 @@
                 "name": "`isModal`",
                 "type": "`boolean`",
                 "default": "`true`",
-                "description": "浮层打开期间将 Tab 焦点限制在浮层内。仅对 `dialog` 角色生效。"
+                "description": "`dialog` 角色的浮层是否模态（`aria-modal`，页面其余部分不可用）。`tabBehavior=\"pageOrder\"` 时不生效。"
+              },
+              {
+                "name": "`tabBehavior`",
+                "type": "`'contain' | 'pageOrder'`",
+                "default": "`'contain'`",
+                "description": "浮层打开期间 Tab 和 Shift+Tab 去哪。`contain` 在浮层里循环；`pageOrder` 不圈焦点，Tab 按页面顺序走，浮层排在触发器后面（没有触发器时排在能聚焦的锚点后面），只有焦点在浮层里、或在锚点和触发器上时 Escape 才关它，也从不是模态。适合新手引导、导览步骤这类读者要能走到所描述控件的浮层。在别处按的 Tab 不会被拉进浮层。请在打开前设好。"
               },
               {
                 "name": "`hasCloseButton`",
@@ -76525,7 +76537,7 @@
                 "name": "`dialogLabel`",
                 "type": "`string | MaybeRefOrGetter`",
                 "default": "—",
-                "description": "Accessible label for the popover dialog. Provide one when there is no visible title."
+                "description": "Accessible label for the popover dialog. Provide one when there is no visible title. A dialog popover that code opens and that takes no focus announces this name politely, so a screen reader user learns it appeared."
               },
               {
                 "name": "`role`",
@@ -76537,7 +76549,13 @@
                 "name": "`isModal`",
                 "type": "`boolean | MaybeRefOrGetter`",
                 "default": "`true`",
-                "description": "Whether a dialog-role popover is modal (`aria-modal`)."
+                "description": "Whether a dialog-role popover is modal (`aria-modal`). A `tabBehavior: 'pageOrder'` popover is never modal."
+              },
+              {
+                "name": "`tabBehavior`",
+                "type": "`'contain' | 'pageOrder' | MaybeRefOrGetter`",
+                "default": "`'contain'`",
+                "description": "Where Tab goes while the popover is open: `contain` cycles inside it; `pageOrder` lets Tab pass through in page order, with the popover after its trigger (or a focusable anchor), takes Escape only while focus is inside it or on its anchor or trigger, and is never modal. Set it before the popover opens."
               },
               {
                 "name": "`onShow`",
@@ -76689,7 +76707,7 @@
                 "payload": "`dialogLabel`",
                 "type": "`string | MaybeRefOrGetter`",
                 "default": "—",
-                "description": "弹出层对话框的无障碍名称。没有可见标题时要传。"
+                "description": "弹出层对话框的无障碍名称。没有可见标题时要传。代码打开、又没拿到焦点的对话框浮层会以 polite 播报这个名称，读屏用户就知道它出现了。"
               },
               {
                 "name": "`role`",
@@ -76703,7 +76721,14 @@
                 "payload": "`isModal`",
                 "type": "`boolean | MaybeRefOrGetter`",
                 "default": "`true`",
-                "description": "`role=\"dialog\"` 时是否模态（`aria-modal`）。"
+                "description": "`role=\"dialog\"` 时是否模态（`aria-modal`）。`tabBehavior: 'pageOrder'` 的浮层永远不是模态。"
+              },
+              {
+                "name": "`tabBehavior`",
+                "payload": "`tabBehavior`",
+                "type": "`'contain' | 'pageOrder' | MaybeRefOrGetter`",
+                "default": "`'contain'`",
+                "description": "浮层打开期间 Tab 去哪：`contain` 在浮层里循环；`pageOrder` 让 Tab 按页面顺序穿过，浮层排在触发器（或能聚焦的锚点）后面，只在焦点在浮层、锚点或触发器上时接 Escape，也从不是模态。请在打开前设好。"
               },
               {
                 "name": "`onShow`",

@@ -21,6 +21,7 @@ import { createMotionEngine } from '../motion/animator.js'
 import { ENTRANCE_OPACITY_FLOOR } from '../motion/opacityFloor.js'
 import { mapProgress, mapRange } from '../motion/progress.js'
 import { readThemeTimingOrInstant } from '../motion/themeTiming.js'
+import { isCoarsePointer } from '../utils/coarsePointer.js'
 import { placePopoverExitCopy } from './popoverExitCopy.js'
 import {
   frameOf,
@@ -79,6 +80,14 @@ export interface PopoverSurfaceMotionOptions extends Pick<AnimatorOptions, 'now'
   requestFrame?: (callback: () => void) => number
   /** 取消 `requestFrame` 安排的读取。 */
   cancelFrame?: (handle: number) => void
+}
+
+/**
+ * 触屏呈现的输入保持挂在哪个元素上：浮层外面那层顶层 popover，没有就是浮层自己。
+ * 进场保持、等第一帧的保持和长出自己的保持共用一层遮挡。
+ */
+export function holdLayerOf(surface: Element): Element {
+  return surface.closest('[popover]') ?? surface
 }
 
 const MOTION_STYLE_PROPERTIES = ['scale', 'opacity', 'transform-origin', 'animation-name'] as const
@@ -150,7 +159,10 @@ export function createPopoverSurfaceMotion(
     const handle = animator.play(surfaceCurves(start, PRESENTED, next.axis, timing, ENTRANCE_OPACITY_FLOOR))
     presentHandle = handle
     endHold()
-    releaseHold = holdInput(element, { until: handle, scope: 'viewport' })
+    // 主指针是细指针时（比如带触屏的笔记本），长出期间页面照常可用。
+    releaseHold = isCoarsePointer(element.ownerDocument.defaultView)
+      ? holdInput(holdLayerOf(element), { until: handle, scope: 'viewport' })
+      : null
     void handle.finished.then(() => {
       if (presentHandle === handle) {
         presentHandle = null

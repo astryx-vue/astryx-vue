@@ -1,14 +1,17 @@
 import type { ComputedRef, CSSProperties, MaybeRefOrGetter, Ref } from 'vue'
 import type { LayerFocusRecord } from '../layer/layerFocusReturn.js'
 import type { LayerPlacement } from '../layer/position.js'
-import type { PopoverAlignment, PopoverPlacement, PopoverRole } from './types.js'
+import type { PopoverAlignment, PopoverPlacement, PopoverRole, PopoverTabBehavior } from './types.js'
 import { computed, nextTick, onScopeDispose, shallowRef, toValue, watch } from 'vue'
 import { useDismiss } from '../composables/useDismiss.js'
 import { useFocusTrap } from '../composables/useFocusTrap.js'
 import { useLayer } from '../composables/useLayer.js'
 import { focusElement } from '../layer/focus.js'
 import { isLayerFocusStranded, restoreLayerFocus, trackLayerFocus } from '../layer/layerFocusReturn.js'
+import { holdAnchorAtRest } from './anchorAtRest.js'
 import { initialFocusCandidates } from './initialFocus.js'
+import { usePopoverOpenAnnouncement } from './popoverOpenAnnouncement.js'
+import { usePopoverPageOrder } from './popoverPageOrder.js'
 
 export interface UsePopoverOptions {
   /**
@@ -62,10 +65,24 @@ export interface UsePopoverOptions {
    */
   role?: MaybeRefOrGetter<PopoverRole>
   /**
-   * `role="dialog"` 时是否模态。
+   * `role="dialog"` 时是否模态。为 `false` 时页面其余部分照常可用。不管它是什么，
+   * Tab 都由 `tabBehavior` 决定。`tabBehavior: 'pageOrder'` 的浮层永远不是模态。
    * @default true
    */
   isModal?: MaybeRefOrGetter<boolean>
+  /**
+   * 浮层打开期间 Tab 和 Shift+Tab 去哪。
+   *
+   * - `'contain'`：在浮层里循环。
+   * - `'pageOrder'`：浮层不圈焦点，Tab 按页面顺序走，浮层排在触发器后面（没有触发器时
+   *   排在能聚焦的锚点后面）。只有焦点在浮层里、或在锚点和触发器上（或里面）时 Escape
+   *   才关它，也从不带 `aria-modal`。适合新手引导、导览步骤这类读者要能走到它所描述的
+   *   控件的浮层。
+   *
+   * 浮层外面按的 Tab 从不被拉进浮层。请在打开前设好，打开期间改它不受支持。
+   * @default 'contain'
+   */
+  tabBehavior?: MaybeRefOrGetter<PopoverTabBehavior>
   /** 浮层显示后调用。 */
   onShow?: () => void
   /**
@@ -152,8 +169,17 @@ export function usePopoverSurface(options: UsePopoverOptions, internals: Popover
     return toValue(options.role) ?? 'dialog'
   }
 
+  // Tab 穿过的浮层永远不是模态。
+  function passesTab(): boolean {
+    return toValue(options.tabBehavior) === 'pageOrder'
+  }
+
+  function isModal(): boolean {
+    return !passesTab() && (toValue(options.isModal) ?? true)
+  }
+
   function isModalDialog(): boolean {
-    return role() === 'dialog' && (toValue(options.isModal) ?? true)
+    return role() === 'dialog' && isModal()
   }
 
   function isEnabled(): boolean {
@@ -175,6 +201,19 @@ export function usePopoverSurface(options: UsePopoverOptions, internals: Popover
     },
   })
 
+  // 浮层在焦点顺序里跟在谁后面：触发器；没有触发器时是能聚焦的锚点。
+  const pageOrder = usePopoverPageOrder({
+    isActive: () => isOpen.value && passesTab(),
+    surface: () => layer.contentRef.value,
+    invoker: () => {
+      if (triggerRef.value != null)
+        return triggerRef.value
+      const anchor = anchorRef.value
+      return anchor != null && anchor.tabIndex >= 0 ? anchor : null
+    },
+    scope: () => [anchorRef.value, triggerRef.value],
+  })
+
   useDismiss({
     container: layer.contentRef,
     trigger: triggerRef,
@@ -182,8 +221,21 @@ export function usePopoverSurface(options: UsePopoverOptions, internals: Popover
     dismissOnPointerOutside: () => toValue(options.hasLightDismiss) ?? true,
     // 弹出框只在外面轻点时关，手指滑一下页面不关（菜单用自己的关闭登记，一平移就关）。
     dismissOnOutsidePan: false,
-    dismissOnEscape: computed(() => (toValue(options.hasEscapeDismiss) ?? true) ? 'close' : 'block'),
+    // `'pageOrder'` 的浮层只在焦点在它的范围里时接 Escape，其余时候留给页面。
+    dismissOnEscape: computed(() => {
+      if (!(toValue(options.hasEscapeDismiss) ?? true))
+        return 'block'
+      return passesTab() && !pageOrder.isFocusInScope.value ? 'ignore' : 'close'
+    }),
     onDismiss: () => layer.hide(),
+  })
+
+  const announcement = usePopoverOpenAnnouncement({
+    isOpen,
+    surface: () => layer.contentRef.value,
+    trigger: () => triggerRef.value,
+    label: () => toValue(options.dialogLabel),
+    role,
   })
 
   function setOpen(next: boolean): void {
@@ -222,6 +274,7 @@ export function usePopoverSurface(options: UsePopoverOptions, internals: Popover
       return
     if (internals.onTriggerPress?.(target instanceof HTMLElement ? target : triggerRef.value) === true)
       return
+    announcement.markTriggerInput()
     toggle()
   }
 
@@ -313,6 +366,13 @@ export function usePopoverSurface(options: UsePopoverOptions, internals: Popover
       bind(element)
   }, { flush: 'sync' })
 
+  // 打开期间锚点控件按下不缩，浮层就不会跟着按压挪动。
+  let releaseAnchor: (() => void) | null = null
+  watch(() => isOpen.value ? (anchorRef.value ?? triggerRef.value) : null, (anchor) => {
+    releaseAnchor?.()
+    releaseAnchor = anchor == null ? null : holdAnchorAtRest(anchor)
+  }, { immediate: true, flush: 'sync' })
+
   // 焦点归还：打开时记下打开者，关闭时只救被困在浮层里（或掉到 body 上）的焦点。
   // 同步跑，这时内容还没隐藏，焦点也还没被浏览器挪走；调用方在 onHide 里自己挪了焦点就不动。
   let focusRecord: LayerFocusRecord | null = null
@@ -369,6 +429,7 @@ export function usePopoverSurface(options: UsePopoverOptions, internals: Popover
   onScopeDispose(() => {
     unbind()
     stopFocusRecord()
+    releaseAnchor?.()
   })
 
   const surfaceProps = computed<Record<string, unknown>>(() => {
@@ -380,7 +441,7 @@ export function usePopoverSurface(options: UsePopoverOptions, internals: Popover
     if (isOpen.value) {
       props.role = 'dialog'
       props['aria-label'] = toValue(options.dialogLabel)
-      if (toValue(options.isModal) ?? true)
+      if (isModal())
         props['aria-modal'] = 'true'
     }
     return props

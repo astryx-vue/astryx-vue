@@ -1079,6 +1079,7 @@ export type {
   PopoverPresentation,
   PopoverProps,
   PopoverRole,
+  PopoverTabBehavior,
   UsePopoverOptions,
   UsePopoverReturn,
 } from './Popover/index.js'

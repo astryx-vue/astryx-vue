@@ -7,8 +7,11 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installMatchMedia } from '../composables/testing/fakeMatchMedia.js'
+import { mountComposable } from '../composables/testing/mountComposable.js'
+import { isInHeldLayer } from '../layer/inputHold.js'
 import Popover from './Popover.vue'
 import { findPopoverExitCopy } from './popoverExitCopy.js'
+import { usePopoverSurfaceMotion } from './usePopoverSurfaceMotion.js'
 
 enableAutoUnmount(afterEach)
 
@@ -98,5 +101,18 @@ describe('popover touch motion', () => {
     trigger.click()
     await flushPromises()
     expect(findPopoverExitCopy(document.body)).toBeNull()
+  })
+
+  it('grows from the open\'s own input when a menu says it was a touch, and holds no taps under a fine pointer', async () => {
+    installMatchMedia(() => false)
+    const { result: motion } = mountComposable(() => usePopoverSurfaceMotion({ holdUntilFirstFrame: true }))
+    const surface = document.createElement('div')
+    surface.className = 'astryx-popover'
+    const trigger = document.createElement('button')
+    trigger.className = 'astryx-popover-trigger'
+    document.body.append(trigger, surface)
+    motion.present(surface, trigger, true)
+    await vi.waitFor(() => expect(scaled(surface)).toHaveLength(1))
+    expect(isInHeldLayer(surface)).toBe(false)
   })
 })
