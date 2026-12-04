@@ -195,7 +195,7 @@
     pointer-events: none;
   }
 
-  /* 弹性布局让气泡的触发器包装不进行盒，行高不会把圆点挤离轨道中线。 */
+  /* 弹性布局让按钮不进行盒，行高不会把圆点挤离轨道中线。 */
   .astryx-media-timeline__marker-anchor {
     position: absolute;
     top: 50%;
@@ -203,10 +203,6 @@
     transform: translate(-50%, -50%);
     /* 藏起时间轴的表面（比如视频控件条）把它设成 none，藏着的标记不会被点到。 */
     pointer-events: var(--_media-controls-pointer-events, auto);
-  }
-
-  .astryx-media-timeline__marker-anchor > .astryx-popover-trigger {
-    display: flex;
   }
 
   .astryx-media-timeline__marker-button {

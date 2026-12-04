@@ -16,7 +16,7 @@ export interface SectionProps extends PaddingInput {
   height?: SizeValue
   /** 最大宽度。数字是像素，字符串原样使用。 */
   maxWidth?: SizeValue
-  /** 最小高度。数字是像素，字符串原样使用。 */
+  /** 最小高度。数字是像素，字符串原样使用。上色的内层撑满区域达到的高度。 */
   minHeight?: SizeValue
   /** 哪些边画分隔线。start / end 随书写方向翻转。 */
   dividers?: SectionDivider[]

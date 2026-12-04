@@ -4,7 +4,7 @@ import { computed, onBeforeUnmount, ref, useSlots, watch } from 'vue'
 import { useListFocus } from '../composables/useListFocus.js'
 import Section from '../Section/Section.vue'
 import { provideSize } from '../SizeContext/SizeContext.js'
-import { observeResize } from '../utils/sharedResizeObserver.js'
+import { observeResizeAfterLayout } from '../utils/sharedResizeObserver.js'
 import '../../styles/toolbar.css'
 
 defineOptions({ name: 'AstryxToolbar' })
@@ -44,16 +44,22 @@ const { listRef, handleKeyDown, handleFocus } = useListFocus({
 void listRef.value
 
 // 底部分隔线时，标签的指示条穿过块向内边距落到分隔线上。这只在几条道共用一行时才对，
-// 换行后指示条留在标签上。换行是排版之后才知道的，在尺寸观察里报告。
+// 换行后指示条留在标签上。换行是排版之后才知道的，在尺寸观察里报告，所以挂载时不读道的盒子。
+// 尺寸观察的通知在绘制之前到，更新也在绘制之前落地，换了行的工具栏第一帧就把指示条留在标签上。
 const isWrapped = ref(false)
 const watchesWrap = computed(() => hasCenter.value && props.dividers?.includes('bottom') === true)
 watch([listRef, watchesWrap], ([row, watching], _previous, onCleanup) => {
   isWrapped.value = false
   if (row == null || !watching)
     return
-  onCleanup(observeResize(row, () => {
+  const measure = (): void => {
     isWrapped.value = lanesHaveWrapped(row)
-  }))
+  }
+  const stop = observeResizeAfterLayout(row, measure)
+  if (stop == null)
+    measure()
+  else
+    onCleanup(stop)
 }, { flush: 'post', immediate: true })
 onBeforeUnmount(() => {
   isWrapped.value = false

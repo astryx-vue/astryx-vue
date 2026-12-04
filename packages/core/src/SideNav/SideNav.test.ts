@@ -125,7 +125,7 @@ describe('side-nav', () => {
     wrapper.unmount()
   })
 
-  it('gives the collapse button the container size and shows a label when asked', async () => {
+  it('gives the collapse button the container size and names it with a label', async () => {
     const inside = mount(SideNav, {
       props: { collapsible: true },
       slots: { default: () => h(SideNavItem, { href: '/home', label: 'Home' }) },
@@ -137,8 +137,8 @@ describe('side-nav', () => {
     })
     const button = outside.get('button')
     expect(button.attributes('data-size')).toBe('md')
-    expect(button.attributes('aria-label')).toBeUndefined()
-    expect(button.text()).toContain('Hide rail')
+    expect(button.attributes('aria-label')).toBe('Hide rail')
+    expect(button.attributes('data-icon-only')).toBe('true')
 
     await outside.setProps({ size: 'lg' })
     expect(outside.get('button').attributes('data-size')).toBe('lg')

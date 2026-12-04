@@ -74,6 +74,8 @@ export interface PendingDrop {
   readonly droppedTop: number
   readonly velocity: number
   readonly restore: RowRestore
+  /** The release's time on the motion clock, when the gesture reported one. */
+  readonly releasedAt: number | undefined
 }
 
 /** A reorder-mode move waiting for the commit that applies it. */
@@ -125,6 +127,8 @@ export interface ReorderGestureEvent {
   readonly state: 'began' | 'changed' | 'ended' | 'cancelled'
   readonly y: number
   readonly velocity?: number
+  /** At a release, its time on the motion clock. */
+  readonly time?: number
 }
 
 /**

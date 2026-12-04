@@ -257,6 +257,22 @@ describe('a pull past a limit rubber-bands', () => {
   })
 })
 
+describe('a theme that reduces motion for everyone', () => {
+  it('drops the rubber band at once on the lift, with no spring back, as the Reduce Motion setting does', async () => {
+    document.documentElement.setAttribute('data-astryx-reduced-motion', '')
+    try {
+      const { region, wrapper } = mountRow()
+      await drag(wrapper, [[150, 200], [400, 400], [800, 1600]])
+      expect(region().size).toBe(400)
+      expect(drawn.sets.length).toBeGreaterThan(0)
+      expect(drawn.springs).toEqual([])
+    }
+    finally {
+      document.documentElement.removeAttribute('data-astryx-reduced-motion')
+    }
+  })
+})
+
 describe('the separator value', () => {
   it('keeps aria-valuenow within its bounds', () => {
     const wrapper = mount(ResizeHandle, {

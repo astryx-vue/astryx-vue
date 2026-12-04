@@ -64,6 +64,15 @@ export interface ReducedMotionFade {
 }
 
 /**
+ * Whether motion is reduced for `element`: the person's Reduce Motion
+ * setting, or a theme that reduces motion for everyone around it. Script code
+ * that holds an element decides Reduce Motion here.
+ */
+export function reducesMotion(element?: Element | null): boolean {
+  return defaultPrefersReducedMotion() || themeReducesMotion(element)
+}
+
+/**
  * The Reduced Motion fade for a change to `element` now, for motion the
  * animator does not drive (two titles cross-fading with Web Animations):
  * null when motion is not reduced (play the normal motion), else an
@@ -79,7 +88,7 @@ export function reducedMotionFade(
   } = {},
 ): ReducedMotionFade | null {
   // A theme that reduces motion for everyone counts as the setting.
-  if (!defaultPrefersReducedMotion() && !themeReducesMotion(element)) {
+  if (!reducesMotion(element)) {
     return null
   }
   const fades = options.touchRelease === true || defaultIsCoarsePointer()

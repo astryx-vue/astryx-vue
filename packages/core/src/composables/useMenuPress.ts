@@ -1,4 +1,5 @@
 import type { MaybeRefOrGetter, Ref } from 'vue'
+import type { TrackedTouch } from './internal/menuPressActivation.js'
 import type { MenuPressEffect, MenuPressEvent, MenuPressGesture, MenuPressPointerType } from './internal/menuPressGesture.js'
 import { getCurrentScope, onScopeDispose, toValue } from 'vue'
 import { armClickGuard } from '../utils/clickGuard'
@@ -143,10 +144,18 @@ export function useMenuPress(options: MenuPressOptions): MenuPress {
   let touchTracker: ReturnType<typeof trackTouchOfPointer> | null = null
 
   /** 手指松开时挑选的那根手指的 touchend 要取消；鼠标和笔没有 touchend。 */
-  function armAfterRelease(doc: Document, native: PointerEvent | undefined, touchIdentifier: number | null): void {
+  function armAfterRelease(doc: Document, native: PointerEvent | undefined, touch: TrackedTouch | null): void {
     const isTouch = native?.pointerType === 'touch'
     // 布下之后一直装着，排在页面后来加的 window 监听前面。
-    armClickGuard(doc, { staysInstalled: true, cancelsTouchEnd: isTouch, touchIdentifier: touchIdentifier ?? undefined })
+    // 也在手指起手的节点上取消 touchend：挑选把菜单关掉后，那个节点已不在文档里，它的 touchend 到不了 window。
+    // 取消之后守卫还留着，接住主屏 Web App 里 WebKit 仍会补发的鼠标事件和点击。
+    armClickGuard(doc, {
+      staysInstalled: true,
+      cancelsTouchEnd: isTouch,
+      touchIdentifier: touch?.identifier ?? undefined,
+      touchTarget: touch?.target ?? undefined,
+      staysArmedAfterTouchEnd: true,
+    })
   }
 
   function setLit(row: HTMLElement | null): void {
@@ -207,18 +216,18 @@ export function useMenuPress(options: MenuPressOptions): MenuPress {
         return
       case 'act': {
         // 先拆再执行：执行通常会把菜单关掉。
-        const touchIdentifier = touchTracker?.identifier() ?? null
+        const touch = touchTracker?.touch() ?? null
         endGesture()
-        armAfterRelease(doc, native, touchIdentifier)
+        armAfterRelease(doc, native, touch)
         if (native != null)
           activate(effect.row, native)
         return
       }
       case 'settle': {
-        const touchIdentifier = touchTracker?.identifier() ?? null
+        const touch = touchTracker?.touch() ?? null
         endGesture()
         if (effect.stray)
-          armAfterRelease(doc, native, touchIdentifier)
+          armAfterRelease(doc, native, touch)
         if (effect.dismiss)
           options.onDismiss?.()
       }

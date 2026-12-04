@@ -10,6 +10,8 @@
  *   reorderDrag.ts
  */
 import type { DragSession, PendingAnnouncement, PendingDrop, PendingMove, RowRestore } from './reorderState.js'
+import { reducesMotion } from '../../motion/reducedMotion'
+import { reducedMotionCrossFade } from '../../motion/uikit/timing'
 import { animatorFor, isMoving, motionNow, motionOf, releaseMotion } from '../../utils/rowMotion.js'
 import { hideLine, layoutTop, MIN_MOVE_PX, sameOrder, settleAtRest, shownY } from './reorderDom.js'
 import { ReorderDrag } from './reorderDrag.js'
@@ -25,7 +27,7 @@ interface RebaseRow {
 }
 
 export abstract class ReorderDrop extends ReorderDrag {
-  protected drop(velocity: number): void {
+  protected drop(velocity: number, releasedAt?: number): void {
     const session = this.session
     if (session == null)
       return
@@ -59,7 +61,7 @@ export abstract class ReorderDrop extends ReorderDrag {
       kept: this.messages?.cancelled(dragged + 1, rows.length) ?? '',
       politeness: 'polite',
     })
-    this.pending = { list, rows, tops: session.tops, dragged, droppedTop, velocity, restore: session.restore }
+    this.pending = { list, rows, tops: session.tops, dragged, droppedTop, velocity, restore: session.restore, releasedAt }
     options.onReorder({ key, to: position })
     // An app that keeps its order commits nothing new: the rows go home.
     this.fallback = setTimeout(() => {
@@ -225,7 +227,14 @@ export abstract class ReorderDrop extends ReorderDrag {
    */
   private rebase(pending: PendingDrop): void {
     const { list } = pending
-    const at = motionNow()
+    // 减少动态效果时，淡入淡出从松手那一刻算起：提交来得晚，淡变只会缩短，不会拖过 200ms。
+    // 那时什么都不移动，所以行在松手时和现在读到的一样。松手在动效时钟上，不会晚于现在。
+    const now = motionNow()
+    const releasedAt = reducesMotion(list) ? pending.releasedAt : undefined
+    const at = Math.min(releasedAt ?? now, now)
+    // 提交晚到淡变前一半已经过去，行会在原处淡出成空白；这时直接落到位，也让这次变化在松手后的淡变时长内结束。
+    // SYNC: 一半是减少动态效果的淡出落点（motion/reducedMotionPlan.ts）。
+    const landsAtOnce = releasedAt != null && now - at >= reducedMotionCrossFade.durationMs / 2
     const rows: Array<RebaseRow | null> = pending.rows.map((element, index) => {
       if (!this.rows.holds(element, list))
         return null
@@ -234,7 +243,7 @@ export abstract class ReorderDrop extends ReorderDrag {
     })
     const settles = (row: RebaseRow): boolean => Math.abs(row.value + row.shift) < MIN_MOVE_PX && !row.moving
     const glides = (row: RebaseRow): boolean => !settles(row) && Math.abs(row.shift) >= MIN_MOVE_PX
-    const spring = this.animates && rows.some(row => row != null && glides(row)) ? touchMotion.glideBase(list) : null
+    const spring = this.animates && !landsAtOnce && rows.some(row => row != null && glides(row)) ? touchMotion.glideBase(list) : null
     for (const row of rows) {
       if (row == null)
         continue

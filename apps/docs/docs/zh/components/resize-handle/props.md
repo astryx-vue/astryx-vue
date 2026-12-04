@@ -47,7 +47,7 @@ footer: false
         <td><code>isAlwaysVisible</code></td>
         <td><code>boolean</code></td>
         <td><code>true</code></td>
-        <td>静止时也显示握把。</td>
+        <td>静止时也显示握把。设为 <code>false</code> 时，握把只在悬停、键盘聚焦和拖动时出现。需要让人容易发现把手时保持 <code>true</code>。</td>
       </tr>
       <tr>
         <td><code>pillPlacement</code></td>
