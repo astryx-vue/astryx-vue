@@ -35,7 +35,7 @@ const drawerItemsId = `astryx-top-nav-menu-items-${useId()}`
       @click="expanded = !expanded"
     >
       <span>{{ label }}</span>
-      <Icon icon="chevronDown" size="sm" :class="{ 'astryx-top-nav-menu__chevron--open': expanded }" />
+      <Icon icon="chevronDown" size="sm" class="astryx-top-nav-menu__chevron" :class="{ 'astryx-top-nav-menu__chevron--open': expanded }" />
     </button>
     <div
       :id="drawerItemsId"

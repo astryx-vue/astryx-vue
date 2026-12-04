@@ -3,6 +3,7 @@ import type { StyleValue } from 'vue'
 import type { AppShellEmits, AppShellProps, AppShellSlots } from './types.js'
 import { computed, getCurrentInstance, inject, onMounted, provide, reactive, ref, useAttrs, useId, useSlots, useTemplateRef, watch } from 'vue'
 import { observeMainOverflow } from '../composables/internal/mainOverflow.js'
+import { isModifiedClick } from '../composables/internal/menuActivation.js'
 import { attachScrollKeyboardDelegation } from '../composables/internal/scrollKeyboardDelegation.js'
 import { appShellMobileKey } from '../composables/useAppShellMobile.js'
 import { emptyLayoutSlots, layoutAreaKey, layoutContainerKey, layoutDividerKey, layoutSlotsKey } from '../Layout/context.js'
@@ -194,7 +195,14 @@ provide(sideNavShellKey, useAppShellRail({
   backdrop: computed(() => backdrop.value),
 }))
 
-function focusMain() {
+/**
+ * 只靠锚点跳转并不是每个浏览器都会移动焦点，所以跳过链接自己聚焦主区域（它有 tabindex=-1）。
+ * 普通的激活不跟随 href：哈希路由会把新的哈希当成路由，离开当前页面。href 留给没有脚本的页面，
+ * 带修饰键或非主键的点击照浏览器自己的意思处理。
+ */
+function focusMain(event: MouseEvent) {
+  if (!isModifiedClick(event))
+    event.preventDefault()
   const main = root.value?.ownerDocument.getElementById(mainId.value)
   if (main == null)
     return

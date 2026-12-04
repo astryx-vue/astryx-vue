@@ -65,7 +65,7 @@ footer: false
         <td><code>autoSaveId</code></td>
         <td><code>string</code></td>
         <td>—</td>
-        <td>Key for localStorage persistence of size and collapse state across sessions, stored under <code>astryx-resizable:</code>.</td>
+        <td>Key for localStorage persistence of size and collapse state across sessions, stored under <code>astryx-resizable:</code>. Only a size a person chose is saved: nothing is written until the first drag, resize, collapse, or expand, so the default's resolved size, a restored size, and a press that moves nothing are not stored.</td>
       </tr>
       <tr>
         <td><code>defaultIsCollapsed</code></td>

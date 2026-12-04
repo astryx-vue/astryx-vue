@@ -32,4 +32,6 @@ Chart colors are `--astryx-color-data-*`, 56 of them, with the same names and va
 
 The defaults live once in `@astryx-vue/themes/data.css`, on `:root`, and every theme entry imports that file. A theme's own stylesheet does not repeat them. To recolor a series, set only that variable, on `:root` or inside a theme, and a nested theme keeps whatever its parent set. Code that paints outside CSS, such as a canvas chart, can read the same defaults from `DATA_TOKEN_DEFAULTS` in `@astryx-vue/core/Theme`, or call `useTheme().token('--color-data-categorical-blue')`.
 
+Which way a chart gets its colors depends on how its renderer paints. SVG and DOM renderers, such as Recharts or D3 drawing into SVG, can take `var(--astryx-color-data-categorical-blue)` straight in a `fill` or `stroke`, and follow the theme and the color scheme on their own. Canvas ignores a `var()` string, and a configuration-driven renderer such as Vega-Lite reads its config object once at compile time, so both need resolved colors from `useTheme().token(...)` or `tokens`. Resolve them again when the theme or color scheme changes, so a Vega-Lite example compiles again and replaces its view.
+
 <TokenReference locale="en" :headings="false" :sections="['color']" />

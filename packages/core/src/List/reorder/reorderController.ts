@@ -11,6 +11,8 @@
  */
 import type { ListReorderSession, ReorderKey } from './reorderTypes.js'
 import { VelocityTracker } from '../../gestures/VelocityTracker.js'
+import { msSinceInput } from '../../utils/inputAge'
+import { motionNow } from '../../utils/rowMotion.js'
 import ListReorderHandle from './ListReorderHandle.vue'
 import ListReorderHost from './ListReorderHost.vue'
 import ListReorderRowName from './ListReorderRowName.js'
@@ -123,7 +125,13 @@ export class ListReorderController extends ReorderDrop implements ListReorderSes
         end()
         if (isDragging) {
           velocity.add(up.clientX, up.clientY, up.timeStamp)
-          this.gesture(null, { state: 'ended', y: up.clientY, velocity: velocity.velocity(up.timeStamp).y })
+          this.gesture(null, {
+            state: 'ended',
+            y: up.clientY,
+            velocity: velocity.velocity(up.timeStamp).y,
+            // 松手在动效时钟上的时刻，按指针自己的时间戳算。
+            time: motionNow() - msSinceInput(up.timeStamp, up),
+          })
         }
       }
       const onCancel = (cancel: PointerEvent): void => {
@@ -180,6 +188,8 @@ export class ListReorderController extends ReorderDrop implements ListReorderSes
             state,
             y: recognizer.location().y,
             velocity: state === 'ended' && touch != null ? velocity.velocity(touch.time).y : undefined,
+            // 跟踪的触摸留着最后一次移动的时间，可能比抬起早很多。识别器在抬起自己的任务里结束，所以此刻就是抬起。
+            time: state === 'ended' ? motionNow() : undefined,
           })
         }
       },

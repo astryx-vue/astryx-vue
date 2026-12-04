@@ -522,4 +522,12 @@
       transition-delay: 0s;
     }
   }
+
+  /* 主题对所有人减少动效时同样直接落位。 */
+  :where([data-astryx-reduced-motion]) .astryx-side-nav-item__children,
+  :where([data-astryx-reduced-motion]) .astryx-side-nav-item__chevron,
+  :where([data-astryx-reduced-motion]) .astryx-side-nav-collapse__chevron {
+    transition-duration: 0.01ms;
+    transition-delay: 0s;
+  }
 }

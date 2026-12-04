@@ -45,7 +45,7 @@ export abstract class ReorderDrag extends ReorderNames {
         this.track(event.y)
         break
       case 'ended':
-        this.drop(event.velocity ?? 0)
+        this.drop(event.velocity ?? 0, event.time)
         break
       case 'cancelled':
         this.cancel()
@@ -53,7 +53,7 @@ export abstract class ReorderDrag extends ReorderNames {
     }
   }
 
-  protected abstract drop(velocity: number): void
+  protected abstract drop(velocity: number, releasedAt?: number): void
   abstract cancel(): void
   protected abstract flushPending(): void
 

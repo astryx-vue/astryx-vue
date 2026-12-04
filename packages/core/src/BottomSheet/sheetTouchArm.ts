@@ -1,6 +1,6 @@
 import { TAP_WOBBLE } from '../gestures/tapWobble'
 import { VelocityTracker } from '../gestures/VelocityTracker'
-import { DRAG_PROMOTION_SLOP, isInsideNestedLayer } from './sheetDragMath.js'
+import { DRAG_PROMOTION_SLOP, isInsideNestedLayer, leavesNoPan } from './sheetDragMath.js'
 import { chainAtBottom, chainAtTop, chainScrolls, holdAtEnd, scrollChainUnder } from './sheetScrollChain.js'
 
 /**
@@ -95,7 +95,7 @@ export function createSheetTouchArm(drive: SheetTouchDrive): SheetTouchArm {
     }
     reset()
     const touch = event.changedTouches[0]
-    if (!touch || isInsideNestedLayer(event.target, body))
+    if (!touch || isInsideNestedLayer(event.target, body) || leavesNoPan(event.target, body))
       return
     const scrollers = scrollChainUnder(event.target, body)
     // A pull up claimed from its first move blocks the content's scroll for the
