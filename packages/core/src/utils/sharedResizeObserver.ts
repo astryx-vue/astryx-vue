@@ -125,3 +125,74 @@ export function unobserveResize(
     }
   }
 }
+
+/**
+ * Observe `element` as `observeResize` does, without the call it makes on
+ * registration. That call runs where the caller registers, such as a mount
+ * hook, where a read forces a layout before the browser's own. The browser's
+ * first notification comes after it lays `element` out.
+ *
+ * An element another subscriber already observes gets no new first
+ * notification. So `onResize` runs in a microtask instead, with no entry, and
+ * the caller measures there. It does not run once the registration has ended.
+ *
+ * Returns null where no ResizeObserver exists (jsdom). The caller measures at
+ * once there. Internal.
+ */
+export function observeResizeAfterLayout(
+  element: Element,
+  onResize: (entry: ResizeObserverEntry | null) => void,
+): (() => void) | null {
+  if (typeof ResizeObserver === 'undefined') {
+    return null
+  }
+  const wasObserved = isResizeObserved(element)
+  let isRegistered = false
+  let isActive = true
+  const unsubscribe = observeResize(element, (entry) => {
+    if (isRegistered) {
+      onResize(entry)
+    }
+  })
+  isRegistered = true
+  if (wasObserved) {
+    queueMicrotask(() => {
+      if (isActive) {
+        onResize(null)
+      }
+    })
+  }
+  return () => {
+    isActive = false
+    unsubscribe()
+  }
+}
+
+/**
+ * Returns a resize handler that calls `onFirst` for the first notification
+ * and `onLater` for each notification after its delivery. The rest of the
+ * first delivery calls nothing: when several boxes of one element group first
+ * report together, the first measurement already reads them all. The shared
+ * observer reports one delivery in one callback, and a microtask follows that
+ * callback, so the microtask ends the first delivery. Internal.
+ */
+export function splitFirstResizeDelivery(
+  onFirst: () => void,
+  onLater: () => void,
+): () => void {
+  let phase: 'waiting' | 'first' | 'later' = 'waiting'
+  return () => {
+    if (phase === 'later') {
+      onLater()
+      return
+    }
+    if (phase === 'first') {
+      return
+    }
+    phase = 'first'
+    queueMicrotask(() => {
+      phase = 'later'
+    })
+    onFirst()
+  }
+}

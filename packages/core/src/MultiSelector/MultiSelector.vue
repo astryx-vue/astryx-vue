@@ -2,7 +2,7 @@
 import type { FieldStatusInput } from '../Field/types.js'
 import type { MultiSelectorEmits, MultiSelectorHandle, MultiSelectorProps, MultiSelectorSlots } from './types.js'
 import { computed, nextTick, onMounted, ref, shallowRef, useAttrs, useId, useTemplateRef } from 'vue'
-import BottomSheet from '../BottomSheet/BottomSheet.vue'
+import { LazyBottomSheet } from '../BottomSheet/lazyBottomSheet.js'
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
 import { useButtonTooltip } from '../Button/useButtonTooltip.js'
 import { useBusyAnnouncement } from '../composables/internal/busyAnnouncement.js'
@@ -31,11 +31,13 @@ import Spinner from '../Spinner/Spinner.vue'
 import Token from '../Token/Token.vue'
 import { useAnchoredListbox } from '../Typeahead/useAnchoredListbox.js'
 import { consumeWhileDisabled } from '../utils/disabledInteraction.js'
+import { TEXT_ISOLATE_CLASS } from '../utils/textDirection.js'
 import MultiSelectorPanel from './MultiSelectorPanel.vue'
 import { useMultiSelectorCustomTrigger } from './useMultiSelectorCustomTrigger.js'
 import { useMultiSelectorDisplay } from './useMultiSelectorDisplay.js'
 import { useMultiSelectorMenu } from './useMultiSelectorMenu.js'
 import '../../styles/button.css'
+import '../../styles/cut-text.css'
 import '../../styles/multi-selector.css'
 import '../../styles/visually-hidden-utility.css'
 import '../../styles/layer.css'
@@ -178,7 +180,7 @@ const anchored = useAnchoredListbox({
   },
 })
 
-const { overflow, visibleBadgeCount, hiddenBadgeCount, measureMoreLabel, labelText, formattedValue } = useMultiSelectorDisplay({
+const { overflow, visibleBadgeCount, hiddenBadgeCount, measureMoreLabel, labelParts, formattedValue } = useMultiSelectorDisplay({
   props,
   selectedOptions,
   messages,
@@ -357,7 +359,9 @@ defineExpose({
       >
         <span v-if="selectedOptions.length === 0" class="astryx-multi-selector-placeholder">{{ placeholder }}</span>
         <span v-else-if="props.triggerDisplay === 'count'" class="astryx-multi-selector-value">{{ formattedValue ?? messages.multiSelector.selected(selectedOptions.length) }}</span>
-        <span v-else-if="props.triggerDisplay === 'labels'" class="astryx-multi-selector-value">{{ formattedValue ?? labelText }}</span>
+        <span v-else-if="props.triggerDisplay === 'labels'" class="astryx-multi-selector-value">
+          <template v-for="(part, index) in labelParts" :key="index"><span v-if="part.isolated" :class="TEXT_ISOLATE_CLASS" :dir="part.dir">{{ part.text }}</span><template v-else>{{ part.text }}</template></template>
+        </span>
         <span v-else :ref="overflow.containerRef" class="astryx-multi-selector-badges">
           <Token
             v-for="option in selectedOptions.slice(0, visibleBadgeCount)"
@@ -398,7 +402,7 @@ defineExpose({
       <input v-for="value in hiddenCarrierValues" :key="value" type="hidden" :name="props.name" :value="value" :disabled="!props.name">
     </div>
   </Field>
-  <BottomSheet
+  <LazyBottomSheet
     v-if="isSheet"
     v-model:is-open="sheetOpen"
     height="hug"
@@ -411,10 +415,10 @@ defineExpose({
         {{ props.label }}
       </div>
     </div>
-  </BottomSheet>
+  </LazyBottomSheet>
   <Teleport :to="listboxTarget">
     <div
-      v-show="combobox.isOpen.value"
+      v-show="combobox.isOpen.value && (!isSheet || sheetSlot != null)"
       :id="listboxId"
       ref="listboxRef"
       class="astryx-multi-selector-listbox astryx-layer"

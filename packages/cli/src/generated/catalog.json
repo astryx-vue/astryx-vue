@@ -5,7 +5,7 @@
     {
       "name": "@astryx-vue/core",
       "directory": "packages/core",
-      "version": "0.43.3",
+      "version": "0.44.1",
       "description": "Vue 3 components for the unofficial astryx-vue port of Astryx. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -13,7 +13,7 @@
     {
       "name": "@astryx-vue/charts",
       "directory": "packages/charts",
-      "version": "0.10.9",
+      "version": "0.10.10",
       "description": "Astryx charts for Vue — a config-model data visualization layer (d3-based).",
       "canary": false,
       "published": true
@@ -21,7 +21,7 @@
     {
       "name": "@astryx-vue/lab",
       "directory": "packages/lab",
-      "version": "0.18.2",
+      "version": "0.18.4",
       "description": "Astryx lab components for Vue 3 — experimental components that may change.",
       "canary": false,
       "published": true
@@ -29,7 +29,7 @@
     {
       "name": "@astryx-vue/richtext",
       "directory": "packages/richtext",
-      "version": "0.43.3",
+      "version": "0.44.1",
       "description": "Astryx rich text for Vue — Lexical nodes and lossless Markdown import/export. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -37,7 +37,7 @@
     {
       "name": "@astryx-vue/themes",
       "directory": "packages/themes",
-      "version": "0.43.3",
+      "version": "0.44.1",
       "description": "CSS themes for the unofficial astryx-vue port of Astryx. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -2641,7 +2641,7 @@
           },
           {
             "heading": "Native attributes",
-            "text": "Apart from the props above, native attributes fall through to the menu panel element:\n\n- HTML and <code>data-*</code> attributes.\n- <code>aria-*</code> attributes.\n- <code>class</code> and <code>style</code>.\n\nThe panel carries a generated <code>id</code> that the trigger's <code>aria-controls</code> points at. Passing <code>id</code> explicitly replaces both that generated id and the value of <code>aria-controls</code>, so the two cannot drift apart. Passing <code>aria-label</code> or <code>aria-labelledby</code> overrides the menu's default name, which comes from the trigger button's label, or from the control itself when the <code>trigger</code> slot is used.\n\nThe trigger button carries <code>aria-haspopup=\"menu\"</code>, <code>aria-expanded</code> and <code>aria-controls</code>. It sits inside a <code>span.astryx-dropdown-menu-trigger</code> that anchors the panel."
+            "text": "Apart from the props above, native attributes fall through to the menu panel element:\n\n- HTML and <code>data-*</code> attributes.\n- <code>aria-*</code> attributes.\n- <code>class</code> and <code>style</code>.\n\nThe panel carries a generated <code>id</code> that the trigger's <code>aria-controls</code> points at. Passing <code>id</code> explicitly replaces both that generated id and the value of <code>aria-controls</code>, so the two cannot drift apart. Passing <code>aria-label</code> or <code>aria-labelledby</code> overrides the menu's default name, which comes from the trigger button's label, or from the control itself when the <code>trigger</code> slot is used. When that control names itself with its own <code>aria-labelledby</code> and those ids resolve to text, the menu points at the same ids.\n\nThe trigger button carries <code>aria-haspopup=\"menu\"</code>, <code>aria-expanded</code> and <code>aria-controls</code>. It sits inside a <code>span.astryx-dropdown-menu-trigger</code> that anchors the panel."
           }
         ],
         "zh": [
@@ -2659,7 +2659,7 @@
           },
           {
             "heading": "原生属性",
-            "text": "除下表列出的属性外，其余原生属性会落到菜单浮层元素上：\n\n- HTML 属性、<code>data-*</code> 属性。\n- <code>aria-*</code> 属性。\n- <code>class</code>、<code>style</code>。\n\n菜单元素默认带一个生成的 <code>id</code>，触发按钮的 <code>aria-controls</code> 指向它。显式传入 <code>id</code> 会同时替换这个生成的 id 和 <code>aria-controls</code> 的值，两者不会脱节。传入 <code>aria-label</code> 或 <code>aria-labelledby</code> 会覆盖菜单默认的名称（默认取自触发按钮的文字，自定义触发控件时则指向控件自身）。\n\n触发按钮上会带上 <code>aria-haspopup=\"menu\"</code>、<code>aria-expanded</code> 和 <code>aria-controls</code>；触发按钮外层是一个用于定位的 <code>span.astryx-dropdown-menu-trigger</code>。"
+            "text": "除下表列出的属性外，其余原生属性会落到菜单浮层元素上：\n\n- HTML 属性、<code>data-*</code> 属性。\n- <code>aria-*</code> 属性。\n- <code>class</code>、<code>style</code>。\n\n菜单元素默认带一个生成的 <code>id</code>，触发按钮的 <code>aria-controls</code> 指向它。显式传入 <code>id</code> 会同时替换这个生成的 id 和 <code>aria-controls</code> 的值，两者不会脱节。传入 <code>aria-label</code> 或 <code>aria-labelledby</code> 会覆盖菜单默认的名称（默认取自触发按钮的文字，自定义触发控件时则指向控件自身；控件用自己的 <code>aria-labelledby</code> 命名、并且指向的文字不为空时，菜单直接指向那些 id）。\n\n触发按钮上会带上 <code>aria-haspopup=\"menu\"</code>、<code>aria-expanded</code> 和 <code>aria-controls</code>；触发按钮外层是一个用于定位的 <code>span.astryx-dropdown-menu-trigger</code>。"
           }
         ]
       },
@@ -12730,7 +12730,7 @@
             "rows": [
               {
                 "name": "`default`",
-                "description": "The card's content, usually a `Stack` holding a heading, text, and actions."
+                "description": "The card's content, usually a `Stack` holding a heading, text, and actions. One card holds one discrete item. A page's people, principles, or contacts are page content: set them under headings with `Divider`s or in one `List`, not a card each, on a phone too."
               }
             ]
           }
@@ -12741,7 +12741,7 @@
             "rows": [
               {
                 "name": "`default`",
-                "description": "卡片的内容，通常是一个装着标题、文字和操作的 `Stack`。"
+                "description": "卡片的内容，通常是一个装着标题、文字和操作的 `Stack`。一张卡片放一个独立的项目；页面上的人员、原则或联系方式是页面内容，应放在标题下用 `Divider` 分隔或放进一个 `List`，而不是每项一张卡片，手机上也一样。"
               }
             ]
           }
@@ -13282,12 +13282,12 @@
       "importPath": "@astryx-vue/core/ClickableCard",
       "exportName": "ClickableCard",
       "summary": {
-        "en": "`ClickableCard` is a card whose whole surface activates one action. The keyboard stop is a visually hidden link when `href` is set, and a button otherwise. Nested buttons and links keep their own clicks.",
-        "zh": "`ClickableCard` 是整张卡片触发同一个动作的卡片。有 `href` 时，键盘焦点落在一个视觉上隐藏的链接上，否则落在按钮上。里面的按钮和链接仍走自己的点击。"
+        "en": "`ClickableCard` is a card whose whole surface activates one action. The keyboard stop is a visually hidden link when `href` is set, and a button otherwise. Nested buttons and links keep their own clicks, and a focused nested control shows only its own focus ring, not a second one around the card. The `aria-current`, `aria-describedby`, `aria-expanded`, and `aria-pressed` attributes given to the card apply to that hidden control, where assistive technology reads them. `aria-pressed` applies only when the card renders as a button (no `href`); for navigation state, use `aria-current`.",
+        "zh": "`ClickableCard` 是整张卡片触发同一个动作的卡片。有 `href` 时，键盘焦点落在一个视觉上隐藏的链接上，否则落在按钮上。里面的按钮和链接仍走自己的点击，聚焦到里面的控件时只显示它自己的焦点环，卡片不再套一圈。给卡片的 `aria-current`、`aria-describedby`、`aria-expanded` 和 `aria-pressed` 落在这个隐藏控件上，读屏在那里读它们。`aria-pressed` 只在卡片渲染成按钮（没有 `href`）时适用；导航状态用 `aria-current`。"
       },
       "usage": {
-        "en": "`ClickableCard` is a card whose whole surface activates one action. The keyboard stop is a visually hidden link when `href` is set, and a button otherwise. Nested buttons and links keep their own clicks.\n\n```vue\n<script setup lang=\"ts\">\nimport { ClickableCard } from '@astryx-vue/core/ClickableCard'\nimport { Heading } from '@astryx-vue/core/Heading'\n</script>\n\n<template>\n  <ClickableCard href=\"/settings\" label=\"Settings\">\n    <Heading :level=\"4\">\n      Settings\n    </Heading>\n  </ClickableCard>\n</template>\n```\n\n`target=\"_blank\"` opens `href` in a new tab. Modifier clicks and the middle button do the same. `elevation` and `variant` are forwarded to `Card`.",
-        "zh": "`ClickableCard` 是整张卡片触发同一个动作的卡片。有 `href` 时，键盘焦点落在一个视觉上隐藏的链接上，否则落在按钮上。里面的按钮和链接仍走自己的点击。\n\n```vue\n<script setup lang=\"ts\">\nimport { ClickableCard } from '@astryx-vue/core/ClickableCard'\nimport { Heading } from '@astryx-vue/core/Heading'\n</script>\n\n<template>\n  <ClickableCard href=\"/settings\" label=\"Settings\">\n    <Heading :level=\"4\">\n      Settings\n    </Heading>\n  </ClickableCard>\n</template>\n```\n\n`target=\"_blank\"` 会在新标签页打开 `href`。按住修饰键或用中键点击也一样。`elevation` 和 `variant` 传给 `Card`。"
+        "en": "`ClickableCard` is a card whose whole surface activates one action. The keyboard stop is a visually hidden link when `href` is set, and a button otherwise. Nested buttons and links keep their own clicks, and a focused nested control shows only its own focus ring, not a second one around the card. The `aria-current`, `aria-describedby`, `aria-expanded`, and `aria-pressed` attributes given to the card apply to that hidden control, where assistive technology reads them. `aria-pressed` applies only when the card renders as a button (no `href`); for navigation state, use `aria-current`.\n\n```vue\n<script setup lang=\"ts\">\nimport { ClickableCard } from '@astryx-vue/core/ClickableCard'\nimport { Heading } from '@astryx-vue/core/Heading'\n</script>\n\n<template>\n  <ClickableCard href=\"/settings\" label=\"Settings\">\n    <Heading :level=\"4\">\n      Settings\n    </Heading>\n  </ClickableCard>\n</template>\n```\n\n`target=\"_blank\"` opens `href` in a new tab. Modifier clicks and the middle button do the same. `elevation` and `variant` are forwarded to `Card`.",
+        "zh": "`ClickableCard` 是整张卡片触发同一个动作的卡片。有 `href` 时，键盘焦点落在一个视觉上隐藏的链接上，否则落在按钮上。里面的按钮和链接仍走自己的点击，聚焦到里面的控件时只显示它自己的焦点环，卡片不再套一圈。给卡片的 `aria-current`、`aria-describedby`、`aria-expanded` 和 `aria-pressed` 落在这个隐藏控件上，读屏在那里读它们。`aria-pressed` 只在卡片渲染成按钮（没有 `href`）时适用；导航状态用 `aria-current`。\n\n```vue\n<script setup lang=\"ts\">\nimport { ClickableCard } from '@astryx-vue/core/ClickableCard'\nimport { Heading } from '@astryx-vue/core/Heading'\n</script>\n\n<template>\n  <ClickableCard href=\"/settings\" label=\"Settings\">\n    <Heading :level=\"4\">\n      Settings\n    </Heading>\n  </ClickableCard>\n</template>\n```\n\n`target=\"_blank\"` 会在新标签页打开 `href`。按住修饰键或用中键点击也一样。`elevation` 和 `variant` 传给 `Card`。"
       },
       "practices": {
         "en": [],
@@ -13565,7 +13565,7 @@
                 "name": "`label`",
                 "type": "`string`",
                 "default": "-",
-                "description": "Accessible name of the hidden checkbox."
+                "description": "Accessible name of the card's checkbox. Name the option the card stands for: a screen reader announces it with the checked state."
               },
               {
                 "name": "`isSelected`",
@@ -13626,7 +13626,7 @@
                 "name": "`label`",
                 "type": "`string`",
                 "default": "-",
-                "description": "隐藏复选框的无障碍名称。"
+                "description": "卡片复选框的无障碍名称。写卡片代表的那个选项：读屏会连同选中状态一起读出它。"
               },
               {
                 "name": "`isSelected`",
@@ -13744,7 +13744,7 @@
             "en": "Starter and Pro sit on a low shadow. The selection ring layers on top.",
             "zh": "Starter 和 Pro 停在低阴影上。选中描边叠在阴影上面。"
           },
-          "code": "<script setup lang=\"ts\">\nimport { Grid } from '@astryx-vue/core/Grid'\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { Text } from '@astryx-vue/core/Text'\nimport { ref } from 'vue'\n\nconst plans = [\n  { id: 'starter', name: 'Starter' },\n  { id: 'pro', name: 'Pro' },\n]\n\nconst selected = ref('pro')\n\nfunction choose(id: string, next: boolean) {\n  if (next)\n    selected.value = id\n}\n</script>\n\n<template>\n  <Grid :columns=\"2\" :gap=\"3\" :width=\"420\">\n    <SelectableCard\n      v-for=\"plan in plans\"\n      :key=\"plan.id\"\n      elevation=\"low\"\n      :is-selected=\"selected === plan.id\"\n      :label=\"plan.name\"\n      @update:is-selected=\"choose(plan.id, $event)\"\n    >\n      <Text type=\"body\" weight=\"bold\">\n        {{ plan.name }}\n      </Text>\n      <Text color=\"secondary\" type=\"supporting\">\n        The resting shadow stays put — the selection ring layers on top.\n      </Text>\n    </SelectableCard>\n  </Grid>\n</template>"
+          "code": "<script setup lang=\"ts\">\nimport { Grid } from '@astryx-vue/core/Grid'\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { Text } from '@astryx-vue/core/Text'\nimport { ref } from 'vue'\n\nconst plans = [\n  { id: 'starter', name: 'Starter' },\n  { id: 'pro', name: 'Pro' },\n]\n\n// 每张卡片是一个复选框，各自切换：选中一张不会取消另一张。\nconst selected = ref(new Set(['pro']))\n\nfunction toggle(id: string, isSelected: boolean) {\n  const next = new Set(selected.value)\n  if (isSelected)\n    next.add(id)\n  else\n    next.delete(id)\n  selected.value = next\n}\n</script>\n\n<template>\n  <Grid :columns=\"2\" :gap=\"3\" :width=\"420\">\n    <SelectableCard\n      v-for=\"plan in plans\"\n      :key=\"plan.id\"\n      elevation=\"low\"\n      :is-selected=\"selected.has(plan.id)\"\n      :label=\"plan.name\"\n      @update:is-selected=\"toggle(plan.id, $event)\"\n    >\n      <Text type=\"body\" weight=\"bold\">\n        {{ plan.name }}\n      </Text>\n      <Text color=\"secondary\" type=\"supporting\">\n        The resting shadow stays put — the selection ring layers on top.\n      </Text>\n    </SelectableCard>\n  </Grid>\n</template>"
         },
         {
           "title": {
@@ -38851,8 +38851,8 @@
         "zh": "`Typeahead` 是单选搜索框。输入框是 combobox，下拉列表是 listbox。本地数据用 `createStaticSource`，远程数据自己实现 `search`。"
       },
       "usage": {
-        "en": "`Typeahead` is a single-select search field. The input is a combobox and the menu is a listbox. Use `createStaticSource` for local data, or implement `search` for a remote source.\n\nLocal search matches the label and optional keywords. Set `debounceMs` to `0` to filter immediately:\n\n```vue\n<script setup lang=\"ts\">\nimport { createStaticSource } from '@astryx-vue/core'\nimport { Typeahead } from '@astryx-vue/core/Typeahead'\nimport { ref } from 'vue'\n\nconst selected = ref(null)\nconst source = createStaticSource([\n  { id: 'apple', label: 'Apple' },\n  { id: 'grape', label: 'Grape' },\n], { keywords: item => item.id === 'grape' ? ['raisin'] : [] })\n</script>\n\n<template>\n  <Typeahead v-model=\"selected\" :search-source=\"source\" label=\"Fruit\" :debounce-ms=\"0\" show-on-focus />\n</template>\n```\n\nAn async source returns a Promise. `useAsyncSource` waits until typing pauses, 150 milliseconds by default, then starts the request. A newer search cancels the previous one, and a stale response is dropped. An empty query uses `bootstrap` when it exists. Loading, no results, and a failed request each get their own row in the menu.\n\nArrow keys move the highlight, `Enter` selects it, and `Escape` closes the menu. While focus is in the input, `Home` and `End` move the caret. After a selection, the value collapses to a focusable token. Focusing it again returns to search. While the value is being edited, `Escape` closes the list first; a second `Escape` restores the token and puts focus on it. `Backspace` or `Delete` on the token clears the value the way the clear button does and announces it, or starts editing when the clear button is off. Choosing a result reports the emptied query through `changeQuery`. A focus list that has nothing to show, or fails to load, closes instead of staying open and empty.\n\nBuilt-in strings are English. Call `provideAstryxLocale('zh-CN')` for the Chinese strings.",
-        "zh": "`Typeahead` 是单选搜索框。输入框是 combobox，下拉列表是 listbox。本地数据用 `createStaticSource`，远程数据自己实现 `search`。\n\n本地搜索按标签和可选关键词做子串匹配。`debounceMs` 设为 `0` 会立刻过滤：\n\n```vue\n<script setup lang=\"ts\">\nimport { createStaticSource } from '@astryx-vue/core'\nimport { Typeahead } from '@astryx-vue/core/Typeahead'\nimport { ref } from 'vue'\n\nconst selected = ref(null)\nconst source = createStaticSource([\n  { id: 'apple', label: '苹果' },\n  { id: 'grape', label: '葡萄' },\n], { keywords: item => item.id === 'grape' ? ['提子'] : [] })\n</script>\n\n<template>\n  <Typeahead v-model=\"selected\" :search-source=\"source\" label=\"水果\" :debounce-ms=\"0\" show-on-focus />\n</template>\n```\n\n异步数据源返回 Promise。`useAsyncSource` 会在输入停顿后发起请求，默认等待 150 毫秒。新的一次搜索会取消上一次，过期结果不会写回列表。空查询优先走 `bootstrap`。加载、没有结果、请求失败分别显示加载文案、空状态和错误文案。\n\n方向键移动高亮项，`Enter` 选中，`Escape` 关闭列表。焦点在输入框里时，`Home` 和 `End` 移动光标。选中后结果收成一枚可聚焦的标签，再次聚焦会回到搜索。编辑已选的值时，`Escape` 先收起列表；再按一次才还原标签并把焦点交给它。标签上按 `Backspace` 或 `Delete`，会像清除按钮一样清掉值并念出来；没有清除按钮时则进入编辑。选中一条结果后，清空后的查询会通过 `changeQuery` 报出来。聚焦时展开的清单没有可显示的内容、或加载失败，会收起，而不是留着一个空列表。\n\n内置文案默认是英文。调用 `provideAstryxLocale('zh-CN')` 后改为中文。文档页会按当前语言自动提供。"
+        "en": "`Typeahead` is a single-select search field. The input is a combobox and the menu is a listbox. Use `createStaticSource` for local data, or implement `search` for a remote source.\n\nLocal search matches the label and optional keywords. Set `debounceMs` to `0` to filter immediately:\n\n```vue\n<script setup lang=\"ts\">\nimport { createStaticSource } from '@astryx-vue/core'\nimport { Typeahead } from '@astryx-vue/core/Typeahead'\nimport { ref } from 'vue'\n\nconst selected = ref(null)\nconst source = createStaticSource([\n  { id: 'apple', label: 'Apple' },\n  { id: 'grape', label: 'Grape' },\n], { keywords: item => item.id === 'grape' ? ['raisin'] : [] })\n</script>\n\n<template>\n  <Typeahead v-model=\"selected\" :search-source=\"source\" label=\"Fruit\" :debounce-ms=\"0\" show-on-focus />\n</template>\n```\n\nAn async source returns a Promise. `useAsyncSource` waits until typing pauses, 150 milliseconds by default, then starts the request. A newer search cancels the previous one, and a stale response is dropped. An empty query uses `bootstrap` when it exists. Loading, no results, and a failed request each get their own row in the menu.\n\nArrow keys move the highlight, `Enter` selects it, and `Escape` closes the menu. While the typed text still waits for its search, the list shows an earlier query's results, so `Enter` picks nothing until the typed text's own results show. While focus is in the input, `Home` and `End` move the caret. After a selection, the value collapses to a focusable token. Focusing it again returns to search. While the value is being edited, `Escape` closes the list first; a second `Escape` restores the token and puts focus on it. `Backspace` or `Delete` on the token clears the value the way the clear button does and announces it, or starts editing when the clear button is off. Choosing a result reports the emptied query through `changeQuery`. A focus list that has nothing to show, or fails to load, closes instead of staying open and empty.\n\nBuilt-in strings are English. Call `provideAstryxLocale('zh-CN')` for the Chinese strings.",
+        "zh": "`Typeahead` 是单选搜索框。输入框是 combobox，下拉列表是 listbox。本地数据用 `createStaticSource`，远程数据自己实现 `search`。\n\n本地搜索按标签和可选关键词做子串匹配。`debounceMs` 设为 `0` 会立刻过滤：\n\n```vue\n<script setup lang=\"ts\">\nimport { createStaticSource } from '@astryx-vue/core'\nimport { Typeahead } from '@astryx-vue/core/Typeahead'\nimport { ref } from 'vue'\n\nconst selected = ref(null)\nconst source = createStaticSource([\n  { id: 'apple', label: '苹果' },\n  { id: 'grape', label: '葡萄' },\n], { keywords: item => item.id === 'grape' ? ['提子'] : [] })\n</script>\n\n<template>\n  <Typeahead v-model=\"selected\" :search-source=\"source\" label=\"水果\" :debounce-ms=\"0\" show-on-focus />\n</template>\n```\n\n异步数据源返回 Promise。`useAsyncSource` 会在输入停顿后发起请求，默认等待 150 毫秒。新的一次搜索会取消上一次，过期结果不会写回列表。空查询优先走 `bootstrap`。加载、没有结果、请求失败分别显示加载文案、空状态和错误文案。\n\n方向键移动高亮项，`Enter` 选中，`Escape` 关闭列表。刚打的字还没搜时，列表里仍是上一个查询的结果，这时 `Enter` 什么也不选，等这段文字自己的结果出来再选。焦点在输入框里时，`Home` 和 `End` 移动光标。选中后结果收成一枚可聚焦的标签，再次聚焦会回到搜索。编辑已选的值时，`Escape` 先收起列表；再按一次才还原标签并把焦点交给它。标签上按 `Backspace` 或 `Delete`，会像清除按钮一样清掉值并念出来；没有清除按钮时则进入编辑。选中一条结果后，清空后的查询会通过 `changeQuery` 报出来。聚焦时展开的清单没有可显示的内容、或加载失败，会收起，而不是留着一个空列表。\n\n内置文案默认是英文。调用 `provideAstryxLocale('zh-CN')` 后改为中文。文档页会按当前语言自动提供。"
       },
       "practices": {
         "en": [
@@ -44843,6 +44843,10 @@
           {
             "guidance": "Don't",
             "text": "Nest stacks inside stacks; try wrap=\"wrap\" first to let items flow to the next line."
+          },
+          {
+            "guidance": "Don't",
+            "text": "Use Stack for a layout of rows and columns together; use Grid for two-dimensional layout."
           }
         ],
         "zh": [
@@ -44857,6 +44861,10 @@
           {
             "guidance": "避免",
             "text": "为了换行而嵌套堆叠布局，优先给 `Stack` 设置 `wrap=\"wrap\"` 让项目自动换行，结构会更扁平。"
+          },
+          {
+            "guidance": "避免",
+            "text": "用 `Stack` 同时排行和列；二维布局用 `Grid`。"
           }
         ]
       },
@@ -46665,7 +46673,7 @@
           },
           {
             "heading": "useAppShellMobile",
-            "text": "Import it from <code>@astryx-vue/core</code>. It returns the nearest shell:\n\nThe main region is <code>#astryx-app-shell-main</code>, a <code>div</code> with <code>role=\"main\"</code> and <code>tabindex=\"-1\"</code>. The first outermost shell on a page keeps that id; a second shell, or one nested in another shell's content, gets its own generated id, and its skip link points there. The skip link label follows the active locale."
+            "text": "Import it from <code>@astryx-vue/core</code>. It returns the nearest shell:\n\nThe main region is <code>#astryx-app-shell-main</code>, a <code>div</code> with <code>role=\"main\"</code> and <code>tabindex=\"-1\"</code>. The first outermost shell on a page keeps that id; a second shell, or one nested in another shell's content, gets its own generated id, and its skip link points there. The skip link label follows the active locale. Activating the skip link moves focus to main and leaves the URL alone, so a hash router does not read it as a route; the <code>href</code> stays for a page without script, and a modified click keeps its browser meaning."
           },
           {
             "heading": "Native attributes",
@@ -46679,7 +46687,7 @@
           },
           {
             "heading": "useAppShellMobile",
-            "text": "从 <code>@astryx-vue/core</code> 引入。它返回最近的外壳：\n\n主区域是 <code>#astryx-app-shell-main</code>，一个带 <code>role=\"main\"</code> 和 <code>tabindex=\"-1\"</code> 的 <code>div</code>。跳过链接的文案跟随当前语言。页面上第一个外层外壳保持这个 id；第二个外壳，或嵌在别的外壳内容里的外壳，会拿到自己生成的 id，它的跳过链接也指向那个 id。"
+            "text": "从 <code>@astryx-vue/core</code> 引入。它返回最近的外壳：\n\n主区域是 <code>#astryx-app-shell-main</code>，一个带 <code>role=\"main\"</code> 和 <code>tabindex=\"-1\"</code> 的 <code>div</code>。跳过链接的文案跟随当前语言。激活跳过链接会把焦点移到主区域，不改动地址，哈希路由不会把它当成路由；<code>href</code> 留给没有脚本的页面，带修饰键的点击仍照浏览器自己的意思处理。页面上第一个外层外壳保持这个 id；第二个外壳，或嵌在别的外壳内容里的外壳，会拿到自己生成的 id，它的跳过链接也指向那个 id。"
           },
           {
             "heading": "原生属性",
@@ -48726,7 +48734,7 @@
                 "name": "`isAlwaysVisible`",
                 "type": "`boolean`",
                 "default": "`true`",
-                "description": "Keeps the grip visible at rest."
+                "description": "Keeps the grip visible at rest. When `false`, the grip shows only on hover, keyboard focus, and drag. Keep it `true` when the handle must be easy to find."
               },
               {
                 "name": "`pillPlacement`",
@@ -48882,7 +48890,7 @@
                 "name": "`isAlwaysVisible`",
                 "type": "`boolean`",
                 "default": "`true`",
-                "description": "静止时也显示握把。"
+                "description": "静止时也显示握把。设为 `false` 时，握把只在悬停、键盘聚焦和拖动时出现。需要让人容易发现把手时保持 `true`。"
               },
               {
                 "name": "`pillPlacement`",
@@ -49610,7 +49618,7 @@
                 "name": "`padding`",
                 "type": "`SpacingStep`",
                 "default": "`4`",
-                "description": "Padding on every edge. `0` is edge-to-edge content."
+                "description": "Padding on every edge. `0` is edge-to-edge content. When omitted, each edge takes the nearest ancestor Section's explicit padding (not across an overlay or a layout root such as AppShell), then the theme's section padding, then step 4."
               },
               {
                 "name": "`paddingInline`",
@@ -49676,7 +49684,7 @@
                 "name": "`minHeight`",
                 "type": "`number | string`",
                 "default": "-",
-                "description": "Minimum height. Numbers are pixels, strings are used as they are."
+                "description": "Minimum height. Numbers are pixels, strings are used as they are. The painted container, with its background, dividers, and padding, fills the height the section reaches."
               }
             ]
           }
@@ -49695,7 +49703,7 @@
                 "name": "`padding`",
                 "type": "`SpacingStep`",
                 "default": "`4`",
-                "description": "四边内边距。`0` 表示内容贴边。"
+                "description": "四边内边距。`0` 表示内容贴边。省略时，每条边依次取最近的上层 Section 显式设置的 padding（不跨越浮层或 AppShell 这类布局根）、主题的区域内边距，最后是 4。"
               },
               {
                 "name": "`paddingInline`",
@@ -49761,7 +49769,7 @@
                 "name": "`minHeight`",
                 "type": "`number | string`",
                 "default": "-",
-                "description": "最小高度。数字按像素处理，字符串原样使用。"
+                "description": "最小高度。数字按像素处理，字符串原样使用。带底色、分隔线和内边距的那层会撑满区域达到的高度。"
               }
             ]
           }
@@ -51372,12 +51380,12 @@
       "importPath": "@astryx-vue/core/NavItem",
       "exportName": "NavIcon",
       "summary": {
-        "en": "`NavIcon` is a circular icon container with an accent-colored background. Use it in navigation headers such as `TopNavHeading` and `PageNavHeader` to visually identify a section or application.",
-        "zh": "`NavIcon` 是一个圆形底、带强调色的图标容器。放在 `TopNavHeading`、`PageNavHeader` 这类导航标题里，让人一眼认出这是哪个分区或哪个应用。"
+        "en": "`NavIcon` is a circular icon container with an accent-colored background. Use it in navigation headers such as `TopNavHeading` and `SideNavHeading` to visually identify a section or application.",
+        "zh": "`NavIcon` 是一个圆形底、带强调色的图标容器。放在 `TopNavHeading`、`SideNavHeading` 这类导航标题里，让人一眼认出这是哪个分区或哪个应用。"
       },
       "usage": {
-        "en": "`NavIcon` is a circular icon container with an accent-colored background. Use it in navigation headers such as `TopNavHeading` and `PageNavHeader` to visually identify a section or application.\n\n```ts\nimport { NavIcon } from '@astryx-vue/core/NavItem'\n```\n\nPass a CSS icon class through `iconClass`, or put the icon element itself in the default slot.",
-        "zh": "`NavIcon` 是一个圆形底、带强调色的图标容器。放在 `TopNavHeading`、`PageNavHeader` 这类导航标题里，让人一眼认出这是哪个分区或哪个应用。\n\n```ts\nimport { NavIcon } from '@astryx-vue/core/NavItem'\n```\n\n图标可以用 `iconClass` 传一个 CSS 图标类，也可以把图标元素直接放进默认插槽。"
+        "en": "`NavIcon` is a circular icon container with an accent-colored background. Use it in navigation headers such as `TopNavHeading` and `SideNavHeading` to visually identify a section or application.\n\n```ts\nimport { NavIcon } from '@astryx-vue/core/NavItem'\n```\n\nPass a CSS icon class through `iconClass`, or put the icon element itself in the default slot.",
+        "zh": "`NavIcon` 是一个圆形底、带强调色的图标容器。放在 `TopNavHeading`、`SideNavHeading` 这类导航标题里，让人一眼认出这是哪个分区或哪个应用。\n\n```ts\nimport { NavIcon } from '@astryx-vue/core/NavItem'\n```\n\n图标可以用 `iconClass` 传一个 CSS 图标类，也可以把图标元素直接放进默认插槽。"
       },
       "practices": {
         "en": [
@@ -51388,6 +51396,10 @@
           {
             "guidance": "Do",
             "text": "Pass an `Icon` or similarly sized icon component to ensure proper proportions."
+          },
+          {
+            "guidance": "Do",
+            "text": "Decide what assistive technology announces: without `label`, `NavIcon` is hidden from screen readers and the heading's text names the section; with `label` it is announced as an image with that name."
           },
           {
             "guidance": "Don't",
@@ -51402,6 +51414,10 @@
           {
             "guidance": "推荐",
             "text": "传 `Icon`，或尺寸接近的图标组件，比例才不会变形。"
+          },
+          {
+            "guidance": "推荐",
+            "text": "想清楚读屏读什么：不传 `label` 时 `NavIcon` 对读屏隐藏，由标题文字说明是哪个分区；传了 `label` 就作为一张有这个名字的图片读出来。"
           },
           {
             "guidance": "避免",
@@ -52409,6 +52425,10 @@
             "text": "Do"
           },
           {
+            "guidance": "Do",
+            "text": "Do"
+          },
+          {
             "guidance": "Don't",
             "text": "Don't"
           },
@@ -52433,6 +52453,10 @@
           {
             "guidance": "推荐",
             "text": "每一页都有自己的地址时传 `getPageHref`，这样页面可以在新标签页打开、可以复制地址。"
+          },
+          {
+            "guidance": "推荐",
+            "text": "一个页面里有不止一个分页时，给每个分页不同的 `label`，读屏用户才分得清这几个导航区。"
           },
           {
             "guidance": "避免",
@@ -52465,13 +52489,19 @@
                 "name": "`total`",
                 "type": "`number`",
                 "default": "`0`",
-                "description": "Total number of items."
+                "description": "Total number of items. Used to calculate the page count when `totalPages` is not given."
               },
               {
                 "name": "`totalItems`",
                 "type": "`number`",
                 "default": "—",
-                "description": "Total number of items, the original name for `total`. Wins over `total` and `totalPages` when both are set."
+                "description": "Total number of items, the original name for `total`. Wins over `total`. Used to calculate the page count when `totalPages` is not given; with both, it is only the count the total shows."
+              },
+              {
+                "name": "`totalPages`",
+                "type": "`number`",
+                "default": "—",
+                "description": "Total number of pages. Use it when you know the page count but not the item count, as with dots. Takes precedence over `totalItems` and `total` if both are given."
               },
               {
                 "name": "`label`",
@@ -52604,13 +52634,19 @@
                 "name": "`total`",
                 "type": "`number`",
                 "default": "`0`",
-                "description": "总条目数。"
+                "description": "总条目数。没给 `totalPages` 时用来算页数。"
               },
               {
                 "name": "`totalItems`",
                 "type": "`number`",
                 "default": "—",
-                "description": "总条目数，`total` 的原版名字。同时设置时优先于 `total` 和 `totalPages`。"
+                "description": "总条目数，`total` 的原版名字，优先于 `total`。没给 `totalPages` 时用来算页数；两个都给时只用于显示总数。"
+              },
+              {
+                "name": "`totalPages`",
+                "type": "`number`",
+                "default": "—",
+                "description": "总页数。知道页数、不知道条目数时用，例如圆点。和 `totalItems`、`total` 同时给时，页数以它为准。"
               },
               {
                 "name": "`label`",
@@ -53739,8 +53775,8 @@
         "zh": "侧栏里的一条导航：可以有图标、选中状态、末尾内容，也能带下级。"
       },
       "usage": {
-        "en": "Navigation item with icon, selected state, optional end content, and nesting support via children.\n\nPut `SideNavItem` elements in the default slot of a `SideNav` or a `SideNavSection`. An item with children becomes a group: the chevron collapses it, and when the item also has an `href` the label navigates while the chevron opens the group. In a collapsed rail an item with children opens its children in a side popover. `end` sits at the trailing edge of the row.\n\n```ts\nimport { SideNavItem } from '@astryx-vue/core/SideNav'\n```",
-        "zh": "侧栏里的一条导航：可以有图标、选中状态、末尾内容，也能带下级。\n\n`SideNavItem` 放在 `SideNav` 或 `SideNavSection` 的默认插槽里。带下级时这一项变成一个分组，箭头负责展开和收起；如果它同时有 `href`，点文字是跳转，点箭头才展开分组。侧栏收成窄栏后，带下级的项会在侧面的弹层里列出下级。`end` 在这一行的末尾。\n\n```ts\nimport { SideNavItem } from '@astryx-vue/core/SideNav'\n```"
+        "en": "Navigation item with icon, selected state, optional end content, and nesting support via children.\n\nPut `SideNavItem` elements in the default slot of a `SideNav` or a `SideNavSection`. An item with children becomes a group: the chevron collapses it, and when the item also has an `href` the label navigates while the chevron opens the group. In a collapsed rail an item with children opens its children in a side popover on hover or click; keyboard focus on it shows its label in a tooltip, as a leaf shows its own, and the tooltip closes while the popover is open. `end` sits after the label, at the inline end of the row.\n\n```ts\nimport { SideNavItem } from '@astryx-vue/core/SideNav'\n```",
+        "zh": "侧栏里的一条导航：可以有图标、选中状态、末尾内容，也能带下级。\n\n`SideNavItem` 放在 `SideNav` 或 `SideNavSection` 的默认插槽里。带下级时这一项变成一个分组，箭头负责展开和收起；如果它同时有 `href`，点文字是跳转，点箭头才展开分组。侧栏收成窄栏后，带下级的项悬停或点击时在侧面的弹层里列出下级；键盘焦点移到它上面时，和没有下级的项一样用提示显示它的名字，弹层打开期间提示收起。`end` 在文字之后、这一行的行尾。\n\n```ts\nimport { SideNavItem } from '@astryx-vue/core/SideNav'\n```"
       },
       "practices": {
         "en": [],
@@ -53814,7 +53850,7 @@
               {
                 "name": "`collapsible`",
                 "description": "`collapsible`",
-                "type": "`boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean }`",
+                "type": "`boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean, onCollapsedChange?: (isCollapsed: boolean) => void }`",
                 "default": "—"
               }
             ]
@@ -53886,9 +53922,9 @@
               },
               {
                 "name": "`collapsible`",
-                "type": "`boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean }`",
+                "type": "`boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean, onCollapsedChange?: (isCollapsed: boolean) => void }`",
                 "default": "—",
-                "description": "下级能不能折叠。不传时，有下级就能折；传 `false` 则一直展开。写成对象可以设初始状态或者受控状态。"
+                "description": "下级能不能折叠。不传时，有下级就能折；传 `false` 则一直展开。写成对象可以设初始折叠（`defaultIsCollapsed`），或者受控（`isCollapsed` 配 `onCollapsedChange`，回调参数是想要的新状态）。侧栏展开时，有 `href` 或 `click` 监听的行，点文字跳转或触发 `click`，旁边单独的箭头按钮负责展开和折叠；两者都没有时，点整行切换。"
               }
             ]
           }
@@ -53910,7 +53946,7 @@
           },
           {
             "heading": "Slots",
-            "text": "- `default`: child items. A row with children folds them into a group. Child rows span the full width of the list like top-level rows; only their content is indented, one step per level.\n- `icon`: icon element before the label. An alternative to `iconClass`.\n- `selectedIcon`: icon element used while the item is selected. Falls back to `icon`.\n- `end`: content at the trailing edge of the row, such as a badge or a count."
+            "text": "- `default`: child items. A row with children folds them into a group. Child rows span the full width of the list like top-level rows; only their content is indented, one step per level.\n- `icon`: icon element before the label. An alternative to `iconClass`.\n- `selectedIcon`: icon element used while the item is selected. Falls back to `icon`.\n- `end`: passive content only, such as a badge or a count, after the label and before any chevron, expand toggle or `actions`: on the right of the label in a left-to-right layout, on the left in a right-to-left one. Interactive controls go in `actions`."
           }
         ],
         "zh": [
@@ -53920,7 +53956,7 @@
           },
           {
             "heading": "插槽",
-            "text": "- `default`：下级导航项。有下级的行会把它收成一个分组。下级行和顶层行一样占满列表宽度，只有内容按层级往里缩进，每层一步。\n- `icon`：文字前面的图标元素，和 `iconClass` 二选一。\n- `selectedIcon`：选中时的图标元素，不写就用 `icon`。\n- `end`：这一行末尾的内容，例如徽标或计数。"
+            "text": "- `default`：下级导航项。有下级的行会把它收成一个分组。下级行和顶层行一样占满列表宽度，只有内容按层级往里缩进，每层一步。\n- `icon`：文字前面的图标元素，和 `iconClass` 二选一。\n- `selectedIcon`：选中时的图标元素，不写就用 `icon`。\n- `end`：只放被动内容，例如徽标或计数，在文字之后、折叠箭头和 `actions` 之前：从左到右的布局在文字右边，从右到左的布局在文字左边。可交互的控件放 `actions`。"
           }
         ]
       },
@@ -54084,7 +54120,7 @@
                 "name": "`as`",
                 "type": "`NavLinkComponent`",
                 "default": "`'a'`",
-                "description": "链接换成别的根组件时用，例如 `RouterLink`，它还会一并收到 `to`。只有写了地址才会用到。"
+                "description": "链接换成别的根组件时用，例如 `RouterLink`，它还会一并收到 `to`。只有写了地址才会用到，标题画出的每个链接都用它：图标链接、整段标题的链接，以及各行自己的链接。它优先于 `LinkProvider` 设的链接组件。"
               }
             ]
           }
@@ -54102,13 +54138,13 @@
         "en": [
           {
             "heading": "Slots",
-            "text": "- `icon`: mark before the text. A `NavIcon`, an image, or any element. Collapsed, it becomes the whole heading.\n- `menu`: popover content for the heading. A chevron appears automatically. Without an address the whole heading opens the menu; with one the links stay independent. Receives `close` and `focusRequest`.\n- `end`: content at the trailing edge of the heading row, such as a badge."
+            "text": "- `icon`: mark before the text. A `NavIcon`, an image, or any element. Collapsed, it becomes the whole heading.\n- `menu`: popover content for the heading. A chevron appears automatically. Without an address the whole heading opens the menu; with one the links stay independent, and hovering or clicking a link does not open the menu. Receives `close` and `focusRequest`.\n- `end`: content at the trailing edge of the heading, after the text and, with a menu, after the chevron. With `headingHref` and no menu it sits beside the link, not inside it. In the menu forms it is not part of the menu's trigger: a click or hover on it leaves the menu alone. Hidden while the rail is collapsed."
           }
         ],
         "zh": [
           {
             "heading": "插槽",
-            "text": "- `icon`：文字前面的标志，可以是 `NavIcon`、图片或者任意元素。侧栏收起后，它就是整个标题。\n- `menu`：标题的弹出菜单内容。给了它，标题旁边会自动出现箭头。没有地址时点整段标题打开菜单；有地址时链接各管各的。插槽参数有 `close` 和 `focusRequest`。\n- `end`：标题这一行的末尾，例如放一个徽标。"
+            "text": "- `icon`：文字前面的标志，可以是 `NavIcon`、图片或者任意元素。侧栏收起后，它就是整个标题。\n- `menu`：标题的弹出菜单内容。给了它，标题旁边会自动出现箭头。没有地址时点整段标题打开菜单；有地址时链接各管各的，悬停或点击链接都不会打开菜单。插槽参数有 `close` 和 `focusRequest`。\n- `end`：标题末尾的内容，在文字之后；有菜单时在箭头之后。有 `headingHref`、没有菜单时，它放在链接旁边，不在链接里面。带菜单时它不算菜单的触发区：点它、悬停它都不开关菜单。侧栏收起后不显示。"
           }
         ]
       },
@@ -54212,7 +54248,7 @@
                 "name": "`isHeaderHidden`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "任何宽度下都藏起标题。读屏仍然读得到。"
+                "description": "任何宽度下都藏起标题。读屏仍然读得到标题，藏起期间 `end` 里的内容是惰性的（inert）。"
               }
             ]
           }
@@ -54230,13 +54266,13 @@
         "en": [
           {
             "heading": "Slots",
-            "text": "- `default`: the items of the section.\n- `end`: content at the trailing edge of the header row, such as an add button."
+            "text": "- `default`: the items of the section.\n- `end`: content at the inline end of the header row, after the title: on the right in a left-to-right layout, on the left in a right-to-left one. For example an add button. Inert while the header is hidden (`isHeaderHidden`, or a collapsed rail)."
           }
         ],
         "zh": [
           {
             "heading": "插槽",
-            "text": "- `default`：这个分组里的导航项。\n- `end`：标题这一行末尾的内容，例如一个新增按钮。"
+            "text": "- `default`：这个分组里的导航项。\n- `end`：标题这一行行尾、标题之后的内容：从左到右的布局在右边，从右到左的布局在左边。例如一个新增按钮。标题藏起时（`isHeaderHidden`，或侧栏收起）它是惰性的。"
           }
         ]
       },
@@ -54283,12 +54319,12 @@
       "importPath": "@astryx-vue/core/SideNav",
       "exportName": "SideNavCollapseButton",
       "summary": {
-        "en": "Toggle button for sidenav collapse. Place inside SideNav (reads context automatically) or outside it (hand the same controlled collapsible config to both). Renders as an icon-only ghost button by default.",
-        "zh": "侧边导航的收起开关。放在 `SideNav` 里面时，它自己就能找到收起状态；放在外面时，要用 `v-model:is-collapsed` 或者 `collapsible`（`{ isCollapsed, onCollapsedChange }`，同一个对象也交给侧栏）和侧栏绑同一个值，两边才一致。默认是一个只有图标的幽灵按钮。"
+        "en": "Toggle button for sidenav collapse. Place inside SideNav (reads context automatically) or outside it (hand the same controlled collapsible config to both). Renders as an icon-only ghost button, named by its action or by `label`.",
+        "zh": "侧边导航的收起开关。放在 `SideNav` 里面时，它自己就能找到收起状态；放在外面时，要用 `v-model:is-collapsed` 或者 `collapsible`（`{ isCollapsed, onCollapsedChange }`，同一个对象也交给侧栏）和侧栏绑同一个值，两边才一致。它是一个只有图标的幽灵按钮，名字是它的动作，或者 `label`。"
       },
       "usage": {
-        "en": "Toggle button for sidenav collapse. Place inside SideNav (reads context automatically) or outside it (hand the same controlled collapsible config to both). Renders as an icon-only ghost button by default.\n\nInside a `SideNav` the button finds the collapse state by itself. Outside it, bind `v-model:is-collapsed`, or pass the same `collapsible` config (`{ isCollapsed, onCollapsedChange }`) to the button and the `SideNav`, so the two stay in step. Pass `label` to turn the icon-only square into a text button.\n\n```ts\nimport { SideNavCollapseButton } from '@astryx-vue/core/SideNav'\n```",
-        "zh": "侧边导航的收起开关。放在 `SideNav` 里面时，它自己就能找到收起状态；放在外面时，要用 `v-model:is-collapsed` 或者 `collapsible`（`{ isCollapsed, onCollapsedChange }`，同一个对象也交给侧栏）和侧栏绑同一个值，两边才一致。默认是一个只有图标的幽灵按钮。\n\n`label` 一传，方形的图标按钮就变成带文字的按钮。不传时，文字跟着状态在「展开侧栏」和「收起侧栏」之间切换，读屏读到的就是这句话。\n\n```ts\nimport { SideNavCollapseButton } from '@astryx-vue/core/SideNav'\n```"
+        "en": "Toggle button for sidenav collapse. Place inside SideNav (reads context automatically) or outside it (hand the same controlled collapsible config to both). Renders as an icon-only ghost button, named by its action or by `label`.\n\nInside a `SideNav` the button finds the collapse state by itself. Outside it, bind `v-model:is-collapsed`, or pass the same `collapsible` config (`{ isCollapsed, onCollapsedChange }`) to the button and the `SideNav`, so the two stay in step. `label` names the icon-only button in both states; it is not shown as text.\n\n```ts\nimport { SideNavCollapseButton } from '@astryx-vue/core/SideNav'\n```",
+        "zh": "侧边导航的收起开关。放在 `SideNav` 里面时，它自己就能找到收起状态；放在外面时，要用 `v-model:is-collapsed` 或者 `collapsible`（`{ isCollapsed, onCollapsedChange }`，同一个对象也交给侧栏）和侧栏绑同一个值，两边才一致。它是一个只有图标的幽灵按钮，名字是它的动作，或者 `label`。\n\n`label` 是这个只有图标的按钮给读屏的名字，两种状态都用它，不显示成文字。不传时，名字跟着状态在「展开侧栏」和「收起侧栏」之间切换。\n\n```ts\nimport { SideNavCollapseButton } from '@astryx-vue/core/SideNav'\n```"
       },
       "practices": {
         "en": [],
@@ -54334,7 +54370,7 @@
                 "name": "`label`",
                 "type": "`string`",
                 "default": "—",
-                "description": "按钮文字。传了就把只有图标的方块变成带文字的按钮，箭头在文字前面。不传时，读屏读到的名字跟着状态走：展开侧栏或收起侧栏。"
+                "description": "只有图标的按钮给读屏的名字，收起和展开两种状态都用它，不显示成文字。不传时，名字跟着状态走：展开侧栏或收起侧栏。"
               },
               {
                 "name": "`collapsible`",
@@ -54370,7 +54406,7 @@
         "en": [
           {
             "heading": "Props",
-            "text": "The button renders as a ghost <code>Button</code>: an icon-only square at the resolved size, with the chevron in the button's icon slot."
+            "text": "The button renders as a ghost <code>Button</code>: an icon-only square at the resolved size, with the chevron in the button's icon slot. It reports the rail state with <code>aria-expanded</code>. Inside a <code>SideNav</code> it also names the rail with <code>aria-controls</code>; under its own <code>collapsible</code> config it does not know the rail and leaves <code>aria-controls</code> out."
           },
           {
             "heading": "Events",
@@ -54378,13 +54414,13 @@
           },
           {
             "heading": "Slots",
-            "text": "- `default`: replaces the chevron icon. The visible text still comes from `label`."
+            "text": "- `default`: replaces the chevron icon. The button stays icon-only and keeps its name."
           }
         ],
         "zh": [
           {
             "heading": "属性",
-            "text": "这个按钮就是一个 ghost 的 <code>Button</code>：按解析出来的尺寸渲染成方形，箭头放在按钮的图标插槽里。"
+            "text": "这个按钮就是一个 ghost 的 <code>Button</code>：按解析出来的尺寸渲染成方形，箭头放在按钮的图标插槽里。它用 <code>aria-expanded</code> 报告侧栏的状态；在 <code>SideNav</code> 里面时还用 <code>aria-controls</code> 指向这条侧栏。用自己的 <code>collapsible</code> 配置时它不知道是哪条侧栏，不写 <code>aria-controls</code>。"
           },
           {
             "heading": "事件",
@@ -54392,7 +54428,7 @@
           },
           {
             "heading": "插槽",
-            "text": "- `default`：替换箭头图标。看得见的文字仍然来自 `label`。"
+            "text": "- `default`：替换箭头图标。按钮仍然只有图标，名字不变。"
           }
         ]
       },
@@ -77125,7 +77161,7 @@
                 "name": "`autoSaveId`",
                 "type": "`string`",
                 "default": "—",
-                "description": "Key for localStorage persistence of size and collapse state across sessions, stored under `astryx-resizable:`."
+                "description": "Key for localStorage persistence of size and collapse state across sessions, stored under `astryx-resizable:`. Only a size a person chose is saved: nothing is written until the first drag, resize, collapse, or expand, so the default's resolved size, a restored size, and a press that moves nothing are not stored."
               },
               {
                 "name": "`defaultIsCollapsed`",
@@ -77245,7 +77281,7 @@
                 "name": "`autoSaveId`",
                 "type": "`string`",
                 "default": "—",
-                "description": "把尺寸和收起状态存进 localStorage 的键名，实际键名前面带 `astryx-resizable:`。"
+                "description": "把尺寸和收起状态存进 localStorage 的键名，实际键名前面带 `astryx-resizable:`。只存人选过的尺寸：第一次拖动、调整、收起或展开之后才写，默认值算出的尺寸、恢复出来的尺寸和没挪动的按压都不写。"
               },
               {
                 "name": "`defaultIsCollapsed`",
@@ -88813,8 +88849,8 @@
         "zh": []
       },
       "body": {
-        "en": "# Internationalization\n\nStrings that the components speak come from a message catalog. They are not hard-coded at every call site. The built-in locales are `en` and `zh-CN`. The type `AstryxLocale` is that pair.\n\nProvide the locale once at the root. Descendants read it with `useAstryxLocale` and `useAstryxMessages`. If nobody provides one, the locale is `en`.\n\n```ts\nimport { provideAstryxLocale } from '@astryx-vue/core/locale'\n\nprovideAstryxLocale('zh-CN')\n```\n\n`provideAstryxLocale`, `useAstryxLocale`, `useAstryxMessages`, `useLocale`, `useTranslator`, `normalizeLocale`, `loadAstryxCatalog`, and `useCollator` come from `@astryx-vue/core/locale` and are re-exported from `@astryx-vue/core`. `formatCalendarMonth` and `weekdayNames` stay on `@astryx-vue/core/locale`.\n\nEach component carries only its own built-in copy, in English and Simplified Chinese. An app that uses only components like Button or Spinner doesn't bundle the copy of every other component. `useAstryxMessages`, `useTranslator`, `loadAstryxCatalog`, and `InternationalizationProvider` work with every component's copy, so using them brings in the whole built-in catalog.\n\nTo read a few groups of built-in copy in your own component or package, use `useComponentMessages` with the groups you need. Each group is exported as `<name>Messages`, such as `tableMessages` or `codeBlockMessages`. Only those groups get bundled, and copy passed to the provider through `messages` or `overrides` still applies.\n\n```ts\nimport { codeBlockMessages, useComponentMessages } from '@astryx-vue/core'\n\nconst messages = useComponentMessages({ codeBlock: codeBlockMessages })\nconst label = computed(() => messages.value.codeBlock.copyCode)\n```\n\n`normalizeLocale` maps `zh`, `zh-CN`, and `zh-Hans` to `zh-CN`, the built-in Simplified Chinese catalog. Every other tag keeps its region and only has its case fixed, so `en-gb` becomes `en-GB` and dates, numbers, and sorting follow that region. Component copy has two built-in catalogs, Simplified Chinese and English; `en`, `en-GB`, or `fr-FR` without `messages` all read the English one. An empty or unparseable tag becomes `en`.\n\n## Reading the locale outside a component\n\nComponents format dates, numbers, relative times, and sort order with the locale of the nearest `InternationalizationProvider`, never `navigator.language`. Do the same in your own helpers:\n\n```ts\nimport { useLocale, useTranslator } from '@astryx-vue/core/locale'\n\nconst { locale } = useLocale()\nconst { t } = useTranslator()\n\n// Both follow the provider when it switches language.\nconst label = computed(() => new Intl.DateTimeFormat(locale.value).format(date))\nconst announce = () => t('@astryx.pagination.pageAnnounce', { current: 3 })\n```\n\n`t` takes an upstream `@astryx.*` key and returns the sentence for the active locale. An unknown key comes back unchanged, so a typo is easy to spot. It is safe to call from event handlers.\n\n`useLocale()` also returns `calendar`, the calendar the provider chose, `gregory` by default. To show date components in the Persian, Hebrew, or another calendar, see [Calendars](./calendars).\n\n## Locales besides Chinese and English\n\nUpstream Astryx ships about 30 React Intl JSON files in `packages/core/locales`, including `ja-JP`, `zh-TW`, and `ar-SA`. Those files are vendored, unchanged, under this package's `locales/` directory. They are not copied into TypeScript by hand. `loadAstryxCatalog` maps their keys onto `AstryxMessages`. Pass the result as the second argument of `provideAstryxLocale`.\n\nKeys that do not fit a field are returned in `unmapped`, with the original sentence still attached. Nothing in the file is dropped quietly. Fields the file never fills stay in English; their paths are `fallbackFields`. Mapped keys missing from that file are `missingKeys`.\n\nThe built-in English matches upstream `en.json` word for word, and `pnpm check:i18n-catalog` keeps it that way. The built-in `zh-CN` is written here and reads more naturally than upstream `zh-CN.json`; do not replace it with that file. Use the loader for the other locales.\n\n```ts\nimport { loadAstryxCatalog, provideAstryxLocale } from '@astryx-vue/core/locale'\nimport catalog from '@astryx-vue/core/locales/ja-JP.json'\n\nconst loaded = loadAstryxCatalog('ja-JP', catalog)\nprovideAstryxLocale(loaded.locale, loaded.messages)\n```\n\n`provideAstryxLocale('ja-JP')` without `messages` still formats dates and `useCollator` in Japanese, but component sentences stay in English. `zh-TW` does not silently become Simplified Chinese.\n\nTo refresh the JSON, run `node scripts/vendor-astryx-locales.mjs`. It follows the latest upstream `main`; pass a commit to reproduce an earlier fetch. The commit used is written to `locales/SOURCE.json`, and the source and license are recorded in `packages/core/THIRD_PARTY_NOTICES.md`.\n\nThen run `pnpm check:i18n-catalog` (it is part of `pnpm check`). It checks that:\n\n- every built-in field exists in both `en` and `zh-CN`, with the same shape;\n- the built-in copy uses every upstream placeholder, and the built-in English matches upstream word for word, in every branch of a `select` (a placeholder that only picks a branch does not have to appear in the text);\n- every translation in the 29 locale files parses, uses the same placeholder names and kinds (`{name}`, `number`, `plural`, `select`) as the English source, and has no stale keys;\n- every upstream key is either mapped in `packages/core/src/locale/upstream/` or listed with a reason in `scripts/i18n-catalog/coverage.mjs`.\n\n## Locale-aware comparison\n\n`useCollator` returns an `Intl.Collator` for the active locale, wrapped in a computed. With no provider, the locale is `en`.\n\n```ts\nimport { useCollator } from '@astryx-vue/core/locale'\n\nconst collator = useCollator({ numeric: true })\nitems.sort((a, b) => collator.value.compare(a.name, b.name))\n```\n\n`AstryxMessages` is the copy components actually read. Text that is not in that type is the `label` you passed, and it does not change with the locale.\n\nThe Chinese and English docs are two VitePress trees, `/` and `/en/`. That is the documentation language, not `provideAstryxLocale`. Component examples call `provideAstryxLocale` for the language of the page you are reading.\n\n## Right-to-left and pseudo-locale testing\n\nArabic, Hebrew, and Persian read right to left. The components do most of that work for you, but two steps are yours.\n\n### Step 1: tell the components the direction\n\n`InternationalizationProvider` takes `dir`, either `'ltr'` or `'rtl'`. Leave it out and the direction is derived from `locale`: `ar-SA` and `he` resolve to `rtl`, everything else to `ltr`.\n\nThe derivation is `getLocaleDirection()`. It asks the browser for the writing direction through `Intl.Locale`; where that is unavailable it falls back to a built-in list of right-to-left languages (`ar`, `he`, `fa`, `ur`, `ps`, `sd`, and a few more). A tag it cannot parse resolves to `ltr` rather than throwing.\n\n```vue\n<script setup lang=\"ts\">\nimport { InternationalizationProvider } from '@astryx-vue/core/InternationalizationProvider'\n</script>\n\n<template>\n  <!-- Direction derived from locale -->\n  <InternationalizationProvider locale=\"ar-SA\">\n    <App />\n  </InternationalizationProvider>\n\n  <!-- English strings, forced right to left: for testing the layout -->\n  <InternationalizationProvider locale=\"en\" dir=\"rtl\">\n    <App />\n  </InternationalizationProvider>\n</template>\n```\n\nInside a composable, read the direction with `useLocaleDirection()`. It returns a ref that follows the locale:\n\n```ts\nimport { useLocaleDirection } from '@astryx-vue/core/InternationalizationProvider'\n\nconst direction = useLocaleDirection()\n// 'ltr' or 'rtl'\n```\n\n### Step 2: set `dir` on the DOM yourself\n\n`dir` only decides what Astryx components read. It does not touch the DOM. That is your job, usually on `<html>`:\n\n```ts\nimport { getLocaleDirection } from '@astryx-vue/core/InternationalizationProvider'\n\n// Keep it in sync when the locale changes in the browser\ndocument.documentElement.dir = getLocaleDirection(locale.value)\ndocument.documentElement.lang = locale.value\n```\n\nSkip this and text still runs left to right, punctuation and mixed-direction text flow the wrong way, and the scrollbar sits on the wrong side. The components mirror correctly inside a page that still looks backwards.\n\n### What the components already do\n\n- **Spacing and offsets.** Component styles lean on logical properties: `padding-inline-start`, `margin-inline-end`, `inset-inline-start`. Reverse the direction and those values swap sides with no second stylesheet.\n- **Text alignment.** They use `text-align: start` and `end`, not `left` and `right`.\n- **A few places need help.** Tooltip and hover-card `start` and `end` placements flip under `[dir='rtl']`; the breadcrumb slash is mirrored; the slider thumb is corrected with `:dir(rtl)`.\n- **Arrow keys.** The calendar reads `document.documentElement.dir`, so with right-to-left text the left and right arrow keys swap. Scroll calculations also map to the logical axis.\n\nThat last point is why step 2 cannot be skipped: the calendar and the scroll logic read `dir` from the DOM, not from the provider.\n\n### Pseudo-locale testing\n\nThe cheapest check needs no language pack, just two moves.\n\n1. Set `dir` to `rtl` and put `dir=\"rtl\"` on `<html>`. See whether the page still holds together.\n2. Replace the strings with longer fake text and see whether the layout breaks.\n\nStep 2 uses the `overrides` prop. It replaces the keys you name, per locale:\n\n```vue\n<script setup lang=\"ts\">\nimport { InternationalizationProvider } from '@astryx-vue/core/InternationalizationProvider'\n\n// Keys match the upstream locale files. This one is deliberately long.\nconst pseudo = {\n  '@astryx.table.noData': 'No data found, and this sentence is written far longer than anyone would, on purpose, to see whether the cell bursts',\n}\n</script>\n\n<template>\n  <InternationalizationProvider locale=\"en\" :overrides=\"pseudo\">\n    <App />\n  </InternationalizationProvider>\n</template>\n```\n\n### Checklist\n\nWith the direction reversed and the text stretched, walk through these.\n\n- Numbers, prices, and dates still read left to right instead of flipping with the paragraph.\n- Icons and text are in the right order: the back arrow points right, and the dropdown chevron sits to the left of the label.\n- The caret starts on the right in a text input, and the placeholder aligns right.\n- The sidebar and side panels moved to the right, and the resize handle reversed with them. Whatever did not move has a hardcoded `left` or `right`.\n- Buttons do not wrap, table columns do not collapse, and headings do not overflow their block.\n- Numeric table columns stay right-aligned; numbers themselves run left to right.\n\nRun that list once in dark mode and once at a narrow width and you have most of the coverage you need.",
-        "zh": "# 国际化\n\n组件内部自带的提示文本（如搜索占位符、复制成功提示、清空按钮等）走统一的语言环境管理，没有把中文或英文硬编码在每个组件里。随包默认内置的语言是英文（`en`）和简体中文（`zh-CN`）。在 TypeScript 类型定义中，`AstryxLocale` 指的就是这两种内置语言代码。\n\n通常只需在应用的顶层根组件提供一次语言配置，下层所有子组件就可以自动通过 `useAstryxLocale` 和 `useAstryxMessages` 读取当前的语言文本。未配置时，默认使用英文。\n\n```ts\nimport { provideAstryxLocale } from '@astryx-vue/core/locale'\n\n// 全局配置为简体中文\nprovideAstryxLocale('zh-CN')\n```\n\n与国际化相关的常用函数（如 `provideAstryxLocale`、`useAstryxLocale`、`useAstryxMessages`、`useLocale`、`useTranslator`、`normalizeLocale`、`loadAstryxCatalog` 和 `useCollator`）均可以从 `@astryx-vue/core/locale` 引入，在包根 `@astryx-vue/core` 也有重新导出。仅日历相关的底层格式化工具 `formatCalendarMonth` 和 `weekdayNames` 专属于 `@astryx-vue/core/locale`。\n\n每个组件只带自己的内置文案（英文和简体中文）。只用到 Button、Spinner 这类组件的应用，打包时不会把其他组件的文案一起打进去。`useAstryxMessages`、`useTranslator`、`loadAstryxCatalog` 和 `InternationalizationProvider` 要处理所有组件的文案，用到它们时会带上整份内置文案。\n\n自己写的组件或扩展包只需要其中几组文案时，用 `useComponentMessages`，把要用的组交进去。每组都以 `<名称>Messages` 导出，例如 `tableMessages`、`codeBlockMessages`。打包时只带这几组，provider 上的 `messages` 和 `overrides` 照样生效。\n\n```ts\nimport { codeBlockMessages, useComponentMessages } from '@astryx-vue/core'\n\nconst messages = useComponentMessages({ codeBlock: codeBlockMessages })\nconst label = computed(() => messages.value.codeBlock.copyCode)\n```\n\n`normalizeLocale` 函数会自动标准化常见的语言标签：\n- 把 `zh`、`zh-CN`、`zh-Hans` 等归一化为 `zh-CN`，对上内置的简体中文文案；\n- 其他标签只规范大小写，地区信息会保留，例如 `en-gb` 变成 `en-GB`、`ja-jp` 变成 `ja-JP`。日期、数字、排序因此按这个地区的习惯来；\n- 内置文案只分「简体中文」和「其他」两种：`en`、`en-GB`、`fr-FR` 这些没有交 `messages` 的语言，组件文字都用英文；\n- 空值或无法解析的标签会自动回退到英文 `en`。\n\n## 在组件之外读语言和翻译（useLocale、useTranslator）\n\n组件里的格式化（日期、数字、相对时间、排序）都读最近一层 `InternationalizationProvider` 的语言，不读 `navigator.language`。你自己写的格式化函数也应该这样：\n\n```ts\nimport { useLocale, useTranslator } from '@astryx-vue/core/locale'\n\nconst { locale } = useLocale()\nconst { t } = useTranslator()\n\n// 语言变了，这两个值会跟着变\nconst label = computed(() => new Intl.DateTimeFormat(locale.value).format(date))\nconst announce = () => t('@astryx.pagination.pageAnnounce', { current: 3 })\n```\n\n`t` 收的是原版的 `@astryx.*` 键，返回当前语言的成品文案。键认不出来时原样返回这个键，方便一眼看出写错了。在事件回调里也可以直接调用。\n\n`useLocale()` 还返回 `calendar`，是 provider 选的历法，默认 `gregory`。日期组件怎么换成波斯历、希伯来历等别的历法，见[历法](./calendars)。\n\n## 支持中文和英文以外的更多语言\n\n原版 Astryx 在 `packages/core/locales` 目录下存放了约 30 份基于 React Intl 格式的语言 JSON 文件（包含 `ja-JP`、`zh-TW`、`ar-SA` 等）。我们将这些官方多语言资源完整同步在包内的 `locales/` 目录下。\n\n你可以借助 `loadAstryxCatalog` 函数，将这些原版 JSON 转换映射为组件库可用的 `AstryxMessages` 结构，然后作为第二个参数传递给 `provideAstryxLocale`：\n\n```ts\nimport { loadAstryxCatalog, provideAstryxLocale } from '@astryx-vue/core/locale'\nimport catalog from '@astryx-vue/core/locales/ja-JP.json'\n\n// 加载日语语言包\nconst loaded = loadAstryxCatalog('ja-JP', catalog)\nprovideAstryxLocale(loaded.locale, loaded.messages)\n```\n\n加载器具备容错处理：\n- 如果原版 JSON 中某些键名在 Vue 版中未被使用，会保存在返回对象的 `unmapped` 属性中，避免数据丢失；\n- 如果某项文本在 JSON 中缺失，会自动回退到内置英文，涉及的字段路径记录在 `fallbackFields` 中；\n- 如果组件需要某项文本但外部 JSON 根本没有提供，会记录在 `missingKeys` 中。\n\n> **提示**：内置英文和原版 `en.json` 逐字一致，`pnpm check:i18n-catalog` 会守着这一点。内置的 `zh-CN` 是我们自己写的中文，比原版 `zh-CN.json` 更口语一些，请不要用原版的那份去覆盖它。其他语言才建议通过该加载器引入。\n>\n> 如果只调用 `provideAstryxLocale('ja-JP')` 而没有传入转换后的 `messages`，那么组件内部的日期和字母排序会按日语规则运行，但组件自带的提示语仍会保持英文；同理，传入 `zh-TW` 也不会自动偷懒降级为简体中文。\n\n如果你是维护者，需要同步原版最新语言包，运行 `node scripts/vendor-astryx-locales.mjs` 即可，它默认拉原版 `main` 的最新提交；需要复现某一次抓取时，把提交号当参数传进去。实际用到的提交号写在 `locales/SOURCE.json`，来源与开源许可证说明记录在 `packages/core/THIRD_PARTY_NOTICES.md` 中。\n\n拉完后跑一次 `pnpm check:i18n-catalog`（`pnpm check` 里也会跑）。它会检查：\n\n- 内置 `en` 和 `zh-CN` 的每个字段都有，而且形状一样；\n- 内置文案用上了原版的每个占位符，内置英文和原版英文逐字一致，`select` 的每个分支都会比一遍（只用来挑分支的占位符不要求出现在文字里）；\n- 29 种语言的每句译文都能解析，占位符的名字和写法（`{name}`、`number`、`plural`、`select`）和英文原文一致，没有过期的键；\n- 原版新增的每个键，要么已经接进 `packages/core/src/locale/upstream/`，要么在 `scripts/i18n-catalog/coverage.mjs` 里写明了为什么暂不接入。\n\n## 按当前语言排序字符串（useCollator）\n\n在不同国家和语言下，文字的排序习惯差异很大（例如拼音排序与注音、假名排序）。`useCollator` 函数返回一个基于当前语言环境的 `Intl.Collator` 实例，并包装在 Vue 的 `computed` 中。未设置语言时默认按英文处理：\n\n```ts\nimport { useCollator } from '@astryx-vue/core/locale'\n\nconst collator = useCollator({ numeric: true })\n// 按照当前语言环境自然排序\nitems.sort((a, b) => collator.value.compare(a.name, b.name))\n```\n\n## 区分组件内置文案与业务文案\n\n`AstryxMessages` 仅管理组件库内置的通用文案（如「复制」、「清除」等）。你在业务中自己写进组件的文字（例如 `<Button label=\"提交表单\" />` 传入的 `label`），是由你的业务代码完全掌控的，切换组件库语言不会去修改你的业务文字。\n\n文档站顶部切换的中英文，是通过 VitePress 路由实现的两个完全独立的页面树（分别位于根路径 `/` 和 `/en/`），属于文档网站层面的多语言；而文档中的实时组件示例，则会自动根据当前页面的文档语言调用 `provideAstryxLocale`。\n\n## 从右往左排版与伪语言测试\n\n阿拉伯语、希伯来语、波斯语这些语言从右往左写。这件事组件库已经做了大半，但有两步得你自己做。\n\n### 第一步：告诉组件方向\n\n`InternationalizationProvider` 有一个 `dir` 属性，取 `'ltr'` 或 `'rtl'`。不传的话，方向由 `locale` 推出来：`ar-SA`、`he` 得到 `rtl`，其余得到 `ltr`。\n\n推导靠 `getLocaleDirection()`。它先问浏览器要 `Intl.Locale` 的书写方向；浏览器还不支持时，退回一张内置的从右往左语言清单（`ar`、`he`、`fa`、`ur`、`ps`、`sd` 等）。认不出来的标签按 `ltr` 处理，不会报错。\n\n```vue\n<script setup lang=\"ts\">\nimport { InternationalizationProvider } from '@astryx-vue/core/InternationalizationProvider'\n</script>\n\n<template>\n  <!-- 方向由 locale 推出来 -->\n  <InternationalizationProvider locale=\"ar-SA\">\n    <App />\n  </InternationalizationProvider>\n\n  <!-- 语言是英文，但强制按从右往左排版：用来测布局 -->\n  <InternationalizationProvider locale=\"en\" dir=\"rtl\">\n    <App />\n  </InternationalizationProvider>\n</template>\n```\n\n自己在组合式函数里要读方向，用 `useLocaleDirection()`，它返回一个 `ref`，语言变了会跟着变：\n\n```ts\nimport { useLocaleDirection } from '@astryx-vue/core/InternationalizationProvider'\n\nconst direction = useLocaleDirection()\n// 'ltr' 或 'rtl'\n```\n\n### 第二步：自己设置 DOM 的 dir\n\n`dir` 属性只决定 Astryx 组件读到的方向，它不会去改 DOM。这一步必须你来做，通常写在 `<html>` 上：\n\n```ts\nimport { getLocaleDirection } from '@astryx-vue/core/InternationalizationProvider'\n\n// 浏览器里切换语言时同步一次\ndocument.documentElement.dir = getLocaleDirection(locale.value)\ndocument.documentElement.lang = locale.value\n```\n\n漏掉这一步的后果：文字仍然从左往右排，标点和混排文本的方向不对，滚动条位置也反。组件内部的镜像是对的，页面上看着还是反的。\n\n### 组件做了什么\n\n- **内外边距和定位。** 组件样式大量使用逻辑属性：`padding-inline-start`、`margin-inline-end`、`inset-inline-start`。方向一反，这些值自动换边，不需要第二套样式。\n- **文字对齐。** 用的是 `text-align: start` 和 `end`，不是 `left` 和 `right`。\n- **少数位置单独处理。** 提示框、悬停卡片的 `start`、`end` 弹层在 `[dir='rtl']` 下会翻边；面包屑的分隔斜杠会跟着改方向；滑杆的握把用 `:dir(rtl)` 单独修正。\n- **键盘方向键。** 日历读 `document.documentElement.dir`：从右往左时，左右方向键的作用是反的。滚动相关的计算也会按书写方向换轴。\n\n这也解释了为什么第二步不能省：日历和滚动这类逻辑读的就是 DOM 上的 `dir`，不是 provider 的值。\n\n### 伪语言测试\n\n最省事的做法不是装语言包，而是两步：\n\n1. 把 `dir` 设成 `rtl`，`<html dir=\"rtl\">` 也设上，看整个页面还站不站得住。\n2. 把文案换成一段更长的假文字，看布局会不会被撑破。\n\n第二步用 `overrides` 属性。它按语言覆盖指定键，只改你写的那几条：\n\n```vue\n<script setup lang=\"ts\">\nimport { InternationalizationProvider } from '@astryx-vue/core/InternationalizationProvider'\n\n// 键和原版语言包一致。这里故意写长，用来挤布局\nconst pseudo = {\n  '@astryx.table.noData': '没有找到任何数据，这句话被故意写得很长很长，用来检查单元格会不会被撑破',\n}\n</script>\n\n<template>\n  <InternationalizationProvider locale=\"zh-CN\" :overrides=\"pseudo\">\n    <App />\n  </InternationalizationProvider>\n</template>\n```\n\n### 检查清单\n\n方向改成 `rtl`、文案拉长以后，逐条看这几件：\n\n- 数字、价格、日期还是从左往右读，没有跟着整段反过来。\n- 图标和文字的顺序对了：返回箭头指向右边，下拉箭头在文字的左边。\n- 输入框里的光标从右边开始，占位文字靠右对齐。\n- 侧边栏和侧面板换到了右边，拖拽手柄的方向也跟着反了。哪一处没换，就是那一处写死了 `left` 或 `right`。\n- 长文案下按钮不换行，表格列不塌，标题不溢出色块。\n- 表格里的数字列仍然右对齐（数字本身从右往左写会很怪）。\n\n这套检查在深色模式、窄屏下各跑一遍，差不多就够用了。"
+        "en": "# Internationalization\n\nStrings that the components speak come from a message catalog. They are not hard-coded at every call site. The built-in locales are `en` and `zh-CN`. The type `AstryxLocale` is that pair.\n\nProvide the locale once at the root. Descendants read it with `useAstryxLocale` and `useAstryxMessages`. If nobody provides one, the locale is `en`.\n\n```ts\nimport { provideAstryxLocale } from '@astryx-vue/core/locale'\n\nprovideAstryxLocale('zh-CN')\n```\n\n`provideAstryxLocale`, `useAstryxLocale`, `useAstryxMessages`, `useLocale`, `useTranslator`, `normalizeLocale`, `loadAstryxCatalog`, and `useCollator` come from `@astryx-vue/core/locale` and are re-exported from `@astryx-vue/core`. `formatCalendarMonth` and `weekdayNames` stay on `@astryx-vue/core/locale`.\n\nEach component carries only its own built-in copy, in English and Simplified Chinese. An app that uses only components like Button or Spinner doesn't bundle the copy of every other component. `useAstryxMessages`, `useTranslator`, `loadAstryxCatalog`, and `InternationalizationProvider` work with every component's copy, so using them brings in the whole built-in catalog.\n\nTo read a few groups of built-in copy in your own component or package, use `useComponentMessages` with the groups you need. Each group is exported as `<name>Messages`, such as `tableMessages` or `codeBlockMessages`. Only those groups get bundled, and copy passed to the provider through `messages` or `overrides` still applies.\n\n```ts\nimport { codeBlockMessages, useComponentMessages } from '@astryx-vue/core'\n\nconst messages = useComponentMessages({ codeBlock: codeBlockMessages })\nconst label = computed(() => messages.value.codeBlock.copyCode)\n```\n\n`normalizeLocale` maps `zh`, `zh-CN`, and `zh-Hans` to `zh-CN`, the built-in Simplified Chinese catalog. Every other tag keeps its region and only has its case fixed, so `en-gb` becomes `en-GB` and dates, numbers, and sorting follow that region. Component copy has two built-in catalogs, Simplified Chinese and English; `en`, `en-GB`, or `fr-FR` without `messages` all read the English one. An empty or unparseable tag becomes `en`.\n\n## Reading the locale outside a component\n\nComponents format dates, numbers, relative times, and sort order with the locale of the nearest `InternationalizationProvider`, never `navigator.language`. Do the same in your own helpers:\n\n```ts\nimport { useLocale, useTranslator } from '@astryx-vue/core/locale'\n\nconst { locale } = useLocale()\nconst { t } = useTranslator()\n\n// Both follow the provider when it switches language.\nconst label = computed(() => new Intl.DateTimeFormat(locale.value).format(date))\nconst announce = () => t('@astryx.pagination.pageAnnounce', { current: 3 })\n```\n\n`t` takes an upstream `@astryx.*` key and returns the sentence for the active locale. An unknown key comes back unchanged, so a typo is easy to spot. It is safe to call from event handlers.\n\n`useLocale()` also returns `calendar`, the calendar the provider chose, `gregory` by default. To show date components in the Persian, Hebrew, or another calendar, see [Calendars](./calendars).\n\n## Locales besides Chinese and English\n\nUpstream Astryx ships about 30 React Intl JSON files in `packages/core/locales`, including `ja-JP`, `zh-TW`, and `ar-SA`. Those files are vendored, unchanged, under this package's `locales/` directory. They are not copied into TypeScript by hand. `loadAstryxCatalog` maps their keys onto `AstryxMessages`. Pass the result as the second argument of `provideAstryxLocale`.\n\nKeys that do not fit a field are returned in `unmapped`, with the original sentence still attached. Nothing in the file is dropped quietly. Fields the file never fills stay in English; their paths are `fallbackFields`. Mapped keys missing from that file are `missingKeys`.\n\nThe built-in English matches upstream `en.json` word for word, and `pnpm check:i18n-catalog` keeps it that way. The built-in `zh-CN` is written here and reads more naturally than upstream `zh-CN.json`; do not replace it with that file. Use the loader for the other locales.\n\n```ts\nimport { loadAstryxCatalog, provideAstryxLocale } from '@astryx-vue/core/locale'\nimport catalog from '@astryx-vue/core/locales/ja-JP.json'\n\nconst loaded = loadAstryxCatalog('ja-JP', catalog)\nprovideAstryxLocale(loaded.locale, loaded.messages)\n```\n\n`provideAstryxLocale('ja-JP')` without `messages` still formats dates and `useCollator` in Japanese, but component sentences stay in English. `zh-TW` does not silently become Simplified Chinese.\n\nTo refresh the JSON, run `node scripts/vendor-astryx-locales.mjs`. It follows the latest upstream `main`; pass a commit to reproduce an earlier fetch. The commit used is written to `locales/SOURCE.json`, and the source and license are recorded in `packages/core/THIRD_PARTY_NOTICES.md`.\n\nThen run `pnpm check:i18n-catalog` (it is part of `pnpm check`). It checks that:\n\n- every built-in field exists in both `en` and `zh-CN`, with the same shape;\n- the built-in copy uses every upstream placeholder, and the built-in English matches upstream word for word, in every branch of a `select` (a placeholder that only picks a branch does not have to appear in the text);\n- every translation in the 29 locale files parses, uses the same placeholder names and kinds (`{name}`, `number`, `plural`, `select`) as the English source, and has no stale keys;\n- every upstream key is either mapped in `packages/core/src/locale/upstream/` or listed with a reason in `scripts/i18n-catalog/coverage.mjs`.\n\n## Locale-aware comparison\n\n`useCollator` returns an `Intl.Collator` for the active locale, wrapped in a computed. With no provider, the locale is `en`.\n\n```ts\nimport { useCollator } from '@astryx-vue/core/locale'\n\nconst collator = useCollator({ numeric: true })\nitems.sort((a, b) => collator.value.compare(a.name, b.name))\n```\n\n`AstryxMessages` is the copy components actually read. Text that is not in that type is the `label` you passed, and it does not change with the locale.\n\nThe Chinese and English docs are two VitePress trees, `/` and `/en/`. That is the documentation language, not `provideAstryxLocale`. Component examples call `provideAstryxLocale` for the language of the page you are reading.\n\n## Right-to-left and pseudo-locale testing\n\nArabic, Hebrew, and Persian read right to left. The components do most of that work for you, but two steps are yours.\n\n### Step 1: tell the components the direction\n\n`InternationalizationProvider` takes `dir`, either `'ltr'` or `'rtl'`. Leave it out and the direction is derived from `locale`: `ar-SA` and `he` resolve to `rtl`, everything else to `ltr`.\n\nThe derivation is `getLocaleDirection()`. It asks the browser for the writing direction through `Intl.Locale`; where that is unavailable it falls back to a built-in list of right-to-left languages (`ar`, `he`, `fa`, `ur`, `ps`, `sd`, and a few more). A tag it cannot parse resolves to `ltr` rather than throwing.\n\n```vue\n<script setup lang=\"ts\">\nimport { InternationalizationProvider } from '@astryx-vue/core/InternationalizationProvider'\n</script>\n\n<template>\n  <!-- Direction derived from locale -->\n  <InternationalizationProvider locale=\"ar-SA\">\n    <App />\n  </InternationalizationProvider>\n\n  <!-- English strings, forced right to left: for testing the layout -->\n  <InternationalizationProvider locale=\"en\" dir=\"rtl\">\n    <App />\n  </InternationalizationProvider>\n</template>\n```\n\nInside a composable, read the direction with `useLocaleDirection()`. It returns a ref that follows the locale:\n\n```ts\nimport { useLocaleDirection } from '@astryx-vue/core/InternationalizationProvider'\n\nconst direction = useLocaleDirection()\n// 'ltr' or 'rtl'\n```\n\n### Step 2: set `dir` on the DOM yourself\n\n`dir` only decides what Astryx components read. It does not touch the DOM. That is your job, usually on `<html>`:\n\n```ts\nimport { getLocaleDirection } from '@astryx-vue/core/InternationalizationProvider'\n\n// Keep it in sync when the locale changes in the browser\ndocument.documentElement.dir = getLocaleDirection(locale.value)\ndocument.documentElement.lang = locale.value\n```\n\nSkip this and text still runs left to right, punctuation and mixed-direction text flow the wrong way, and the scrollbar sits on the wrong side. The components mirror correctly inside a page that still looks backwards.\n\n### What the components already do\n\n- **Spacing and offsets.** Component styles lean on logical properties: `padding-inline-start`, `margin-inline-end`, `inset-inline-start`. Reverse the direction and those values swap sides with no second stylesheet.\n- **Text alignment.** They use `text-align: start` and `end`, not `left` and `right`.\n- **A few places need help.** Tooltip and hover-card `start` and `end` placements flip under `[dir='rtl']`; the breadcrumb slash is mirrored; the slider thumb is corrected with `:dir(rtl)`.\n- **Caller text direction.** A field's label, description and status text with no right-to-left letter lays out left to right, so `Prefix https://` and `+3` keep their written order on a right-to-left page. Labels a component cuts with an ellipsis (Button, Badge, Token, SegmentedControl, Outline, Chat tool calls and trigger menu) take their own script's direction and keep their start. MultiSelector's labels trigger isolates each label and the `+N` count. Alignment still follows the page.\n- **Values formatted for a locale.** TimeInput and DateTimeInput show time and date text in the direction of the locale that formats it: an English time reads `9:00 AM` on a right-to-left page, and a `he-IL` time reads right to left on a left-to-right page. A `dir` you set on the input wins.\n- **Arrow keys.** The calendar reads `document.documentElement.dir`, so with right-to-left text the left and right arrow keys swap. Scroll calculations also map to the logical axis.\n\nThat last point is why step 2 cannot be skipped: the calendar and the scroll logic read `dir` from the DOM, not from the provider.\n\n### Pseudo-locale testing\n\nThe cheapest check needs no language pack, just two moves.\n\n1. Set `dir` to `rtl` and put `dir=\"rtl\"` on `<html>`. See whether the page still holds together.\n2. Replace the strings with longer fake text and see whether the layout breaks.\n\nStep 2 uses the `overrides` prop. It replaces the keys you name, per locale:\n\n```vue\n<script setup lang=\"ts\">\nimport { InternationalizationProvider } from '@astryx-vue/core/InternationalizationProvider'\n\n// Keys match the upstream locale files. This one is deliberately long.\nconst pseudo = {\n  '@astryx.table.noData': 'No data found, and this sentence is written far longer than anyone would, on purpose, to see whether the cell bursts',\n}\n</script>\n\n<template>\n  <InternationalizationProvider locale=\"en\" :overrides=\"pseudo\">\n    <App />\n  </InternationalizationProvider>\n</template>\n```\n\n### Checklist\n\nWith the direction reversed and the text stretched, walk through these.\n\n- Numbers, prices, and dates still read left to right instead of flipping with the paragraph.\n- Icons and text are in the right order: the back arrow points right, and the dropdown chevron sits to the left of the label.\n- The caret starts on the right in a text input, and the placeholder aligns right.\n- The sidebar and side panels moved to the right, and the resize handle reversed with them. Whatever did not move has a hardcoded `left` or `right`.\n- Buttons do not wrap, table columns do not collapse, and headings do not overflow their block.\n- Numeric table columns stay right-aligned; numbers themselves run left to right.\n\nRun that list once in dark mode and once at a narrow width and you have most of the coverage you need.",
+        "zh": "# 国际化\n\n组件内部自带的提示文本（如搜索占位符、复制成功提示、清空按钮等）走统一的语言环境管理，没有把中文或英文硬编码在每个组件里。随包默认内置的语言是英文（`en`）和简体中文（`zh-CN`）。在 TypeScript 类型定义中，`AstryxLocale` 指的就是这两种内置语言代码。\n\n通常只需在应用的顶层根组件提供一次语言配置，下层所有子组件就可以自动通过 `useAstryxLocale` 和 `useAstryxMessages` 读取当前的语言文本。未配置时，默认使用英文。\n\n```ts\nimport { provideAstryxLocale } from '@astryx-vue/core/locale'\n\n// 全局配置为简体中文\nprovideAstryxLocale('zh-CN')\n```\n\n与国际化相关的常用函数（如 `provideAstryxLocale`、`useAstryxLocale`、`useAstryxMessages`、`useLocale`、`useTranslator`、`normalizeLocale`、`loadAstryxCatalog` 和 `useCollator`）均可以从 `@astryx-vue/core/locale` 引入，在包根 `@astryx-vue/core` 也有重新导出。仅日历相关的底层格式化工具 `formatCalendarMonth` 和 `weekdayNames` 专属于 `@astryx-vue/core/locale`。\n\n每个组件只带自己的内置文案（英文和简体中文）。只用到 Button、Spinner 这类组件的应用，打包时不会把其他组件的文案一起打进去。`useAstryxMessages`、`useTranslator`、`loadAstryxCatalog` 和 `InternationalizationProvider` 要处理所有组件的文案，用到它们时会带上整份内置文案。\n\n自己写的组件或扩展包只需要其中几组文案时，用 `useComponentMessages`，把要用的组交进去。每组都以 `<名称>Messages` 导出，例如 `tableMessages`、`codeBlockMessages`。打包时只带这几组，provider 上的 `messages` 和 `overrides` 照样生效。\n\n```ts\nimport { codeBlockMessages, useComponentMessages } from '@astryx-vue/core'\n\nconst messages = useComponentMessages({ codeBlock: codeBlockMessages })\nconst label = computed(() => messages.value.codeBlock.copyCode)\n```\n\n`normalizeLocale` 函数会自动标准化常见的语言标签：\n- 把 `zh`、`zh-CN`、`zh-Hans` 等归一化为 `zh-CN`，对上内置的简体中文文案；\n- 其他标签只规范大小写，地区信息会保留，例如 `en-gb` 变成 `en-GB`、`ja-jp` 变成 `ja-JP`。日期、数字、排序因此按这个地区的习惯来；\n- 内置文案只分「简体中文」和「其他」两种：`en`、`en-GB`、`fr-FR` 这些没有交 `messages` 的语言，组件文字都用英文；\n- 空值或无法解析的标签会自动回退到英文 `en`。\n\n## 在组件之外读语言和翻译（useLocale、useTranslator）\n\n组件里的格式化（日期、数字、相对时间、排序）都读最近一层 `InternationalizationProvider` 的语言，不读 `navigator.language`。你自己写的格式化函数也应该这样：\n\n```ts\nimport { useLocale, useTranslator } from '@astryx-vue/core/locale'\n\nconst { locale } = useLocale()\nconst { t } = useTranslator()\n\n// 语言变了，这两个值会跟着变\nconst label = computed(() => new Intl.DateTimeFormat(locale.value).format(date))\nconst announce = () => t('@astryx.pagination.pageAnnounce', { current: 3 })\n```\n\n`t` 收的是原版的 `@astryx.*` 键，返回当前语言的成品文案。键认不出来时原样返回这个键，方便一眼看出写错了。在事件回调里也可以直接调用。\n\n`useLocale()` 还返回 `calendar`，是 provider 选的历法，默认 `gregory`。日期组件怎么换成波斯历、希伯来历等别的历法，见[历法](./calendars)。\n\n## 支持中文和英文以外的更多语言\n\n原版 Astryx 在 `packages/core/locales` 目录下存放了约 30 份基于 React Intl 格式的语言 JSON 文件（包含 `ja-JP`、`zh-TW`、`ar-SA` 等）。我们将这些官方多语言资源完整同步在包内的 `locales/` 目录下。\n\n你可以借助 `loadAstryxCatalog` 函数，将这些原版 JSON 转换映射为组件库可用的 `AstryxMessages` 结构，然后作为第二个参数传递给 `provideAstryxLocale`：\n\n```ts\nimport { loadAstryxCatalog, provideAstryxLocale } from '@astryx-vue/core/locale'\nimport catalog from '@astryx-vue/core/locales/ja-JP.json'\n\n// 加载日语语言包\nconst loaded = loadAstryxCatalog('ja-JP', catalog)\nprovideAstryxLocale(loaded.locale, loaded.messages)\n```\n\n加载器具备容错处理：\n- 如果原版 JSON 中某些键名在 Vue 版中未被使用，会保存在返回对象的 `unmapped` 属性中，避免数据丢失；\n- 如果某项文本在 JSON 中缺失，会自动回退到内置英文，涉及的字段路径记录在 `fallbackFields` 中；\n- 如果组件需要某项文本但外部 JSON 根本没有提供，会记录在 `missingKeys` 中。\n\n> **提示**：内置英文和原版 `en.json` 逐字一致，`pnpm check:i18n-catalog` 会守着这一点。内置的 `zh-CN` 是我们自己写的中文，比原版 `zh-CN.json` 更口语一些，请不要用原版的那份去覆盖它。其他语言才建议通过该加载器引入。\n>\n> 如果只调用 `provideAstryxLocale('ja-JP')` 而没有传入转换后的 `messages`，那么组件内部的日期和字母排序会按日语规则运行，但组件自带的提示语仍会保持英文；同理，传入 `zh-TW` 也不会自动偷懒降级为简体中文。\n\n如果你是维护者，需要同步原版最新语言包，运行 `node scripts/vendor-astryx-locales.mjs` 即可，它默认拉原版 `main` 的最新提交；需要复现某一次抓取时，把提交号当参数传进去。实际用到的提交号写在 `locales/SOURCE.json`，来源与开源许可证说明记录在 `packages/core/THIRD_PARTY_NOTICES.md` 中。\n\n拉完后跑一次 `pnpm check:i18n-catalog`（`pnpm check` 里也会跑）。它会检查：\n\n- 内置 `en` 和 `zh-CN` 的每个字段都有，而且形状一样；\n- 内置文案用上了原版的每个占位符，内置英文和原版英文逐字一致，`select` 的每个分支都会比一遍（只用来挑分支的占位符不要求出现在文字里）；\n- 29 种语言的每句译文都能解析，占位符的名字和写法（`{name}`、`number`、`plural`、`select`）和英文原文一致，没有过期的键；\n- 原版新增的每个键，要么已经接进 `packages/core/src/locale/upstream/`，要么在 `scripts/i18n-catalog/coverage.mjs` 里写明了为什么暂不接入。\n\n## 按当前语言排序字符串（useCollator）\n\n在不同国家和语言下，文字的排序习惯差异很大（例如拼音排序与注音、假名排序）。`useCollator` 函数返回一个基于当前语言环境的 `Intl.Collator` 实例，并包装在 Vue 的 `computed` 中。未设置语言时默认按英文处理：\n\n```ts\nimport { useCollator } from '@astryx-vue/core/locale'\n\nconst collator = useCollator({ numeric: true })\n// 按照当前语言环境自然排序\nitems.sort((a, b) => collator.value.compare(a.name, b.name))\n```\n\n## 区分组件内置文案与业务文案\n\n`AstryxMessages` 仅管理组件库内置的通用文案（如「复制」、「清除」等）。你在业务中自己写进组件的文字（例如 `<Button label=\"提交表单\" />` 传入的 `label`），是由你的业务代码完全掌控的，切换组件库语言不会去修改你的业务文字。\n\n文档站顶部切换的中英文，是通过 VitePress 路由实现的两个完全独立的页面树（分别位于根路径 `/` 和 `/en/`），属于文档网站层面的多语言；而文档中的实时组件示例，则会自动根据当前页面的文档语言调用 `provideAstryxLocale`。\n\n## 从右往左排版与伪语言测试\n\n阿拉伯语、希伯来语、波斯语这些语言从右往左写。这件事组件库已经做了大半，但有两步得你自己做。\n\n### 第一步：告诉组件方向\n\n`InternationalizationProvider` 有一个 `dir` 属性，取 `'ltr'` 或 `'rtl'`。不传的话，方向由 `locale` 推出来：`ar-SA`、`he` 得到 `rtl`，其余得到 `ltr`。\n\n推导靠 `getLocaleDirection()`。它先问浏览器要 `Intl.Locale` 的书写方向；浏览器还不支持时，退回一张内置的从右往左语言清单（`ar`、`he`、`fa`、`ur`、`ps`、`sd` 等）。认不出来的标签按 `ltr` 处理，不会报错。\n\n```vue\n<script setup lang=\"ts\">\nimport { InternationalizationProvider } from '@astryx-vue/core/InternationalizationProvider'\n</script>\n\n<template>\n  <!-- 方向由 locale 推出来 -->\n  <InternationalizationProvider locale=\"ar-SA\">\n    <App />\n  </InternationalizationProvider>\n\n  <!-- 语言是英文，但强制按从右往左排版：用来测布局 -->\n  <InternationalizationProvider locale=\"en\" dir=\"rtl\">\n    <App />\n  </InternationalizationProvider>\n</template>\n```\n\n自己在组合式函数里要读方向，用 `useLocaleDirection()`，它返回一个 `ref`，语言变了会跟着变：\n\n```ts\nimport { useLocaleDirection } from '@astryx-vue/core/InternationalizationProvider'\n\nconst direction = useLocaleDirection()\n// 'ltr' 或 'rtl'\n```\n\n### 第二步：自己设置 DOM 的 dir\n\n`dir` 属性只决定 Astryx 组件读到的方向，它不会去改 DOM。这一步必须你来做，通常写在 `<html>` 上：\n\n```ts\nimport { getLocaleDirection } from '@astryx-vue/core/InternationalizationProvider'\n\n// 浏览器里切换语言时同步一次\ndocument.documentElement.dir = getLocaleDirection(locale.value)\ndocument.documentElement.lang = locale.value\n```\n\n漏掉这一步的后果：文字仍然从左往右排，标点和混排文本的方向不对，滚动条位置也反。组件内部的镜像是对的，页面上看着还是反的。\n\n### 组件做了什么\n\n- **内外边距和定位。** 组件样式大量使用逻辑属性：`padding-inline-start`、`margin-inline-end`、`inset-inline-start`。方向一反，这些值自动换边，不需要第二套样式。\n- **文字对齐。** 用的是 `text-align: start` 和 `end`，不是 `left` 和 `right`。\n- **少数位置单独处理。** 提示框、悬停卡片的 `start`、`end` 弹层在 `[dir='rtl']` 下会翻边；面包屑的分隔斜杠会跟着改方向；滑杆的握把用 `:dir(rtl)` 单独修正。\n- **调用方文字的方向。** 字段的标签、描述和状态文字里没有右到左字母时按从左到右排，`Prefix https://`、`+3` 在右到左页面上照写下的顺序显示；Button、Badge、Token、SegmentedControl、Outline、Chat 工具调用和触发菜单这些自己截短的标签按文字自己的方向截，保留开头；MultiSelector 的标签触发器把每个标签和 `+N` 各自隔开排。对齐都仍跟页面。\n- **按语言格式化的值。** TimeInput、DateTimeInput 的时间和日期按格式化它们的语言的方向排：英文时间在右到左页面上仍是 `9:00 AM`，`he-IL` 的时间在左到右页面上也从右往左读。输入框上显式写的 `dir` 优先。\n- **键盘方向键。** 日历读 `document.documentElement.dir`：从右往左时，左右方向键的作用是反的。滚动相关的计算也会按书写方向换轴。\n\n这也解释了为什么第二步不能省：日历和滚动这类逻辑读的就是 DOM 上的 `dir`，不是 provider 的值。\n\n### 伪语言测试\n\n最省事的做法不是装语言包，而是两步：\n\n1. 把 `dir` 设成 `rtl`，`<html dir=\"rtl\">` 也设上，看整个页面还站不站得住。\n2. 把文案换成一段更长的假文字，看布局会不会被撑破。\n\n第二步用 `overrides` 属性。它按语言覆盖指定键，只改你写的那几条：\n\n```vue\n<script setup lang=\"ts\">\nimport { InternationalizationProvider } from '@astryx-vue/core/InternationalizationProvider'\n\n// 键和原版语言包一致。这里故意写长，用来挤布局\nconst pseudo = {\n  '@astryx.table.noData': '没有找到任何数据，这句话被故意写得很长很长，用来检查单元格会不会被撑破',\n}\n</script>\n\n<template>\n  <InternationalizationProvider locale=\"zh-CN\" :overrides=\"pseudo\">\n    <App />\n  </InternationalizationProvider>\n</template>\n```\n\n### 检查清单\n\n方向改成 `rtl`、文案拉长以后，逐条看这几件：\n\n- 数字、价格、日期还是从左往右读，没有跟着整段反过来。\n- 图标和文字的顺序对了：返回箭头指向右边，下拉箭头在文字的左边。\n- 输入框里的光标从右边开始，占位文字靠右对齐。\n- 侧边栏和侧面板换到了右边，拖拽手柄的方向也跟着反了。哪一处没换，就是那一处写死了 `left` 或 `right`。\n- 长文案下按钮不换行，表格列不塌，标题不溢出色块。\n- 表格里的数字列仍然右对齐（数字本身从右往左写会很怪）。\n\n这套检查在深色模式、窄屏下各跑一遍，差不多就够用了。"
       },
       "docsUrl": {
         "en": "https://astryx-vue.pages.dev/en/guide/i18n",

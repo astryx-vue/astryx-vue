@@ -20,8 +20,12 @@ export interface SideNavCollapsible {
 }
 
 export interface SideNavItemCollapsible {
+  /** 非受控时一开始是否折叠。 */
   defaultIsCollapsed?: boolean
+  /** 受控的折叠状态。和 `onCollapsedChange` 一起用。 */
   isCollapsed?: boolean
+  /** 展开或折叠下级时调用，参数是想要的新状态。 */
+  onCollapsedChange?: (isCollapsed: boolean) => void
 }
 
 export interface SideNavResizable {
@@ -94,12 +98,13 @@ export interface SideNavSectionProps {
   title: string
   /** 标题下面的一行辅助文字。 */
   subtitle?: string
-  /** 视觉上隐藏标题，读屏仍能读到。 @default false */
+  /** 视觉上隐藏标题，读屏仍能读到；隐藏期间 `end` 插槽里的内容是惰性的（inert）。 @default false */
   isHeaderHidden?: boolean
 }
 
 export interface SideNavSectionSlots {
   default?: () => unknown
+  /** 标题行行尾、标题之后的内容：从左到右的布局在右边，从右到左的布局在左边。 */
   end?: () => unknown
 }
 
@@ -144,7 +149,8 @@ export interface SideNavItemProps {
   /**
    * 有下级时是否可以收起。
    * 不传时，有下级就会收起；传 `false` 则下级一直展开。
-   * 同时有 `href` 时，点文字会跳转，点箭头才收起。
+   * 侧栏展开时，有 `href` 或 `click` 监听的行，点文字跳转或触发 `click`，
+   * 旁边单独的箭头按钮负责展开和折叠；两者都没有时，点整行切换。
    */
   collapsible?: boolean | SideNavItemCollapsible
 }
@@ -157,6 +163,10 @@ export interface SideNavItemSlots {
   default?: () => unknown
   icon?: () => unknown
   selectedIcon?: () => unknown
+  /**
+   * 只放被动内容（徽标、计数），在文字之后、折叠箭头和 `actions` 之前：
+   * 从左到右的布局在文字右边，从右到左的布局在文字左边。
+   */
   end?: () => unknown
   /**
    * 和主控件并列的行内操作，例如图标按钮或菜单。
@@ -180,7 +190,8 @@ export interface SideNavControlledCollapsible extends SideNavCollapsible {
 
 export interface SideNavCollapseButtonProps {
   /**
-   * 自定义按钮文字。给了就渲染成「箭头 + 文字」的按钮；不给就只显示箭头图标。
+   * 只有图标的按钮的无障碍名称，收起和展开两种状态都用它。不显示成文字。
+   * 不给时按动作命名：展开侧栏或收起侧栏。
    */
   label?: string
   /**
@@ -203,6 +214,6 @@ export interface SideNavCollapseButtonEmits {
 }
 
 export interface SideNavCollapseButtonSlots {
-  /** 自定义按钮内容。替换默认的箭头图标；文字仍然由 `label` 控制。 */
+  /** 替换箭头图标。按钮仍然只有图标，名称不变。 */
   default?: () => unknown
 }

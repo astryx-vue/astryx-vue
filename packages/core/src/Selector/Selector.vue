@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { SelectorEmits, SelectorOption, SelectorProps, SelectorSlots } from './types.js'
 import { computed, nextTick, useAttrs, useId, useSlots, useTemplateRef, watch } from 'vue'
-import BottomSheet from '../BottomSheet/BottomSheet.vue'
+import { LazyBottomSheet } from '../BottomSheet/lazyBottomSheet.js'
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
 import { useButtonTooltip } from '../Button/useButtonTooltip.js'
 import { useBusyAnnouncement } from '../composables/internal/busyAnnouncement.js'
@@ -415,7 +415,7 @@ const listboxStyle = useListboxStyle({ fieldRef, isOpen: combobox.isOpen, isShee
       @pointer-leave="disabledTooltip.onTooltipPointerLeave"
     />
 
-    <BottomSheet
+    <LazyBottomSheet
       v-if="isSheet"
       v-model:is-open="sheetOpen"
       height="hug"
@@ -428,10 +428,10 @@ const listboxStyle = useListboxStyle({ fieldRef, isOpen: combobox.isOpen, isShee
           {{ sheetLabel }}
         </div>
       </div>
-    </BottomSheet>
+    </LazyBottomSheet>
     <Teleport :to="(isSheet && sheetSlot) ? sheetSlot : teleportTarget">
       <div
-        v-show="combobox.isOpen.value"
+        v-show="combobox.isOpen.value && (!isSheet || sheetSlot != null)"
         :id="listboxId"
         ref="listboxRef"
         :role="showEmpty ? 'group' : gridMode ? 'grid' : 'listbox'"

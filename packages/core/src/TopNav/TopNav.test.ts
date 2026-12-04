@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
+import { loadMobileNavDrawer } from '../MobileNav/lazyMobileNav.js'
 import NavHeadingMenu from '../NavMenu/NavHeadingMenu.vue'
 import NavHeadingMenuItem from '../NavMenu/NavHeadingMenuItem.vue'
 import TopNav from './TopNav.vue'
@@ -9,6 +10,11 @@ import TopNavMegaMenu from './TopNavMegaMenu.vue'
 import TopNavMegaMenuFeaturedCard from './TopNavMegaMenuFeaturedCard.vue'
 import TopNavMegaMenuItem from './TopNavMegaMenuItem.vue'
 import TopNavMenu from './TopNavMenu.vue'
+
+// 抽屉按需加载：先加载好，测试里一打开就有。
+beforeAll(async () => {
+  await loadMobileNavDrawer()
+})
 
 describe('top-nav', () => {
   afterEach(() => {

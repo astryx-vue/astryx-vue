@@ -3,7 +3,8 @@ import type { CardElevation, CardProps, CardVariant } from '../Card/types.js'
 
 export interface SelectableCardProps extends Pick<CardProps, 'padding' | 'width' | 'height' | 'maxWidth'> {
   /**
-   * Accessible name of the card. It labels the visually hidden checkbox.
+   * Accessible name of the card's checkbox. Name the option the card stands
+   * for: a screen reader announces it with the checked state.
    */
   label: string
   /**

@@ -5,10 +5,12 @@ import { devPropError, isDevBuild } from '../composables/internal/devBuild.js'
 import Icon from '../Icon/Icon.vue'
 import { useComponentMessages } from '../locale/context.js'
 import { chatMessages } from '../locale/messages/chat.js'
+import { cutTextAttrs } from '../utils/textDirection.js'
 import ChatIcon from './ChatIcon.vue'
 import ChatStatusMark from './ChatStatusMark.vue'
 import ChatToolCallRow from './ChatToolCallRow.vue'
 import '../../styles/chat.css'
+import '../../styles/cut-text.css'
 
 defineOptions({ name: 'AstryxChatToolCalls', inheritAttrs: false })
 
@@ -84,8 +86,8 @@ defineExpose({ element: root })
         </template>
         <template v-else-if="latest">
           <ChatStatusMark :status="latest.status ?? 'complete'" :error-message="latest.errorMessage" />
-          <span class="astryx-chat-tool-calls__name">{{ latest.name }}</span>
-          <span v-if="latest.target" class="astryx-chat-tool-calls__target">{{ latest.target }}</span>
+          <span class="astryx-chat-tool-calls__name" v-bind="cutTextAttrs(latest.name)">{{ latest.name }}</span>
+          <span v-if="latest.target" class="astryx-chat-tool-calls__target" v-bind="cutTextAttrs(latest.target)">{{ latest.target }}</span>
         </template>
         <span class="astryx-chat-tool-calls__count">
           <template v-if="!isExpanded">
