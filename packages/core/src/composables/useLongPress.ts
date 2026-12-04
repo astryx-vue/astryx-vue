@@ -1,6 +1,7 @@
 import type { MaybeRefOrGetter } from 'vue'
 import { getCurrentScope, onScopeDispose, toValue } from 'vue'
 import { LONG_PRESS_ALLOWABLE_MOVEMENT_PX, LONG_PRESS_DURATION_MS } from '../motion/uikit/longPress'
+import { armClickGuard, endsTouch } from '../utils/clickGuard'
 import { msSinceInput } from '../utils/inputAge'
 import { claimPress } from '../utils/pressClaim'
 
@@ -69,6 +70,18 @@ export function useLongPress(options: LongPressOptions): LongPressHandlers {
   let origin: Point | null = null
   /** 触摸事件自己的时钟上，这次按住到期的时刻。页面忙的时候事件晚到，时刻不会晚。 */
   let deadline: number | null = null
+  /** 等着的这次按压是触摸起的，不是调 `start` 起的。 */
+  let touchPress = false
+  /** 起这次按压的那根手指的标识，事件报得出来时才有。 */
+  let pressTouchId: number | null = null
+  /** 触摸按压已经触发：这根手指抬起时取消它的抬起。 */
+  let liftClaimed = false
+  let liftTouchId: number | null = null
+
+  function dropLiftClaim(): void {
+    liftClaimed = false
+    liftTouchId = null
+  }
 
   function isDisabled(): boolean {
     return toValue(options.isDisabled) === true || toValue(options.disabled) === true
@@ -89,6 +102,8 @@ export function useLongPress(options: LongPressOptions): LongPressHandlers {
     deadline = null
     if (from == null)
       return
+    liftClaimed = touchPress
+    liftTouchId = touchPress ? pressTouchId : null
     // 这次按压已经起了作用，抬手不算轻点：手指下的控件框不再自己补一次点击。
     claimPress()
     options.onLongPress({ x: from.x, y: from.y })
@@ -108,8 +123,16 @@ export function useLongPress(options: LongPressOptions): LongPressHandlers {
       return
     // Clearing also nulls the origin, so the order matters.
     cancel()
+    dropLiftClaim()
     origin = { x: point.x, y: point.y }
     timer = setTimeout(fire, Math.max(0, delayMs - age))
+  }
+
+  /** 调用方自己跑指针状态机时起的按压：不是触摸起的，抬手不归这里管。 */
+  function startByHand(point: Point): void {
+    touchPress = false
+    pressTouchId = null
+    start(point)
   }
 
   function moveTo(point: Point): boolean {
@@ -127,6 +150,16 @@ export function useLongPress(options: LongPressOptions): LongPressHandlers {
    * lift does.
    */
   function onTouchStart(event: TouchEvent): void {
+    if (isDisabled()) {
+      // 被拒的起手不替先前那次按压留着对抬手的认领。
+      dropLiftClaim()
+      return
+    }
+    // 标识只在那根手指按着时唯一。新落下的手指用了被认领那根的标识，就是另一根手指了。
+    if (liftClaimed && liftTouchId != null && event.changedTouches != null
+      && Array.from(event.changedTouches).some(started => started.identifier === liftTouchId)) {
+      dropLiftClaim()
+    }
     if ((event.touches?.length ?? 0) !== 1) {
       reportIfDue(event)
       cancel()
@@ -135,6 +168,8 @@ export function useLongPress(options: LongPressOptions): LongPressHandlers {
     const point = touchPoint(event)
     if (point == null)
       return
+    touchPress = true
+    pressTouchId = event.touches?.[0]?.identifier ?? null
     // 按触摸自己那个窗口的时钟算它晚到了多久（utils/inputAge.ts）。
     start(point, msSinceInput(event.timeStamp, event))
     if (timer != null && Number.isFinite(event.timeStamp))
@@ -154,13 +189,33 @@ export function useLongPress(options: LongPressOptions): LongPressHandlers {
       moveTo(point)
   }
 
+  /**
+   * 只有触发了的那根手指抬起才用掉认领，别的手指抬起不动。
+   * 按压已经起了作用，抬手不算轻点；浏览器自己没看到长按，会去点手指下的东西，
+   * 所以取消这次抬起，再布下点击守卫，接住 WebKit 仍可能补发的鼠标事件和点击（utils/clickGuard.ts）。
+   */
+  function spendLiftClaim(event: TouchEvent): void {
+    if (!liftClaimed || (liftTouchId != null && !endsTouch(event, liftTouchId)))
+      return
+    dropLiftClaim()
+    if (event.cancelable !== true)
+      return
+    event.preventDefault()
+    const doc = (event.view as Window | null | undefined)?.document
+      ?? ((event.target as Node | null)?.ownerDocument ?? null)
+    if (doc != null)
+      armClickGuard(doc, { takesLateMouse: true })
+  }
+
   function onTouchEnd(event: TouchEvent): void {
     reportIfDue(event)
     cancel()
+    spendLiftClaim(event)
   }
 
-  function onTouchCancel(): void {
+  function onTouchCancel(event: TouchEvent): void {
     cancel()
+    spendLiftClaim(event)
   }
 
   if (getCurrentScope() != null)
@@ -170,6 +225,6 @@ export function useLongPress(options: LongPressOptions): LongPressHandlers {
     cancel,
     handlers: { onTouchCancel, onTouchEnd, onTouchMove, onTouchStart },
     moveTo,
-    start,
+    start: startByHand,
   }
 }
