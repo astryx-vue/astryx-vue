@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { TableSelectionToolbarProps, TableSelectionToolbarSlots } from './types.js'
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import Button from '../Button/Button.vue'
+import { useAnnounceRenderedText } from '../composables/internal/announceRenderedText.js'
 import { useComponentMessages } from '../locale/context.js'
 import { tableMessages } from '../locale/messages/table.js'
 import Toolbar from '../Toolbar/Toolbar.vue'
@@ -28,6 +29,14 @@ const resolvedLabel = computed(() => props.label ?? messages.value.table.bulkAct
 const resolvedClearLabel = computed(() => props.clearLabel ?? messages.value.table.clearAll)
 const resolvedCountLabel = computed(() => messages.value.table.selectedCount(effectiveCount.value))
 
+const countRef = useTemplateRef<HTMLSpanElement>('count')
+// 计数是一个当前状态：一批选择改动只念最后的计数。页面加载时就在的计数、什么都没渲染的计数不念。
+useAnnounceRenderedText(countRef, isVisible, {
+  skipFirstRender: true,
+  hasReplace: true,
+  trigger: effectiveCount,
+})
+
 function clearSelection(): void {
   props.selection?.clearSelection()
   emit('clear')
@@ -48,7 +57,7 @@ function clearSelection(): void {
       </slot>
     </template>
     <template #end>
-      <span class="astryx-table-selection-toolbar__label">
+      <span ref="count" class="astryx-table-selection-toolbar__label">
         <slot name="label" :count="effectiveCount">{{ resolvedCountLabel }}</slot>
       </span>
       <Button

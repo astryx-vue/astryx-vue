@@ -49,6 +49,10 @@ export interface TableColumn<T extends Record<string, unknown> = Record<string, 
   headerHidden?: boolean
   /** 为 false 时，列宽拖动不给这一列画把手。 */
   resizable?: boolean
+  /**
+   * 自定义单元格内容。状态列用 StatusDot 配一段 Text；实心 Badge 只留给少数需要处理的状态，
+   * 不要每一行都放一个。不写时单元格显示 `row[key]` 的纯文字。
+   */
   renderCell?: (item: T, index: number) => VNodeChild
 }
 

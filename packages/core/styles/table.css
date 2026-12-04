@@ -229,6 +229,24 @@
     text-overflow: ellipsis;
   }
 
+  /*
+   * 截短的纯文字标题带着自己文字的方向（dir），省略号截在结尾、开头留着；
+   * 对齐仍按页面方向走。Chromium 只认带前缀的写法。
+   */
+  .astryx-table__header-label[dir],
+  .astryx-table__cut-heading[dir] {
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
+
+  /* 手写行列模式里截短的纯文字标题由自己的盒子截，方向放在这个盒子上，不动格子的内边距和分隔线。 */
+  .astryx-table__cut-heading {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .astryx-table[data-dividers='rows'] tbody tr:not(:last-child) > td,
   .astryx-table[data-dividers='grid'] tbody tr:not(:last-child) > td {
     --_table-row-divider-width: var(--astryx-border-width, 1px);
@@ -688,21 +706,26 @@
 
   /*
    * The row-expansion toggle holds whatever the theme's table-row-expand slot
-   * resolves in a box the size of the default glyph, centred out of flow. A
-   * larger glyph or a hidden one keeps the toggle's baseline and the row height.
-   * The box carries the turn, so any glyph turns with it.
+   * resolves in a box the size of the default glyph, centred out of the line. A
+   * larger glyph or a hidden one keeps the toggle's baseline (the box's bottom
+   * edge) and the row height. The box carries the turn, so any glyph turns with it.
+   * Safari 在行滑动的每一帧都要处理表格里每个定位或变换过的盒子，所以这个盒子静止时
+   * 不定位：浮动的 flex 盒把图标居中，又不占行内位置；收起的箭头也没有 transform。
    */
   .astryx-table__chevron-icon--slot {
-    position: relative;
+    display: inline-block;
     inline-size: 0.75rem;
     block-size: 0.75rem;
     flex-shrink: 0;
   }
 
-  .astryx-table__chevron-icon--slot > .astryx-icon {
-    position: absolute;
-    inset: 0;
-    margin: auto;
+  .astryx-table__chevron-glyph {
+    float: inline-start;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: 100%;
   }
 
   .astryx-table__chevron-icon.is-expanded {

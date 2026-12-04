@@ -33,5 +33,6 @@ import { useTableRowsVirtualization } from '@astryx-vue/core/Table'
 - `rowHeight` 写一行的真实总高度（含内边距和分隔线）。行不会比它矮；所有行一起变高时（例如用户放大了字号），表格会改用量到的行高，并在开发环境提醒你。
 - 开启后，单元格默认单行显示、超出部分用省略号截断，这样每一行一样高。显式写 `textOverflow="wrap"` 会退回全部渲染。
 - 下面这些情况表格会退回全部渲染，并在开发环境说明原因：分组、树形或可展开详情的行；有重复或缺失的行 ID；写了 `rowIndexStart` 或 `rowCount`；有 `renderCell` 的自定义列；挂载后发现行高不一致或内容溢出。
+- 照样窗口化的列：没有 `renderCell` 的列（格子把行里的值显示成一行文字）、`useTableSelection` 的勾选列和 `useTableRowIndex` 的行号列。只要有一列带自己的 `renderCell`，整张表都不窗口化，因为 Table 没法确认那一格保持固定行高；开发环境的警告会点名这一列。`useTableRowStatus` 的状态列也会让表格不窗口化。想让表格窗口化，就把列要显示的文字放进行数据，那一列不写 `renderCell`。
 - 键盘焦点所在的行滚出视口后会继续留在页面上，焦点不会丢。读屏会读到真实的总行数和每一行的位置。
 - 列也很多时，再加上 `useTableColumnsVirtualization`，两个插件一起放进 `plugins`。

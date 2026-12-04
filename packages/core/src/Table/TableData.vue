@@ -9,9 +9,10 @@ import { tableMessages } from '../locale/messages/table.js'
 import CutTextTooltip from '../Text/CutTextTooltip.vue'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
 import { resolveTableMinWidth, splitStyleMinWidth } from './columnUtils.js'
-import { columnHeaderText } from './headerText.js'
+import { columnHeaderCutDirection, columnHeaderText } from './headerText.js'
 import { useTableWindowing } from './plugins/virtualization/useTableWindowing.js'
 import { mergeRowPatches } from './rowPatch.js'
+import { createSortHeaderControlCheck } from './sortHeaderControl.js'
 import { CellContent, HeaderAddon, PluginFooter, RenderFn } from './TableDataRenderers.js'
 import TableFilterControl from './TableFilterControl.vue'
 import TableGroupHeader from './TableGroupHeader.vue'
@@ -43,6 +44,7 @@ const props = defineProps<{
 defineSlots<{ empty?: () => VNodeChild }>()
 
 const headerCutText = useHeaderCutText()
+const checkSortHeaderControl = createSortHeaderControlCheck()
 
 const attrs = useAttrs()
 const messages = useComponentMessages({ table: tableMessages })
@@ -282,7 +284,7 @@ function isEnabled(row: Record<string, unknown>): boolean {
                       <VisuallyHidden v-if="slot.column.headerHidden">
                         {{ columnHeaderText(slot.column) }}
                       </VisuallyHidden>
-                      <span v-else class="astryx-table__header-label"><HeaderContent :column="slot.column" /></span>
+                      <span v-else :ref="label => checkSortHeaderControl(label, slot.column.key)" class="astryx-table__header-label" :dir="columnHeaderCutDirection(slot.column, resolvedTextOverflow)"><HeaderContent :column="slot.column" /></span>
                       <span class="astryx-table__sort-icon" :data-active="sortFor(slot.column)?.direction != null || undefined">
                         <ComponentIcon
                           icon-slot="table-sort-indicator"
@@ -297,7 +299,7 @@ function isEnabled(row: Record<string, unknown>): boolean {
                   <VisuallyHidden v-else-if="slot.column.headerHidden">
                     {{ columnHeaderText(slot.column) }}
                   </VisuallyHidden>
-                  <span v-else class="astryx-table__header-label"><HeaderContent :column="slot.column" /></span>
+                  <span v-else class="astryx-table__header-label" :dir="columnHeaderCutDirection(slot.column, resolvedTextOverflow)"><HeaderContent :column="slot.column" /></span>
                   <TableFilterControl
                     v-if="filterAt(slot.column, 'line')"
                     :filter="filterAt(slot.column, 'line')!"
