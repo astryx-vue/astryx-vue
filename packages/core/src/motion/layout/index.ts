@@ -4,7 +4,8 @@
  *   theme's move curve and duration (themeTiming.ts), the Reduce Motion
  *   cross-fade clock (uikit/timing.ts) and the block measure (frameBlock.ts)
  * @output Exports `createAnimatedLayout`, the opaque `AnimatedLayout` handle,
- *   `reportLayoutChange`, `playLayoutChange` and `layoutStartFor`. It also
+ *   `reportLayoutChange`, `playLayoutChange`, `layoutStartFor` and
+ *   `layoutStartReaderFor`. It also
  *   exports the exit hold (`holdLayoutExit`, `releaseLayoutExit`), the
  *   in-place swap (`holdLayoutSwap`, `playLayoutSwap`), the edge reveal's
  *   two-state form (`holdLayoutEdge`, `playLayoutEdge`), `playLayoutFrames`
@@ -88,7 +89,7 @@ export { glideOf } from './glides'
 export { createAnimatedLayout } from './handle'
 export type { AnimatedLayout } from './handle'
 export { applyLayoutChangeTransition, landLayoutGlide, landLayoutGlideSideways, layoutMotionFor } from './landing'
-export { layoutStartFor } from './play'
+export { layoutStartFor, layoutStartReaderFor } from './play'
 export { playLayoutChange } from './playChange'
 export { reportLayoutChange } from './reportChange'
 export type { LayoutChange } from './reportChange'

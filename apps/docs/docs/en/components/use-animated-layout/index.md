@@ -38,11 +38,11 @@ const animatedLayout = useAnimatedLayout({ containerRef: panel })
 </template>
 ```
 
-When the component's size changes, the content after it in the container glides to its new place together, on the theme's move duration and curve. Revealed content slides in from its edge; hidden content slides out and gives up its space before it goes. The disclosure chevron turns on the same timing.
+When the component's size changes, the content before and after it in the container glides to its new place together, on the theme's move duration and curve. Revealed content slides in from its edge; hidden content slides out and gives up its space before it goes. The disclosure chevron turns on the same timing.
 
 `Collapsible`, `List`, `TreeList`, and the `animatedLayout` option of `useTableRowExpansion` take the handle today.
 
-- Only the content after the changed component, inside the container, moves. Content outside the container lands at once.
+- Only the content before and after the changed component, inside the container, moves. Inside an absolutely positioned, fixed, stuck sticky or top-layer ancestor of the component, only the content after it moves. Content outside the container lands at once.
 - Fixed elements and stuck sticky elements stay put, and the glide never scrolls the container.
 - Changes in one container in one frame move as one glide.
 - With Reduce Motion on, a touch screen gets a short cross-fade instead, and a mouse lands at once.

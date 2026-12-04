@@ -40,23 +40,27 @@ export function resetMenuPress(): void {
   disarmEveryClickGuard()
 }
 
+/** 指针按下后那个 touchstart 起的 touch：它的标识和它起手的节点。 */
+export interface TrackedTouch {
+  readonly identifier: number
+  readonly target: EventTarget | null
+}
+
 /**
- * 跟踪某个指针对应的 touch 标识。指针按下之后的下一个 touchstart 就是它的：
+ * 跟踪某个指针对应的 touch。指针按下之后的下一个 touchstart 就是它的：
  * WebKit 给 touch 的标识和指针 id 相同；Chromium 用自己的标识，这时唯一的那个改变的 touch 就是。
  * 有好几个 touch 而且没有一个和指针 id 对得上，就说不出是哪根。
- * 返回停止跟踪的函数，`identifier()` 取当前读到的标识。
+ * 返回停止跟踪的函数，`touch()` 取当前读到的 touch。
  */
-export function trackTouchOfPointer(view: Window, pointerId: number): { identifier: () => number | null, stop: () => void } {
-  let identifier: number | null = null
+export function trackTouchOfPointer(view: Window, pointerId: number): { touch: () => TrackedTouch | null, stop: () => void } {
+  let named: TrackedTouch | null = null
   const stop = (): void => view.removeEventListener('touchstart', onTouchStart, true)
   function onTouchStart(event: TouchEvent): void {
     stop()
     const touches = event.changedTouches == null ? [] : Array.from(event.changedTouches)
-    if (touches.some(touch => touch.identifier === pointerId))
-      identifier = pointerId
-    else
-      identifier = touches.length === 1 ? touches[0]!.identifier : null
+    const touch = touches.find(each => each.identifier === pointerId) ?? (touches.length === 1 ? touches[0]! : null)
+    named = touch == null ? null : { identifier: touch.identifier, target: touch.target ?? null }
   }
   view.addEventListener('touchstart', onTouchStart, true)
-  return { identifier: () => identifier, stop }
+  return { touch: () => named, stop }
 }

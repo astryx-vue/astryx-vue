@@ -153,8 +153,8 @@ export function playLayoutEdge(
   const now = (): number => Number(element.ownerDocument.timeline?.currentTime ?? 0)
   // The start this change's animations share, which after a block is later
   // than the frame time the timeline still reads (startFor).
-  const startedAt
-    = changeStartIn(areaOf(handle, element), element.ownerDocument)?.at ?? 0
+  const changeStart = changeStartIn(areaOf(handle, element), element.ownerDocument)
+  const startedAt = (): number => changeStart?.at ?? 0
   const durationMs
     = motion.kind === 'glide' ? motion.progress.durationMs : motion.durationMs
   const progressAt = (ms: number): number =>
@@ -162,7 +162,7 @@ export function playLayoutEdge(
       ? 1 - motion.progress.remaining(Math.min(ms, durationMs))
       : 0
   const shown = (): { extent: number, progress: number } | null => {
-    const elapsed = Math.max(0, now() - startedAt)
+    const elapsed = Math.max(0, now() - startedAt())
     if (elapsed >= durationMs) {
       return null
     }
@@ -170,7 +170,7 @@ export function playLayoutEdge(
     // carries on. The extent stays on the timeline's frame, the frame a ride
     // is measured from.
     const progress = progressAt(
-      Math.max(elapsed, layoutStartFor(element.ownerDocument) - startedAt),
+      Math.max(elapsed, layoutStartFor(element.ownerDocument) - startedAt()),
     )
     let extent = from + (to - from) * progressAt(elapsed)
     if (rides && rideWith != null) {

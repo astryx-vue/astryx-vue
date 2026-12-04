@@ -2,6 +2,7 @@ import type { MenuPressOptions } from './useMenuPress.js'
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
+import { __setEventTrustForTest } from '../utils/clickGuard.js'
 import { MENU_PRESS_LIT_ATTRIBUTE, MENU_PRESS_SETTLE_MS, resetMenuPress, useMenuPress } from './useMenuPress.js'
 
 interface HarnessOptions extends Partial<MenuPressOptions> {
@@ -210,7 +211,7 @@ describe('useMenuPress：一次手势只执行一次', () => {
 
 function touchEvent(target: EventTarget, type: string, identifiers: number[], cancelable = true): Event {
   const event = new Event(type, { bubbles: true, cancelable })
-  Object.defineProperty(event, 'changedTouches', { value: identifiers.map(identifier => ({ identifier })) })
+  Object.defineProperty(event, 'changedTouches', { value: identifiers.map(identifier => ({ identifier, target })) })
   target.dispatchEvent(event)
   return event
 }
@@ -235,6 +236,41 @@ describe('useMenuPress：取消挑选那根手指的 touchend', () => {
     pointer(mounted.el('A'), 'pointerup', { pointerId: 7 })
     expect(touchEvent(mounted.el('A'), 'touchend', [9]).defaultPrevented).toBe(false)
     expect(touchEvent(mounted.el('A'), 'touchend', [7], false).defaultPrevented).toBe(false)
+  })
+
+  it('挑中的那一行在 touchend 之前离开文档，window 听不到它的 touchend，也照样取消', () => {
+    const onSelect = vi.fn()
+    mounted = mountHarness({ onSelect })
+    const picked = mounted.el('A')
+    pointer(picked, 'pointerdown', { pointerId: 7 })
+    touchEvent(picked, 'touchstart', [7])
+    pointer(picked, 'pointerup', { pointerId: 7 })
+    expect(onSelect.mock.calls).toEqual([['A']])
+    // 挑选把菜单关了：手指起手的那一行没了。
+    picked.remove()
+    expect(touchEvent(picked, 'touchend', [7]).defaultPrevented).toBe(true)
+  })
+
+  it('取消 touchend 之后还接住浏览器补发的鼠标事件和点击（主屏 Web App 里的 WebKit），页面自己派发的点击照常执行', () => {
+    const browserEvents = new WeakSet<Event>()
+    __setEventTrustForTest(event => browserEvents.has(event))
+    try {
+      const onSelect = vi.fn()
+      mounted = mountHarness({ onSelect })
+      pointer(mounted.el('A'), 'pointerdown', { pointerId: 7 })
+      touchEvent(mounted.el('A'), 'touchstart', [7])
+      pointer(mounted.el('A'), 'pointerup', { pointerId: 7 })
+      expect(touchEvent(mounted.el('A'), 'touchend', [7]).defaultPrevented).toBe(true)
+      onSelect.mockClear()
+      const late = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })
+      browserEvents.add(late)
+      mounted.el('B').dispatchEvent(late)
+      expect(late.defaultPrevented).toBe(true)
+      expect(onSelect).not.toHaveBeenCalled()
+    }
+    finally {
+      __setEventTrustForTest(null)
+    }
   })
 
   it('鼠标松开不取消 touchend', () => {

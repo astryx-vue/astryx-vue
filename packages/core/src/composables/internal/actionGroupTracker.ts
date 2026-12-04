@@ -13,18 +13,12 @@ import { isTrackedByGroup, PRESS_GROUP_ITEM_ATTRIBUTE } from './pressSurface.js'
  * 只在开始时读一次各个动作的位置，滑动过程中不再读布局。
  */
 
-export { isTrackedByGroup, PRESS_GROUP_ITEM_ATTRIBUTE } from './pressSurface.js'
+export { GROUP_PRESS_POINTERS, pressGroupItemProps } from './pressGroupItem.js'
 
-/** 组跟踪手指和笔的滑动；鼠标保持原生按钮的行为。 */
-export const GROUP_PRESS_POINTERS: readonly string[] = ['touch', 'pen']
+export { isTrackedByGroup, PRESS_GROUP_ITEM_ATTRIBUTE } from './pressSurface.js'
 
 /** 不可用的动作不亮也不执行。 */
 const DISABLED = ':disabled, [aria-disabled="true"]'
-
-/** 摊到组跟踪的每个动作上的标记。 */
-export function pressGroupItemProps(pointerTypes: readonly string[] = GROUP_PRESS_POINTERS): Readonly<Record<string, string>> {
-  return { [PRESS_GROUP_ITEM_ATTRIBUTE]: pointerTypes.join(' ') }
-}
 
 export interface TrackedAction extends HitRect {
   readonly element: HTMLElement
