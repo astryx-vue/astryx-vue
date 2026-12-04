@@ -1,5 +1,23 @@
 # @astryx-vue/core
 
+## 0.43.3
+
+### Patch Changes
+
+- [#695](https://github.com/astryx-vue/astryx-vue/pull/695) [`c387dde`](https://github.com/astryx-vue/astryx-vue/commit/c387dded79adb8ed3e0006ea4edf2742ccd48ccd) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 从静止开始的布局滑动从变化之后画出的第一帧起步，长任务不会让它跳进曲线中段。
+
+- [#695](https://github.com/astryx-vue/astryx-vue/pull/695) [`c387dde`](https://github.com/astryx-vue/astryx-vue/commit/c387dded79adb8ed3e0006ea4edf2742ccd48ccd) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 减少动态效果时，List 拖放的淡入淡出从松手那一刻算起，提交晚过淡变一半时直接落到位。
+
+- [#695](https://github.com/astryx-vue/astryx-vue/pull/695) [`c387dde`](https://github.com/astryx-vue/astryx-vue/commit/c387dded79adb8ed3e0006ea4edf2742ccd48ccd) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 触发了的触摸长按会取消这根手指的抬起并布下点击守卫，useLongPress 的调用方（包括 ContextMenu）抬手时不再点开手指下的链接。
+
+- [#695](https://github.com/astryx-vue/astryx-vue/pull/695) [`c387dde`](https://github.com/astryx-vue/astryx-vue/commit/c387dded79adb8ed3e0006ea4edf2742ccd48ccd) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 菜单手指挑选后，在手指起手的那一行上也取消它的 touchend，并在主屏 Web App 里接住 WebKit 补发的鼠标事件和点击。
+
+- [#695](https://github.com/astryx-vue/astryx-vue/pull/695) [`c387dde`](https://github.com/astryx-vue/astryx-vue/commit/c387dded79adb8ed3e0006ea4edf2742ccd48ccd) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - useScrollOverflow 和 useScrollableArea 挂载时不再读布局，第一次测量等尺寸观察器在排版之后送来的第一次通知。
+
+- [#695](https://github.com/astryx-vue/astryx-vue/pull/695) [`c387dde`](https://github.com/astryx-vue/astryx-vue/commit/c387dded79adb8ed3e0006ea4edf2742ccd48ccd) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 单独使用的 Button 和 ToggleButton 读取组跟踪标记时不再加载组的按压跟踪模块。
+
+- [#695](https://github.com/astryx-vue/astryx-vue/pull/695) [`c387dde`](https://github.com/astryx-vue/astryx-vue/commit/c387dded79adb8ed3e0006ea4edf2742ccd48ccd) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - useAnimatedLayout 的文档说明变化组件前后的内容都会滑动。
+
 ## 0.43.2
 
 ### Patch Changes
