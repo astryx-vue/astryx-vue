@@ -39,6 +39,24 @@ const FULL: Intl.DateTimeFormatOptions = {
   timeZoneName: 'short',
 }
 
+const pinnedFormatters = new Map<string, Intl.DateTimeFormat>()
+
+/**
+ * 写明了时区的格式器按语言和选项留着，再次渲染不重新构造。没写时区的每次现构造，
+ * 这样宿主的时区变了也跟得上。
+ */
+export function dateTimeFormatFor(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  if (options.timeZone == null)
+    return new Intl.DateTimeFormat(locale, options)
+  const key = `${locale}\u0000${JSON.stringify(options)}`
+  let formatter = pinnedFormatters.get(key)
+  if (formatter == null) {
+    formatter = new Intl.DateTimeFormat(locale, options)
+    pinnedFormatters.set(key, formatter)
+  }
+  return formatter
+}
+
 function pad(value: number): string {
   return String(value).padStart(2, '0')
 }
@@ -63,7 +81,7 @@ function wallClock(date: Date, timeZone: string | undefined): WallClock {
       second: date.getSeconds(),
     }
   }
-  const parts = new Intl.DateTimeFormat('en-US', {
+  const parts = dateTimeFormatFor('en-US', {
     timeZone,
     hourCycle: 'h23',
     year: 'numeric',
@@ -96,22 +114,22 @@ export function formatInstant(
 
   switch (format) {
     case 'full':
-      return new Intl.DateTimeFormat(locale, {
+      return dateTimeFormatFor(locale, {
         ...FULL,
         timeZoneName: timeZoneNameStyle,
         ...zone,
         calendar,
       }).format(date)
     case 'date':
-      return new Intl.DateTimeFormat(locale, { ...DATE_SHORT, ...zone, calendar }).format(date)
+      return dateTimeFormatFor(locale, { ...DATE_SHORT, ...zone, calendar }).format(date)
     case 'date_long':
-      return new Intl.DateTimeFormat(locale, { ...DATE_LONG, ...zone, calendar }).format(date)
+      return dateTimeFormatFor(locale, { ...DATE_LONG, ...zone, calendar }).format(date)
     case 'date_weekday':
-      return new Intl.DateTimeFormat(locale, { ...DATE_WEEKDAY, ...zone, calendar }).format(date)
+      return dateTimeFormatFor(locale, { ...DATE_WEEKDAY, ...zone, calendar }).format(date)
     case 'date_time':
-      return new Intl.DateTimeFormat(locale, { ...DATE_TIME, ...zoneName, ...zone, calendar }).format(date)
+      return dateTimeFormatFor(locale, { ...DATE_TIME, ...zoneName, ...zone, calendar }).format(date)
     case 'time':
-      return new Intl.DateTimeFormat(locale, { ...TIME, ...zoneName, ...zone }).format(date)
+      return dateTimeFormatFor(locale, { ...TIME, ...zoneName, ...zone }).format(date)
     case 'system_date': {
       const clock = wallClock(date, timeZone)
       return `${clock.year}-${pad(clock.month)}-${pad(clock.day)}`

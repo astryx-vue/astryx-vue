@@ -34,6 +34,13 @@ interface MountOptions {
 
 const mounted: VueWrapper[] = []
 
+let updates = 0
+const countUpdates = {
+  updated() {
+    updates++
+  },
+}
+
 function mountTable(options: MountOptions = {}): VueWrapper {
   const Host = defineComponent({
     setup() {
@@ -47,7 +54,7 @@ function mountTable(options: MountOptions = {}): VueWrapper {
       return () => h(Table, props)
     },
   })
-  const wrapper = mount(Host, { attachTo: document.body })
+  const wrapper = mount(Host, { attachTo: document.body, global: { mixins: [countUpdates] } })
   mounted.push(wrapper)
   return wrapper
 }
@@ -240,6 +247,17 @@ describe('useTableColumnsVirtualization', () => {
     await viewport.scroll({ left: 2000 })
     expect(headerColumnIndices(wrapper)).toEqual([19, 20, 21, 22, 23, 24, 25, 26])
     expect(wrapper.get('tbody td[aria-colindex="19"]').attributes('style')).toBeUndefined()
+  })
+
+  it('只有列做窗口时，列范围不变的滚动不重新渲染', async () => {
+    const wrapper = mountColumns(() => ({ columns: useTableColumnsVirtualization<Row>({ initialViewportWidth: 400 }) }))
+    const viewport = stubViewport(wrapper, { height: 400, width: 400 })
+    await viewport.scroll({ left: 2010 })
+    const columns = headerColumnIndices(wrapper)
+    updates = 0
+    await viewport.scroll({ left: 2040 })
+    expect(headerColumnIndices(wrapper)).toEqual(columns)
+    expect(updates).toBe(0)
   })
 
   it('还挂着的格子在列范围变化时保留原来的元素', async () => {

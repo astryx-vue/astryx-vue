@@ -21,7 +21,7 @@
     gap: var(--astryx-spacing-2, 8px);
     width: 100%;
     min-width: 180px;
-    height: var(--astryx-input-height-md, 32px);
+    height: max(var(--astryx-input-height-md, 32px), var(--astryx-date-field-line, 1.5rem));
     padding: var(--astryx-input-padding-block, var(--astryx-spacing-1, 4px)) var(--astryx-input-padding-inline, var(--astryx-spacing-2, 8px));
     border: var(--astryx-border-width, 1px) solid var(--astryx-input-status-color, var(--astryx-input-border, var(--astryx-color-border-control, light-dark(#848484, #777777))));
     border-radius: var(--astryx-radius-element, 0.625rem);
@@ -32,12 +32,34 @@
       box-shadow var(--astryx-duration-fast-max, 165ms) var(--astryx-ease-standard, cubic-bezier(0.24, 1, 0.4, 1));
   }
 
-  .astryx-date-input-wrapper[data-size='sm'] {
-    height: var(--astryx-input-height-sm, 28px);
+  /* 日期、时间字段的行至少是一行正文加上下边框：字放大到 200% 时字段跟着长高，不会切掉字；默认字号下仍是 28、32、36px。 */
+  .astryx-date-input-wrapper,
+  .astryx-time-input.astryx-bordered-control {
+    --astryx-date-field-line: calc(var(--astryx-text-body-size, 14px) * var(--astryx-text-body-leading, 1.4286) + 2 * var(--astryx-border-width, 1px));
   }
 
-  .astryx-date-input-wrapper[data-size='lg'] {
-    height: var(--astryx-input-height-lg, 36px);
+  /* iOS 触屏上输入框字号兜底到 16px，行跟着这个字号算。 */
+  @media (pointer: coarse) {
+    @supports (-webkit-touch-callout: none) {
+      .astryx-date-input-wrapper,
+      .astryx-time-input.astryx-bordered-control {
+        --astryx-date-field-line: calc(max(1rem, var(--astryx-text-body-size, 14px)) * var(--astryx-text-body-leading, 1.4286) + 2 * var(--astryx-border-width, 1px));
+      }
+    }
+  }
+
+  .astryx-time-input.astryx-bordered-control {
+    height: max(var(--astryx-input-height-md, 32px), var(--astryx-date-field-line, 1.5rem));
+  }
+
+  .astryx-date-input-wrapper[data-size='sm'],
+  .astryx-time-input.astryx-bordered-control[data-size='sm'] {
+    height: max(var(--astryx-input-height-sm, 28px), var(--astryx-date-field-line, 1.5rem));
+  }
+
+  .astryx-date-input-wrapper[data-size='lg'],
+  .astryx-time-input.astryx-bordered-control[data-size='lg'] {
+    height: max(var(--astryx-input-height-lg, 36px), var(--astryx-date-field-line, 1.5rem));
   }
 
   @media (hover: hover) {
@@ -150,6 +172,19 @@
     color: var(--astryx-color-text-primary, light-dark(#171717, #fafafa));
     white-space: nowrap;
     pointer-events: none;
+  }
+
+  .astryx-date-input-overlay-text {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    unicode-bidi: isolate;
+  }
+
+  /* 输入框带着语言的方向（`dir`），对齐仍跟页面：`match-parent` 按父元素的方向解析 start 和 end，Chromium 只认带前缀的写法。 */
+  .astryx-date-input-field[dir] {
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
   }
 
   .astryx-date-input-overlay[data-placeholder] {

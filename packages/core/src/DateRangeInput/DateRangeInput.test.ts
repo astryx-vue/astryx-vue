@@ -1,6 +1,21 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
+import InternationalizationProvider from '../InternationalizationProvider/InternationalizationProvider.vue'
 import DateRangeInput from './DateRangeInput.vue'
+import { loadRangeCalendar } from './rangeCalendarLoader.js'
+
+// 月历按需加载；这里测的是打开以后的行为，先把它加载好。
+beforeAll(async () => {
+  await loadRangeCalendar()
+})
+
+function mountInLocale(locale: string, overrides: Record<string, string>, props: Record<string, unknown>) {
+  return mount(InternationalizationProvider, {
+    props: { locale, overrides: { [locale]: overrides } },
+    slots: { default: () => h(DateRangeInput, props as never) },
+  })
+}
 
 describe('date range input', () => {
   it('applies a preset and clears the range', async () => {
@@ -143,5 +158,29 @@ describe('date range input', () => {
     await wrapper.vm.$nextTick()
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
     wrapper.unmount()
+  })
+
+  it('names the trigger through one built-in message: label and range, or the placeholder', () => {
+    const empty = mount(DateRangeInput, { props: { label: 'Range', modelValue: null } })
+    expect(empty.get('.astryx-date-range-trigger').attributes('aria-label')).toBe('Range: Select date range')
+    const picked = mount(DateRangeInput, { props: { label: 'Range', modelValue: { start: '2026-03-01', end: '2026-03-07' } } })
+    expect(picked.get('.astryx-date-range-trigger').attributes('aria-label')).toMatch(/^Range: Mar 1, 2026 – Mar 7, 2026$|^Range: Mar 1 – Mar 7$/)
+  })
+
+  it('lets a locale reorder the trigger name', () => {
+    const wrapper = mountInLocale('ja', { '@astryx.dateRangeInput.triggerLabel': '{value}（{label}）' }, { label: '期間', placeholder: '日付を選択', modelValue: null })
+    expect(wrapper.get('.astryx-date-range-trigger').attributes('aria-label')).toBe('日付を選択（期間）')
+  })
+
+  it('writes the selected range through one built-in message', () => {
+    const wrapper = mountInLocale('de', { '@astryx.dateRangeInput.rangeValue': '{start} bis {end}' }, { label: 'Zeitraum', modelValue: { start: '2026-01-05', end: '2026-01-09' } })
+    const trigger = wrapper.get('.astryx-date-range-trigger')
+    expect(trigger.text()).toMatch(/ bis /)
+    expect(trigger.attributes('aria-label')).toMatch(/^Zeitraum: .+ bis .+$/)
+  })
+
+  it('keeps a caller aria-label over the built-in name', () => {
+    const wrapper = mount(DateRangeInput, { props: { label: 'Range', modelValue: null }, attrs: { 'aria-label': 'Custom' } })
+    expect(wrapper.get('.astryx-date-range-trigger').attributes('aria-label')).toBe('Custom')
   })
 })

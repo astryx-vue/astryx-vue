@@ -26807,7 +26807,7 @@
                 "name": "`disabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "Disables the field. The input and calendar button stay focusable and expose `aria-disabled`; typing and opening are blocked."
+                "description": "Disables the field. The input and calendar button stay focusable and expose `aria-disabled`; typing and opening are blocked, and no caller handler runs except focus and blur."
               },
               {
                 "name": "`isLoading`",
@@ -27018,7 +27018,7 @@
                 "name": "`disabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "是否禁用。输入框和日历按钮仍可聚焦并带 `aria-disabled`，但不能输入或打开日历。"
+                "description": "是否禁用。输入框和日历按钮仍可聚焦并带 `aria-disabled`，但不能输入或打开日历，除聚焦和失焦外也不运行调用方的处理函数。"
               },
               {
                 "name": "`isLoading`",
@@ -37684,7 +37684,7 @@
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "Disables the field."
+                "description": "Disables the field. It stays focusable with `aria-disabled` and runs no caller handler except focus and blur."
               },
               {
                 "name": "`disabledMessage`",
@@ -37835,7 +37835,7 @@
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "禁用字段。"
+                "description": "禁用字段。输入框仍可聚焦（带 `aria-disabled`），除聚焦和失焦外不运行调用方的处理函数。"
               },
               {
                 "name": "`disabledMessage`",
@@ -43238,7 +43238,7 @@
                 "name": "`onClick`",
                 "type": "`(event: MouseEvent) => void`",
                 "default": "—",
-                "description": "点了之后做什么。给了它就渲染一个铺满行内容区的按钮，这一行也就有了按钮语义和悬停、按下样式。模板里写 `@click`。"
+                "description": "点了之后做什么。给了它就渲染一个铺满行内容区的按钮，这一行也就有了按钮语义和悬停、按下样式。点在行里的控件上（原生控件，或带 `tab`、`switch`、`checkbox` 这类角色的控件）归那个控件，不运行它。模板里写 `@click`。"
               },
               {
                 "name": "`interactiveRef`",
@@ -65138,7 +65138,7 @@
           },
           {
             "heading": "Native attributes",
-            "text": "Attributes fall through to the root `<dl>` and to each item's `<dt>` or wrapping element."
+            "text": "Attributes fall through to the root wrapper and to each item's `<dt>` or wrapping element. `aria-label`, `aria-labelledby` and `aria-describedby` go on the `<dl>`, which carries the list's meaning, so a screen reader announces the name with the list."
           }
         ],
         "zh": [
@@ -65152,7 +65152,7 @@
           },
           {
             "heading": "原生属性",
-            "text": "其余属性落到根元素 `<dl>`，以及每一项的 `<dt>` 或包裹元素上。"
+            "text": "其余属性落到外层根元素，以及每一项的 `<dt>` 或包裹元素上。`aria-label`、`aria-labelledby`、`aria-describedby` 落在承载列表含义的 `<dl>` 上，读屏器念列表时会一起念出名字。"
           }
         ]
       },

@@ -12,6 +12,28 @@
     width: 100%;
   }
 
+  /* 字段的行至少是一行正文加上下边框：字放大到 200% 时跟着长高，不会切掉字；默认字号下仍是 28、32、36px。 */
+  .astryx-date-range-input.astryx-bordered-control {
+    --astryx-date-field-line: calc(var(--astryx-text-body-size, 14px) * var(--astryx-text-body-leading, 1.4286) + 2 * var(--astryx-border-width, 1px));
+    height: max(var(--astryx-input-height-md, 32px), var(--astryx-date-field-line, 1.5rem));
+  }
+
+  @media (pointer: coarse) {
+    @supports (-webkit-touch-callout: none) {
+      .astryx-date-range-input.astryx-bordered-control {
+        --astryx-date-field-line: calc(max(1rem, var(--astryx-text-body-size, 14px)) * var(--astryx-text-body-leading, 1.4286) + 2 * var(--astryx-border-width, 1px));
+      }
+    }
+  }
+
+  .astryx-date-range-input.astryx-bordered-control[data-size='sm'] {
+    height: max(var(--astryx-input-height-sm, 28px), var(--astryx-date-field-line, 1.5rem));
+  }
+
+  .astryx-date-range-input.astryx-bordered-control[data-size='lg'] {
+    height: max(var(--astryx-input-height-lg, 36px), var(--astryx-date-field-line, 1.5rem));
+  }
+
   .astryx-date-range-trigger {
     display: flex;
     flex: 1;
