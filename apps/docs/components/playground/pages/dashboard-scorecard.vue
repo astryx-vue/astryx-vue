@@ -351,7 +351,7 @@ function trendGeometry(trend: TrendSeries) {
                 <Text type="label" color="secondary">
                   {{ kpi.label }}
                 </Text>
-                <HStack :gap="4" align="center">
+                <HStack :gap="4" align="center" class="scorecard-value-row">
                   <Heading :level="2" :accessibility-level="3">
                     {{ kpi.value }}
                   </Heading>
@@ -535,9 +535,21 @@ function trendGeometry(trend: TrendSeries) {
 
 <style scoped>
 
-/* 指标卡按视口宽度分三档：1 列、2 列（768–1199）、3 列（≥1200），档位互不重叠。 */
+/*
+ * 指标卡按视口宽度分档：小屏与中屏两列（小于 1200）、大屏三列（≥1200）。
+ * 小屏上一张卡至少是数值字号的 5 倍加两侧内边距（卡片 padding 为 5），
+ * 窄手机、内边距很宽的主题或放大的字号会退回每行一张卡。5 倍能容下最宽的
+ * 示例数值 `$4.82M`，数字更长时调大它。中屏与大屏按视口宽度定档，档位互不重叠。
+ */
 .scorecard-grid {
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(calc(5 * var(--astryx-text-heading-2-size, 1.25rem) + 2 * var(--astryx-spacing-5)), calc(50% - var(--astryx-spacing-2) / 2))), 1fr));
+}
+
+/* 768px 以下卡片很窄，数值和涨跌幅放不下并排时，涨跌幅换到数值下面。 */
+@media (max-width: 767.98px) {
+  .scorecard-value-row {
+    flex-wrap: wrap;
+  }
 }
 
 @media (min-width: 768px) and (max-width: 1199.98px) {

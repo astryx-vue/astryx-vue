@@ -2,7 +2,9 @@ import type { AstryxLocale } from '../types.js'
 import { formatCount } from './shared.js'
 
 export interface ListInputMessages {
-  /** 空列表标题。`itemName` 是调用方给的单数名词，英文直接在后面加 `s`。 */
+  /** 调用方没给 `itemName` 时，一条记录的名词。其他文案把它放进自己的 `itemName` 里。 */
+  defaultItemName: string
+  /** 空列表标题。`itemName` 原样放进去，不加复数词尾，也不加冠词。 */
   emptyTitle: (itemName: string) => string
   emptyDescription: (itemName: string) => string
   addItem: (itemName: string) => string
@@ -28,8 +30,9 @@ export interface ListInputMessages {
 
 export const listInputMessages: Record<AstryxLocale, ListInputMessages> = {
   'en': {
-    emptyTitle: itemName => `No ${itemName}s yet`,
-    emptyDescription: itemName => `Add a ${itemName} to get started.`,
+    defaultItemName: 'item',
+    emptyTitle: itemName => `No ${itemName} added yet`,
+    emptyDescription: itemName => `Each ${itemName} you add appears here.`,
     addItem: itemName => `Add ${itemName}`,
     removeItem: (itemName, position) => `Remove ${itemName} ${formatCount(position, 'en')}`,
     removeUnavailable: 'Remove is unavailable while the list is disabled',
@@ -54,8 +57,9 @@ export const listInputMessages: Record<AstryxLocale, ListInputMessages> = {
       `This ${itemName} is already ${boundary === 'first' ? 'first' : boundary === 'last' ? 'last' : ''}.`,
   },
   'zh-CN': {
-    emptyTitle: itemName => `还没有${itemName}`,
-    emptyDescription: itemName => `添加一个${itemName}就可以开始了。`,
+    defaultItemName: '条目',
+    emptyTitle: itemName => `还没有添加${itemName}`,
+    emptyDescription: itemName => `添加的每个${itemName}都会显示在这里。`,
     addItem: itemName => `添加${itemName}`,
     removeItem: (itemName, position) => `删除第 ${formatCount(position, 'zh-CN')} 个${itemName}`,
     removeUnavailable: '列表禁用时不能删除',

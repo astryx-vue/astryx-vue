@@ -62,6 +62,27 @@ vi.mock('../motion/animator', async (importOriginal) => {
   }
 })
 
+/** The resize observer's reports, which the test DOM never sends: the test sends them. */
+const resizeReports: (() => void)[] = []
+vi.stubGlobal('ResizeObserver', class {
+  private readonly observed = new Set<Element>()
+  constructor(callback: ResizeObserverCallback) {
+    resizeReports.push(() => callback([...this.observed].map(target => ({ target }) as ResizeObserverEntry), this as unknown as ResizeObserver))
+  }
+
+  observe(element: Element): void {
+    this.observed.add(element)
+  }
+
+  unobserve(element: Element): void {
+    this.observed.delete(element)
+  }
+
+  disconnect(): void {
+    this.observed.clear()
+  }
+})
+
 enableAutoUnmount(afterEach)
 afterEach(() => {
   animators.length = 0
@@ -101,6 +122,9 @@ async function renderControl(modelValue = 'a'): Promise<VueWrapper> {
     slots: { default: () => ['a', 'b', 'c'].map(value => h(SegmentedControlItem, { label: value.toUpperCase(), value })) },
   })
   await nextTick()
+  // The control is laid out: the observer's first report lands the lens.
+  for (const report of resizeReports)
+    report()
   return wrapper
 }
 

@@ -1387,16 +1387,20 @@
   ],
   "radio-list": [
     {
-      "name": "页眉",
-      "description": "单选列表上方的可选标题。"
+      "name": "分组标签",
+      "description": "单选组的名字。isLabelHidden 隐藏它时，读屏仍会读出。"
     },
     {
-      "name": "子项",
-      "description": "作为可选项渲染的单选列表项。"
+      "name": "说明",
+      "description": "分组标签下方可选的文字。"
     },
     {
-      "name": "标签和值",
-      "description": "每个单选项的文字标签，以及对应的值。"
+      "name": "选项",
+      "description": "RadioListItem 行，每行一个单选项，竖排或横排。"
+    },
+    {
+      "name": "状态消息",
+      "description": "选项下方可选的错误、警告或成功消息。"
     }
   ],
   "scrollable-area": [

@@ -154,18 +154,23 @@ interface Refusal {
 export function outsideProjectRefusal({ given, file, cwd, command, overwrite }: Refusal, slug: string): CliError {
   const [scratch] = tempFolders()
   const target = file ?? resolve(cwd, homeRelativePath(given))
-  const where = scratch
-    ? `The template is written only inside the project, or as a scratch copy in the system temp folder (${scratch}). Give a path inside one, or print the source.`
-    : 'The template is written only inside the project. Give a path inside it, or print the source.'
   const suggestions: Suggestion[] = [
     { name: `${command} ${destinationArgument(cwd, slug)}`, reason: 'write the page inside the project' },
   ]
   const dir = nearestFolder(dirname(target))
-  if (dirname(dir) !== dir) {
+  const fromItsFolder = dirname(dir) !== dir
+  if (fromItsFolder) {
     const path = `./${toPosix(relative(dir, target))}`
     const sameWrite = `${command} ${quoteArgument(path)}${overwrite ? ' --overwrite' : ''}`
     suggestions.push({ name: `cd ${quoteArgument(dir)} && ${sameWrite}`, reason: 'write the page where you named it, from its folder' })
   }
+  // The refusal names the same ways its suggestions offer: when one runs the
+  // command from the destination's folder, the message says so too.
+  const where = fromItsFolder
+    ? `The template is written only inside the folder the command runs in${scratch ? `, or as a scratch copy in the system temp folder (${scratch})` : ''}. Give a path inside the project, run the command from the destination's folder, or print the source.`
+    : scratch
+      ? `The template is written only inside the project, or as a scratch copy in the system temp folder (${scratch}). Give a path inside one, or print the source.`
+      : 'The template is written only inside the project. Give a path inside it, or print the source.'
   suggestions.push({ name: command, reason: 'print the source and write nothing' })
   return new CliError(
     `Invalid template target path "${given}": it is outside the project root (${resolve(cwd)}). ${where}`,

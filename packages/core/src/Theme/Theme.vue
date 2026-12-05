@@ -4,10 +4,11 @@ import type { ThemeProps } from './types.js'
 import { computed, inject, provide, useAttrs, useTemplateRef, watch } from 'vue'
 import { syntaxThemeKey } from '../Code/syntaxContext.js'
 import { devWarn } from '../composables/useDevWarning.js'
-import { reducedMotionMarkProps } from '../motion/reducedMotionMark.js'
+import { reducedMotionMarkProps, themeReducesMotionKey } from '../motion/reducedMotionMark.js'
 import { systemSchemeKey, themeContextKey, themeNestingKey } from './context.js'
 import { isDefinedTheme, neutralTheme } from './defineTheme.js'
 import { resolveKnobs } from './motionKnobs.js'
+import { setsCoreColors } from './ownColors.js'
 import { useRootScheme } from './rootScheme.js'
 import { ThemeStyle } from './themeStyleTag.js'
 import { useThemeRootSync } from './useThemeRootSync.js'
@@ -58,14 +59,26 @@ provide(themeContextKey, computed(() => ({
   theme: applied.value ?? neutralTheme,
   mode: props.mode,
 })))
-const syntax = computed(() => ownTheme.value?.syntax ?? parentSyntax?.value ?? null)
+// An outer theme's syntax palette stops at a theme that sets Core color
+// tokens: code inside takes this theme's own palette, or Core's (ownColors.ts).
+const syntax = computed(() => {
+  const theme = ownTheme.value
+  if (theme?.syntax)
+    return theme.syntax
+  if (theme && setsCoreColors(theme.tokens, theme.adaptationRules))
+    return null
+  return parentSyntax?.value ?? null
+})
 if (parentSyntax || ownTheme.value?.syntax)
   provide(syntaxThemeKey, syntax)
 
-// A theme whose motion knobs reduce motion for everyone marks its root, and the
-// root theme marks `<html>`, so layers teleported outside the wrapper follow.
-// No public theme resolves to `'always'` yet, so the mark is never written.
+// A theme with `motion.reducedMotion: 'always'` marks its root, and the root
+// theme marks `<html>`, so layers teleported outside the wrapper follow. Code
+// that holds no element reads the same answer through the injection; a nested
+// theme keeps an ancestor's `'always'`, since nothing lifts Reduce Motion.
 const reducesMotion = computed(() => resolveKnobs(applied.value?.axes?.motion).reducedMotion === 'always')
+const inheritsReducedMotion = inject(themeReducesMotionKey, null)
+provide(themeReducesMotionKey, computed(() => reducesMotion.value || inheritsReducedMotion?.value === true))
 
 // A system Theme takes the scheme around it: the page root's, or a system
 // Theme's above it. Under a Theme that forces light or dark it declares

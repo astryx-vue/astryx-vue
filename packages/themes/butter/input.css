@@ -3,7 +3,7 @@
 @layer astryx.tokens {
   [data-astryx-theme='butter'] {
     --astryx-input-background: var(--astryx-color-background-surface);
-    --astryx-input-border: var(--astryx-color-border);
+    --astryx-input-border: var(--astryx-color-border-control);
     --astryx-input-padding-block: var(--astryx-spacing-2);
     --astryx-input-padding-inline: var(--astryx-spacing-3);
     --astryx-input-focus: var(--astryx-color-accent);

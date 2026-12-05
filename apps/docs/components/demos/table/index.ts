@@ -1,6 +1,8 @@
 import { defineDemo } from '../../demo-infra/defineDemo'
 import columnSettingsDemo from './column-settings.vue'
 import columnSettingsSource from './column-settings.vue?raw&highlighted'
+import customRowDemo from './custom-row.vue'
+import customRowSource from './custom-row.vue?raw&highlighted'
 import expansionDemo from './expansion.vue'
 import expansionSource from './expansion.vue?raw&highlighted'
 import gridDividersDemo from './grid-dividers.vue'
@@ -37,6 +39,7 @@ import treeSource from './tree.vue?raw&highlighted'
 const wide = { className: 'table-preview' }
 
 export const tableOverview = defineDemo(overviewDemo, overviewSource, { className: 'overview-hug' })
+export const tableCustomRow = defineDemo(customRowDemo, customRowSource, wide)
 export const tableExpansion = defineDemo(expansionDemo, expansionSource, wide)
 export const tableGrouped = defineDemo(groupedDemo, groupedSource, wide)
 export const tableColumnSettings = defineDemo(columnSettingsDemo, columnSettingsSource, wide)
