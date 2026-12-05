@@ -151,39 +151,59 @@
 
 ### v0.7.18
 
-- [ ] [`895e84eab`](https://github.com/meta/astryx/commit/895e84eab) chore: land batch 146 (1 pull requests) (#13384)
+- [x] [`895e84eab`](https://github.com/meta/astryx/commit/895e84eab) chore: land batch 146 (1 pull requests) (#13384)
+  - 已移植：[#725](https://github.com/astryx-vue/astryx-vue/pull/725)。line、area 的 curve 注释和中英文档补「实测数据保持直线段、平滑曲线在点间画出插值」的说明
 - [ ] [`cd11e7674`](https://github.com/meta/astryx/commit/cd11e7674) feat(charts): streamGL's handleRef accepts a callback ref (#12559)
-- [ ] [`c77f5f221`](https://github.com/meta/astryx/commit/c77f5f221) fix(charts): skip tooltip rows for series without a value key (#12778)
+  - 暂缓：streamGL 属 WebGL 标记，按 ADR 0001 R8 WebGL 部分暂不做，Vue 版没有 streamGL
+- [x] [`c77f5f221`](https://github.com/meta/astryx/commit/c77f5f221) fix(charts): skip tooltip rows for series without a value key (#12778)
+  - 已移植：[#730](https://github.com/astryx-vue/astryx-vue/pull/730)。提示框跳过不读数据列的主系列，画了多个主系列时默认卡片每行都写系列名，补测试
 - [x] [`7716d266a`](https://github.com/meta/astryx/commit/7716d266a) test(charts): cover the remaining AST-115 FR14 tooltip and table cases (#13703) (#13772)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`12211d52a`](https://github.com/meta/astryx/commit/12211d52a) feat(charts): read empty values as "No data" in the tooltip and data table (#13145)
-- [ ] [`5d14a16a7`](https://github.com/meta/astryx/commit/5d14a16a7) feat(charts): rename ChartAxis tickFormat to formatTick and pass it the locale and calendar (#13146)
-- [ ] [`841322a24`](https://github.com/meta/astryx/commit/841322a24) feat(charts): format series and x values in the tooltip and data table (#14150)
-- [ ] [`84091d1d9`](https://github.com/meta/astryx/commit/84091d1d9) feat(charts): show String(value) as the default continuous tick text (#14128)
-- [ ] [`8d336ca73`](https://github.com/meta/astryx/commit/8d336ca73) fix(charts): size the plot beside a start or end legend (#14183)
-- [ ] [`c42653093`](https://github.com/meta/astryx/commit/c42653093) feat(charts): add a trendLine utility mark (#14196)
-- [ ] [`36545df89`](https://github.com/meta/astryx/commit/36545df89) feat(charts): shade an x range with referenceLine x and x2 (#14227)
-- [ ] [`8c76540fd`](https://github.com/meta/astryx/commit/8c76540fd) feat(charts): a band can take the color of the line it belongs to (#14151)
-- [ ] [`1b5e64fed`](https://github.com/meta/astryx/commit/1b5e64fed) feat(charts): an error bar can draw on the bar it belongs to (#14152)
+- [x] [`12211d52a`](https://github.com/meta/astryx/commit/12211d52a) feat(charts): read empty values as "No data" in the tooltip and data table (#13145)
+  - 已移植：[#716](https://github.com/astryx-vue/astryx-vue/pull/716)。图表提示框与隐藏数据表把 null、undefined 读作 No data，已由 #716 完成
+- [x] [`5d14a16a7`](https://github.com/meta/astryx/commit/5d14a16a7) feat(charts): rename ChartAxis tickFormat to formatTick and pass it the locale and calendar (#13146)
+  - 已移植：[#729](https://github.com/astryx-vue/astryx-vue/pull/729)。ChartAxis 新增 formatTick（拿到刻度值、provider 语言和历法），tickFormat 留作弃用别名，补测试和中英文档
+- [x] [`841322a24`](https://github.com/meta/astryx/commit/841322a24) feat(charts): format series and x values in the tooltip and data table (#14150)
+  - 已移植：[#730](https://github.com/astryx-vue/astryx-vue/pull/730)。bar、line、area、dot、candlestick 新增 formatValue，Chart 新增 formatXValue，提示框行带 formattedValue，数据表按列格式写值，补测试和中英文档
+- [x] [`84091d1d9`](https://github.com/meta/astryx/commit/84091d1d9) feat(charts): show String(value) as the default continuous tick text (#14128)
+  - 已移植：[#729](https://github.com/astryx-vue/astryx-vue/pull/729)。连续刻度默认显示 String(value)，不再用 d3 的千分位和排版负号，补测试和中英文档
+- [x] [`8d336ca73`](https://github.com/meta/astryx/commit/8d336ca73) fix(charts): size the plot beside a start or end legend (#14183)
+  - 已移植：[#729](https://github.com/astryx-vue/astryx-vue/pull/729)。图例在左右两侧时观察绘图区宽度定尺寸，换位置清掉旧宽度，未报宽度前只撑高度，补测试
+- [x] [`c42653093`](https://github.com/meta/astryx/commit/c42653093) feat(charts): add a trendLine utility mark (#14196)
+  - 已移植：[#725](https://github.com/astryx-vue/astryx-vue/pull/725)。新增 trendLine 标注（虚线、跨缺失行连线、末点标签牌、不进提示框图例调色板数据表），line 与 trendLine 共用 linePath，补测试和中英文档示例
+- [x] [`36545df89`](https://github.com/meta/astryx/commit/36545df89) feat(charts): shade an x range with referenceLine x and x2 (#14227)
+  - 已移植：[#725](https://github.com/astryx-vue/astryx-vue/pull/725)。referenceLine 支持 x、x2 区间着色，分类轴写分类名并盖住整步，x2 无位置时警告一次，补测试和中英文档
+- [x] [`8c76540fd`](https://github.com/meta/astryx/commit/8c76540fd) feat(charts): a band can take the color of the line it belongs to (#14151)
+  - 已移植：[#725](https://github.com/astryx-vue/astryx-vue/pull/725)。新增 follow()，band 跟随折线取它的显式或调色板颜色，链接断开用兜底色并开发期警告，补测试和中英文档示例
+- [x] [`1b5e64fed`](https://github.com/meta/astryx/commit/1b5e64fed) feat(charts): an error bar can draw on the bar it belongs to (#14152)
+  - 已移植：[#725](https://github.com/astryx-vue/astryx-vue/pull/725)。errorBar 用 follow(bar) 画在所属柱子的 x 上（分组、堆叠都对），链接断开保留自己的 x 并警告，补测试和中英文档示例
 
 ## 对话组件（area:core）
 
 ### v0.7.18
 
-- [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
-- [ ] [`5569fe6e8`](https://github.com/meta/astryx/commit/5569fe6e8) fix(Chat): dictation's interim words use secondary text at full opacity, so they keep 4.5:1 on the composer (#13434)
-- [ ] [`b8d210461`](https://github.com/meta/astryx/commit/b8d210461) refactor(core): a theme's reducedMotion 'always' reaches the hooks that hold no element; the chat scroll and streaming text read it (#9763)
-- [ ] [`e4721c0cb`](https://github.com/meta/astryx/commit/e4721c0cb) fix(Outline, Chat, TopNav): a cut Latin label keeps its start on a right-to-left page (#13584)
+- [x] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
+  - Vue 版已有：Vue 的 ChatSendButton、ChatToolCalls 文档没有「来自图标注册表」的措辞，Icon 措辞已由 #693 改过
+- [x] [`5569fe6e8`](https://github.com/meta/astryx/commit/5569fe6e8) fix(Chat): dictation's interim words use secondary text at full opacity, so they keep 4.5:1 on the composer (#13434)
+  - 已移植：[#728](https://github.com/astryx-vue/astryx-vue/pull/728)。听写未确认文字改用次要文字色、去掉 0.7 透明度以保持 4.5:1，补 CSS 测试
+- [x] [`b8d210461`](https://github.com/meta/astryx/commit/b8d210461) refactor(core): a theme's reducedMotion 'always' reaches the hooks that hold no element; the chat scroll and streaming text read it (#9763)
+  - 已移植：[#708](https://github.com/astryx-vue/astryx-vue/pull/708)。聊天滚动与流式文字读主题 reducedMotion 已由 #708 完成
+- [x] [`e4721c0cb`](https://github.com/meta/astryx/commit/e4721c0cb) fix(Outline, Chat, TopNav): a cut Latin label keeps its start on a right-to-left page (#13584)
+  - 已移植：[#704](https://github.com/astryx-vue/astryx-vue/pull/704)。ChatToolCalls 与触发菜单截短标签按方向保留开头已由 #704 完成
 - [x] [`79c2de4af`](https://github.com/meta/astryx/commit/79c2de4af) fix(Button, SegmentedControl, Table, Outline, Chat, TopNav): a cut label in one script takes its direction, so a Hebrew or Arabic label keeps its start on a left-to-right page (#13624)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`a54af7f87`](https://github.com/meta/astryx/commit/a54af7f87) fix(ChatComposerInput): restore tokens from loaded or recalled drafts through deserialize (#9739)
-- [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
+- [x] [`a54af7f87`](https://github.com/meta/astryx/commit/a54af7f87) fix(ChatComposerInput): restore tokens from loaded or recalled drafts through deserialize (#9739)
+  - 已移植：[#713](https://github.com/astryx-vue/astryx-vue/pull/713)。ChatComposerInput 草稿经 deserialize 还原芯片已由 #713 完成
+- [x] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
+  - 已移植：[#728](https://github.com/astryx-vue/astryx-vue/pull/728)。主题 data-astryx-reduced-motion 下滚动按钮、工具调用箭头、听写音量条不过渡（系统设置早已如此），补 CSS 测试
 - [x] [`653ffa09f`](https://github.com/meta/astryx/commit/653ffa09f) fix(Theme): a nested Theme's focus ring takes its own accent where a build lowers light-dark() (#13923)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`4595ece14`](https://github.com/meta/astryx/commit/4595ece14) test(rtl): re-verify the Chat parts' verified-N/A receipts; ChatToolCalls and ChatComposerInput leave the registry (#13983)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`080c1e3b2`](https://github.com/meta/astryx/commit/080c1e3b2) fix(ChatComposerInput): keep the draft when a parent commits each emitted value late, in order, and sets no value of its own (#14188)
-- [ ] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
+- [x] [`080c1e3b2`](https://github.com/meta/astryx/commit/080c1e3b2) fix(ChatComposerInput): keep the draft when a parent commits each emitted value late, in order, and sets no value of its own (#14188)
+  - 已移植：[#728](https://github.com/astryx-vue/astryx-vue/pull/728)。受控时发出的值按序排队，只有最早未提交值算回声，同值发出不排队，发送后清空也排队，补测试和中英文档
+- [x] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
+  - 已移植：[#728](https://github.com/astryx-vue/astryx-vue/pull/728)。elevation none 的输入区静止与悬停边框读 --color-border-control（3:1），补 CSS 测试
 - [x] [`6b50f10f8`](https://github.com/meta/astryx/commit/6b50f10f8) spec(ChatComposerInput): a loaded draft restores its tokens through a trigger's deserialize (#14245)
   - 不适用：上游内部规范和架构文档（自动初筛）
 
@@ -885,10 +905,14 @@
 
 ### v0.7.18
 
-- [ ] [`e2f429b5a`](https://github.com/meta/astryx/commit/e2f429b5a) fix(DiffViewer): line-number buttons take presses across 24px of width (#10190)
-- [ ] [`920f895ae`](https://github.com/meta/astryx/commit/920f895ae) fix(DiffViewer): changed lines keep their marker under forced colors (#12668)
-- [ ] [`8140ba274`](https://github.com/meta/astryx/commit/8140ba274) fix(DiffViewer): the header chevron rotates on its Icon, inside one mirroring box (#12669)
-- [ ] [`0c9df81ed`](https://github.com/meta/astryx/commit/0c9df81ed) feat(DiffViewer): one collapsible prop configures the file disclosure, as on Banner (#13699)
+- [x] [`e2f429b5a`](https://github.com/meta/astryx/commit/e2f429b5a) fix(DiffViewer): line-number buttons take presses across 24px of width (#10190)
+  - 已移植：[#726](https://github.com/astryx-vue/astryx-vue/pull/726)。行号按钮用 ::before 把点按范围撑到 24px 宽
+- [x] [`920f895ae`](https://github.com/meta/astryx/commit/920f895ae) fix(DiffViewer): changed lines keep their marker under forced colors (#12668)
+  - 已移植：[#726](https://github.com/astryx-vue/astryx-vue/pull/726)。强制颜色下改动行用 CanvasText 的行首边框做标记，删除行用虚线
+- [x] [`8140ba274`](https://github.com/meta/astryx/commit/8140ba274) fix(DiffViewer): the header chevron rotates on its Icon, inside one mirroring box (#12669)
+  - 已移植：[#726](https://github.com/astryx-vue/astryx-vue/pull/726)。头部折叠箭头的镜像放在外层盒子上，旋转放在 Icon 上
+- [x] [`0c9df81ed`](https://github.com/meta/astryx/commit/0c9df81ed) feat(DiffViewer): one collapsible prop configures the file disclosure, as on Banner (#13699)
+  - 已移植：[#726](https://github.com/astryx-vue/astryx-vue/pull/726)。DiffViewer 的文件折叠改为 collapsible、defaultIsOpen、v-model:isOpen 与 openChange，和 Banner 一致
 - [x] [`c42653093`](https://github.com/meta/astryx/commit/c42653093) feat(charts): add a trendLine utility mark (#14196)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`36545df89`](https://github.com/meta/astryx/commit/36545df89) feat(charts): shade an x range with referenceLine x and x2 (#14227)
@@ -904,28 +928,39 @@
 
 - [x] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`f65e36259`](https://github.com/meta/astryx/commit/f65e36259) fix(OverflowList): each child is one item, whatever DOM it renders, so rows with tooltips collapse (#14106)
+- [x] [`f65e36259`](https://github.com/meta/astryx/commit/f65e36259) fix(OverflowList): each child is one item, whatever DOM it renders, so rows with tooltips collapse (#14106)
+  - Vue 版已有：Vue 的 CommentActions 不用 OverflowList，OverflowList 的测量副本本来就一个子项算一项
 - [x] [`e7c234991`](https://github.com/meta/astryx/commit/e7c234991) chore(lint): a11y specs attach their reports, and no-console errors (#13888)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`8d0a87e07`](https://github.com/meta/astryx/commit/8d0a87e07) test(usePager, EmojiPicker, DropdownMenu): cases hold when an earlier case leaves state behind (#14129)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`4732d0bfb`](https://github.com/meta/astryx/commit/4732d0bfb) fix(CommentComposer): the caller's onClick runs, and a click bubbles outside a thread (#14157)
-- [ ] [`95db19f0d`](https://github.com/meta/astryx/commit/95db19f0d) fix(Comments): a selected or highlighted thread shows its focus ring (#14156)
-- [ ] [`b3411f865`](https://github.com/meta/astryx/commit/b3411f865) fix(Comments): Mark as resolved and Reopen hand focus to the replacing control in the comment header (#14155)
-- [ ] [`267688b84`](https://github.com/meta/astryx/commit/267688b84) fix(CommentComposer): the agent command menu words its rows through the catalog (#14158)
-- [ ] [`e543a0f60`](https://github.com/meta/astryx/commit/e543a0f60) refactor(CommentPin): uncontrolled selection, Comments' person type, and ElementSize; the host hides resolved pins, and isDimmed is removed (#13702)
+- [x] [`4732d0bfb`](https://github.com/meta/astryx/commit/4732d0bfb) fix(CommentComposer): the caller's onClick runs, and a click bubbles outside a thread (#14157)
+  - 已移植：[#726](https://github.com/astryx-vue/astryx-vue/pull/726)。CommentComposer 只在评论上下文里拦截点击冒泡，线程外的点击照常冒泡
+- [x] [`95db19f0d`](https://github.com/meta/astryx/commit/95db19f0d) fix(Comments): a selected or highlighted thread shows its focus ring (#14156)
+  - 已移植：[#726](https://github.com/astryx-vue/astryx-vue/pull/726)。选中或高亮的线程显示焦点环：焦点环规则排在强制颜色描边之后，控件卸载时清掉聚焦状态
+- [x] [`b3411f865`](https://github.com/meta/astryx/commit/b3411f865) fix(Comments): Mark as resolved and Reopen hand focus to the replacing control in the comment header (#14155)
+  - 已移植：[#691](https://github.com/astryx-vue/astryx-vue/pull/691)。沿用交互逻辑族结论：标记已解决与重新打开把焦点交给替换上来的控件
+- [x] [`267688b84`](https://github.com/meta/astryx/commit/267688b84) fix(CommentComposer): the agent command menu words its rows through the catalog (#14158)
+  - 已移植：[#716](https://github.com/astryx-vue/astryx-vue/pull/716)。沿用界面文案与图标族结论：斜杠菜单两行走目录文案
+- [x] [`e543a0f60`](https://github.com/meta/astryx/commit/e543a0f60) refactor(CommentPin): uncontrolled selection, Comments' person type, and ElementSize; the host hides resolved pins, and isDimmed is removed (#13702)
+  - 已移植：[#726](https://github.com/astryx-vue/astryx-vue/pull/726)。CommentPin 非受控选中（defaultIsSelected、v-model:isSelected、selectedChange），参与者用 CommentUser（src），size 用 ElementSize，去掉 isDimmed 和 isResolved
 
 ## 实验包：展示类组件（area:lab）
 
 ### v0.7.18
 
-- [ ] [`aa31a9eaa`](https://github.com/meta/astryx/commit/aa31a9eaa) perf(MediaPlayer): a marker's popover loads on demand (#12989)
-- [ ] [`6f1e780e3`](https://github.com/meta/astryx/commit/6f1e780e3) fix(MediaPlayer): before playback, a marker popover the bar opened keeps the bar drawn (#13160)
-- [ ] [`47d48fd68`](https://github.com/meta/astryx/commit/47d48fd68) fix(NavigationStack): a platform-animated history back or forward plays no second animation (#12004)
+- [x] [`aa31a9eaa`](https://github.com/meta/astryx/commit/aa31a9eaa) perf(MediaPlayer): a marker's popover loads on demand (#12989)
+  - 已移植：[#705](https://github.com/astryx-vue/astryx-vue/pull/705)。沿用常用工具函数族结论：标记弹层用 defineAsyncComponent 按需加载
+- [x] [`6f1e780e3`](https://github.com/meta/astryx/commit/6f1e780e3) fix(MediaPlayer): before playback, a marker popover the bar opened keeps the bar drawn (#13160)
+  - 已移植：[#726](https://github.com/astryx-vue/astryx-vue/pull/726)。播放前由控制条打开的标记弹层或倍速菜单让控制条保持显示（holdLayer 与 isLayerOpen）
+- [x] [`47d48fd68`](https://github.com/meta/astryx/commit/47d48fd68) fix(NavigationStack): a platform-animated history back or forward plays no second animation (#12004)
+  - 已移植：[#726](https://github.com/astryx-vue/astryx-vue/pull/726)。浏览器自己做了过渡动画的前进后退（popstate 加 hasUAVisualTransition）直接落定，不再播第二遍动画
 - [x] [`66b3b4fa7`](https://github.com/meta/astryx/commit/66b3b4fa7) test(VideoPlayer): three cases no longer race the control bar's auto-hide (#13250)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
-- [ ] [`6b4ecb50a`](https://github.com/meta/astryx/commit/6b4ecb50a) perf(core): the scroll hooks, TabList and SegmentedControl read no layout as they mount (#13387)
+- [x] [`68c2907fa`](https://github.com/meta/astryx/commit/68c2907fa) fix(Tooltip): a trigger that appears under a still pointer opens no tooltip (#11831)
+  - 已移植：[#726](https://github.com/astryx-vue/astryx-vue/pull/726)。LineClamp 的截断提示等第一次 pointermove 才开始计时，按下鼠标结束这次悬停；Text、Heading 与 Tooltip 部分见 #693 与 #696
+- [x] [`6b4ecb50a`](https://github.com/meta/astryx/commit/6b4ecb50a) perf(core): the scroll hooks, TabList and SegmentedControl read no layout as they mount (#13387)
+  - Vue 版已有：Vue 的 TimeGridView 在 onMounted 里直接读 scrollHeight 定位，不等滚动状态，挂载时没有多余的布局读取；core 部分见 #693、#695、#700、#718
 - [x] [`378ca30ff`](https://github.com/meta/astryx/commit/378ca30ff) fix(core): a scroll area that scrolls from its first frame is a tab stop from that frame (#13856)
   - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [x] [`56fba22e0`](https://github.com/meta/astryx/commit/56fba22e0) test(a11y-spec): a known failure can be scoped to an engine build, and ProgressBar's value text is checked in its markup on every engine (#13864)
@@ -937,48 +972,72 @@
 
 ### v0.7.18
 
-- [ ] [`0744c42c5`](https://github.com/meta/astryx/commit/0744c42c5) docs(SelectableCardGroup): a plan-picker showcase, a shipping-speed example, and the item's example (#12673)
-- [ ] [`f9f5f59af`](https://github.com/meta/astryx/commit/f9f5f59af) feat(lab): Tour takes its steps as data and the app names the active step (#13775)
+- [x] [`0744c42c5`](https://github.com/meta/astryx/commit/0744c42c5) docs(SelectableCardGroup): a plan-picker showcase, a shipping-speed example, and the item's example (#12673)
+  - 已移植：[#731](https://github.com/astryx-vue/astryx-vue/pull/731)。首个示例换成套餐选择，新增配送速度示例，文档补带说明的卡片一节
+- [x] [`f9f5f59af`](https://github.com/meta/astryx/commit/f9f5f59af) feat(lab): Tour takes its steps as data and the app names the active step (#13775)
+  - 已移植：[#732](https://github.com/astryx-vue/astryx-vue/pull/732)。Tour 以 steps 数组接收步骤，当前步骤用 v-model:activeId，end 带原因，missingAnchorBehavior 与 missingAnchor，去掉 TourStep 和 useTour；目录文案部分见 #716，焦点循环见 #691
 - [ ] [`5edeaa854`](https://github.com/meta/astryx/commit/5edeaa854) feat(lab): virtualize both axes in Table Infinity (#13822)
+  - 暂缓：与数据表格族结论一致：两轴虚拟化要 Vue Table 接受外部给的两轴窗口并自绘滚动条，还没有入口，单独做
 - [ ] [`3832cdc5e`](https://github.com/meta/astryx/commit/3832cdc5e) test(lab): showcase two-axis Table Infinity scrolling (#13823)
-- [ ] [`892a2d734`](https://github.com/meta/astryx/commit/892a2d734) feat(lab): load the children of a tree row when it expands (#14003)
-- [ ] [`bdabdd7c8`](https://github.com/meta/astryx/commit/bdabdd7c8) feat(lab): load a Table row's detail content when it opens (#14002)
-- [ ] [`2999b1585`](https://github.com/meta/astryx/commit/2999b1585) feat(lab): page a Table through numbered server pages (#14000)
-- [ ] [`e543a0f60`](https://github.com/meta/astryx/commit/e543a0f60) refactor(CommentPin): uncontrolled selection, Comments' person type, and ElementSize; the host hides resolved pins, and isDimmed is removed (#13702)
+  - 暂缓：两轴 Table Infinity 的展示示例，依赖 5edeaa854，一起暂缓
+- [x] [`892a2d734`](https://github.com/meta/astryx/commit/892a2d734) feat(lab): load the children of a tree row when it expands (#14003)
+  - 已移植：[#692](https://github.com/astryx-vue/astryx-vue/pull/692)。沿用数据表格族结论：useTableTreeDataSource 展开时加载子行
+- [x] [`bdabdd7c8`](https://github.com/meta/astryx/commit/bdabdd7c8) feat(lab): load a Table row's detail content when it opens (#14002)
+  - 已移植：[#692](https://github.com/astryx-vue/astryx-vue/pull/692)。沿用数据表格族结论：useTableRowExpansionDataSource 面板打开时加载内容
+- [x] [`2999b1585`](https://github.com/meta/astryx/commit/2999b1585) feat(lab): page a Table through numbered server pages (#14000)
+  - 已移植：[#692](https://github.com/astryx-vue/astryx-vue/pull/692)。沿用数据表格族结论：useTableServerPagination 编号分页
+- [x] [`e543a0f60`](https://github.com/meta/astryx/commit/e543a0f60) refactor(CommentPin): uncontrolled selection, Comments' person type, and ElementSize; the host hides resolved pins, and isDimmed is removed (#13702)
+  - 已移植：[#726](https://github.com/astryx-vue/astryx-vue/pull/726)。CommentPin 非受控选中（defaultIsSelected、v-model:isSelected、selectedChange），参与者用 CommentUser（src），size 用 ElementSize，去掉 isDimmed 和 isResolved
 
 ## 实验包：输入类组件（area:lab）
 
 ### v0.7.18
 
-- [ ] [`f3d7d9716`](https://github.com/meta/astryx/commit/f3d7d9716) spec(AST-103): opt-in shift feedback for reordering (FR9) (#8817)
-- [ ] [`31186b607`](https://github.com/meta/astryx/commit/31186b607) refactor(SelectableCardGroup): type picks one choice or several, as in Core's groups (#12672)
-- [ ] [`0744c42c5`](https://github.com/meta/astryx/commit/0744c42c5) docs(SelectableCardGroup): a plan-picker showcase, a shipping-speed example, and the item's example (#12673)
+- [x] [`f3d7d9716`](https://github.com/meta/astryx/commit/f3d7d9716) spec(AST-103): opt-in shift feedback for reordering (FR9) (#8817)
+  - 不适用：只改上游 docs/design 与 docs/specs 里重排的设计稿和规格（可选的位移反馈 FR9），Vue 仓库没有这些规格文档，无代码改动
+- [x] [`31186b607`](https://github.com/meta/astryx/commit/31186b607) refactor(SelectableCardGroup): type picks one choice or several, as in Core's groups (#12672)
+  - 已移植：[#731](https://github.com/astryx-vue/astryx-vue/pull/731)。SelectableCardGroup 的 selectionMode 改名 type，类型改名 SelectableCardGroupType，data-selection-mode 改为 data-type
+- [x] [`0744c42c5`](https://github.com/meta/astryx/commit/0744c42c5) docs(SelectableCardGroup): a plan-picker showcase, a shipping-speed example, and the item's example (#12673)
+  - 已移植：[#731](https://github.com/astryx-vue/astryx-vue/pull/731)。首个示例换成套餐选择，新增配送速度示例，文档补带说明的卡片一节
 - [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`c46deaa0f`](https://github.com/meta/astryx/commit/c46deaa0f) feat(Icon, List): a drag icon; the reorder handle is its grip alone, with a 24px target (#11445)
-- [ ] [`db19fddef`](https://github.com/meta/astryx/commit/db19fddef) feat(List): createReorderable's handle option places the reorder handle and sets how it reveals (#11575)
+- [x] [`c46deaa0f`](https://github.com/meta/astryx/commit/c46deaa0f) feat(Icon, List): a drag icon; the reorder handle is its grip alone, with a 24px target (#11445)
+  - 已移植：[#723](https://github.com/astryx-vue/astryx-vue/pull/723)。lab 一侧的 ListInput 与 TransferList 手柄按新握把算宽和留位，随 #723 一起移植（core 手柄与 drag 图标见 #723 和 #722）
+- [x] [`db19fddef`](https://github.com/meta/astryx/commit/db19fddef) feat(List): createReorderable's handle option places the reorder handle and sets how it reveals (#11575)
+  - 已移植：[#723](https://github.com/astryx-vue/astryx-vue/pull/723)。lab 一侧的 ListInput 行首手柄与默认 adaptive、TransferList 行首和悬停显示手柄，随 #723 一起移植
 - [ ] [`9fc6ce7bf`](https://github.com/meta/astryx/commit/9fc6ce7bf) fix(ListInput): a start reorder handle's finger target is at least an end handle's (#13757)
+  - 暂缓：粗指针下行首手柄在轨道里居中，建在 #723 的手柄热区和行首轨道样式上，#723 还没合入 main，合入后在 list-input.css 上补
 - [x] [`b9c247fd4`](https://github.com/meta/astryx/commit/b9c247fd4) spec(AST-103): DEC-8 names the owner decision behind the reorder grip (#13750)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`ac3e9a57b`](https://github.com/meta/astryx/commit/ac3e9a57b) test(ListInput): the first-record mouse-drop case holds the animation clock across the release (#13778)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`69d8ad2f7`](https://github.com/meta/astryx/commit/69d8ad2f7) test(ListInput): the finger-target cases run for both reveal behaviours (#13841)
-- [ ] [`a01fd681f`](https://github.com/meta/astryx/commit/a01fd681f) test(ListInput): the clipping-host case stops when the field root has no box to clip; the start-handle comment is active (#13878)
-- [ ] [`8794d226c`](https://github.com/meta/astryx/commit/8794d226c) fix(ListInput): a change announces and moves focus only once the owner applies it (#13758)
-- [ ] [`a2d5ef424`](https://github.com/meta/astryx/commit/a2d5ef424) fix(TransferListSelector): a pending change keeps the list from announcing transfers it drops (#13766)
+- [x] [`69d8ad2f7`](https://github.com/meta/astryx/commit/69d8ad2f7) test(ListInput): the finger-target cases run for both reveal behaviours (#13841)
+  - 不适用：只改上游 Chromium 浏览器用例（两种显示方式都跑手指热区）和一段注释措辞，没有行为改动
+- [x] [`a01fd681f`](https://github.com/meta/astryx/commit/a01fd681f) test(ListInput): the clipping-host case stops when the field root has no box to clip; the start-handle comment is active (#13878)
+  - 不适用：只改上游 Chromium 浏览器用例（裁剪宿主没有盒子时停下）和一段注释措辞，没有行为改动
+- [x] [`8794d226c`](https://github.com/meta/astryx/commit/8794d226c) fix(ListInput): a change announces and moves focus only once the owner applies it (#13758)
+  - 已移植：[#731](https://github.com/astryx-vue/astryx-vue/pull/731)。ListInput 增删挂起到 modelValue 真的出现或消失对应 key 才播报和移焦，用户挪走焦点时不抢，移除后落到邻居再退到 Add
+- [x] [`a2d5ef424`](https://github.com/meta/astryx/commit/a2d5ef424) fix(TransferListSelector): a pending change keeps the list from announcing transfers it drops (#13766)
+  - 已移植：[#731](https://github.com/astryx-vue/astryx-vue/pull/731)。TransferListSelector 提交中用不导出的 InjectionKey 告诉 TransferList，增删、全部添加、清空可聚焦但带 aria-disabled 和 aria-busy，不改值不播报
 - [x] [`cc800fde2`](https://github.com/meta/astryx/commit/cc800fde2) docs(spec): AST-103 says what is absent, not what is not built (#14089)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`61fed4525`](https://github.com/meta/astryx/commit/61fed4525) fix(ListInput): records without an itemName take a translated noun (#13759)
-- [ ] [`c0629a97d`](https://github.com/meta/astryx/commit/c0629a97d) fix(TransferList): the panels' layout wrapper is no theme target (#13767)
-- [ ] [`f0e3016ee`](https://github.com/meta/astryx/commit/f0e3016ee) fix(ListInput): the English empty state adds no plural ending or article to the noun (#13760)
-- [ ] [`0d0c1734c`](https://github.com/meta/astryx/commit/0d0c1734c) feat(TransferList): emptySearchText replaces noResultsText and takes an element (#13768)
-- [ ] [`1dc2dd062`](https://github.com/meta/astryx/commit/1dc2dd062) fix(ListInput): base props reach the group, and styling only named parts (#13761)
+- [x] [`61fed4525`](https://github.com/meta/astryx/commit/61fed4525) fix(ListInput): records without an itemName take a translated noun (#13759)
+  - 已移植：[#716](https://github.com/astryx-vue/astryx-vue/pull/716)。沿用界面文案与图标族结论：ListInput 不传 itemName 时用目录里的名词
+- [x] [`c0629a97d`](https://github.com/meta/astryx/commit/c0629a97d) fix(TransferList): the panels' layout wrapper is no theme target (#13767)
+  - 已移植：[#731](https://github.com/astryx-vue/astryx-vue/pull/731)。两栏布局层 astryx-transfer-list-collection 改为根块元素类 astryx-transfer-list__panels，不再是主题目标
+- [x] [`f0e3016ee`](https://github.com/meta/astryx/commit/f0e3016ee) fix(ListInput): the English empty state adds no plural ending or article to the noun (#13760)
+  - 已移植：[#716](https://github.com/astryx-vue/astryx-vue/pull/716)。沿用界面文案与图标族结论：ListInput 英文空状态不给名词加复数和冠词
+- [x] [`0d0c1734c`](https://github.com/meta/astryx/commit/0d0c1734c) feat(TransferList): emptySearchText replaces noResultsText and takes an element (#13768)
+  - 已移植：[#731](https://github.com/astryx-vue/astryx-vue/pull/731)。noResultsText 改名 emptySearchText，要放元素用 #emptySearch 插槽，TransferListSelector 一并转发
+- [x] [`1dc2dd062`](https://github.com/meta/astryx/commit/1dc2dd062) fix(ListInput): base props reach the group, and styling only named parts (#13761)
+  - 已移植：[#731](https://github.com/astryx-vue/astryx-vue/pull/731)。ListInput 的 class 和 style 落到字段外框，其余 attrs（含 id 和 aria 引用）落到分组元素并与组件自己的引用合并
 
 ## 实验包：浮层与引导（area:lab）
 
 ### v0.7.18
 
-- [ ] [`f9f5f59af`](https://github.com/meta/astryx/commit/f9f5f59af) feat(lab): Tour takes its steps as data and the app names the active step (#13775)
+- [x] [`f9f5f59af`](https://github.com/meta/astryx/commit/f9f5f59af) feat(lab): Tour takes its steps as data and the app names the active step (#13775)
+  - 已移植：[#732](https://github.com/astryx-vue/astryx-vue/pull/732)。Tour 以 steps 数组接收步骤，当前步骤用 v-model:activeId，end 带原因，missingAnchorBehavior 与 missingAnchor，去掉 TourStep 和 useTour；目录文案部分见 #716，焦点循环见 #691
 
 ## 浮层图层运行时（area:core）
 
@@ -1163,9 +1222,12 @@
   - 不适用：只改上游测试（自动初筛）
 - [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
-- [ ] [`dc30bfe03`](https://github.com/meta/astryx/commit/dc30bfe03) chore(lint): fix curly's warnings and make it a strict-mode error (#13887)
-- [ ] [`2b2e4c686`](https://github.com/meta/astryx/commit/2b2e4c686) fix(CodeBlock): code in a nested Theme whose theme sets Core color tokens takes that theme's syntax colors (#13972)
+- [x] [`5f89e0fbf`](https://github.com/meta/astryx/commit/5f89e0fbf) fix(core): transform transitions land at once under reduced motion, from the setting or a theme (#13512)
+  - 已移植：[#724](https://github.com/astryx-vue/astryx-vue/pull/724)。CodeBlock 折叠箭头在主题 reducedMotion 标记下直接转到位，补 CSS 测试
+- [x] [`dc30bfe03`](https://github.com/meta/astryx/commit/dc30bfe03) chore(lint): fix curly's warnings and make it a strict-mode error (#13887)
+  - 不适用：上游 curly lint 规则整理，不改行为
+- [x] [`2b2e4c686`](https://github.com/meta/astryx/commit/2b2e4c686) fix(CodeBlock): code in a nested Theme whose theme sets Core color tokens takes that theme's syntax colors (#13972)
+  - Vue 版已有：已由 #712 移植（嵌套主题写了颜色时代码高亮回到 Core 配色）
 - [x] [`023dd1c18`](https://github.com/meta/astryx/commit/023dd1c18) test(Popover, CodeBlock): the file's popover and clipboard stubs hold in any test order (#14122)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`1874dc6eb`](https://github.com/meta/astryx/commit/1874dc6eb) feat(RichTextView): ref reaches the view root; close richtext's require-ref-prop lint backlog (#13882)
@@ -1428,9 +1490,12 @@
 
 ### v0.7.18
 
-- [ ] [`3d565b2a3`](https://github.com/meta/astryx/commit/3d565b2a3) perf(docsite): the home page loads only the fonts that it draws (#13770)
-- [ ] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
-- [ ] [`ce1d63d12`](https://github.com/meta/astryx/commit/ce1d63d12) chore(docsite): format eight files the docs-lane check flags (#14259)
+- [x] [`3d565b2a3`](https://github.com/meta/astryx/commit/3d565b2a3) perf(docsite): the home page loads only the fonts that it draws (#13770)
+  - 不适用：上游文档站演练场首页字体加载优化，只服务上游文档站
+- [x] [`3b877dbb2`](https://github.com/meta/astryx/commit/3b877dbb2) fix(theme): text fields and checkbox and radio boxes get an edge at 3:1 (#11658)
+  - Vue 版已有：已由 #714 移植（--color-border-control 角色）
+- [x] [`ce1d63d12`](https://github.com/meta/astryx/commit/ce1d63d12) chore(docsite): format eight files the docs-lane check flags (#14259)
+  - 不适用：上游文档站格式化，只服务上游文档站检查
 
 ## 发布与包说明（area:release）
 
@@ -1442,8 +1507,10 @@
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`8ce4a965c`](https://github.com/meta/astryx/commit/8ce4a965c) chore: land batch 172 (5 pull requests) (#13559)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`8646d92e6`](https://github.com/meta/astryx/commit/8646d92e6) docs: distinguish contributor Node from the CLI minimum (#12612)
-- [ ] [`cd18d28b9`](https://github.com/meta/astryx/commit/cd18d28b9) Update license badge link in README.md (#13732)
+- [x] [`8646d92e6`](https://github.com/meta/astryx/commit/8646d92e6) docs: distinguish contributor Node from the CLI minimum (#12612)
+  - Vue 版已有：Vue README 里贡献者与 CLI 的 Node 下限相同（22.18+），没有 .nvmrc，无需区分
+- [x] [`cd18d28b9`](https://github.com/meta/astryx/commit/cd18d28b9) Update license badge link in README.md (#13732)
+  - 不适用：上游 README 的 npm 许可证徽章链接，Vue README 用静态 MIT 徽章
 
 ## 富文本编辑器（area:richtext）
 
@@ -1451,16 +1518,22 @@
 
 - [x] [`dbc4d8d1c`](https://github.com/meta/astryx/commit/dbc4d8d1c) fix(Field): label, description and status text, the status tooltip included, keep their written order on right-to-left pages (#11220)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`424064441`](https://github.com/meta/astryx/commit/424064441) chore: land batch 162 (7 pull requests) (#13503)
+- [x] [`424064441`](https://github.com/meta/astryx/commit/424064441) chore: land batch 162 (7 pull requests) (#13503)
+  - 已移植：[#727](https://github.com/astryx-vue/astryx-vue/pull/727)。富文本工具栏图标按 richtext 键先取主题 icons 再用内置图形的说明补进中英文档；Vue 没有 registerIcons 注册表这一层
 - [x] [`2bfebe7bc`](https://github.com/meta/astryx/commit/2bfebe7bc) perf(Tooltip): the layer mounts at the tooltip's first show (#11916)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`82b601816`](https://github.com/meta/astryx/commit/82b601816) [Component Audit] RichTextEditorToolbar: the divider before extra toolbar controls shows again (#13786)
-- [ ] [`331146027`](https://github.com/meta/astryx/commit/331146027) chore(richtext): close the base-props and ref-name lint backlog (#13885)
+- [x] [`82b601816`](https://github.com/meta/astryx/commit/82b601816) [Component Audit] RichTextEditorToolbar: the divider before extra toolbar controls shows again (#13786)
+  - Vue 版已有：尾部插槽前的分隔线一直带 astryx-richtext-toolbar__divider 拉伸类，#727 在测试里加断言守住
+- [x] [`331146027`](https://github.com/meta/astryx/commit/331146027) chore(richtext): close the base-props and ref-name lint backlog (#13885)
+  - 不适用：只改 React useRef 变量命名以过 lint，Vue 无对应
 - [x] [`8a99abbaf`](https://github.com/meta/astryx/commit/8a99abbaf) test(RichTextEditor): stub Range rects for the whole file, so a case that focuses the editor through a dialog does not throw in any order (#14118)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`4a12de940`](https://github.com/meta/astryx/commit/4a12de940) docs(RichTextEditor): the Markdown helpers create no DOM; apps parsing untrusted HTML with @lexical/headless/dom override happy-dom to 21.0.4+ (#14172)
-- [ ] [`0244bc1bf`](https://github.com/meta/astryx/commit/0244bc1bf) [Component Audit] RichTextView: labelled read-only fields use the editor, and failed values are tested (split from #13829) (#14204)
-- [ ] [`1874dc6eb`](https://github.com/meta/astryx/commit/1874dc6eb) feat(RichTextView): ref reaches the view root; close richtext's require-ref-prop lint backlog (#13882)
+- [x] [`4a12de940`](https://github.com/meta/astryx/commit/4a12de940) docs(RichTextEditor): the Markdown helpers create no DOM; apps parsing untrusted HTML with @lexical/headless/dom override happy-dom to 21.0.4+ (#14172)
+  - 已移植：[#727](https://github.com/astryx-vue/astryx-vue/pull/727)。中英文档补 Markdown 工具不建 DOM、自行用 withDOM 解析不可信 HTML 时把 happy-dom 升到 21.0.4 以上
+- [x] [`0244bc1bf`](https://github.com/meta/astryx/commit/0244bc1bf) [Component Audit] RichTextView: labelled read-only fields use the editor, and failed values are tested (split from #13829) (#14204)
+  - 已移植：[#727](https://github.com/astryx-vue/astryx-vue/pull/727)。文档说明带标签的只读字段用 RichTextEditor is-read-only；补后换值用未注册节点的测试并修好 Vue 版未捕获的解析异常
+- [x] [`1874dc6eb`](https://github.com/meta/astryx/commit/1874dc6eb) feat(RichTextView): ref reaches the view root; close richtext's require-ref-prop lint backlog (#13882)
+  - 已移植：[#727](https://github.com/astryx-vue/astryx-vue/pull/727)。RichTextView 用 defineExpose({ element }) 暴露根元素，显示 errorFallback 时也一样，补测试和中英文档
 
 ## 快捷搜索与命令面板（area:core）
 
@@ -1470,12 +1543,16 @@
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`938dbc46e`](https://github.com/meta/astryx/commit/938dbc46e) chore: land batch 112 (1 pull requests) (#13110)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`ffd00b388`](https://github.com/meta/astryx/commit/ffd00b388) fix(PowerSearch): the popover token reads its value in the provider locale (#13131)
+- [x] [`ffd00b388`](https://github.com/meta/astryx/commit/ffd00b388) fix(PowerSearch): the popover token reads its value in the provider locale (#13131)
+  - Vue 版已有：已由 #720 移植（createListFormatter、标签值按语言列表连接、相对日期读选项文字）
 - [x] [`3d313c666`](https://github.com/meta/astryx/commit/3d313c666) chore: land batch 139 (2 pull requests) (#13258)
   - 不适用：上游内部规范和架构文档（自动初筛）
-- [ ] [`67b821f39`](https://github.com/meta/astryx/commit/67b821f39) [Component Audit] PowerSearch: docs describe each prop once and correctly, and name the field's parts (#13094)
-- [ ] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
-- [ ] [`feba1948e`](https://github.com/meta/astryx/commit/feba1948e) fix(PowerSearch): a sheet step change moves focus and speaks from its handler (#13391)
+- [x] [`67b821f39`](https://github.com/meta/astryx/commit/67b821f39) [Component Audit] PowerSearch: docs describe each prop once and correctly, and name the field's parts (#13094)
+  - 已移植：[#724](https://github.com/astryx-vue/astryx-vue/pull/724)。PowerSearch 中英文档补结构说明、改写 menuWidth 和 components 说明；menuWidth 菜单不再窄于输入框，补测试
+- [x] [`ec22ee55c`](https://github.com/meta/astryx/commit/ec22ee55c) chore: land batch 148 (1 pull requests) (#13407)
+  - Vue 版已有：Vue 的 PowerSearch 文档没有语义图标名措辞，Icon 等的改写已由别的 PR 完成
+- [x] [`feba1948e`](https://github.com/meta/astryx/commit/feba1948e) fix(PowerSearch): a sheet step change moves focus and speaks from its handler (#13391)
+  - 已移植：[#724](https://github.com/astryx-vue/astryx-vue/pull/724)。React Effect 改写不适用；其中关闭后不再回到关闭前点名的行一点已移植：取消创建后整体关闭弹层焦点回触发器，补测试
 - [x] [`5d7ae4c1a`](https://github.com/meta/astryx/commit/5d7ae4c1a) chore: land batch 165 (2 pull requests) (#13541)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [x] [`7111951a4`](https://github.com/meta/astryx/commit/7111951a4) fix(BottomSheet): a scrim press dismisses only when it starts and ends on the scrim (#11589) (#11611)
@@ -1488,8 +1565,10 @@
   - 不适用：只改上游测试（自动初筛）
 - [x] [`5b0948efa`](https://github.com/meta/astryx/commit/5b0948efa) perf(DateRangeInput): the popover's Calendar loads on the field's first intent, not with the page (#13808)
   - 不适用：只改上游测试（自动初筛）
-- [ ] [`4dd9b9b53`](https://github.com/meta/astryx/commit/4dd9b9b53) fix(PowerSearch): a date range token shows the days it covers (#13796)
-- [ ] [`6df0cb18d`](https://github.com/meta/astryx/commit/6df0cb18d) fix(CommandPalette): a close by any route ends its pending search (#14140)
+- [x] [`4dd9b9b53`](https://github.com/meta/astryx/commit/4dd9b9b53) fix(PowerSearch): a date range token shows the days it covers (#13796)
+  - 已移植：[#724](https://github.com/astryx-vue/astryx-vue/pull/724)。日期区间标签、无障碍名、弹层筛选行和删除播报读作覆盖的日子，服务端与水合前带现在或相对端的区间读日期范围，补测试
+- [x] [`6df0cb18d`](https://github.com/meta/astryx/commit/6df0cb18d) fix(CommandPalette): a close by any route ends its pending search (#14140)
+  - Vue 版已有：CommandPalette 关闭时 isOpen 监听调用 results.cancel 并清空查询，补回归测试
 - [x] [`4d0a3d823`](https://github.com/meta/astryx/commit/4d0a3d823) test(CommandPalette): the tests settle inside act and print no warnings (#14184)
   - 不适用：只改上游测试（自动初筛）
 - [x] [`4d07b8af3`](https://github.com/meta/astryx/commit/4d07b8af3) spec(BottomSheet): an owner holds a sheet at its peek with isClosePending (#14171)
@@ -1497,9 +1576,11 @@
 - [x] [`85ebe3125`](https://github.com/meta/astryx/commit/85ebe3125) feat(Typeahead, Tokenizer): open on a package-internal opening query (#14159)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`9064cbb97`](https://github.com/meta/astryx/commit/9064cbb97) feat(PowerSearch): an operator opts into value-only matches in the typeahead (#14163)
+  - 暂缓：PowerSearch 仅值匹配在 Vue 版完全没有（搜索源的值匹配加载、值匹配排序、编辑器接入约 1900 行），复判时单独做
 - [x] [`35e92a8a1`](https://github.com/meta/astryx/commit/35e92a8a1) spec(PowerSearch): the sheet's value-only matches follow incremental search results (#14185)
   - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`b5e771e5e`](https://github.com/meta/astryx/commit/b5e771e5e) feat(PowerSearch): list value-only matches in the sheet's content search (#14170)
+  - 暂缓：弹层内容搜索里列出仅值匹配，依赖 9064cbb97 的整套仅值匹配设施，复判时单独做
 
 ## 勾选与开关（area:core）
 
