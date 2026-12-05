@@ -39,6 +39,10 @@ export type {
 export { cubicBezier } from '../motion/bezier'
 export { mapProgress } from '../motion/progress'
 export { reducedMotionFade } from '../motion/reducedMotion'
+// Lab's RefreshControl cross-fades its list through a copy under Reduce
+// Motion, so the list shows on every frame where the copy covers it.
+export { playReducedMotionCrossFade } from '../motion/reducedMotionCrossFade'
+export type { ReducedMotionCrossFade } from '../motion/reducedMotionCrossFade'
 export { reducesMotion } from '../motion/reducedMotionMark'
 export { resolveMotion } from '../motion/resolveMotion'
 export { parseCssEasing, parseMotionRoleValue } from '../motion/roles'

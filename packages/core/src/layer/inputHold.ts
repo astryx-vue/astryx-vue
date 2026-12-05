@@ -1,20 +1,20 @@
 /**
  * @file inputHold.ts
  * @input 浮层根元素、什么时候放开（promise 或动画句柄）、暂挡的范围
- * @output holdInput、isInHeldLayer：浮层在手指下呈现期间把输入挡在它外面，退场期间连内容一起挡住；
- *   holdKeptInside：退场时焦点还留在里面的暂挡
+ * @output holdInput、isInHeldLayer：浮层在手指下呈现期间把输入挡在它外面，退场期间连内容一起挡住，
+ *   以及打开着的菜单挡住从外面开始的按压；holdKeptInside：退场时焦点还留在里面的暂挡
  * @position 浮层运行时唯一的输入暂挡（对应上游 Layer/inputHold），手势宿主通过
  *   `gestures/touchHold` 问它某一下触摸要不要挡
  */
 
-import type { InputHoldEnd, InputHoldScope } from './inputHoldState'
+import type { InputHoldEnd, InputHoldScope, OutsideScope } from './inputHoldState'
 import { registerTouchHold } from '../gestures/touchHold'
-import { parentAcrossShadow } from '../utils/flatTree'
-import { isDocument, isElement } from '../utils/nodeType'
+import { parentAcrossShadow, shadowRootsOutward } from '../utils/flatTree'
+import { isDocument, isElement, isNode } from '../utils/nodeType'
 import { isInNestedLayer, makeContentInert, restoreContent } from './inputHoldInert'
 import { pressHoldFor } from './inputHoldPress'
 import { addShield, openToEarlierPresses, openToMouse, removeShield } from './inputHoldShield'
-import { held, heldDocuments, isInputShield, isMouseLast, liveLayers, pressHolds } from './inputHoldState'
+import { held, heldDocuments, isInputShield, isMouseLast, liveLayers, liveShields, outsideScopes, pressHolds } from './inputHoldState'
 
 export { holdKeptInside } from './inputHoldKeptInside'
 export type { InputHoldEnd, InputHoldScope } from './inputHoldState'
@@ -25,6 +25,29 @@ export interface InputHoldOptions {
   until: InputHoldEnd
   /** 模态浮层进场用 `'viewport'`，非模态浮层进场用 `'surface'`，浮层退场用 `'layer'`。 */
   scope: InputHoldScope
+}
+
+/**
+ * 暂挡的 `'outside'` 范围，DropdownMenu 和建在它上面的菜单在触屏呈现下打开时用。从浮层、
+ * 它的触发器、任何正在生效的挡板和装着浮层的任何 closed shadow root 外面开始的手指或笔的按压，
+ * 被挡到它结束：它的事件到不了浮层所在文档的其余部分，那里响应 click 的控件收不到这一下。
+ * 它的移动从不取消，所以平移照样滚动页面、双指照样缩放；它的 `touchstart` 也不取消，
+ * 所以在触摸本身（而不是 click）上起作用的原生控件，比如滑块，照样能用。按压开始平移或抬起时
+ * 通过 `onOutside` 关掉浮层。放开函数执行时这个范围结束。
+ */
+export interface OutsideInputHoldOptions {
+  scope: 'outside'
+  /** 打开浮层的控件。按在它上面的仍归它。 */
+  owner?: Element | null
+  /** 浮层之外还算浮层自己的元素（比如传送到别处的子菜单）：路径上有一个答是就算里面。 */
+  contains?: (target: EventTarget) => boolean
+  /** 关掉浮层。 */
+  onOutside: () => void
+  /**
+   * 在 `start` 落下的外面按压到 `point` 时是不是已经开始平移。由调用方传进来，
+   * 这个模块就不会把手势常量带进从不打开菜单的页面。
+   */
+  hasPanBegun: OutsideScope['hasPanBegun']
 }
 
 /** `target` 是否在一个被挡着的浮层里，沿扁平树往上找。 */
@@ -79,6 +102,8 @@ function startHolding(layer: Element): void {
 }
 
 function stopHolding(layer: Element): void {
+  if (held.has(layer) || outsideScopes.has(layer))
+    return
   heldDocuments.get(layer.ownerDocument)?.delete(layer)
   liveLayers(layer.ownerDocument)
 }
@@ -88,7 +113,10 @@ function stopHolding(layer: Element): void {
  * 同一个浮层上的几次暂挡叠在一起，最后一次放开时浮层才恢复。每个事件按它自己的
  * 指针判断，不看主指针，所以触屏上的鼠标在呈现期间照样能点。
  */
-export function holdInput(layer: Element, { until, scope }: InputHoldOptions): () => void {
+export function holdInput(layer: Element, options: InputHoldOptions | OutsideInputHoldOptions): () => void {
+  if (options.scope === 'outside')
+    return holdOutside(layer, options)
+  const { until, scope } = options
   let state = held.get(layer)
   if (state == null) {
     state = { viewport: 0, layer: 0, surface: 0, shield: null, isShieldFull: false, pressOpenings: new Set(), inertContent: null }
@@ -125,6 +153,7 @@ export function holdInput(layer: Element, { until, scope }: InputHoldOptions): (
   if (raisesFullShield)
     openToEarlierPresses(state, layer.ownerDocument)
   openToMouse(state, layer.ownerDocument)
+  pressHolds.get(layer.ownerDocument)?.sync()
   const clock = layer.ownerDocument.defaultView?.performance
   const from = clock?.now() ?? 0
 
@@ -153,8 +182,47 @@ export function holdInput(layer: Element, { until, scope }: InputHoldOptions): (
       held.delete(layer)
       stopHolding(layer)
     }
+    pressHolds.get(layer.ownerDocument)?.sync()
   }
   const end = 'finished' in until ? until.finished : until
   void Promise.resolve(end).then(release, release)
   return release
+}
+
+/** `'outside'` 范围（见 {@link OutsideInputHoldOptions}）。 */
+function holdOutside(
+  layer: Element,
+  { owner = null, contains, onOutside, hasPanBegun }: OutsideInputHoldOptions,
+): () => void {
+  const doc = layer.ownerDocument
+  // 窗口把 closed shadow root 里任何地方的按压看成按在它的宿主上，根嵌套时是最外层的宿主。
+  // 所以按在那里算浮层自己的。
+  const closedHost = shadowRootsOutward(layer.getRootNode())
+    .filter(({ root }) => root.mode === 'closed')
+    .at(-1)
+    ?.host ?? null
+  const scope: OutsideScope = {
+    isInside: path => path.some(target =>
+      target === layer
+      || (owner != null && target === owner)
+      || (closedHost != null && target === closedHost)
+      || (isNode(target) && liveShields.has(target))
+      || contains?.(target) === true,
+    ),
+    onOutside,
+    hasPanBegun,
+  }
+  outsideScopes.set(layer, scope)
+  startHolding(layer)
+  pressHolds.get(doc)?.sync()
+  let isReleased = false
+  return () => {
+    if (isReleased)
+      return
+    isReleased = true
+    if (outsideScopes.get(layer) === scope)
+      outsideScopes.delete(layer)
+    stopHolding(layer)
+    pressHolds.get(doc)?.sync()
+  }
 }

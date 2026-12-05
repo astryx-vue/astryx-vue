@@ -1,6 +1,7 @@
 /**
  * @file inputHoldState.ts
- * @output 输入暂挡的共享登记：哪些浮层正被挡着、各文档的按压暂挡、哪些元素是挡板
+ * @output 输入暂挡的共享登记：哪些浮层正被挡着、各文档的按压暂挡、哪些元素是挡板、
+ *   哪些浮层挡着「外面」的按压
  * @position `inputHold.ts`、`inputHoldShield.ts`、`inputHoldPress.ts` 共用的状态，
  *   按 realm 共享，页面上另一份 core 副本挡住的浮层，手势宿主一样看得见
  */
@@ -45,6 +46,8 @@ export interface PressHold {
   release: () => void
   /** 这个 pointerId 的按压是不是被挡到结束。 */
   holds: (pointerId: number) => boolean
+  /** 让 `touchmove` 的订阅和记帧跟上现在挡着的范围。 */
+  sync: () => void
   /** 记下一次已经结束的暂挡，等它期间按下、迟到的按压。 */
   ended: (hold: EndedHold) => void
 }
@@ -68,6 +71,38 @@ export const { held, heldDocuments, pressHolds, liveShields } = sharedState(
     liveShields: new WeakSet<Node>(),
   }),
 )
+
+/**
+ * 一个浮层的 `'outside'` 范围（DropdownMenu 在触屏呈现下打开时用）：从浮层外面开始的手指或笔的
+ * 按压被挡到结束，开始平移或抬起时关掉浮层。
+ */
+export interface OutsideScope {
+  /** 带这条 composedPath 的按压是不是浮层自己的。 */
+  readonly isInside: (path: ReadonlyArray<EventTarget>) => boolean
+  readonly onOutside: () => void
+  /** 在 `start` 落下的按压到 `point` 时是不是已经开始平移。 */
+  readonly hasPanBegun: (
+    start: { readonly x: number, readonly y: number },
+    point: PointerEvent,
+  ) => boolean
+}
+
+/** 挡着 `'outside'` 范围的浮层。和上面的登记一样按 realm 共享。 */
+export const outsideScopes = sharedState(
+  'layer/input-hold/outside',
+  1,
+  () => new WeakMap<Element, OutsideScope>(),
+)
+
+/** 文档里是否有浮层正在呈现（进场、退场）而被挡着，不算只挡「外面」的。 */
+export function holdsPresentation(doc: Document): boolean {
+  for (const layer of heldDocuments.get(doc) ?? []) {
+    const state = held.get(layer)
+    if (state != null && state.viewport + state.layer + state.surface > 0)
+      return true
+  }
+  return false
+}
 
 /** 共享输入流最后送来的指针事件是不是鼠标的。 */
 export function isMouseLast(doc: Document | null): boolean {
