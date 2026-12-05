@@ -31617,7 +31617,7 @@
                 "name": "`formatValue`",
                 "type": "`(value: number) => string`",
                 "default": "—",
-                "description": "Formats the value shown while the field is not focused, for example `(v) => `${v} items``. Focus shows the raw number so it stays editable, and the formatted text is exposed through `aria-valuetext`."
+                "description": "Formats the value shown while the field is not focused, for example `(v) => `${v} items``. Focus shows the plain number, with the locale's decimal separator, so it stays editable, and the formatted text is exposed through `aria-valuetext`."
               },
               {
                 "name": "`units`",
@@ -31629,7 +31629,7 @@
                 "name": "`hasClear`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "Shows a clear button when the field has a value. The tooltip only says “Clear”; the accessible name includes the field label. Clearing sets the value to `null`. An emptied draft commits `null` on blur only when this is on; otherwise it reverts."
+                "description": "Shows a clear button while the field has a value and is editable (not disabled or read-only). The tooltip only says “Clear”; the accessible name includes the field label. Clearing sets the value to `null`. An emptied draft commits `null` on blur only when this is on; otherwise it reverts."
               },
               {
                 "name": "`isDisabled`",
@@ -31683,7 +31683,7 @@
                 "name": "`startIcon`",
                 "type": "`IconName | Component`",
                 "default": "—",
-                "description": "Icon shown at the start of the input: a semantic icon name such as `'search'`, or an icon component. The `icon` slot works too."
+                "description": "Icon shown at the start of the input: a built-in meaning such as `'search'`, or an icon component. The `icon` slot works too."
               },
               {
                 "name": "`size`",
@@ -31858,7 +31858,7 @@
                 "name": "`formatValue`",
                 "type": "`(value: number) => string`",
                 "default": "—",
-                "description": "未聚焦时显示的文本，例如 `(v) => `${v} 件``。聚焦后显示原始数字方便编辑，格式化后的文本通过 `aria-valuetext` 暴露给读屏。"
+                "description": "未聚焦时显示的文本，例如 `(v) => `${v} 件``。聚焦后显示使用当前语言小数分隔符的普通数字，方便编辑，格式化后的文本通过 `aria-valuetext` 暴露给读屏。"
               },
               {
                 "name": "`units`",
@@ -31870,7 +31870,7 @@
                 "name": "`hasClear`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "有值时显示清除按钮。提示只说「清除」，读屏名称带字段名。清除后值为 `null`。把内容删空后离开，只有开了这个按钮才会提交 `null`，否则回到原值。"
+                "description": "有值且可编辑（未禁用、非只读）时显示清除按钮。提示只说「清除」，读屏名称带字段名。清除后值为 `null`。把内容删空后离开，只有开了这个按钮才会提交 `null`，否则回到原值。"
               },
               {
                 "name": "`isDisabled`",
@@ -35305,7 +35305,7 @@
                 "name": "`labelIcon`",
                 "type": "`IconName | Component`",
                 "default": "—",
-                "description": "Decorative icon before the label: a semantic icon name such as `'search'` or an icon component."
+                "description": "Decorative icon before the label: a built-in meaning such as `'search'` or an icon component."
               },
               {
                 "name": "`labelTooltip`",
@@ -35456,7 +35456,7 @@
                 "name": "`labelIcon`",
                 "type": "`IconName | Component`",
                 "default": "—",
-                "description": "标签前的装饰图标：可以传语义图标名（比如 `'search'`），也可以传图标组件。"
+                "description": "标签前的装饰图标：可以传内置含义（比如 `'search'`），也可以传图标组件。"
               },
               {
                 "name": "`labelTooltip`",
@@ -36171,7 +36171,7 @@
                 "name": "`startIcon`",
                 "type": "`IconName | Component`",
                 "default": "—",
-                "description": "文本域前端的装饰图标：语义图标名（如 `'search'`）或图标组件。"
+                "description": "文本域前端的装饰图标：内置含义（如 `'search'`）或图标组件。"
               },
               {
                 "name": "`placeholder`",
@@ -36717,7 +36717,7 @@
                 "name": "`startIcon`",
                 "type": "`IconName | Component`",
                 "default": "—",
-                "description": "Decorative leading icon: a semantic icon name such as `'search'`, or an icon component. The icon slot takes precedence."
+                "description": "Decorative leading icon: a built-in meaning such as `'search'`, or an icon component. The icon slot takes precedence."
               },
               {
                 "name": "`status`",
@@ -36972,7 +36972,7 @@
                 "name": "`startIcon`",
                 "type": "`IconName | Component`",
                 "default": "—",
-                "description": "显示在输入框前端的装饰图标：语义图标名（如 `'search'`）或图标组件。与 icon 插槽同时使用时，插槽优先。"
+                "description": "显示在输入框前端的装饰图标：内置含义（如 `'search'`）或图标组件。与 icon 插槽同时使用时，插槽优先。"
               },
               {
                 "name": "`status`",

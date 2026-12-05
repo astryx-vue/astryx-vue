@@ -373,6 +373,7 @@ onMounted(() => {
         ref="container"
         class="astryx-number-input" :class="[`size-${size}`, parts.controlClass()]" :style="parts.controlStyle()"
         :data-status="statusType"
+        :data-steppers="props.hasNumberSteppers || undefined"
         :data-disabled="isDisabled || undefined"
         :data-readonly="isReadOnly || undefined"
         @pointerup="focusFromContainer"
