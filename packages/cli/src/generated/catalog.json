@@ -11563,7 +11563,7 @@
                 "name": "`v-model`",
                 "type": "`string`",
                 "default": "—",
-                "description": "草稿内容。放在 `ChatComposer` 里时，不传就用外层那份草稿。"
+                "description": "草稿内容。放在 `ChatComposer` 里时，不传就用外层那份草稿。父级晚一步、按顺序提交每个发出的值时，草稿保持用户打的样子：和最早发出、父级还没提交的那个值相同的值算它的回声；其他任何值（比如父级自己的草稿）照常应用。"
               },
               {
                 "name": "`placeholder`",
