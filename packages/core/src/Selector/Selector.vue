@@ -22,6 +22,7 @@ import { useComponentMessages } from '../locale/context.js'
 import { selectorMessages } from '../locale/messages/selector.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import { assertOptionsArray } from '../selectors/assertOptions.js'
+import { holdKeysWhileListLoads } from '../selectors/heldOpenKeys.js'
 import { normalizeTriggerVariant } from '../selectors/triggerVariant.js'
 import { useSize } from '../SizeContext/SizeContext.js'
 import Spinner from '../Spinner/Spinner.vue'
@@ -153,7 +154,7 @@ const combobox = useCombobox({
   },
 })
 const { isKeyboardHighlight } = useKeyboardHighlight(combobox.activeIndex)
-const { isSheet, sheetOpen, popoverOpen, onSheetMotionComplete } = useSelectorSheet(() => props.presentation, combobox)
+const { isSheet, sheetOpen, popoverOpen, isListShown, onSheetMotionComplete } = useSelectorSheet(() => props.presentation, combobox, sheetSlot)
 
 const { position, teleportTarget } = usePositionedLayer({
   anchor: fieldRef,
@@ -280,7 +281,7 @@ const { onClick: onTriggerClick, onKeyDown: onTriggerKeyDown } = createTriggerAc
   canActivate: () => control.canActivate.value,
   toggle: () => combobox.toggle(),
   emitClick: event => emit('click', event),
-  onKeyDown: event => popup.onTriggerKeyDown(event),
+  onKeyDown: holdKeysWhileListLoads(() => ({ isOpen: combobox.isOpen.value, isListShown: isListShown.value, isGrid: popup.gridMode.value }), event => popup.onTriggerKeyDown(event)),
 })
 const { gridMode, actionGrid, popupKind } = popup
 
@@ -431,7 +432,7 @@ const listboxStyle = useListboxStyle({ fieldRef, isOpen: combobox.isOpen, isShee
     </LazyBottomSheet>
     <Teleport :to="(isSheet && sheetSlot) ? sheetSlot : teleportTarget">
       <div
-        v-show="combobox.isOpen.value && (!isSheet || sheetSlot != null)"
+        v-show="isListShown"
         :id="listboxId"
         ref="listboxRef"
         :role="showEmpty ? 'group' : gridMode ? 'grid' : 'listbox'"

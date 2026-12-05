@@ -25,6 +25,7 @@ import { multiSelectorMessages } from '../locale/messages/multi-selector.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import { bindListboxEscape } from '../Selector/selectorEscape.js'
 import { useSelectorSheet } from '../Selector/useSelectorSheet.js'
+import { holdKeysWhileListLoads } from '../selectors/heldOpenKeys.js'
 import { normalizeTriggerVariant } from '../selectors/triggerVariant.js'
 import { useSize } from '../SizeContext/SizeContext.js'
 import Spinner from '../Spinner/Spinner.vue'
@@ -160,7 +161,7 @@ const hiddenCarrierValues = computed(() => control.isDisabled.value ? [] : selec
 trackInteractionModality()
 const searchKeyboardFocus = ref(false)
 const sheetSlot = useTemplateRef<HTMLElement>('sheetSlot')
-const { isSheet, sheetOpen, popoverOpen, onSheetMotionComplete } = useSelectorSheet(() => props.presentation, combobox)
+const { isSheet, sheetOpen, popoverOpen, isListShown, onSheetMotionComplete } = useSelectorSheet(() => props.presentation, combobox, sheetSlot)
 const listboxTarget = computed(() => isSheet.value && sheetSlot.value ? sheetSlot.value : 'body')
 
 function onSearchFocus(): void {
@@ -229,10 +230,12 @@ function onTriggerFocus(event: FocusEvent): void {
   disabledTooltip.onFocus(event)
 }
 
+const onHeldMenuKeyDown = holdKeysWhileListLoads(() => ({ isOpen: combobox.isOpen.value, isListShown: isListShown.value, isGrid: menu.gridMode.value }), menu.onKeyDown)
+
 function onTriggerKeyDown(event: KeyboardEvent): void {
   if (consumeWhileDisabled(event, control.isDisabled.value))
     return
-  menu.onKeyDown(event)
+  onHeldMenuKeyDown(event)
   if (!event.defaultPrevented)
     emit('keydown', event)
 }
@@ -418,7 +421,7 @@ defineExpose({
   </LazyBottomSheet>
   <Teleport :to="listboxTarget">
     <div
-      v-show="combobox.isOpen.value && (!isSheet || sheetSlot != null)"
+      v-show="isListShown"
       :id="listboxId"
       ref="listboxRef"
       class="astryx-multi-selector-listbox astryx-layer"
