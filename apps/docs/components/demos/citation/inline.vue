@@ -21,7 +21,7 @@ import { Text } from '@astryx-vue/core/Text'
       TypeScript adds static types to JavaScript for safer refactoring<Citation
         :number="3"
         variant="label"
-        :source="{ title: 'TypeScript Documentation', url: 'https://www.typescriptlang.org', icon: 'https://www.typescriptlang.org/favicon-32x32.png' }"
+        :source="{ title: 'TypeScript Documentation', url: 'https://www.typescriptlang.org', icon: 'i-heroicons-book-open' }"
       />.
     </Text>
   </Stack>

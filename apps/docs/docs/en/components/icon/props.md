@@ -68,10 +68,11 @@ footer: false
 <tr><td><code>stop</code></td><td><code>lucide:square</code></td></tr>
 <tr><td><code>microphone</code></td><td><code>lucide:mic</code></td></tr>
 <tr><td><code>image</code></td><td><code>lucide:image</code></td></tr>
+<tr><td><code>drag</code></td><td><code>lucide:grip-vertical</code></td></tr>
 </tbody></table>
 </div>
 
-These are the **shared names**. Every component draws from the same set. The `IconRegistry` type describes a complete registry that draws every shared name, and `upload` is required like the rest. A theme that supplies a whole icon set must give `upload` its own upload drawing instead of reusing `arrowUp`. Redrawing `upload` leaves the `arrowUp` used by sortable tables and the send button alone.
+These are the **shared names**. Every component draws from the same set. The `IconRegistry` type describes a complete registry that draws every shared name, and `upload` is required like the rest. A theme that supplies a whole icon set must give `upload` its own upload drawing instead of reusing `arrowUp`. Redrawing `upload` leaves the `arrowUp` used by sortable tables and the send button alone. `drag` (a six-dot grip for reorder handles) is the one shared name a complete registry may still omit, so registries written before it existed keep compiling; an omitted `drag` keeps the default drawing.
 
 An icon that only one component draws does not become a shared name. It gets a namespaced key, `component:role`, typed as `NamespacedIconName`. There is one today:
 

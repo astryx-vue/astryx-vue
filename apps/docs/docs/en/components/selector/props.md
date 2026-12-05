@@ -12,11 +12,11 @@ footer: false
     <thead><tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
     <tbody>
       <tr><td><code>modelValue</code></td><td><code>string | number | null</code></td><td><code>null</code></td><td>Selected value.</td></tr>
-      <tr><td><code>options</code></td><td><code>SelectorOption[]</code></td><td>Required</td><td>Options. An <code>action</code> on any item latches the popup into a two-column grid. Activating the action does not change the selection.</td></tr>
+      <tr><td><code>options</code></td><td><code>SelectorEntry[]</code></td><td>Required</td><td>Options: <code>SelectorOption</code> objects, strings, or <code>{ type: 'section', title, options }</code> groups. An <code>action</code> on any item latches the popup into a two-column grid. Activating the action does not change the selection.</td></tr>
       <tr><td><code>placeholder</code></td><td><code>string</code></td><td><code>Select…</code> / <code>请选择</code></td><td>Placeholder text. English by default; Chinese when <code>zh-CN</code> is provided.</td></tr>
       <tr><td><code>searchable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Whether to support search.</td></tr>
       <tr><td><code>clearable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Whether clearable.</td></tr>
-      <tr><td><code>hasClear</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Shows a clear button when a value is selected. The clear also passes <code>null</code> to <code>change</code>. <code>clearable</code> is the older name; either one turns it on.</td></tr>
+      <tr><td><code>hasClear</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Shows a clear button when a value is selected. The clear also passes <code>null</code> to <code>change</code>. A keyboard clear returns focus to the trigger; a pointer press leaves focus where it was. <code>clearable</code> is the older name; either one turns it on.</td></tr>
       <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Whether disabled.</td></tr>
       <tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>Why the field is disabled. With <code>disabled</code>, hovering or keyboard focus shows a tooltip and the trigger stays focusable through <code>aria-disabled</code>; it still cannot open the list. Do not wrap a disabled selector in a tooltip: it would swallow the hover. <code>disabledReason</code> is the older name.</td></tr>
       <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>Size.</td></tr>

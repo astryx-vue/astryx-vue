@@ -56,3 +56,17 @@ export function add(first: number, second: number): number {
 export function multiply(first: number, second: number): number {
   return Number((first * second).toFixed(Math.min(20, precision(first) + precision(second))))
 }
+
+/**
+ * The character count of the longest text a value shows, for the text value's
+ * reserved width. Up to 200 steps every value is formatted; above that, the
+ * ends and the values one step in from them. `max` counts too: the end shows
+ * it even off the step grid.
+ */
+export function longestValueText(min: number, max: number, step: number, format: (value: number) => string): number {
+  const count = step > 0 && max > min ? Math.floor((max - min) / step) : 0
+  const shown = count <= 200
+    ? Array.from({ length: count + 1 }, (_, index) => min + index * step)
+    : [min, min + step, max - step]
+  return Math.max(format(max).length, ...shown.map(value => format(clamp(snap(value, min, step), min, max)).length))
+}

@@ -24,6 +24,17 @@ export const UNPORTED_KEYS = {
   '@astryx.markdownHeadingLinks.copyFailed': 'Markdown 标题没有复制链接按钮，复制失败的提示还没有用处',
   '@astryx.comments.errorAnnouncement': 'lab Comments 错误横幅通过共用播报通道读出还没移植',
   '@astryx.textArea.counter': 'Vue 版 TextArea 计数直接按当前语言的数字格式写成「已输入/上限」，没有要翻译的文字',
+  '@astryx.tour.skip': 'lab Tour 还没有提前结束导览的「跳过」按钮（上游随步骤数据化的 Tour 一起加的）',
+  '@astryx.slider.rangeValue': 'Slider 范围值文字目录化归表单控件的同步任务（上游 35bda7f8f 的 Slider 部分），现在仍按「起 – 止」拼接',
+  ...keys('@astryx.dateRangeInput.', [
+    'triggerLabel',
+    'rangeValue',
+  ], 'DateRangeInput 触发器名称和所选区间的目录化归日期控件的同步任务（上游 35bda7f8f 的 DateRangeInput 部分）'),
+  ...keys('@astryx.powersearch.valueOnlyMatch.', [
+    'text',
+    'value',
+    'more',
+  ], 'PowerSearch 的「只按值匹配」联想（上游 9064cbb97）还没移植'),
   ...keys('@astryx.dateInput.', [
     'nonexistentDate',
     'outOfRangeDate',

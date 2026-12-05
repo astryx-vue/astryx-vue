@@ -128,7 +128,8 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    border-radius: var(--astryx-radius-full, 9999px);
+    /* 和单选框的圆点一样，在任何主题下都是圆的，不跟圆角令牌走。 */
+    border-radius: 50%;
     background: var(--astryx-color-accent);
     color: var(--astryx-color-on-accent);
   }

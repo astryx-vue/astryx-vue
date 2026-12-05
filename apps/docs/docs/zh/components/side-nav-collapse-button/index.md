@@ -11,9 +11,9 @@ import { sideNavCollapseButtonBasic } from '../../../../components/demos/side-na
 
 ## 使用方法
 
-侧边导航的收起开关。放在 `SideNav` 里面时，它自己就能找到收起状态；放在外面时，要用 `v-model:is-collapsed` 或者 `collapsible`（`{ isCollapsed, onCollapsedChange }`，同一个对象也交给侧栏）和侧栏绑同一个值，两边才一致。默认是一个只有图标的幽灵按钮。
+侧边导航的收起开关。放在 `SideNav` 里面时，它自己就能找到收起状态；放在外面时，要用 `v-model:is-collapsed` 或者 `collapsible`（`{ isCollapsed, onCollapsedChange }`，同一个对象也交给侧栏）和侧栏绑同一个值，两边才一致。它是一个只有图标的幽灵按钮，名字是它的动作，或者 `label`。
 
-`label` 一传，方形的图标按钮就变成带文字的按钮。不传时，文字跟着状态在「展开侧栏」和「收起侧栏」之间切换，读屏读到的就是这句话。
+`label` 是这个只有图标的按钮给读屏的名字，两种状态都用它，不显示成文字。不传时，名字跟着状态在「展开侧栏」和「收起侧栏」之间切换。
 
 ```ts
 import { SideNavCollapseButton } from '@astryx-vue/core/SideNav'

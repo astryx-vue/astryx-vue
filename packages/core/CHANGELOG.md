@@ -1,5 +1,107 @@
 # @astryx-vue/core
 
+## 0.47.1
+
+### Patch Changes
+
+- [#720](https://github.com/astryx-vue/astryx-vue/pull/720) [`1a51df4`](https://github.com/astryx-vue/astryx-vue/commit/1a51df4625d15212ebe118abcaa018b882fcb22d) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - PowerSearch 标签的值按当前语言写：多项按语言的列表格式连接（德语 "a, b und c"），相对日期显示成选项文字（「3 天前」）而不是存下的 `3d_ago`，`formatFilterValue` 同样；ProgressBar 默认的百分比按语言写（土耳其语 `%45`）；`getLocaleDirection` 在没有 `Intl.Locale` 文字信息的引擎里按语言最可能用的文字判断方向。
+
+## 0.47.0
+
+### Minor Changes
+
+- [#716](https://github.com/astryx-vue/astryx-vue/pull/716) [`65f4624`](https://github.com/astryx-vue/astryx-vue/commit/65f4624313f531d507a965b83e2ba67492cb5b7a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 文案目录跟进上游 v0.7.18：越南语译文补全；Thumbnail 的「标签 — 图片描述」、lab CommentComposer 斜杠菜单两行、lab Tour 的按钮与进度改由当前语言的文案给出（新增 `tourMessages`）；lab ListInput 不传 `itemName` 时用翻译好的名词，空状态不再给名词加复数词尾或冠词；图表提示框和隐藏数据表把空值读作「无数据」。
+
+## 0.46.4
+
+### Patch Changes
+
+- [#721](https://github.com/astryx-vue/astryx-vue/pull/721) [`35fe6db`](https://github.com/astryx-vue/astryx-vue/commit/35fe6db829c623a4cf7112aa9ff4334b8c884e14) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 基础输入框跟进上游 v0.7.18：数字输入框、输入框组和文件输入框在大字号下随文字长高（文件输入框的提示在边框里换行），细指针下清除按钮的点击目标长到 24px 且不朝文字那边长；图标属性的文档改说“内置含义”。
+
+## 0.46.3
+
+### Patch Changes
+
+- [#718](https://github.com/astryx-vue/astryx-vue/pull/718) [`68b5ef8`](https://github.com/astryx-vue/astryx-vue/commit/68b5ef8e31def6e89fd99a8222433011887923f9) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 勾选与开关跟进上游 v0.7.18：滑块的文字值按最长的值留宽、范围值走语言文案，禁用的滑块和整组禁用的单选项都留在 Tab 顺序里；分段控件随大字号长高、禁用时不运行调用方的事件处理，挂载时不量布局；开关挂载时不读计算样式，主题减少动效时开关直接到位。
+
+## 0.46.2
+
+### Patch Changes
+
+- [#714](https://github.com/astryx-vue/astryx-vue/pull/714) [`6d0534a`](https://github.com/astryx-vue/astryx-vue/commit/6d0534a7792e5bac748082a0c02bcf6112e23ba0) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 输入框、选择器、InputGroup 前后缀以及未选中的复选框和单选框改用新的 `--astryx-color-border-control` 描边，在页面表面、底色和卡片上都达到 3:1 对比度，每个主题包都设了自己的值，`defineTheme({ color })` 也会推出一个；Neutral 主题的 SegmentedControl 选项在大字号下会随文字行高长高。
+
+## 0.46.1
+
+### Patch Changes
+
+- [#712](https://github.com/astryx-vue/astryx-vue/pull/712) [`147964e`](https://github.com/astryx-vue/astryx-vue/commit/147964ec9ebb669a8488e614a04afe39fe284c9e) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 写了 Core 颜色 token 的嵌套 Theme 不再混用外层主题的颜色：没写的颜色取 Core 自己的值并跟随它自己的明暗模式，外层的代码高亮配色也在这里停下；主题给 Text 的 `size` 写的字号（含 `@light`/`@dark` 和自适应规则里写的）在主题改了类型样式、在后面的自适应块和媒体表面里都不再被 Core 的字号盖掉。
+
+## 0.46.0
+
+### Minor Changes
+
+- [#708](https://github.com/astryx-vue/astryx-vue/pull/708) [`f6214e2`](https://github.com/astryx-vue/astryx-vue/commit/f6214e2d244073c5ff7874923dde2638a4ff5c49) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 主题的 `motion` 新增 `reducedMotion` 选项：设为 `'always'` 时主题里所有人都按减少动态效果呈现，对话框、抽屉、Toast、共享动效类、流式文字和聊天滚动都会跟着收起动画，嵌套主题取消不了外层的设置。
+
+## 0.45.3
+
+### Patch Changes
+
+- [#713](https://github.com/astryx-vue/astryx-vue/pull/713) [`ef0f3d2`](https://github.com/astryx-vue/astryx-vue/commit/ef0f3d2d4f957262e46599f792a0f48453f37e34) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ChatComposerInput 载入或回溯（ArrowUp、ArrowDown）草稿时，会用触发器的 `deserialize` 把草稿里按空白分开的整词还原成芯片；返回的令牌值必须和原词一致，含空白的值仍是普通文字，草稿的序列化结果不变。
+
+## 0.45.2
+
+### Patch Changes
+
+- [#710](https://github.com/astryx-vue/astryx-vue/pull/710) [`27d1377`](https://github.com/astryx-vue/astryx-vue/commit/27d13774677311b088b9b17582d121446ce63457) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - DropdownMenu、ContextMenu：抽屉视图展开时只有这一层是菜单；返回行里的上一级名字保持自己的书写方向；展开着的子菜单从菜单里消失时回到还在的那一层；子菜单的箭头、打开键和飞出的一侧跟着触发处最近的 `dir`，挂到页面外层的菜单也带上这个方向。强制配色下菜单的边改成画在盒子里面的 1px 轮廓，贴着视口上限的菜单照样留出空隙，键盘聚焦在菜单本身时换成焦点环。
+
+## 0.45.1
+
+### Patch Changes
+
+- [#707](https://github.com/astryx-vue/astryx-vue/pull/707) [`274f610`](https://github.com/astryx-vue/astryx-vue/commit/274f610062114e0a254ad3fdd9adc62634cd85d2) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 菜单各行的 `icon` 说明改为可以传内置含义（如 `'search'`）、CSS 图标类或图标库里任意 SVG 组件；`isMenuOpen` 说明补上底部面板呈现时挂载即打开也会把焦点移进去。
+
+## 0.45.0
+
+### Minor Changes
+
+- [#709](https://github.com/astryx-vue/astryx-vue/pull/709) [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - MultiSelector 新增 `labelTooltip`；用 `trigger` 插槽的自制控件在只读时以只读的 combobox 出现，带字段名称和隐藏的「只读」说明，不再声称有弹出面板。
+
+### Patch Changes
+
+- [#709](https://github.com/astryx-vue/astryx-vue/pull/709) [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Selector 用键盘清除后焦点回到触发器，指针按清除按钮不再抢走焦点；主题对所有人减少动效时，Selector、MultiSelector、ComplexSelector 的箭头直接转到位。
+
+- [#709](https://github.com/astryx-vue/astryx-vue/pull/709) [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Selector 和 MultiSelector 没有可显示的选项时，弹出层改为以标签命名的 group，空状态文字作为它的内容，不再是一个空的 listbox。
+
+- [#709](https://github.com/astryx-vue/astryx-vue/pull/709) [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - MultiSelector 触发器的高度和行高与 Selector 一致，文字放大时随之长高而不是被裁掉；ghost、secondary 触发器的行高不再封顶，`+N` 计数按数字格式显示。
+
+## 0.44.2
+
+### Patch Changes
+
+- [#706](https://github.com/astryx-vue/astryx-vue/pull/706) [`3af9f09`](https://github.com/astryx-vue/astryx-vue/commit/3af9f09ad4f90e608140ccab6eee816f29e2a037) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Typeahead、Tokenizer 和 PowerSearch 里刚打的字还没搜出结果时，按回车不再选中上一个查询留下的高亮项。
+
+## 0.44.1
+
+### Patch Changes
+
+- [#703](https://github.com/astryx-vue/astryx-vue/pull/703) [`d5a7844`](https://github.com/astryx-vue/astryx-vue/commit/d5a7844e40b5d1b1cbd18d1d34eaf9ce60e57c94) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - AppShell 和 TopNav 的窄屏抽屉改为按需加载：第一次悬停、聚焦或按下菜单按钮，或第一次打开时才加载抽屉代码，一直不打开抽屉的页面不再带上它；加载失败时这次打开会撤回，下次打开重新加载。
+
+## 0.44.0
+
+### Minor Changes
+
+- [#701](https://github.com/astryx-vue/astryx-vue/pull/701) [`7f8df3a`](https://github.com/astryx-vue/astryx-vue/commit/7f8df3a735ee9336d78ba5f950c00ec706e30075) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - SideNavItem 的对象形式 `collapsible` 新增 `onCollapsedChange`，配合 `isCollapsed` 受控展开和折叠下级。
+
+### Patch Changes
+
+- [#701](https://github.com/astryx-vue/astryx-vue/pull/701) [`7f8df3a`](https://github.com/astryx-vue/astryx-vue/commit/7f8df3a735ee9336d78ba5f950c00ec706e30075) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - SideNav 跟进上游：展开的下级分组里长标签截短、不再把分组撑出侧栏；收起轨道上带下级的项在键盘聚焦时显示名字提示，调用方的属性和监听落在它的按钮上；SideNavSection 标题藏起时 `end` 内容变为惰性；SideNavHeading 的属性在各种形态下都落到标题自己的根上，带菜单时点击或悬停链接和末端内容不再开关菜单，盖在原位的菜单按间距令牌对齐；SideNavCollapseButton 传了 `label` 也只显示图标，`label` 只作无障碍名称。
+
+## 0.43.6
+
+### Patch Changes
+
+- [#700](https://github.com/astryx-vue/astryx-vue/pull/700) [`98edef3`](https://github.com/astryx-vue/astryx-vue/commit/98edef37199eef5a125fbcc277ff45b11c48fb8b) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 导航组件跟进上游：标题菜单项键盘聚焦时画焦点环；Pagination 同时给了 `totalPages` 和条目数时页数以 `totalPages` 为准，圆点在触屏上热区更大、换页时底色渐变且减少动效时不渐变；TopNav 手机条上截短的拉丁标题在右到左页面保留开头；侧栏、顶栏、标签菜单的箭头和手机抽屉在主题对所有人减少动效时直接落位，抽屉关闭也不再等滑出；TabList 挂载时不再读布局，选中标签在首次尺寸通知时露出；NavIcon 在任何主题下都是圆形。
+
 ## 0.43.5
 
 ### Patch Changes

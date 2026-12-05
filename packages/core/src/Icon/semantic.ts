@@ -44,6 +44,7 @@ export const defaultSemanticIcons = {
   stop: 'lucide:square',
   microphone: 'lucide:mic',
   image: 'lucide:image',
+  drag: 'lucide:grip-vertical',
 } as const satisfies IconRegistry
 
 export type SemanticIconMap = Readonly<Record<string, string>>

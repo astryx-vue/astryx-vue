@@ -58,5 +58,6 @@ A progress bar has no focusable element, so screen reader users rely on the ARIA
 - The current progress is described by `aria-valuenow`, which is also set automatically.
 - When `label` is provided, the label is linked to the track through `aria-labelledby`.
 - When `description` is provided, the description is linked to the track through `aria-describedby`.
+- The value text (`aria-valuetext`) is what screen readers read. Pass `valueText` or `formatValueLabel` when a percentage would mislead, such as "3 of 5 files".
 
 When `isIndeterminate` is true the progress is unknown, so the component removes `aria-valuenow` and screen readers announce the bar without a specific value.

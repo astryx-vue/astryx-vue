@@ -60,7 +60,7 @@ export interface ListInputProps<T> {
   /** 点「添加」时造一条新记录。 */
   createItem: () => T
   columns: ListInputColumn<T>[]
-  /** 操作名和播报里用的单数名词。 */
+  /** 一条记录的单数名词，用在操作名和播报里。不传时用当前语言翻译好的「item」（中文是「条目」）。 */
   itemName?: string
   /** 整个列表的校验状态。 */
   status?: { type: 'error' | 'warning' | 'success', message?: string }

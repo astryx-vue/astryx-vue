@@ -17,13 +17,13 @@ footer: false
 <tr><td><code>step</code></td><td><code>number</code></td><td>1</td><td>每步的增量。必须大于 0。</td></tr>
 <tr><td><code>minStepsBetweenThumbs</code></td><td><code>number</code></td><td>0</td><td>区间两个滑块之间的最小步数。</td></tr>
 <tr><td><code>orientation</code></td><td><code>&#x27;horizontal&#x27; | &#x27;vertical&#x27;</code></td><td>horizontal</td><td>滑动方向。</td></tr>
-<tr><td><code>valueDisplay</code></td><td><code>&#x27;tooltip&#x27; | &#x27;text&#x27; | &#x27;none&#x27;</code></td><td>tooltip</td><td>数值的显示方式。</td></tr>
+<tr><td><code>valueDisplay</code></td><td><code>&#x27;tooltip&#x27; | &#x27;text&#x27; | &#x27;none&#x27;</code></td><td>tooltip</td><td>数值的显示方式。<code>text</code> 按最长的值预留宽度，数值变化时轨道长度不变。</td></tr>
 <tr><td><code>formatValue</code></td><td><code>(value: number) =&gt; string</code></td><td>—</td><td>格式化显示值和无障碍数值文本。</td></tr>
 <tr><td><code>marks</code></td><td><code>SliderMark[]</code></td><td>—</td><td>刻度列表。每项包含 value 和可选的 label。</td></tr>
 <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>标签下方的说明。</td></tr>
 <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td>false</td><td>隐藏视觉标签。保留无障碍名称。</td></tr>
-<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td>false</td><td>阻止修改。不提交表单值。</td></tr>
-<tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>禁用原因。提供原因时，禁用滑块仍可聚焦。</td></tr>
+<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td>false</td><td>阻止修改。不提交表单值。滑块拇指通过 <code>aria-disabled</code> 保持可聚焦。</td></tr>
+<tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>禁用原因。在悬停和键盘聚焦时以提示显示，并用它描述滑块。无论是否提供原因，禁用的滑块都保持可聚焦。</td></tr>
 <tr><td><code>isRequired</code></td><td><code>boolean</code></td><td>false</td><td>显示必填提示。不会执行原生必填校验。</td></tr>
 <tr><td><code>isOptional</code></td><td><code>boolean</code></td><td>false</td><td>显示可选提示。优先于 isRequired。</td></tr>
 <tr><td><code>requiredLabel</code></td><td><code>string</code></td><td>Required</td><td>必填提示文本。默认值随当前语言变化。</td></tr>
@@ -46,8 +46,8 @@ footer: false
 ## 事件
 
 - `update:modelValue(value)`：更新单值或区间。
-- `change(value)`：数值改变时触发。
-- `changeEnd(value)`：拖动结束、指针取消或键盘调整结束时触发。
+- `change(value)`：值每走一步都触发：指针拖动和手指惯性滑动过程中，鼠标按下轨道时立即触发，手指或触控笔轻点轨道时在抬起后触发，以及每次键盘步进时。
+- `changeEnd(value)`：一次交互结束时最多触发一次，通常在指针释放时（手指的惯性滑动或轻点轨道后的弹簧停稳之后）或一次键盘步进完成时。没有设置值就结束的交互可能不触发。
 
 键盘每次有效按键都触发 `changeEnd`。
 到达边界后，值不变时不触发 `change`。
