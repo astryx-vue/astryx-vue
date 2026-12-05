@@ -50,6 +50,15 @@ export interface PowerSearchMessages {
     labelValue: (label: string, value: string) => string
   }
   operators: PowerSearchOperatorMessages
+  /** 只打值、不带字段名时的联想行：语言可以调换各部分的顺序。 */
+  valueOnlyMatch: {
+    /** 在文字字段里搜打的文字，例如「Title contains "partner"」。 */
+    text: (field: string, operator: string, value: string) => string
+    /** 匹配打的文字的一个值，例如「Genre is Fiction」。 */
+    value: (field: string, operator: string, value: string) => string
+    /** 字段还有更多匹配时最后一行，选它打开这个字段的值编辑器，例如「More Owner matching 'jane'」。 */
+    more: (field: string, text: string) => string
+  }
   editor: {
     field: string
     operator: string
@@ -150,6 +159,11 @@ export const powerSearchMessages: Record<AstryxLocale, PowerSearchMessages> = {
       labelValue: (label, value) => `${label} ${value}`,
     },
     operators: operatorsEn,
+    valueOnlyMatch: {
+      text: (field, operator, value) => `${field} ${operator} "${value}"`,
+      value: (field, operator, value) => `${field} ${operator} ${value}`,
+      more: (field, text) => `More ${field} matching '${text}'`,
+    },
     editor: {
       field: 'Field',
       operator: 'Operator',
@@ -199,6 +213,11 @@ export const powerSearchMessages: Record<AstryxLocale, PowerSearchMessages> = {
       labelValue: (label, value) => `${label} ${value}`,
     },
     operators: operatorsZh,
+    valueOnlyMatch: {
+      text: (field, operator, value) => `${field} ${operator}“${value}”`,
+      value: (field, operator, value) => `${field} ${operator} ${value}`,
+      more: (field, text) => `更多匹配“${text}”的${field}`,
+    },
     editor: {
       field: '字段',
       operator: '运算符',

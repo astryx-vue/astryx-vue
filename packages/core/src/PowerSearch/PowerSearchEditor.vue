@@ -7,6 +7,7 @@ import { devPropError, isDevBuild } from '../composables/internal/devBuild.js'
 import { useComponentMessages } from '../locale/context.js'
 import { powerSearchMessages } from '../locale/messages/power-search.js'
 import Selector from '../Selector/Selector.vue'
+import { injectOpeningQuery, provideOpeningQuery } from '../Typeahead/openingQuery.js'
 import { completePowerSearchFilter } from './complete.js'
 import { createPowerSearchLookup } from './config.js'
 import { resolveOperatorLabel } from './operators.js'
@@ -37,6 +38,10 @@ const root = useTemplateRef<HTMLElement>('root')
 const valueRoot = useTemplateRef<HTMLElement>('valueRoot')
 const fieldKey = ref(props.filter.field)
 const operatorKey = ref(props.filter.operator ?? lookup.value.getDefaultOperator(props.filter.field)?.key ?? '')
+// 打开时的查询只交给打开时的字段和运算符的值输入；换了字段或运算符就不再给。
+const openingQuery = injectOpeningQuery()
+const openedWith = `${fieldKey.value}:${operatorKey.value}`
+provideOpeningQuery(() => `${fieldKey.value}:${operatorKey.value}` === openedWith ? openingQuery : null)
 const draft = ref<FilterValue | undefined>(props.filter.value?.type === 'nested' ? undefined : props.filter.value)
 const children = ref<EditableFilter[]>(props.filter.value?.type === 'nested' ? [...props.filter.value.value] : [])
 

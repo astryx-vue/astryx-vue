@@ -2,7 +2,7 @@
 import type { SearchableItem } from '../composables/useAsyncSource.js'
 import type { PowerSearchMessages } from '../locale/messages/power-search.js'
 import type { NumberInputCommitDecision } from '../NumberInput/numberInputCommit.js'
-import type { DateTimeRange, FilterValue, OperatorValue, PowerSearchEntity } from './types.js'
+import type { DateTimeRange, FilterValue, OperatorValue } from './types.js'
 import { computed, ref } from 'vue'
 import Calendar from '../Calendar/Calendar.vue'
 import { createStaticSource } from '../composables/useAsyncSource.js'
@@ -22,6 +22,7 @@ import Typeahead from '../Typeahead/Typeahead.vue'
 import { dateTimeLocalToUnix, rangePartToIso, unixToDateTimeLocal } from './dates.js'
 import { absoluteRange, isDateOnlyOperator, pickerDateToUnix, pickerRangeToRange, rangeToPickerRange, resolveDateZone, unixToPickerDate } from './dateZone.js'
 import { buildRelativeDateOptions } from './relativeDates.js'
+import { entityListValueOf, stringListValueOf } from './searchItemValues.js'
 
 /**
  * 一个条件的值输入。`presentation="bottom-sheet"` 是触屏底部弹层的值那一步：里面的 Tokenizer 也用
@@ -162,18 +163,11 @@ const stringCreatable = computed(() => {
 })
 
 function commitStringList(items: readonly SearchableItem[]): void {
-  changeOrUnstage({ type: 'string_list', value: items.map(item => item.label) }, items.length === 0)
+  changeOrUnstage(stringListValueOf(items), items.length === 0)
 }
 
 function commitEntities(items: readonly SearchableItem[]): void {
-  const entities: PowerSearchEntity[] = items.map(item => ({
-    id: item.id,
-    label: item.label,
-    photo: typeof item.auxiliaryData === 'object' && item.auxiliaryData && 'photo' in item.auxiliaryData
-      ? String((item.auxiliaryData as { photo?: string }).photo ?? '')
-      : undefined,
-  }))
-  changeOrUnstage({ type: 'entity_list', value: entities }, entities.length === 0)
+  changeOrUnstage(entityListValueOf(items), items.length === 0)
 }
 
 function onPaste(event: ClipboardEvent): void {
