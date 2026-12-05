@@ -38,8 +38,9 @@ const label = computed(() => {
     return props.label
   return collapsed.value ? messages.value.nav.expandSidebar : messages.value.nav.collapseSidebar
 })
-/** A visible label turns the icon-only square into a text button. */
-const hasVisibleLabel = computed(() => Boolean(props.label))
+
+/** 按钮读外层 SideNav 时指向那条侧栏；用自己的 `collapsible` 配置时不知道是哪条，不写。 */
+const railId = computed(() => controlled.value != null ? undefined : collapse.navId || undefined)
 
 function onClick(): void {
   if (controlled.value != null)
@@ -57,10 +58,10 @@ function onClick(): void {
     class="astryx-side-nav-collapse"
     :label="label"
     :size="size"
-    :is-icon-only="!hasVisibleLabel"
+    is-icon-only
     variant="ghost"
     :aria-expanded="collapsed ? 'false' : 'true'"
-    :aria-controls="collapse.navId || undefined"
+    :aria-controls="railId"
     @click="onClick"
   >
     <template #icon>

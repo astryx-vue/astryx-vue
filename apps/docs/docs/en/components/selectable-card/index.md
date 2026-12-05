@@ -50,5 +50,5 @@ Use `SelectableCard` for multi-select choices, such as filter chips, feature add
 
 ## Examples
 
-<DemoExample :demo="selectableCardElevated" description="Starter and Pro sit on a low shadow. The selection ring layers on top." locale="en" title="Elevated" />
+<DemoExample :demo="selectableCardElevated" description="Email updates and Weekly digest sit on a low shadow, each toggling on its own. The selection ring layers on top." locale="en" title="Elevated" />
 <DemoExample :demo="selectableCardColors" description="React, TypeScript, Node.js, Python, Rust, and Go. Each card keeps its own color, and more than one can be selected." locale="en" title="Multi-select" />

@@ -1,14 +1,20 @@
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import BreadcrumbItem from '../Breadcrumbs/BreadcrumbItem.vue'
 import Breadcrumbs from '../Breadcrumbs/Breadcrumbs.vue'
+import { loadMobileNavDrawer } from '../MobileNav/lazyMobileNav.js'
 import MobileNav from '../MobileNav/MobileNav.vue'
 import SideNav from '../SideNav/SideNav.vue'
 import SideNavItem from '../SideNav/SideNavItem.vue'
 import TopNav from '../TopNav/TopNav.vue'
 import TopNavItem from '../TopNav/TopNavItem.vue'
 import AppShell from './AppShell.vue'
+
+// 抽屉按需加载：先加载好，测试里一打开就有。
+beforeAll(async () => {
+  await loadMobileNavDrawer()
+})
 
 function stubPhone(): void {
   vi.stubGlobal('matchMedia', vi.fn(() => ({
