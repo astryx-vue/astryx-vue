@@ -33,6 +33,24 @@ describe('a theme that reduces motion for everyone', () => {
     expect(ruleFor('collapsible.css', ':where([data-astryx-reduced-motion]) .astryx-collapsible-chevron')).toContain('transition: none')
   })
 
+  it('turns a banner\'s chevron at once', () => {
+    expect(ruleFor('banner.css', ':where([data-astryx-reduced-motion]) .astryx-banner-chevron')).toContain('transition: none')
+  })
+
+  it('lands a progress bar\'s fill at once and pulses an indeterminate bar in place', () => {
+    expect(ruleFor('progress-bar.css', ':where([data-astryx-reduced-motion]) .astryx-progress-bar-fill {')).toContain('transition: none')
+    const pulse = ruleFor('progress-bar.css', ':where([data-astryx-reduced-motion]) .astryx-progress-bar[data-indeterminate=\'true\'] .astryx-progress-bar-fill,')
+    expect(pulse).toContain('animation-name: astryx-progress-bar-pulse')
+    expect(pulse).toContain('transform: none')
+  })
+
+  it('fills a stepper\'s connectors at once', () => {
+    const rule = ruleFor('stepper.css', ':where([data-astryx-reduced-motion]) button.astryx-step-control,')
+    expect(rule).toContain('.astryx-step-connector::before')
+    expect(rule).toContain('transition-duration: 0s')
+    expect(rule).toContain('transition-delay: 0s')
+  })
+
   it('shows, colors and moves a resize grip at once', () => {
     expect(ruleFor('resize-handle.css', ':where([data-astryx-reduced-motion]) .astryx-resize-handle-pill')).toContain('transition-duration: 0s')
   })

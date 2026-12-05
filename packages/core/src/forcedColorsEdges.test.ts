@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 const FORCED_COLORS = '@media (forced-colors: active) {'
 const LAST_MEMBER = ':nth-last-child(1 of :not([popover], template, dialog))'
+const LAST_RENDERED_MEMBER = ':nth-last-child(1 of :not([popover], template, dialog, [hidden]))'
 
 function css(name: string): string {
   return readFileSync(resolve(process.cwd(), `packages/core/styles/${name}`), 'utf8')
@@ -66,12 +67,13 @@ describe('forced-colors edges', () => {
     expect(declarationsFor(rules, '.astryx-button[data-variant=\'ghost\'] {')).toContain('border: 0')
   })
 
-  it('leaves one seam between grouped buttons and keeps the group’s outer edge', () => {
+  it('leaves one seam between grouped buttons and keeps the group’s outer edge, closed on the last visible button before hidden followers', () => {
     const rules = forcedColorsRules('button-group.css')
-    expect(declarationsFor(rules, `.astryx-button-group[data-orientation='horizontal'] > .astryx-button:not(${LAST_MEMBER})`))
+    expect(declarationsFor(rules, `.astryx-button-group[data-orientation='horizontal'] > .astryx-button:not(${LAST_RENDERED_MEMBER})`))
       .toContain('border-inline-end-width: 0')
-    expect(declarationsFor(rules, `.astryx-button-group[data-orientation='vertical'] > .astryx-button:not(${LAST_MEMBER})`))
+    expect(declarationsFor(rules, `.astryx-button-group[data-orientation='vertical'] > .astryx-button:not(${LAST_RENDERED_MEMBER})`))
       .toContain('border-block-end-width: 0')
+    expect(rules).not.toContain(`.astryx-button:not(${LAST_MEMBER})`)
   })
 
   it('draws the popover surface\'s edge inside its box, so a capped popover keeps its gutters', () => {
