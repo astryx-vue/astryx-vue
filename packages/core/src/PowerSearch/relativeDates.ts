@@ -42,3 +42,12 @@ export function buildRelativeDateOptions(
   }
   return options
 }
+
+/** 存下的相对日期值（`3d_ago`）读作提供它的那个选项的文字（「3 天前」）；没有选项提供它时原样显示。 */
+export function relativeDateLabel(
+  operatorValue: Pick<DateRelativeOperatorValue, 'isPastAllowed' | 'isFutureAllowed'>,
+  value: string,
+  messages: PowerSearchSheetMessages,
+): string {
+  return buildRelativeDateOptions(operatorValue, messages).find(option => option.value === value)?.label ?? value
+}

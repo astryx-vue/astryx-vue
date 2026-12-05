@@ -28,6 +28,8 @@ To open the menu from outside, pass the handle object itself from script. A temp
 
 Arrow keys move the highlight. Enter and Space toggle the highlighted option. Space inside the search field still types. Enter creates the current text when nothing is highlighted. Escape closes the menu. When the menu is closed and the user is not searching, Backspace clears the selection.
 
+MultiSelector follows the WAI-ARIA APG [combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) with a multi-select listbox, or a grid once an option carries an action: ArrowDown on the trigger opens the list, the arrows move the highlight, Enter toggles an option and keeps the list open, and Escape closes it and returns focus to the trigger. Give it a `label` even when `isLabelHidden` hides it. With no option to show, the popup is a group named by the label, and the empty message is its content, since an empty listbox is not valid.
+
 ## Best Practices
 
 | Guideline | Practice |

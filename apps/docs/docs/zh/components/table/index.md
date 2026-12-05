@@ -9,6 +9,7 @@ footer: false
 import { Badge } from '@astryx-vue/core/Badge'
 import {
   tableColumnSettings,
+  tableCustomRow,
   tableExpansion,
   tableGridDividers,
   tableGrouped,
@@ -245,4 +246,11 @@ const filterPlugin = useTableFiltering(() => ({
   description="行首的标记说明这一行是成功、警告、错误，或者只是一个没有信号的圆点。"
   locale="zh"
   title="Table — 行状态"
+/>
+
+<DemoExample
+  :demo="tableCustomRow"
+  description="订单表里，已取消的订单渲染成一整行通栏的说明。这一行只有一个横跨全部列的 TableCell，其余订单每列一个单元格。"
+  locale="zh"
+  title="Table — 自定义行"
 />

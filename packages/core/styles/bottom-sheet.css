@@ -471,4 +471,14 @@
       transition-duration: var(--_sheet-scrim-duration, 0.01s);
     }
   }
+
+  /* 主题对所有人减少动效时一样：抽屉和叠放的位移几乎瞬间落定，过渡照样会结束。 */
+  :where([data-astryx-reduced-motion]) .astryx-bottom-sheet,
+  :where([data-astryx-reduced-motion]) .astryx-bottom-sheet-stack-motion {
+    transition-duration: 0.01s;
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-bottom-sheet-dialog--scrim::backdrop {
+    transition-duration: var(--_sheet-scrim-duration, 0.01s);
+  }
 }

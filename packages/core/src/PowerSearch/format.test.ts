@@ -1,7 +1,12 @@
+import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import { h } from 'vue'
+import InternationalizationProvider from '../InternationalizationProvider/InternationalizationProvider.vue'
+import { powerSearchSheetMessages } from '../locale/messages/power-search-sheet.js'
 import { powerSearchMessages } from '../locale/messages/power-search.js'
 import { characterCount } from '../utils/characters.js'
 import { formatFilterValue } from './format.js'
+import PowerSearchToken from './PowerSearchToken.vue'
 
 describe('formatFilterValue', () => {
   it('truncates by graphemes and counts the ellipsis toward the limit', () => {
@@ -42,5 +47,42 @@ describe('formatFilterValue date_absolute', () => {
     )
     expect(out).toContain('Mar 10, 2026')
     expect(out).toMatch(/12:00\s?AM/)
+  })
+})
+
+describe('formatFilterValue in the provider locale', () => {
+  it('joins a list with the locale\'s list format', () => {
+    const operator = { type: 'enum_list', values: [{ value: 'a', label: 'Rot' }, { value: 'b', label: 'Grün' }, { value: 'c', label: 'Blau' }] } as const
+    const value = { type: 'enum_list', value: ['a', 'b', 'c'] } as const
+    expect(formatFilterValue(operator, value, 40, powerSearchMessages.en, 'de-DE')).toBe('Rot, Grün und Blau')
+    expect(formatFilterValue({ type: 'string_list' }, { type: 'string_list', value: ['x', 'y'] }, 40, powerSearchMessages.en, 'en')).toBe('x, y')
+  })
+
+  it('reads a relative date as its choice, in the given messages', () => {
+    const operator = { type: 'date_relative' } as const
+    const value = { type: 'date_relative', value: '3d_ago' } as const
+    expect(formatFilterValue(operator, value, 40, powerSearchMessages.en, 'en')).toBe('3 days ago')
+    expect(formatFilterValue(operator, value, 40, powerSearchMessages['zh-CN'], 'zh-CN', undefined, 'gregory', powerSearchSheetMessages['zh-CN'])).toBe('3 天前')
+    expect(formatFilterValue(operator, { type: 'date_relative', value: 'last_quarter' }, 40, powerSearchMessages.en, 'en')).toBe('last_quarter')
+  })
+})
+
+describe('powerSearchToken value text', () => {
+  it('reads a relative date as its translated choice under the provider locale', () => {
+    const wrapper = mount(InternationalizationProvider, {
+      props: { locale: 'zh-CN' },
+      slots: {
+        default: () => h(PowerSearchToken, {
+          fieldLabel: '创建时间',
+          operator: { key: 'within', label: '在', value: { type: 'date_relative' } },
+          filter: { field: 'created', operator: 'within', value: { type: 'date_relative', value: '2w_from_now' } },
+          maxLength: 40,
+          messages: powerSearchMessages['zh-CN'],
+          locale: 'zh-CN',
+        }),
+      },
+    })
+    expect(wrapper.text()).toContain('2 周后')
+    expect(wrapper.text()).not.toContain('2w_from_now')
   })
 })

@@ -5,6 +5,7 @@ import { renderToString } from '@vue/server-renderer'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createSSRApp, h } from 'vue'
+import InternationalizationProvider from '../InternationalizationProvider/InternationalizationProvider.vue'
 import ProgressBar from './ProgressBar.vue'
 
 enableAutoUnmount(afterEach)
@@ -61,6 +62,15 @@ describe('progressBar', () => {
   it('shows value text when showValue is true', () => {
     const wrapper = renderProgressBar({ value: 75, showValue: true })
     expect(wrapper.get('.astryx-progress-bar-value').text()).toBe('75%')
+  })
+
+  it('writes the default value text as the provider locale writes a percentage', () => {
+    const wrapper = mount(InternationalizationProvider, {
+      props: { locale: 'tr' },
+      slots: { default: () => h(ProgressBar, { value: 45, label: 'Upload', showValue: true }) },
+    })
+    expect(wrapper.get('.astryx-progress-bar-value').text()).toBe('%45')
+    expect(wrapper.get('[role="progressbar"]').attributes('aria-valuetext')).toBe('%45')
   })
 
   it('uses custom valueText', () => {
@@ -196,6 +206,21 @@ describe('progressBar', () => {
     expect(root.attributes('data-disabled')).toBe('true')
     expect(root.attributes('data-variant')).toBe('success')
     expect(disabled.get('.astryx-progress-bar-value').text()).toBe('50%')
+  })
+
+  it('paints a theme-added variant with the accent fill until the theme styles it', () => {
+    const css = readFileSync(resolve(__dirname, '../../styles/progress-bar.css'), 'utf8')
+    const base = css.match(/\n {2}\.astryx-progress-bar-fill \{([^}]*)\}/)![1]
+    expect(base).toMatch(/background:[^;]*--astryx-progress-bar-accent-fill, var\(--astryx-color-accent/)
+    expect(base).not.toContain('--astryx-color-text-primary')
+    const wrapper = renderProgressBar({ value: 40, variant: 'brand' as never })
+    expect(wrapper.get('.astryx-progress-bar').attributes('data-variant')).toBe('brand')
+  })
+
+  it('mirrors the indeterminate slide by the bar\'s own direction, not the page\'s', () => {
+    const css = readFileSync(resolve(__dirname, '../../styles/progress-bar.css'), 'utf8')
+    expect(css).toMatch(/\.astryx-progress-bar\[data-indeterminate='true'\] \.astryx-progress-bar-fill:dir\(rtl\) \{\s*animation-name: astryx-progress-bar-indeterminate-rtl;/)
+    expect(css).not.toContain('[dir=\'rtl\'] .astryx-progress-bar')
   })
 
   it('draws fills in roles that reach 3:1 on the track, and dims a disabled bar at half opacity', () => {

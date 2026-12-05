@@ -7,20 +7,31 @@
     align-items: stretch;
     width: 100%;
     min-width: 0;
-    height: var(--astryx-input-height-md, 32px);
+    /* 组管行高，成员撑满：尺寸给下限，字放大到一行加边框比它高时跟着长高。 */
+    --_input-group-line: calc(var(--astryx-text-body-size, 14px) * var(--astryx-text-body-leading, 1.4286) + 2 * var(--astryx-border-width, 1px));
+    height: max(var(--astryx-input-height-md, 32px), var(--_input-group-line));
     overflow: hidden;
-    border: var(--astryx-border-width, 1px) solid var(--astryx-input-border, #d4d4d4);
+    border: var(--astryx-border-width, 1px) solid var(--astryx-input-border, var(--astryx-color-border-control, light-dark(#848484, #777777)));
     border-radius: var(--astryx-radius-element, 0.625rem);
     background: var(--astryx-input-background, #fff);
     color: var(--astryx-color-text-primary, light-dark(#171717, #fafafa));
   }
 
   .astryx-input-group.size-sm {
-    height: var(--astryx-input-height-sm, 28px);
+    height: max(var(--astryx-input-height-sm, 28px), var(--_input-group-line));
   }
 
   .astryx-input-group.size-lg {
-    height: var(--astryx-input-height-lg, 36px);
+    height: max(var(--astryx-input-height-lg, 36px), var(--_input-group-line));
+  }
+
+  /* iOS 上输入框字号有 16px 下限，行也按它算。 */
+  @media (pointer: coarse) {
+    @supports (-webkit-touch-callout: none) {
+      .astryx-input-group {
+        --_input-group-line: calc(max(1rem, var(--astryx-text-body-size, 14px)) * var(--astryx-text-body-leading, 1.4286) + 2 * var(--astryx-border-width, 1px));
+      }
+    }
   }
 
   .astryx-input-group:focus-within:not(.is-disabled) {
@@ -62,11 +73,11 @@
   }
 
   .astryx-input-group-addon.before {
-    border-inline-end: var(--astryx-border-width, 1px) solid var(--astryx-color-border-emphasized, #d4d4d4);
+    border-inline-end: var(--astryx-border-width, 1px) solid var(--astryx-color-border-control, light-dark(#848484, #777777));
   }
 
   .astryx-input-group-addon.after {
-    border-inline-start: var(--astryx-border-width, 1px) solid var(--astryx-color-border-emphasized, #d4d4d4);
+    border-inline-start: var(--astryx-border-width, 1px) solid var(--astryx-color-border-control, light-dark(#848484, #777777));
   }
 
   .astryx-input-group-field {

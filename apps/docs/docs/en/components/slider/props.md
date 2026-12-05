@@ -17,13 +17,13 @@ footer: false
 <tr><td><code>step</code></td><td><code>number</code></td><td>1</td><td>Increment per step. Must be greater than 0.</td></tr>
 <tr><td><code>minStepsBetweenThumbs</code></td><td><code>number</code></td><td>0</td><td>Minimum number of steps between range thumbs.</td></tr>
 <tr><td><code>orientation</code></td><td><code>&#x27;horizontal&#x27; | &#x27;vertical&#x27;</code></td><td>horizontal</td><td>Slider orientation.</td></tr>
-<tr><td><code>valueDisplay</code></td><td><code>&#x27;tooltip&#x27; | &#x27;text&#x27; | &#x27;none&#x27;</code></td><td>tooltip</td><td>How to display values.</td></tr>
+<tr><td><code>valueDisplay</code></td><td><code>&#x27;tooltip&#x27; | &#x27;text&#x27; | &#x27;none&#x27;</code></td><td>tooltip</td><td>How to display values. <code>text</code> reserves room for the longest value, so the track keeps its length as the value changes.</td></tr>
 <tr><td><code>formatValue</code></td><td><code>(value: number) =&gt; string</code></td><td>—</td><td>Formats display values and accessible value text.</td></tr>
 <tr><td><code>marks</code></td><td><code>SliderMark[]</code></td><td>—</td><td>Marks. Each has a value and optional label.</td></tr>
 <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>Description below the label.</td></tr>
 <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td>false</td><td>Hides the visual label. Preserves its accessible name.</td></tr>
-<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td>false</td><td>Prevents changes. Excludes form values.</td></tr>
-<tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>Disabled reason. Keeps disabled thumbs focusable.</td></tr>
+<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td>false</td><td>Prevents changes. Excludes form values. The thumb stays focusable with <code>aria-disabled</code>.</td></tr>
+<tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>Disabled reason. Shows on hover and keyboard focus and describes the thumb. A disabled thumb stays focusable with or without it.</td></tr>
 <tr><td><code>isRequired</code></td><td><code>boolean</code></td><td>false</td><td>Shows the required marker. Does not run native required validation.</td></tr>
 <tr><td><code>isOptional</code></td><td><code>boolean</code></td><td>false</td><td>Shows the optional marker. Overrides isRequired.</td></tr>
 <tr><td><code>requiredLabel</code></td><td><code>string</code></td><td>Required</td><td>Required marker text. The default follows the active locale.</td></tr>
@@ -46,8 +46,8 @@ footer: false
 ## Events
 
 - `update:modelValue(value)`: updates a number or range.
-- `change(value)`: fires when the value changes.
-- `changeEnd(value)`: fires after a drag, pointer cancellation or keyboard adjustment.
+- `change(value)`: fires on each value step: through a pointer drag and a finger's coast, at once on a mouse press on the track, when a finger's or a pen's tap on the track lifts, and on each keyboard step.
+- `changeEnd(value)`: fires at most once when an interaction ends, usually at a pointer release (after a finger's coast or a track tap's spring settles) or a completed keyboard step. An interaction that ends without setting a value may report nothing.
 
 Each supported key press fires `changeEnd`.
 An unchanged value at a boundary does not fire `change`.

@@ -119,7 +119,7 @@ footer: false
         <td><code>isDisabled</code></td>
         <td><code>boolean</code></td>
         <td><code>false</code></td>
-        <td>Whether this single segment is disabled. It keeps its place in the row but cannot be selected, and the arrow keys and tab order skip it.</td>
+        <td>Whether this single segment is disabled. It keeps its place in the row but cannot be selected, and the arrow keys skip it. A disabled segment that is selected keeps the control's Tab stop.</td>
       </tr>
     </tbody>
   </table>
@@ -154,3 +154,5 @@ The following go to the root element:
 - `style`.
 
 A `class` on `SegmentedControlItem` is merged with the component's own class names. `role`, `aria-checked`, `aria-disabled`, `aria-label` (written only when `isLabelHidden` is set), `tabindex`, and `data-value` are computed by the component and override native attributes of the same name.
+
+A disabled control, or a disabled segment, runs no event listener you pass except focus and blur ones. A focus listener that calls `preventDefault()` does not turn off selection following focus.

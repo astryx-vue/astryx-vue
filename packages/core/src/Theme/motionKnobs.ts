@@ -1,9 +1,8 @@
 /**
  * @file motionKnobs.ts
- * @input A theme's motion knobs (`tempo`, `character`)
+ * @input A theme's motion knobs (`tempo`, `character`, `reducedMotion`)
  * @output Their types and `resolveKnobs`, which fills in the defaults and
- *   clamps `tempo`. `reducedMotion` is not a public knob: every theme
- *   resolves to `'system'`
+ *   clamps `tempo`
  * @position Theme utility with no imports: themeMotion.ts builds the motion
  *   tokens on it, and the motion foundation reads a theme's knobs through it.
  *   Pure; safe on the server.
@@ -14,8 +13,7 @@ export type MotionCharacter = 'crisp' | 'standard' | 'expressive'
 
 /**
  * Whose Reduce Motion setting a theme follows: `'system'`, each person's own,
- * or `'always'`, reduced for everyone. Internal: `resolveKnobs` resolves
- * every theme to `'system'`.
+ * or `'always'`, reduced for everyone.
  */
 export type ThemeReducedMotion = 'system' | 'always'
 
@@ -32,6 +30,20 @@ export interface ThemeMotionKnobs {
    * fades never overshoot. Default `'standard'`.
    */
   character?: MotionCharacter
+}
+
+/**
+ * The knobs a theme sets on its own `motion`. `reducedMotion` is theme-wide:
+ * an adaptation rule cannot set it.
+ */
+export interface ThemeRootMotionKnobs extends ThemeMotionKnobs {
+  /**
+   * `'system'` (default) follows each person's Reduce Motion setting;
+   * `'always'` reduces motion for everyone inside the theme, as if the
+   * setting were on. A nested theme can add `'always'` but never lifts an
+   * ancestor's.
+   */
+  reducedMotion?: ThemeReducedMotion
 }
 
 /** The knobs with their defaults filled in and `tempo` clamped. */
@@ -53,12 +65,13 @@ export const TEMPO_RANGE = { min: 0.75, max: 1.5 } as const
 const CHARACTERS: ReadonlyArray<MotionCharacter> = ['crisp', 'standard', 'expressive']
 
 /** The knobs of `config`, defaults filled in, `tempo` clamped. */
-export function resolveKnobs(config: ThemeMotionKnobs | undefined): ResolvedMotionKnobs {
+export function resolveKnobs(config: ThemeRootMotionKnobs | undefined): ResolvedMotionKnobs {
   const given = config?.tempo
   const tempoIsSet = typeof given === 'number' && Number.isFinite(given)
   const tempo = tempoIsSet ? Math.min(TEMPO_RANGE.max, Math.max(TEMPO_RANGE.min, given)) : 1
   const character = config?.character != null && CHARACTERS.includes(config.character)
     ? config.character
     : 'standard'
-  return { tempo, character, reducedMotion: 'system', tempoIsSet }
+  const reducedMotion = config?.reducedMotion === 'always' ? 'always' : 'system'
+  return { tempo, character, reducedMotion, tempoIsSet }
 }

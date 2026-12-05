@@ -290,12 +290,15 @@ function onOptionClick(option: SelectorOption): void {
   }
 }
 
-function onClear(event: Event): void {
+/** 清除后按钮消失：键盘按下时焦点回到触发器；指针按下不抢焦点，焦点留在原处。 */
+function onClear(event: MouseEvent): void {
   event.stopPropagation()
   if (!control.canActivate.value)
     return
   modelValueRef.value = null
   combobox.close()
+  if (event.detail === 0)
+    focusTrigger()
 }
 
 function onPanelQuery(value: string): void {
@@ -385,6 +388,7 @@ const listboxStyle = useListboxStyle({ fieldRef, isOpen: combobox.isOpen, isShee
         type="button"
         class="astryx-selector-clear"
         :aria-label="valueClearLabel"
+        @mousedown.prevent
         @click="onClear"
       >
         <Icon icon="close" size="sm" />
@@ -430,7 +434,7 @@ const listboxStyle = useListboxStyle({ fieldRef, isOpen: combobox.isOpen, isShee
         v-show="combobox.isOpen.value && (!isSheet || sheetSlot != null)"
         :id="listboxId"
         ref="listboxRef"
-        :role="gridMode ? 'grid' : 'listbox'"
+        :role="showEmpty ? 'group' : gridMode ? 'grid' : 'listbox'"
         :aria-label="fieldLabel"
         class="astryx-selector-listbox astryx-layer"
         :class="[{ 'is-sheet': isSheet, 'is-input': triggerVariant === 'input' }, `size-${size}`]"

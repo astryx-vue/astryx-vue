@@ -86,6 +86,30 @@ describe('chart data table fallback', () => {
     expect(wrapperElement.hasAttribute('hidden')).toBe(false)
   })
 
+  it('reads an empty value as "No data" in a row header or a cell, and keeps an empty string blank', () => {
+    const gaps = [
+      { month: 'Jan', revenue: null, profit: '' },
+      { month: undefined, revenue: 200, profit: Number.NaN },
+    ]
+    const { container } = mountChart({ data: gaps, xKey: 'month', series: [bar('revenue'), bar('profit')] })
+    const cells = [...container.querySelectorAll('tbody tr')].map(row => [...row.children].map(cell => cell.textContent?.trim()))
+    expect(cells).toEqual([
+      ['Jan', 'No data', ''],
+      ['No data', '200', 'NaN'],
+    ])
+  })
+
+  it('translates "No data" for the provider locale', async () => {
+    const wrapper = mount({
+      render: () => h(InternationalizationProvider as Component, { locale: 'zh-CN' }, {
+        default: () => h(Chart as Component, { width: 600, data: [{ month: 'Jan', revenue: null }], xKey: 'month', series: [bar('revenue')] }),
+      }),
+    })
+    await nextTick()
+    expect(byRole('cell', '无数据', wrapper.element as HTMLElement)).not.toBeNull()
+    wrapper.unmount()
+  })
+
   it('skips the table when the dataset exceeds the size cutoff', () => {
     const big = Array.from({ length: MAX_TABLE_POINTS + 1 }, (_, index) => ({
       month: `m${index}`,
