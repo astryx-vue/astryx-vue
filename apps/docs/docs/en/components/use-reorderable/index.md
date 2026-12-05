@@ -47,7 +47,7 @@ const reorderable = useReorderable<string>({
 
 - **Finger**: hold a handle still for a moment, then drag. A flick on the handle still scrolls. The row stays in its place, dimmed, while a copy follows the finger and an accent line marks where it would land. The other rows stay still, the page scrolls near its edges, and on release the rows glide to their new places. A pen held still where the primary pointer is coarse does the same.
 - **Mouse**: drag a handle once it moves 4 px. On release the rows glide to their new places, as under a finger. A cancelled drag puts everything back at once.
-- **Keyboard and taps**: without a drag, the handle toggles reorder mode for its row (a click, Space or Enter). Each arrow key moves the row one place at once, and Escape or Done ends the mode, keeping the moves. A hint below the handle shows Move up, Move down and Done as buttons, so taps alone reorder too.
+- **Keyboard and taps**: without a drag, the handle toggles reorder mode for its row (a click, Space or Enter). Each arrow key moves the row one place at once, and Escape or Done ends the mode, keeping the moves. A hint below the handle shows Move up, Move down and Done as buttons, so taps alone reorder too. A move past the list's first or last place is disabled there, as its arrow key does nothing.
 - **Screen readers**: each move is announced with the row's place and its neighbours once it lands. A move into a row that keeps its place is refused and announced.
 
 A row that `isReorderable` rejects shows no handle. Rows it rejects at either end of the list also bound the others: nothing drops beyond them.
