@@ -48,7 +48,10 @@ const GradientFill = defineComponent({
 export interface AreaOptions {
   color?: string
   opacity?: number
-  /** 点怎么连。默认 `'linear'`：直线段 */
+  /**
+   * 点怎么连。默认 `'linear'`：直线段，实测数据保持直线段，每个值读起来就是一个点。
+   * `'monotone'` 和 `'natural'` 会在点和点之间画出平滑出来的值。
+   */
   curve?: 'linear' | 'monotone' | 'natural' | 'step'
   stack?: string
   gradient?: boolean

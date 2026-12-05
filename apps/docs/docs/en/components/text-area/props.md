@@ -26,7 +26,7 @@ footer: false
 <tr><td><code>inputMode</code></td><td><code>&#x27;none&#x27; | &#x27;text&#x27; | &#x27;tel&#x27; | &#x27;url&#x27; | &#x27;email&#x27; | &#x27;numeric&#x27; | &#x27;decimal&#x27; | &#x27;search&#x27;</code></td><td>—</td><td>Which touch keyboard the field asks for (native <code>inputmode</code>).</td></tr>
 <tr><td><code>autoCapitalize</code></td><td><code>&#x27;off&#x27; | &#x27;none&#x27; | &#x27;on&#x27; | &#x27;sentences&#x27; | &#x27;words&#x27; | &#x27;characters&#x27;</code></td><td>—</td><td>When a touch keyboard capitalizes as you type (native <code>autocapitalize</code>).</td></tr>
 <tr><td><code>hasAutoCorrect</code></td><td><code>boolean</code></td><td>—</td><td>Whether a touch keyboard corrects words as you type (native <code>autocorrect</code>).</td></tr>
-<tr><td><code>startIcon</code></td><td><code>IconName | Component</code></td><td>—</td><td>Decorative leading icon: a semantic icon name such as <code>'search'</code>, or an icon component.</td></tr>
+<tr><td><code>startIcon</code></td><td><code>IconName | Component</code></td><td>—</td><td>Decorative leading icon: a built-in meaning such as <code>'search'</code>, or an icon component.</td></tr>
 <tr><td><code>placeholder</code></td><td><code>string</code></td><td>—</td><td>Placeholder text.</td></tr>
 <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>Description below the label.</td></tr>
 <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td>false</td><td>Hide the visual label. Keep the accessible name.</td></tr>

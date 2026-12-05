@@ -9,6 +9,7 @@ import { formatList } from '../formatters.js'
 import { deriveLegendItems } from '../legend.js'
 import { useChartMessages } from '../messages.js'
 import { isUtilityMarkType } from '../types.js'
+import { resolveValueText } from '../valueText.js'
 import ChartMarks from './ChartMarks.js'
 import ChartOverlayHost from './ChartOverlayHost.js'
 import { MAX_TABLE_POINTS } from './types.js'
@@ -86,9 +87,9 @@ const showDataTable = computed(() => props.data.length > 0
   && tableKeys.value.length > 0
   && props.data.length * tableKeys.value.length <= MAX_TABLE_POINTS)
 
-/** 表格单元格里怎么显示一个值。 */
+/** 表格单元格里怎么显示一个值：空值读作「无数据」，和提示框一致。 */
 function tableCell(value: unknown): string {
-  return value == null ? '' : String(value)
+  return resolveValueText(value, t('@astryx.chart.noData'))
 }
 
 const legendConfig = computed(() => props.legend === true ? {} : props.legend || null)

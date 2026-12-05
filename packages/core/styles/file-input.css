@@ -5,6 +5,26 @@
     width: 100%;
   }
 
+  /*
+   * 输入模式：行高是尺寸给的下限，上下内边距是尺寸减去一行提示和边框剩下的部分。
+   * 字放大或提示换行时，行从这里往上长，不会切掉字。
+   */
+  .astryx-file-input:not([data-mode='dropzone']) {
+    --_file-input-row: var(--astryx-input-height-md, 32px);
+    --_file-input-line: calc(var(--astryx-text-body-size, 14px) * var(--astryx-text-body-leading, 1.4286));
+    height: auto;
+    min-height: var(--_file-input-row);
+    padding-block: max(0px, calc((var(--_file-input-row) - var(--_file-input-line) - 2 * var(--astryx-border-width, 1px)) / 2));
+  }
+
+  .astryx-file-input:not([data-mode='dropzone'])[data-size='sm'] {
+    --_file-input-row: var(--astryx-input-height-sm, 28px);
+  }
+
+  .astryx-file-input:not([data-mode='dropzone'])[data-size='lg'] {
+    --_file-input-row: var(--astryx-input-height-lg, 36px);
+  }
+
   .astryx-file-input[data-mode='dropzone'] {
     flex-direction: column;
     justify-content: center;
@@ -74,6 +94,14 @@
 
   .astryx-file-input[data-mode='dropzone'] .astryx-file-input-text {
     white-space: normal;
+  }
+
+  /* 输入模式的提示在边框里换行，放不下的长词在词内断开；文件名仍然截短成一行。 */
+  .astryx-file-input:not([data-mode='dropzone']) .astryx-file-input-text[data-placeholder='true'] {
+    flex: 1;
+    line-height: var(--astryx-text-body-leading, 1.4286);
+    white-space: normal;
+    overflow-wrap: break-word;
   }
 
   .astryx-file-input-text[data-placeholder='true'] {

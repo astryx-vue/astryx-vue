@@ -2,9 +2,10 @@
  * @file listRowMarks.ts
  * @input List 的行元素
  * @output 行身上的三个内部标记：行的 `itemKey`（`itemKeyAttrs`、`itemKeyOf`）、
- *   放回页面播退场的行（`markLeaving`、`isLeaving`）、从反向移动的行上方滑过的行（`markTravelling`）
+ *   放回页面播退场的行（`markLeaving`、`isLeaving`）、从反向移动的行上方滑过的行（`markTravelling`，
+ *   以及它垫的背景 `setTravellingBackdrop`）
  * @position List 内部：只有这个文件写这些属性名。ListItem 写行的键，listLayoutUpdates 读写其余两个，
- *   list.css 按 `data-astryx-travelling` 把行抬高。不从包入口导出。
+ *   重排会话给放下后滑行的行打滑过标记；list.css 按 `data-astryx-travelling` 把行抬高。不从包入口导出。
  */
 
 const ITEM_KEY = 'data-astryx-item-key'
@@ -47,4 +48,18 @@ export function markTravelling(row: Element): () => void {
       row.removeAttribute(TRAVELLING)
     }
   }
+}
+
+/** 滑过的行垫在下面的背景：放下的行沿用它的预览副本的背景，不用表面色。 */
+const BACKDROP = '--_travelling-backdrop'
+
+/**
+ * 把 `row` 滑过时垫的背景换成 `backdrop`，`null` 时清掉、换回表面色。
+ * 只有重排会话用它，没有 `reorderable` 的列表不加载。
+ */
+export function setTravellingBackdrop(row: HTMLElement, backdrop: string | null): void {
+  if (backdrop == null)
+    row.style.removeProperty(BACKDROP)
+  else
+    row.style.setProperty(BACKDROP, backdrop)
 }

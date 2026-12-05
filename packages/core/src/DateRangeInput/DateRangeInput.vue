@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { DateRange, DateRangeInputEmits, DateRangeInputProps, DateRangePreset } from './types.js'
-import { computed, getCurrentInstance, inject, onMounted, shallowRef, ssrContextKey, useAttrs, useId, useTemplateRef } from 'vue'
+import { computed, getCurrentInstance, inject, onBeforeUnmount, onMounted, shallowRef, ssrContextKey, useAttrs, useId, useTemplateRef } from 'vue'
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
 import { useButtonTooltip } from '../Button/useButtonTooltip.js'
 import { useBusyAnnouncement } from '../composables/internal/busyAnnouncement.js'
@@ -25,7 +25,7 @@ import Spinner from '../Spinner/Spinner.vue'
 import { calendarAddMonths, calendarMonthOf } from '../utils/calendarSystem.js'
 import { plainDateToday } from '../utils/plainDate.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
-import RangeCalendar from './RangeCalendar.vue'
+import { isRangeCalendarLoaded, loadRangeCalendar, rangeCalendar } from './rangeCalendarLoader.js'
 import { formatRangeDisplay, rangeDay } from './rangeDisplay.js'
 import '../../styles/bordered-control.css'
 import '../../styles/date-range-input.css'
@@ -93,9 +93,11 @@ const today = shallowRef<Date | null>(isServerOrHydrating ? null : new Date())
 onMounted(() => {
   today.value ??= new Date()
 })
-const display = computed(() => formatRangeDisplay(model.value, locale.value, calendar.value, today.value))
+const display = computed(() => formatRangeDisplay(model.value, locale.value, calendar.value, today.value, messages.value.dateRangeInput.rangeValue))
 const placeholder = computed(() => props.placeholder ?? messages.value.dateRangeInput.placeholder)
 const clearLabel = computed(() => props.clearLabel ?? messages.value.dateRangeInput.clear(props.label))
+// 按钮的名字是一句内置文案：标签加选中的范围（没选时加占位文字），各语言自己决定语序和标点。
+const triggerLabel = computed(() => messages.value.dateRangeInput.triggerLabel(props.label, display.value || placeholder.value))
 
 function commit(value: DateRange | null): void {
   if (locked.value)
@@ -118,6 +120,71 @@ function onSelect(day: string): void {
 
 function onShift(amount: number): void {
   cursor.value = calendarAddMonths(calendar.value, calendarMonthOf(calendar.value, cursor.value), amount).start
+}
+
+// 月历还没加载好时要求的打开先留着，加载好再打开，加载失败就作罢：弹层不会没有月历就出现。
+// 留着的时候按钮仍是关着的，再按一下还是打开的意图；在字段外按下、焦点移走或按 Escape 都放弃，
+// 之后不会突然在别处弹出来。
+let isOpenHeld = false
+
+function onHeldOutsidePress(event: PointerEvent): void {
+  const field = containerRef.value
+  if (field != null && event.target instanceof Node && !field.contains(event.target))
+    dropHeldOpen()
+}
+
+function dropHeldOpen(): void {
+  isOpenHeld = false
+  document.removeEventListener('pointerdown', onHeldOutsidePress, true)
+}
+
+function holdOpenUntilLoaded(): void {
+  if (isOpenHeld)
+    return
+  isOpenHeld = true
+  document.addEventListener('pointerdown', onHeldOutsidePress, true)
+  void loadRangeCalendar().then((isLoaded) => {
+    if (!isOpenHeld)
+      return
+    dropHeldOpen()
+    // 已经卸载或者变成不可用的字段什么都不打开。
+    if (isLoaded && !locked.value && containerRef.value?.isConnected === true)
+      onOpenChange(true)
+  })
+}
+
+onBeforeUnmount(dropHeldOpen)
+
+function onFieldFocusOut(event: FocusEvent): void {
+  const next = event.relatedTarget
+  if (isOpenHeld && next instanceof Node && !(event.currentTarget as HTMLElement).contains(next))
+    dropHeldOpen()
+}
+
+function onFieldKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && isOpenHeld)
+    dropHeldOpen()
+  else if ((event.key === 'Enter' || event.key === ' ') && (event.target as Element | null)?.classList.contains('astryx-date-range-trigger'))
+    requestOpenBeforeLoad()
+}
+
+// 鼠标或笔移进来、聚焦、按下都是要打开的意图，先开始加载月历，接下来的打开就不用等。
+function preloadCalendar(): void {
+  void loadRangeCalendar()
+}
+
+function onFieldPointerEnter(event: PointerEvent): void {
+  disabledTooltip.onPointerEnter()
+  if (event.pointerType !== 'touch')
+    preloadCalendar()
+}
+
+// 月历加载好之前弹层不接按钮的按下，由字段自己留着这次打开。
+const isCalendarReady = computed(() => rangeCalendar.value != null)
+
+function requestOpenBeforeLoad(): void {
+  if (!locked.value && !open.value && !isRangeCalendarLoaded())
+    holdOpenUntilLoaded()
 }
 
 function onOpenChange(next: boolean): void {
@@ -157,12 +224,15 @@ function triggerAttrs(): Record<string, unknown> {
   const forwarded = parts.forwardedAttrs()
   if (locked.value)
     delete forwarded.onClick
-  return forwarded
+  // 调用方给的 aria-label 优先于内置的名字。
+  return { 'aria-label': triggerLabel.value, ...forwarded }
 }
 
 function onTriggerClick(event: MouseEvent): void {
-  if (!locked.value)
+  if (!locked.value) {
+    requestOpenBeforeLoad()
     return
+  }
   event.preventDefault()
   event.stopImmediatePropagation()
 }
@@ -177,20 +247,26 @@ function onTriggerClick(event: MouseEvent): void {
   >
     <template #default="field">
       <Popover
-        :is-open="open" :is-enabled="!locked" placement="below" alignment="start"
+        :is-open="open" :is-enabled="!locked && isCalendarReady" placement="below" alignment="start"
         :padding="0" width="min(40rem, calc(100vw - 16px))" :has-close-button="false" :is-modal="false"
         role="dialog" :label="messages.dateRangeInput.dialogLabel" @open-change="onOpenChange"
       >
+        <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -- 字段外框只监听里面按钮的意图（移入、按下、聚焦、Escape），预加载月历；操作都在按钮上。 -->
         <div
           ref="containerRef"
           class="astryx-date-range-input astryx-bordered-control" :class="parts.controlClass()" :style="parts.controlStyle()" :data-size="size"
           :data-status="status?.type" :data-disabled="locked || undefined"
-          @pointerenter="disabledTooltip.onPointerEnter"
+          @pointerenter="onFieldPointerEnter"
+          @pointerdown="preloadCalendar"
+          @focusin="preloadCalendar"
+          @focusout="onFieldFocusOut"
+          @keydown="onFieldKeydown"
           @pointerleave="disabledTooltip.onPointerLeave"
         >
           <button
             v-bind="triggerAttrs()"
-            :id="inputId" type="button" class="astryx-date-range-trigger"
+            :id="inputId"
+            type="button" class="astryx-date-range-trigger"
             :aria-describedby="[attrs['aria-describedby'], field.describedBy, showsDisabledMessage ? disabledMessageId : undefined].filter(Boolean).join(' ') || undefined"
             :aria-invalid="status?.type === 'error' || undefined"
             :aria-busy="busy || undefined" :aria-required="ariaRequired"
@@ -217,8 +293,9 @@ function onTriggerClick(event: MouseEvent): void {
                   {{ preset.label }}
                 </button>
               </div>
-              <RangeCalendar
-                v-if="open"
+              <component
+                :is="rangeCalendar"
+                v-if="open && rangeCalendar"
                 :cursor="cursor" :calendar="calendar" :month-count="visibleMonths"
                 :range="model" :pending="pending" :min="min" :max="max" :date-constraints="dateConstraints"
                 :min-range-span="minRangeSpan" :max-range-span="maxRangeSpan" :week-starts-on="weekStartsOn"

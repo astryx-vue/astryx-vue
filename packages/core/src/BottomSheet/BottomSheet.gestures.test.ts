@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 import { touch } from '../gestures/__tests__/touchEvents'
 import { resetDismissStackForTests } from '../layer/dismissStack.js'
+import { setRootReducedMotionMark } from '../motion/reducedMotionMark'
 import BottomSheet from './BottomSheet.vue'
 import { resetBottomSheetStackForTests } from './stack/bottomSheetStack.js'
 
@@ -191,6 +192,44 @@ describe('bottom sheet finger drag', () => {
     expect(panelEl().getAttribute('data-state')).toBe('open')
   })
 
+  it('keeps its stop in a resized window, at rest and while it settles', async () => {
+    const innerHeight = window.innerHeight
+    try {
+      const wrapper = await openSheet({ snapPoints: [0.5] })
+      swipe(panelEl().querySelector('.plain') as Element, [[100, 100], [110, 110], [200, 300], [268, 500], [268, 600]])
+      await flushPromises()
+      expect(wrapper.emitted('snap')?.at(-1)?.[0]).toBe(innerHeight / 2)
+      const restingHeight = Number.parseFloat(panelEl().style.height)
+
+      // At rest: half of the new window, at once.
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: innerHeight - 200 })
+      window.dispatchEvent(new Event('resize'))
+      await flushPromises()
+      expect(Number.parseFloat(panelEl().style.height)).toBe(restingHeight - 100)
+      expect(panelEl().hasAttribute('data-reconciling')).toBe(false)
+
+      // A settle in flight turns toward the same stop in the new window.
+      holdExitTransition()
+      swipe(panelEl().querySelector('.plain') as Element, [[300, 1000], [250, 1010], [200, 1100], [150, 1200], [100, 1300], [100, 1400]])
+      swipe(panelEl().querySelector('.plain') as Element, [[100, 2000], [110, 2010], [200, 2200], [268, 2400], [268, 2500]])
+      const settlingHeight = panelEl().style.height
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: innerHeight })
+      window.dispatchEvent(new Event('resize'))
+      await flushPromises()
+      expect(panelEl().style.transform).toBe('translateY(-100px)')
+      expect(panelEl().style.height).toBe(settlingHeight)
+      expect(panelEl().hasAttribute('data-reconciling')).toBe(false)
+
+      panelEl().dispatchEvent(Object.assign(new Event('transitionend'), { propertyName: 'transform' }))
+      await flushPromises()
+      expect(Number.parseFloat(panelEl().style.height)).toBe(restingHeight)
+      expect(panelEl().style.transform).toBe('')
+    }
+    finally {
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: innerHeight })
+    }
+  })
+
   it('reaches 40% of the viewport below the screen on a touch device', async () => {
     stubMediaQueries('(any-pointer: coarse)')
     await openSheet()
@@ -228,6 +267,24 @@ describe('bottom sheet close', () => {
     expect(wrapper.emitted('openChange')).toEqual([[false]])
     expect(panelEl().getAttribute('data-exit')).toBe('fade')
     expect(panelEl().style.transform).toMatch(/^translateY\(/)
+  })
+
+  it('fades a finger\'s close in place under a theme that reduces motion for everyone', async () => {
+    stubMediaQueries()
+    setRootReducedMotionMark(document.documentElement, true)
+    try {
+      const wrapper = await openSheet()
+      holdExitTransition()
+
+      flickDown(panelEl().querySelector('.plain') as Element)
+      await flushPromises()
+
+      expect(wrapper.emitted('openChange')).toEqual([[false]])
+      expect(panelEl().getAttribute('data-exit')).toBe('fade')
+    }
+    finally {
+      setRootReducedMotionMark(document.documentElement, false)
+    }
   })
 
   it('plays a finger\'s close on the dismiss spring and paces the scrim on it', async () => {

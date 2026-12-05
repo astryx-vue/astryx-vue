@@ -59,6 +59,8 @@
     align-self: stretch;
     gap: inherit;
     min-width: 0;
+    /* 可重排列表里不动的行在标记之后留出邻居手柄的位置（list-reorder.css）。 */
+    padding-inline-start: var(--_item-marker-room, 0px);
   }
 
   .astryx-item[data-align='first-line'] > .astryx-item__marker-content {
@@ -83,8 +85,9 @@
   }
 
   /*
-   * `animatedLayout` 下从反向移动的行上方滑过的行：滑动期间抬到上面，背后垫一层表面色，
-   * 像 UIKit 不透明的 cell 从邻居上方经过。表面是铺满内边距盒的内阴影，在按压层和内容下面，
+   * `animatedLayout` 下从反向移动的行上方滑过的行，以及拖动放下后滑向新位置的行：滑动期间抬到上面，
+   * 背后垫一层表面色（放下的行垫它预览副本的背景，`--_travelling-backdrop`），像 UIKit 不透明的 cell
+   * 从邻居上方经过。表面是铺满内边距盒的内阴影，在按压层和内容下面，
    * 分隔线和按压都还看得见。选中的行保留自己的底色。z-index 2 高过粗指针下热区的 1。
    */
   .astryx-list > .astryx-list-item[data-astryx-travelling] {
@@ -92,7 +95,7 @@
   }
 
   .astryx-list > .astryx-list-item[data-astryx-travelling]:not([data-selected='true']) {
-    box-shadow: inset 0 0 0 100vmax var(--astryx-color-background-surface, light-dark(#fff, #262626));
+    box-shadow: inset 0 0 0 100vmax var(--_travelling-backdrop, var(--astryx-color-background-surface, light-dark(#fff, #262626)));
   }
 
   /*
@@ -176,6 +179,8 @@
     align-self: baseline;
     width: var(--astryx-spacing-4, 16px);
     margin-top: calc((1em * var(--astryx-text-body-leading, 1.4286) - 6px) / 2);
+    /* 不动的行在圆点之后留出邻居手柄的位置；数字标记在共用的数字列里，由内容格留。 */
+    margin-inline-end: var(--_item-marker-room, 0px);
   }
 
   .astryx-list-marker__glyph {
@@ -219,6 +224,8 @@
 
   .astryx-item {
     --astryx-item-inset-inline: var(--astryx-spacing-2, 8px);
+    /* 每一行都重置，嵌套的行不会拿到外层行的标记后位置。 */
+    --_item-marker-room: 0px;
     position: relative;
     box-sizing: border-box;
     display: flex;

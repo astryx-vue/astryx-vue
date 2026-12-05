@@ -531,3 +531,37 @@ describe('item focus ring owner', () => {
     expect(mount(Item, { props: { label: 'Row', onClick: () => {} } }).classes()).not.toContain('astryx-item--delegate')
   })
 })
+
+describe('item row click: clicks that belong to something else', () => {
+  it('runs for a click on the row itself', async () => {
+    const onClick = vi.fn()
+    const wrapper = mount(Item, { attachTo: document.body, props: { label: 'Invoice 42', onClick } })
+    await wrapper.get('.astryx-item').trigger('click')
+    expect(onClick).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
+
+  it.each(['tab', 'switch', 'menuitem', 'checkbox', 'option'])('does not run for a click on a role="%s" control in the end slot', async (role) => {
+    const onClick = vi.fn()
+    const wrapper = mount(Item, {
+      attachTo: document.body,
+      props: { label: 'Invoice 42', onClick },
+      slots: { endContent: () => h('div', { 'role': role, 'tabindex': 0, 'data-testid': 'control' }, [h('span', 'Control')]) },
+    })
+    await wrapper.get('[data-testid="control"] span').trigger('click')
+    expect(onClick).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('does not run for a click on a read-only native input in the end slot', async () => {
+    const onClick = vi.fn()
+    const wrapper = mount(Item, {
+      attachTo: document.body,
+      props: { label: 'Invoice 42', onClick },
+      slots: { endContent: () => h('input', { 'type': 'checkbox', 'aria-readonly': 'true', 'aria-label': 'Paid', 'readonly': true }) },
+    })
+    await wrapper.get('input').trigger('click')
+    expect(onClick).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+})

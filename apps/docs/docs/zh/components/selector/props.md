@@ -12,11 +12,11 @@ footer: false
     <thead><tr><th>名称</th><th>类型</th><th>默认值</th><th>说明</th></tr></thead>
     <tbody>
       <tr><td><code>modelValue</code></td><td><code>string | number | null</code></td><td><code>null</code></td><td>选中的值。</td></tr>
-      <tr><td><code>options</code></td><td><code>SelectorOption[]</code></td><td>必需</td><td>选项数组。每项可以带 <code>disabled</code>、<code>description</code> 和 <code>action</code>。只要有一项的 <code>action</code> 不是空的，弹出层就变成两列网格，点操作不会改选择。</td></tr>
+      <tr><td><code>options</code></td><td><code>SelectorEntry[]</code></td><td>必需</td><td>选项数组：<code>SelectorOption</code> 对象、字符串，或 <code>{ type: 'section', title, options }</code> 分组。每项可以带 <code>disabled</code>、<code>description</code> 和 <code>action</code>。只要有一项的 <code>action</code> 不是空的，弹出层就变成两列网格，点操作不会改选择。</td></tr>
       <tr><td><code>placeholder</code></td><td><code>string</code></td><td><code>Select…</code> / <code>请选择</code></td><td>占位符文本。未设置语言时为英文，提供 <code>zh-CN</code> 后为中文。</td></tr>
       <tr><td><code>searchable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否支持搜索。</td></tr>
       <tr><td><code>clearable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否可清除。</td></tr>
-      <tr><td><code>hasClear</code></td><td><code>boolean</code></td><td><code>false</code></td><td>选中值时显示清除按钮，清除会把 <code>null</code> 交给 <code>change</code>。和旧名 <code>clearable</code> 等价，两者任一为真即生效。</td></tr>
+      <tr><td><code>hasClear</code></td><td><code>boolean</code></td><td><code>false</code></td><td>选中值时显示清除按钮，清除会把 <code>null</code> 交给 <code>change</code>。用键盘清除后焦点回到触发器，用指针按下时焦点留在原处。和旧名 <code>clearable</code> 等价，两者任一为真即生效。</td></tr>
       <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否禁用。</td></tr>
       <tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>禁用原因。和 <code>disabled</code> 一起用时，鼠标悬停或键盘聚焦会弹出提示，触发器靠 <code>aria-disabled</code> 保持可聚焦，但仍然打不开列表。不用再在外面套 Tooltip：禁用的控件收不到悬停事件。旧名 <code>disabledReason</code> 等价。</td></tr>
       <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>选择器尺寸。</td></tr>

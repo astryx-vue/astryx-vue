@@ -100,3 +100,8 @@ export function formatDayNumber(value: number, locale: string): string {
   }
   return format.format(value)
 }
+
+/** 0 到 100 的整数百分比，按语言自己的写法：英文 `45%`，土耳其语 `%45`，德语 `45 %`。 */
+export function formatPercent(percent: number, locale: string): string {
+  return new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(percent / 100)
+}

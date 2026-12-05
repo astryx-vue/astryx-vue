@@ -3,12 +3,15 @@ import type { PowerSearchMessages } from '../locale/messages/power-search.js'
 import type { PowerSearchFilter, PowerSearchOperator } from './types.js'
 import { computed, provide } from 'vue'
 import { useCalendarSystem } from '../locale/calendar.js'
+import { useComponentMessages } from '../locale/context.js'
+import { powerSearchSheetMessages } from '../locale/messages/power-search-sheet.js'
 import { tokenNamingKey } from '../Token/namingContext.js'
 import Token from '../Token/Token.vue'
 import { characterCount } from '../utils/characters.js'
 import { formatFilterValue } from './format.js'
 import { formatTokenLabel, formatTokenText, tokenTextKeepsParts } from './formatTokenText.js'
 import { resolveOperatorLabel } from './operators.js'
+import { useCanReadClock } from './useCanReadClock.js'
 
 defineOptions({ name: 'AstryxPowerSearchToken' })
 
@@ -39,11 +42,13 @@ const emit = defineEmits<{
 }>()
 
 const calendar = useCalendarSystem(undefined, 'PowerSearch')
+const canReadClock = useCanReadClock()
+const sheetMessages = useComponentMessages({ powerSearchSheet: powerSearchSheetMessages })
 const operatorLabel = computed(() => resolveOperatorLabel(props.operator, props.messages))
 const tokenLabel = computed(() => formatTokenLabel(props.messages, props.fieldLabel, operatorLabel.value))
 const valueText = computed(() => {
   const room = Math.max(props.maxLength - characterCount(props.fieldLabel) - characterCount(operatorLabel.value), 10)
-  return formatFilterValue(props.operator.value, props.filter.value, room, props.messages, props.locale, props.timeZone, calendar.value)
+  return formatFilterValue(props.operator.value, props.filter.value, room, props.messages, props.locale, props.timeZone, calendar.value, sheetMessages.value.powerSearchSheet, canReadClock.value)
 })
 /** 标签的全部可见文字：字段、运算符和值。按钮、删除按钮和编辑器都按它命名，同一字段的两个条件读出来不再一样。 */
 const visibleText = computed(() => valueText.value ? formatTokenText(props.messages, tokenLabel.value, valueText.value) : tokenLabel.value)

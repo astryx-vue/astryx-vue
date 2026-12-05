@@ -32,6 +32,7 @@ import { createMotionEngine } from '../motion/animator'
 import { resolveMotion } from '../motion/resolveMotion'
 import { solveSpring, toSpring } from '../motion/spring'
 import { switchControl } from '../motion/uikit/switch'
+import { isRtlElement } from '../utils/isRtlElement'
 import { readFillInState } from './switchFill'
 import { settleTime, switchTouchGeometry } from './switchTouch'
 
@@ -86,8 +87,8 @@ export class SwitchTouchVisuals {
   isOn: boolean
   /** The side the visuals show or head to. */
   isVisuallyOn: boolean
-  /** +1 left-to-right, −1 right-to-left. */
-  direction = 1
+  /** +1 left-to-right, −1 right-to-left; null until its first use after a bind. */
+  private writingDirection: 1 | -1 | null = null
   thumb: Animator | null = null
   /** The fade layer: its opacity is how far the visuals are from the value. */
   private fade: Animator | null = null
@@ -109,16 +110,16 @@ export class SwitchTouchVisuals {
   }
 
   /** The parts a press measures, with no animator (the switch's own look). */
-  bind(elements: SwitchTouchElements, direction: number): void {
+  bind(elements: SwitchTouchElements): void {
     this.elements = elements
-    this.direction = direction
+    this.writingDirection = null
     this.isGeometryMeasured = false
     this.isVisuallyOn = this.isOn
   }
 
   /** The animators of the touch presentation, from rest. */
-  attach(elements: SwitchTouchElements, direction: number): void {
-    this.bind(elements, direction)
+  attach(elements: SwitchTouchElements): void {
+    this.bind(elements)
     this.thumb = createMotionEngine(elements.thumb)
     // The layers rest clear (their CSS opacity 0), and the stylesheet shows
     // that rest (`base`), so no animation holds them there and these writes
@@ -127,7 +128,17 @@ export class SwitchTouchVisuals {
     this.fade.set({ opacity: 0 }, { promote: false })
     this.shadow = createMotionEngine(elements.thumb, { pseudoElement: '::after', initial: { opacity: 0 }, base: { opacity: 0 } })
     this.shadow.set({ opacity: 0 }, { promote: false })
-    this.paintFade()
+    // The fade layer is clear at rest. Its colour is painted before each of
+    // its motions (showWell, swapFade), so mounting reads no style.
+  }
+
+  /**
+   * +1 left-to-right, −1 right-to-left, read at its first use: a read at
+   * mount would recalculate style for every switch on the page.
+   */
+  get direction(): 1 | -1 {
+    this.writingDirection ??= isRtlElement(this.elements?.surface ?? null) ? -1 : 1
+    return this.writingDirection
   }
 
   /** Undo the animators and every inline style they wrote. */

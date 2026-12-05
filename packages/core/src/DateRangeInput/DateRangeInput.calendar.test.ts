@@ -1,12 +1,19 @@
 import { renderToString } from '@vue/server-renderer'
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { createSSRApp, h, nextTick } from 'vue'
 import InternationalizationProvider from '../InternationalizationProvider/InternationalizationProvider.vue'
 import DateRangeInput from './DateRangeInput.vue'
+import { loadRangeCalendar } from './rangeCalendarLoader.js'
 import { formatRangeDisplay } from './rangeDisplay.js'
 
+// 月历按需加载；这里测的是打开以后的行为，先把它加载好。
+beforeAll(async () => {
+  await loadRangeCalendar()
+})
+
 const RANGE = { start: '2026-10-23', end: '2026-10-30' }
+const joinRange = (start: string, end: string): string => `${start} – ${end}`
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -19,8 +26,8 @@ describe('dateRangeInput 按历法显示和选择', () => {
   })
 
   it('两端和今天在同一历法年时省掉年份', () => {
-    expect(formatRangeDisplay(RANGE, 'en', 'persian', new Date(2026, 9, 1))).toBe('Aban 1 – Aban 8')
-    expect(formatRangeDisplay(RANGE, 'en', 'persian', new Date(2026, 2, 1))).toBe('Aban 1, 1405 AP – Aban 8, 1405 AP')
+    expect(formatRangeDisplay(RANGE, 'en', 'persian', new Date(2026, 9, 1), joinRange)).toBe('Aban 1 – Aban 8')
+    expect(formatRangeDisplay(RANGE, 'en', 'persian', new Date(2026, 2, 1), joinRange)).toBe('Aban 1, 1405 AP – Aban 8, 1405 AP')
   })
 
   it('弹出的日历按历法排月份，选两天提交公历 ISO 日期', async () => {

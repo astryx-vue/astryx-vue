@@ -14,11 +14,17 @@ export function rangeDay(iso: string): PlainDate {
 
 /**
  * 按钮上的范围文字。两端和今天在同一个历法年时省掉年份；今天还不知道（服务端渲染、水合）时写出年份。
- * 公历沿用 `formatDateRange` 的写法。
+ * 公历沿用 `formatDateRange` 的写法。`join` 是内置文案里把两端写成一句的那条（rangeValue）。
  */
-export function formatRangeDisplay(range: DateRange | null, locale: string, calendar: CalendarSystem, today: Date | null): string {
+export function formatRangeDisplay(
+  range: DateRange | null,
+  locale: string,
+  calendar: CalendarSystem,
+  today: Date | null,
+  join: (start: string, end: string) => string,
+): string {
   if (isGregorianCalendar(calendar))
-    return formatDateRange(range, locale, today?.getFullYear() ?? null)
+    return formatDateRange(range, locale, today?.getFullYear() ?? null, join)
   if (range == null)
     return ''
   const start = rangeDay(range.start)
@@ -26,5 +32,5 @@ export function formatRangeDisplay(range: DateRange | null, locale: string, cale
   const yearOf = (pd: PlainDate): number => calendarYearMonthOf(calendar, calendarMonthOf(calendar, pd)).year
   const sameYear = today != null && yearOf(start) === yearOf(end) && yearOf(start) === yearOf(plainDateFromDate(today))
   const options = sameYear ? DATE_FORMAT_SHORT : DATE_FORMAT_SHORT_WITH_YEAR
-  return `${formatCalendarDate(calendar, start, options, locale)} – ${formatCalendarDate(calendar, end, options, locale)}`
+  return join(formatCalendarDate(calendar, start, options, locale), formatCalendarDate(calendar, end, options, locale))
 }

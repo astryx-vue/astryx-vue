@@ -58,5 +58,6 @@ import { ProgressBar } from '@astryx-vue/core/ProgressBar'
 - 当前进度由 `aria-valuenow` 描述，同样由组件自动设置。
 - 传入 `label` 时，标签通过 `aria-labelledby` 关联到轨道。
 - 传入 `description` 时，说明文字通过 `aria-describedby` 关联到轨道。
+- 屏幕阅读器读的是数值文字（`aria-valuetext`）。百分比会误导时（比如「5 个文件已完成 3 个」），传 `valueText` 或 `formatValueLabel`。
 
 `isIndeterminate` 为真时进度未知，组件会移除 `aria-valuenow`，此时屏幕阅读器只播报这是一个进度条，不再给出具体数值。

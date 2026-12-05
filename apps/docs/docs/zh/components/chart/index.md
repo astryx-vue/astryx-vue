@@ -25,6 +25,7 @@ import {
   chartsThreeDBar,
   chartsThreeDScatter,
   chartsThreeDSurface,
+  chartsTrendLine,
   chartsZoom,
 } from '../../../../components/demos/chart'
 </script>
@@ -175,7 +176,7 @@ declare function area(dataKey: string, options?: AreaOptions): SeriesDef
 | :--- | :--- | :--- | :--- |
 | `color` | `string` | 自动取色 | 面积填充色。 |
 | `opacity` | `number` | `0.3` | 面积填充透明度。 |
-| `curve` | `'linear' \| 'monotone' \| 'natural' \| 'step'` | `'linear'` | 曲线插值算法，默认直线段。 |
+| `curve` | `'linear' \| 'monotone' \| 'natural' \| 'step'` | `'linear'` | 曲线插值算法，默认直线段。度量数据保持直线段，每个值读作一个点；`'monotone'` 和 `'natural'` 会在点和点之间画出平滑出来的值。 |
 | `stack` | `string` | `undefined` | 堆叠分组名称。相同 `stack` 的面积会依次堆叠。 |
 | `gradient` | `boolean` | `false` | 是否使用垂直渐变填充。 |
 | `stroke` | `boolean` | `true` | 是否在面积顶部画出边缘描边。 |
@@ -215,6 +216,17 @@ declare function dot(dataKey: string, options?: DotOptions): SeriesDef
 
 区间带用于在上下两个边界字段之间涂满一层半透明的带状区域，通常用来展示预测区间的波动范围。它属于辅助标注标记，不会出现在图例和悬停提示框中。
 
+区间带表示某一条折线的范围时，把 `follow(line)` 传给带的 `series`，例如 `band({ series: follow(forecast), upper: 'hi', lower: 'lo' })`，并把同一个折线定义放进图表的 `series`。这样带始终和折线同色，折线用的是调色板自动分配的颜色时也一样。带在 `series` 里保留自己的位置，可以排在折线前面、画在折线下面。
+
+```ts
+const forecast = line('forecast')
+const series = [
+  band({ series: follow(forecast), upper: 'hi95', lower: 'lo95', opacity: 0.1 }),
+  band({ series: follow(forecast), upper: 'hi80', lower: 'lo80' }),
+  forecast,
+]
+```
+
 ```ts
 declare function band(options: BandOptions): SeriesDef
 ```
@@ -223,12 +235,20 @@ declare function band(options: BandOptions): SeriesDef
 | :--- | :--- | :--- | :--- |
 | `upper` | `string` | **必填** | 上界数据列的字段名。 |
 | `lower` | `string` | **必填** | 下界数据列的字段名。 |
-| `color` | `string` | `'var(--color-accent)'` | 区域填充颜色。 |
+| `color` | `string` | `'var(--color-accent)'` | 独立区间带的填充颜色。不能和 `series` 同时使用。 |
+| `series` | `FollowedSeries` | `undefined` | 这条带跟随的折线，写成 `follow(line)`。带改用那条线的颜色（显式颜色，否则是调色板颜色），不占调色板槽位，不进图例、提示框和数据表。那条线不在图表的 `series` 里时，带用兜底的系列色，开发环境下图表警告一次。 |
 | `opacity` | `number` | `0.15` | 区域透明度。 |
 
 ### 参考线（referenceLine）
 
-参考线可以在图表指定的数值位置画一条横线、竖线，或者在两条横线之间涂上一段浅色参考带，常用于标记阈值或目标值。它属于辅助标注标记，不进入图例和提示框。
+参考线可以在图表指定的位置画一条横线、竖线，或者在两个值之间涂上一段浅色参考带，常用于标记阈值、目标值或一段时间（比如故障窗口）。它属于辅助标注标记，不进入图例和提示框。
+
+数值 x 轴上 `x`、`x2` 写数字；分类 x 轴上写分类名，竖线落在分类中央，`x` 到 `x2` 的参考带把两端的分类整个盖住，相邻分类的带正好接上。超出绘图区的部分被裁掉，完全在绘图区外的区间什么也不画。`x2` 在这条 x 轴上没有位置时只画 `x` 处的竖线，开发环境下警告一次。
+
+```ts
+referenceLine({ y: 100, label: '目标' })
+referenceLine({ x: 'Jun 10', x2: 'Jun 11', label: '故障' })
+```
 
 ```ts
 declare function referenceLine(options: ReferenceLineOptions): SeriesDef
@@ -238,13 +258,14 @@ declare function referenceLine(options: ReferenceLineOptions): SeriesDef
 | :--- | :--- | :--- | :--- |
 | `y` | `number` | `undefined` | 在指定的 y 轴数值位置画一条水平横线。 |
 | `y2` | `number` | `undefined` | 第二个 y 轴数值。如果同时传入 `y` 和 `y2`，会在两者之间涂上一片参考带。 |
-| `x` | `number` | `undefined` | 在指定的 x 轴数值位置画一条垂直竖线。 |
+| `x` | `number \| string` | `undefined` | 在这个 x 处画一条垂直竖线：数值 x 轴上写数字，分类 x 轴上写分类名。 |
+| `x2` | `number \| string` | `undefined` | 第二个 x 值。同时传入 `x` 和 `x2` 时在两者之间涂上一片参考带，两侧各画一条虚线边。分类 x 轴上带子把两端的分类整个盖住。不能和 `y`、`y2` 同时使用。 |
 | `color` | `string` | `'var(--astryx-color-border-emphasized)'` | 线条或参考带的颜色。 |
 | `strokeWidth` | `number` | `1` | 描边粗细（像素）。 |
-| `strokeDasharray` | `string` | `undefined` | 虚线样式，如 `'4 4'`。 |
-| `label` | `string` | `undefined` | 显示在线条旁边的文字标签内容。 |
-| `labelPosition` | `'start' \| 'end'` | `'end'` | 标签对齐位置。横线对应左/右端，竖线对应底/顶端。 |
-| `bandOpacity` | `number` | `0.1` | 参考带的填充透明度（仅在同时设置了 `y2` 时生效）。 |
+| `strokeDasharray` | `string` | `'6 3'` | 虚线样式，如 `'4 4'`。 |
+| `label` | `string` | `undefined` | 显示在线条旁边的文字标签内容。x 区间的标签牌居中放在可见的那段上方，绘图区放不下时不画。 |
+| `labelPosition` | `'start' \| 'end'` | `'end'` | 标签对齐位置。横线对应左/右端，竖线和 x 区间对应底/顶端。 |
+| `bandOpacity` | `number` | `0.1` | 参考带的填充透明度（设置了 `y2` 或 `x2` 时生效）。 |
 
 <DemoExample
   :demo="chartsBandReference"
@@ -257,6 +278,8 @@ declare function referenceLine(options: ReferenceLineOptions): SeriesDef
 
 误差条（须线）用于展示数值的不确定性范围。它通常配合 `bar()` 或 `dot()` 一起使用。需要注意的是，误差条传入的上下界字段是绝对数值，因此即使上下误差不对称也可以正确绘制。如果某一行缺失了上界或下界，则会直接跳过该点，不会绘制零刻度须线。它属于辅助标注标记，不进入图例和提示框。
 
+误差条表示某一组柱子的区间时，把 `follow(bar)` 传给误差条的 `series`，例如 `errorBar({ series: follow(control), high: 'hi', low: 'lo' })`，并把同一个柱子定义放进图表的 `series`。每根须线就画在自己的柱子上，柱子分组或堆叠并排时也一样；没有跟随时须线画在分类中央。
+
 ```ts
 declare function errorBar(options: ErrorBarOptions): SeriesDef
 ```
@@ -268,12 +291,38 @@ declare function errorBar(options: ErrorBarOptions): SeriesDef
 | `color` | `string` | `'var(--astryx-color-text-primary)'` | 描边线条颜色。 |
 | `strokeWidth` | `number` | `1.5` | 线条粗细（像素）。 |
 | `capWidth` | `number` | `8` | 须线两端小横杠的宽度（像素）。 |
+| `series` | `FollowedSeries` | `undefined` | 这些误差条跟随的柱子，写成 `follow(bar)`。每根须线画在那根柱子同一行的 x 上，上下界仍读 `high`、`low`，颜色和小横杠不变。柱子不在图表的 `series` 里时须线保留自己的 x，开发环境下图表警告一次。 |
 
 <DemoExample
   :demo="chartsErrorBar"
-  description="误差条：配合柱状图使用，直观展示各实验组均值及对应的 95% 置信区间。"
+  description="误差条：对照组和实验组的柱子并排，每组误差条用 follow() 画在自己的柱子上，展示均值及 95% 置信区间。"
   locale="zh"
   title="误差条"
+/>
+
+### 趋势线（trendLine）
+
+趋势线是穿过每行数据一个值的标注，比如拟合趋势、移动平均、预测或目标路径。值由你算好放在数据里，图表像 `line()` 一样把它画出来，默认是虚线，不进入提示框、图例、调色板和隐藏数据表。
+
+```ts
+declare function trendLine(dataKey: string, options?: TrendLineOptions): SeriesDef
+```
+
+它的有限值和其他系列一样参与自动 y 轴范围；要固定刻度就给图表设 `yDomain`。预测需要为未来的 x 准备数据行。和 `line()` 不同，遇到缺失值或非有限值时趋势线会连过去，因为标注上缺一行只是没给这个值；确实需要断开时画成两个标记。数据行按顺序连接，散点数据先按 x 排序。在图表的 `subtitle` 或图旁的可见文字里说明趋势表示什么（`subtitle` 就是图表的无障碍描述）；读者需要的确切数值，比如预测值，放在图表之外给出，这个标记不对外暴露任何值。
+
+| 选项 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `color` | `string` | `'var(--astryx-color-text-secondary)'` | 描边和标签颜色。 |
+| `curve` | `'linear' \| 'monotone' \| 'natural' \| 'step'` | `'linear'` | 点怎么连，和 `line()` 一样。 |
+| `strokeWidth` | `number` | `1.5` | 描边宽度（像素）。 |
+| `strokeDasharray` | `string` | `'6 3'` | 虚线样式。 |
+| `label` | `string` | `undefined` | 画在线上最后一个可见点处的标签牌文字。标签牌宽度按字数估算；绘图区放不下标签牌时不画。 |
+
+<DemoExample
+  :demo="chartsTrendLine"
+  description="散点加趋势线：虚线是得分的线性趋势并带“趋势”标签，背后一段用 referenceLine 的 x、x2 涂出的试点期。"
+  locale="zh"
+  title="趋势线"
 />
 
 ### 蜡烛图（candlestick）
@@ -342,7 +391,7 @@ declare function candlestick(options: CandlestickOptions): SeriesDef
 
 ### 提示框（ChartTooltip）
 
-鼠标悬停在图表上时，提示框会展示当前位置对应的数据明细。
+鼠标悬停在图表上时，提示框会展示当前位置对应的数据明细：标题是 x 值，下面每行是一个系列的值。`null` 或 `undefined` 读作翻译好的「无数据」，其他值按 `String(value)` 显示。
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -711,7 +760,7 @@ x 轴在预热阶段从 `[0, max(x, 1)]` 扩展；达到 `xWindow` 后变为 `[x
 - 整个图表根元素具有 `role="img"` 角色属性。
 - 图表的无障碍名称优先使用传入的 `title` 属性；如果没有提供 `title`，系统会根据包含的主要系列与 x 轴字段自动拼接出清晰的语义名称（如「月度 收入和成本 走势」）；如果全是辅助标注线，则默认退化为「图表」。
 - 传入的 `subtitle` 会自动关联为图表的无障碍长描述。
-- 当数据点总数（数据行数 × 数据列数）不超过 100 个（即常量 `MAX_TABLE_POINTS`）时，图表会自动生成一份在视觉上完全隐藏的数据表格（通过 `VisuallyHidden` 隐藏在屏幕外）。读屏软件能够直接逐行朗读表格中的精准数据；如果数据量超过 100 点，则不会生成表格以避免造成大量无效的语音噪音。
+- 当数据点总数（数据行数 × 数据列数）不超过 100 个（即常量 `MAX_TABLE_POINTS`）时，图表会自动生成一份在视觉上完全隐藏的数据表格（通过 `VisuallyHidden` 隐藏在屏幕外）。读屏软件能够直接逐行朗读表格中的精准数据；如果数据量超过 100 点，则不会生成表格以避免造成大量无效的语音噪音。行标题是 x 值，单元格是各系列的值。`null` 或 `undefined` 读作翻译好的「无数据」，其他值按 `String(value)` 显示，空字符串仍留空。
 
 ## 服务端渲染
 

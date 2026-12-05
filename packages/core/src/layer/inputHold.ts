@@ -14,7 +14,7 @@ import { isDocument, isElement } from '../utils/nodeType'
 import { isInNestedLayer, makeContentInert, restoreContent } from './inputHoldInert'
 import { pressHoldFor } from './inputHoldPress'
 import { addShield, openToEarlierPresses, openToMouse, removeShield } from './inputHoldShield'
-import { held, heldDocuments, isInputShield, isMouseLast, liveLayers } from './inputHoldState'
+import { held, heldDocuments, isInputShield, isMouseLast, liveLayers, pressHolds } from './inputHoldState'
 
 export { holdKeptInside } from './inputHoldKeptInside'
 export type { InputHoldEnd, InputHoldScope } from './inputHoldState'
@@ -125,6 +125,8 @@ export function holdInput(layer: Element, { until, scope }: InputHoldOptions): (
   if (raisesFullShield)
     openToEarlierPresses(state, layer.ownerDocument)
   openToMouse(state, layer.ownerDocument)
+  const clock = layer.ownerDocument.defaultView?.performance
+  const from = clock?.now() ?? 0
 
   let isReleased = false
   const release = (): void => {
@@ -134,6 +136,7 @@ export function holdInput(layer: Element, { until, scope }: InputHoldOptions): (
     const current = held.get(layer)
     if (current == null)
       return
+    pressHolds.get(layer.ownerDocument)?.ended({ layer, scope, from, to: clock?.now() ?? from })
     if (scope === 'viewport')
       current.viewport -= 1
     else if (scope === 'layer')
