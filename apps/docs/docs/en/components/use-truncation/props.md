@@ -17,7 +17,7 @@ footer: false
         <td><code>maxLines</code></td>
         <td><code>MaybeRefOrGetter&lt;number&gt;</code></td>
         <td>required</td>
-        <td>The most lines the text may show. <code>1</code> compares widths; above 1 measures the real content height with a Range, bypassing the <code>scrollHeight</code> that <code>-webkit-line-clamp</code> clips; <code>0</code> measures nothing.</td>
+        <td>The most lines the text may show. <code>1</code> compares widths; above 1 reads the content's line boxes with a Range, bypassing the <code>scrollHeight</code> that <code>-webkit-line-clamp</code> clips. In an untransformed frame, only a line whose vertical center lies below the clamp counts, so block padding that is even above and below an inline child (a padded link), or differs by less than a line, does not; under a transform the content height may decide. <code>0</code> measures nothing.</td>
       </tr>
     </tbody>
   </table>

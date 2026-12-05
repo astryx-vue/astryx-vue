@@ -87,7 +87,7 @@ type SpacingStep = 0 | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 5 | 6 | 8 | 10
     <tbody>
       <tr><td><code>size</code></td><td><code>'static' | 'fill'</code></td><td><code>'static'</code></td><td>Keeps the intrinsic size or fills the remaining space.</td></tr>
       <tr><td><code>crossAlignSelf</code></td><td><code>'start' | 'center' | 'end' | 'stretch'</code></td><td>—</td><td>Overrides cross-axis alignment for this item.</td></tr>
-      <tr><td><code>isScrollable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Enables automatic overflow scrolling.</td></tr>
+      <tr><td><code>isScrollable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Enables scrollable overflow. The item already resets the flex minimum size, so <code>size="fill"</code> with <code>isScrollable</code> is a complete scroll region. While its content overflows, a <code>div</code> or <code>span</code> item with no <code>role</code> is a group named by <code>aria-label</code>, or by a translated "Content"; a <code>role</code> you set is kept and takes only the <code>aria-label</code> you set.</td></tr>
       <tr><td><code>as</code></td><td><code>string | Component</code></td><td><code>'div'</code></td><td>Root element or Vue component.</td></tr>
     </tbody>
   </table>

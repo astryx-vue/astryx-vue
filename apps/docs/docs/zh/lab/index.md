@@ -49,7 +49,6 @@ import '@astryx-vue/lab/lab.css'
 | [SelectableCardGroup](/lab/selectable-card-group) | 一组可选卡片，按单选组或复选框组的语义读出。 |
 | [DialogHeroHeader](/lab/dialog-hero-header) | 标题上方铺满媒体的对话框页头。 |
 | [DiffViewer](/lab/diff-viewer) | 展示单个文件的统一或分栏 diff。 |
-| [InfoTip](/lab/info-tip) | 为术语和指标提供补充解释。 |
 | [LineClamp](/lab/line-clamp) | 把任意内容截成固定行数，截断时用提示显示全文。 |
 | [LogStream](/lab/log-stream) | 展示可展开、可跟随的日志流。 |
 | [MediaPlayer](/lab/media-player) | 用播放、时间轴、音量等控件拼出自己的视频或音频播放器。 |

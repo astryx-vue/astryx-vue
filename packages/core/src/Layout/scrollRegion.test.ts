@@ -81,4 +81,18 @@ describe('scrolling regions are named while they overflow', () => {
     await remeasure()
     expect(fixed.element.getAttribute('role')).toBeNull()
   })
+
+  it('a scrollable StackItem with a caller role keeps it and takes only the caller label', async () => {
+    const list = mount(StackItem, { attachTo: document.body, props: { isScrollable: true }, attrs: { role: 'list' }, slots: { default: () => h('div', 'Body') } })
+    stubOverflow(list.element as HTMLElement, true)
+    await remeasure()
+    expect(list.element.getAttribute('role')).toBe('list')
+    expect(list.element.getAttribute('aria-label')).toBeNull()
+
+    const named = mount(StackItem, { attachTo: document.body, props: { isScrollable: true }, attrs: { 'role': 'list', 'aria-label': 'Files' }, slots: { default: () => h('div', 'Body') } })
+    stubOverflow(named.element as HTMLElement, true)
+    await remeasure()
+    expect(named.element.getAttribute('role')).toBe('list')
+    expect(named.element.getAttribute('aria-label')).toBe('Files')
+  })
 })
