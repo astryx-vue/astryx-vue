@@ -75,7 +75,8 @@ onMounted(() => {
     </LayerContentBoundary>
   </MenuBottomSheet>
   <Teleport v-else :to="frame.teleportTarget">
-    <Transition name="astryx-dropdown-menu">
+    <!-- 手指打开的菜单缩回触发器时，退场在副本上播，浮层自己立即藏起。 -->
+    <Transition name="astryx-dropdown-menu" :css="!frame.isShrinking">
       <div
         v-if="frame.hasRegions"
         v-show="frame.isOpen"
