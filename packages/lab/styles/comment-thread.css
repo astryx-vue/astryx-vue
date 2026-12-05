@@ -230,15 +230,19 @@
   transition: none;
 }
 
+/* 头部操作的 OverflowList：占满剩余宽度，按钮靠末端排；放不下的收进更多菜单。 */
 .astryx-comment-actions-list {
   flex-grow: 1;
   flex-shrink: 1;
   flex-basis: 0;
   min-width: 0;
+}
+
+/* 至少 1px：OverflowList 把 0 宽当成还没排版而把操作全部留着（被裁掉看不见）；
+   兄弟元素占满头部时要让它照常把操作全部收进更多菜单。 */
+.astryx-comment-actions-list > .astryx-overflow-list__row {
   justify-content: flex-end;
-  display: flex;
-  align-items: center;
-  gap: var(--astryx-spacing-0-5, 2px);
+  min-width: 1px;
 }
 
 .astryx-comment-control-row-bleed {
