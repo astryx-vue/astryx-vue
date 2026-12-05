@@ -1,5 +1,11 @@
 # @astryx-vue/core
 
+## 0.48.2
+
+### Patch Changes
+
+- [#719](https://github.com/astryx-vue/astryx-vue/pull/719) [`2ff7162`](https://github.com/astryx-vue/astryx-vue/commit/2ff71626cf63ef154ac54ad0b954dd8155705c80) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Overlay 的悬停和焦点遮罩改用透明度加裁剪隐藏：有鼠标或触控板时，遮罩藏着 Tab 也能走到里面的按钮、焦点一到遮罩就出现，藏着时不接点击，主题 reducedMotion: 'always' 时立刻显隐；浮层在手指下呈现时的输入暂挡按按压自己的时间判断，暂挡期间落下、结束后才派发到页面的一下照样被挡住，不会误点到菜单行或页面。
+
 ## 0.48.1
 
 ### Patch Changes
