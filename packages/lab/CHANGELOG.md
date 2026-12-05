@@ -1,5 +1,13 @@
 # @astryx-vue/lab
 
+## 0.21.1
+
+### Patch Changes
+
+- [#734](https://github.com/astryx-vue/astryx-vue/pull/734) [`d15ba3d`](https://github.com/astryx-vue/astryx-vue/commit/d15ba3da9f37a2ee372b797685b9fc88f4ecd94e) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ListInput 的行首重排手柄在粗指针下居中在自己的轨道里，手指的热区朝第一个字段伸得和行尾手柄一样远，整组留出热区伸到记录前面的那段。
+- Updated dependencies [[`d15ba3d`](https://github.com/astryx-vue/astryx-vue/commit/d15ba3da9f37a2ee372b797685b9fc88f4ecd94e), [`d15ba3d`](https://github.com/astryx-vue/astryx-vue/commit/d15ba3da9f37a2ee372b797685b9fc88f4ecd94e)]:
+  - @astryx-vue/core@0.50.3
+
 ## 0.21.0
 
 ### Minor Changes
