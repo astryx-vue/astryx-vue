@@ -1,5 +1,9 @@
 # @astryx-vue/themes
 
+## 0.46.4
+
+No changes in this release.
+
 ## 0.46.3
 
 No changes in this release.

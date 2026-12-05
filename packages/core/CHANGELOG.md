@@ -1,5 +1,11 @@
 # @astryx-vue/core
 
+## 0.46.4
+
+### Patch Changes
+
+- [#721](https://github.com/astryx-vue/astryx-vue/pull/721) [`35fe6db`](https://github.com/astryx-vue/astryx-vue/commit/35fe6db829c623a4cf7112aa9ff4334b8c884e14) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 基础输入框跟进上游 v0.7.18：数字输入框、输入框组和文件输入框在大字号下随文字长高（文件输入框的提示在边框里换行），细指针下清除按钮的点击目标长到 24px 且不朝文字那边长；图标属性的文档改说“内置含义”。
+
 ## 0.46.3
 
 ### Patch Changes
