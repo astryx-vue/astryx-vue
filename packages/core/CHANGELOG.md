@@ -1,5 +1,11 @@
 # @astryx-vue/core
 
+## 0.50.1
+
+### Patch Changes
+
+- [#728](https://github.com/astryx-vue/astryx-vue/pull/728) [`20d8d85`](https://github.com/astryx-vue/astryx-vue/commit/20d8d8569cd88bb592a3a674efa328d0eb27e9d4) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ChatComposerInput 的父级晚一步按顺序提交发出的值时不再丢字或挪光标；听写中未确认的文字改用次要文字色保证对比度；无阴影输入区的边框改读 3:1 控件边框色；主题减少动效时滚动按钮、工具调用箭头和听写音量条直接落位。
+
 ## 0.50.0
 
 No changes in this release.
