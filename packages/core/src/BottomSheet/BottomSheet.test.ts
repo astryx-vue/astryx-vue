@@ -56,6 +56,13 @@ function renderSheet(props: Record<string, unknown> = {}, slots: Record<string, 
   })
 }
 
+/** 按下在 `from` 上，松手在 `to` 上，click 落在对话框本身（遮罩）上。 */
+function pressScrim(from: Element = dialogEl(), to: Element = dialogEl()): void {
+  from.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+  to.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }))
+  dialogEl().dispatchEvent(new MouseEvent('click', { bubbles: true }))
+}
+
 function dialogEl(): HTMLDialogElement {
   return document.querySelector('dialog') as HTMLDialogElement
 }
@@ -204,7 +211,7 @@ describe('bottom sheet', () => {
     const wrapper = renderSheet({ purpose: 'form' })
     await wrapper.setProps({ isOpen: true })
 
-    dialogEl().dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    pressScrim()
     expect(wrapper.emitted('openChange')).toBeUndefined()
 
     dialogEl().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
@@ -214,8 +221,26 @@ describe('bottom sheet', () => {
   it('closes on a scrim click for the info purpose only', async () => {
     const wrapper = renderSheet()
     await wrapper.setProps({ isOpen: true })
-    dialogEl().dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    pressScrim()
 
+    expect(wrapper.emitted('openChange')).toEqual([[false]])
+  })
+
+  it('a scrim press closes only when it starts and ends on the scrim', async () => {
+    const wrapper = renderSheet()
+    await wrapper.setProps({ isOpen: true })
+    const body = wrapper.find('.astryx-bottom-sheet__content p').element
+
+    // 在面板里按下、拖到遮罩上松手（拖选文字），或者反过来：click 都落在对话框上。
+    pressScrim(body, dialogEl())
+    pressScrim(dialogEl(), body)
+    // 被取消的按压不带 click 的判断。
+    dialogEl().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+    dialogEl().dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerType: 'touch' }))
+    dialogEl().dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(wrapper.emitted('openChange')).toBeUndefined()
+
+    pressScrim()
     expect(wrapper.emitted('openChange')).toEqual([[false]])
   })
 

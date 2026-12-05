@@ -1,5 +1,17 @@
 # @astryx-vue/core
 
+## 0.48.2
+
+### Patch Changes
+
+- [#719](https://github.com/astryx-vue/astryx-vue/pull/719) [`2ff7162`](https://github.com/astryx-vue/astryx-vue/commit/2ff71626cf63ef154ac54ad0b954dd8155705c80) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Overlay 的悬停和焦点遮罩改用透明度加裁剪隐藏：有鼠标或触控板时，遮罩藏着 Tab 也能走到里面的按钮、焦点一到遮罩就出现，藏着时不接点击，主题 reducedMotion: 'always' 时立刻显隐；浮层在手指下呈现时的输入暂挡按按压自己的时间判断，暂挡期间落下、结束后才派发到页面的一下照样被挡住，不会误点到菜单行或页面。
+
+## 0.48.1
+
+### Patch Changes
+
+- [#715](https://github.com/astryx-vue/astryx-vue/pull/715) [`2f27f8a`](https://github.com/astryx-vue/astryx-vue/commit/2f27f8a1e0f0111765b03bb1262e3137781a9a1d) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - BottomSheet 和 BottomSheetSwitcher 的遮罩只在按下和松手都落在遮罩上时才关闭（Dialog、Drawer 同样不再把从遮罩按下、在框里松手的一下当成点遮罩）；没有遮罩的 BottomSheet 里有焦点的内容随它一起关掉时焦点回到打开者；关闭后被页面滚出视野的打开者会滚回视野；窗口尺寸变化时抽屉留在原来那一档（正在落定的也转向新窗口里的同一档）；主题 reducedMotion: 'always' 时抽屉的位移、叠放和遮罩立刻落定，手指下滑关闭原地淡出，不再振动。
+
 ## 0.48.0
 
 ### Minor Changes
