@@ -47,6 +47,7 @@ import { Skeleton } from '@astryx-vue/core/Skeleton'
 | --- | --- |
 | <Badge variant="success">Do</Badge> | Match the size and shape of the content being loaded to create a realistic placeholder. |
 | <Badge variant="success">Do</Badge> | Stagger multiple skeletons with the `index` prop for a natural wave animation. |
+| <Badge variant="success">Do</Badge> | Show the loading state on the region that holds the skeletons, for example with `aria-busy`. Each Skeleton is hidden from assistive technology unless you pass `:aria-hidden="false"`. |
 | <Badge variant="error">Don't</Badge> | Use when the content dimensions are unknown; use Spinner instead. |
 | <Badge variant="error">Don't</Badge> | Combine with a Spinner on the same content area; pick one loading pattern. |
 | <Badge variant="error">Don't</Badge> | Show skeletons indefinitely; if loading takes too long, show an error or empty state instead. |

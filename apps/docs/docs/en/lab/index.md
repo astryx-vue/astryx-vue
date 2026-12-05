@@ -49,7 +49,6 @@ import '@astryx-vue/lab/lab.css'
 | [SelectableCardGroup](/en/lab/selectable-card-group) | A set of selectable cards with radio-group or checkbox-group semantics. |
 | [DialogHeroHeader](/en/lab/dialog-hero-header) | A Dialog header with full-bleed media above the title. |
 | [DiffViewer](/en/lab/diff-viewer) | Unified or split diff for one file. |
-| [InfoTip](/en/lab/info-tip) | Supplementary explanations for terms and metrics. |
 | [LineClamp](/en/lab/line-clamp) | Clamps any content to a set number of lines, with the full text in a tooltip. |
 | [LogStream](/en/lab/log-stream) | Expandable logs with an optional live tail. |
 | [MediaPlayer](/en/lab/media-player) | Build your own video or audio player from play, timeline, volume, and other parts. |

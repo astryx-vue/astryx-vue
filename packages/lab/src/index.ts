@@ -110,9 +110,6 @@ export type {
   EmojiPickerProps,
 } from './EmojiPicker/index.js'
 
-export { InfoTip } from './InfoTip/index.js'
-export type { InfoTipProps, InfoTipSize } from './InfoTip/index.js'
-
 export { LineClamp } from './LineClamp/index.js'
 export type { LineClampAs, LineClampProps, LineClampSlots, LineClampTooltipPlacement } from './LineClamp/index.js'
 

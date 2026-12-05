@@ -1,10 +1,12 @@
 import type { LexicalEditor } from 'lexical'
 import { createCodeLanguage } from '@astryx-vue/core'
+import { createLinkMatcherWithRegExp } from '@lexical/link'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import { markdownToEditorStateJSON } from '../../markdownSerializers.js'
 import RichTextEditor from '../RichTextEditor.vue'
+import { DEFAULT_LINK_MATCHERS } from './autoLink.js'
 import { RichTextEditorAutoLinkPlugin } from './RichTextEditorAutoLinkPlugin.js'
 
 const mounted: Array<{ unmount: () => void }> = []
@@ -215,6 +217,26 @@ describe('auto link', () => {
     await settle()
     await typeInto(wrapper, 'see https://example.com now')
     expect(wrapper.find('[role="textbox"] a').exists()).toBe(false)
+  })
+
+  it('uses a custom matchers array instead of the URL and email defaults', async () => {
+    const ticket = createLinkMatcherWithRegExp(/T\d+/, text => `https://tickets.example.com/${text}`)
+    const wrapper = mountEditor('', {}, { default: () => h(RichTextEditorAutoLinkPlugin, { matchers: [ticket] }) })
+    await settle()
+    await typeInto(wrapper, 'see T42 and https://example.com now')
+    const anchors = wrapper.findAll('[role="textbox"] a')
+    expect(anchors.map(anchor => anchor.attributes('href'))).toEqual(['https://tickets.example.com/T42'])
+    // 自定义匹配器生成的链接在本页打开，除非它自己给出 target。
+    expect(anchors[0]!.attributes('target')).toBeUndefined()
+  })
+
+  it('keeps URL links when the defaults are spread into the matchers', async () => {
+    const ticket = createLinkMatcherWithRegExp(/T\d+/, text => `https://tickets.example.com/${text}`)
+    const wrapper = mountEditor('', {}, { default: () => h(RichTextEditorAutoLinkPlugin, { matchers: [...DEFAULT_LINK_MATCHERS, ticket] }) })
+    await settle()
+    await typeInto(wrapper, 'see T42 and https://example.com now')
+    const hrefs = wrapper.findAll('[role="textbox"] a').map(anchor => anchor.attributes('href'))
+    expect(hrefs).toEqual(['https://tickets.example.com/T42', 'https://example.com/'])
   })
 
   it('reports a created link through the change event', async () => {

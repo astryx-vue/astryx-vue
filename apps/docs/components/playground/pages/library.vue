@@ -60,7 +60,7 @@ const ITEMS: LibraryItem[] = [
   { id: '24', name: 'Tooltip', description: 'Contextual label that appears on hover with configurable placement.', category: 'Feedback', type: 'Component', imageUrl: '/template-assets/colorful-working-horizontal-2.png' },
   { id: '25', name: 'Table', description: 'Feature-rich data table with sorting, selection, and column resizing.', category: 'Data', type: 'Component', imageUrl: '/template-assets/illustrative-horizontal-4.png' },
   { id: '26', name: 'Avatar', description: 'User profile image with fallback initials and status dot support.', category: 'Data', type: 'Component', imageUrl: '/template-assets/light-working-horizontal-4.png' },
-  { id: '27', name: 'Skeleton', description: 'Placeholder shimmer for loading states matching content shapes.', category: 'Data', type: 'Utility', imageUrl: '/template-assets/moody-lifestyle-horizontal-2.png' },
+  { id: '27', name: 'Skeleton', description: 'Pulsing placeholder for loading states matching content shapes.', category: 'Data', type: 'Utility', imageUrl: '/template-assets/moody-lifestyle-horizontal-2.png' },
   { id: '28', name: 'HoverCard', description: 'Rich popover that appears on hover with arbitrary content.', category: 'Data', type: 'Component', imageUrl: '/template-assets/moody-scene-horizontal-2.png' },
   { id: '29', name: 'PowerSearch', description: 'Command-palette style search with grouped results and keyboard nav.', category: 'Data', type: 'Pattern', imageUrl: '/template-assets/colorful-product-2.png' },
   { id: '30', name: 'Typeahead', description: 'Autocomplete input with async suggestion loading and selection.', category: 'Data', type: 'Component', imageUrl: '/template-assets/moody-working-horizontal-3.png' },

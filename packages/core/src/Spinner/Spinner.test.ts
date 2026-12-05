@@ -79,6 +79,31 @@ describe('spinner', () => {
     expect(status.attributes('aria-labelledby')).toBeUndefined()
   })
 
+  it('treats an empty or blank aria-label as unset and names the ring from the string label', () => {
+    const wrapper = mount(Spinner, {
+      attachTo: document.body,
+      props: { label: 'Saving' },
+      attrs: { 'aria-label': '  ' },
+    })
+    const status = wrapper.get('[role="progressbar"]')
+
+    expect(status.attributes('aria-labelledby')).toBe(wrapper.get('.astryx-spinner-label').attributes('id'))
+    expect(status.attributes('aria-label')).toBeUndefined()
+  })
+
+  it('falls back to "Loading" for an empty aria-label and an empty label, keeping the labelled layout', () => {
+    const wrapper = mount(Spinner, {
+      attachTo: document.body,
+      props: { label: '' },
+      attrs: { 'aria-label': '' },
+    })
+    const status = wrapper.get('[role="progressbar"]')
+
+    expect(wrapper.classes()).toContain('astryx-spinner-group')
+    expect(status.attributes('aria-label')).toBe('Loading')
+    expect(status.attributes('aria-labelledby')).toBeUndefined()
+  })
+
   it('keeps the default accessible name when the label is a slot', () => {
     const wrapper = mount(Spinner, {
       attachTo: document.body,
@@ -175,6 +200,12 @@ describe('spinner announcement', () => {
 
   it('falls back to the localized loading name when nothing names it', async () => {
     mount(Spinner, { attachTo: document.body })
+    await frame()
+    expect(polite()).toBe('Loading')
+  })
+
+  it('announces the translated default for an empty aria-label', async () => {
+    mount(Spinner, { attachTo: document.body, attrs: { 'aria-label': '' } })
     await frame()
     expect(polite()).toBe('Loading')
   })

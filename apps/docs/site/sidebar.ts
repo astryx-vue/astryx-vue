@@ -110,7 +110,6 @@ export function labSidebar(english: boolean): Sidebar {
         item('SelectableCardGroup', `${prefix}/lab/selectable-card-group`),
         item('DialogHeroHeader', `${prefix}/lab/dialog-hero-header`),
         item('DiffViewer', `${prefix}/lab/diff-viewer`),
-        item('InfoTip', `${prefix}/lab/info-tip`),
         item('LineClamp', `${prefix}/lab/line-clamp`),
         item('LogStream', `${prefix}/lab/log-stream`),
         item('MediaPlayer', `${prefix}/lab/media-player`),

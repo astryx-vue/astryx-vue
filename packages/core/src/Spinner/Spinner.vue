@@ -33,15 +33,20 @@ const slots = useSlots()
 const messages = useComponentMessages({ spinner: spinnerMessages })
 const labelId = `astryx-spinner-label-${useId()}`
 
-const hasLabel = computed(() => Boolean(props.label) || Boolean(slots.label))
-const ariaLabel = computed(() => attrs['aria-label'] as string | undefined)
-const namedByVisibleLabel = computed(() => Boolean(props.label) && !ariaLabel.value)
+function hasText(value: unknown): value is string {
+  return typeof value === 'string' && value.trim() !== ''
+}
+
+// 传了 label（哪怕是空串）就用带标签的布局。
+const hasLabel = computed(() => props.label != null || Boolean(slots.label))
+// 空串或只有空白的名字等于没给，按顺序轮到下一个来源。
+const ariaLabel = computed(() => (hasText(attrs['aria-label']) ? attrs['aria-label'] : undefined))
+const stringLabel = computed(() => (hasText(props.label) ? props.label : undefined))
+// 可见的字符串标签通过 aria-labelledby 命名，不再重复成 aria-label，免得读屏念两遍。
+const namedByVisibleLabel = computed(() => stringLabel.value != null && ariaLabel.value == null)
 const ringLabelledBy = computed(() => (namedByVisibleLabel.value ? labelId : undefined))
-const ringAriaLabel = computed(() => {
-  if (namedByVisibleLabel.value)
-    return undefined
-  return ariaLabel.value ?? props.label ?? messages.value.spinner.loading
-})
+const resolvedName = computed(() => ariaLabel.value ?? stringLabel.value ?? messages.value.spinner.loading)
+const ringAriaLabel = computed(() => (namedByVisibleLabel.value ? undefined : resolvedName.value))
 // 调用方写了别的角色（比如 img）就照它来，并且保持安静；默认是 progressbar。
 const ringRole = computed(() => (attrs.role as string | undefined) ?? 'progressbar')
 const rootAttrs = computed(() => Object.fromEntries(
@@ -59,8 +64,7 @@ function announces() {
     return false
   return ringEl.value?.closest('[aria-hidden="true"]') == null
 }
-const announcedName = computed(() => ariaLabel.value ?? props.label ?? messages.value.spinner.loading)
-useAnnounceRenderedText(ringEl, announces, { skipFirstRender: true, fallbackText: announcedName })
+useAnnounceRenderedText(ringEl, announces, { skipFirstRender: true, fallbackText: resolvedName })
 const geometry = computed(() => RING[props.size])
 const frameSize = computed(() => geometry.value.diameter + geometry.value.stroke * 2)
 const arcLength = computed(() => Math.PI * geometry.value.diameter * ARC_FRACTION)

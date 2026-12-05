@@ -150,6 +150,27 @@ describe('command palette busy announcement', () => {
 })
 
 describe('command palette input search keyboard', () => {
+  it('stops being busy when the current query settles while a superseded one still waits', async () => {
+    const calls: Deferred[] = []
+    const wrapper = mountPalette(deferredSource(calls))
+    await flushPromises()
+    calls.find(call => call.query === '')?.resolve([])
+    await flushPromises()
+    const input = wrapper.get('[role="combobox"]')
+    await input.setValue('a')
+    await flushPromises()
+    await input.setValue('ab')
+    await flushPromises()
+    expect(calls.some(call => call.query === 'a')).toBe(true)
+    expect(wrapper.find('.astryx-command-palette-spinner').exists()).toBe(true)
+
+    // 只有当前查询有了回答，被取代的那次一直不回。
+    calls.find(call => call.query === 'ab')?.resolve([{ id: 'about', label: 'About' }])
+    await flushPromises()
+    expect(wrapper.text()).toContain('About')
+    expect(wrapper.find('.astryx-command-palette-spinner').exists()).toBe(false)
+  })
+
   it('asks a touch keyboard for the Search key and no autocorrection', () => {
     const input = mountPalette({ search: () => [] }).get('[role="combobox"]')
     expect(input.attributes('enterkeyhint')).toBe('search')
