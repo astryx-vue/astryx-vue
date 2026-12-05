@@ -9,6 +9,7 @@ import { formatList } from '../formatters.js'
 import { deriveLegendItems } from '../legend.js'
 import { useChartMessages } from '../messages.js'
 import { isUtilityMarkType } from '../types.js'
+import { resolveValueText } from '../valueText.js'
 import ChartMarks from './ChartMarks.js'
 import ChartOverlayHost from './ChartOverlayHost.js'
 import { MAX_TABLE_POINTS } from './types.js'
@@ -33,7 +34,15 @@ const props = withDefaults(defineProps<ChartProps>(), {
 
 defineSlots<ChartSlots>()
 
-const { containerRef, svgRef, containerWidth, safeHeight, margin, innerWidth, innerHeight, resolved, seriesCtx, overlayRenderers, chart, handlePointerMove, handlePointerLeave } = useChartFrame(props)
+/** 图例摆在左右两侧时，绘图区按自己量到的宽度定尺寸。 */
+function isSideLegend(): boolean {
+  if (!props.legend)
+    return false
+  const position = props.legend === true ? undefined : props.legend.position
+  return position === 'start' || position === 'end'
+}
+
+const { containerRef, plotRef, svgRef, containerWidth, plotWidth, safeHeight, margin, innerWidth, innerHeight, resolved, seriesCtx, overlayRenderers, chart, handlePointerMove, handlePointerLeave } = useChartFrame(props, isSideLegend)
 const { clipId, descId } = useChartIds()
 
 /** 模板里写变量名的 ref 读不到类型，绑定统一用函数式 ref 显式赋值。 */
@@ -43,6 +52,10 @@ function setSvgRef(element: unknown): void {
 
 function setContainerRef(element: unknown): void {
   containerRef.value = (element as HTMLElement | null) ?? null
+}
+
+function setPlotRef(element: unknown): void {
+  plotRef.value = (element as HTMLElement | null) ?? null
 }
 
 provide(chartContextKey, chart)
@@ -74,9 +87,9 @@ const showDataTable = computed(() => props.data.length > 0
   && tableKeys.value.length > 0
   && props.data.length * tableKeys.value.length <= MAX_TABLE_POINTS)
 
-/** 表格单元格里怎么显示一个值。 */
+/** 表格单元格里怎么显示一个值：空值读作「无数据」，和提示框一致。 */
 function tableCell(value: unknown): string {
-  return value == null ? '' : String(value)
+  return resolveValueText(value, t('@astryx.chart.noData'))
 }
 
 const legendConfig = computed(() => props.legend === true ? {} : props.legend || null)
@@ -135,8 +148,14 @@ defineExpose({ element: containerRef })
           :position="legendPosition"
           :alignment="legendAlignment"
         />
-        <div class="astryx-chart__plot">
+        <!-- 侧边图例时绘图区还没报宽度就先只撑住高度，不画图，免得按整张图的宽度画出被裁掉的末端。 -->
+        <div
+          :ref="setPlotRef"
+          class="astryx-chart__plot"
+          :style="plotWidth === 0 ? { height: `${safeHeight}px` } : undefined"
+        >
           <svg
+            v-if="plotWidth !== 0"
             :ref="setSvgRef"
             role="img"
             width="100%"

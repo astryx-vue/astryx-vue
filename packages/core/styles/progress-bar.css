@@ -104,7 +104,8 @@
     width: 100%;
     height: 100%;
     border-radius: inherit;
-    background: var(--astryx-progress-bar-fill-background, var(--astryx-color-text-primary, #fff));
+    /* 没有内置样式的变体（主题通过类型扩展加的）先画强调色填充，等主题给它写样式，填充不会消失。 */
+    background: var(--astryx-progress-bar-fill-background, var(--astryx-progress-bar-accent-fill, var(--astryx-color-accent, #25252a)));
     transform: translateX(calc(var(--_progress-bar-fill, 0%) - 100%));
     transition: transform 200ms cubic-bezier(0.24, 1, 0.4, 1);
     will-change: transform;
@@ -173,7 +174,8 @@
     animation: astryx-progress-bar-indeterminate 1.5s ease-in-out infinite;
   }
 
-  :is([dir='rtl'] .astryx-progress-bar[data-indeterminate='true']) .astryx-progress-bar-fill {
+  /* 镜像跟着条自己的方向（:dir(rtl)），右到左页面里左到右区域的条和它的标签同向滑动。 */
+  .astryx-progress-bar[data-indeterminate='true'] .astryx-progress-bar-fill:dir(rtl) {
     animation-name: astryx-progress-bar-indeterminate-rtl;
   }
 
@@ -224,7 +226,7 @@
     }
 
     .astryx-progress-bar[data-indeterminate='true'] .astryx-progress-bar-fill,
-    :is([dir='rtl'] .astryx-progress-bar[data-indeterminate='true']) .astryx-progress-bar-fill {
+    .astryx-progress-bar[data-indeterminate='true'] .astryx-progress-bar-fill:dir(rtl) {
       width: 100%;
       transform: none;
       animation-name: astryx-progress-bar-pulse;
@@ -232,6 +234,21 @@
       animation-timing-function: var(--_progress-bar-pulse-curve, ease-in-out);
       animation-direction: alternate;
     }
+  }
+
+  /* 主题对所有人减少动效时同样：数值立刻落定，不确定进度条原地呼吸。 */
+  :where([data-astryx-reduced-motion]) .astryx-progress-bar-fill {
+    transition: none;
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-progress-bar[data-indeterminate='true'] .astryx-progress-bar-fill,
+  :where([data-astryx-reduced-motion]) .astryx-progress-bar[data-indeterminate='true'] .astryx-progress-bar-fill:dir(rtl) {
+    width: 100%;
+    transform: none;
+    animation-name: astryx-progress-bar-pulse;
+    animation-duration: var(--_progress-bar-pulse, 2s);
+    animation-timing-function: var(--_progress-bar-pulse-curve, ease-in-out);
+    animation-direction: alternate;
   }
 
   @keyframes astryx-progress-bar-pulse {

@@ -29,7 +29,7 @@ export interface RadioGroupProps extends Omit<FieldLabelProps, 'inputId' | 'labe
   isReadOnly?: boolean
   /**
    * 整组被禁用的原因。和 `isDisabled` 一起用时，悬停或键盘聚焦会显示这段提示，
-   * 每个选项仍可聚焦（带 `aria-disabled`），但选不中。
+   * 并用它描述每个选项。整组禁用的选项有没有原因都带 `aria-disabled` 留在 Tab 顺序里，选不中。
    */
   disabledMessage?: string
   /** 只在单选列表里使用。sm 为 20px，md 为 24px。普通 Radio 不传，保持 18px。 */

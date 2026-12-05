@@ -26,7 +26,7 @@ footer: false
 <tr><td><code>inputMode</code></td><td><code>&#x27;none&#x27; | &#x27;text&#x27; | &#x27;tel&#x27; | &#x27;url&#x27; | &#x27;email&#x27; | &#x27;numeric&#x27; | &#x27;decimal&#x27; | &#x27;search&#x27;</code></td><td>—</td><td>字段要哪种软键盘（原生 <code>inputmode</code>）。</td></tr>
 <tr><td><code>autoCapitalize</code></td><td><code>&#x27;off&#x27; | &#x27;none&#x27; | &#x27;on&#x27; | &#x27;sentences&#x27; | &#x27;words&#x27; | &#x27;characters&#x27;</code></td><td>—</td><td>软键盘输入时什么时候自动大写（原生 <code>autocapitalize</code>）。</td></tr>
 <tr><td><code>hasAutoCorrect</code></td><td><code>boolean</code></td><td>—</td><td>软键盘是否在输入时纠正单词（原生 <code>autocorrect</code>）。</td></tr>
-<tr><td><code>startIcon</code></td><td><code>IconName | Component</code></td><td>—</td><td>文本域前端的装饰图标：语义图标名（如 <code>'search'</code>）或图标组件。</td></tr>
+<tr><td><code>startIcon</code></td><td><code>IconName | Component</code></td><td>—</td><td>文本域前端的装饰图标：内置含义（如 <code>'search'</code>）或图标组件。</td></tr>
 <tr><td><code>placeholder</code></td><td><code>string</code></td><td>—</td><td>输入为空时显示的占位文本，不能替代 label。</td></tr>
 <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>显示在标签下方的补充说明。</td></tr>
 <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td>false</td><td>在视觉上隐藏标签，仍保留无障碍名称。</td></tr>

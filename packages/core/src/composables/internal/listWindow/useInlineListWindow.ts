@@ -82,7 +82,11 @@ export function useInlineListWindow(options: UseInlineListWindowOptions): Inline
     })
   })
   const isWindowed = computed(() => range.value !== undefined && (range.value.start > 0 || range.value.end < count.value))
-  const bounds = computed(() => (isWindowed.value ? { start: range.value!.start, end: range.value!.end } : { start: 0, end: count.value }))
+  // 滚动没有换掉挂着的项时沿用上一次的范围对象，后面的分段和渲染都不动。
+  const bounds = computed<{ start: number, end: number }>((previous) => {
+    const next = isWindowed.value ? { start: range.value!.start, end: range.value!.end } : { start: 0, end: count.value }
+    return previous != null && previous.start === next.start && previous.end === next.end ? previous : next
+  })
   const segments = computed<ListWindowSegment[]>(() => {
     const offsets = options.offsets()
     const focus = isWindowed.value ? island.focusIndex.value : undefined

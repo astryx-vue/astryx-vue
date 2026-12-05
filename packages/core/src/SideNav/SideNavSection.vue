@@ -29,7 +29,8 @@ const hideHeader = computed(() => props.isHeaderHidden || collapse.isCollapsed.v
         <span :id="titleId" class="astryx-side-nav-section__title">{{ title }}</span>
         <span v-if="subtitle" class="astryx-side-nav-section__subtitle">{{ subtitle }}</span>
       </span>
-      <span v-if="hasSlotContent($slots.end)" class="astryx-side-nav-section__end">
+      <!-- 看不见的标题行里不能留 Tab 走得到、读屏找得到的控件。 -->
+      <span v-if="hasSlotContent($slots.end)" class="astryx-side-nav-section__end" :inert="hideHeader || undefined">
         <slot name="end" />
       </span>
     </div>

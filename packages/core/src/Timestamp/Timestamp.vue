@@ -104,19 +104,25 @@ const ariaLabel = computed(() => valid.value && isRelative(effectiveFormat.value
   ? messages.value.timestamp.relativeLabel(displayText.value, formatInstant(date.value, 'full', locale.value, { timeZoneNameStyle: 'long', calendar: calendar.value }))
   : undefined)
 
-const entries = computed(() => props.tooltipEntries != null && props.tooltipEntries.length > 0
-  ? props.tooltipEntries
-  : undefined)
+const entries = computed(() => {
+  if (props.tooltipEntries == null || props.tooltipEntries.length === 0)
+    return undefined
+  // 行里写错的时区在渲染时就警告，不等卡片打开。
+  for (const entry of props.tooltipEntries)
+    resolveTimezoneID(entry.timezoneID)
+  return props.tooltipEntries
+})
 
 const showTooltip = computed(() => props.hasTooltip && valid.value && (isRelative(effectiveFormat.value) || entries.value != null))
 
-const lines = computed<TimestampTooltipLine[]>(() => {
+/** 卡片的各行：卡片显示时才读，收着的卡片不格式化。 */
+function getLines(): TimestampTooltipLine[] {
   if (!valid.value)
     return []
   if (entries.value == null)
     return [{ value: formatInstant(date.value, 'full', locale.value, { calendar: calendar.value }), isCopyable: true, zoneName: longZoneName(date.value, locale.value) }]
   return formatTooltipLines(date.value, entries.value, locale.value, zone.value, calendar.value)
-})
+}
 
 const textColor = computed<TextColor>(() => props.color === 'disabled' ? 'inherit' : props.color)
 
@@ -183,7 +189,7 @@ function timeProps(): Record<string, unknown> {
   >
     <TimestampHoverCard
       v-if="showTooltip"
-      :lines="lines"
+      :get-lines="getLines"
       :label="messages.timestamp.detailsLabel"
     >
       <time ref="time" v-bind="timeProps()">{{ displayText }}</time>

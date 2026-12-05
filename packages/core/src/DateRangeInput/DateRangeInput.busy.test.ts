@@ -1,6 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
-import { nextTick } from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { resetLiveRegionsForTest } from '../composables/internal/announce.js'
 import DateRangeInput from './DateRangeInput.vue'
 
@@ -18,8 +17,12 @@ describe('dateRangeInput 弹层和忙碌', () => {
     const wrapper = mount(DateRangeInput, { attachTo: document.body, props: { label: 'Period', modelValue: null } })
     expect(document.querySelector('.astryx-date-range-calendar')).toBeNull()
     await wrapper.get('.astryx-date-range-trigger').trigger('click')
-    await nextTick()
-    expect(document.querySelector('.astryx-date-range-calendar')).not.toBeNull()
+    // 月历第一次打开时才加载，加载好就打开。
+    await vi.waitFor(() => expect(document.querySelector('.astryx-date-range-calendar')).not.toBeNull())
+    // 打开的播报落在后面几帧，等它播完，别留给下一个用例。
+    await nextFrame()
+    await nextFrame()
+    wrapper.unmount()
   })
 
   it('转圈不出声，进入忙碌时字段自己播报一次', async () => {

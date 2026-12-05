@@ -3,6 +3,8 @@ import type { TooltipSeriesValue } from '../tooltip.js'
 import { HStack, Text, VStack } from '@astryx-vue/core'
 import { ChartSwatch } from '../ChartSwatch/index.js'
 import { swatchVariantForType } from '../ChartSwatch/swatch.js'
+import { useChartMessages } from '../messages.js'
+import { resolveValueText } from '../valueText.js'
 
 /**
  * 提示框的默认内容：上面一行是悬停的 x 值，下面每个系列一行。
@@ -14,6 +16,12 @@ defineProps<{
   xValue: unknown
   rows: TooltipSeriesValue[]
 }>()
+
+const t = useChartMessages()
+/** 空值（null、undefined）读作「无数据」，不再显示成 "null"。 */
+function valueText(value: unknown): string {
+  return resolveValueText(value, t('@astryx.chart.noData'))
+}
 </script>
 
 <template>
@@ -22,13 +30,13 @@ defineProps<{
       type="body"
       weight="semibold"
     >
-      {{ String(xValue) }}
+      {{ valueText(xValue) }}
     </Text>
     <Text
       v-if="rows.length === 1"
       type="supporting"
     >
-      {{ String(rows[0].value) }}
+      {{ valueText(rows[0].value) }}
     </Text>
     <VStack
       v-else
@@ -52,7 +60,7 @@ defineProps<{
           type="supporting"
           weight="semibold"
         >
-          {{ String(row.value) }}
+          {{ valueText(row.value) }}
         </Text>
       </HStack>
     </VStack>

@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { band, Chart, ChartAxis, ChartGrid, line, referenceLine } from '@astryx-vue/charts'
+import { band, Chart, ChartAxis, ChartGrid, follow, line, referenceLine } from '@astryx-vue/charts'
 import { forecast } from './data'
 
-// 区间带画在最前面，折线和参考线叠在它上面。
+// 区间带用 follow() 跟随折线，颜色跟着折线分到的调色板颜色走。
+// 带排在最前面，折线和参考线叠在它上面。
+const actual = line('actual', { label: '实际值', dots: true })
 const series = [
-  band({ upper: 'high', lower: 'low' }),
-  line('actual', { label: '实际值', dots: true }),
+  band({ series: follow(actual), upper: 'high', lower: 'low' }),
+  actual,
   referenceLine({ y: 60, label: '目标 60', strokeDasharray: '4 4' }),
 ]
 </script>

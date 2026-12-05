@@ -1,6 +1,6 @@
 import type { Component, VNodeChild } from 'vue'
 import type { ListInputColumn } from './types.js'
-import { createReorderable, TextInput } from '@astryx-vue/core'
+import { createReorderable, InternationalizationProvider, TextInput } from '@astryx-vue/core'
 import { renderToString } from '@vue/server-renderer'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -189,9 +189,42 @@ describe('listInput', () => {
     expect(emptyState?.getAttribute('data-variant')).toBe('compact')
     // 居中是 styles/list-input.css 里给的，测试环境不加载样式表，这里只查结构。
     const title = document.querySelector('.astryx-empty-state-title')
-    expect(title?.textContent).toBe('No guests yet')
-    expect(document.body.textContent).toContain('Add a guest to get started.')
+    expect(title?.textContent).toBe('No guest added yet')
+    expect(document.body.textContent).toContain('Each guest you add appears here.')
     expect(buttonByLabel('Add guest')?.hasAttribute('disabled')).toBe(false)
+  })
+
+  it('uses the noun as given in the empty state, with no plural ending or article', async () => {
+    mountList({ initialValue: [], props: { itemName: 'email address' } })
+    await flush()
+    expect(document.querySelector('.astryx-empty-state-title')?.textContent).toBe('No email address added yet')
+    expect(document.body.textContent).toContain('Each email address you add appears here.')
+    expect(document.body.textContent).not.toContain('addresss')
+  })
+
+  it('names records with the translated catalog noun when no itemName is given', async () => {
+    mountList({ props: { itemName: undefined } })
+    await flush()
+    expect(buttonByLabel('Add item')).not.toBeNull()
+    document.body.innerHTML = ''
+
+    const wrapper = mount(InternationalizationProvider, {
+      attachTo: document.body,
+      props: { locale: 'zh-CN' },
+      slots: {
+        default: () => h(ListComponent, {
+          label: '邮箱',
+          modelValue: [],
+          getItemKey: (item: Guest) => item.id,
+          createItem: () => createdGuest,
+          columns: [textFieldColumn()],
+        }),
+      },
+    })
+    await flush()
+    expect(document.querySelector('.astryx-empty-state-title')?.textContent).toBe('还没有添加条目')
+    expect(buttonByLabel('添加条目')).not.toBeNull()
+    wrapper.unmount()
   })
 
   it('emits add and remove changes with the affected item and index', async () => {

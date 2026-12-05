@@ -21,6 +21,7 @@ export const formsUpstreamMap: UpstreamMapPart = {
   '@astryx.slider.minimumThumb': [{ path: 'slider.minimumThumb' }],
   '@astryx.slider.maximumThumb': [{ path: 'slider.maximumThumb' }],
   '@astryx.slider.required': [{ path: 'slider.required' }],
+  '@astryx.slider.rangeValue': [{ path: 'slider.rangeValue', args: ['start', 'end'] }],
   '@astryx.inputClearButton.tooltip': [
     { path: 'input.tooltip' },
     { path: 'fileInput.clear' },
@@ -77,6 +78,7 @@ export const formsUpstreamMap: UpstreamMapPart = {
   '@astryx.multiSelector.resultCount': [{ path: 'multiSelector.resultCount', args: ['count'] }],
   '@astryx.multiSelector.createOption': [{ path: 'multiSelector.create', args: ['query'] }],
   '@astryx.multiSelector.selectedCount': [{ path: 'multiSelector.selected', args: ['count'] }],
+  '@astryx.multiSelector.overflowCount': [{ path: 'multiSelector.more', args: ['count'] }],
   '@astryx.multiSelector.optionCreated': [{ path: 'multiSelector.created', args: ['label'] }],
   '@astryx.multiSelector.selectionCleared': [{ path: 'multiSelector.selectionCleared' }],
   '@astryx.multiSelector.allSelected': [{ path: 'multiSelector.allSelected' }],

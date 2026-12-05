@@ -5,10 +5,9 @@ export function resultCountText(count: number | string | undefined | null, forma
   return typeof count === 'number' ? format(count) : count
 }
 
-/** 菜单宽度固定时，宽度、最小宽度和最大宽度都锁在同一个值上，且不超过视口上限。 */
-export function menuStyleWithWidth<T extends object>(base: T, menuWidth: number | undefined | null): T | (T & Record<'width' | 'minWidth' | 'maxWidth', string>) {
+/** 给了 `menuWidth` 时菜单取这个宽度，上限是视口留白；`base` 里的最小宽度（锚点宽度）照旧，所以菜单不会窄于输入框。 */
+export function menuStyleWithWidth<T extends object>(base: T, menuWidth: number | undefined | null): T | (T & Record<'width', string>) {
   if (menuWidth == null)
     return base
-  const width = `min(${menuWidth}px, var(--astryx-layer-max-inline-size, calc(100vw - 32px)))`
-  return { ...base, width, minWidth: width, maxWidth: width }
+  return { ...base, width: `min(${menuWidth}px, var(--astryx-layer-max-inline-size, calc(100vw - 32px)))` }
 }

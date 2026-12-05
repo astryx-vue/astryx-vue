@@ -232,3 +232,33 @@ describe('dateTimeInput 转发日期那段的拒绝', () => {
     expect(wrapper.text()).toContain('Invalid date')
   })
 })
+
+describe('调用方把值清成空时去掉被拒的文字', () => {
+  it('dateInput：被拒的文字和无效标记一起清掉', async () => {
+    const wrapper = mountField({ modelValue: new Date(2026, 2, 20) })
+    const input = wrapper.get('input')
+    await input.setValue('tomorrowish')
+    await input.trigger('blur')
+    expect((input.element as HTMLInputElement).value).toBe('tomorrowish')
+    expect(input.attributes('aria-invalid')).toBe('true')
+
+    await wrapper.setProps({ modelValue: undefined })
+    expect((input.element as HTMLInputElement).value).toBe('')
+    expect(input.attributes('aria-invalid')).toBeUndefined()
+    expect(wrapper.text()).not.toContain('Invalid date')
+  })
+
+  it('dateTimeInput：日期段被拒的文字和无效标记一起清掉', async () => {
+    const wrapper = mount(DateTimeInput, { attachTo: document.body, props: { label: 'Starts', modelValue: '2026-01-25T10:00' } })
+    const input = wrapper.get('input[role="combobox"]')
+    await input.setValue('tomorrowish')
+    await input.trigger('blur')
+    expect((input.element as HTMLInputElement).value).toBe('tomorrowish')
+    expect(input.attributes('aria-invalid')).toBe('true')
+
+    await wrapper.setProps({ modelValue: undefined })
+    expect((input.element as HTMLInputElement).value).toBe('')
+    expect(input.attributes('aria-invalid')).toBeUndefined()
+    expect(wrapper.text()).not.toContain('Invalid date')
+  })
+})

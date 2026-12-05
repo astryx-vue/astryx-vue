@@ -1,4 +1,5 @@
 import type { TourDismissSource } from './context.js'
+import { InternationalizationProvider } from '@astryx-vue/core'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref, shallowRef } from 'vue'
@@ -25,6 +26,7 @@ async function flush(): Promise<void> {
 }
 
 interface TourOptions {
+  locale?: string
   active?: boolean
   backdrop?: boolean
   count?: boolean
@@ -33,8 +35,9 @@ interface TourOptions {
 
 function mountTour(options: TourOptions = {}) {
   return mount(defineComponent({
-    components: { Tour, TourStep },
+    components: { InternationalizationProvider, Tour, TourStep },
     setup() {
+      const locale = options.locale ?? 'en'
       const active = ref(options.active ?? true)
       const first = shallowRef<HTMLElement | null>(null)
       const second = shallowRef<HTMLElement | null>(null)
@@ -45,20 +48,37 @@ function mountTour(options: TourOptions = {}) {
       function setActive(next: boolean): void {
         active.value = next
       }
-      return { active, first, second, dismiss, setActive, backdrop: options.backdrop ?? false, count: options.count ?? false }
+      return { locale, active, first, second, dismiss, setActive, backdrop: options.backdrop ?? false, count: options.count ?? false }
     },
     template: `
+      <InternationalizationProvider :locale="locale">
       <button ref="first" type="button">Target A</button>
       <button ref="second" type="button">Target B</button>
       <Tour :is-active="active" :has-backdrop="backdrop" :is-step-count-shown="count" @dismiss="dismiss">
         <TourStep :target-ref="first" heading="First">First body</TourStep>
         <TourStep :target-ref="second" heading="Second">Second body</TourStep>
       </Tour>
+      </InternationalizationProvider>
     `,
   }), { attachTo: document.body })
 }
 
 describe('tour', () => {
+  it('words its buttons and progress through the locale\'s messages', async () => {
+    mountTour({ locale: 'zh-CN', count: true })
+    await flush()
+    const labels = [...document.querySelectorAll('button')].map(button => button.getAttribute('aria-label') ?? button.textContent)
+    expect(labels).toContain('关闭导览')
+    expect(labels).toContain('下一步')
+    expect(document.body.textContent).toContain('第 1 步，共 2 步')
+    const next = [...document.querySelectorAll('button')].find(button => button.textContent === '下一步')!
+    next.click()
+    await flush()
+    const after = [...document.querySelectorAll('button')].map(button => button.textContent)
+    expect(after).toContain('上一步')
+    expect(after).toContain('完成')
+  })
+
   it('shows only the first step and advances/backtracks through the registered order', async () => {
     const wrapper = mountTour()
     await flush()

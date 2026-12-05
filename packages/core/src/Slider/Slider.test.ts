@@ -153,10 +153,11 @@ describe('slider', () => {
     expect(wrapper.get('[role="slider"]').attributes('aria-valuenow')).toBe('100')
   })
 
-  it('blocks disabled controls and keeps disabled reasons focusable', async () => {
+  it('blocks disabled controls and keeps a disabled thumb focusable, with or without a reason', async () => {
     const wrapper = renderSlider({ isDisabled: true })
     const thumb = wrapper.get('[role="slider"]')
-    expect(thumb.attributes('tabindex')).toBe('-1')
+    expect(thumb.attributes('tabindex')).toBe('0')
+    expect(thumb.attributes('aria-disabled')).toBe('true')
     await thumb.trigger('keydown', { key: 'End' })
     await wrapper.get('.astryx-slider-control').trigger('pointerdown', { button: 0, pointerId: 1, clientX: 210 })
     expect(wrapper.emitted('change')).toBeUndefined()

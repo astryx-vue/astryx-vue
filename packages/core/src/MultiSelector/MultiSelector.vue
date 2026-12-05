@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FieldStatusInput } from '../Field/types.js'
-import type { MultiSelectorEmits, MultiSelectorHandle, MultiSelectorProps, MultiSelectorSlots, MultiSelectorTriggerProps } from './types.js'
+import type { MultiSelectorEmits, MultiSelectorHandle, MultiSelectorProps, MultiSelectorSlots } from './types.js'
 import { computed, nextTick, onMounted, ref, shallowRef, useAttrs, useId, useTemplateRef } from 'vue'
 import { LazyBottomSheet } from '../BottomSheet/lazyBottomSheet.js'
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
@@ -33,6 +33,7 @@ import { useAnchoredListbox } from '../Typeahead/useAnchoredListbox.js'
 import { consumeWhileDisabled } from '../utils/disabledInteraction.js'
 import { TEXT_ISOLATE_CLASS } from '../utils/textDirection.js'
 import MultiSelectorPanel from './MultiSelectorPanel.vue'
+import { useMultiSelectorCustomTrigger } from './useMultiSelectorCustomTrigger.js'
 import { useMultiSelectorDisplay } from './useMultiSelectorDisplay.js'
 import { useMultiSelectorMenu } from './useMultiSelectorMenu.js'
 import '../../styles/button.css'
@@ -243,34 +244,23 @@ bindListboxEscape(listboxRef, (event) => {
   menu.onKeyDown(event)
 })
 
-/**
- * 自制控件在禁用、只读（含 InputGroup 带来的禁用）时仍可聚焦，但调用方绑在同一个
- * 元素上的点击和按键处理也不该运行：先到的这一份把事件整个拦下。
- */
-function onCustomTriggerClick(event: MouseEvent): void {
-  if (!control.canActivate.value)
-    event.stopImmediatePropagation()
-  onTriggerClick(event)
-}
-
-function onCustomTriggerKeyDown(event: KeyboardEvent): void {
-  if (!control.canActivate.value && event.key !== 'Tab')
-    event.stopImmediatePropagation()
-  onTriggerKeyDown(event)
-}
-
-const triggerProps = computed<MultiSelectorTriggerProps>(() => ({
-  'id': triggerId,
-  'onClick': onCustomTriggerClick,
-  'onKeyDown': onCustomTriggerKeyDown,
-  'onFocus': onTriggerFocus,
-  'aria-disabled': control.isDisabled.value ? 'true' : undefined,
-  'aria-haspopup': menu.popupKind.value,
-  'aria-expanded': combobox.isOpen.value,
-  'aria-controls': listboxId,
-  'aria-busy': control.isLoading.value ? true : undefined,
-  'triggerRef': setCustomTrigger,
-}))
+const triggerProps = useMultiSelectorCustomTrigger({
+  triggerId,
+  listboxId,
+  readOnlyId,
+  label: () => props.label,
+  attrs,
+  isDisabled: control.isDisabled,
+  isReadOnly: control.isReadOnly,
+  isLoading: control.isLoading,
+  canActivate: control.canActivate,
+  isOpen: combobox.isOpen,
+  popupKind: menu.popupKind,
+  onClick: onTriggerClick,
+  onKeyDown: onTriggerKeyDown,
+  onFocus: onTriggerFocus,
+  setTrigger: setCustomTrigger,
+})
 
 onMounted(() => {
   if (!props.isDefaultOpen)
@@ -304,7 +294,10 @@ defineExpose({
 </script>
 
 <template>
-  <slot v-if="hasCustomTrigger" name="trigger" v-bind="triggerProps" />
+  <template v-if="hasCustomTrigger">
+    <slot name="trigger" v-bind="triggerProps" />
+    <span v-if="control.isReadOnly.value" :id="readOnlyId" class="astryx-visually-hidden">{{ messages.multiSelector.readOnly }}</span>
+  </template>
   <Field
     v-else
     class="astryx-multi-selector"
@@ -318,6 +311,7 @@ defineExpose({
     :is-required="inGroup ? false : props.required"
     :is-optional="inGroup ? false : props.optional"
     :description="inGroup ? undefined : props.description"
+    :label-tooltip="inGroup ? undefined : props.labelTooltip"
     :status="inGroup ? undefined : fieldStatus"
     :status-variant="effectiveStatusVariant"
     :width="props.width"
@@ -430,8 +424,8 @@ defineExpose({
       class="astryx-multi-selector-listbox astryx-layer"
       :data-keyboard-highlight="menu.isKeyboardHighlight.value || undefined"
       :class="{ 'is-sheet': isSheet }"
-      :role="menu.gridMode.value ? 'grid' : 'listbox'"
-      aria-multiselectable="true"
+      :role="menu.showEmpty.value ? 'group' : menu.gridMode.value ? 'grid' : 'listbox'"
+      :aria-multiselectable="menu.showEmpty.value ? undefined : 'true'"
       :aria-label="props.label"
       :data-placement="isSheet ? undefined : anchored.position.value.placement"
       :style="isSheet ? undefined : anchored.style.value"
