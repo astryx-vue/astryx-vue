@@ -21,6 +21,7 @@ footer: false
 | `margin` | `Partial<ChartMargin>` | `{ top: 24, right: 24, bottom: 32, left: 48 }` | Partial margin overrides for the plotting area. Omitted sides use defaults. |
 | `yBaseline` | `'auto' \| 'zero' \| 'data'` | `'auto'` | How to determine the y-axis domain when `yDomain` is not set. |
 | `yDomain` | `[number, number]` | `undefined` | Explicit y-axis range `[min, max]`. When set, this range is used directly without baseline adjustments or edge padding. |
+| `formatXValue` | `ChartValueFormat` | `undefined` | How the value under `xKey` reads in the tooltip heading and the hidden data table's row headers. It receives each x value, empty values included, with the provider locale and calendar; a `null` or `undefined` result reads "No data". Without it, a present x value reads `String(value)`. Child components read it from the chart context. |
 | `xDomain` | `[number, number]` | `undefined` | Explicit range `[min, max]` for numeric x-axes. Stays active even when `data` is empty, keeping streaming windows stable. Ignored on categorical band axes. |
 | `legend` | `boolean \| ChartLegendConfig` | `false` | Whether to show the legend derived from series, or a configuration object to adjust position and alignment. |
 | `tooltip` | `boolean \| ChartTooltipConfig` | `false` | Whether to show grouped hover tooltips. |

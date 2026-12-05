@@ -1,4 +1,5 @@
 import { focusForLastInput } from '../../composables/internal/focusReturn.js'
+import { revealReturnTarget } from '../../layer/revealReturnTarget.js'
 import { state } from './stackState.js'
 
 /**
@@ -122,8 +123,13 @@ export function closeDialogKeepingFocus(dialog: HTMLDialogElement | null): void 
     activeElement.focus({ preventScroll: true })
 }
 
-/** 像关闭时浏览器自己还焦点那样还给 `target`，不滚页面；焦点环跟着上一次的输入走。 */
+/**
+ * 像关闭时浏览器自己还焦点那样还给 `target`，焦点本身不滚页面；焦点环跟着上一次的输入走。
+ * 打开者是 Tab 停靠点、却被页面滚出了视野时，再把它滚到最近的边上。
+ */
 export function returnFocusTo(target: HTMLElement | null | undefined): void {
-  if (target != null && target.isConnected)
-    focusForLastInput(target, { preventScroll: true })
+  if (target == null || !target.isConnected)
+    return
+  focusForLastInput(target, { preventScroll: true })
+  revealReturnTarget(target)
 }

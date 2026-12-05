@@ -37,7 +37,11 @@ const composer = useChatComposerContext()
 const editableRef = useTemplateRef<HTMLDivElement>('editable')
 const self = ref<ChatComposerInputHandle | null>(null)
 const isEmpty = ref(true)
-const pendingEcho = ref<string | undefined>(undefined)
+/**
+ * 受控时发出去、父级还没提交回来的值，最早的在前。父级晚一步按顺序提交时，
+ * 只有和最早那个相同的值才算回声：它不重建内容，也不挪光标。其他任何值都照常应用，并清空队列。
+ */
+const echoes: string[] = []
 const emitVersion = ref(0)
 
 const submitListened = hasEmitListener('submit')
@@ -67,15 +71,32 @@ const tokens = useChatComposerTokens({
   onEmitChange: () => publish(readValue()),
 })
 
+/**
+ * 记下一个要发出去的值，等父级提交回来时认出它是回声。和前一个值相同的不记：
+ * 父级不会因为它重新渲染，留在队首会把下一个晚到的回声误当成外部值。
+ */
+function queueEcho(value: string): void {
+  const current = sourceValue.value
+  if (current === undefined)
+    return
+  const previous = echoes.length > 0 ? echoes[echoes.length - 1] : current
+  if (value !== previous)
+    echoes.push(value)
+}
+
+// 载入或回溯的草稿经触发器的 deserialize 还原成芯片。
+function restoreValue(value: string): void {
+  tokens.restoreValue(value, triggers.value)
+}
+
 function publish(next: string): void {
   if (disabled.value)
     return
-  pendingEcho.value = next
   const editable = editableRef.value
   const chips = editable ? composerHasChip(editable) : false
   const trimmedEmpty = next.trim().length === 0 && !chips
   const value = trimmedEmpty ? '' : next
-  pendingEcho.value = value
+  queueEcho(value)
   isEmpty.value = trimmedEmpty
   emitVersion.value += 1
   if (props.modelValue !== undefined) {
@@ -124,6 +145,7 @@ const history = useComposerHistory({
   enabled: historyEnabled,
   editable: editableRef,
   onRecall: () => publish(readValue()),
+  restore: restoreValue,
 })
 
 const menu = useTriggerMenu({
@@ -236,7 +258,7 @@ function onKeyDown(event: KeyboardEvent): void {
     history.remember(text)
     submitValue(text)
     tokens.clearPortals()
-    editable.textContent = ''
+    restoreValue('')
     isEmpty.value = true
     menu.reset()
     publish('')
@@ -307,22 +329,18 @@ watch(sourceValue, (next) => {
   const editable = editableRef.value
   if (next === undefined || !editable)
     return
-  if (next === pendingEcho.value) {
-    pendingEcho.value = undefined
+  if (echoes.length > 0 && next === echoes[0]) {
+    echoes.shift()
     return
   }
+  echoes.length = 0
   if (serializeComposer(editable) !== next) {
-    pendingEcho.value = undefined
     const focused = document.activeElement === editable
-    tokens.clearPortals()
-    editable.textContent = next
+    restoreValue(next)
     if (focused)
       placeCaretAtEnd(editable)
     isEmpty.value = next.length === 0
     menu.handleInput()
-  }
-  else {
-    pendingEcho.value = undefined
   }
 })
 
@@ -338,7 +356,7 @@ onMounted(() => {
   const next = sourceValue.value
   const editable = editableRef.value
   if (editable && next && serializeComposer(editable) !== next) {
-    editable.textContent = next
+    restoreValue(next)
     isEmpty.value = next.length === 0
   }
 })

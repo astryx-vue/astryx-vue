@@ -506,4 +506,9 @@
       transition: none;
     }
   }
+
+  /* 主题对所有人减少动效：箭头的旋转也直接落定。 */
+  :where([data-astryx-reduced-motion]) .astryx-code-block__chevron-icon {
+    transition: none;
+  }
 }

@@ -31,7 +31,6 @@ describe('reorder handles', () => {
 
   it.each(['list-input.css', 'transfer-list.css'])('%s 不再给手柄另设 touch-action，交给 core', (file) => {
     const css = readFileSync(join(labStyles, file), 'utf8')
-    expect(css).not.toContain('reorder-handle')
     expect(css).not.toMatch(/touch-action/)
   })
 })

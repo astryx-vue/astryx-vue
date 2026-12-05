@@ -103,7 +103,7 @@ footer: false
         <td><code>icon</code></td>
         <td><code>string | Component</code></td>
         <td>-</td>
-        <td>显示在文字之前的图标：一个 CSS 图标类（例如 UnoCSS 的 <code>i-carbon-copy</code>，也可以是你自己的类名），或一个绘制 SVG 的组件。astryx-vue 不自带图标。</td>
+        <td>显示在文字之前的图标：内置含义（如 <code>'search'</code>）、CSS 图标类（例如 UnoCSS 的 <code>i-carbon-copy</code>，也可以是你自己的类名），或图标库里任意 SVG 组件。</td>
       </tr>
       <tr>
         <td><code>description</code></td>
@@ -201,7 +201,7 @@ footer: false
     <tbody>
       <tr>
         <td><code>icon</code></td>
-        <td>触发器的图案，替换默认的三点图标。触发器始终是纯图标按钮，无障碍名称来自 <code>label</code>。</td>
+        <td>触发器的图案，替换默认的三点图案（默认图案优先用主题的图标，其次是已注册或内置的画法）。触发器始终是纯图标按钮，无障碍名称来自 <code>label</code>。</td>
       </tr>
     </tbody>
   </table>

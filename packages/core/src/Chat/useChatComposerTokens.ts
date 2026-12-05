@@ -1,5 +1,5 @@
 import type { Ref } from 'vue'
-import type { ChatComposerToken } from './types.js'
+import type { ChatComposerToken, ChatComposerTrigger } from './types.js'
 import { ref } from 'vue'
 import { ensureCaretInside, insertTextAtCursor, placeCaretAfterRemovedToken } from './selection.js'
 
@@ -17,6 +17,8 @@ export interface UseChatComposerTokensOptions {
 export interface UseChatComposerTokensReturn {
   portals: Ref<TokenPortal[]>
   insertToken: (token: ChatComposerToken) => string | undefined
+  /** 用序列化后的草稿重建编辑区；按触发器的 `deserialize` 把整词还原成芯片。 */
+  restoreValue: (value: string, triggers?: readonly ChatComposerTrigger[]) => void
   expandToken: (id: string) => void
   handleKeyDown: (event: KeyboardEvent) => boolean
   handlePaste: (event: ClipboardEvent) => boolean
@@ -40,6 +42,20 @@ function tokenAncestor(node: Node | null): HTMLElement | null {
   return null
 }
 
+function createTokenSpan(token: ChatComposerToken): { id: string, span: HTMLSpanElement } {
+  const span = document.createElement('span')
+  const id = `token-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+  span.setAttribute('data-astryx-token', '')
+  span.setAttribute('data-astryx-token-value', token.value)
+  span.setAttribute('data-astryx-token-id', id)
+  span.contentEditable = 'false'
+  span.style.display = 'inline-flex'
+  span.style.alignItems = 'center'
+  span.style.height = '1lh'
+  span.style.verticalAlign = 'top'
+  return { id, span }
+}
+
 /**
  * Inline chips inside the composer. The DOM span is the source of truth for
  * serialization; Vue teleports the visible badge into it.
@@ -56,16 +72,7 @@ export function useChatComposerTokens(options: UseChatComposerTokensOptions): Us
       return undefined
 
     const range = selection.getRangeAt(0)
-    const span = document.createElement('span')
-    const id = `token-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
-    span.setAttribute('data-astryx-token', '')
-    span.setAttribute('data-astryx-token-value', token.value)
-    span.setAttribute('data-astryx-token-id', id)
-    span.contentEditable = 'false'
-    span.style.display = 'inline-flex'
-    span.style.alignItems = 'center'
-    span.style.height = '1lh'
-    span.style.verticalAlign = 'top'
+    const { id, span } = createTokenSpan(token)
 
     range.deleteContents()
     range.insertNode(span)
@@ -80,6 +87,47 @@ export function useChatComposerTokens(options: UseChatComposerTokensOptions): Us
 
     portals.value = [...portals.value, { id, span, token }]
     return id
+  }
+
+  function restoreValue(value: string, triggers: readonly ChatComposerTrigger[] = []): void {
+    const editable = options.editable.value
+    if (!editable)
+      return
+    const fragment = document.createDocumentFragment()
+    const restored: TokenPortal[] = []
+    let text = ''
+    for (const part of value.split(/(\s+)/)) {
+      if (!part)
+        continue
+      let token: ChatComposerToken | null = null
+      if (!/^\s+$/.test(part)) {
+        for (const trigger of triggers) {
+          const parsed = trigger.deserialize?.(part)
+          // 还原不能改变序列化后的草稿，值对不上的词仍是普通文字。
+          if (parsed?.value === part) {
+            token = parsed
+            break
+          }
+        }
+      }
+      if (token) {
+        if (text) {
+          fragment.append(text)
+          text = ''
+        }
+        const { id, span } = createTokenSpan(token)
+        fragment.append(span)
+        restored.push({ id, span, token })
+      }
+      else {
+        text += part
+      }
+    }
+    if (text)
+      fragment.append(text)
+    // 与插入不同：还原不补尾部空格，也不放置光标。
+    editable.replaceChildren(fragment)
+    portals.value = restored
   }
 
   function handleKeyDown(event: KeyboardEvent): boolean {
@@ -174,6 +222,7 @@ export function useChatComposerTokens(options: UseChatComposerTokensOptions): Us
   return {
     portals,
     insertToken,
+    restoreValue,
     expandToken,
     handleKeyDown,
     handlePaste,

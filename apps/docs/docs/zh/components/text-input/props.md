@@ -27,7 +27,7 @@ footer: false
       <tr><td><code>size</code></td><td><code>&#x27;sm&#x27; | &#x27;md&#x27; | &#x27;lg&#x27;</code></td><td>md</td><td>输入框高度。Neutral 主题下三档分别为 28、32、36px。</td></tr>
       <tr><td><code>isReadOnly</code></td><td><code>boolean</code></td><td>false</td><td>内容不可编辑，但输入框保留焦点、正常显示，值仍会参与表单提交。</td></tr>
       <tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>说明禁用原因。设置后改用 aria-disabled 与 readonly 保留焦点，方便用户查看原因；字段仍不可修改，也不会随表单提交。</td></tr>
-      <tr><td><code>startIcon</code></td><td><code>IconName | Component</code></td><td>—</td><td>显示在输入框前端的装饰图标：语义图标名（如 <code>'search'</code>）或图标组件。与 icon 插槽同时使用时，插槽优先。</td></tr>
+      <tr><td><code>startIcon</code></td><td><code>IconName | Component</code></td><td>—</td><td>显示在输入框前端的装饰图标：内置含义（如 <code>'search'</code>）或图标组件。与 icon 插槽同时使用时，插槽优先。</td></tr>
       <tr><td><code>status</code></td><td><code>TextInputStatus</code></td><td>—</td><td>设置 error、warning 或 success 校验状态，可附带 message 和 messageId。错误状态会设置 aria-invalid。</td></tr>
       <tr><td><code>statusVariant</code></td><td><code>&#x27;attached&#x27; | &#x27;detached&#x27; | &#x27;tooltip&#x27;</code></td><td>attached</td><td>状态消息的展示方式：紧贴控件、分离显示，或收进图标提示。三种方式均与输入框保持关联。</td></tr>
       <tr><td><code>changeAction</code></td><td><code>(value: string, event: TextInputChangeEvent) =&gt; void | Promise&lt;void&gt;</code></td><td>—</td><td>在值变化后执行的动作。返回 Promise 时，组件会显示加载状态。</td></tr>

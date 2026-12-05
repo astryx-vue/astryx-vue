@@ -15,6 +15,12 @@ afterEach(() => {
 
 const CONTENT = '<button type="button" class="first-action">Rename</button><button type="button">Archive</button>'
 
+/** 遮罩上一整下按压：按下、松手和 click 都落在对话框本身上。 */
+function pressScrim(dialog: HTMLDialogElement): void {
+  dialog.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+  dialog.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }))
+  dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+}
 function phone() {
   return installMatchMedia(query => query === COMPACT_TOUCH)
 }
@@ -127,7 +133,7 @@ describe('popover presentation', () => {
     phone()
     const { wrapper, trigger } = render({ presentation: 'adaptive', hasLightDismiss: false })
     await openWith(trigger)
-    sheetDialog()!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    pressScrim(sheetDialog()!)
     await settle()
     expect(wrapper.emitted('openChange')?.at(-1)).toEqual([false])
   })
@@ -178,7 +184,7 @@ describe('popover presentation', () => {
     await vi.waitFor(() => expect(sheetDialog()?.open).toBe(true))
     expect(anchoredSurface().style.display).toBe('none')
 
-    sheetDialog()!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    pressScrim(sheetDialog()!)
     await settle()
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
   })

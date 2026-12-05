@@ -7,7 +7,8 @@
  *   the arrow keys move its row a place at a time and commit at once
  * @position The last layer of the List reorder controller, over
  *   reorderDrop.ts. listReorderEngine.ts creates it, and List renders its
- *   `Host`, `Handle` and `RowName`
+ *   `Host`, `Handle` and `RowName` and lays its rows out with `rowLayout`
+ *   and `listLayout`
  */
 import type { ListReorderSession, ReorderKey } from './reorderTypes.js'
 import { VelocityTracker } from '../../gestures/VelocityTracker.js'
@@ -18,6 +19,7 @@ import ListReorderHost from './ListReorderHost.vue'
 import ListReorderRowName from './ListReorderRowName.js'
 import { boundsOf, layoutTop, MOUSE_DRAG_SLOP, START_FOCUS_CLAIM_MS } from './reorderDom.js'
 import { ReorderDrop } from './reorderDrop.js'
+import { reorderListLayout, reorderRowLayout } from './reorderLayout.js'
 import { clearReordering, markReordering } from './reorderMarks.js'
 import { gestureStateOf } from './reorderState.js'
 import { attachTouchHold } from './reorderTouch.js'
@@ -26,6 +28,8 @@ export class ListReorderController extends ReorderDrop implements ListReorderSes
   readonly Host = ListReorderHost
   readonly Handle = ListReorderHandle
   readonly RowName = ListReorderRowName
+  readonly rowLayout = reorderRowLayout
+  readonly listLayout = reorderListLayout
 
   /** Starts reorder mode on `handle`, or ends it there. */
   toggleMode(handle: HTMLElement | null): void {

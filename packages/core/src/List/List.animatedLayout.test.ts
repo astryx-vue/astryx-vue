@@ -216,6 +216,6 @@ describe('the travelling row\'s styles', () => {
   it('rides above with the surface behind it, and a selected row keeps its own fill', () => {
     const css = readFileSync(resolve(process.cwd(), 'packages/core/styles/list.css'), 'utf8')
     expect(css).toMatch(/\.astryx-list > \.astryx-list-item\[data-astryx-travelling\] \{\s*z-index: 2;/)
-    expect(css).toMatch(/\.astryx-list > \.astryx-list-item\[data-astryx-travelling\]:not\(\[data-selected='true'\]\) \{\s*box-shadow: inset 0 0 0 100vmax var\(--astryx-color-background-surface/)
+    expect(css).toMatch(/\.astryx-list > \.astryx-list-item\[data-astryx-travelling\]:not\(\[data-selected='true'\]\) \{\s*box-shadow: inset 0 0 0 100vmax var\(--_travelling-backdrop, var\(--astryx-color-background-surface/)
   })
 })

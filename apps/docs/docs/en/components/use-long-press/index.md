@@ -7,6 +7,7 @@ footer: false
 
 <script setup lang="ts">
 import { Badge } from '@astryx-vue/core/Badge'
+import { useLongPressContextActions } from '../../../../components/demos/use-long-press'
 </script>
 
 ## Usage
@@ -46,3 +47,14 @@ const longPress = useLongPress({
 | <Badge variant="success">Do</Badge> | Use the reported point to position the surface you open, so it appears under the finger. |
 | <Badge variant="success">Do</Badge> | Pair it with the pointer `contextmenu` handler rather than replacing it; this hook only covers touch. |
 | <Badge variant="error">Don't</Badge> | Use it for the primary action of a control; press-and-hold is undiscoverable as the only way to do something. |
+
+## Examples
+
+Common configurations, variations, and states.
+
+<DemoExample
+  :demo="useLongPressContextActions"
+  description="Pairs useLongPress with a contextmenu handler and an explicit Actions button on a document card: a touch press-and-hold or a right-click opens a panel at the touch or cursor point, and the Actions button opens a DropdownMenu with the same actions without a hold."
+  locale="en"
+  title="useLongPress — Touch & Right-Click Context Actions"
+/>

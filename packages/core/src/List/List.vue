@@ -74,6 +74,13 @@ const listAttrs = computed<Record<string, unknown>>(() => {
     'data-edge-compensation': props.edgeCompensation,
     'data-list-style': props.listStyle,
     ...(hasHeader.value ? { 'aria-labelledby': headerId } : undefined),
+    // 可重排时，把手的位置和占位由重排会话给出（listLayout），没有 `reorderable` 的列表不加载这些代码。
+    ...reorder.value?.session.listLayout({
+      edge: edge.value,
+      density: props.density,
+      handle: reorder.value.options.handle,
+      hasMarkers: props.listStyle !== 'none',
+    }),
   }
 })
 

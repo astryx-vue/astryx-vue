@@ -22,6 +22,7 @@ import PowerSearchSheetFilters from './PowerSearchSheetFilters.vue'
 import PowerSearchSheetValue from './PowerSearchSheetValue.vue'
 import { resolveFilterIdentityIndex } from './sheetFilterIdentity.js'
 import { describeSheetFilter, describeSheetFilterParts, sheetEditorTitle } from './sheetFilterText.js'
+import { useCanReadClock } from './useCanReadClock.js'
 import { usePowerSearchSheetFlow } from './usePowerSearchSheetFlow.js'
 import '../../styles/power-search-sheet.css'
 
@@ -58,6 +59,7 @@ const locale = useAstryxLocale()
 const calendar = useCalendarSystem(undefined, 'PowerSearch')
 const announce = useAnnounce()
 
+const canReadClock = useCanReadClock()
 const textContext = computed(() => ({
   lookup: props.lookup,
   messages: messages.value.powerSearch,
@@ -65,6 +67,7 @@ const textContext = computed(() => ({
   locale: locale.value,
   timeZone: props.timeZone,
   calendar: calendar.value,
+  canReadClock: canReadClock.value,
 }))
 
 const flow = usePowerSearchSheetFlow({
@@ -88,7 +91,8 @@ const sheetText = computed(() => messages.value.powerSearchSheet)
 const panels = reactive<Record<'manage' | 'fields' | 'value', HTMLElement | null>>({ manage: null, fields: null, value: null })
 /** 关上的步骤弹层退场后把焦点还给这里；没有就还给触发器。 */
 const stepReturnTarget = ref<HTMLElement | null>(null)
-const stepFinalFocus = computed(() => stepReturnTarget.value ?? props.finalFocus)
+/** 整个流程关掉时，焦点回触发器，不再去关闭前点名的那一行。 */
+const stepFinalFocus = computed(() => props.isOpen ? stepReturnTarget.value ?? props.finalFocus : props.finalFocus)
 
 function setPanel(step: 'manage' | 'fields' | 'value', element: unknown): void {
   panels[step] = element instanceof HTMLElement ? element : null
@@ -118,6 +122,11 @@ function placePendingFocus(): void {
   stepReturnTarget.value = element
   element.focus({ preventScroll: true })
 }
+
+watch(() => props.isOpen, (open) => {
+  if (open)
+    stepReturnTarget.value = null
+})
 
 watch([flow.step, flow.pendingFocus, () => flow.filters.value], () => {
   void nextTick(placePendingFocus)

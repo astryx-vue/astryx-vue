@@ -93,6 +93,23 @@ describe('richTextView bad input', () => {
     expect(wrapper.find('#fb').exists()).toBe(true)
   })
 
+  it('shows the fallback for a later value that names an unregistered node, and does not throw', async () => {
+    const state = JSON.stringify({ root: { type: 'root', version: 1, direction: null, format: '', indent: 0, children: [{ type: 'no-such-node', version: 1 }] } })
+    const wrapper = mountView('first version\n', {}, { errorFallback: () => h('i', { id: 'fb' }, 'Unavailable') })
+    await settle()
+    expect(wrapper.text()).toContain('first version')
+    await wrapper.setProps({ value: state })
+    await settle()
+    expect(wrapper.find('#fb').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('first version')
+    const errors = wrapper.emitted('parseError') ?? []
+    expect(errors).toHaveLength(1)
+    expect(errors[0]![0]).toBeInstanceOf(Error)
+    await wrapper.setProps({ value: markdownToEditorStateJSON('# Back\n') })
+    await settle()
+    expect(wrapper.find('h1').text()).toBe('Back')
+  })
+
   it('recovers once value is corrected', async () => {
     const wrapper = mount(RichTextView, { props: { value: '{not json' }, attachTo: document.body })
     mounted.push(wrapper)
@@ -169,5 +186,17 @@ describe('richTextView block direction', () => {
     await wrapper.setProps({ value: markdownToEditorStateJSON('Hello there\n\nשלום עולם\n') })
     await settle()
     expect(dirs()).toEqual(['ltr', 'rtl'])
+  })
+})
+
+describe('richTextView template ref', () => {
+  it('exposes the view root as element, also while it shows the fallback', async () => {
+    const wrapper = mountView('hello\n')
+    await settle()
+    const exposed = wrapper.vm as unknown as { element: HTMLElement | null }
+    expect(exposed.element).toBe(wrapper.get('.astryx-richtext-view').element)
+    await wrapper.setProps({ value: '{not json' })
+    await settle()
+    expect(exposed.element).toBe(wrapper.get('.astryx-richtext-view').element)
   })
 })

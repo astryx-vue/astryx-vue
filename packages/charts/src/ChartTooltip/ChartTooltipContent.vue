@@ -6,14 +6,17 @@ import { swatchVariantForType } from '../ChartSwatch/swatch.js'
 
 /**
  * 提示框的默认内容：上面一行是悬停的 x 值，下面每个系列一行。
- * 只有一个系列时省掉系列名——图里只有一个东西，写出来是多余的。
+ * 图里只画一个主系列时省掉系列名——只有一个东西，写出来是多余的；
+ * 画了不止一个主系列时每行都写系列名，悬停处只算出一行也一样。
+ * 文字都是算好的：x 用图表的 `formatXValue`，每行用自己系列的 `formatValue`，空值读作「无数据」。
  */
 defineOptions({ name: 'AstryxChartTooltipContent' })
 
-defineProps<{
-  xValue: unknown
+withDefaults(defineProps<{
+  xText: string
   rows: TooltipSeriesValue[]
-}>()
+  labelRows?: boolean
+}>(), { labelRows: false })
 </script>
 
 <template>
@@ -22,13 +25,13 @@ defineProps<{
       type="body"
       weight="semibold"
     >
-      {{ String(xValue) }}
+      {{ xText }}
     </Text>
     <Text
-      v-if="rows.length === 1"
+      v-if="rows.length === 1 && !labelRows"
       type="supporting"
     >
-      {{ String(rows[0].value) }}
+      {{ rows[0].formattedValue }}
     </Text>
     <VStack
       v-else
@@ -52,7 +55,7 @@ defineProps<{
           type="supporting"
           weight="semibold"
         >
-          {{ String(row.value) }}
+          {{ row.formattedValue }}
         </Text>
       </HStack>
     </VStack>
