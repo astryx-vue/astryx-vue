@@ -11,7 +11,7 @@ footer: false
 <table><thead><tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>label</code></td><td><code>string | number</code></td><td>—</td><td>The row's text, and the parent name used by the Back row of the next level.</td></tr>
 <tr><td><code>description</code></td><td><code>string | number</code></td><td>—</td><td>Secondary line under the label.</td></tr>
-<tr><td><code>icon</code></td><td><code>string | Component</code></td><td>—</td><td>Icon before the label.</td></tr>
+<tr><td><code>icon</code></td><td><code>string | Component</code></td><td>—</td><td>Icon before the label: a built-in meaning such as <code>'search'</code>, a CSS icon class, or any SVG component from your icon library.</td></tr>
 <tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>The row cannot open the next level.</td></tr>
 <tr><td><code>hasSpinner</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Replaces the caret with a spinner while the next level is loading. The spinner is decorative and does not block opening; once the menu shows, the row announces the loading state once.</td></tr>
 <tr><td><code>menuWidth</code></td><td><code>number | string</code></td><td>—</td><td>Width of the flyout. A number is pixels, used as a minimum and capped to the viewport. An intrinsic keyword becomes the preferred width. Unused while drilled in.</td></tr>

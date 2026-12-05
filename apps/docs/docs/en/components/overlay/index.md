@@ -51,7 +51,7 @@ const isOpen = ref(false)
 </template>
 ```
 
-In hover mode, keyboard focus inside the surface reveals the overlay as well, so a keyboard-only user still reaches the action, and it settles back once focus leaves. A touch device has no hover to follow, so that mode becomes tap-to-toggle: one tap on the base content opens the overlay, another closes it. A tap that lands on a button or a link that was already inside the surface belongs to that element and does not toggle anything.
+In hover mode, keyboard focus inside the surface reveals the overlay as well, and it settles back once focus leaves. On a device with a mouse or trackpad, the content a hover or focus overlay hides stays in the tab order: Tab reaches the action while the overlay is hidden, and the focus reveals the overlay, so a keyboard-only user needs nothing focusable before it. While hidden, the content takes no click or tap. A touch device has no hover to follow, so hover mode becomes tap-to-toggle: one tap on the base content opens the overlay, another closes it. A tap that lands on a button or a link that was already inside the surface belongs to that element and does not toggle anything. A focus overlay does not show on touch.
 
 `position` decides how much of the surface the scrim covers. `fill` covers all of it, while `bottom` and `top` are strips pinned to one edge that slide in from that edge and slide back out. `align` places the content inside the scrim: `start` at the leading edge, `end` at the trailing edge, `center` on both axes.
 
@@ -91,10 +91,12 @@ A revealed scrim takes pointer input over the area it covers. When the media its
 | <Badge variant="success">Do</Badge> | Keep it to the actions and labels that belong to this content: quick view, play, a cover title. |
 | <Badge variant="success">Do</Badge> | Keep the overlay content short. The more you place on the scrim, the less of the base surface reads and the harder the text is to read. |
 | <Badge variant="success">Do</Badge> | Use `showOn="hover"` when keyboard users need the overlay too: it answers to focus as well as to the pointer. |
+| <Badge variant="success">Do</Badge> | Give an overlay action a label that names what it does, such as "Quick view". With a mouse or trackpad, Tab reaches it while the overlay is hidden, and focus reveals the overlay. |
 | <Badge variant="success">Do</Badge> | Pick the scrim from what is underneath, not from the page theme. A dark photo wants a dark scrim, a bright one wants a light scrim. |
 | <Badge variant="error">Don't</Badge> | Put content the user must answer before continuing on it. That belongs in a `Dialog`. |
 | <Badge variant="error">Don't</Badge> | Pour long text or a multi-field form onto the scrim. The room over a surface is sized for one line or one button. |
 | <Badge variant="error">Don't</Badge> | Use it as a floating layer anchored to a trigger. `Popover`, `Tooltip`, and `Dialog` are the tools for that. |
+| <Badge variant="error">Don't</Badge> | Put information people need to choose the item, such as its title or price, only in a hover or focus overlay. On a touch device a hover overlay shows only after a tap, and a focus overlay does not show. |
 
 ## Examples
 

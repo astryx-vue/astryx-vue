@@ -11,7 +11,8 @@ import { timestampMessages } from '../locale/messages/timestamp.js'
 import '../../styles/timestamp.css'
 
 const props = defineProps<{
-  lines: readonly TimestampTooltipLine[]
+  /** 卡片的各行。卡片第一次显示时才读，一直没打开的卡片什么都不格式化。 */
+  getLines: () => readonly TimestampTooltipLine[]
   label: string
 }>()
 
@@ -20,9 +21,12 @@ const announce = useAnnounce()
 const copiedKey = ref<string>()
 const failedKey = ref<string>()
 let resetTimer: ReturnType<typeof setTimeout> | undefined
+// 卡片显示过以后各行才渲染；之后保留着，收起的淡出里内容不会突然变空。
+const hasShown = ref(false)
+const lines = computed(() => hasShown.value ? props.getLines() : [])
 
-const hasLabel = computed(() => props.lines.some(line => line.label != null && line.label !== ''))
-const hasAction = computed(() => props.lines.some(line => line.isCopyable))
+const hasLabel = computed(() => lines.value.some(line => line.label != null && line.label !== ''))
+const hasAction = computed(() => lines.value.some(line => line.isCopyable))
 const columns = computed(() => {
   if (hasLabel.value && hasAction.value)
     return 'label-value-action'
@@ -76,10 +80,11 @@ function copyIcon(key: string): 'check' | 'close' | 'copy' {
     focus-trigger="always"
     :has-hover-indication="true"
     placement="above"
+    @open-change="(open: boolean) => { if (open) hasShown = true }"
   >
     <slot />
     <template #content>
-      <dl class="astryx-timestamp__card" :data-columns="columns" :aria-label="label">
+      <dl v-if="hasShown" class="astryx-timestamp__card" :data-columns="columns" :aria-label="label">
         <div v-for="(line, index) in lines" :key="index" class="astryx-timestamp__row">
           <dt v-if="hasLabel" class="astryx-timestamp__label">
             {{ line.label ?? '' }}

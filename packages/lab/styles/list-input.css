@@ -45,9 +45,36 @@
   }
 
   /*
-   * 一行：先是所有字段，然后一格控件（删除按钮，可重排时后面跟着重排手柄）。
+   * core 的重排手柄只有一个 1rem 的握把。记录没有内边距，所以手柄离记录的边留出点按范围（至少 4px），
+   * 粗指针下留出手指的范围。挂在记录前面的手柄在记录外占握把加点按范围，点按范围再往外伸一段。
+   */
+  .astryx-list-input[data-reorderable] {
+    --_list-input-reach: max(4px, (24px - 1rem) / 2);
+    --_list-input-handle-room: calc(1rem + var(--_list-input-reach));
+    --_list-input-hang-room: calc(1rem + 2 * var(--_list-input-reach));
+    --_list-input-hang-reach: min(var(--_list-input-hang-room), var(--container-padding-inline-start, 0px));
+  }
+
+  @media (pointer: coarse) {
+    .astryx-list-input[data-reorderable] {
+      --_list-input-handle-room: calc(1rem + (44px - 1rem) / 2);
+    }
+  }
+
+  /*
+   * 手柄在行首、只在悬停或焦点时显示时，挂在每条记录前面。整组在左侧留出这块位置，并伸进容器的内边距，
+   * 能借多少借多少：裁剪的容器不会切掉手柄，记录只往里挪内边距不够的那部分。粗指针下手柄在记录里。
+   */
+  .astryx-list-input[data-handle-placement='start'][data-handle-reveal='adaptive'] {
+    box-sizing: border-box;
+    margin-inline-start: calc(-1 * var(--_list-input-hang-reach));
+    padding-inline-start: var(--_list-input-hang-room);
+    width: calc(100% + var(--_list-input-hang-reach));
+  }
+
+  /*
+   * 一行：先是所有字段，然后一格控件（删除按钮，手柄在行尾时后面跟着重排手柄）。
    * 控件格的宽度是固定的，所以没有控件的添加行也和字段一样宽。
-   * core 的重排手柄会伸进 ListItem 行的内边距；记录没有内边距，手柄和它的焦点框停在行的边上。
    */
   .astryx-list-input__row,
   .astryx-list-input__action-row {
@@ -56,8 +83,59 @@
     column-gap: var(--astryx-spacing-1, 4px);
   }
 
-  .astryx-list-input[data-reorderable] :is(.astryx-list-input__row, .astryx-list-input__action-row) {
-    grid-template-columns: minmax(0, 1fr) calc(var(--astryx-size-element-md, 32px) + var(--astryx-spacing-1, 4px) + 28px);
+  .astryx-list-input[data-handle-placement='end'] :is(.astryx-list-input__row, .astryx-list-input__action-row) {
+    grid-template-columns: minmax(0, 1fr) calc(var(--astryx-size-element-md, 32px) + var(--astryx-spacing-1, 4px) + var(--_list-input-handle-room));
+  }
+
+  /*
+   * 手柄在行首时坐在第一格的控件前面。只在悬停或焦点时显示的手柄从一条空轨道挂出去，字段保持各自的列；
+   * 显示在记录里的手柄（一直显示，或粗指针下）有自己的轨道，记录的内容排在它后面。
+   * 没有手柄的记录用 ::before 占住轨道，所有第一个字段都在一列。
+   */
+  .astryx-list-input__cell-content[data-handle-cell] {
+    display: grid;
+    grid-template-columns: 0px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0;
+  }
+
+  .astryx-list-input[data-handle-reveal='always'] .astryx-list-input__cell-content[data-handle-cell] {
+    grid-template-columns: var(--_list-input-handle-room) minmax(0, 1fr);
+    column-gap: var(--astryx-spacing-1, 4px);
+  }
+
+  .astryx-list-input__cell-content[data-handle-cell='empty']::before {
+    content: '';
+  }
+
+  /* 第一列的列名和记录的状态消息跟字段控件对齐，有手柄轨道时排在轨道后面。 */
+  .astryx-list-input[data-handle-reveal='always'] .astryx-list-input__column-label[data-after-handle] {
+    padding-inline-start: calc(var(--_list-input-handle-room) + var(--astryx-spacing-1, 4px));
+  }
+
+  .astryx-list-input[data-handle-reveal='always'] .astryx-list-input__item-status[data-after-handle] {
+    margin-inline-start: calc(var(--_list-input-handle-room) + var(--astryx-spacing-1, 4px));
+  }
+
+  @media (pointer: coarse) {
+    .astryx-list-input[data-handle-placement='start'][data-handle-reveal='adaptive'] {
+      margin-inline-start: 0;
+      padding-inline-start: 0;
+      width: 100%;
+    }
+
+    .astryx-list-input__cell-content[data-handle-cell] {
+      grid-template-columns: var(--_list-input-handle-room) minmax(0, 1fr);
+      column-gap: var(--astryx-spacing-1, 4px);
+    }
+
+    .astryx-list-input__column-label[data-after-handle] {
+      padding-inline-start: calc(var(--_list-input-handle-room) + var(--astryx-spacing-1, 4px));
+    }
+
+    .astryx-list-input__item-status[data-after-handle] {
+      margin-inline-start: calc(var(--_list-input-handle-room) + var(--astryx-spacing-1, 4px));
+    }
   }
 
   .astryx-list-input__row {
@@ -111,6 +189,10 @@
    * 正在重排的那一条和跟手的副本一直露出；拖动经过的其他记录不跟着亮。
    */
   .astryx-list-input__list :is([data-astryx-reorder-source], [data-astryx-reorder-preview]) .astryx-list-input__control-cell {
+    opacity: 1;
+  }
+
+  .astryx-list-input__list :is([data-astryx-reorder-source], [data-astryx-reorder-preview]) .astryx-list-reorder-handle[data-reveal='adaptive'] {
     opacity: 1;
   }
 
@@ -173,6 +255,19 @@
     .astryx-list-input__item-status {
       grid-row: auto;
       margin-block-start: 0;
+    }
+
+    /* 堆叠时每个字段都排在第一个字段的控件下面。 */
+    .astryx-list-input[data-handle-reveal='always'] .astryx-list-input__cell[data-past-handle] {
+      padding-inline-start: calc(var(--_list-input-handle-room) + var(--astryx-spacing-1, 4px));
+    }
+  }
+
+  @media (pointer: coarse) {
+    @container list-input (max-width: 640px) {
+      .astryx-list-input__cell[data-past-handle] {
+        padding-inline-start: calc(var(--_list-input-handle-room) + var(--astryx-spacing-1, 4px));
+      }
     }
   }
 }

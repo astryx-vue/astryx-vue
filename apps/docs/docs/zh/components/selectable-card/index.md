@@ -50,5 +50,5 @@ function toggle(id: string, isSelected: boolean) {
 
 ## 示例
 
-<DemoExample :demo="selectableCardElevated" description="Starter 和 Pro 停在低阴影上。选中描边叠在阴影上面。" locale="zh" title="抬升" />
+<DemoExample :demo="selectableCardElevated" description="Email updates 和 Weekly digest 停在低阴影上，各自独立开关。选中描边叠在阴影上面。" locale="zh" title="抬升" />
 <DemoExample :demo="selectableCardColors" description="React、TypeScript、Node.js、Python、Rust、Go。每张卡片保留自己的颜色，可以同时选中多张。" locale="zh" title="多选" />

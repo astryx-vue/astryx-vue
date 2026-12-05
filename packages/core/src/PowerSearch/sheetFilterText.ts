@@ -5,7 +5,6 @@ import type { PowerSearchLookup } from './config.js'
 import type { PowerSearchFilter } from './types.js'
 import { formatFilterValue } from './format.js'
 import { resolveOperatorLabel } from './operators.js'
-import { buildRelativeDateOptions } from './relativeDates.js'
 
 export interface SheetFilterTextContext {
   lookup: PowerSearchLookup
@@ -27,7 +26,7 @@ export interface SheetFilterParts {
 
 /**
  * 「筛选条件」一行的两部分文字。配置里已经没有的字段或运算符按原始键显示，和触发器上的标签一致。
- * 相对日期存的是键（`3d_ago`），这里读成值那一步选项上的文字（「3 天前」）。
+ * 相对日期存的是键（`3d_ago`），读成值那一步选项上的文字（「3 天前」），和标签上一致。
  */
 export function describeSheetFilterParts(filter: PowerSearchFilter, context: SheetFilterTextContext): SheetFilterParts {
   const field = context.lookup.getField(filter.field)
@@ -37,11 +36,7 @@ export function describeSheetFilterParts(filter: PowerSearchFilter, context: She
   const label = operatorLabel ? context.sheet.fieldOperator(fieldLabel, operatorLabel) : fieldLabel
   if (operator == null)
     return { label, value: null }
-  if (operator.value.type === 'date_relative' && filter.value.type === 'date_relative') {
-    const relative = filter.value.value
-    return { label, value: buildRelativeDateOptions(operator.value, context.sheet).find(option => option.value === relative)?.label ?? relative }
-  }
-  const value = formatFilterValue(operator.value, filter.value, Number.MAX_SAFE_INTEGER, context.messages, context.locale, context.timeZone, context.calendar, context.canReadClock)
+  const value = formatFilterValue(operator.value, filter.value, Number.MAX_SAFE_INTEGER, context.messages, context.locale, context.timeZone, context.calendar, context.sheet, context.canReadClock)
   return { label, value: value || null }
 }
 

@@ -277,6 +277,25 @@
     }
   }
 
+  /*
+   * 细指针下清除按钮的目标长到 24px（WCAG 2.2 SC 2.5.8）：只往上下的内边距和字段末端长，
+   * 不朝文字那边长，点在文字末尾仍然放光标。中间挖空按钮自己的盒子，指针在那里落到图标上。
+   */
+  @media (pointer: fine) {
+    .astryx-input-clear-button::after {
+      position: absolute;
+      inset-block: -2px;
+      inset-inline-start: 0;
+      inset-inline-end: -4px;
+      content: '';
+      clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 0 2px, calc(100% - 4px) 2px, calc(100% - 4px) calc(100% - 2px), 0 calc(100% - 2px), 0 2px);
+    }
+
+    .astryx-input-clear-button:dir(rtl)::after {
+      clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 4px 2px, 100% 2px, 100% calc(100% - 2px), 4px calc(100% - 2px), 4px 2px);
+    }
+  }
+
   @media (forced-colors: active) {
     .astryx-field-status {
       border: 1px solid CanvasText;

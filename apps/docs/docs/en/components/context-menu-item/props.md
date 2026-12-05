@@ -11,7 +11,7 @@ footer: false
 <table><thead><tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>label</code></td><td><code>string | number</code></td><td>—</td><td>Primary label of the row. Use the <code>label</code> slot for rich content.</td></tr>
 <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>Secondary text rendered below the label. Use the <code>description</code> slot for rich content.</td></tr>
-<tr><td><code>icon</code></td><td><code>string | Component</code></td><td>—</td><td>Icon rendered before the label: a CSS icon class or a component that draws the SVG. Use the <code>icon</code> slot for arbitrary content.</td></tr>
+<tr><td><code>icon</code></td><td><code>string | Component</code></td><td>—</td><td>Icon rendered before the label: a built-in meaning such as <code>'search'</code>, a CSS icon class, or any SVG component from your icon library. Use the <code>icon</code> slot for arbitrary content.</td></tr>
 <tr><td><code>endContent</code></td><td><code>string | number</code></td><td>—</td><td>Plain text rendered after the label area. Use the <code>endContent</code> slot for rich trailing content such as a badge.</td></tr>
 <tr><td><code>href</code></td><td><code>string</code></td><td>—</td><td>Address the row navigates to; the row then renders as an anchor.</td></tr>
 <tr><td><code>target</code></td><td><code>'_blank' | '_self'</code></td><td>—</td><td>Link target, only used with <code>href</code>.</td></tr>

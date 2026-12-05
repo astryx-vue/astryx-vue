@@ -5,14 +5,14 @@ import { Stack } from '@astryx-vue/core/Stack'
 import { Text } from '@astryx-vue/core/Text'
 import { ref } from 'vue'
 
-const plans = [
-  { id: 'basic', name: 'Basic', price: '$9/mo', desc: 'For individuals' },
-  { id: 'pro', name: 'Pro', price: '$29/mo', desc: 'For small teams' },
-  { id: 'enterprise', name: 'Enterprise', price: '$99/mo', desc: 'For organizations' },
+const addOns = [
+  { id: 'storage', name: 'Extra storage', price: '+$5/mo', desc: '100 GB more space' },
+  { id: 'support', name: 'Priority support', price: '+$15/mo', desc: 'Replies within an hour' },
+  { id: 'backups', name: 'Daily backups', price: '+$10/mo', desc: 'Kept for 30 days' },
 ]
 
-// 每张卡片是一个复选框，各自切换：选中一张不会取消另一张。
-const selected = ref(new Set(['pro']))
+// 附加项可以同时开几个：每张卡片是一个复选框，各自开关。
+const selected = ref(new Set(['backups']))
 
 function toggle(id: string, isSelected: boolean) {
   const next = new Set(selected.value)
@@ -27,22 +27,22 @@ function toggle(id: string, isSelected: boolean) {
 <template>
   <Stack direction="horizontal" :gap="3">
     <SelectableCard
-      v-for="plan in plans"
-      :key="plan.id"
-      :label="plan.name"
-      :is-selected="selected.has(plan.id)"
+      v-for="addOn in addOns"
+      :key="addOn.id"
+      :label="addOn.name"
+      :is-selected="selected.has(addOn.id)"
       :width="180"
-      @update:is-selected="toggle(plan.id, $event)"
+      @update:is-selected="toggle(addOn.id, $event)"
     >
       <Stack direction="vertical" :gap="1">
         <Heading :level="4">
-          {{ plan.name }}
+          {{ addOn.name }}
         </Heading>
         <Text type="large" weight="bold">
-          {{ plan.price }}
+          {{ addOn.price }}
         </Text>
         <Text type="supporting" color="secondary">
-          {{ plan.desc }}
+          {{ addOn.desc }}
         </Text>
       </Stack>
     </SelectableCard>

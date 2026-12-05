@@ -44,6 +44,8 @@ The list is named by the field label in every presentation. A caller `aria-label
 
 Arrow keys move the highlight. Home and End jump to the ends. Enter selects the highlighted option, and Escape closes the list. Once the search field is open, the arrow keys and Enter apply there, and Space still types a character.
 
+These are the roles of the WAI-ARIA APG [select-only combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/): the trigger is the combobox and the open list is a listbox named by the label. With `searchable` on a field that is not read-only, the search field in the open list is the combobox instead. With no option to show, the popup is a group named by the label, and the empty message is its content, since an empty listbox is not valid. A keyboard press on the clear button returns focus to the trigger; a pointer press leaves focus where it was.
+
 Typing a letter jumps to the next option that starts with it, ignoring case and accents, and a letter typed with AltGr counts too.
 
 Built-in strings such as the placeholder and the empty state are English. Call `provideAstryxLocale('zh-CN')` to use the Chinese strings.

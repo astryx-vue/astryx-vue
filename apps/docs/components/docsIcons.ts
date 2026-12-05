@@ -41,4 +41,5 @@ export const docsIcons = [
   'lucide:square',
   'lucide:mic',
   'lucide:image',
+  'lucide:grip-vertical',
 ] as const

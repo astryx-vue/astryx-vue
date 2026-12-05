@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SideNavHeadingProps, SideNavHeadingSlots } from './types.js'
-import { computed, useSlots } from 'vue'
+import { computed, useAttrs, useSlots } from 'vue'
 import { hasSlotContent } from '../composables/internal/slotContent.js'
 import { useLinkComponent } from '../LinkProvider/context.js'
 import { resolveNavRoot, safeNavHref } from '../NavItem/link.js'
@@ -10,11 +10,18 @@ import Tooltip from '../Tooltip/Tooltip.vue'
 import { useSideNavCollapse } from './context.js'
 import '../../styles/side-nav.css'
 
-defineOptions({ name: 'AstryxSideNavHeading' })
+// 调用方的属性落在标题自己的根上（收起时是那个只有图标的控件），不落在提示气泡的包裹层上。
+defineOptions({ name: 'AstryxSideNavHeading', inheritAttrs: false })
 
 const props = defineProps<SideNavHeadingProps>()
 defineSlots<SideNavHeadingSlots>()
 const slots = useSlots()
+const attrs = useAttrs()
+/** 收起后只有图标的控件保留自己的角色，名字只来自 `heading`。 */
+const collapsedAttrs = computed(() => {
+  const { 'role': _role, 'aria-labelledby': _labelledby, 'aria-label': _label, ...rest } = attrs
+  return rest
+})
 const collapse = useSideNavCollapse()
 const linkComponent = useLinkComponent()
 const collapsed = computed(() => collapse.isCollapsed.value)
@@ -31,6 +38,7 @@ const linkRoot = computed(() => resolveNavRoot(safeHeadingHref.value, false, cus
     <NavDisclosure v-if="hasMenu" hover placement="end" :label="heading">
       <template #trigger="{ isOpen, panelId }">
         <button
+          v-bind="collapsedAttrs"
           type="button"
           class="astryx-side-nav-heading astryx-side-nav-heading--collapsed"
           :aria-label="heading"
@@ -52,6 +60,7 @@ const linkRoot = computed(() => resolveNavRoot(safeHeadingHref.value, false, cus
     <component
       :is="linkRoot"
       v-else-if="safeHeadingHref"
+      v-bind="collapsedAttrs"
       class="astryx-side-nav-heading astryx-side-nav-heading--collapsed"
       :href="safeHeadingHref"
       :to="customLink != null ? safeHeadingHref : undefined"
@@ -61,7 +70,7 @@ const linkRoot = computed(() => resolveNavRoot(safeHeadingHref.value, false, cus
         <slot name="icon" />
       </span>
     </component>
-    <div v-else class="astryx-side-nav-heading astryx-side-nav-heading--collapsed">
+    <div v-else v-bind="collapsedAttrs" class="astryx-side-nav-heading astryx-side-nav-heading--collapsed">
       <span class="astryx-side-nav-heading__icon">
         <slot name="icon" />
       </span>
@@ -70,6 +79,7 @@ const linkRoot = computed(() => resolveNavRoot(safeHeadingHref.value, false, cus
 
   <NavHeadingSurface
     v-else
+    v-bind="attrs"
     kind="side"
     :as="as"
     :heading="heading"

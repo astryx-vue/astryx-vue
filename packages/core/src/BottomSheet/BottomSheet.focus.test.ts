@@ -118,6 +118,62 @@ describe('bottomSheet 关闭时的焦点归还', () => {
     expect(focus.mock.calls.at(-1)?.[0]).toMatchObject({ preventScroll: true })
   })
 
+  it('打开者被页面滚出视野时，归还焦点后把它滚回最近的边', async () => {
+    const trigger = opener()
+    const scrollIntoView = vi.fn()
+    trigger.scrollIntoView = scrollIntoView
+    const wrapper = renderSheet({}, () => h('p', 'Body'))
+    await wrapper.setProps({ isOpen: true })
+    await flushPromises()
+    expect(scrollIntoView).not.toHaveBeenCalled()
+
+    await wrapper.setProps({ isOpen: false })
+    await flushPromises()
+
+    expect(document.activeElement).toBe(trigger)
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' })
+  })
+
+  it('没有遮罩的面板里有焦点的内容和面板一起关掉时，焦点回到打开者', async () => {
+    const trigger = opener()
+    const open = ref(false)
+    const Host = defineComponent({
+      setup: () => () => h(BottomSheet, { isOpen: open.value, label: 'Filters', hasScrim: false }, () => open.value ? h('button', { class: 'inside' }, 'Inside') : null),
+    })
+    mount(Host, { attachTo: document.body })
+    open.value = true
+    await flushPromises()
+    document.querySelector<HTMLButtonElement>('.inside')!.focus()
+
+    open.value = false
+    await flushPromises()
+
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('没有遮罩的面板里的内容先被移除、人又把焦点挪到页面上时，关闭不去动它', async () => {
+    opener()
+    const open = ref(false)
+    const showInside = ref(true)
+    const Host = defineComponent({
+      setup: () => () => h(BottomSheet, { isOpen: open.value, label: 'Filters', hasScrim: false }, () => showInside.value ? h('button', { class: 'inside' }, 'Inside') : null),
+    })
+    mount(Host, { attachTo: document.body })
+    open.value = true
+    await flushPromises()
+    document.querySelector<HTMLButtonElement>('.inside')!.focus()
+    showInside.value = false
+    await flushPromises()
+    const elsewhere = document.createElement('button')
+    document.body.appendChild(elsewhere)
+    elsewhere.focus()
+
+    open.value = false
+    await flushPromises()
+
+    expect(document.activeElement).toBe(elsewhere)
+  })
+
   it('finalFocusRef 也不滚动页面', async () => {
     opener()
     const target = document.createElement('button')
@@ -208,6 +264,21 @@ describe('bottomSheetSwitcher 的焦点归还', () => {
     await flushPromises()
 
     expect(document.activeElement).toBe(trigger)
+  })
+
+  it('关掉整段流程后把被滚出视野的打开者滚回最近的边', async () => {
+    const trigger = opener()
+    const scrollIntoView = vi.fn()
+    trigger.scrollIntoView = scrollIntoView
+    const wrapper = mount(flow(null), { attachTo: document.body })
+    ;(wrapper.vm as unknown as { active: string | null }).active = 'details'
+    await flushPromises()
+
+    ;(wrapper.vm as unknown as { active: string | null }).active = null
+    await flushPromises()
+
+    expect(document.activeElement).toBe(trigger)
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' })
   })
 
   it('整段流程被直接移除时焦点回到打开者', async () => {

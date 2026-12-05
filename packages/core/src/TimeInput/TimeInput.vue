@@ -7,6 +7,7 @@ import Field from '../Field/Field.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
 import { useInputGroupDisabled } from '../InputGroup/context.js'
 import { useSize } from '../SizeContext/SizeContext.js'
+import { withholdCallerHandlers } from '../utils/disabledInteraction.js'
 import TimeField from './TimeField.vue'
 
 defineOptions({ name: 'AstryxTimeInput', inheritAttrs: false })
@@ -46,8 +47,9 @@ const fieldStatus = computed<FieldStatusInput | undefined>(() => {
   return { type: 'error', message: rejection.value }
 })
 
+// 禁用的字段仍能聚焦，但除了聚焦和失焦不运行调用方的任何处理函数（spec:AST-085 FR2）。
 function inputAttrs(): Record<string, unknown> {
-  return parts.forwardedAttrs()
+  return withholdCallerHandlers(parts.forwardedAttrs(), disabled.value)
 }
 </script>
 

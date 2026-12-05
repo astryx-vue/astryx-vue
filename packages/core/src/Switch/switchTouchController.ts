@@ -38,8 +38,8 @@ import { UIKIT_GESTURES } from '../motion/uikit/gestures'
 import { registerSwitchTable } from '../motion/uikit/switch'
 import { awaitBrowserClick, clickForLift } from '../utils/browserClickWait'
 import { armClickGuard } from '../utils/clickGuard'
-import { isRtlElement } from '../utils/isRtlElement'
 import { lockPressedRow } from '../utils/pressedRowLock'
+import { readThumbSizeInState } from './switchFill'
 import { commitOnRelease, dragTarget, startFlip, stepFlip } from './switchTouch'
 import { SwitchTouchVisuals } from './switchTouchVisuals'
 
@@ -71,6 +71,12 @@ export class SwitchTouchController {
   private isInteractive = true
   /** The thumb's diameter in each state, for a change before any press. */
   private thumbSizes: SwitchThumbSizes | null = null
+  /**
+   * The value the touch presentation attached in, whose thumb diameter the
+   * first value change before any press reads (attachedThumbSize); null once
+   * read, or outside the touch presentation.
+   */
+  private attachedIsOn: boolean | null = null
   /** The thumb's diameter the stylesheet sets for the state it attached in. */
   private attachedThumb: number | null = null
   private detachers: (() => void)[] = []
@@ -102,16 +108,16 @@ export class SwitchTouchController {
   attach(elements: SwitchTouchElements, presentation: SwitchPresentation): void {
     this.detach()
     this.elements = elements
-    const direction = isRtlElement(elements.surface) ? -1 : 1
     this.attachedThumb = null
-    this.visuals.bind(elements, direction)
+    this.attachedIsOn = null
+    // The boxes, the writing direction and the thumb's size are read at their
+    // first use, not here: a read at mount forces a layout or a style
+    // recalculation for every switch on the page.
+    this.visuals.bind(elements)
     if (presentation === 'touch') {
       registerSwitchTable()
-      // A style read, never a layout: the boxes wait for the first press. A
-      // value change before any press grows the thumb from this size.
-      const themed = /^\s*(\d+(?:\.\d+)?|\.\d+)px\s*$/.exec(getComputedStyle(elements.thumb).getPropertyValue('--_switch-thumb-size'))
-      this.attachedThumb = themed ? Number(themed[1]) : null
-      this.visuals.attach(elements, direction)
+      this.attachedIsOn = this.visuals.isOn
+      this.visuals.attach(elements)
     }
     this.detachers = this.attachTracker(elements.surface)
   }
@@ -178,7 +184,7 @@ export class SwitchTouchController {
       return
     const previous = visuals.isOn
     const time = now()
-    const previousSize = this.thumbSizes == null ? null : (this.attachedThumb ?? this.thumbSizes[previous ? 'on' : 'off'])
+    const previousSize = this.thumbSizes == null ? null : (this.attachedThumbSize() ?? this.thumbSizes[previous ? 'on' : 'off'])
     const springs = visuals.rebaseToValue(isOn, previousSize, time)
     const thumb = visuals.thumb
     if (thumb == null) {
@@ -193,6 +199,21 @@ export class SwitchTouchController {
       this.pendingTravel = false
       visuals.showSide(isOn, time, thumb.getVelocity('x', time), touchRelease)
     }
+  }
+
+  /**
+   * The thumb's diameter the stylesheet sets for the state the switch attached
+   * in, or null where it sets none: read once, at the first value change
+   * before any press, with the input put back in that state for the read.
+   */
+  private attachedThumbSize(): number | null {
+    const elements = this.elements
+    const isOn = this.attachedIsOn
+    if (elements != null && isOn != null) {
+      this.attachedIsOn = null
+      this.attachedThumb = readThumbSizeInState(elements.input, elements.thumb, isOn)
+    }
+    return this.attachedThumb
   }
 
   /** The app changed the value mid-gesture: the value wins, nothing commits. */

@@ -11,7 +11,7 @@
     min-width: 0;
     height: var(--astryx-input-height-md, 32px);
     padding: var(--astryx-input-padding-block, var(--astryx-spacing-1, 4px)) var(--astryx-input-padding-inline, var(--astryx-spacing-2, 8px));
-    border: 1px solid var(--astryx-input-status-color, var(--astryx-input-border, #d4d4d4));
+    border: 1px solid var(--astryx-input-status-color, var(--astryx-input-border, var(--astryx-color-border-control, light-dark(#848484, #777777))));
     border-radius: var(--astryx-radius-element, 0.625rem);
     color: var(--astryx-color-text-primary, #171717);
     background: var(--astryx-input-background, #fff);
@@ -47,7 +47,7 @@
 
   @media (hover: hover) {
     .astryx-bordered-control:not([data-disabled='true']):hover:not(:focus-within) {
-      box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--astryx-input-status-color, var(--astryx-input-border, #d4d4d4)) 30%, transparent);
+      box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--astryx-input-status-color, var(--astryx-input-border, var(--astryx-color-border-control, light-dark(#848484, #777777)))) 30%, transparent);
     }
   }
 

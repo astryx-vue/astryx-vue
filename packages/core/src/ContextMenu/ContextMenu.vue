@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import type { StyleValue } from 'vue'
+import type { MenuDirection } from '../DropdownMenu/menuDirection.js'
 import type { ContextMenuEmits, ContextMenuItemData, ContextMenuProps, ContextMenuSlots } from './types.js'
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, useAttrs, useId, useTemplateRef, watch } from 'vue'
 import { useDismiss } from '../composables/useDismiss.js'
 import { useLongPress } from '../composables/useLongPress.js'
 import { useOverflow } from '../composables/useOverflow.js'
 import { MenuBottomSheet } from '../DropdownMenu/lazyMenuBottomSheet.js'
+import { readMenuDirection } from '../DropdownMenu/menuDirection.js'
 import { useMenuDrillIn } from '../DropdownMenu/useMenuDrillIn.js'
 import LayerContentBoundary from '../layer/LayerContentBoundary.vue'
 import { useHeldPresentation } from '../layer/useHeldPresentation.js'
@@ -55,6 +57,8 @@ const menuId = `astryx-context-menu-${useId()}`
 const trigger = useTemplateRef<HTMLElement>('trigger')
 const cursorAnchor = useTemplateRef<HTMLElement>('cursorAnchor')
 const panel = useTemplateRef<HTMLElement>('panel')
+// 菜单挂在 body 上：打开时把触发区域的方向写到菜单的 `dir` 上，子菜单的箭头和按键跟着它。
+const menuDir = ref<MenuDirection>()
 useScrollbars(panel)
 const cursorPoint = ref({ x: 0, y: 0 })
 
@@ -168,6 +172,7 @@ function closeMenu(options: { restoreFocus?: boolean } = {}): void {
  */
 function openAt(localX: number, localY: number): void {
   cursorPoint.value = { x: localX, y: localY }
+  menuDir.value = readMenuDirection(trigger.value)
   previouslyFocused = trigger.value?.ownerDocument.activeElement instanceof HTMLElement
     ? trigger.value.ownerDocument.activeElement
     : null
@@ -288,7 +293,7 @@ defineExpose({
         v-show="isOpen && !isSheet"
         :id="menuId"
         ref="panel"
-        :aria-label="menuName"
+        :aria-label="isDrilled ? undefined : menuName"
         class="astryx-context-menu"
         :class="attrs.class"
         :data-overflow="hasOverflow || undefined"
@@ -296,7 +301,8 @@ defineExpose({
         :data-size="size"
         :data-width="menuWidth != null ? 'custom' : undefined"
         data-astryx-menu-press
-        role="menu"
+        :dir="menuDir"
+        :role="isDrilled ? 'none' : 'menu'"
         :style="[panelStyle, attrs.style as StyleValue]"
         tabindex="-1"
         @contextmenu.prevent
@@ -324,7 +330,7 @@ defineExpose({
     @update:is-open="onSheetOpen"
     @motion-complete="$event === 'exiting' && settlePresentation()"
   >
-    <div class="astryx-context-menu-sheet" role="menu" :aria-label="menuName">
+    <div class="astryx-context-menu-sheet" :role="isDrilled ? 'none' : 'menu'" :aria-label="isDrilled ? undefined : menuName" :dir="menuDir">
       <div class="astryx-dropdown-menu-tree" :hidden="isDrilled || undefined" :inert="isDrilled || undefined">
         <ContextMenuItems
           v-if="items != null"

@@ -341,7 +341,7 @@ A legend lists series names alongside their representative colors. Setting `lege
 
 ### Tooltip (`ChartTooltip`)
 
-A tooltip displays details for the data row under the pointer.
+A tooltip displays details for the data row under the pointer: the x value as its heading and the series values in its rows. A `null` or `undefined` value reads as the translated "No data"; other values read as `String(value)`.
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -710,7 +710,7 @@ Charts include built-in accessibility features so screen reader users can unders
 - The root element has a `role="img"` attribute.
 - The chart's accessible name prioritizes the `title` prop. When `title` is omitted, the component builds a semantic description from primary series and the x-axis field (such as "Monthly Revenue and Cost trend"). If only annotations are present, it falls back to "Chart".
 - The `subtitle` prop maps to the chart's accessible description.
-- When total data points (data rows × data columns) do not exceed 100 (`MAX_TABLE_POINTS`), the chart generates a visually hidden data table using `VisuallyHidden`. Screen readers can read exact values row by row. Above 100 points, the table is omitted to prevent excessive speech noise.
+- When total data points (data rows × data columns) do not exceed 100 (`MAX_TABLE_POINTS`), the chart generates a visually hidden data table using `VisuallyHidden`. Screen readers can read exact values row by row. Above 100 points, the table is omitted to prevent excessive speech noise. Row headers show x values and cells show series values. A `null` or `undefined` value reads as the translated "No data"; other values read as `String(value)`, and an empty string stays blank.
 
 ## Server-side rendering
 

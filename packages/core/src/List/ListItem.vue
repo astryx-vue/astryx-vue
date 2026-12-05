@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ItemEdgeControl } from './itemSlots.js'
 import type { ItemDensity, ListItemProps, ListItemSlots } from './types.js'
 import { computed, h, onBeforeUnmount, provide, useAttrs, useSlots, useTemplateRef } from 'vue'
 import { useTouchHitArea } from '../composables/internal/useTouchHitArea.js'
@@ -45,9 +46,10 @@ const marker = computed(() => {
 provide(itemListRowKey, { isNumbered: computed(() => marker.value === 'decimal') })
 const isBullet = computed(() => marker.value === 'disc' || marker.value === 'circle')
 
-// 可重排的列表里，带 itemKey 且允许移动的行在末尾有一个重排手柄。行有 endContent 时手柄跟在它后面；
-// 没有时手柄是行自己的最后一个子元素（itemTrailingKey），免得为它多出一个 end 槽位。
-// 不能动的行没有手柄，只给播报留一个名字。
+// 可重排的列表里，带 itemKey 且允许移动的行有一个重排手柄，默认在末尾，`handle.placement` 为 `start` 时在开头。
+// 手柄的位置和行为它加的属性由重排会话给出（rowLayout），没有 `reorderable` 的列表不加载这些代码。
+// 在末尾且一直显示、行又有 endContent 时，手柄跟在 endContent 后面；其余情况它是行自己的第一个或最后一个
+// 子元素（itemTrailingKey），免得为它多出一个插槽元素。不能动的行没有手柄，只给播报留一个名字。
 const attrs = useAttrs()
 const slots = useSlots()
 const reorder = computed(() => list?.reorder.value ?? null)
@@ -55,10 +57,19 @@ const hasHandle = computed(() => {
   const key = props.itemKey
   return reorder.value != null && key != null && (reorder.value.options.isReorderable?.(key) ?? true)
 })
-const isHandleInRow = computed(() => hasHandle.value && slots.endContent == null)
+const reorderLayout = computed(() => reorder.value?.session.rowLayout({
+  edge: list?.edge.value ?? 'padded',
+  handle: reorder.value.options.handle,
+  hasHandle: hasHandle.value,
+  hasMarker: marker.value != null,
+  hasEndContent: slots.endContent != null,
+}) ?? null)
+const isHandleInEndSlot = computed(() => reorderLayout.value?.isInEndSlot === true)
+const rowAttrs = computed(() => reorderLayout.value?.rowAttrs ?? {})
 function renderHandle(): ReturnType<typeof h> | null {
   const session = reorder.value?.session
-  if (session == null || !hasHandle.value || props.itemKey == null)
+  const layout = reorderLayout.value
+  if (session == null || layout == null || !hasHandle.value || props.itemKey == null)
     return null
   return h(session.Handle, {
     label: props.label == null ? undefined : String(props.label),
@@ -66,17 +77,22 @@ function renderHandle(): ReturnType<typeof h> | null {
     isDisabled: props.isDisabled,
     rowLabel: attrs['aria-label'] as string | undefined,
     rowLabelledBy: attrs['aria-labelledby'] as string | undefined,
-    rowAlign: isHandleInRow.value ? (props.align ?? 'center') : undefined,
+    rowAlign: layout.isInEndSlot ? undefined : (props.align ?? 'center'),
+    placement: layout.placement,
+    isAlwaysVisible: layout.isAlwaysVisible,
+    isInRow: layout.isInRow,
+    isInEndSlot: layout.isInEndSlot,
   })
 }
 provide(itemLabelNeededKey, hasHandle)
-provide(itemTrailingKey, computed(() => {
+provide(itemTrailingKey, computed<ItemEdgeControl | null>(() => {
   const session = reorder.value?.session
-  if (session == null)
+  const layout = reorderLayout.value
+  if (session == null || layout == null)
     return null
   if (hasHandle.value)
-    return isHandleInRow.value ? renderHandle : null
-  return () => h(session.RowName, { row: () => item.value?.element ?? null, label: props.label == null ? '' : String(props.label) })
+    return layout.isInEndSlot ? null : { render: renderHandle, edge: layout.placement }
+  return { render: () => h(session.RowName, { row: () => item.value?.element ?? null, label: props.label == null ? '' : String(props.label) }), edge: 'end' }
 }))
 </script>
 
@@ -100,7 +116,7 @@ provide(itemTrailingKey, computed(() => {
     :swipe-behavior="swipeBehavior"
     :rel="rel"
     :target="target"
-    v-bind="itemKeyAttrs(itemKey)"
+    v-bind="{ ...itemKeyAttrs(itemKey), ...rowAttrs }"
   >
     <template v-if="marker" #marker>
       <span v-if="isBullet" class="astryx-list-marker">
@@ -119,7 +135,7 @@ provide(itemTrailingKey, computed(() => {
     </template>
     <template v-if="$slots.endContent" #endContent>
       <slot name="endContent" />
-      <component :is="renderHandle" v-if="hasHandle" />
+      <component :is="renderHandle" v-if="isHandleInEndSlot" />
     </template>
   </Item>
 </template>
