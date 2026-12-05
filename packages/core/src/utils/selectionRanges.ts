@@ -9,8 +9,8 @@
  * SYNC: When modified, update dragSelection.ts and gestures/hostSelection.ts.
  */
 
-import { parentAcrossShadow, shadowHostOf, shadowRootsOutward } from './flatTree'
 import { caretAt } from './caretAt'
+import { parentAcrossShadow, shadowHostOf, shadowRootsOutward } from './flatTree'
 import { isTextEntry } from './selectionLock'
 
 /**

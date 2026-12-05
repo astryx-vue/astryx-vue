@@ -85,6 +85,8 @@ function createPressHold(doc: Document): PressHold | null {
   const view = doc.defaultView
   if (view == null)
     return null
+  // `sync` 是提升的函数声明，读不到上面的收窄。
+  const win: Window = view
   /** 新的按压要不要挡：直到 release。 */
   let isHolding = true
   let isListening = true
@@ -421,7 +423,7 @@ function createPressHold(doc: Document): PressHold | null {
       return
     stopMoves?.()
     movesCancel = wanted
-    stopMoves = subscribeInput(view, 'touchmove', onTouch as (event: Event) => boolean, { cancels: wanted, first: true })
+    stopMoves = subscribeInput(win, 'touchmove', onTouch as (event: Event) => boolean, { cancels: wanted, first: true })
   }
 
   const pressHold: PressHold = {
