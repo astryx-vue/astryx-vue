@@ -1,5 +1,11 @@
 # @astryx-vue/cli
 
+## 0.9.20
+
+### Patch Changes
+
+- [#708](https://github.com/astryx-vue/astryx-vue/pull/708) [`f6214e2`](https://github.com/astryx-vue/astryx-vue/commit/f6214e2d244073c5ff7874923dde2638a4ff5c49) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 主题的 `motion` 新增 `reducedMotion` 选项：设为 `'always'` 时主题里所有人都按减少动态效果呈现，对话框、抽屉、Toast、共享动效类、流式文字和聊天滚动都会跟着收起动画，嵌套主题取消不了外层的设置。
+
 ## 0.9.19
 
 ### Patch Changes
