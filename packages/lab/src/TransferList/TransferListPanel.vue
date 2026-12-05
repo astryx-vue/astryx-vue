@@ -21,8 +21,13 @@ const props = defineProps<{
   emptyText: string
   /** 已选栏交给 core List 的重排对象。搜索中或不能重排时为 undefined。 */
   reorderable?: Reorderable
-  /** 这一栏正在按顺序排：可挪的行尾有重排手柄。 */
+  /** 这一栏正在按顺序排：可挪的行有重排手柄。 */
   isOrdering: boolean
+  /**
+   * 已选栏手柄的位置和是否一直显示。有管顺序的对象就有它，搜索暂停重排时也在：
+   * 各行留出手柄的位置，查询变化时什么都不挪。
+   */
+  handleLayout: { placement: 'start' | 'end', isAlwaysVisible: boolean } | null
   canMove: (value: T) => boolean
   isDisabled: boolean
   findRow: (value: T) => HTMLElement | null
@@ -50,7 +55,48 @@ function reorderState(option: TransferListOption<T>): 'movable' | 'fixed' | unde
   return props.canMove(option.value) ? 'movable' : 'fixed'
 }
 
-/** 已选栏的行是 core 的 ListItem（值当 itemKey，行尾带重排手柄），可选栏的行是普通 Item。 */
+/**
+ * 已选栏一行为手柄留的位置（`data-handle-room`，transfer-list.css 按它排）：
+ * - `shown-start`：手柄一直显示在行首，没有手柄的行把标签挪到可挪的行的标签那一列。
+ * - `clears-start`：手柄挂在行首外面、列表在重排时留着它们的位置，没有手柄的行只在粗指针下让位。
+ * - `hang-start` / `hang-end`：搜索暂停重排时列表不留挂着的手柄的位置，由每一行自己留。
+ */
+function rowRoom(option: TransferListOption<T>): string | undefined {
+  const layout = props.handleLayout
+  if (props.side !== 'selected' || layout == null)
+    return undefined
+  if (layout.placement === 'start') {
+    if (props.isOrdering && props.canMove(option.value))
+      return undefined
+    if (layout.isAlwaysVisible)
+      return 'shown-start'
+    return props.isOrdering ? 'clears-start' : 'hang-start'
+  }
+  return !props.isOrdering && !layout.isAlwaysVisible ? 'hang-end' : undefined
+}
+
+/** 表头和标签那一列对齐：手柄一直显示在行首时让过它，挂着的手柄时让出挂着的位置。 */
+const headerRoom = computed(() => {
+  const layout = props.handleLayout
+  if (props.side !== 'selected' || layout == null)
+    return undefined
+  if (layout.isAlwaysVisible)
+    return layout.placement === 'start' ? 'shown-start' : undefined
+  return layout.placement === 'start' ? 'hang-start' : 'hang-end'
+})
+
+/**
+ * 留在原位、手柄在行尾的行，删除按钮让出手柄的位置，和可挪的行对齐成一列：一直显示的手柄挨着删除按钮；
+ * 挂着的手柄在行尾插槽之后，只在粗指针下占位置。搜索暂停重排时没有行有手柄，删除按钮都在行尾。
+ */
+function removeRoom(option: TransferListOption<T>): string | undefined {
+  const layout = props.handleLayout
+  if (layout == null || layout.placement !== 'end' || reorderState(option) !== 'fixed')
+    return undefined
+  return layout.isAlwaysVisible ? 'shown-end' : 'end'
+}
+
+/** 已选栏的行是 core 的 ListItem（值当 itemKey，带重排手柄），可选栏的行是普通 Item。 */
 function rowProps(row: PanelRow<T>): Record<string, unknown> {
   const state = row.option.isTransferDisabled ? 'disabled' : 'enabled'
   if (props.side === 'available')
@@ -64,6 +110,7 @@ function rowProps(row: PanelRow<T>): Record<string, unknown> {
     'data-transfer-list-index': String(row.index),
     'data-state': state,
     'data-reorder': reorderState(row.option),
+    'data-handle-room': rowRoom(row.option),
   }
 }
 </script>
@@ -73,7 +120,7 @@ function rowProps(row: PanelRow<T>): Record<string, unknown> {
     class="astryx-transfer-list-panel" :data-side="side" role="group"
     :aria-labelledby="headingId" tabindex="-1"
   >
-    <div class="astryx-transfer-list-panel__header">
+    <div class="astryx-transfer-list-panel__header" :data-handle-room="headerRoom">
       <Text :id="headingId" type="label" color="secondary">
         {{ label }}
       </Text>
@@ -126,7 +173,7 @@ function rowProps(row: PanelRow<T>): Record<string, unknown> {
                 <!-- 留在原位的行没有手柄：删除按钮让出手柄的位置，和可挪的行对齐成一列。 -->
                 <IconButton
                   class="astryx-transfer-list-row-action"
-                  :class="{ 'astryx-transfer-list-row-action--clears-handle': reorderState(row.option) === 'fixed' }"
+                  :data-handle-room="removeRoom(row.option)"
                   :label="labels.removeOption(row.option.label)" size="sm" variant="ghost"
                   :is-disabled="row.option.isTransferDisabled === true"
                   :tooltip="row.option.isTransferDisabled === true ? (row.option.disabledMessage ?? labels.transferDisabled(row.option.label)) : undefined"
@@ -138,6 +185,7 @@ function rowProps(row: PanelRow<T>): Record<string, unknown> {
                 <DisabledHandleTooltip
                   v-if="isDisabled && reorderState(row.option) === 'movable'"
                   :find-row="() => findRow(row.option.value)"
+                  :is-at-start="handleLayout?.placement === 'start'"
                   :content="labels.reorderDisabled(row.option.label)"
                 />
               </template>

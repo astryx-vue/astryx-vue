@@ -55,7 +55,7 @@ footer: false
         <td><code>reorderable</code></td>
         <td><code>Reorderable</code></td>
         <td>—</td>
-        <td><code>useReorderable</code> 或 <code>createReorderable</code> 返回的对象。传了它，每个带 <code>itemKey</code>、且对象允许移动的 <code>ListItem</code> 末尾都有一个重排手柄：手指按住再拖，鼠标直接拖，或者点一下再用方向键挪。不传时列表一点重排代码都不加载。</td>
+        <td><code>useReorderable</code> 或 <code>createReorderable</code> 返回的对象。传了它，每个带 <code>itemKey</code>、且对象允许移动的 <code>ListItem</code> 都有一个重排手柄，默认在末尾，对象的 <code>handle.placement</code> 为 <code>'start'</code> 时在开头：手指按住再拖，鼠标直接拖，或者点一下再用方向键挪。<code>handle.revealBehavior</code> 为 <code>'adaptive'</code> 时，它在行悬停或含焦点时才显示，挂在行文字外面，列表从容器的内边距里借出这块位置。不传时列表一点重排代码都不加载。</td>
       </tr>
       <tr>
         <td><code>start</code></td>

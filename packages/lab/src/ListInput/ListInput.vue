@@ -6,6 +6,7 @@ import {
   createReorderable,
   EmptyState,
   Field,
+  unstable_isReorderHandle as isReorderHandle,
   listInputMessages,
   unstable_ListReorderScope as ListReorderScope,
   useAnnounce,
@@ -118,7 +119,31 @@ function rowReorder(item: T, index: number) {
   return { handle: scope.session.Handle, itemKey: key, label: labels.itemName(index + 1) }
 }
 
+/**
+ * 手柄的摆法：对象 `handle` 的位置和显现方式。没有说的话，ListInput 的手柄只在记录悬停或含焦点时显示：
+ * 记录的控件用到时才出现。在行尾时手柄和删除按钮一起出现，在删除按钮那一格里。没有重排时为 null。
+ */
+const handleLayout = computed(() => {
+  const scope = reorderScope.value
+  if (scope == null)
+    return null
+  return {
+    placement: scope.options.handle?.placement === 'start' ? 'start' as const : 'end' as const,
+    isAlwaysVisible: scope.options.handle?.revealBehavior === 'always',
+  }
+})
+
+// 手柄在行首时，它是第一格里的开关按钮；聚焦字段时跳过它。
 const focusableFieldSelector = '[data-list-input-cell] input, [data-list-input-cell] select, [data-list-input-cell] textarea, [data-list-input-cell] button, [data-list-input-cell] [tabindex]:not([tabindex="-1"])'
+
+/** 一条记录的第一个字段控件。它那一格里的重排手柄不算。 */
+function firstFieldIn(record: ParentNode | null | undefined): HTMLElement | null {
+  for (const control of record?.querySelectorAll<HTMLElement>(focusableFieldSelector) ?? []) {
+    if (!isReorderHandle(control))
+      return control
+  }
+  return null
+}
 
 /** 改完数据之后要落在哪个元素上：新加的那条的格子、下一条的删除按钮，或者 Add。 */
 interface PendingFocus { itemKey?: string, target: 'first-field' | 'remove' | 'add' }
@@ -135,8 +160,9 @@ watch(() => props.modelValue, () => {
   }
   else if (pending.itemKey != null) {
     const row = rowElement(pending.itemKey)
-    const selector = pending.target === 'remove' ? '[data-list-input-remove]' : focusableFieldSelector
-    target = row?.querySelector<HTMLElement>(selector) ?? null
+    target = pending.target === 'remove'
+      ? row?.querySelector<HTMLElement>('[data-list-input-remove]') ?? null
+      : firstFieldIn(row)
   }
   ;(target as HTMLElement | null)?.focus()
 }, { flush: 'post' })
@@ -218,6 +244,8 @@ watch([() => props.modelValue, () => props.columns, () => props.getItemKey], () 
       :id="groupId" ref="groupRef" role="group" :aria-labelledby="labelId" :aria-describedby="describedBy"
       :aria-disabled="isDisabled || undefined" :aria-busy="isLoading || undefined"
       class="astryx-list-input" :data-reorderable="reorderScope ? 'true' : undefined"
+      :data-handle-placement="handleLayout?.placement"
+      :data-handle-reveal="handleLayout == null ? undefined : handleLayout.isAlwaysVisible ? 'always' : 'adaptive'"
       :data-state="isLoading ? 'loading' : isDisabled ? 'disabled' : undefined"
     >
       <ListReorderScope :reorder="reorderScope">
@@ -232,7 +260,7 @@ watch([() => props.modelValue, () => props.columns, () => props.getItemKey], () 
             v-for="(item, index) in modelValue" :key="itemKeyOf(item)"
             :item="item as unknown as Record<string, unknown>" :index="index" :total="modelValue.length"
             :columns="columns as never" :grid-template="gridTemplate" :item-key="itemKeyOf(item)"
-            :is-disabled="isDisabled" :is-loading="isLoading" :reorder="rowReorder(item, index)"
+            :is-disabled="isDisabled" :is-loading="isLoading" :reorder="rowReorder(item, index)" :handle-layout="handleLayout"
             :field-status="fieldStatusFor(item, index)" :item-status="getItemStatus?.(item, index)"
             :item-status-id="getItemStatus?.(item, index)?.message ? `${groupId}-item-${index}-status` : undefined"
             :labels="labels" :handlers="handlers as never"
