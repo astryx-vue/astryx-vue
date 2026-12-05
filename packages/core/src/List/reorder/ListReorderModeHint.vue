@@ -8,10 +8,10 @@ import type { CSSProperties } from 'vue'
 import type { ModeEnds } from './reorderBase.js'
 import type { ListReorderController } from './reorderController.js'
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { placeAnchoredHint } from '../../composables/internal/anchoredHintPlacement.js'
 import { useResolvedLayerTeleport } from '../../composables/useLayerMountTarget.js'
 import Kbd from '../../Kbd/Kbd.vue'
 import { pushLayer } from '../../layer/dismissStack.js'
-import { resolveLayerGutter } from '../../layer/gutter.js'
 import { useComponentMessages } from '../../locale/context.js'
 import { listMessages } from '../../locale/messages/list.js'
 import ListReorderHintButton from './ListReorderHintButton.vue'
@@ -20,9 +20,6 @@ import '../../../styles/layer.css'
 import '../../../styles/list-reorder.css'
 
 const props = defineProps<{ controller: ListReorderController }>()
-
-/** 提示和手柄之间的距离，px（spacing-2）。 */
-const GAP = 8
 
 const messages = useComponentMessages({ list: listMessages })
 const target = shallowRef<HTMLElement | null>(null)
@@ -46,17 +43,12 @@ function place(): void {
   const anchor = target.value
   if (anchor == null)
     return
-  const rect = anchor.getBoundingClientRect()
-  const viewportWidth = anchor.ownerDocument.defaultView?.innerWidth ?? 0
-  const isRtl = getComputedStyle(anchor).direction === 'rtl'
-  const gutter = resolveLayerGutter()
-  const edge = Math.max(gutter.inlineStart, gutter.inlineEnd)
-  const anchorStart = isRtl ? viewportWidth - rect.right : rect.left
-  const width = hint.value?.offsetWidth ?? 0
-  position.value = {
-    top: rect.bottom + GAP,
-    insetInlineStart: Math.max(edge, Math.min(anchorStart, viewportWidth - width - edge)),
-  }
+  position.value = placeAnchoredHint(
+    anchor.getBoundingClientRect(),
+    hint.value?.offsetWidth ?? 0,
+    anchor.ownerDocument.defaultView?.innerWidth ?? 0,
+    getComputedStyle(anchor).direction === 'rtl',
+  )
 }
 
 let unsubscribeMode: (() => void) | null = null
