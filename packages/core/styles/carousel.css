@@ -36,6 +36,11 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-carousel__scroller {
+    scroll-behavior: auto;
+  }
+
   /* 主题设了 `reducedMotion: 'always'` 时同样不做平滑滚动。 */
   [data-astryx-reduced-motion] .astryx-carousel__scroller {
     scroll-behavior: auto;

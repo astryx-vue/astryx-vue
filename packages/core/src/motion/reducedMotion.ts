@@ -37,9 +37,9 @@
  * `reducedMotionKeys`, exactly.
  */
 
-import { defaultIsCoarsePointer, defaultPrefersReducedMotion } from './animator'
+import { defaultIsCoarsePointer } from './animator'
 import { quietFinished } from './quietFinished'
-import { themeReducesMotion } from './reducedMotionMark'
+import { reducesMotion } from './reducedMotionMark'
 import { resolveMotion } from './resolveMotion'
 import {
   reducedMotionCrossFade,
@@ -63,14 +63,7 @@ export interface ReducedMotionFade {
   readonly easing: string
 }
 
-/**
- * Whether motion is reduced for `element`: the person's Reduce Motion
- * setting, or a theme that reduces motion for everyone around it. Script code
- * that holds an element decides Reduce Motion here.
- */
-export function reducesMotion(element?: Element | null): boolean {
-  return defaultPrefersReducedMotion() || themeReducesMotion(element)
-}
+export { reducesMotion }
 
 /**
  * The Reduced Motion fade for a change to `element` now, for motion the

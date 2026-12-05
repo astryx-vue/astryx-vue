@@ -2,6 +2,7 @@ import type { AnnounceFn } from '@astryx-vue/core'
 import type { MaybeRefOrGetter, Ref } from 'vue'
 import type { CommentsContextValue } from './commentsContext.js'
 import { commentsMessages, useComponentMessages, useDismiss } from '@astryx-vue/core'
+import { reducesMotion } from '@astryx-vue/core/internal/touch'
 import { computed, onScopeDispose, ref, toValue, watch, watchEffect } from 'vue'
 import { commentAnchorId, replyComposerId } from './utils.js'
 
@@ -146,10 +147,6 @@ function focusDraftInput(root: HTMLElement, draft: UnsavedDraft): void {
   selection.addRange(range)
 }
 
-function prefersReducedMotion(element: HTMLElement): boolean {
-  return element.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
-}
-
 function isDisplayedLayer(element: HTMLElement): boolean {
   if (element.hidden)
     return false
@@ -197,7 +194,7 @@ export function useCommentThreadDismissal({
     const duration = parseDuration(
       getComputedStyle(root).getPropertyValue('--astryx-duration-medium') || undefined,
     ) ?? DEFAULT_SHAKE_DURATION_MS
-    if (duration <= 0 || typeof root.animate !== 'function' || prefersReducedMotion(root))
+    if (duration <= 0 || typeof root.animate !== 'function' || reducesMotion(root))
       return
     const distance
       = getComputedStyle(root).getPropertyValue('--astryx-spacing-1').trim() || DEFAULT_SHAKE_DISTANCE

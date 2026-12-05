@@ -79,6 +79,11 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) [data-astryx-pressable][data-astryx-press='fading'] {
+    animation-duration: min(var(--astryx-duration-exit, 175ms), 200ms);
+  }
+
   /* 默认的一层按压色，给不想自己写样式的本地组件用。 */
   .astryx-pressable {
     position: relative;

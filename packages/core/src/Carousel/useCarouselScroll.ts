@@ -2,21 +2,13 @@ import type { Ref } from 'vue'
 import type { HeldRow } from '../composables/internal/snapPagingValue.js'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { moveHeldSnapPaging, moveSnapPaging, nearestStop, snapStops } from '../composables/internal/snapPagingValue.js'
-import { themeReducesMotion } from '../motion/reducedMotionMark.js'
+import { reducesMotion } from '../motion/reducedMotionMark.js'
 import { pagingStep } from './useCarouselPaging.js'
 
 export interface CarouselOverflow {
   hasOverflow: boolean
   overflowStart: boolean
   overflowEnd: boolean
-}
-
-/** 减少动态效果：用户的系统设置，或主题的 `reducedMotion: 'always'`。这时按钮驱动的滚动不做动画。 */
-function reducesMotion(element: Element): boolean {
-  return themeReducesMotion(element)
-    || (typeof window !== 'undefined'
-      && typeof window.matchMedia === 'function'
-      && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 }
 
 export function isRtlElement(element: HTMLElement): boolean {

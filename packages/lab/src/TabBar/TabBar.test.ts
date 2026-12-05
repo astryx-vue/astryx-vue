@@ -200,6 +200,15 @@ describe('tabBar', () => {
     wrapper.unmount()
   })
 
+  it('jumps under a theme that reduces motion for everyone, with the setting off', () => {
+    addPanel('<div data-astryx-reduced-motion><div id="panel-home"><div data-testid="area" style="overflow-y: auto"></div></div></div>')
+    const { wrapper } = mountBar({ hasPanels: true })
+    const scrollTo = scrolledArea(byTestId('area'), 120)
+    tab('Home')?.click()
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' })
+    wrapper.unmount()
+  })
+
   it('scrolls nothing when the panel is at its top or has no scroll area, and still reports the reselect', () => {
     const onReselect = vi.fn()
     addPanel('<div id="panel-home"><div data-testid="area" style="overflow-y: auto"></div></div>')
