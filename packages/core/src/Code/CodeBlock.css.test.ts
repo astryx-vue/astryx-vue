@@ -35,4 +35,9 @@ describe('codeBlock 样式', () => {
     expect(css).toMatch(/@media \(pointer: coarse\) \{\n\s+\.astryx-code-block__scroll\[data-scrollable-inline='true'\]:not\(:focus-visible\) \{\n\s+mask-image: linear-gradient\(to right,/)
     expect(css).toMatch(/@media \(forced-colors: active\) \{\n\s+\.astryx-code-block__scroll \{\n\s+mask-image: none;/)
   })
+
+  it('系统和主题的减少动效下，折叠箭头的旋转都直接落定', () => {
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.astryx-code-block__chevron-icon,[^}]*\{\n\s+transition: none;/)
+    expect(css).toMatch(/:where\(\[data-astryx-reduced-motion\]\) \.astryx-code-block__chevron-icon \{\n\s+transition: none;/)
+  })
 })
