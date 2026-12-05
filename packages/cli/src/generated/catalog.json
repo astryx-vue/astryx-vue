@@ -22371,7 +22371,7 @@
           },
           {
             "heading": "Tooltip (`ChartTooltip`)",
-            "text": "A tooltip displays details for the data row under the pointer."
+            "text": "A tooltip displays details for the data row under the pointer: the x value as its heading and the series values in its rows. A `null` or `undefined` value reads as the translated \"No data\"; other values read as `String(value)`."
           },
           {
             "heading": "Swatch (`ChartSwatch`)",
@@ -22443,7 +22443,7 @@
           },
           {
             "heading": "Accessibility",
-            "text": "Charts include built-in accessibility features so screen reader users can understand chart content:\n\n- The root element has a `role=\"img\"` attribute.\n- The chart's accessible name prioritizes the `title` prop. When `title` is omitted, the component builds a semantic description from primary series and the x-axis field (such as \"Monthly Revenue and Cost trend\"). If only annotations are present, it falls back to \"Chart\".\n- The `subtitle` prop maps to the chart's accessible description.\n- When total data points (data rows × data columns) do not exceed 100 (`MAX_TABLE_POINTS`), the chart generates a visually hidden data table using `VisuallyHidden`. Screen readers can read exact values row by row. Above 100 points, the table is omitted to prevent excessive speech noise."
+            "text": "Charts include built-in accessibility features so screen reader users can understand chart content:\n\n- The root element has a `role=\"img\"` attribute.\n- The chart's accessible name prioritizes the `title` prop. When `title` is omitted, the component builds a semantic description from primary series and the x-axis field (such as \"Monthly Revenue and Cost trend\"). If only annotations are present, it falls back to \"Chart\".\n- The `subtitle` prop maps to the chart's accessible description.\n- When total data points (data rows × data columns) do not exceed 100 (`MAX_TABLE_POINTS`), the chart generates a visually hidden data table using `VisuallyHidden`. Screen readers can read exact values row by row. Above 100 points, the table is omitted to prevent excessive speech noise. Row headers show x values and cells show series values. A `null` or `undefined` value reads as the translated \"No data\"; other values read as `String(value)`, and an empty string stays blank."
           },
           {
             "heading": "Server-side rendering",
@@ -22525,7 +22525,7 @@
           },
           {
             "heading": "提示框（ChartTooltip）",
-            "text": "鼠标悬停在图表上时，提示框会展示当前位置对应的数据明细。"
+            "text": "鼠标悬停在图表上时，提示框会展示当前位置对应的数据明细：标题是 x 值，下面每行是一个系列的值。`null` 或 `undefined` 读作翻译好的「无数据」，其他值按 `String(value)` 显示。"
           },
           {
             "heading": "颜色色块（ChartSwatch）",
@@ -22597,7 +22597,7 @@
           },
           {
             "heading": "无障碍",
-            "text": "图表在可访问性方面做了完善的无障碍设计，让视障人士通过读屏软件也能了解图表内容：\n\n- 整个图表根元素具有 `role=\"img\"` 角色属性。\n- 图表的无障碍名称优先使用传入的 `title` 属性；如果没有提供 `title`，系统会根据包含的主要系列与 x 轴字段自动拼接出清晰的语义名称（如「月度 收入和成本 走势」）；如果全是辅助标注线，则默认退化为「图表」。\n- 传入的 `subtitle` 会自动关联为图表的无障碍长描述。\n- 当数据点总数（数据行数 × 数据列数）不超过 100 个（即常量 `MAX_TABLE_POINTS`）时，图表会自动生成一份在视觉上完全隐藏的数据表格（通过 `VisuallyHidden` 隐藏在屏幕外）。读屏软件能够直接逐行朗读表格中的精准数据；如果数据量超过 100 点，则不会生成表格以避免造成大量无效的语音噪音。"
+            "text": "图表在可访问性方面做了完善的无障碍设计，让视障人士通过读屏软件也能了解图表内容：\n\n- 整个图表根元素具有 `role=\"img\"` 角色属性。\n- 图表的无障碍名称优先使用传入的 `title` 属性；如果没有提供 `title`，系统会根据包含的主要系列与 x 轴字段自动拼接出清晰的语义名称（如「月度 收入和成本 走势」）；如果全是辅助标注线，则默认退化为「图表」。\n- 传入的 `subtitle` 会自动关联为图表的无障碍长描述。\n- 当数据点总数（数据行数 × 数据列数）不超过 100 个（即常量 `MAX_TABLE_POINTS`）时，图表会自动生成一份在视觉上完全隐藏的数据表格（通过 `VisuallyHidden` 隐藏在屏幕外）。读屏软件能够直接逐行朗读表格中的精准数据；如果数据量超过 100 点，则不会生成表格以避免造成大量无效的语音噪音。行标题是 x 值，单元格是各系列的值。`null` 或 `undefined` 读作翻译好的「无数据」，其他值按 `String(value)` 显示，空字符串仍留空。"
           },
           {
             "heading": "服务端渲染",
