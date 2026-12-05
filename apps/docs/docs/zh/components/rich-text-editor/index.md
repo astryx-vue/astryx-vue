@@ -93,7 +93,7 @@ import '@astryx-vue/richtext/richtext.css'
 
 ## 自动链接与服务端转换
 
-将 `RichTextEditorAutoLinkPlugin` 放入编辑器默认插槽，可以把输入的网址和邮箱自动转换为链接；通过 `matchers` 可以扩展匹配规则。代码块里的文字永远不会被自动链接。
+将 `RichTextEditorAutoLinkPlugin` 放入编辑器默认插槽，可以把输入的网址和邮箱自动转换为链接；通过 `matchers` 可以识别别的写法：传入的数组会替换默认的网址和邮箱匹配，要保留它们就把 `DEFAULT_LINK_MATCHERS` 展开进去。代码块里的文字永远不会被自动链接。
 
 <DemoExample :demo="richtextAutoLink" description="在默认插槽中启用自动链接插件。" locale="zh" title="自动识别网址和邮箱" />
 

@@ -213,6 +213,8 @@ export abstract class ReorderDrop extends ReorderDrag {
     else {
       slide?.()
     }
+    // A committed move changes which end the row in reorder mode sits at.
+    this.syncModeEnds()
   }
 
   /** Reads a committed reorder-mode move and returns its glides. */

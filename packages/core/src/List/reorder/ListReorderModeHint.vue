@@ -5,8 +5,10 @@
  * 按钮不进 Tab 顺序，按下时不抢焦点，焦点留在手柄上。Escape 结束模式。
  */
 import type { CSSProperties } from 'vue'
+import type { ModeEnds } from './reorderBase.js'
 import type { ListReorderController } from './reorderController.js'
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { placeAnchoredHint } from '../../composables/internal/anchoredHintPlacement.js'
 import { useResolvedLayerTeleport } from '../../composables/useLayerMountTarget.js'
 import Kbd from '../../Kbd/Kbd.vue'
 import { pushLayer } from '../../layer/dismissStack.js'
@@ -19,11 +21,10 @@ import '../../../styles/list-reorder.css'
 
 const props = defineProps<{ controller: ListReorderController }>()
 
-/** 提示和手柄之间的距离，px（spacing-2）。 */
-const GAP = 8
-
 const messages = useComponentMessages({ list: listMessages })
 const target = shallowRef<HTMLElement | null>(null)
+/** 模式里的行在列表的哪一端：那一端的移动不可用，因为对应的方向键在那里什么都不做。 */
+const ends = shallowRef<ModeEnds>(null)
 const sentinel = useTemplateRef<HTMLElement>('sentinel')
 const hint = useTemplateRef<HTMLElement>('hint')
 const teleportTarget = useResolvedLayerTeleport(sentinel)
@@ -34,17 +35,20 @@ const style = computed<CSSProperties>(() => ({
   insetInlineStart: `${position.value.insetInlineStart}px`,
 }))
 
+/**
+ * 提示总在手柄下方，起始边和手柄对齐；离视口边至少留出浮层的空隙。
+ * 起始边对齐放不下时，往回挪到视口里，不改成和手柄的末端对齐，也不翻到手柄上方。
+ */
 function place(): void {
   const anchor = target.value
   if (anchor == null)
     return
-  const rect = anchor.getBoundingClientRect()
-  const view = anchor.ownerDocument.defaultView
-  const isRtl = getComputedStyle(anchor).direction === 'rtl'
-  position.value = {
-    top: rect.bottom + GAP,
-    insetInlineStart: isRtl ? (view?.innerWidth ?? 0) - rect.right : rect.left,
-  }
+  position.value = placeAnchoredHint(
+    anchor.getBoundingClientRect(),
+    hint.value?.offsetWidth ?? 0,
+    anchor.ownerDocument.defaultView?.innerWidth ?? 0,
+    getComputedStyle(anchor).direction === 'rtl',
+  )
 }
 
 let unsubscribeMode: (() => void) | null = null
@@ -54,6 +58,7 @@ const token = {}
 onMounted(() => {
   const read = (): void => {
     target.value = props.controller.modeTarget
+    ends.value = props.controller.modeEnds
   }
   read()
   unsubscribeMode = props.controller.subscribeMode(read)
@@ -77,7 +82,10 @@ watch(target, (anchor) => {
   })
 }, { flush: 'post' })
 
-watch(hint, element => props.controller.setHintElement(element ?? null), { flush: 'post' })
+watch(hint, (element) => {
+  props.controller.setHintElement(element ?? null)
+  place()
+}, { flush: 'post' })
 
 onBeforeUnmount(() => {
   unsubscribeMode?.()
@@ -101,10 +109,10 @@ function step(delta: -1 | 1): void {
       :style="style"
     >
       <span class="astryx-keyboard-hint__keys">
-        <ListReorderHintButton :label="messages.list.reorderMoveUp" @press="step(-1)">
+        <ListReorderHintButton :label="messages.list.reorderMoveUp" :is-disabled="ends === 'first' || ends === 'only'" @press="step(-1)">
           <Kbd keys="up" aria-hidden="true" />
         </ListReorderHintButton>
-        <ListReorderHintButton :label="messages.list.reorderMoveDown" @press="step(1)">
+        <ListReorderHintButton :label="messages.list.reorderMoveDown" :is-disabled="ends === 'last' || ends === 'only'" @press="step(1)">
           <Kbd keys="down" aria-hidden="true" />
         </ListReorderHintButton>
         <ListReorderHintButton is-text @press="controller.endMode()">

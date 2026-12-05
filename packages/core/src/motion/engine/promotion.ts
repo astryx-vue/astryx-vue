@@ -11,7 +11,7 @@ import { PROMOTION_LINGER_MS } from './constants'
 import { queueSheetRead } from './taskClock'
 
 export function installPromotion(engine: MotionEngine): void {
-  const { now, pendingGroups, promoted, promotionProperty, segments } = engine
+  const { now, pendingGroups, promoted, promotionProperty, retireTimers, segments } = engine
 
   // -- promotion -------------------------------------------------------------
 
@@ -146,7 +146,12 @@ export function installPromotion(engine: MotionEngine): void {
     engine.scheduleDemote()
   }
 
-  /** Ends promotion PROMOTION_LINGER_MS after the last motion ends. */
+  /**
+   * Ends promotion PROMOTION_LINGER_MS after the last motion ends. It never
+   * ends before the animations retire. An animation retires on its own clock,
+   * which can run behind the page clock; a paused one keeps its retire timer
+   * while paused.
+   */
   engine.scheduleDemote = () => {
     if (engine.demoteTimer != null) {
       clearTimeout(engine.demoteTimer)
@@ -162,7 +167,7 @@ export function installPromotion(engine: MotionEngine): void {
         const moving = [...segments.values()].some(
           segment => time < segment.start + segment.duration,
         )
-        if (moving || pendingGroups.size > 0) {
+        if (moving || pendingGroups.size > 0 || retireTimers.size > 0) {
           engine.scheduleDemote()
           return
         }

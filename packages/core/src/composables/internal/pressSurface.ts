@@ -24,6 +24,20 @@ export const PRESS_CONTAINER_ATTRIBUTE = 'data-astryx-press-container'
 /** 可按容器自己的动作元素：按它就是按容器。 */
 export const PRESS_ACTION_ATTRIBUTE = 'data-astryx-press-action'
 
+/**
+ * 容器标记取这个值时，原生控件（按钮、链接、输入框、下拉框、文本框，包括只读的输入框和包着容器的链接、按钮）
+ * 也算别的控件：列表行的点击就是这么判的，按压跟着点击走。
+ */
+export const PRESS_CONTAINER_NATIVE = 'native'
+
+/**
+ * 行把点击转给的那个控件（Item 的 `interactiveRef`）。指针按它就是按这一行：
+ * 控制器把按压画在外面的行上，控件自己不画。按键的按压留在控件上。
+ */
+export const PRESS_DELEGATE_ATTRIBUTE = 'data-astryx-press-delegate'
+
+const NATIVE_CONTROLS = 'button, a, input, select, textarea'
+
 export { PRESS_GROUP_ITEM_ATTRIBUTE }
 
 /** 这个元素（或它外面）是不是由组来画 `pointerType` 这种指针的按压。 */
@@ -39,7 +53,7 @@ const DISABLED = ':disabled, [aria-disabled="true"]'
  * 手指按在容器里的另一个控件上：那个控件接走这次按压，容器的动作不会执行。
  * 落在容器自己的动作元素里不算。
  */
-function landsOnNestedControl(target: Element, container: HTMLElement): boolean {
+export function landsOnNestedControl(target: Element, container: Element): boolean {
   const action = target.closest(`[${PRESS_ACTION_ATTRIBUTE}]`)
   if (action != null && container.contains(action))
     return false
@@ -51,21 +65,34 @@ function landsOnNestedControl(target: Element, container: HTMLElement): boolean 
     if (ownAction?.contains(control) === true)
       return false
   }
+  if (container.getAttribute(PRESS_CONTAINER_ATTRIBUTE) === PRESS_CONTAINER_NATIVE && target.closest(NATIVE_CONTROLS) != null)
+    return true
   return hasInteractiveAncestor(target, container)
+}
+
+/** 能画按压的表面：不是不可用的，也没被主人按住（打开着的横滑行）。 */
+function isLiveSurface(element: Element | null | undefined): element is HTMLElement {
+  return element instanceof HTMLElement && !element.matches(DISABLED) && !isPressHeld(element)
 }
 
 /**
  * 手指下最里层的可按元素。里层优先：可按的行里有个按钮，按钮接走这次按压。
  * 不可用的元素也会接走，但什么都不画，所以按在禁用控件上不会把外面那一行点亮。
  * 可按容器里落在别的控件上时，同样什么都不画。
+ * 落在行转给的控件上时（`followsDelegate`，指针的按压），画的是外面那一行；行不可用或被按住时都不画。
  */
-export function pressSurfaceAt(target: EventTarget | null): HTMLElement | null {
+export function pressSurfaceAt(target: EventTarget | null, followsDelegate = true): HTMLElement | null {
   if (!(target instanceof Element))
     return null
   const found = target.closest(`[${PRESSABLE_ATTRIBUTE}]`)
   // 主人按住按压的表面（打开着的横滑行）和不可用的一样不画。
-  if (!(found instanceof HTMLElement) || found.matches(DISABLED) || isPressHeld(found))
+  if (!isLiveSurface(found))
     return null
+  if (followsDelegate && found.hasAttribute(PRESS_DELEGATE_ATTRIBUTE)) {
+    const row = found.parentElement?.closest(`[${PRESSABLE_ATTRIBUTE}]`)
+    if (row != null)
+      return isLiveSurface(row) ? row : null
+  }
   if (found.hasAttribute(PRESS_CONTAINER_ATTRIBUTE) && target !== found && landsOnNestedControl(target, found))
     return null
   return found

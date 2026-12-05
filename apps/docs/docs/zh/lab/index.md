@@ -49,7 +49,6 @@ import '@astryx-vue/lab/lab.css'
 | [SelectableCardGroup](/lab/selectable-card-group) | 一组可选卡片，按单选组或复选框组的语义读出。 |
 | [DialogHeroHeader](/lab/dialog-hero-header) | 标题上方铺满媒体的对话框页头。 |
 | [DiffViewer](/lab/diff-viewer) | 展示单个文件的统一或分栏 diff。 |
-| [InfoTip](/lab/info-tip) | 为术语和指标提供补充解释。 |
 | [LineClamp](/lab/line-clamp) | 把任意内容截成固定行数，截断时用提示显示全文。 |
 | [LogStream](/lab/log-stream) | 展示可展开、可跟随的日志流。 |
 | [MediaPlayer](/lab/media-player) | 用播放、时间轴、音量等控件拼出自己的视频或音频播放器。 |
@@ -61,6 +60,8 @@ import '@astryx-vue/lab/lab.css'
 | [Stat](/lab/stat) | 展示关键指标及趋势。 |
 | [SVGIcon](/lab/svg-icon) | 按路径角色渲染多变体 SVG 图标。 |
 | [TabBar](/lab/tab-bar) | 手机应用底部的标签栏，带 iOS 26 式的浮动胶囊和跟着手指走的选中透镜。 |
+| [useTableInfinityVirtualization](/lab/use-table-infinity-virtualization) | 只读 Table 两个方向都能滚到浏览器布局上限之外，行高列宽可定长也可逐项不同。 |
+| [useTableInfinityMeasuredRows](/lab/use-table-infinity-measured-rows) | 让 Table Infinity 的每一行取某一列那一格渲染出来的高度。 |
 | [useTableServerPagination](/lab/use-table-server-pagination) | 按服务端的编号分页加载 Table，带分页控件和加载状态。 |
 | [useTableRowExpansionDataSource](/lab/use-table-row-expansion-data-source) | 行详情面板打开时再加载它的内容。 |
 | [useTableTreeDataSource](/lab/use-table-tree-data-source) | 树形表格的一行展开时再加载它的子行。 |

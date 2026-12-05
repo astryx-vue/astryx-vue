@@ -87,7 +87,7 @@ type SpacingStep = 0 | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 5 | 6 | 8 | 10
     <tbody>
       <tr><td><code>size</code></td><td><code>'static' | 'fill'</code></td><td><code>'static'</code></td><td>保持固有尺寸或填充剩余空间。</td></tr>
       <tr><td><code>crossAlignSelf</code></td><td><code>'start' | 'center' | 'end' | 'stretch'</code></td><td>—</td><td>覆盖当前项目的交叉轴对齐。</td></tr>
-      <tr><td><code>isScrollable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>启用自动溢出滚动。</td></tr>
+      <tr><td><code>isScrollable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>内容超出时允许滚动。这一项已经把 flex 的最小尺寸清掉了，所以 <code>size="fill"</code> 配上 <code>isScrollable</code> 就是一块完整的滚动区域。内容溢出期间，没有设置 <code>role</code> 的 <code>div</code> 或 <code>span</code> 条目是一个分组，名字取 <code>aria-label</code>，没设时用翻译过的「内容」；你设的 <code>role</code> 保留不动，并且只用你设的 <code>aria-label</code>。</td></tr>
       <tr><td><code>as</code></td><td><code>string | Component</code></td><td><code>'div'</code></td><td>根元素或 Vue 组件。</td></tr>
     </tbody>
   </table>

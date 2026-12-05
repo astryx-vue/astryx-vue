@@ -110,9 +110,6 @@ export type {
   EmojiPickerProps,
 } from './EmojiPicker/index.js'
 
-export { InfoTip } from './InfoTip/index.js'
-export type { InfoTipProps, InfoTipSize } from './InfoTip/index.js'
-
 export { LineClamp } from './LineClamp/index.js'
 export type { LineClampAs, LineClampProps, LineClampSlots, LineClampTooltipPlacement } from './LineClamp/index.js'
 
@@ -323,6 +320,16 @@ export type { TabBarEmits, TabBarIcon, TabBarItemProps, TabBarProps, TabBarSlots
 
 export { TabBarMoreList } from './TabBarMoreList/index.js'
 export type { TabBarMoreListEmits, TabBarMoreListProps, TabBarMoreListSlots } from './TabBarMoreList/index.js'
+
+export { useTableInfinityMeasuredRows, useTableInfinityVirtualization } from './TableInfinity/index.js'
+export type {
+  TableInfinityItemSize,
+  TableInfinityMeasuredRows,
+  TableInfinityOptions,
+  TableInfinityTableProps,
+  UseTableInfinityMeasuredRowsOptions,
+  UseTableInfinityVirtualizationResult,
+} from './TableInfinity/index.js'
 
 export { useTableRowExpansionDataSource } from './TableRowExpansionDataSource/index.js'
 export type {

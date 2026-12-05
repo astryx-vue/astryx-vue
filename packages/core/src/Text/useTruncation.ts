@@ -2,6 +2,7 @@ import type { MaybeRefOrGetter, Ref } from 'vue'
 import { onScopeDispose, ref, toValue, watch } from 'vue'
 import { observeContent } from '../utils/sharedMutationObserver.js'
 import { isResizeObserved, observeResize } from '../utils/sharedResizeObserver.js'
+import { measureLineClampTruncation } from './measureTruncation.js'
 
 export type TruncateTooltip = boolean | 'above' | 'below' | 'start' | 'end'
 
@@ -24,8 +25,9 @@ export interface Truncation {
 }
 
 /**
- * 量文字有没有被截断：`maxLines` 为 1 比宽度，大于 1 用 Range 量真实高度
- * （`-webkit-line-clamp` 会把 scrollHeight 也夹成容器高度），0 不测量。
+ * 量文字有没有被截断：`maxLines` 为 1 比宽度，大于 1 用 Range 读内容的行
+ * （`-webkit-line-clamp` 会把 scrollHeight 也夹成容器高度），在没有变换的框里
+ * 按行的垂直中心判断，行内子元素的上下内边距不算截断；0 不测量。
  *
  * 尺寸和内容的变化都走全页共用的 ResizeObserver / MutationObserver，
  * 一页几百个表格单元格也只有各一个观察者。新元素的第一次测量交给共用
@@ -50,17 +52,7 @@ export function useTruncation(maxLines: MaybeRefOrGetter<number>): Truncation {
       isTruncated.value = element.scrollWidth > element.clientWidth + 1
       return
     }
-    let contentHeight = element.scrollHeight
-    try {
-      const range = element.ownerDocument.createRange()
-      range.selectNodeContents(element)
-      contentHeight = range.getBoundingClientRect().height
-      range.detach()
-    }
-    catch {
-      // Range 不可用时退回 scrollHeight。
-    }
-    isTruncated.value = contentHeight > element.clientHeight + 1
+    isTruncated.value = measureLineClampTruncation(element)
   }
 
   function observe(element: HTMLElement): () => void {

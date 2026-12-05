@@ -9,6 +9,7 @@ import { tableMessages } from '../locale/messages/table.js'
 import CutTextTooltip from '../Text/CutTextTooltip.vue'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
 import { resolveTableMinWidth, splitStyleMinWidth } from './columnUtils.js'
+import { resolveExternalWindow, TableExternalFrame, TableExternalViewport } from './externalWindow.js'
 import { columnHeaderCutDirection, columnHeaderText } from './headerText.js'
 import { useTableWindowing } from './plugins/virtualization/useTableWindowing.js'
 import { mergeRowPatches } from './rowPatch.js'
@@ -96,7 +97,7 @@ const {
   tableAttrs,
   headerRowIndex,
   rowAriaIndex,
-  colAriaIndex,
+  colAriaIndex: windowColAriaIndex,
   onRowFocusin,
   onRowFocusout,
 } = windowing
@@ -110,9 +111,23 @@ const { startResize, onResizeKeydown, resizeLabel } = useTableColumnResizeSessio
   resizeColumnLabel: header => messages.value.table.resizeColumn(header),
 })
 const resizeAria = useColumnResizeAria(width => messages.value.table.columnWidthValue(width))
+/** 插件给的外部窗口：表格只渲染给它的那一段，视口只裁剪不滚动。 */
+const externalWindow = computed(() => resolveExternalWindow(props.plugins))
+const viewportProps = computed(() => externalWindow.value == null
+  ? { label: props.label, hasBlockViewport: hasBlockViewport.value }
+  : { external: externalWindow.value })
 const tableStyle = computed(() => ({
   minWidth: resolveTableMinWidth(splitStyleMinWidth(attrs.style).minWidth, widths.value.tableMinWidth),
+  ...externalWindow.value?.table?.style,
 }))
+// 外部窗口的视口另有名字，表格自己带上 label。
+const mergedTableAttrs = computed(() => externalWindow.value == null
+  ? tableAttrs.value
+  : { ...tableAttrs.value, 'aria-label': props.label, ...externalWindow.value.table?.attrs })
+function colAriaIndex(position: number): number | undefined {
+  const external = externalWindow.value
+  return external == null ? windowColAriaIndex(position) : external.ariaColIndex(position)
+}
 const columnCount = computed(() => layoutColumns.value.length)
 const trackRows = computed(() => props.rowCount != null || props.rowIndexStart != null)
 
@@ -187,6 +202,9 @@ const entries = computed(() => {
 })
 
 const rowStyle = computed(() => (isRowWindowed.value ? { height: `${minRowHeight.value}px` } : undefined))
+function rowStyleFor(index: number) {
+  return externalWindow.value?.rowStyle?.(index) ?? rowStyle.value
+}
 
 function gapStyle(size: number, axis: 'block' | 'inline') {
   const value = `${size}px`
@@ -213,230 +231,232 @@ function isEnabled(row: Record<string, unknown>): boolean {
 </script>
 
 <template>
-  <TableScroll :class="attrs.class" :style="scrollStyle" :label="label" :has-block-viewport="hasBlockViewport" @viewport="onViewport">
-    <PluginFooter v-for="(plugin, index) in plugins.filter(item => item.above)" :key="`above-${index}`" :plugin="plugin" place="above" />
-    <table
-      ref="tableEl"
-      class="astryx-table"
-      data-layout="fixed"
-      :data-density="density"
-      :data-dividers="dividers"
-      :data-striped="isStriped || undefined"
-      :data-hover="hasHover || undefined"
-      :data-overflow="resolvedTextOverflow"
-      :data-valign="verticalAlign"
-      :data-row-highlight="selection?.hasRowHighlight === false ? 'off' : undefined"
-      v-bind="tableAttrs"
-      :style="tableStyle"
-      @focusin="columnWindow.onFocusin"
-      @focusout="columnWindow.onFocusout"
-    >
-      <thead
-        @focusin="headerCutText.onFocusin"
-        @focusout="headerCutText.onFocusout"
-        @pointerdown="headerCutText.onPointerdown"
-        @keydown="headerCutText.onKeydown"
+  <TableExternalFrame :external="externalWindow">
+    <component :is="externalWindow ? TableExternalViewport : TableScroll" :class="attrs.class" :style="scrollStyle" v-bind="viewportProps" @viewport="onViewport">
+      <PluginFooter v-for="(plugin, index) in plugins.filter(item => item.above)" :key="`above-${index}`" :plugin="plugin" place="above" />
+      <table
+        ref="tableEl"
+        class="astryx-table"
+        data-layout="fixed"
+        :data-density="density"
+        :data-dividers="dividers"
+        :data-striped="isStriped || undefined"
+        :data-hover="hasHover || undefined"
+        :data-overflow="resolvedTextOverflow"
+        :data-valign="verticalAlign"
+        :data-row-highlight="selection?.hasRowHighlight === false ? 'off' : undefined"
+        v-bind="mergedTableAttrs"
+        :style="tableStyle"
+        @focusin="columnWindow.onFocusin"
+        @focusout="columnWindow.onFocusout"
       >
-        <tr class="astryx-table-row" data-header-row :aria-rowindex="headerRowIndex">
-          <template v-for="slot in columnSlots" :key="slot.key">
-            <!-- eslint-disable-next-line vue-a11y/no-aria-hidden-on-focusable -- 占位格不可聚焦，只替没挂载的行列占位置；规则把所有 td 都当成可交互的格子。 -->
-            <td v-if="slot.kind === 'gap'" aria-hidden="true" data-window-gap :style="gapStyle(slot.width, 'inline')" />
-            <th
-              v-else-if="slot.kind === 'select' && selection"
-              class="astryx-table__select"
-              :class="selectCellPatch('header', null).class"
-              scope="col"
-              v-bind="selectCellPatch('header', null).attrs"
-              :aria-colindex="colAriaIndex(slot.position)"
-              :style="selectCellPatch('header', null).style"
-            >
-              <CheckboxInput
-                :model-value="selection.isIndeterminate() ? 'indeterminate' : selection.isAllSelected()"
-                :label="messages.table.selectAllRows"
-                is-label-hidden
-                size="sm"
-                @update:model-value="value => selection?.selectAll(value === true)"
-              />
-            </th>
-            <th
-              v-else-if="slot.kind === 'column'"
-              scope="col"
-              :data-column="slot.column.key"
-              :data-align="slot.column.align"
-              :class="mergeCell(slot.column, null, 'header').class"
-              v-bind="mergeCell(slot.column, null, 'header').attrs"
-              :aria-colindex="colAriaIndex(slot.position)"
-              :style="[headerStyle(slot.column), widthStyle(slot.position)]"
-              :aria-sort="sortFor(slot.column)?.direction ?? undefined"
-              :aria-labelledby="resizeContributions.get(slot.column.key)?.hasHandle ? headerContentId(slot.position) : undefined"
-            >
-              <div :id="headerContentId(slot.position)" class="astryx-table__header">
-                <div class="astryx-table__header-line">
-                  <HeaderAddon :column="slot.column" :plugins="plugins" />
-                  <template v-if="sortFor(slot.column)">
-                    <button
-                      type="button"
-                      class="astryx-table__sort"
-                      :data-align="slot.column.align"
-                      :aria-describedby="sortFor(slot.column)?.description ? `${sortIdBase}-${slot.position}` : undefined"
-                      @click="sortFor(slot.column)?.onClick($event)"
-                    >
-                      <VisuallyHidden v-if="slot.column.headerHidden">
-                        {{ columnHeaderText(slot.column) }}
-                      </VisuallyHidden>
-                      <span v-else :ref="label => checkSortHeaderControl(label, slot.column.key)" class="astryx-table__header-label" :dir="columnHeaderCutDirection(slot.column, resolvedTextOverflow)"><HeaderContent :column="slot.column" /></span>
-                      <span class="astryx-table__sort-icon" :data-active="sortFor(slot.column)?.direction != null || undefined">
-                        <ComponentIcon
-                          icon-slot="table-sort-indicator"
-                          :state="{ direction: sortFor(slot.column)?.direction ?? 'none' }"
-                          :fallback="{ icon: sortFor(slot.column)?.direction === 'descending' ? 'arrowDown' : 'arrowUp', size: 'xsm' }"
-                        />
-                      </span>
-                      <span v-if="sortFor(slot.column)?.rank" class="astryx-table__sort-rank" aria-hidden="true">{{ sortFor(slot.column)?.rank }}</span>
-                    </button>
-                    <span v-if="sortFor(slot.column)?.description" :id="`${sortIdBase}-${slot.position}`" hidden>{{ sortFor(slot.column)?.description }}</span>
-                  </template>
-                  <VisuallyHidden v-else-if="slot.column.headerHidden">
-                    {{ columnHeaderText(slot.column) }}
-                  </VisuallyHidden>
-                  <span v-else class="astryx-table__header-label" :dir="columnHeaderCutDirection(slot.column, resolvedTextOverflow)"><HeaderContent :column="slot.column" /></span>
-                  <TableFilterControl
-                    v-if="filterAt(slot.column, 'line')"
-                    :filter="filterAt(slot.column, 'line')!"
-                  />
-                </div>
-                <TableFilterControl
-                  v-if="filterAt(slot.column, 'below')"
-                  :filter="filterAt(slot.column, 'below')!"
-                />
-              </div>
-              <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -- role="separator" 是 WAI-ARIA 的分隔条：自己可聚焦，方向键也归它处理。 -->
-              <span
-                v-if="resizeContributions.get(slot.column.key)?.hasHandle"
-                :ref="element => resizeAria.observeHandle(slot.column.key, element)"
-                class="astryx-table__resize"
-                role="separator"
-                aria-orientation="vertical"
-                :aria-label="resizeLabel(slot.column)"
-                :aria-valuenow="resizeAria.ariaValue(slot.column.key, resizeContributions.get(slot.column.key)).now"
-                :aria-valuemin="resizeAria.ariaValue(slot.column.key, resizeContributions.get(slot.column.key)).min"
-                :aria-valuemax="resizeAria.ariaValue(slot.column.key, resizeContributions.get(slot.column.key)).max"
-                :aria-valuetext="resizeAria.ariaValue(slot.column.key, resizeContributions.get(slot.column.key)).text"
-                tabindex="0"
-                @pointerdown="startResize($event, slot.column)"
-                @keydown="onResizeKeydown($event, slot.column)"
-              />
-            </th>
-          </template>
-        </tr>
-        <CutTextTooltip
-          v-if="headerCutText.cutText.value != null"
-          :anchor="headerCutText.cell.value"
-          :text="headerCutText.cutText.value"
-        />
-      </thead>
-      <tbody ref="bodyEl">
-        <tr v-if="rows.length === 0 && !isLoadingRows">
-          <td class="astryx-table__empty" :colspan="cellCount">
-            <slot name="empty">
-              {{ messages.table.noData }}
-            </slot>
-          </td>
-        </tr>
-        <template v-for="entry in entries" :key="entry.key">
-          <!-- eslint-disable-next-line vue-a11y/no-aria-hidden-on-focusable -- 占位格不可聚焦，只替没挂载的行列占位置；规则把所有 td 都当成可交互的格子。 -->
-          <tr v-if="entry.kind === 'gap'" aria-hidden="true" data-window-gap>
-            <td data-window-gap :colspan="cellCount" :style="gapStyle(entry.height, 'block')" />
-          </tr>
-          <tr
-            v-else
-            :ref="entry.ref"
-            :aria-selected="!entry.patch.group && isSelected(entry.row) ? 'true' : undefined"
-            :aria-rowindex="entry.rowIndex"
-            class="astryx-table-row"
-            :class="entry.patch.class"
-            :data-parity="entry.index % 2 === 0 ? 'odd' : 'even'"
-            :data-striped="isStriped ? 'striped' : undefined"
-            :data-selected="!entry.patch.group && isSelected(entry.row) ? 'selected' : undefined"
-            :data-window-row="isRowWindowed || undefined"
-            :style="rowStyle"
-            v-bind="entry.patch.attrs"
-            @blur="entry.patch.listeners?.onBlur?.($event)"
-            @click="entry.patch.onClick?.($event)"
-            @contextmenu="openMenu($event, entry.patch.menu)"
-            @focus="entry.patch.listeners?.onFocus?.($event)"
-            @focusin="onRowFocusin(entry.index)"
-            @focusout="onRowFocusout"
-            @mouseenter="entry.patch.listeners?.onMouseenter?.($event)"
-            @mouseleave="entry.patch.listeners?.onMouseleave?.($event)"
-          >
-            <template v-if="entry.patch.group">
-              <td class="astryx-table__group" :colspan="cellCount">
-                <TableGroupHeader
-                  :group-key="entry.patch.group.groupKey"
-                  :count="entry.patch.group.count"
-                  :collapsed="entry.patch.group.collapsed"
-                  :custom="entry.patch.group.render != null"
-                  @toggle="entry.patch.group.onToggle()"
-                >
-                  <RenderFn v-if="entry.patch.group.render" :render="entry.patch.group.render" />
-                </TableGroupHeader>
-              </td>
-            </template>
-            <template v-for="slot in (entry.patch.group ? [] : columnSlots)" :key="slot.key">
+        <thead
+          @focusin="headerCutText.onFocusin"
+          @focusout="headerCutText.onFocusout"
+          @pointerdown="headerCutText.onPointerdown"
+          @keydown="headerCutText.onKeydown"
+        >
+          <tr class="astryx-table-row" data-header-row :aria-rowindex="headerRowIndex" v-bind="externalWindow?.headerRow?.attrs" :style="externalWindow?.headerRow?.style">
+            <template v-for="slot in columnSlots" :key="slot.key">
               <!-- eslint-disable-next-line vue-a11y/no-aria-hidden-on-focusable -- 占位格不可聚焦，只替没挂载的行列占位置；规则把所有 td 都当成可交互的格子。 -->
               <td v-if="slot.kind === 'gap'" aria-hidden="true" data-window-gap :style="gapStyle(slot.width, 'inline')" />
-              <td
-                v-else-if="slot.kind === 'select' && selection && !entry.patch.suppressSelection"
+              <th
+                v-else-if="slot.kind === 'select' && selection"
                 class="astryx-table__select"
-                :class="selectCellPatch('body', entry.row).class"
-                v-bind="selectCellPatch('body', entry.row).attrs"
+                :class="selectCellPatch('header', null).class"
+                scope="col"
+                v-bind="selectCellPatch('header', null).attrs"
                 :aria-colindex="colAriaIndex(slot.position)"
-                :style="selectCellPatch('body', entry.row).style"
+                :style="selectCellPatch('header', null).style"
               >
                 <CheckboxInput
-                  v-if="selection.isSelectable?.(entry.row) !== false"
-                  :model-value="selection.isSelected(entry.row)"
-                  :label="selection.rowLabel?.(entry.row) ? messages.table.selectRowNamed(selection.rowLabel(entry.row)) : messages.table.selectRow"
+                  :model-value="selection.isIndeterminate() ? 'indeterminate' : selection.isAllSelected()"
+                  :label="messages.table.selectAllRows"
                   is-label-hidden
                   size="sm"
-                  :is-disabled="!isEnabled(entry.row)"
-                  @update:model-value="value => selection?.selectRow(entry.row, value === true)"
+                  @update:model-value="value => selection?.selectAll(value === true)"
                 />
-              </td>
-              <td
+              </th>
+              <th
                 v-else-if="slot.kind === 'column'"
+                scope="col"
                 :data-column="slot.column.key"
                 :data-align="slot.column.align"
-                :class="mergeCell(slot.column, entry.row, 'body').class"
-                v-bind="mergeCell(slot.column, entry.row, 'body').attrs"
+                :class="mergeCell(slot.column, null, 'header').class"
+                v-bind="mergeCell(slot.column, null, 'header').attrs"
                 :aria-colindex="colAriaIndex(slot.position)"
-                :style="bodyStyle(slot.column, entry.row)"
+                :style="[headerStyle(slot.column), widthStyle(slot.position)]"
+                :aria-sort="sortFor(slot.column)?.direction ?? undefined"
+                :aria-labelledby="resizeContributions.get(slot.column.key)?.hasHandle ? headerContentId(slot.position) : undefined"
               >
-                <CellContent :column="slot.column" :row="entry.row" :index="entry.index" />
-              </td>
+                <div :id="headerContentId(slot.position)" class="astryx-table__header">
+                  <div class="astryx-table__header-line">
+                    <HeaderAddon :column="slot.column" :plugins="plugins" />
+                    <template v-if="sortFor(slot.column)">
+                      <button
+                        type="button"
+                        class="astryx-table__sort"
+                        :data-align="slot.column.align"
+                        :aria-describedby="sortFor(slot.column)?.description ? `${sortIdBase}-${slot.position}` : undefined"
+                        @click="sortFor(slot.column)?.onClick($event)"
+                      >
+                        <VisuallyHidden v-if="slot.column.headerHidden">
+                          {{ columnHeaderText(slot.column) }}
+                        </VisuallyHidden>
+                        <span v-else :ref="label => checkSortHeaderControl(label, slot.column.key)" class="astryx-table__header-label" :dir="columnHeaderCutDirection(slot.column, resolvedTextOverflow)"><HeaderContent :column="slot.column" /></span>
+                        <span class="astryx-table__sort-icon" :data-active="sortFor(slot.column)?.direction != null || undefined">
+                          <ComponentIcon
+                            icon-slot="table-sort-indicator"
+                            :state="{ direction: sortFor(slot.column)?.direction ?? 'none' }"
+                            :fallback="{ icon: sortFor(slot.column)?.direction === 'descending' ? 'arrowDown' : 'arrowUp', size: 'xsm' }"
+                          />
+                        </span>
+                        <span v-if="sortFor(slot.column)?.rank" class="astryx-table__sort-rank" aria-hidden="true">{{ sortFor(slot.column)?.rank }}</span>
+                      </button>
+                      <span v-if="sortFor(slot.column)?.description" :id="`${sortIdBase}-${slot.position}`" hidden>{{ sortFor(slot.column)?.description }}</span>
+                    </template>
+                    <VisuallyHidden v-else-if="slot.column.headerHidden">
+                      {{ columnHeaderText(slot.column) }}
+                    </VisuallyHidden>
+                    <span v-else class="astryx-table__header-label" :dir="columnHeaderCutDirection(slot.column, resolvedTextOverflow)"><HeaderContent :column="slot.column" /></span>
+                    <TableFilterControl
+                      v-if="filterAt(slot.column, 'line')"
+                      :filter="filterAt(slot.column, 'line')!"
+                    />
+                  </div>
+                  <TableFilterControl
+                    v-if="filterAt(slot.column, 'below')"
+                    :filter="filterAt(slot.column, 'below')!"
+                  />
+                </div>
+                <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -- role="separator" 是 WAI-ARIA 的分隔条：自己可聚焦，方向键也归它处理。 -->
+                <span
+                  v-if="resizeContributions.get(slot.column.key)?.hasHandle"
+                  :ref="element => resizeAria.observeHandle(slot.column.key, element)"
+                  class="astryx-table__resize"
+                  role="separator"
+                  aria-orientation="vertical"
+                  :aria-label="resizeLabel(slot.column)"
+                  :aria-valuenow="resizeAria.ariaValue(slot.column.key, resizeContributions.get(slot.column.key)).now"
+                  :aria-valuemin="resizeAria.ariaValue(slot.column.key, resizeContributions.get(slot.column.key)).min"
+                  :aria-valuemax="resizeAria.ariaValue(slot.column.key, resizeContributions.get(slot.column.key)).max"
+                  :aria-valuetext="resizeAria.ariaValue(slot.column.key, resizeContributions.get(slot.column.key)).text"
+                  tabindex="0"
+                  @pointerdown="startResize($event, slot.column)"
+                  @keydown="onResizeKeydown($event, slot.column)"
+                />
+              </th>
             </template>
           </tr>
-          <tr
-            v-if="entry.kind === 'row' && entry.patch.panel"
-            data-expansion-panel
-            class="astryx-table__panel-row"
-            :data-variant="entry.patch.panel.variant"
-          >
-            <td class="astryx-table__panel" :colspan="cellCount">
-              <RenderFn :render="entry.patch.panel.render" />
+          <CutTextTooltip
+            v-if="headerCutText.cutText.value != null"
+            :anchor="headerCutText.cell.value"
+            :text="headerCutText.cutText.value"
+          />
+        </thead>
+        <tbody ref="bodyEl">
+          <tr v-if="rows.length === 0 && !isLoadingRows">
+            <td class="astryx-table__empty" :colspan="cellCount">
+              <slot name="empty">
+                {{ messages.table.noData }}
+              </slot>
             </td>
           </tr>
-        </template>
-      </tbody>
-    </table>
-    <PluginFooter v-for="(plugin, index) in plugins.filter(item => item.below)" :key="`below-${index}`" :plugin="plugin" place="below" />
-    <TableRowMenu
-      v-if="menu"
-      :x="menu.x"
-      :y="menu.y"
-      :items="menu.items"
-      @close="menu = null"
-    />
-  </TableScroll>
+          <template v-for="entry in entries" :key="entry.key">
+            <!-- eslint-disable-next-line vue-a11y/no-aria-hidden-on-focusable -- 占位格不可聚焦，只替没挂载的行列占位置；规则把所有 td 都当成可交互的格子。 -->
+            <tr v-if="entry.kind === 'gap'" aria-hidden="true" data-window-gap>
+              <td data-window-gap :colspan="cellCount" :style="gapStyle(entry.height, 'block')" />
+            </tr>
+            <tr
+              v-else
+              :ref="entry.ref"
+              :aria-selected="!entry.patch.group && isSelected(entry.row) ? 'true' : undefined"
+              :aria-rowindex="entry.rowIndex"
+              class="astryx-table-row"
+              :class="entry.patch.class"
+              :data-parity="entry.index % 2 === 0 ? 'odd' : 'even'"
+              :data-striped="isStriped ? 'striped' : undefined"
+              :data-selected="!entry.patch.group && isSelected(entry.row) ? 'selected' : undefined"
+              :data-window-row="isRowWindowed || undefined"
+              :style="rowStyleFor(entry.index)"
+              v-bind="entry.patch.attrs"
+              @blur="entry.patch.listeners?.onBlur?.($event)"
+              @click="entry.patch.onClick?.($event)"
+              @contextmenu="openMenu($event, entry.patch.menu)"
+              @focus="entry.patch.listeners?.onFocus?.($event)"
+              @focusin="onRowFocusin(entry.index)"
+              @focusout="onRowFocusout"
+              @mouseenter="entry.patch.listeners?.onMouseenter?.($event)"
+              @mouseleave="entry.patch.listeners?.onMouseleave?.($event)"
+            >
+              <template v-if="entry.patch.group">
+                <td class="astryx-table__group" :colspan="cellCount">
+                  <TableGroupHeader
+                    :group-key="entry.patch.group.groupKey"
+                    :count="entry.patch.group.count"
+                    :collapsed="entry.patch.group.collapsed"
+                    :custom="entry.patch.group.render != null"
+                    @toggle="entry.patch.group.onToggle()"
+                  >
+                    <RenderFn v-if="entry.patch.group.render" :render="entry.patch.group.render" />
+                  </TableGroupHeader>
+                </td>
+              </template>
+              <template v-for="slot in (entry.patch.group ? [] : columnSlots)" :key="slot.key">
+                <!-- eslint-disable-next-line vue-a11y/no-aria-hidden-on-focusable -- 占位格不可聚焦，只替没挂载的行列占位置；规则把所有 td 都当成可交互的格子。 -->
+                <td v-if="slot.kind === 'gap'" aria-hidden="true" data-window-gap :style="gapStyle(slot.width, 'inline')" />
+                <td
+                  v-else-if="slot.kind === 'select' && selection && !entry.patch.suppressSelection"
+                  class="astryx-table__select"
+                  :class="selectCellPatch('body', entry.row).class"
+                  v-bind="selectCellPatch('body', entry.row).attrs"
+                  :aria-colindex="colAriaIndex(slot.position)"
+                  :style="selectCellPatch('body', entry.row).style"
+                >
+                  <CheckboxInput
+                    v-if="selection.isSelectable?.(entry.row) !== false"
+                    :model-value="selection.isSelected(entry.row)"
+                    :label="selection.rowLabel?.(entry.row) ? messages.table.selectRowNamed(selection.rowLabel(entry.row)) : messages.table.selectRow"
+                    is-label-hidden
+                    size="sm"
+                    :is-disabled="!isEnabled(entry.row)"
+                    @update:model-value="value => selection?.selectRow(entry.row, value === true)"
+                  />
+                </td>
+                <td
+                  v-else-if="slot.kind === 'column'"
+                  :data-column="slot.column.key"
+                  :data-align="slot.column.align"
+                  :class="mergeCell(slot.column, entry.row, 'body').class"
+                  v-bind="mergeCell(slot.column, entry.row, 'body').attrs"
+                  :aria-colindex="colAriaIndex(slot.position)"
+                  :style="bodyStyle(slot.column, entry.row)"
+                >
+                  <CellContent :column="slot.column" :row="entry.row" :index="entry.index" />
+                </td>
+              </template>
+            </tr>
+            <tr
+              v-if="entry.kind === 'row' && entry.patch.panel"
+              data-expansion-panel
+              class="astryx-table__panel-row"
+              :data-variant="entry.patch.panel.variant"
+            >
+              <td class="astryx-table__panel" :colspan="cellCount">
+                <RenderFn :render="entry.patch.panel.render" />
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+      <PluginFooter v-for="(plugin, index) in plugins.filter(item => item.below)" :key="`below-${index}`" :plugin="plugin" place="below" />
+      <TableRowMenu
+        v-if="menu"
+        :x="menu.x"
+        :y="menu.y"
+        :items="menu.items"
+        @close="menu = null"
+      />
+    </component>
+  </TableExternalFrame>
 </template>

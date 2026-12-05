@@ -33,6 +33,7 @@ import { Spinner } from '@astryx-vue/core/Spinner'
 | --- | --- |
 | <Badge variant="success">推荐</Badge> | 通过 `label` 说明正在加载的内容，屏幕阅读器用户才能理解当前发生了什么。 |
 | <Badge variant="success">推荐</Badge> | 在深色或强调色背景上使用时选择 `onMedia` 色调，保证圆环清晰可见。 |
+| <Badge variant="success">推荐</Badge> | `Spinner` 放在本身已经报告忙碌状态的控件里时，用 `aria-hidden` 把它隐藏，免得读屏把同一件事念两遍。 |
 | <Badge variant="error">避免</Badge> | 在尺寸已知的内容区域只放 `Spinner`，它会撑开并挤压布局；改用 `Skeleton` 占位可以保持页面稳定。 |
 | <Badge variant="error">避免</Badge> | 在同一视图中堆叠多个 `Spinner`，会让加载状态显得混乱；用一个 `Spinner` 表示整体加载即可。 |
 
@@ -52,5 +53,6 @@ import { Spinner } from '@astryx-vue/core/Spinner'
 - 独立使用的 `Spinner` 在页面加载完成之后出现时，会通过共用的播报通道把自己的名称读一次。被组件或你自己的代码组合进更大加载状态的 `Spinner`，写上 `aria-hidden` 或 `progressbar` 以外的 `role` 就保持安静，由拥有这个任务的一方负责播报。
 - 传入字符串类型的 `label` 时，它会显示为加载态下方的可见文字，并通过 `aria-labelledby` 成为无障碍名称。
 - 不传 `label` 时，无障碍名称默认为 `Loading`；这时传入 `aria-label` 就可以改成更贴合场景的说法。
+- 空串或只含空白的 `aria-label`、`label` 视为没给：名称依次取有文字的 `aria-label`、有文字的字符串 `label`，最后是当前语言的「加载中」。空的 `label` 仍然渲染带标签的布局。
 - 圆环带有 `aria-hidden`，自身不含任何文字，因此它不会被单独读出。
 - 开启「减少动态效果」时，圆弧放慢为 3 秒一圈。

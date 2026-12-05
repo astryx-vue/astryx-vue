@@ -47,6 +47,7 @@ import { Skeleton } from '@astryx-vue/core/Skeleton'
 | --- | --- |
 | <Badge variant="success">推荐</Badge> | 让占位块的尺寸和形状贴近最终内容，加载完成后布局才不会发生明显跳动。 |
 | <Badge variant="success">推荐</Badge> | 为同一区域内的多个骨架屏依次设置 `index`，脉冲动画会按顺序错开，形成自然的波浪效果。 |
+| <Badge variant="success">推荐</Badge> | 在容纳骨架屏的区域上表明加载状态，比如加 `aria-busy`。每个骨架屏默认对辅助技术隐藏，除非传入 `:aria-hidden="false"`。 |
 | <Badge variant="error">避免</Badge> | 在内容尺寸未知时使用骨架屏，占位块无法模拟未知布局，这种情况改用 `Spinner` 更合适。 |
 | <Badge variant="error">避免</Badge> | 在同一内容区域混用 `Spinner` 和骨架屏，两种加载模式并存会让界面显得不一致，只选其中一种即可。 |
 | <Badge variant="error">避免</Badge> | 让骨架屏长时间停留，加载明显偏慢时应改显错误或空状态，让用户知道当前发生了什么。 |

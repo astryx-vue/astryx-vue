@@ -5,6 +5,7 @@ import { subscribeInput } from '../../utils/inputStream'
 import { isInsideScrollView } from '../../utils/scrollView'
 import { attachButtonKeys, cancelButton, detachButtonKeys, pressButton, releaseButton, stylesheetDroppedActive } from './pressButton.js'
 import { idlePressGesture, PRESS_SCROLL_BRAKE_MS, pressGestureStep } from './pressGesture.js'
+import { clearNestedPresses, markNestedPresses } from './pressNested.js'
 import { apply, button, finger, finish, releaseIfDead, takeOver } from './pressSlot.js'
 import { isTrackedByGroup, pressSurfaceAt } from './pressSurface.js'
 
@@ -82,6 +83,8 @@ function scrollerIsBraking(element: HTMLElement): boolean {
 }
 
 function onPointerDown(event: PointerEvent): void {
+  // 鼠标和笔按在容器里别的控件上：容器的 `:active` 让开（pressNested.ts）。
+  markNestedPresses(event.target, event.pointerType)
   if (event.pointerType === 'mouse') {
     // 主指针精细时（桌面）鼠标留给 `:active`，这里不管，鼠标路径零开销。
     // 只认主键：`:active` 画的就是主键的按压。
@@ -135,6 +138,7 @@ function onPointerMove(event: PointerEvent): void {
 }
 
 function onPointerUp(event: PointerEvent): void {
+  clearNestedPresses()
   // 鼠标也不能更新刹车用的时钟：同一台设备可能既有触屏又有鼠标。
   if (event.pointerType === 'mouse') {
     if (button.live != null && button.live.pointerId === event.pointerId)
@@ -157,6 +161,7 @@ function onPointerUp(event: PointerEvent): void {
 
 /** 滚动接管了手势，或者平台拿走了它。iOS 上 pointercancel 比第一个 scroll 事件还早到。 */
 function onCancel(event?: Event): void {
+  clearNestedPresses()
   const pointer = event as Partial<PointerEvent> | undefined
   // 被取消的鼠标指针只结束鼠标的按压，不碰手指的。
   if (pointer?.pointerType === 'mouse') {
@@ -204,6 +209,7 @@ function onScroll(event: Event): void {
 /** 兜底：页面被切到后台时，不留下亮着的元素。 */
 function onVisibilityChange(): void {
   if (document.visibilityState === 'hidden') {
+    clearNestedPresses()
     endContact(false)
     finish(finger)
     finish(button)
@@ -228,6 +234,7 @@ function addListeners(): void {
 }
 
 function removeListeners(): void {
+  clearNestedPresses()
   endContact(false)
   boxHold?.endWaits()
   for (const unsubscribe of unsubscribers)

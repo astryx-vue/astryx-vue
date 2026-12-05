@@ -2,13 +2,14 @@
  * @file selectionRanges.ts
  * @input A window's selection, a press's point
  * @output selectionRangesOf and startsOnSelectableText, what a mouse or pen
- *   press reads; caretAt; and the range helpers a drag's hold uses to keep
+ *   press reads; and the range helpers a drag's hold uses to keep
  *   and put back the page's selection
  * @position Read by the gesture host at a press, and by dragSelection.ts
  *
  * SYNC: When modified, update dragSelection.ts and gestures/hostSelection.ts.
  */
 
+import { caretAt } from './caretAt'
 import { parentAcrossShadow, shadowHostOf, shadowRootsOutward } from './flatTree'
 import { isTextEntry } from './selectionLock'
 
@@ -105,42 +106,6 @@ function isInButton(node: Node): boolean {
     }
   }
   return false
-}
-
-/** The caret position the engine puts at a point, by either query. */
-export function caretAt(
-  doc: Document,
-  x: number,
-  y: number,
-  shadowRoots: ReadonlyArray<ShadowRoot>,
-): { node: Node, offset: number } | null {
-  const queries = doc as Document & {
-    caretPositionFromPoint?: (
-      x: number,
-      y: number,
-      options?: { shadowRoots?: ShadowRoot[] },
-    ) => { offsetNode: Node, offset: number } | null
-    caretRangeFromPoint?: (x: number, y: number) => Range | null
-  }
-  if (typeof queries.caretPositionFromPoint === 'function') {
-    // Without the roots, a point over shadow text answers at its host.
-    const position
-      = shadowRoots.length > 0
-        ? queries.caretPositionFromPoint(x, y, {
-            shadowRoots: [...shadowRoots],
-          })
-        : queries.caretPositionFromPoint(x, y)
-    return position == null
-      ? null
-      : { node: position.offsetNode, offset: position.offset }
-  }
-  if (typeof queries.caretRangeFromPoint === 'function') {
-    const range = queries.caretRangeFromPoint(x, y)
-    return range == null
-      ? null
-      : { node: range.startContainer, offset: range.startOffset }
-  }
-  return null
 }
 
 /** Whether an element's text can be selected (`user-select` is not none). */

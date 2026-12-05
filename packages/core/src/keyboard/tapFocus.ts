@@ -9,8 +9,8 @@
  */
 
 import { PRESS_SLOP_PX } from '../composables/internal/pressGesture'
+import { caretAt } from '../utils/caretAt'
 import { armClickGuard } from '../utils/clickGuard'
-import { caretAt } from '../utils/selectionRanges'
 
 /** The caller's rules for claimTapFocus. */
 export interface ClaimTapFocusOptions {

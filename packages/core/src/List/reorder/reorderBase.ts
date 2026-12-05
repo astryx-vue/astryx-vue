@@ -16,6 +16,12 @@ import { createDevWarnings } from '../../composables/internal/devWarnings.js'
 import { CHILD_ROWS, hideLine, layoutTop, lineSpanOf, showLine } from './reorderDom.js'
 import { closestReorderHandle, reorderHandlesIn } from './reorderMarks.js'
 
+/**
+ * Which ends of the list the row in reorder mode sits at: the first place,
+ * the last, or both (the only row). Null for a row between them.
+ */
+export type ModeEnds = 'first' | 'last' | 'only' | null
+
 /** What the List's host hands the session on each render. */
 export interface ReorderConfiguration {
   options: ListReorderOptions
@@ -35,6 +41,7 @@ export abstract class ReorderBase {
   protected readonly names = new Map<Element, string>()
   protected modeHandle: HTMLElement | null = null
   protected readonly modeListeners = new Set<() => void>()
+  private modeEndsValue: ModeEnds = null
   protected hintElement: HTMLElement | null = null
   protected draggedHandle: Element | null = null
   protected committedMove: PendingMove | null = null
@@ -161,6 +168,45 @@ export abstract class ReorderBase {
     return this.modeHandle
   }
 
+  /**
+   * The ends of the list that the row in reorder mode sits at. No move goes
+   * past them, so the hint disables that move. Null when no row is in the
+   * mode, or the row is at neither end.
+   */
+  get modeEnds(): ModeEnds {
+    return this.modeEndsValue
+  }
+
+  private readModeEnds(): ModeEnds {
+    const list = this.getList()
+    const row = this.rowOf(this.modeHandle)
+    if (list == null || row == null)
+      return null
+    const rows = this.rows.read(list)
+    const index = rows.indexOf(row)
+    if (index < 0)
+      return null
+    const isFirst = index === 0
+    const isLast = index === rows.length - 1
+    if (isFirst && isLast)
+      return 'only'
+    return isFirst ? 'first' : isLast ? 'last' : null
+  }
+
+  /** A commit moves the mode's row: tells the hint when it reaches or leaves an end. */
+  protected syncModeEnds(): void {
+    const ends = this.readModeEnds()
+    if (ends === this.modeEndsValue)
+      return
+    this.modeEndsValue = ends
+    this.notifyMode()
+  }
+
+  private notifyMode(): void {
+    for (const listener of [...this.modeListeners])
+      listener()
+  }
+
   setHintElement(element: HTMLElement | null): void {
     this.hintElement = element
   }
@@ -174,8 +220,8 @@ export abstract class ReorderBase {
     const list = this.getList()
     if (handle != null && list != null)
       this.placeModeLine(list)
-    for (const listener of [...this.modeListeners])
-      listener()
+    this.modeEndsValue = this.readModeEnds()
+    this.notifyMode()
   }
 
   abstract endMode(): void

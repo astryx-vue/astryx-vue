@@ -17,7 +17,7 @@ footer: false
         <td><code>maxLines</code></td>
         <td><code>MaybeRefOrGetter&lt;number&gt;</code></td>
         <td>必填</td>
-        <td>文字最多显示几行。<code>1</code> 比较宽度；大于 1 用 Range 量真实高度，绕开 <code>-webkit-line-clamp</code> 夹住的 <code>scrollHeight</code>；<code>0</code> 不测量。</td>
+        <td>文字最多显示几行。<code>1</code> 比较宽度；大于 1 用 Range 读内容的行，绕开 <code>-webkit-line-clamp</code> 夹住的 <code>scrollHeight</code>。在没有变换的框里，只有垂直中心落到截断线以下的行才算截断，所以行内子元素上下相等（或相差不到一行）的内边距，比如加大了点击区的链接，不算截断；有变换时可能仍按内容高度判断。<code>0</code> 不测量。</td>
       </tr>
     </tbody>
   </table>

@@ -2,6 +2,7 @@ import type { CommentComposerRenderProps, CommentsProps, CommentThreadData, Comm
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
+import { visibleCommentAction } from './commentActionLookup.js'
 import Comments from './Comments.vue'
 
 const announce = vi.hoisted(() => vi.fn())
@@ -454,16 +455,16 @@ describe('comments resolved, inline, and host selection', () => {
     })
     mount(Host, { attachTo: document.body })
     await settle()
-    const resolve = threadSurface('open').querySelector<HTMLElement>('[data-comment-action="resolve"]')!
+    const resolve = visibleCommentAction(threadSurface('open'), 'resolve')!
     resolve.focus()
     resolve.click()
     await settle()
-    const reopen = threadSurface('open').querySelector<HTMLElement>('[data-comment-action="reopen"]')
+    const reopen = visibleCommentAction(threadSurface('open'), 'reopen')
     expect(reopen).not.toBeNull()
     expect(document.activeElement).toBe(reopen)
     reopen!.click()
     await settle()
-    expect(document.activeElement).toBe(threadSurface('open').querySelector('[data-comment-action="resolve"]'))
+    expect(document.activeElement).toBe(visibleCommentAction(threadSurface('open'), 'resolve'))
   })
 
   it('quotes anchored passages and marks orphaned ones Outdated', () => {

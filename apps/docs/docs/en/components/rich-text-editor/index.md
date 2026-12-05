@@ -93,7 +93,7 @@ At the end of a code block or table, <kbd>ArrowDown</kbd> inserts a paragraph wh
 
 ## Automatic links and server-side conversion
 
-Place `RichTextEditorAutoLinkPlugin` in the editor's default slot to turn typed URLs and email addresses into links. Use `matchers` to add custom matching rules. Text inside a code block is never linked.
+Place `RichTextEditorAutoLinkPlugin` in the editor's default slot to turn typed URLs and email addresses into links. Use `matchers` to recognize other patterns: the array replaces the URL and email defaults, so spread `DEFAULT_LINK_MATCHERS` into it to keep them. Text inside a code block is never linked.
 
 <DemoExample :demo="richtextAutoLink" description="Enable the automatic link plugin in the default slot." locale="en" title="Recognize URLs and email addresses" />
 

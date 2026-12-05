@@ -35,8 +35,6 @@ import emojiPickerPopoverDemo from './emoji-picker-popover.vue'
 import emojiPickerPopoverSource from './emoji-picker-popover.vue?raw&highlighted'
 import emojiPickerDemo from './emoji-picker.vue'
 import emojiPickerSource from './emoji-picker.vue?raw&highlighted'
-import infoTipDemo from './info-tip.vue'
-import infoTipSource from './info-tip.vue?raw&highlighted'
 import lineClampDemo from './line-clamp.vue'
 import lineClampSource from './line-clamp.vue?raw&highlighted'
 import listInputBudgetAllocationDemo from './list-input-budget-allocation.vue'
@@ -71,6 +69,8 @@ import svgIconDemo from './svg-icon.vue'
 import svgIconSource from './svg-icon.vue?raw&highlighted'
 import tabBarDemo from './tab-bar.vue'
 import tabBarSource from './tab-bar.vue?raw&highlighted'
+import tableInfinityDemo from './table-infinity.vue'
+import tableInfinitySource from './table-infinity.vue?raw&highlighted'
 import tableRowExpansionDataSourceDemo from './table-row-expansion-data-source.vue'
 import tableRowExpansionDataSourceSource from './table-row-expansion-data-source.vue?raw&highlighted'
 import tableServerPaginationDemo from './table-server-pagination.vue'
@@ -111,7 +111,6 @@ export const labDiffViewer = defineDemo(diffViewerDemo, diffViewerSource, option
 export const labEmojiPicker = defineDemo(emojiPickerDemo, emojiPickerSource, options)
 export const labEmojiPickerPopover = defineDemo(emojiPickerPopoverDemo, emojiPickerPopoverSource, options)
 export const labDiffViewerOverview = defineDemo(diffViewerOverviewDemo, diffViewerOverviewSource, options)
-export const labInfoTip = defineDemo(infoTipDemo, infoTipSource, options)
 export const labLineClamp = defineDemo(lineClampDemo, lineClampSource, options)
 export const labListInput = defineDemo(listInputDemo, listInputSource, options)
 export const labListInputBudgetAllocation = defineDemo(listInputBudgetAllocationDemo, listInputBudgetAllocationSource, options)
@@ -130,6 +129,7 @@ export const labStat = defineDemo(statDemo, statSource, options)
 export const labSvgIcon = defineDemo(svgIconDemo, svgIconSource, options)
 export const labTabBar = defineDemo(tabBarDemo, tabBarSource, options)
 export const labTableRowExpansionDataSource = defineDemo(tableRowExpansionDataSourceDemo, tableRowExpansionDataSourceSource, options)
+export const labTableInfinity = defineDemo(tableInfinityDemo, tableInfinitySource, options)
 export const labTableServerPagination = defineDemo(tableServerPaginationDemo, tableServerPaginationSource, options)
 export const labTableTreeDataSource = defineDemo(tableTreeDataSourceDemo, tableTreeDataSourceSource, options)
 export const labWeightedSvgIcon = defineDemo(weightedSvgIconDemo, weightedSvgIconSource, options)

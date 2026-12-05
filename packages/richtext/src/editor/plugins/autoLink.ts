@@ -29,7 +29,10 @@ export const DEFAULT_LINK_MATCHERS: LinkMatcher[] = [
 ]
 
 export interface AutoLinkOptions {
-  /** 要识别哪些写法。不传就用 `DEFAULT_LINK_MATCHERS`（网址和邮箱）。 */
+  /**
+   * 要识别哪些写法。不传就用 `DEFAULT_LINK_MATCHERS`（网址和邮箱）。传入的数组替换默认值，
+   * 要保留网址和邮箱链接就把 `DEFAULT_LINK_MATCHERS` 展开进去。
+   */
   matchers?: LinkMatcher[]
   /** 自动加、改、去掉链接时调用：新网址（去掉时是 `null`）和原来的网址。 */
   onChange?: (url: string | null, prevUrl: string | null) => void

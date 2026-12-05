@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Kbd from '../Kbd/Kbd.vue'
 import { useComponentMessages } from '../locale/context.js'
 import { keyboardHintMessages } from '../locale/messages/keyboard-hint.js'
+import { placeAnchoredHint } from './internal/anchoredHintPlacement.js'
 import '../../styles/keyboard-hint.css'
 
 const props = defineProps<{
@@ -14,7 +15,7 @@ const props = defineProps<{
 
 const messages = useComponentMessages({ keyboardHint: keyboardHintMessages })
 const hint = ref<HTMLElement | null>(null)
-const position = ref({ top: 0, left: 0 })
+const position = ref({ top: 0, insetInlineStart: 0 })
 
 const keys = computed(() => {
   if (props.orientation === 'vertical')
@@ -26,22 +27,22 @@ const keys = computed(() => {
 
 const style = computed<CSSProperties>(() => ({
   top: `${position.value.top}px`,
-  left: `${position.value.left}px`,
+  insetInlineStart: `${position.value.insetInlineStart}px`,
 }))
 
+/** 和上游一致：提示在锚点下方、起始边对齐，放不下时挪回视口，不翻到上方也不居中。 */
 function place(): void {
   const anchor = props.anchor
   const element = hint.value
   if (!anchor || !element)
     return
-  const rect = anchor.getBoundingClientRect()
-  const hintRect = element.getBoundingClientRect()
-  const top = Math.max(8, rect.top - hintRect.height - 8)
-  const left = Math.min(
-    window.innerWidth - hintRect.width - 8,
-    Math.max(8, rect.left + rect.width / 2 - hintRect.width / 2),
+  const view = anchor.ownerDocument.defaultView
+  position.value = placeAnchoredHint(
+    anchor.getBoundingClientRect(),
+    element.getBoundingClientRect().width,
+    view?.innerWidth ?? 0,
+    getComputedStyle(anchor).direction === 'rtl',
   )
-  position.value = { top, left }
 }
 
 watch(() => [props.visible, props.anchor] as const, () => {

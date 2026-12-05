@@ -4,6 +4,7 @@ import type { ItemProps, ItemSlots } from './types.js'
 import { computed, h, provide, toRaw, toValue, useAttrs, useId, useSlots, useTemplateRef } from 'vue'
 import { useFocusAcrossSwap } from '../composables/internal/focusAcrossSwap.js'
 import { labelledControl } from '../composables/internal/interactiveAncestor.js'
+import { PRESS_CONTAINER_NATIVE } from '../composables/internal/pressSurface.js'
 import { useInteractiveRole } from '../composables/useInteractiveRole.js'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
 import { isInLayerSurface, isLayerSurface } from '../layer/layerSurfacePress.js'
@@ -153,6 +154,8 @@ const pressable = computed(() => isInteractive.value && !props.isDisabled)
  * 手指按在行里别的控件上，那一下不执行行的动作，行就不亮。带父级角色的行（选项、菜单项）整行就是动作。
  */
 const isPressContainer = computed(() => pressable.value && (isDelegate.value || !hasParentRole.value))
+/** 行自己的点击把原生控件（含只读输入框）都算作别的控件，按压跟着点击走；转发模式的行只看可交互控件。 */
+const pressContainerMark = computed(() => isPressContainer.value ? (isDelegate.value ? '' : PRESS_CONTAINER_NATIVE) : undefined)
 
 const resolvedTarget = computed(() => props.target)
 const resolvedRel = computed(() => {
@@ -370,6 +373,7 @@ useDelegatedControl({
   control: () => (isDelegate.value ? toValue(props.interactiveRef) : null),
   current: () => (currentOnFocusTarget.value ? controlCurrent.value as string | boolean | undefined : undefined),
   pressAttributes: pressActionProps,
+  delegatesPress: () => !props.isDisabled,
 })
 
 // 横滑服务这一行时，面板渲染成根的脱离文档流的子元素，根带上横滑的样式，按键转给面板这一层。
@@ -438,7 +442,7 @@ defineExpose({ element, focus, blur })
     :data-interactive="isInteractive || undefined"
     :data-selected="isSelected || undefined"
     :data-astryx-pressable="pressable ? '' : undefined"
-    :data-astryx-press-container="isPressContainer ? '' : undefined"
+    :data-astryx-press-container="pressContainerMark"
     :role="role"
     :style="attrs.style as StyleValue"
     @keydown="handleKeydown"

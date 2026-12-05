@@ -34,7 +34,7 @@ const { pressableProps } = usePressFeedback()
 
 样式文件 `styles/pressable.css` 会跟着这个函数一起带上：默认的 `astryx-pressable` 类在元素的 `::after` 上画按下的颜色，给鼠标留着 `:active`，手指下读控制器写的 `data-astryx-press`（`on` 是按住，`fading` 是抬手淡出）。按压强度是注册过的 `--astryx-press-alpha`，淡出就是它从 1 降到 0。组件想自己画按压时传 `{ hasOverlay: false }`，在自己的样式里用 `var(--_press-paint-image)` 画 `[data-astryx-press]` 两种状态。
 
-像列表行、卡片这种里面还放着别的按钮或输入框的容器，传 `{ isContainer: true }`：手指按在里面别的控件上时，那一下不会触发容器自己的动作，所以容器不亮。容器自己的动作元素（比如行里那个看不见的链接）摊上返回的 `pressActionProps`，按它照样算按容器。
+像列表行、卡片这种里面还放着别的按钮或输入框的容器，传 `{ isContainer: true }`：按在里面别的控件上时，那一下不会触发容器自己的动作，所以容器不亮。手指如此，鼠标和笔（不论哪个键）也一样：浏览器会把 `:active` 给被按元素的每一层祖先，这时控制器让容器上默认 `astryx-pressable` 样式的 `:active` 让开，直到松手，容器保持静止时的样子（悬停色照旧），只有被按的控件画自己的按压。容器自己的动作元素（比如行里那个看不见的链接）摊上返回的 `pressActionProps`，按它照样算按容器。
 
 ## 建议
 

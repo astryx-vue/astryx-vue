@@ -11,7 +11,7 @@ footer: false
 <table><thead><tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg' | 'xl'</code></td><td><code>'md'</code></td><td>Ring diameter: 10px, 14px, 18px, or 28px.</td></tr>
 <tr><td><code>shade</code></td><td><code>'default' | 'subtle' | 'onMedia' | 'inherit'</code></td><td><code>'default'</code></td><td>Color shade for light backgrounds, dark backgrounds, or inherited text color.</td></tr>
-<tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>Text shown below the spinner. Also used as the accessible name.</td></tr>
+<tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>Text shown below the spinner. Names the indicator through <code>aria-labelledby</code> unless an <code>aria-label</code> is set. An empty or blank value gives no name, though it still renders the labelled layout.</td></tr>
 </tbody></table>
 </div>
 

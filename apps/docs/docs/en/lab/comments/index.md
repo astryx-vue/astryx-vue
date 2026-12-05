@@ -76,3 +76,7 @@ Shared thread callbacks (`onComposerDraftChange`, `getReplyMention`, `agentComma
 ## Layout
 
 Give a `pane` a definite height; the panel fills that container, the list scrolls, and a bottom composer docks beneath it. An `embedded` panel is as tall as its threads and composer, and is meant to sit inside a Card or Popover. On a card parent, the first and last threads drop their outer rules so the card never nests another card.
+
+Each comment's header actions (Mark as resolved or Reopen, Add reaction, Reply, Copy link, then the more menu) appear while the pointer or focus is on the thread. When the header runs out of room they collapse into the more menu from the end: Copy link first, Mark as resolved or Reopen last. Collapsed actions sit above a divider and the comment's own Copy link, Edit, and Delete; Add reaction becomes a section of reactions.
+
+Focus never drops to the page. Mark as resolved and Reopen hand focus to each other. When the header has no room for the one that replaces it, focus goes to the more menu button that holds it. When one picked from the more menu is replaced by a header button, that button takes focus; if the menu still holds other actions, focus returns to the more menu button.

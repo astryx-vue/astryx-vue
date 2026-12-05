@@ -151,14 +151,17 @@ describe('architecture:react-component-runtime INV12 source boundary', () => {
     }
   })
 
-  it('keeps the copy mechanism to the swap', () => {
+  it('keeps the copy mechanism to the swap and the Reduce Motion cross-fade', () => {
     const users = sourceFiles(coreSrc)
       .filter(path =>
         /from '[./]+(?:motion\/)?transientCopy'/.test(readFileSync(path, 'utf8')),
       )
       .map(path => relative(coreSrc, path))
       .sort()
-    expect(users).toEqual(['motion/layout/swap.ts'])
+    expect(users).toEqual([
+      'motion/layout/swap.ts',
+      'motion/reducedMotionCrossFade.ts',
+    ])
   })
 
   it('keeps the inert clone to the copy mechanism', () => {

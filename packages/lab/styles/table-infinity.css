@@ -1,0 +1,92 @@
+@layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
+
+@layer astryx.components {
+  /* 表格视口在左上，行滚动条在它右边，列滚动条在它下面。 */
+  .astryx-table-infinity {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--astryx-spacing-3, 12px);
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-self: start;
+    inline-size: calc(var(--astryx-table-infinity-width, 0px) + var(--astryx-spacing-3, 12px));
+  }
+
+  /* 行高来自自定义属性；量行高直接写的 block-size 盖过它。 */
+  .astryx-table-infinity > .astryx-table-external-viewport > table > tbody > tr {
+    block-size: var(--astryx-table-infinity-row-height);
+  }
+
+  /* 表头挡在平移的表体上面。 */
+  .astryx-table-infinity__header {
+    position: relative;
+    z-index: 1;
+    background-color: var(--astryx-color-background-surface, Canvas);
+  }
+
+  .astryx-table-infinity__cell {
+    box-sizing: border-box;
+    padding-block: 0;
+  }
+
+  /* 量行高时，被量那一列以外的格子都截成一行。 */
+  .astryx-table-infinity__cell[data-infinity-truncate] {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 被量那一列的隐藏副本：不占位置，写给行的高度不会再改变它。空格子也按一行高排。 */
+  .astryx-table-infinity__cell[data-infinity-copy] {
+    position: absolute;
+    inset-inline-start: 0;
+    visibility: hidden;
+    pointer-events: none;
+    min-block-size: 1lh;
+  }
+
+  .astryx-table-infinity__track {
+    position: relative;
+    background-color: var(--astryx-color-background-surface, Canvas);
+  }
+
+  .astryx-table-infinity__track[data-orientation='vertical'] {
+    inline-size: var(--astryx-spacing-3, 12px);
+    align-self: end;
+  }
+
+  .astryx-table-infinity__track[data-orientation='horizontal'] {
+    block-size: var(--astryx-spacing-3, 12px);
+    grid-column: 1;
+  }
+
+  .astryx-table-infinity__thumb {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0;
+    border-radius: var(--astryx-radius-element, 4px);
+    touch-action: none;
+    cursor: grab;
+    background-color: var(--astryx-color-text-secondary, GrayText);
+  }
+
+  .astryx-table-infinity__thumb:focus-visible {
+    outline: var(--astryx-focus-outline-width, 2px) var(--astryx-focus-outline-style, solid) var(--astryx-focus-outline-color, currentcolor);
+    outline-offset: var(--astryx-focus-outline-offset, 2px);
+  }
+
+  .astryx-table-infinity__thumb[data-orientation='vertical'] {
+    inline-size: 100%;
+    transform: translateY(var(--infinity-thumb-offset, 0px));
+  }
+
+  .astryx-table-infinity__thumb[data-orientation='horizontal'] {
+    block-size: 100%;
+    transform: translateX(var(--infinity-thumb-offset, 0px));
+  }
+
+  @media (forced-colors: active) {
+    .astryx-table-infinity__thumb {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+}
