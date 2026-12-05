@@ -17,9 +17,9 @@ export interface DropdownMenuItemProps {
   /**
    * Icon shown before the label.
    *
-   * Pass a CSS icon class — for example an UnoCSS class such as
-   * `'i-carbon-copy'` — or a Vue component that draws the SVG. astryx-vue ships
-   * no icons of its own. Use the `icon` slot for arbitrary content.
+   * Pass a built-in meaning such as `'search'`, a CSS icon class — for example
+   * an UnoCSS class such as `'i-carbon-copy'` — or any SVG component from your
+   * icon library. Use the `icon` slot for arbitrary content.
    */
   icon?: string | Component
   /**

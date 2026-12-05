@@ -35,7 +35,7 @@ footer: false
         <td><code>icon</code></td>
         <td><code>string | Component</code></td>
         <td>-</td>
-        <td>标签前的图标。任意内容改用 <code>icon</code> 插槽。</td>
+        <td>标签前的图标：内置含义（如 <code>'search'</code>）、CSS 图标类，或图标库里任意 SVG 组件。任意内容改用 <code>icon</code> 插槽。</td>
       </tr>
       <tr>
         <td><code>isDisabled</code></td>

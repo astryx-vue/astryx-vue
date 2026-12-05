@@ -1,5 +1,124 @@
 # @astryx-vue/richtext
 
+## 0.48.1
+
+### Patch Changes
+
+- Updated dependencies [[`2f27f8a`](https://github.com/astryx-vue/astryx-vue/commit/2f27f8a1e0f0111765b03bb1262e3137781a9a1d)]:
+  - @astryx-vue/core@0.48.1
+
+## 0.48.0
+
+### Patch Changes
+
+- Updated dependencies [[`f1b43d9`](https://github.com/astryx-vue/astryx-vue/commit/f1b43d99daf0e1847aaef68a25a7615e3b477f1c)]:
+  - @astryx-vue/core@0.48.0
+
+## 0.47.1
+
+### Patch Changes
+
+- Updated dependencies [[`1a51df4`](https://github.com/astryx-vue/astryx-vue/commit/1a51df4625d15212ebe118abcaa018b882fcb22d)]:
+  - @astryx-vue/core@0.47.1
+
+## 0.47.0
+
+### Patch Changes
+
+- Updated dependencies [[`65f4624`](https://github.com/astryx-vue/astryx-vue/commit/65f4624313f531d507a965b83e2ba67492cb5b7a)]:
+  - @astryx-vue/core@0.47.0
+
+## 0.46.4
+
+### Patch Changes
+
+- Updated dependencies [[`35fe6db`](https://github.com/astryx-vue/astryx-vue/commit/35fe6db829c623a4cf7112aa9ff4334b8c884e14)]:
+  - @astryx-vue/core@0.46.4
+
+## 0.46.3
+
+### Patch Changes
+
+- Updated dependencies [[`68b5ef8`](https://github.com/astryx-vue/astryx-vue/commit/68b5ef8e31def6e89fd99a8222433011887923f9)]:
+  - @astryx-vue/core@0.46.3
+
+## 0.46.2
+
+### Patch Changes
+
+- Updated dependencies [[`6d0534a`](https://github.com/astryx-vue/astryx-vue/commit/6d0534a7792e5bac748082a0c02bcf6112e23ba0)]:
+  - @astryx-vue/core@0.46.2
+
+## 0.46.1
+
+### Patch Changes
+
+- Updated dependencies [[`147964e`](https://github.com/astryx-vue/astryx-vue/commit/147964ec9ebb669a8488e614a04afe39fe284c9e)]:
+  - @astryx-vue/core@0.46.1
+
+## 0.46.0
+
+### Patch Changes
+
+- Updated dependencies [[`f6214e2`](https://github.com/astryx-vue/astryx-vue/commit/f6214e2d244073c5ff7874923dde2638a4ff5c49)]:
+  - @astryx-vue/core@0.46.0
+
+## 0.45.3
+
+### Patch Changes
+
+- Updated dependencies [[`ef0f3d2`](https://github.com/astryx-vue/astryx-vue/commit/ef0f3d2d4f957262e46599f792a0f48453f37e34)]:
+  - @astryx-vue/core@0.45.3
+
+## 0.45.2
+
+### Patch Changes
+
+- Updated dependencies [[`27d1377`](https://github.com/astryx-vue/astryx-vue/commit/27d13774677311b088b9b17582d121446ce63457)]:
+  - @astryx-vue/core@0.45.2
+
+## 0.45.1
+
+### Patch Changes
+
+- Updated dependencies [[`274f610`](https://github.com/astryx-vue/astryx-vue/commit/274f610062114e0a254ad3fdd9adc62634cd85d2)]:
+  - @astryx-vue/core@0.45.1
+
+## 0.45.0
+
+### Patch Changes
+
+- Updated dependencies [[`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9), [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9), [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9), [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9)]:
+  - @astryx-vue/core@0.45.0
+
+## 0.44.2
+
+### Patch Changes
+
+- Updated dependencies [[`3af9f09`](https://github.com/astryx-vue/astryx-vue/commit/3af9f09ad4f90e608140ccab6eee816f29e2a037)]:
+  - @astryx-vue/core@0.44.2
+
+## 0.44.1
+
+### Patch Changes
+
+- Updated dependencies [[`d5a7844`](https://github.com/astryx-vue/astryx-vue/commit/d5a7844e40b5d1b1cbd18d1d34eaf9ce60e57c94)]:
+  - @astryx-vue/core@0.44.1
+
+## 0.44.0
+
+### Patch Changes
+
+- Updated dependencies [[`7f8df3a`](https://github.com/astryx-vue/astryx-vue/commit/7f8df3a735ee9336d78ba5f950c00ec706e30075), [`7f8df3a`](https://github.com/astryx-vue/astryx-vue/commit/7f8df3a735ee9336d78ba5f950c00ec706e30075)]:
+  - @astryx-vue/core@0.44.0
+
+## 0.43.6
+
+### Patch Changes
+
+- Updated dependencies [[`98edef3`](https://github.com/astryx-vue/astryx-vue/commit/98edef37199eef5a125fbcc277ff45b11c48fb8b)]:
+  - @astryx-vue/core@0.43.6
+
 ## 0.43.5
 
 ### Patch Changes

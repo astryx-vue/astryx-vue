@@ -6,6 +6,7 @@ import { computed, getCurrentInstance, inject, onBeforeUnmount, onMounted, provi
 import { useScrollLock } from '../composables/useScrollLock.js'
 import { holdKeptInside } from '../layer/inputHold.js'
 import { provideNestedLayerMountTarget } from '../layer/mount.js'
+import { useBackdropPress } from '../layer/useBackdropPress.js'
 import { isImeKeyEvent } from '../utils/ime.js'
 import BottomSheetPanel from './BottomSheetPanel.vue'
 import BottomSheetStep from './BottomSheetStep.vue'
@@ -160,12 +161,11 @@ function onCancel(event: Event): void {
   dismissOnEscape()
 }
 
-function onDialogClick(event: MouseEvent): void {
-  if (event.target !== event.currentTarget)
-    return
+// 点在 ::backdrop 上的按压目标是对话框本身；按下和松手都要在遮罩上。
+const backdropPress = useBackdropPress(() => dialog.value, () => {
   if (props.hasScrim && isDismissible.value && effectiveOpen.value)
     requestClose()
-}
+})
 
 function onPanelMotionStart(motion: BottomSheetPanelMotion): void {
   if (isPublicMotion(motion))
@@ -271,7 +271,10 @@ defineExpose({
     :inert="isInert || undefined"
     :role="purpose === 'required' ? 'alertdialog' : undefined"
     @cancel="onCancel"
-    @click="onDialogClick"
+    @pointerdown.capture="backdropPress.onPointerDown"
+    @pointerup.capture="backdropPress.onPointerUp"
+    @pointercancel.capture="backdropPress.onPointerCancel"
+    @click="backdropPress.onClick"
     @keydown="onKeydown"
   >
     <div class="astryx-bottom-sheet__positioner">

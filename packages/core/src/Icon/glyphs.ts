@@ -45,6 +45,7 @@ export const ICON_GLYPHS = [
   'stop',
   'microphone',
   'image',
+  'drag',
   'numberInput:stepperDown',
 ] as const satisfies readonly IconGlyphName[]
 

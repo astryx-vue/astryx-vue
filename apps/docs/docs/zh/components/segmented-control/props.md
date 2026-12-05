@@ -119,7 +119,7 @@ footer: false
         <td><code>isDisabled</code></td>
         <td><code>boolean</code></td>
         <td><code>false</code></td>
-        <td>是否禁用这单独一个分段。它仍占据原来的位置，但不能被选择，方向键和 Tab 顺序都会跳过它。</td>
+        <td>是否禁用这单独一个分段。它仍占据原来的位置，但不能被选择，方向键会跳过它。已选中的禁用分段保留控件的 Tab 停靠点。</td>
       </tr>
     </tbody>
   </table>
@@ -154,3 +154,5 @@ footer: false
 - `style`。
 
 `SegmentedControlItem` 上的 `class` 会与组件自身的类名合并。`role`、`aria-checked`、`aria-disabled`、`aria-label`、`tabindex` 和 `data-value` 由组件计算（`aria-label` 只在 `isLabelHidden` 时写入 `label`），并覆盖同名的原生属性。
+
+禁用的控件或禁用的分段，除了聚焦和失焦的监听器，不运行传入的其他事件监听器。聚焦监听器调用 `preventDefault()` 不会关掉“焦点移到哪段就选中哪段”。

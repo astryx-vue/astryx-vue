@@ -21,8 +21,12 @@
     gap: var(--astryx-spacing-2, 8px);
     padding: var(--astryx-spacing-3, 12px);
     pointer-events: none;
-    transition-property: opacity, visibility, transform;
-    transition-duration: var(--astryx-duration-fast-max, 165ms);
+    /* The clip path is discrete: its delay times it against the fade. */
+    transition-property: opacity, visibility, transform, clip-path;
+    transition-duration:
+      var(--astryx-duration-fast-max, 165ms), var(--astryx-duration-fast-max, 165ms),
+      var(--astryx-duration-fast-max, 165ms), 0s;
+    transition-behavior: allow-discrete;
     transition-timing-function: var(--astryx-ease-standard, cubic-bezier(0.24, 1, 0.4, 1));
   }
 
@@ -105,12 +109,18 @@
 
   /*
    * Hidden, driven by CSS: the reveal is selected on the container, so the
-   * scrim itself only carries the resting state here.
+   * scrim itself only carries the resting state here. It hides with opacity,
+   * not visibility, so its content stays in the tab order: Tab reaches an
+   * action and focus within reveals it. At rest a clip path keeps the content
+   * out of hit-testing, content that sets its own pointer-events and a touch
+   * tap that comes before the hover state included. On hide the clip applies
+   * once the fade ends.
    */
   .astryx-overlay-scrim[data-visibility='hover'],
   .astryx-overlay-scrim[data-visibility='focus'] {
     opacity: 0;
-    visibility: hidden;
+    clip-path: inset(50%);
+    transition-delay: 0s, 0s, 0s, var(--astryx-duration-fast-max, 165ms);
   }
 
   .astryx-overlay-scrim[data-position='bottom'][data-visibility='hidden'],
@@ -125,26 +135,32 @@
     transform: translateY(-100%);
   }
 
-  /* Hover needs a pointer that can hover; a touch device toggles by tap. */
+  /*
+   * Hover needs a pointer that can hover; a touch device toggles by tap. On a
+   * hover reveal the clip lifts one frame after the fade starts, so the first
+   * paint and the first click land on the same frame.
+   */
   @media (hover: hover) {
     .astryx-overlay-scope:hover .astryx-overlay-scrim[data-visibility='hover'] {
       opacity: 1;
-      visibility: visible;
       pointer-events: auto;
       transform: translateY(0);
+      clip-path: none;
+      transition-delay: 0s, 0s, 0s, 1ms;
     }
   }
 
   /*
-   * Focus reveals the overlay for keyboard users, and keeps it on screen while
-   * the content inside holds focus.
+   * Focus reveals the overlay for keyboard users at once, and keeps it on
+   * screen while the content inside holds focus.
    */
   .astryx-overlay-scope:focus-within .astryx-overlay-scrim[data-visibility='hover'],
   .astryx-overlay-scope:focus-within .astryx-overlay-scrim[data-visibility='focus'] {
     opacity: 1;
-    visibility: visible;
     pointer-events: auto;
     transform: translateY(0);
+    clip-path: none;
+    transition-delay: 0s;
   }
 
   @starting-style {
@@ -163,9 +179,18 @@
     }
   }
 
+  /* Under reduced motion, from the setting or a theme, the scrim shows and hides at once. */
   @media (prefers-reduced-motion: reduce) {
-    .astryx-overlay-scrim {
-      transition-duration: 0.01ms;
+    .astryx-overlay-scrim,
+    .astryx-overlay-scope:is(:hover, :focus-within, *) .astryx-overlay-scrim[data-visibility] {
+      transition-duration: 0s;
+      transition-delay: 0s;
     }
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-overlay-scrim,
+  :where([data-astryx-reduced-motion]) .astryx-overlay-scope:is(:hover, :focus-within, *) .astryx-overlay-scrim[data-visibility] {
+    transition-duration: 0s;
+    transition-delay: 0s;
   }
 }

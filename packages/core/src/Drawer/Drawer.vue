@@ -138,6 +138,8 @@ const contentStyle = computed(() => {
     :aria-modal="hasScrim && isHostOpen ? 'true' : undefined"
     :aria-label="label"
     @pointerdown="backdropPress.onPointerDown"
+    @pointerup="backdropPress.onPointerUp"
+    @pointercancel="backdropPress.onPointerCancel"
     @click="backdropPress.onClick"
     @cancel="onCancel"
   >

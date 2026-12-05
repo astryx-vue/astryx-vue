@@ -148,6 +148,19 @@ describe('dialog', () => {
     expect(wrapper.emitted('openChange')).toBeUndefined()
   })
 
+  it('a press that starts on the backdrop and ends inside, or is cancelled, does not close', () => {
+    const wrapper = renderDialog({ isOpen: true, purpose: 'info' })
+    const body = wrapper.find('p').element
+    dialogEl().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }))
+    body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse' }))
+    dialogEl().dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    dialogEl().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+    dialogEl().dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerType: 'touch' }))
+    dialogEl().dispatchEvent(new MouseEvent('click', { bubbles: true }))
+
+    expect(wrapper.emitted('openChange')).toBeUndefined()
+  })
+
   it('a backdrop press that closes a popover inside closes only the popover', async () => {
     const open = ref(true)
     const Host = defineComponent({

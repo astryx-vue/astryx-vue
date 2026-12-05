@@ -53,8 +53,9 @@ export class SegmentedLens {
   box: Box | null = null
   private lens: HTMLElement | null = null
   private leaving: HTMLElement | null = null
-  private animator: Animator | null = null
-  private leavingAnimator: Animator | null = null
+  /** The lens's animator, made at its first motion (see `animator`). */
+  private engine: Animator | null = null
+  private leavingEngine: Animator | null = null
   /** Velocities captured by the last `carry`, in the new box's units. */
   private velocity: Partial<Record<Channel, number>> = {}
   /** Bumped by every leaving fade: a finished fade hides only its own. */
@@ -66,25 +67,41 @@ export class SegmentedLens {
     this.detach()
     this.lens = lens
     this.leaving = leaving
-    this.animator = createMotionEngine(lens)
-    this.leavingAnimator = createMotionEngine(leaving, { initial: { opacity: 0 } })
+  }
+
+  /**
+   * The animators are made at the lens's first motion, not at attach: a new
+   * animator writes its resting look, and the commit that mounts the control
+   * then resolves style for nothing. A lens at rest needs none.
+   */
+  private get animator(): Animator | null {
+    if (this.engine == null && this.lens != null)
+      this.engine = createMotionEngine(this.lens)
+    return this.engine
+  }
+
+  private get leavingAnimator(): Animator | null {
+    if (this.leavingEngine == null && this.leaving != null)
+      this.leavingEngine = createMotionEngine(this.leaving, { initial: { opacity: 0 } })
+    return this.leavingEngine
   }
 
   detach(): void {
-    for (const animator of [this.animator, this.leavingAnimator]) {
+    for (const animator of [this.engine, this.leavingEngine]) {
       const element = animator?.element
       animator?.dispose()
       for (const property of ['translate', 'scale', 'opacity'])
         element?.style.removeProperty(property)
     }
-    this.animator = this.leavingAnimator = null
+    this.engine = this.leavingEngine = null
+    this.lens = this.leaving = null
     this.lens = this.leaving = null
     this.box = null
     this.velocity = {}
   }
 
   get isAttached(): boolean {
-    return this.animator != null
+    return this.lens != null
   }
 
   /** What Reduce Motion makes of a lens motion now (see Animator.reducedMotion). */
@@ -109,12 +126,12 @@ export class SegmentedLens {
   rest(box: Box | null): void {
     this.endLeaving()
     this.velocity = {}
-    this.animator?.stop()
+    this.engine?.stop()
     this.box = box
     this.setLifted(false)
     if (this.lens != null && box != null)
       place(this.lens, box)
-    this.animator?.set({ x: 0, scaleX: 1, scaleY: 1, opacity: 1 }, { promote: false })
+    this.engine?.set({ x: 0, scaleX: 1, scaleY: 1, opacity: 1 }, { promote: false })
   }
 
   /**
@@ -230,7 +247,7 @@ export class SegmentedLens {
 
   /** Stops every motion where it is shown. */
   stop(): void {
-    this.animator?.stop()
+    this.engine?.stop()
     this.endLeaving()
   }
 
@@ -254,8 +271,8 @@ export class SegmentedLens {
     if (this.leaving?.hasAttribute('data-shown') !== true)
       return
     this.leaving.removeAttribute('data-shown')
-    this.leavingAnimator?.stop()
-    this.leavingAnimator?.set({ x: 0, opacity: 0 }, { promote: false })
+    this.leavingEngine?.stop()
+    this.leavingEngine?.set({ x: 0, opacity: 0 }, { promote: false })
   }
 
   private setLifted(isLifted: boolean): void {
