@@ -21,7 +21,7 @@ function resolveImport(from: string, specifier: string): string | null {
 function runtimeGraph(entry: string): Set<string> {
   const seen = new Set<string>()
   const queue = [entry]
-  const pattern = /^(?:import|export)\s+(?!type\b)[^'"]*?from\s+'([^']+)'/gm
+  const pattern = /^(?:import|export) (?!type\b)[^'"]*from '([^']+)'/gm
   while (queue.length > 0) {
     const file = queue.pop()!
     if (seen.has(file)) {
