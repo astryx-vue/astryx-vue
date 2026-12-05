@@ -84,6 +84,11 @@
     .astryx-checkbox-indicator { transition: none; }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-checkbox-indicator {
+    transition: none;
+  }
+
   @media (forced-colors: active) {
     .astryx-checkbox-indicator,
     .astryx-checkbox-indicator:not([data-state='unchecked']) {

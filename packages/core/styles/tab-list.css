@@ -60,6 +60,12 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-tab-list__strip--scroll {
+    scroll-behavior: auto;
+    transition-duration: 0ms;
+  }
+
   /* 渐隐在条自己的边上就到透明，不画到血边外面，也不压到箭头底下。 */
   .astryx-tab-list__strip--fade-start {
     mask-image: linear-gradient(to right, transparent var(--_tab-strip-bleed), #000 var(--_tab-strip-edge-inset));

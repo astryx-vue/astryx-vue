@@ -56,6 +56,11 @@
   }
 }
 
+/* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+:where([data-astryx-reduced-motion]) .astryx-comment-unread-badge {
+  animation-duration: 1ms;
+}
+
 @keyframes astryx-comment-unread-fade {
   from {
     opacity: 1;
@@ -101,6 +106,13 @@
     background-image: none;
     animation-name: none;
   }
+}
+
+/* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+:where([data-astryx-reduced-motion]) .astryx-comment-progress-label {
+  color: var(--astryx-color-text-secondary);
+  background-image: none;
+  animation-name: none;
 }
 
 @keyframes astryx-comment-progress-shimmer {

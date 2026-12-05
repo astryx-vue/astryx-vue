@@ -81,6 +81,11 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-media-reveal {
+    transition-duration: 0s;
+  }
+
   .astryx-media-reveal__slot {
     display: block;
     min-width: 0;

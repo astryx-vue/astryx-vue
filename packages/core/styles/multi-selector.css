@@ -396,6 +396,14 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-multi-selector-control,
+  :where([data-astryx-reduced-motion]) .astryx-multi-selector-chevron,
+  :where([data-astryx-reduced-motion]) .astryx-multi-selector-listbox {
+    transition: none;
+    animation: none;
+  }
+
   /* 主题对所有人减少动效时，箭头同样直接转到位。 */
   :where([data-astryx-reduced-motion]) .astryx-multi-selector-chevron {
     transition: none;
@@ -407,8 +415,24 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  @media (not (pointer: coarse)) {
+    :where([data-astryx-reduced-motion]) .astryx-multi-selector-listbox[data-placement] {
+      animation: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) and (pointer: coarse) {
     .astryx-multi-selector-listbox[data-placement] {
+      animation-name: astryx-layer-fade-in;
+      animation-duration: var(--_astryx-reduced-motion-fade-duration, 200ms);
+      animation-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1));
+    }
+  }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  @media (pointer: coarse) {
+    :where([data-astryx-reduced-motion]) .astryx-multi-selector-listbox[data-placement] {
       animation-name: astryx-layer-fade-in;
       animation-duration: var(--_astryx-reduced-motion-fade-duration, 200ms);
       animation-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1));

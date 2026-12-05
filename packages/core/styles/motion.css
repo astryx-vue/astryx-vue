@@ -267,6 +267,22 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-motion-fade-in,
+  :where([data-astryx-reduced-motion]) .astryx-motion-fade-out,
+  :where([data-astryx-reduced-motion]) .astryx-motion-scale-in,
+  :where([data-astryx-reduced-motion]) .astryx-motion-scale-out,
+  :where([data-astryx-reduced-motion]) .astryx-motion-slide-in-above,
+  :where([data-astryx-reduced-motion]) .astryx-motion-slide-out-above,
+  :where([data-astryx-reduced-motion]) .astryx-motion-slide-in-below,
+  :where([data-astryx-reduced-motion]) .astryx-motion-slide-out-below,
+  :where([data-astryx-reduced-motion]) .astryx-motion-slide-in-start,
+  :where([data-astryx-reduced-motion]) .astryx-motion-slide-out-start,
+  :where([data-astryx-reduced-motion]) .astryx-motion-slide-in-end,
+  :where([data-astryx-reduced-motion]) .astryx-motion-slide-out-end {
+    animation-duration: 0.01ms;
+  }
+
   :where([data-astryx-reduced-motion]) :is(
     .astryx-motion-fade-in,
     .astryx-motion-fade-out,

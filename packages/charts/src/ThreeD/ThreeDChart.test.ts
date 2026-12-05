@@ -1,11 +1,13 @@
 import type { ThreeDChartProps } from './types.js'
+import { defineTheme, Theme } from '@astryx-vue/core'
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { byRole, queryByRole } from '../../test-support/a11y.js'
 import { stubResizeObserver } from '../../test-support/chart.js'
-import { mountThreeD } from '../../test-support/three-d.js'
+import { mountThreeD, threeDData } from '../../test-support/three-d.js'
 import { use3D } from './context.js'
+import ThreeDChart from './ThreeDChart.vue'
 
 const CameraProbe = defineComponent({
   setup() {
@@ -168,6 +170,16 @@ describe('threeDChart auto rotation', () => {
     expect(rafCallbacks.size).toBe(0)
     expect(cameraValue(wrapper, 'azimuth')).toBe(35)
     wrapper.unmount()
+  })
+
+  it('does not start rotation under a theme that reduces motion for everyone', () => {
+    const still = defineTheme({ name: 'three-d-still', motion: { reducedMotion: 'always' } })
+    const wrapper = mount({
+      render: () => h(Theme, { theme: still }, () => h(ThreeDChart, { data: threeDData, xKey: 'x', yKey: 'y', zKey: 'z', width: 600, autoRotate: 1 })),
+    })
+    expect(rafCallbacks.size).toBe(0)
+    wrapper.unmount()
+    document.documentElement.removeAttribute('data-astryx-reduced-motion')
   })
 })
 

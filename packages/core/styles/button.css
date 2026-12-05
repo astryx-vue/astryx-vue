@@ -452,6 +452,27 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-button {
+    transition-duration: 0s;
+  }
+  :where([data-astryx-reduced-motion]) .astryx-button:not(:disabled):not([aria-disabled='true']):is(:active, [data-astryx-press='on']) {
+    transform: none;
+  }
+  :where([data-astryx-reduced-motion]) .astryx-button:not(:disabled):not([aria-disabled='true'])[data-astryx-press='fading']::before {
+    animation-duration: min(var(--astryx-duration-exit, 175ms), 200ms);
+  }
+  :where([data-astryx-reduced-motion]) .astryx-button[data-delay-spinner='true'] .astryx-button__spinner-overlay,
+  :where([data-astryx-reduced-motion]) .astryx-button[aria-busy='true'][data-delay-spinner='true'] .astryx-button__content {
+    animation-delay: 0s;
+  }
+  :where([data-astryx-reduced-motion]) .astryx-button__spinner::after {
+    animation-duration: 3s;
+  }
+  :where([data-astryx-reduced-motion]) .astryx-button-tooltip {
+    animation-duration: 0s;
+  }
+
   @media (forced-colors: active) {
     .astryx-button {
       border: 1px solid ButtonText;

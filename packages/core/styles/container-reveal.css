@@ -163,6 +163,17 @@
         transition-duration: 0s;
       }
     }
+
+    /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+    :where([data-astryx-reduced-motion]) .astryx-reveal__content:not(.astryx-reveal__content--preserve) {
+      transition-duration: 0s, 0s;
+      transition-delay: var(--_reveal-delay-reduced, 0s, 0s);
+    }
+    :where([data-astryx-reduced-motion]) .astryx-reveal__content--preserve,
+    :where([data-astryx-reduced-motion]) .astryx-reveal__conceal,
+    :where([data-astryx-reduced-motion]) .astryx-reveal__conceal--preserve {
+      transition-duration: 0s;
+    }
   }
 
   /* 单个元素的覆盖：不读容器状态。hidden 遇到自身焦点仍会露出。 */

@@ -214,6 +214,11 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-date-input-wrapper {
+    transition: none;
+  }
+
   @media (forced-colors: active) {
     .astryx-date-input-wrapper {
       border-color: ButtonText;
@@ -438,6 +443,14 @@
       .astryx-picker-wheel-option:disabled .astryx-picker-wheel-option-label {
         animation-name: astryx-wheel-dim;
       }
+    }
+
+    /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+    :where([data-astryx-reduced-motion]) .astryx-picker-wheel-option-label {
+      animation-name: none;
+    }
+    :where([data-astryx-reduced-motion]) .astryx-picker-wheel-option:disabled .astryx-picker-wheel-option-label {
+      animation-name: astryx-wheel-dim;
     }
   }
 

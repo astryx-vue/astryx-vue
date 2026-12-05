@@ -77,6 +77,11 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-status-dot--pulsing {
+    animation: none;
+  }
+
   @keyframes astryx-status-dot-pulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.4; }

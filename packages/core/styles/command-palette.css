@@ -203,4 +203,10 @@
       opacity: 1;
     }
   }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-command-palette-spinner {
+    animation: none;
+    opacity: 1;
+  }
 }

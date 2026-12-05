@@ -33,7 +33,7 @@ const calm = defineTheme({
 })
 ```
 
-`Theme` marks its root with `data-astryx-reduced-motion`, and the root theme also marks `<html>`, so dialogs, menus and toasts teleported to `<body>` follow. Component styles that read the mark (Dialog, Drawer, Toast, Carousel paging and the shared motion classes above, among others) and the script readers (the animator and its springs, streaming text, chat scroll) treat it as the setting being on; a component style that keys only on `prefers-reduced-motion` still follows the person's setting alone. The server renders the mark, so nothing moves at hydration. A nested theme can add `'always'` but never lifts an ancestor's: no value loosens Reduce Motion. `reducedMotion` is theme-wide: a child theme inherits it through `extends`, and an adaptation rule cannot set it.
+`Theme` marks its root with `data-astryx-reduced-motion`, and the root theme also marks `<html>`, so dialogs, menus and toasts teleported to `<body>` follow. Every component style that answers Reduce Motion (in core, lab and charts) also answers the mark, and so does every script reader (the animator and its springs, streaming text, chat scroll, Carousel and BottomSheet scrolls, press feedback, MobileNav, TabBar and the 3D chart's auto-rotation): under `'always'` they behave exactly as with the setting on. Turns, slides and a thumb's travel land at once, and on a coarse pointer a layer's entrance fades in as described below. The server renders the mark, so nothing moves at hydration. A nested theme can add `'always'` but never lifts an ancestor's: no value loosens Reduce Motion. `reducedMotion` is theme-wide: a child theme inherits it through `extends`, and an adaptation rule cannot set it.
 
 ## Shared keyframes
 
