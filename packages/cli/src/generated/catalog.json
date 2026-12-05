@@ -42647,7 +42647,7 @@
           },
           {
             "heading": "Automatic links and server-side conversion",
-            "text": "Place `RichTextEditorAutoLinkPlugin` in the editor's default slot to turn typed URLs and email addresses into links. Use `matchers` to add custom matching rules. Text inside a code block is never linked.\n\nTo convert Markdown on the server, import `markdownToEditorStateJSON` and `editorStateJSONToMarkdown` from `@astryx-vue/richtext/markdown`. Neither function requires a browser DOM.\n\nSee the [props documentation](/en/components/rich-text-editor/props) for all properties, events, and slots."
+            "text": "Place `RichTextEditorAutoLinkPlugin` in the editor's default slot to turn typed URLs and email addresses into links. Use `matchers` to add custom matching rules. Text inside a code block is never linked.\n\nTo convert Markdown on the server, import `markdownToEditorStateJSON` and `editorStateJSONToMarkdown` from `@astryx-vue/richtext/markdown`. Neither function requires a browser DOM.\n\nThese Markdown helpers parse no HTML and create no DOM. If your own code parses untrusted HTML with `withDOM` from `@lexical/headless/dom`, which creates a happy-dom window when it runs outside the browser with no global `window`, override happy-dom to 21.0.4 or later in your app's dependencies, because earlier versions have security advisories for untrusted HTML.\n\nSee the [props documentation](/en/components/rich-text-editor/props) for all properties, events, and slots."
           },
           {
             "heading": "`<RichTextEditor>` props",
@@ -42655,11 +42655,11 @@
           },
           {
             "heading": "`<RichTextEditorToolbar>` props and slots",
-            "text": "- **Slots**: `#end` custom slot at the end, rendered to the right of default buttons."
+            "text": "- **Slots**: `#end` custom slot at the end, rendered to the right of default buttons after a vertical divider.\n- **Icons**: each control resolves its glyph by a stable `richtext:*` key (see `RICHTEXT_ICON_KEYS`): the theme's `icons` map wins when it names the key, else the bundled drawing. A theme restyles any glyph without forking the toolbar, such as `defineTheme({ icons: { 'richtext:bold': 'lucide:bold' } })`. Undo and redo point backward and forward in time, so they mirror under right-to-left direction, whichever glyph draws them."
           },
           {
             "heading": "`<RichTextView>` props, events and slots",
-            "text": "- **Events**: `@parseError=\"(error: Error) => void\"` fires when parsing content fails.\n- **Slots**: `#errorFallback` fallback content when parsing fails; `#default` internal extension slot."
+            "text": "- **Events**: `@parseError=\"(error: Error) => void\"` fires when parsing content fails.\n- **Slots**: `#errorFallback` fallback content when parsing fails, for the first value and for a later one alike, without throwing; `#default` internal extension slot.\n- **Template ref**: `element` is the view's root element, also while it shows `#errorFallback`.\n\nThe view is document content, not a form field, and takes no label. Where people need a labelled, read-only field, use `<RichTextEditor is-read-only>` instead of `RichTextView`."
           },
           {
             "heading": "`<RichTextEditorAutoLinkPlugin>` props and events",
@@ -42693,7 +42693,7 @@
           },
           {
             "heading": "自动链接与服务端转换",
-            "text": "将 `RichTextEditorAutoLinkPlugin` 放入编辑器默认插槽，可以把输入的网址和邮箱自动转换为链接；通过 `matchers` 可以扩展匹配规则。代码块里的文字永远不会被自动链接。\n\n需要在服务端读写 Markdown 时，从 `@astryx-vue/richtext/markdown` 导入 `markdownToEditorStateJSON` 和 `editorStateJSONToMarkdown`。这两个函数不依赖浏览器 DOM。\n\n完整的属性、事件和插槽见[属性文档](/components/rich-text-editor/props)。"
+            "text": "将 `RichTextEditorAutoLinkPlugin` 放入编辑器默认插槽，可以把输入的网址和邮箱自动转换为链接；通过 `matchers` 可以扩展匹配规则。代码块里的文字永远不会被自动链接。\n\n需要在服务端读写 Markdown 时，从 `@astryx-vue/richtext/markdown` 导入 `markdownToEditorStateJSON` 和 `editorStateJSONToMarkdown`。这两个函数不依赖浏览器 DOM。\n\n这些 Markdown 工具不解析 HTML，也不创建 DOM。如果你自己的代码用 `@lexical/headless/dom` 的 `withDOM` 解析不可信的 HTML（它在浏览器之外、没有全局 `window` 时会创建一个 happy-dom 窗口），请在应用的依赖里把 happy-dom 覆盖到 21.0.4 或更高版本，更早的版本在处理不可信 HTML 时有安全公告。\n\n完整的属性、事件和插槽见[属性文档](/components/rich-text-editor/props)。"
           },
           {
             "heading": "`<RichTextEditor>` 属性",
@@ -42701,11 +42701,11 @@
           },
           {
             "heading": "`<RichTextEditorToolbar>` 属性与插槽",
-            "text": "- **插槽**：`#end` 尾部自定义插槽，渲染在默认按钮右侧。"
+            "text": "- **插槽**：`#end` 尾部自定义插槽，渲染在默认按钮右侧，前面有一条竖分隔线。\n- **图标**：每个控件按固定的 `richtext:*` 键（见 `RICHTEXT_ICON_KEYS`）取图标：主题的 `icons` 映射了这个键就用它，否则用包内自带的图形。主题不用复制工具栏就能换掉任意图标，例如 `defineTheme({ icons: { 'richtext:bold': 'lucide:bold' } })`。撤销和重做指向时间的前后，从右往左排版时会镜像，不管是哪个图形画的。"
           },
           {
             "heading": "`<RichTextView>` 属性、事件与插槽",
-            "text": "- **事件**：`@parseError=\"(error: Error) => void\"` 在内容解析失败时触发。\n- **插槽**：`#errorFallback` 解析失败时的降级显示内容；`#default` 内部扩展插槽。"
+            "text": "- **事件**：`@parseError=\"(error: Error) => void\"` 在内容解析失败时触发。\n- **插槽**：`#errorFallback` 解析失败时的降级显示内容（第一个值和之后换的值都一样，不会抛错）；`#default` 内部扩展插槽。\n- **模板 ref**：`element` 是视图的根元素，显示 `#errorFallback` 时也是。\n\n视图是文档内容，不是表单控件，不接受标签。需要带标签的只读字段时，用 `<RichTextEditor is-read-only>`，不要用 `RichTextView`。"
           },
           {
             "heading": "`<RichTextEditorAutoLinkPlugin>` 属性与事件",
