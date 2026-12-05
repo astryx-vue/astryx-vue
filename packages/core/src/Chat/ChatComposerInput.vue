@@ -67,6 +67,11 @@ const tokens = useChatComposerTokens({
   onEmitChange: () => publish(readValue()),
 })
 
+// 载入或回溯的草稿经触发器的 deserialize 还原成芯片。
+function restoreValue(value: string): void {
+  tokens.restoreValue(value, triggers.value)
+}
+
 function publish(next: string): void {
   if (disabled.value)
     return
@@ -124,6 +129,7 @@ const history = useComposerHistory({
   enabled: historyEnabled,
   editable: editableRef,
   onRecall: () => publish(readValue()),
+  restore: restoreValue,
 })
 
 const menu = useTriggerMenu({
@@ -236,7 +242,7 @@ function onKeyDown(event: KeyboardEvent): void {
     history.remember(text)
     submitValue(text)
     tokens.clearPortals()
-    editable.textContent = ''
+    restoreValue('')
     isEmpty.value = true
     menu.reset()
     publish('')
@@ -314,8 +320,7 @@ watch(sourceValue, (next) => {
   if (serializeComposer(editable) !== next) {
     pendingEcho.value = undefined
     const focused = document.activeElement === editable
-    tokens.clearPortals()
-    editable.textContent = next
+    restoreValue(next)
     if (focused)
       placeCaretAtEnd(editable)
     isEmpty.value = next.length === 0
@@ -338,7 +343,7 @@ onMounted(() => {
   const next = sourceValue.value
   const editable = editableRef.value
   if (editable && next && serializeComposer(editable) !== next) {
-    editable.textContent = next
+    restoreValue(next)
     isEmpty.value = next.length === 0
   }
 })

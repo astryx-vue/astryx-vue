@@ -87,6 +87,8 @@
 
     --astryx-color-border: light-dark(#C4AC95, #EDE4D41A);
     --astryx-color-border-emphasized: light-dark(#B88859, #6b5540);
+    /* The edge of a field shell and of a checkbox or radio box: 3:1 against the surface, the page body and a card. */
+    --astryx-color-border-control: light-dark(#A67A50, #7C6855);
 
     --astryx-color-skeleton: light-dark(#C4AC95, #6b5540);
     --astryx-color-track: light-dark(#ccd3db, #5a5e66);

@@ -14,7 +14,7 @@
     --_number-input-line: calc(var(--astryx-text-body-size, 14px) * var(--astryx-text-body-leading, 1.4286) + 2 * var(--astryx-border-width, 1px));
     --_number-input-steppers: 0px;
     height: max(var(--astryx-input-height-md, 32px), var(--_number-input-line), var(--_number-input-steppers));
-    border: var(--astryx-border-width, 1px) solid var(--astryx-input-border, #d4d4d4);
+    border: var(--astryx-border-width, 1px) solid var(--astryx-input-border, var(--astryx-color-border-control, light-dark(#848484, #777777)));
     border-radius: var(--astryx-radius-element, 0.625rem);
     background: var(--astryx-input-background, #fff);
     color: var(--astryx-color-text-primary, light-dark(#171717, #fafafa));

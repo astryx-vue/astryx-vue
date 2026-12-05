@@ -151,12 +151,6 @@ const TAX = 18.4
 // TOTAL is computed dynamically based on delivery selection
 const fmt = (n: number) => `$${n.toFixed(2)}`
 
-const CARD_LOGOS = [
-  { src: 'https://raw.githubusercontent.com/aaronfagan/svg-credit-card-payment-icons/main/flat/visa.svg', alt: 'Visa' },
-  { src: 'https://raw.githubusercontent.com/aaronfagan/svg-credit-card-payment-icons/main/flat/mastercard.svg', alt: 'Mastercard' },
-  { src: 'https://raw.githubusercontent.com/aaronfagan/svg-credit-card-payment-icons/main/flat/amex.svg', alt: 'Amex' },
-]
-
 const POLICIES = ['Refund policy', 'Privacy policy', 'Terms of service', 'Cancellations']
 
 // ── Styles ────────────────────────────────────────────────────────────────────
@@ -180,18 +174,6 @@ const summarySticky: CSSProperties = {
 }
 // On mobile the summary moves above the form.
 const summaryMobileOrder: CSSProperties = { order: -1 }
-// 快捷支付按钮里的品牌图形按字高缩放。
-const brandLogo: CSSProperties = { height: 'var(--astryx-spacing-5)', width: 'auto' }
-// 卡组织图标是带描边的圆角小牌子。
-const cardLogo: CSSProperties = {
-  height: 'var(--astryx-spacing-7)',
-  width: 'auto',
-  borderRadius: 'var(--astryx-radius-element)',
-  borderWidth: 'var(--astryx-border-width)',
-  borderStyle: 'solid',
-  borderColor: 'var(--astryx-color-border)',
-  backgroundColor: 'var(--astryx-color-background-surface)',
-}
 const isMobile = useMediaQuery('(max-width: 767px)')
 const firstName = ref('')
 const lastName = ref('')
@@ -365,13 +347,9 @@ function confirmRemove(name: string) {
                           All transactions are secure and encrypted.
                         </Text>
                       </VStack>
-                      <Grid :columns="2" :gap="3">
-                        <Button label="PayPal" variant="primary" size="lg" :style="{ backgroundColor: '#FFC439', borderColor: '#FFC439' }" @click="showToast({ body: 'Demo: PayPal checkout would start here', uniqueID: 'paypal' })">
-                          <img src="https://www.paypalobjects.com/webstatic/mktg/Logo/pp-logo-100px.png" alt="PayPal" :style="brandLogo">
-                        </Button>
-                        <Button label="Google Pay" variant="primary" size="lg" :style="{ backgroundColor: 'white', borderColor: 'white' }" @click="showToast({ body: 'Demo: Google Pay checkout would start here', uniqueID: 'google-pay' })">
-                          <img src="https://pay.google.com/about/static_kcs/images/logos/google-pay-logo.svg" alt="Google Pay" :style="brandLogo">
-                        </Button>
+                      <Grid :columns="{ minWidth: 140, max: 2 }" :gap="3">
+                        <Button label="PayPal" variant="secondary" size="lg" icon="i-heroicons-wallet" @click="showToast({ body: 'Demo: PayPal checkout would start here', uniqueID: 'paypal' })" />
+                        <Button label="Google Pay" variant="secondary" size="lg" icon="i-heroicons-device-phone-mobile" @click="showToast({ body: 'Demo: Google Pay checkout would start here', uniqueID: 'google-pay' })" />
                       </Grid>
                       <HStack :gap="3" align="center">
                         <StackItem size="fill">
@@ -384,8 +362,11 @@ function confirmRemove(name: string) {
                           <Divider />
                         </StackItem>
                       </HStack>
-                      <HStack :gap="1.5" align="center">
-                        <img v-for="logo in CARD_LOGOS" :key="logo.alt" :src="logo.src" :alt="logo.alt" :style="cardLogo">
+                      <HStack :gap="1.5" align="center" wrap="wrap">
+                        <Icon name="heroicons:credit-card" size="sm" color="secondary" />
+                        <Badge label="Visa" />
+                        <Badge label="Mastercard" />
+                        <Badge label="Amex" />
                       </HStack>
                       <TextInput v-model="cardNumber" size="lg" label="Card Number" placeholder="1234 5678 9012 3456" :status="errors.cardNumber ? { type: 'error', message: errors.cardNumber } : undefined" />
                       <Grid :columns="3" :gap="3">
