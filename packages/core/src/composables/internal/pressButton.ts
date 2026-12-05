@@ -28,7 +28,8 @@ const MENU_PRESS_ROOT = '[data-astryx-menu-press]'
  * 键盘的按压只画在自己就是可按元素的焦点元素上，和 `:active` 一样。
  */
 function buttonSurfaceAt(target: EventTarget | null, pointerId: number | null): HTMLElement | null {
-  const element = pressSurfaceAt(target)
+  // 指针按在行转给的控件上画行；按键的按压留在控件上。
+  const element = pressSurfaceAt(target, pointerId != null)
   if (element == null || element.closest(MENU_PRESS_ROOT) != null)
     return null
   if (pointerId == null && element !== target)

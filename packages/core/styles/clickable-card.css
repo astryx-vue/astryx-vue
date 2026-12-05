@@ -19,7 +19,7 @@
   }
 
   @media not all and (pointer: coarse) {
-    .astryx-clickable-card:active::after {
+    .astryx-clickable-card:active:where(:not([data-astryx-nested-press]))::after {
       background-color: var(--astryx-color-overlay-pressed, light-dark(#05365919, #ffffff19));
     }
   }
