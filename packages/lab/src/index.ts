@@ -236,8 +236,8 @@ export type {
   SelectableCardGroupItemSlots,
   SelectableCardGroupOrientation,
   SelectableCardGroupProps,
-  SelectableCardGroupSelectionMode,
   SelectableCardGroupSlots,
+  SelectableCardGroupType,
 } from './SelectableCardGroup/index.js'
 
 export { Stat } from './Stat/index.js'

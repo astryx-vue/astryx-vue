@@ -14,7 +14,7 @@ import {
   useDevWarning,
   unstable_useListReorderScope as useListReorderScope,
 } from '@astryx-vue/core'
-import { computed, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, ref, useAttrs, useId, useTemplateRef, watch } from 'vue'
 import { moveItem, resolveGridTemplate } from './columns.js'
 import ListInputRow from './ListInputRow.vue'
 import '../../styles/list-input.css'
@@ -45,11 +45,23 @@ const announce = useAnnounce()
 const itemName = computed(() => props.itemName ?? messages.value.listInput.defaultItemName)
 
 const uid = useId()
-const groupId = `list-input-${uid}`
-const labelId = `${groupId}-label`
-const descriptionId = computed(() => (props.description ? `${groupId}-description` : undefined))
-const statusId = computed(() => (props.status?.message ? `${groupId}-status` : undefined))
-const reorderInstructionsId = `${groupId}-reorder-instructions`
+const attrs = useAttrs()
+const baseId = `list-input-${uid}`
+// 调用方的 id 落在 role="group" 上，派生的 id 仍用生成的前缀。
+const groupId = computed(() => (attrs.id as string | undefined) ?? baseId)
+const labelId = `${baseId}-label`
+const descriptionId = computed(() => (props.description ? `${baseId}-description` : undefined))
+const statusId = computed(() => (props.status?.message ? `${baseId}-status` : undefined))
+const reorderInstructionsId = `${baseId}-reorder-instructions`
+
+// 和 core 的 CheckboxList、RadioList 一样：class 和 style 落在字段外框上，其余属性和 ref 落在 role="group" 上，
+// 调用方的 aria-labelledby、aria-describedby 接在组自己的后面。
+const fieldAttrs = computed(() => ({ class: attrs.class, style: attrs.style }))
+const groupAttrs = computed(() => {
+  const { class: _class, style: _style, 'id': _id, 'aria-labelledby': _labelledBy, 'aria-describedby': _describedBy, ...rest } = attrs
+  return rest
+})
+const groupLabelledBy = computed(() => [labelId, attrs['aria-labelledby']].filter(Boolean).join(' '))
 
 const groupRef = useTemplateRef<HTMLDivElement>('groupRef')
 const listRef = useTemplateRef<HTMLOListElement>('listRef')
@@ -146,25 +158,68 @@ function firstFieldIn(record: ParentNode | null | undefined): HTMLElement | null
 }
 
 /** 改完数据之后要落在哪个元素上：新加的那条的格子、下一条的删除按钮，或者 Add。 */
-interface PendingFocus { itemKey?: string, target: 'first-field' | 'remove' | 'add' }
-let pendingFocus: PendingFocus | null = null
+type PendingFocus
+  = | { target: 'add' }
+    | { target: 'first-field', itemKey: string }
+    | { target: 'remove', itemKey: string, removedIndex: number }
 
-watch(() => props.modelValue, () => {
-  const pending = pendingFocus
-  if (pending == null)
+/** ListInput 向使用方要的一次改动，等值里真的应用了才播报、才移焦点。 */
+interface PendingChange {
+  type: 'add' | 'remove'
+  announcement: (keys: string[]) => string
+  focusedBefore: Element | null
+  focus: PendingFocus | null
+}
+
+/** 每条记录只留一次请求，最新的排在最后。 */
+const pendingChanges = new Map<string, PendingChange>()
+
+function ownerDocument(): Document {
+  return groupRef.value?.ownerDocument ?? document
+}
+
+function isFocusDetached(doc: Document): boolean {
+  const active = doc.activeElement
+  return active == null || active === doc.body || active === doc.documentElement
+}
+
+function requestChange(itemKey: string, change: PendingChange): void {
+  pendingChanges.delete(itemKey)
+  pendingChanges.set(itemKey, change)
+}
+
+// 让焦点和读屏播报跟着使用方的值走。每次请求等它自己的记录：新增在 key 出现时算应用，
+// 删除在 key 消失时算应用。使用方可以晚些、按任意顺序应用，也可以重排或替换别的记录。
+watch(() => props.modelValue, (value) => {
+  if (pendingChanges.size === 0)
     return
-  pendingFocus = null
+  const keys = value.map(itemKeyOf)
+  let latestApplied: PendingChange | null = null
+  for (const [itemKey, change] of pendingChanges) {
+    if (keys.includes(itemKey) === (change.type === 'add')) {
+      pendingChanges.delete(itemKey)
+      announce(change.announcement(keys))
+      latestApplied = change
+    }
+  }
+  const pending = latestApplied?.focus
+  if (latestApplied == null || pending == null)
+    return
+  const doc = ownerDocument()
+  // 用户自己把焦点移到列表所在文档别处的，留在那里。
+  if (doc.activeElement !== latestApplied.focusedBefore && !isFocusDetached(doc))
+    return
   let target: HTMLElement | null = null
-  if (pending.target === 'add') {
-    target = addButtonRef.value?.element ?? null
+  if (pending.target === 'first-field') {
+    target = firstFieldIn(rowElement(pending.itemKey))
   }
-  else if (pending.itemKey != null) {
-    const row = rowElement(pending.itemKey)
-    target = pending.target === 'remove'
-      ? row?.querySelector<HTMLElement>('[data-list-input-remove]') ?? null
-      : firstFieldIn(row)
+  else if (pending.target === 'remove') {
+    // 计划落脚的那条也可能在同一次值里被删掉，这时交给现在处在被删那条位置上的记录。
+    const neighborKey = keys[Math.min(pending.removedIndex, keys.length - 1)]
+    const row = rowElement(pending.itemKey) ?? (neighborKey == null ? null : rowElement(neighborKey))
+    target = row?.querySelector<HTMLElement>('[data-list-input-remove]') ?? null
   }
-  ;(target as HTMLElement | null)?.focus()
+  ;(target ?? addButtonRef.value?.element ?? null)?.focus()
 }, { flush: 'post' })
 
 function handleAdd(): void {
@@ -172,9 +227,14 @@ function handleAdd(): void {
     return
   const item = props.createItem()
   const nextValue = [...props.modelValue, item]
-  pendingFocus = { itemKey: itemKeyOf(item), target: 'first-field' }
+  const itemKey = itemKeyOf(item)
+  requestChange(itemKey, {
+    type: 'add',
+    announcement: keys => messages.value.listInput.announceAdded(itemName.value, keys.indexOf(itemKey) + 1),
+    focusedBefore: ownerDocument().activeElement,
+    focus: { itemKey, target: 'first-field' },
+  })
   emitValue(nextValue, { type: 'add', item, index: props.modelValue.length })
-  announce(messages.value.listInput.announceAdded(itemName.value, props.modelValue.length + 1))
 }
 
 function handleUpdate(item: T, index: number, nextItem: T, columnKey?: string): void {
@@ -194,11 +254,16 @@ function handleRemove(item: T): void {
     return
   const nextValue = props.modelValue.filter((_, itemIndex) => itemIndex !== index)
   const nextFocusItem = nextValue[Math.min(index, nextValue.length - 1)]
-  pendingFocus = nextFocusItem == null
-    ? { target: 'add' }
-    : { itemKey: itemKeyOf(nextFocusItem), target: 'remove' }
+  const removedName = itemName.value
+  requestChange(itemKey, {
+    type: 'remove',
+    announcement: () => messages.value.listInput.announceRemoved(removedName, index + 1),
+    focusedBefore: ownerDocument().activeElement,
+    focus: nextFocusItem == null
+      ? { target: 'add' }
+      : { target: 'remove', itemKey: itemKeyOf(nextFocusItem), removedIndex: index },
+  })
   emitValue(nextValue, { type: 'remove', item: props.modelValue[index] as T, index })
-  announce(messages.value.listInput.announceRemoved(itemName.value, index + 1))
 }
 
 const handlers = {
@@ -208,7 +273,8 @@ const handlers = {
 
 const fieldStatusFor = (item: T, index: number) => (columnKey: string) => props.getFieldStatus?.(item, columnKey, index)
 
-const describedBy = computed(() => [descriptionId.value, statusId.value].filter(Boolean).join(' ') || undefined)
+const ownDescribedBy = computed(() => [descriptionId.value, statusId.value].filter(Boolean).join(' ') || undefined)
+const describedBy = computed(() => [ownDescribedBy.value, attrs['aria-describedby']].filter(Boolean).join(' ') || undefined)
 
 // 重复的 key 和列 key 会悄悄毁掉焦点和顺序，所以每次值变化都查一遍并说出来。
 watch([() => props.modelValue, () => props.columns, () => props.getItemKey], () => {
@@ -239,9 +305,11 @@ watch([() => props.modelValue, () => props.columns, () => props.getItemKey], () 
     :is-optional="isOptional" :is-required="isRequired" :is-disabled="isDisabled"
     :status="status == null ? undefined : { ...status, messageId: statusId }"
     status-variant="detached"
+    v-bind="fieldAttrs"
   >
     <div
-      :id="groupId" ref="groupRef" role="group" :aria-labelledby="labelId" :aria-describedby="describedBy"
+      v-bind="groupAttrs"
+      :id="groupId" ref="groupRef" role="group" :aria-labelledby="groupLabelledBy" :aria-describedby="describedBy"
       :aria-disabled="isDisabled || undefined" :aria-busy="isLoading || undefined"
       class="astryx-list-input" :data-reorderable="reorderScope ? 'true' : undefined"
       :data-handle-placement="handleLayout?.placement"
@@ -249,7 +317,7 @@ watch([() => props.modelValue, () => props.columns, () => props.getItemKey], () 
       :data-state="isLoading ? 'loading' : isDisabled ? 'disabled' : undefined"
     >
       <ListReorderScope :reorder="reorderScope">
-        <ol ref="listRef" :aria-labelledby="labelId" :aria-describedby="describedBy" class="astryx-list-input__list">
+        <ol ref="listRef" :aria-labelledby="labelId" :aria-describedby="ownDescribedBy" class="astryx-list-input__list">
           <li v-if="modelValue.length === 0" data-list-input-motion-key="state:empty" class="astryx-list-input__empty-item">
             <EmptyState
               :title="messages.listInput.emptyTitle(itemName)"
@@ -262,7 +330,7 @@ watch([() => props.modelValue, () => props.columns, () => props.getItemKey], () 
             :columns="columns as never" :grid-template="gridTemplate" :item-key="itemKeyOf(item)"
             :is-disabled="isDisabled" :is-loading="isLoading" :reorder="rowReorder(item, index)" :handle-layout="handleLayout"
             :field-status="fieldStatusFor(item, index)" :item-status="getItemStatus?.(item, index)"
-            :item-status-id="getItemStatus?.(item, index)?.message ? `${groupId}-item-${index}-status` : undefined"
+            :item-status-id="getItemStatus?.(item, index)?.message ? `${baseId}-item-${index}-status` : undefined"
             :labels="labels" :handlers="handlers as never"
           />
         </ol>

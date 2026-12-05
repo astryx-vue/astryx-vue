@@ -148,12 +148,22 @@ describe('transferList', () => {
       expect(wrapper.find('[role="option"]').exists()).toBe(false)
     })
 
+    it('puts the panels in one layout wrapper that is no theme target', () => {
+      const wrapper = mountList({ initialValue: ['name', 'status'] })
+      const layout = wrapper.get('.astryx-transfer-list-panel').element.parentElement
+      expect(layout).toBeInstanceOf(HTMLElement)
+      // 只带根块的 BEM 元素类，没有自己的 astryx- 块类可供主题瞄准。
+      expect(Array.from(layout!.classList).filter(name => name.startsWith('astryx-') && !name.startsWith('astryx-transfer-list__'))).toEqual([])
+      expect(wrapper.find('.astryx-transfer-list-collection').exists()).toBe(false)
+    })
+
     it('uses one divided collection with direction-neutral row actions', async () => {
       const wrapper = mountList({ initialValue: ['name', 'status'], extra: { hasClear: true, hasSelectAll: true } })
       await settle()
 
-      const collection = wrapper.get('.astryx-transfer-list-collection')
-      expect(collection.element.querySelectorAll(':scope > .astryx-transfer-list-panel')).toHaveLength(2)
+      const panels = wrapper.findAll('.astryx-transfer-list-panel')
+      expect(panels).toHaveLength(2)
+      expect(panels[0]!.element.parentElement).toBe(panels[1]!.element.parentElement)
       expect(wrapper.text()).not.toContain('2 items')
 
       expect(buttonByName(wrapper, 'Clear').attributes('data-transfer-list-header-action')).toBe('true')
@@ -235,7 +245,7 @@ describe('transferList', () => {
     it('filters both panels with the shared search field', async () => {
       const wrapper = mountList({
         initialValue: ['name', 'status'],
-        extra: { hasSearch: true, searchLabel: 'Filter columns', searchPlaceholder: 'Find a column', noResultsText: 'No matching columns' },
+        extra: { hasSearch: true, searchLabel: 'Filter columns', searchPlaceholder: 'Find a column', emptySearchText: 'No matching columns' },
       })
 
       const search = wrapper.get('[role="searchbox"]')
@@ -246,6 +256,29 @@ describe('transferList', () => {
       expect(wrapper.text()).toContain('Owner')
       expect(wrapper.text()).not.toContain('Updated')
       expect(wrapper.text()).toContain('No matching columns')
+    })
+
+    it('shows the #emptySearch slot, which can carry an action, while a search matches nothing in a panel', async () => {
+      const onCreate = vi.fn()
+      const wrapper = mountList({
+        initialValue: ['name'],
+        extra: { hasSearch: true },
+        slots: { emptySearch: () => h('button', { type: 'button', onClick: onCreate }, 'Create a column') } as never,
+      })
+      expect(wrapper.text()).not.toContain('Create a column')
+
+      await wrapper.get('[role="searchbox"]').setValue('zzz')
+      await flush()
+      const empties = wrapper.findAll('[data-transfer-list-empty]')
+      expect(empties.length).toBe(2)
+      for (const empty of empties)
+        expect(empty.text()).toBe('Create a column')
+      await empties[0]!.get('button').trigger('click')
+      expect(onCreate).toHaveBeenCalledTimes(1)
+
+      await wrapper.get('[role="searchbox"]').setValue('')
+      await flush()
+      expect(wrapper.text()).not.toContain('Create a column')
     })
 
     it('disables search and enables reordering by default', async () => {

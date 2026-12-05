@@ -37,7 +37,7 @@ function multiple(onChange: (value: unknown) => void) {
       const value = ref<string[]>(['Basic'])
       return () => h(SelectableCardGroup, {
         'label': 'Add-ons',
-        'selectionMode': 'multiple',
+        'type': 'multiple',
         'modelValue': value.value,
         'onUpdate:modelValue': (next: string | string[]) => {
           value.value = next as string[]
@@ -56,6 +56,14 @@ function radio(wrapper: ReturnType<typeof single>, name: string) {
 }
 
 describe('selectableCardGroup', () => {
+  it('type picks one choice or several and names it on the group', () => {
+    const one = single({ initial: 'Pro' })
+    expect(one.get('[role="radiogroup"]').attributes('data-type')).toBe('single')
+    const several = multiple(() => {})
+    expect(several.get('[role="group"]').attributes('data-type')).toBe('multiple')
+    expect(several.findAll('input[type="checkbox"]').length).toBeGreaterThan(0)
+  })
+
   it('a single choice is a named radiogroup of radios sharing one name', () => {
     const wrapper = single({ initial: 'Pro' })
     const group = wrapper.get('[role="radiogroup"]')
@@ -150,7 +158,7 @@ describe('selectableCardGroup', () => {
 
   it('checkbox cards submit their value under htmlName when selected, and a disabled card leaves the form', () => {
     const wrapper = mount(defineComponent({
-      render: () => h(SelectableCardGroup, { label: 'Add-ons', selectionMode: 'multiple', modelValue: ['Basic', 'Team'], htmlName: 'addons' }, items('Team')),
+      render: () => h(SelectableCardGroup, { label: 'Add-ons', type: 'multiple', modelValue: ['Basic', 'Team'], htmlName: 'addons' }, items('Team')),
     }), { attachTo: document.body })
     expect(submitted(wrapper)).toEqual([['addons', 'Basic']])
   })

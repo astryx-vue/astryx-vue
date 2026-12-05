@@ -34,6 +34,7 @@ import { TransferList } from '@astryx-vue/lab'
 | `reorderable` | `Reorderable<T>` | `undefined` | Takes over selected-option reordering: an object from `useReorderable` or `createReorderable` gets each move through its `onReorder` (`to` is the place in the whole value), and its `isReorderable` decides which values move. Its `handle` option places the handles: `placement: 'start'` starts each selected row with its handle, and `revealBehavior: 'adaptive'` shows it only while its row is hovered or focused, keeping its room so the labels never move. When passed, `isReorderable` is ignored. |
 | `isReorderable` | `boolean` | `true` | Without `reorderable`, whether the built-in reordering runs, committing through `v-model` and `change`. |
 | `hasSelectAll` / `hasClear` | `boolean` | `false` | Shows bulk add and clear actions. |
-| `selectedEmptyText` / `availableEmptyText` / `noResultsText` | `string` | Built-in text | Empty-state text. |
+| `selectedEmptyText` / `availableEmptyText` | `string` | Built-in text | Empty-state text. |
+| `emptySearchText` | `string` | `'No results'` | Shown in a panel while the search matches none of its options. For a link or an action, use the `#emptySearch` slot instead. |
 
-Options support `group`, `description`, `isTransferDisabled`, `isReorderDisabled`, and `disabledMessage`. An `isReorderDisabled` option has no handle and stays in place. `change` emits the latest value; use `#option="{ option }"` to customize rows.
+Options support `group`, `description`, `isTransferDisabled`, `isReorderDisabled`, and `disabledMessage`. An `isReorderDisabled` option has no handle and stays in place. `change` emits the latest value; use `#option="{ option }"` to customize rows, and `#emptySearch` for what a panel shows while the search matches nothing.
