@@ -251,7 +251,13 @@ watch(() => props.isOpen, (isOpen) => {
 
 // 顶层的锚定菜单在手机和平板上进场期间挡住手指，和 DropdownMenu 一样；悬停或点行展开的
 // 子菜单、文档里的行内预览不挡。
-useMenuEntranceHold(layer, computed(() => isLayerActive.value && !props.isInline && !props.isNested))
+// 菜单进场之后，手指或笔在外面的一下关掉菜单，下面响应 click 的控件收不到它；子菜单的面板算里面。
+useMenuEntranceHold(layer, computed(() => isLayerActive.value && !props.isInline && !props.isNested), {
+  isEnabled: () => true,
+  owner: () => props.anchor ?? null,
+  contains: target => target instanceof Element && target.hasAttribute('data-astryx-more-menu-surface'),
+  onOutside: () => emit('close'),
+})
 
 onMounted(() => {
   if (props.isOpen)

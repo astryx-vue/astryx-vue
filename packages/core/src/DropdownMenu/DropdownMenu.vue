@@ -128,7 +128,14 @@ const { position, teleportTarget, detach: detachPosition } = usePositionedLayer(
 watch(isOpen, (nowOpen) => {
   layerIsOpen.value = nowOpen && !isSheet.value
 })
-useMenuEntranceHold(positionedEl, layerIsOpen)
+// 触屏呈现下，菜单进场之后手指或笔在外面的一下关掉菜单，下面响应 click 的控件收不到它；
+// 传送到别处的子菜单算菜单里面。
+useMenuEntranceHold(positionedEl, layerIsOpen, {
+  isEnabled: () => props.presentation !== 'popover',
+  owner: () => anchorRef.value,
+  contains: target => target instanceof Element && target.classList.contains('astryx-dropdown-submenu'),
+  onOutside: () => closeMenu(),
+})
 // 手指或笔打开的锚定菜单从触发器长出，关闭时缩回去（Popover 的表面动效）。
 const touchGrow = useMenuTouchGrow({ layer: positionedEl, source: () => anchorRef.value, isShown: layerIsOpen, isUikit: () => props.presentation !== 'popover' })
 

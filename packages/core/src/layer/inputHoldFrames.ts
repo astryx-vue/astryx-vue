@@ -18,6 +18,8 @@ export interface HoldFrames {
   /** 开始记帧；暂挡重新开始时从现在算起。 */
   start: (isNewHold: boolean) => void
   stop: () => void
+  /** 是不是正在记帧。 */
+  isRunning: () => boolean
   /** 暂挡最近几帧间隔的中位数。 */
   interval: () => number
   /** 现在是不是在长任务里，或者刚结束长任务的那一帧：超过 `LATE_RELEASE_FRAMES` 个帧间隔没画帧。 */
@@ -77,6 +79,7 @@ export function createHoldFrames(view: Window, isHolding: () => boolean): HoldFr
       }
     },
     interval,
+    isRunning: () => request != null,
     isAfterLongTask() {
       const frame = interval()
       const longest = LATE_RELEASE_FRAMES * frame
