@@ -1,5 +1,5 @@
 import type { ScaleBand } from 'd3-scale'
-import type { ColorAccessor, ResolvedPoint, SeriesContext, SeriesDef } from '../types.js'
+import type { ChartValueFormat, ColorAccessor, ResolvedPoint, SeriesContext, SeriesDef } from '../types.js'
 import { h } from 'vue'
 import { pointFill } from '../markColor.js'
 
@@ -12,6 +12,11 @@ export interface BarOptions {
   stack?: string
   group?: string
   label?: string
+  /**
+   * 这个系列的值在提示框和隐藏数据表里怎么写。拿到每个值（空值也算）、provider 的语言和历法；
+   * 返回 `null` 或 `undefined` 读作「无数据」。
+   */
+  formatValue?: ChartValueFormat
 }
 
 /** 把用户给的透明度夹进 [0,1]，不是有限数就用兜底值。 */
@@ -80,6 +85,7 @@ export function bar(dataKey: string, options: BarOptions = {}): SeriesDef {
     dataKeys: [dataKey],
     color: typeof color === 'string' ? color : undefined,
     label: options.label ?? dataKey,
+    formatValue: options.formatValue,
     layout: {
       stack: options.stack,
       group: options.group,

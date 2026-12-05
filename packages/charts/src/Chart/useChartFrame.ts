@@ -229,6 +229,9 @@ export function useChartFrame(props: ChartProps, isSideLegend: () => boolean = (
     get resolved() {
       return layout.value.resolved
     },
+    get formatXValue() {
+      return props.formatXValue
+    },
     onPointer,
     registerOverlay,
     svgRef,

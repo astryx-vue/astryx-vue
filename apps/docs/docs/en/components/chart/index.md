@@ -139,6 +139,7 @@ declare function line(dataKey: string, options?: LineOptions): SeriesDef
 | `strokeWidth` | `number` | `2` | Line stroke width in pixels. |
 | `dots` | `boolean` | `false` | Whether to render solid circular dots at each data point. |
 | `label` | `string` | `dataKey` | Human-readable name shown in legends and tooltips. |
+| `formatValue` | `ChartValueFormat` | `undefined` | How this series' values read in the tooltip and the hidden data table. It receives each value, empty values included, with the provider locale and calendar; a `null` or `undefined` result reads "No data". |
 
 ### Bar (`bar`)
 
@@ -156,6 +157,7 @@ declare function bar(dataKey: string, options?: BarOptions): SeriesDef
 | `stack` | `string` | `undefined` | Stack group name. Series sharing a `stack` accumulate upward from the baseline. |
 | `group` | `string` | `undefined` | Side-by-side group name. Series sharing a `group` sit next to each other within each category. |
 | `label` | `string` | `dataKey` | Human-readable name shown in legends and tooltips. |
+| `formatValue` | `ChartValueFormat` | `undefined` | How this series' values read in the tooltip and the hidden data table. It receives each value, empty values included, with the provider locale and calendar; a `null` or `undefined` result reads "No data". |
 
 <DemoExample
   :demo="chartsBar"
@@ -181,6 +183,7 @@ declare function area(dataKey: string, options?: AreaOptions): SeriesDef
 | `gradient` | `boolean` | `false` | Whether to apply a vertical gradient fill. |
 | `stroke` | `boolean` | `true` | Whether to draw a stroke line along the top edge of the area. |
 | `label` | `string` | `dataKey` | Human-readable name shown in legends and tooltips. |
+| `formatValue` | `ChartValueFormat` | `undefined` | How this series' values read in the tooltip and the hidden data table. It receives each value, empty values included, with the provider locale and calendar; a `null` or `undefined` result reads "No data". |
 
 <DemoExample
   :demo="chartsStackedArea"
@@ -204,6 +207,7 @@ declare function dot(dataKey: string, options?: DotOptions): SeriesDef
 | `opacity` | `number` | `0.8` | Dot opacity. |
 | `dodge` | `boolean` | `false` | When multiple points share the same x value, offsets them horizontally to reduce overlap. |
 | `label` | `string` | `dataKey` | Human-readable name shown in legends and tooltips. |
+| `formatValue` | `ChartValueFormat` | `undefined` | How this series' values read in the tooltip and the hidden data table. It receives each value, empty values included, with the provider locale and calendar; a `null` or `undefined` result reads "No data". |
 
 <DemoExample
   :demo="chartsDot"
@@ -341,6 +345,7 @@ declare function candlestick(options: CandlestickOptions): SeriesDef
 | `close` | `string` | **Required** | Field name for the close price. |
 | `upColor` | `string` | `'var(--astryx-color-success)'` | Color for up candles, where close is greater than or equal to open. |
 | `downColor` | `string` | `'var(--astryx-color-error)'` | Color for down candles, where close is lower than open. |
+| `formatValue` | `ChartValueFormat` | `undefined` | How this series' values read in the tooltip and the hidden data table. It receives each value, empty values included, with the provider locale and calendar; a `null` or `undefined` result reads "No data". |
 
 <DemoExample
   :demo="chartsCandlestick"
@@ -391,7 +396,15 @@ A legend lists series names alongside their representative colors. Setting `lege
 
 ### Tooltip (`ChartTooltip`)
 
-A tooltip displays details for the data row under the pointer: the x value as its heading and the series values in its rows. A `null` or `undefined` value reads as the translated "No data"; other values read as `String(value)`.
+A tooltip displays details for the data row under the pointer: the x value as its heading and the series values in its rows. The heading uses the chart's `formatXValue` and each row uses its own series' `formatValue`; without a format, a `null` or `undefined` value reads as the translated "No data" and other values read as `String(value)`. A format that returns `null` or `undefined` also reads "No data", and a returned string, the empty string included, reads as given. When the chart draws more than one primary series, every row shows its series label, also when only one row resolves at the hovered x; a primary series that reads no data key adds no row.
+
+```ts
+const series = [
+  line('revenue', { label: 'Revenue', formatValue: currency('$') }),
+  line('conversion', { label: 'Conversion', formatValue: percent }),
+]
+// <Chart :series="series" :format-x-value="shortDate" tooltip />
+```
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -411,7 +424,7 @@ A swatch renders a small color marker representing a series, useful inside legen
 
 ### Custom tooltip content
 
-When the default tooltip layout is not enough, customize the card content through the `#tooltip` slot on `<Chart>`. The slot exposes the active `xValue` and row details in `rows`:
+When the default tooltip layout is not enough, customize the card content through the `#tooltip` slot on `<Chart>`. The slot exposes the raw active `xValue` and row details in `rows`; each row carries its raw `value` and `formattedValue`, the text the default card shows. With custom content the chart does not run `formatXValue` for the heading:
 
 ```vue
 <template>
@@ -760,7 +773,7 @@ Charts include built-in accessibility features so screen reader users can unders
 - The root element has a `role="img"` attribute.
 - The chart's accessible name prioritizes the `title` prop. When `title` is omitted, the component builds a semantic description from primary series and the x-axis field (such as "Monthly Revenue and Cost trend"). If only annotations are present, it falls back to "Chart".
 - The `subtitle` prop maps to the chart's accessible description.
-- When total data points (data rows × data columns) do not exceed 100 (`MAX_TABLE_POINTS`), the chart generates a visually hidden data table using `VisuallyHidden`. Screen readers can read exact values row by row. Above 100 points, the table is omitted to prevent excessive speech noise. Row headers show x values and cells show series values. A `null` or `undefined` value reads as the translated "No data"; other values read as `String(value)`, and an empty string stays blank.
+- When total data points (data rows × data columns) do not exceed 100 (`MAX_TABLE_POINTS`), the chart generates a visually hidden data table using `VisuallyHidden`. Screen readers can read exact values row by row. Above 100 points, the table is omitted to prevent excessive speech noise. Row headers show x values (through `formatXValue`) and cells show series values (each column through the `formatValue` of the first primary series that reads it), so one row of one series reads the same in the tooltip and the table. Without a format, a `null` or `undefined` value reads as the translated "No data"; other values read as `String(value)`, and an empty string stays blank.
 
 ## Server-side rendering
 
