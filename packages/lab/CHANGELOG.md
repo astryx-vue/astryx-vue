@@ -1,5 +1,15 @@
 # @astryx-vue/lab
 
+## 0.19.0
+
+### Minor Changes
+
+- [#726](https://github.com/astryx-vue/astryx-vue/pull/726) [`e4887cc`](https://github.com/astryx-vue/astryx-vue/commit/e4887cc7ab99c0714c549026c12a8f605ac37075) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - DiffViewer 的文件折叠改用和 Banner、Collapsible 一样的 `collapsible`、`defaultIsOpen`、`v-model:isOpen`（替换 `isCollapsible`、`isCollapsed`、`defaultIsCollapsed` 和 `collapsedChange`）；CommentPin 支持非受控选中（`defaultIsSelected`、`v-model:isSelected`、`selectedChange`），参与者改用 Comments 的 `CommentUser`（`avatarSrc` 改为 `src`，`CommentUser.avatarUrl` 也改为 `src`），`size` 用 `ElementSize`，去掉 `isDimmed` 和 `isResolved`，哪些图钉显示由宿主决定。
+
+### Patch Changes
+
+- [#726](https://github.com/astryx-vue/astryx-vue/pull/726) [`e4887cc`](https://github.com/astryx-vue/astryx-vue/commit/e4887cc7ab99c0714c549026c12a8f605ac37075) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - DiffViewer 行号按钮至少有 24px 宽的按压范围、强制颜色下改动行仍有竖条、RTL 下折叠箭头镜像；MediaPlayer 开播前打开标记气泡或速度菜单时控件条不再消失；NavigationStack 在浏览器自己播过返回动画后不再滑第二次；LineClamp 出现在不动的鼠标下不再弹提示；线程外的 CommentComposer 让点击照常冒泡；选中的评论线程在强制颜色下也显示焦点环。
+
 ## 0.18.10
 
 ### Patch Changes
