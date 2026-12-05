@@ -5,6 +5,7 @@ import { renderToString } from '@vue/server-renderer'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createSSRApp, h } from 'vue'
+import InternationalizationProvider from '../InternationalizationProvider/InternationalizationProvider.vue'
 import ProgressBar from './ProgressBar.vue'
 
 enableAutoUnmount(afterEach)
@@ -61,6 +62,15 @@ describe('progressBar', () => {
   it('shows value text when showValue is true', () => {
     const wrapper = renderProgressBar({ value: 75, showValue: true })
     expect(wrapper.get('.astryx-progress-bar-value').text()).toBe('75%')
+  })
+
+  it('writes the default value text as the provider locale writes a percentage', () => {
+    const wrapper = mount(InternationalizationProvider, {
+      props: { locale: 'tr' },
+      slots: { default: () => h(ProgressBar, { value: 45, label: 'Upload', showValue: true }) },
+    })
+    expect(wrapper.get('.astryx-progress-bar-value').text()).toBe('%45')
+    expect(wrapper.get('[role="progressbar"]').attributes('aria-valuetext')).toBe('%45')
   })
 
   it('uses custom valueText', () => {
