@@ -11,22 +11,27 @@
 ### v0.7.19
 
 - [ ] [`f9e98fe74`](https://github.com/meta/astryx/commit/f9e98fe74) [Component Audit] Skeleton: docs describe the pulse, and motion and contrast modes are checked in a real browser (#14200)
-- [ ] [`7d6b0c859`](https://github.com/meta/astryx/commit/7d6b0c859) test(core): a component a record declares a static render fails the server-safe check when it gains 'use client' (#14275)
-- [ ] [`8c5743ea3`](https://github.com/meta/astryx/commit/8c5743ea3) fix(press): in ClickableCard, SelectableCard, Item, TreeList and Token, a mouse or pen press on a nested control that does not run the container paints only the control (except the List Reorder handle) (#12231)
+- [x] [`7d6b0c859`](https://github.com/meta/astryx/commit/7d6b0c859) test(core): a component a record declares a static render fails the server-safe check when it gains 'use client' (#14275)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`8c5743ea3`](https://github.com/meta/astryx/commit/8c5743ea3) fix(press): in ClickableCard, SelectableCard, Item, TreeList and Token, a mouse or pen press on a nested control that does not run the container paints only the control (except the List Reorder handle) (#12231)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`4eaa15762`](https://github.com/meta/astryx/commit/4eaa15762) fix(Text): a multi-line clamp measures line centres, so most padded inline children no longer read as truncation (#14219)
-- [ ] [`b7ad68dfb`](https://github.com/meta/astryx/commit/b7ad68dfb) spec: Core loads statically outside the existing layer surfaces and Item's deprecated swipe loader (#14229)
+- [x] [`b7ad68dfb`](https://github.com/meta/astryx/commit/b7ad68dfb) spec: Core loads statically outside the existing layer surfaces and Item's deprecated swipe loader (#14229)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 
 ## build 构建插件（area:core）
 
 ### v0.7.19
 
-- [ ] [`8718522ef`](https://github.com/meta/astryx/commit/8718522ef) fix(build): isolate PostCSS caches per plugin instance (#14287)
+- [x] [`8718522ef`](https://github.com/meta/astryx/commit/8718522ef) fix(build): isolate PostCSS caches per plugin instance (#14287)
+  - 不适用：build 包只服务 StyleX，不移植（ADR 0001）、只改上游测试（自动初筛）
 
 ## 命令行搜索与更新（area:cli）
 
 ### v0.7.19
 
-- [ ] [`89ea65068`](https://github.com/meta/astryx/commit/89ea65068) test(cli): supply the Table Infinity measured-rows swizzle sample (#14325)
+- [x] [`89ea65068`](https://github.com/meta/astryx/commit/89ea65068) test(cli): supply the Table Infinity measured-rows swizzle sample (#14325)
+  - 不适用：只改上游测试（自动初筛）
 
 ## 命令行新增页面模板（area:cli）
 
@@ -38,11 +43,14 @@
 
 ### v0.7.19
 
-- [ ] [`0b316be27`](https://github.com/meta/astryx/commit/0b316be27) fix(RefreshControl): under Reduce Motion on a phone, a release cross-fades a list the copy can hold (up to 1,500 elements, no blank canvas) (#11087)
+- [x] [`0b316be27`](https://github.com/meta/astryx/commit/0b316be27) fix(RefreshControl): under Reduce Motion on a phone, a release cross-fades a list the copy can hold (up to 1,500 elements, no blank canvas) (#11087)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`8c5743ea3`](https://github.com/meta/astryx/commit/8c5743ea3) fix(press): in ClickableCard, SelectableCard, Item, TreeList and Token, a mouse or pen press on a nested control that does not run the container paints only the control (except the List Reorder handle) (#12231)
 - [ ] [`78c6ca5b2`](https://github.com/meta/astryx/commit/78c6ca5b2) fix(Item): a pointer press on an enabled delegated control that is itself a pressable surface paints the row once, in an enabled row that no swipe holds open (#14034)
-- [ ] [`d86d40953`](https://github.com/meta/astryx/commit/d86d40953) fix(SideNav): a mouse or pen press on a button in a row's actions, or on its expand toggle, paints only that control (#14303)
-- [ ] [`b7ad68dfb`](https://github.com/meta/astryx/commit/b7ad68dfb) spec: Core loads statically outside the existing layer surfaces and Item's deprecated swipe loader (#14229)
+- [x] [`d86d40953`](https://github.com/meta/astryx/commit/d86d40953) fix(SideNav): a mouse or pen press on a button in a row's actions, or on its expand toggle, paints only that control (#14303)
+  - 不适用：只改上游测试（自动初筛）
+- [x] [`b7ad68dfb`](https://github.com/meta/astryx/commit/b7ad68dfb) spec: Core loads statically outside the existing layer surfaces and Item's deprecated swipe loader (#14229)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 
 ## 状态反馈与加载（area:core）
 
@@ -55,7 +63,8 @@
 
 ### v0.7.19
 
-- [ ] [`08a1d5073`](https://github.com/meta/astryx/commit/08a1d5073) Define contextual non-text contrast review (#7766)
+- [x] [`08a1d5073`](https://github.com/meta/astryx/commit/08a1d5073) Define contextual non-text contrast review (#7766)
+  - 不适用：上游内部规范和架构文档、上游内部工具包（自动初筛）
 
 ## 交互逻辑常用函数（area:core）
 
@@ -67,10 +76,12 @@
 - [ ] [`0b316be27`](https://github.com/meta/astryx/commit/0b316be27) fix(RefreshControl): under Reduce Motion on a phone, a release cross-fades a list the copy can hold (up to 1,500 elements, no blank canvas) (#11087)
 - [ ] [`8c5743ea3`](https://github.com/meta/astryx/commit/8c5743ea3) fix(press): in ClickableCard, SelectableCard, Item, TreeList and Token, a mouse or pen press on a nested control that does not run the container paints only the control (except the List Reorder handle) (#12231)
 - [ ] [`3573999f8`](https://github.com/meta/astryx/commit/3573999f8) fix(motion): an animation keeps its layer until it retires or a waiting call holds its channel (#13646)
-- [ ] [`97b1d0097`](https://github.com/meta/astryx/commit/97b1d0097) fix(DropdownMenu): in the touch modes, once the menu has entered, a finger's or pen's tap outside it, and outside any closed shadow root that holds it, closes it, and no control beneath it in its document that acts on a click gets the tap (#12216)
+- [x] [`97b1d0097`](https://github.com/meta/astryx/commit/97b1d0097) fix(DropdownMenu): in the touch modes, once the menu has entered, a finger's or pen's tap outside it, and outside any closed shadow root that holds it, closes it, and no control beneath it in its document that acts on a click gets the tap (#12216)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`8894de4ce`](https://github.com/meta/astryx/commit/8894de4ce) perf(keyboard): the keyboard height no longer loads the selection lock (#14289)
 - [ ] [`78c6ca5b2`](https://github.com/meta/astryx/commit/78c6ca5b2) fix(Item): a pointer press on an enabled delegated control that is itself a pressable surface paints the row once, in an enabled row that no swipe holds open (#14034)
-- [ ] [`d86d40953`](https://github.com/meta/astryx/commit/d86d40953) fix(SideNav): a mouse or pen press on a button in a row's actions, or on its expand toggle, paints only that control (#14303)
+- [x] [`d86d40953`](https://github.com/meta/astryx/commit/d86d40953) fix(SideNav): a mouse or pen press on a button in a row's actions, or on its expand toggle, paints only that control (#14303)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 
 ## 实验包：对话类组件（area:lab）
 
@@ -97,13 +108,15 @@
 
 ### v0.7.19
 
-- [ ] [`d50e5a351`](https://github.com/meta/astryx/commit/d50e5a351) fix(List): a tap on a reorder handle no longer crashes the page in Android Chrome 133 (#14277)
+- [x] [`d50e5a351`](https://github.com/meta/astryx/commit/d50e5a351) fix(List): a tap on a reorder handle no longer crashes the page in Android Chrome 133 (#14277)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 
 ## 浮层图层运行时（area:core）
 
 ### v0.7.19
 
-- [ ] [`d50e5a351`](https://github.com/meta/astryx/commit/d50e5a351) fix(List): a tap on a reorder handle no longer crashes the page in Android Chrome 133 (#14277)
+- [x] [`d50e5a351`](https://github.com/meta/astryx/commit/d50e5a351) fix(List): a tap on a reorder handle no longer crashes the page in Android Chrome 133 (#14277)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`97b1d0097`](https://github.com/meta/astryx/commit/97b1d0097) fix(DropdownMenu): in the touch modes, once the menu has entered, a finger's or pen's tap outside it, and outside any closed shadow root that holds it, closes it, and no control beneath it in its document that acts on a click gets the tap (#12216)
 
 ## 布局与排版容器（area:core）
@@ -111,7 +124,8 @@
 ### v0.7.19
 
 - [ ] [`855cc07f6`](https://github.com/meta/astryx/commit/855cc07f6) perf(List): a List without an animatedLayout handle loads no row layout animation (#11608) (#11635)
-- [ ] [`7d6b0c859`](https://github.com/meta/astryx/commit/7d6b0c859) test(core): a component a record declares a static render fails the server-safe check when it gains 'use client' (#14275)
+- [x] [`7d6b0c859`](https://github.com/meta/astryx/commit/7d6b0c859) test(core): a component a record declares a static render fails the server-safe check when it gains 'use client' (#14275)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`8c5743ea3`](https://github.com/meta/astryx/commit/8c5743ea3) fix(press): in ClickableCard, SelectableCard, Item, TreeList and Token, a mouse or pen press on a nested control that does not run the container paints only the control (except the List Reorder handle) (#12231)
 - [ ] [`8f7c55813`](https://github.com/meta/astryx/commit/8f7c55813) [Component Audit] StackItem: fill, static and self-alignment are checked, and every doc set describes scrolling (#14313)
 
@@ -140,14 +154,16 @@
 
 ### v0.7.19
 
-- [ ] [`9342b0745`](https://github.com/meta/astryx/commit/9342b0745) spec(Tooltip): open question on letting presses pass through the surface (#14224)
+- [x] [`9342b0745`](https://github.com/meta/astryx/commit/9342b0745) spec(Tooltip): open question on letting presses pass through the surface (#14224)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`874232255`](https://github.com/meta/astryx/commit/874232255) spec(AST-017): a Lab-to-Core promotion removes the Lab copy with no alias (#14295)
 
 ## 发布与包说明（area:release）
 
 ### v0.7.19
 
-- [ ] [`874232255`](https://github.com/meta/astryx/commit/874232255) spec(AST-017): a Lab-to-Core promotion removes the Lab copy with no alias (#14295)
+- [x] [`874232255`](https://github.com/meta/astryx/commit/874232255) spec(AST-017): a Lab-to-Core promotion removes the Lab copy with no alias (#14295)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 
 ## 富文本编辑器（area:richtext）
 
@@ -172,20 +188,29 @@
 
 ### v0.7.19
 
-- [ ] [`8cdef4640`](https://github.com/meta/astryx/commit/8cdef4640) test(Table): the column timing proof warms up before each probe and takes 300 samples (#14280)
+- [x] [`8cdef4640`](https://github.com/meta/astryx/commit/8cdef4640) test(Table): the column timing proof warms up before each probe and takes 300 samples (#14280)
+  - 不适用：上游内部规范和架构文档、只改上游测试（自动初筛）
 - [ ] [`19c919437`](https://github.com/meta/astryx/commit/19c919437) feat(lab, TableInfinity): scroll geometry walks per-item sizes at a cost that never grows with the count (#14263)
 - [ ] [`af4b7de1d`](https://github.com/meta/astryx/commit/af4b7de1d) feat(lab, TableInfinity): rowHeight and columnWidth also take a function of the index (#14265)
-- [ ] [`b7ad68dfb`](https://github.com/meta/astryx/commit/b7ad68dfb) spec: Core loads statically outside the existing layer surfaces and Item's deprecated swipe loader (#14229)
-- [ ] [`8e8c50d98`](https://github.com/meta/astryx/commit/8e8c50d98) spec(Table): row windowing warns in development when a parent with no height makes it mount past its first window (#11010)
-- [ ] [`d55b8ad61`](https://github.com/meta/astryx/commit/d55b8ad61) spec(Table): a Table asked to window keeps its parent-sized box when it falls back (#11008)
+- [x] [`b7ad68dfb`](https://github.com/meta/astryx/commit/b7ad68dfb) spec: Core loads statically outside the existing layer surfaces and Item's deprecated swipe loader (#14229)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`8e8c50d98`](https://github.com/meta/astryx/commit/8e8c50d98) spec(Table): row windowing warns in development when a parent with no height makes it mount past its first window (#11010)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`d55b8ad61`](https://github.com/meta/astryx/commit/d55b8ad61) spec(Table): a Table asked to window keeps its parent-sized box when it falls back (#11008)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`730a9464f`](https://github.com/meta/astryx/commit/730a9464f) feat(lab, TableInfinity): a cache of measured row heights; each trim of the current source keeps the mounted rows plus at most 512 by default (#14266)
-- [ ] [`5f0157435`](https://github.com/meta/astryx/commit/5f0157435) spec(Table): flat tables can opt into an accessible grid plugin with row focus (#13992)
-- [ ] [`22cbbc34f`](https://github.com/meta/astryx/commit/22cbbc34f) spec(Table): single selection is its own plugin hook over the selection internals (#13993)
-- [ ] [`3a1427eed`](https://github.com/meta/astryx/commit/3a1427eed) docs(spec): Table shows column header groups above the column header row (#14014)
-- [ ] [`473c4ad6e`](https://github.com/meta/astryx/commit/473c4ad6e) spec(Table): loading, cell placeholder and row error fallbacks (#14004)
+- [x] [`5f0157435`](https://github.com/meta/astryx/commit/5f0157435) spec(Table): flat tables can opt into an accessible grid plugin with row focus (#13992)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`22cbbc34f`](https://github.com/meta/astryx/commit/22cbbc34f) spec(Table): single selection is its own plugin hook over the selection internals (#13993)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`3a1427eed`](https://github.com/meta/astryx/commit/3a1427eed) docs(spec): Table shows column header groups above the column header row (#14014)
+  - 不适用：上游内部规范和架构文档（自动初筛）
+- [x] [`473c4ad6e`](https://github.com/meta/astryx/commit/473c4ad6e) spec(Table): loading, cell placeholder and row error fallbacks (#14004)
+  - 不适用：上游内部规范和架构文档（自动初筛）
 - [ ] [`b9525d880`](https://github.com/meta/astryx/commit/b9525d880) feat(lab, TableInfinity): rows can take the height of a measured column (#14271)
 - [ ] [`fed62d5f0`](https://github.com/meta/astryx/commit/fed62d5f0) perf(lab, TableInfinity): a thumb drag that jumps mounts only the visible rows or columns on its axis, measured rows at their estimate (#14272)
-- [ ] [`bc5bc1af1`](https://github.com/meta/astryx/commit/bc5bc1af1) test(lab, TableInfinity): a story switches between fixed, per-index and measured sizes (#14273)
+- [x] [`bc5bc1af1`](https://github.com/meta/astryx/commit/bc5bc1af1) test(lab, TableInfinity): a story switches between fixed, per-index and measured sizes (#14273)
+  - 不适用：只改上游测试（自动初筛）
 
 ## 主题系统与设计变量（area:core）
 
@@ -198,18 +223,21 @@
 
 ### v0.7.19
 
-- [ ] [`08a1d5073`](https://github.com/meta/astryx/commit/08a1d5073) Define contextual non-text contrast review (#7766)
+- [x] [`08a1d5073`](https://github.com/meta/astryx/commit/08a1d5073) Define contextual non-text contrast review (#7766)
+  - 不适用：上游组件规范文档（自动初筛）
 
 ## 常用工具函数（area:core）
 
 ### v0.7.19
 
 - [ ] [`5a502128e`](https://github.com/meta/astryx/commit/5a502128e) refactor(Comments): Core's focus-swap hook takes a fallback target, and Comments drops its own hand-offs (#14285)
-- [ ] [`deabaff33`](https://github.com/meta/astryx/commit/deabaff33) test(core): the focus-return reveal spec closes only once a keyboard open has moved focus into the surface (#14301)
+- [x] [`deabaff33`](https://github.com/meta/astryx/commit/deabaff33) test(core): the focus-return reveal spec closes only once a keyboard open has moved focus into the surface (#14301)
+  - 不适用：只改上游测试（自动初筛）
 - [ ] [`8894de4ce`](https://github.com/meta/astryx/commit/8894de4ce) perf(keyboard): the keyboard height no longer loads the selection lock (#14289)
 
 ## vega 包（area:charts）
 
 ### v0.7.19
 
-- [ ] [`865078cb1`](https://github.com/meta/astryx/commit/865078cb1) feat(vega): theme Vega-Lite charts by default, with the charts package's palette (#4411)
+- [x] [`865078cb1`](https://github.com/meta/astryx/commit/865078cb1) feat(vega): theme Vega-Lite charts by default, with the charts package's palette (#4411)
+  - 不适用：上游内部规范和架构文档、vega 包暂不移植（ADR 0001）、只改上游测试（自动初筛）
