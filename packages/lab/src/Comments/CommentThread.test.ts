@@ -1,8 +1,11 @@
 import type { CommentThreadData, CommentUser } from './types.js'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import CommentThread from './CommentThread.vue'
+import ThreadSurface from './ThreadSurface.vue'
 import { unsavedDraftOf } from './useCommentThreadDismissal.js'
 
 const announce = vi.hoisted(() => vi.fn())
@@ -496,5 +499,27 @@ describe('commentThread dismissal', () => {
       replyDraft: '',
       editTarget: { comment: THREAD, value: 'Edited body' },
     })?.kind).toBe('edit')
+  })
+})
+
+describe('thread surface focus ring', () => {
+  it('clears the focus state when a focused toggle unmounts, so a remounted toggle shows no ring', async () => {
+    const wrapper = mount(ThreadSurface, {
+      props: { dividers: [], isFilled: true, isSelectable: true, isSelected: true, label: 'Thread', surface: 'section', threadId: 't1' },
+      attachTo: document.body,
+    })
+    const surface = () => wrapper.get('[data-thread-id="t1"]')
+    ;(wrapper.get('button[aria-label="Thread"]').element as HTMLElement).focus()
+    await nextTick()
+    expect(surface().attributes('data-focused')).toBe('true')
+
+    await wrapper.setProps({ isSelectable: false })
+    await wrapper.setProps({ isSelectable: true })
+    expect(surface().attributes('data-focused')).toBeUndefined()
+  })
+
+  it('puts the focus ring after the forced-colors selection outline', () => {
+    const css = readFileSync(resolve(__dirname, '../../styles/comment-thread.css'), 'utf8')
+    expect(css.indexOf('.astryx-thread-surface[data-focused=\'true\']')).toBeGreaterThan(css.indexOf('.astryx-thread-surface[data-filled=\'true\'] {\n    outline-style'))
   })
 })

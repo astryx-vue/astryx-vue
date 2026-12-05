@@ -26,23 +26,24 @@ import { CommentPin } from '@astryx-vue/lab'
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | — | Required accessible action name and hover/focus tooltip. Include grouped, unread, or resolved context when it changes the action's meaning, for example “Open 4 grouped annotations from Ada and Lin, 2 unread”. |
-| `participants` | `readonly [CommentPinParticipant, ...CommentPinParticipant[]]` | — | Non-empty ordered participants, lead first. A single pin renders the first. A grouped pin renders distinct IDs as an `AvatarGroup` of at most three circles: every participant when three or fewer are distinct, otherwise the first two plus an ellipsis overflow circle. Pass every distinct participant so the overflow appears only when more than three people participate. Each record has `id`, `name`, and optional `avatarSrc`. |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'sm'` | Pin height on the element-size scale: `sm` 28px, `md` 32px, `lg` 36px, with 22px, 24px, and 28px participant circles. |
+| `label` | `string` | — | Required accessible action name and hover/focus tooltip. Include grouped or unread context when it changes the action's meaning, for example “Open 4 grouped annotations from Ada and Lin, 2 unread”. |
+| `participants` | `readonly [CommentUser, ...CommentUser[]]` | — | Non-empty ordered participants, lead first. A single pin renders the first. A grouped pin renders distinct IDs as an `AvatarGroup` of at most three circles: every participant when three or fewer are distinct, otherwise the first two plus an ellipsis overflow circle. Pass every distinct participant so the overflow appears only when more than three people participate. The pin reads each person's `id`, `name`, and optional `src`: the same `CommentUser` records the Comments family takes. |
+| `size` | `ElementSize` (`'sm' \| 'md' \| 'lg'`) | `'sm'` | Pin height on the element-size scale: `sm` 28px, `md` 32px, `lg` 36px, with 22px, 24px, and 28px participant circles. |
 | `threadCount` | `number` | `1` | Total number of threads represented by this marker. Values above one use the grouped presentation and show the exact total. Invalid values fall back to 1. |
 | `unreadCount` | `number` | `0` | Number of represented threads with unread activity, capped to `threadCount`. When above zero, an accent status dot appears at the end of the pin. It is not a second number. Invalid values are ignored. |
-| `isSelected` | `boolean` | `false` | Whether this pin is the currently selected annotation target. |
-| `isDimmed` | `boolean` | `false` | Whether another pin is selected in the host. Dims this pin without disabling it, so it remains available to switch selection. |
-| `isResolved` | `boolean` | `false` | Whether every thread represented by this pin is resolved. A resolved pin renders nothing unless it is selected, so resolved discussion leaves the content while a thread the reader opened keeps its anchor. |
+| `isSelected` | `boolean` | Uncontrolled | Whether this pin is the selected annotation target, bound with `v-model:isSelected`. Leave it unbound and the pin keeps its own selection. |
+| `defaultIsSelected` | `boolean` | `false` | Whether the pin starts selected while `isSelected` stays unbound. |
 | `isDisabled` | `boolean` | `false` | Whether activation is unavailable. Disabled pins stay focusable with `aria-disabled="true"` rather than the native `disabled` attribute, so focus is not lost if the pin becomes disabled while focused. |
 
-`CommentPinParticipant` is `{ id: string, name: string, avatarSrc?: string }`.
+The pin never removes itself: the host decides which pins render, and stops rendering the ones it hides, such as pins whose threads are all resolved. When the host removes a pin that holds focus, it moves focus to the thread the pin opened or to the content the pin annotated.
 
 ## Events
 
 | Name | Payload | Description |
 | --- | --- | --- |
 | `click` | `event: MouseEvent` | The pin was activated. Not emitted when the pin is disabled; the click also does not reach a clickable ancestor. |
+| `selectedChange` | `isSelected: boolean` | Activation (a click, Enter, or Space) requests the opposite selection, after `click`. Not emitted when the pin is disabled. |
+| `update:isSelected` | `isSelected: boolean` | Supports `v-model:isSelected`. |
 
 ## Placement
 

@@ -1,2 +1,2 @@
 export { default as CommentPin } from './CommentPin.vue'
-export type { CommentPinEmits, CommentPinParticipant, CommentPinProps, CommentPinSize } from './types.js'
+export type { CommentPinEmits, CommentPinProps } from './types.js'

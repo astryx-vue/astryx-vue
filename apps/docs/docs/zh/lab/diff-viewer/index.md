@@ -29,9 +29,9 @@ import { createDiffFile, DiffViewer, parseUnifiedDiff } from '@astryx-vue/lab'
 | `hasLineNumbers` | `boolean` | `true` | 显示旧文件和新文件的行号列。 |
 | `isWrapped` | `boolean` | `false` | 长行换行，而不是横向滚动。 |
 | `inlineHighlight` | `'word' \| 'char' \| 'none'` | `'word'` | 成对删除/新增行内按词或按字符高亮变化。 |
-| `isCollapsible` | `boolean` | `true` | 让文件头成为可折叠开关；需要文件路径来命名控件。 |
-| `isCollapsed` | `boolean` | 非受控 | 受控的折叠状态。 |
-| `defaultIsCollapsed` | `boolean` | `false` | 非受控时的初始折叠状态。 |
+| `collapsible` | `boolean` | `true` | 让文件头成为可折叠开关，配置方式和 Banner、Collapsible 一样；需要文件路径来命名控件。`false` 时代码块一直显示，路径是普通文字。 |
+| `isOpen` | `boolean` | 非受控 | 受控的展开状态，用 `v-model:isOpen` 绑定。 |
+| `defaultIsOpen` | `boolean` | `true` | 没绑定 `isOpen` 时的初始展开状态。 |
 | `maxHeight` | `number \| string` | `undefined` | 代码区最大高度，超出后滚动。 |
 | `syntaxTheme` | `SyntaxThemeDefinition` | `undefined` | 只给这个实例使用的语法主题。 |
 | `label` | `string` | `'Diff'` | 没有文件路径时，代码区的无障碍名称。 |
@@ -41,8 +41,8 @@ import { createDiffFile, DiffViewer, parseUnifiedDiff } from '@astryx-vue/lab'
 
 | 名称 | 参数 | 说明 |
 | --- | --- | --- |
-| `collapsedChange` | `(isCollapsed: boolean)` | 文件头折叠状态变化。 |
-| `update:isCollapsed` | `(isCollapsed: boolean)` | 支持 `v-model:isCollapsed`。 |
+| `openChange` | `(isOpen: boolean)` | 文件头开关被切换，参数是要变成的展开状态。 |
+| `update:isOpen` | `(isOpen: boolean)` | 支持 `v-model:isOpen`。 |
 | `lineNumberClick` | `(ref: DiffViewerLineRef, event: MouseEvent)` | 行号被点击。只有行锚点一侧的数字是按钮。 |
 
 ## 插槽
