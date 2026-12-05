@@ -18,8 +18,9 @@ function coarseBlocks(css: string): string {
     let depth = 0
     let end = start
     for (let i = css.indexOf('{', start); i < css.length; i += 1) {
-      if (css[i] === '{')
+      if (css[i] === '{') {
         depth += 1
+      }
       else if (css[i] === '}' && --depth === 0) {
         end = i
         break
@@ -42,9 +43,9 @@ function declaration(css: string, selector: string, property: string): string | 
 /** 只认 px、rem（16px）、四则运算和这里用到的变量。 */
 function px(expression: string, vars: Record<string, string>): number {
   const resolved = expression.replace(/var\((--[\w-]+)(?:,[^)]*)?\)/g, (_, name: string) => `(${vars[name] ?? '0px'})`)
-  const js = resolved.replace(/calc\(/g, '(').replace(/(\d*\.?\d+)rem/g, '($1*16)').replace(/(\d*\.?\d+)px/g, '$1')
+  const js = resolved.replace(/calc\(/g, '(').replace(/(\d+(?:\.\d+)?)rem/g, '($1*16)').replace(/(\d+(?:\.\d+)?)px/g, '$1')
   // eslint-disable-next-line no-new-func
-  return Function(`return (${js})`)() as number
+  return new Function(`return (${js})`)() as number
 }
 
 describe('listInput start handle under a coarse pointer', () => {
@@ -60,7 +61,7 @@ describe('listInput start handle under a coarse pointer', () => {
     const guard = declaration(coarseBlocks(coreReorderCss), '.astryx-list-reorder-handle', '--_reorder-edge-guard')!
       .replace(/^max\(0px,\s*/, '')
       .replace(/\)$/, '')
-    const before = px(guard, { '--astryx-item-inset-inline': px(inset!, vars).toString() + 'px' })
+    const before = px(guard, { '--astryx-item-inset-inline': `${px(inset!, vars)}px` })
     const track = px(vars['--_list-input-handle-room'], vars)
     const after = track - 16 - before
     expect(before).toBeGreaterThan(0)
