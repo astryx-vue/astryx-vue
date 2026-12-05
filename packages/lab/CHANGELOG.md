@@ -1,5 +1,12 @@
 # @astryx-vue/lab
 
+## 0.18.10
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @astryx-vue/core@0.50.0
+
 ## 0.18.9
 
 ### Patch Changes

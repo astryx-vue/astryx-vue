@@ -1,5 +1,16 @@
 # @astryx-vue/richtext
 
+## 0.50.0
+
+### Minor Changes
+
+- [#727](https://github.com/astryx-vue/astryx-vue/pull/727) [`f92ad39`](https://github.com/astryx-vue/astryx-vue/commit/f92ad39bd98f896a06d0e294806992d838cb1ccc) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - RichTextView 的模板 ref 新增 `element`，指向视图根元素；之后换上的值用了未注册的节点时，显示 `errorFallback` 并触发 `parseError`，不再报错。
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @astryx-vue/core@0.50.0
+
 ## 0.49.1
 
 ### Patch Changes
