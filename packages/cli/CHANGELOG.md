@@ -1,5 +1,11 @@
 # @astryx-vue/cli
 
+## 0.9.23
+
+### Patch Changes
+
+- [#718](https://github.com/astryx-vue/astryx-vue/pull/718) [`68b5ef8`](https://github.com/astryx-vue/astryx-vue/commit/68b5ef8e31def6e89fd99a8222433011887923f9) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 勾选与开关跟进上游 v0.7.18：滑块的文字值按最长的值留宽、范围值走语言文案，禁用的滑块和整组禁用的单选项都留在 Tab 顺序里；分段控件随大字号长高、禁用时不运行调用方的事件处理，挂载时不量布局；开关挂载时不读计算样式，主题减少动效时开关直接到位。
+
 ## 0.9.22
 
 ### Patch Changes
