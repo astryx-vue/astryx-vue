@@ -130,4 +130,10 @@
       transition-duration: 0s;
     }
   }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-clickable-card::after,
+  :where([data-astryx-reduced-motion]) .astryx-selectable-card {
+    transition-duration: 0s;
+  }
 }

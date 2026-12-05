@@ -386,6 +386,13 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  @media (pointer: coarse) {
+    :where([data-astryx-reduced-motion]) .astryx-nav-disclosure__panel.astryx-top-nav-mega__panel {
+      animation: astryx-top-nav-mega-fade-in var(--_astryx-reduced-motion-fade-duration, 200ms) var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1)) both;
+    }
+  }
+
   .astryx-top-nav-mega__layout {
     display: flex;
     align-items: stretch;

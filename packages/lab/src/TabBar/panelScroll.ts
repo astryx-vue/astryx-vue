@@ -6,7 +6,7 @@
  */
 
 import type { LogicalAxisMapping } from '@astryx-vue/core/internal/touch'
-import { measureLogicalScrollAxis } from '@astryx-vue/core/internal/touch'
+import { measureLogicalScrollAxis, reducesMotion } from '@astryx-vue/core/internal/touch'
 
 /** core 逻辑滚动判断里的竖直轴：横排时块方向就是竖直方向。 */
 const VERTICAL: LogicalAxisMapping = {
@@ -39,6 +39,5 @@ export function scrollPanelToTop(document: Document, panelId: string | undefined
   const area = panel == null ? null : panelScrollArea(panel)
   if (area == null || area.scrollTop === 0)
     return
-  const isReduced = document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-  area.scrollTo({ top: 0, behavior: isReduced ? 'instant' : 'smooth' })
+  area.scrollTo({ top: 0, behavior: reducesMotion(area) ? 'instant' : 'smooth' })
 }

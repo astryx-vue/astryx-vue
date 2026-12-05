@@ -82,6 +82,11 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-video-player__bar {
+    transition-duration: 0s;
+  }
+
   /* 私有变量把控件条的指针状态带给时间轴的标记按钮，那些按钮自己设了 pointer-events。 */
   .astryx-video-player__bar[data-visible='false'] {
     opacity: 0;

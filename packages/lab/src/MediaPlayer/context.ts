@@ -1,7 +1,7 @@
 import type { ComputedRef, InjectionKey, Ref, ShallowRef } from 'vue'
 import type { MediaStore } from './mediaStore.js'
 import type { MediaPlayerActions, MediaPlayerState } from './types.js'
-import { useMediaQuery } from '@astryx-vue/core'
+import { useReducesMotion } from '@astryx-vue/core/internal/touch'
 import { computed, inject, shallowRef, watch } from 'vue'
 
 /** 让控件在播放时保持显示的原因。 */
@@ -79,7 +79,7 @@ export function useMediaPlaybackTime(): ComputedRef<number> {
   const isAdvancing = computed(() => !state.value.isPaused && !state.value.isEnded && !state.value.isWaiting)
   const duration = computed(() => state.value.duration)
   const playbackRate = computed(() => state.value.playbackRate)
-  const isReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const isReducedMotion = useReducesMotion()
   // 平滑后的时间，以及它从哪个报告时间长出来。新的报告时间（比如跳转后）立刻生效。
   const smooth = shallowRef({ from: currentTime.value, time: currentTime.value })
 

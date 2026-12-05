@@ -2,6 +2,7 @@ import type { FrameClock, SpringMotion } from './snapPagingMotion.js'
 import type { HeldRowListener, SnapPagingAttachment, SnapPagingOptions, SnapTarget } from './snapPagingValue.js'
 import { getGestureHost } from '../../gestures/GestureHost'
 import { PanGestureRecognizer } from '../../gestures/PanGestureRecognizer'
+import { reducesMotion } from '../../motion/reducedMotionMark'
 import { paging } from '../../motion/uikit/paging'
 import { lockSelection, locksSelectionFor } from '../../utils/selectionLock'
 import { observeResize } from '../../utils/sharedResizeObserver'
@@ -9,12 +10,6 @@ import { SettleCatcher } from './snapPagingCatcher.js'
 import { browserClock, nearestIndex, pickPage, springTo, viewPages } from './snapPagingMotion.js'
 import { followSkippedStops } from './snapPagingSkip.js'
 import { createSnapTrack } from './snapPagingTrack.js'
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined'
-    && typeof window.matchMedia === 'function'
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
 
 /**
  * 把吸附分页挂到滚动行上。拖动走手势引擎：一个横向的拖动识别器接手指、触控笔和
@@ -77,7 +72,7 @@ export function attachPaging(
     motion?.stop()
     motion = null
     isReleaseSettle = fromRelease
-    if (prefersReducedMotion()) {
+    if (reducesMotion(element)) {
       track.place(target)
       finish()
       return

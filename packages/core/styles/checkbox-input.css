@@ -83,6 +83,11 @@
     .astryx-checkbox-spinner { animation: none; }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-checkbox-spinner {
+    animation: none;
+  }
+
   @media (forced-colors: active) {
     .astryx-checkbox-native:focus-visible + .astryx-checkbox-indicator { outline-color: Highlight; }
   }

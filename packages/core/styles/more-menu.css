@@ -382,14 +382,40 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-more-menu__layer--inline.astryx-more-menu-enter-active,
+  :where([data-astryx-reduced-motion]) .astryx-more-menu-leave-active,
+  :where([data-astryx-reduced-motion]) .astryx-more-menu-sheet-enter-active,
+  :where([data-astryx-reduced-motion]) .astryx-more-menu-sheet-leave-active,
+  :where([data-astryx-reduced-motion]) .astryx-more-menu__sheet,
+  :where([data-astryx-reduced-motion]) .astryx-more-menu__item {
+    transition: none;
+  }
+
   @media (prefers-reduced-motion: reduce) and (not (pointer: coarse)) {
     .astryx-more-menu__layer[data-placement] {
       animation: none;
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  @media (not (pointer: coarse)) {
+    :where([data-astryx-reduced-motion]) .astryx-more-menu__layer[data-placement] {
+      animation: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) and (pointer: coarse) {
     .astryx-more-menu__layer[data-placement] {
+      animation-name: astryx-layer-fade-in;
+      animation-duration: var(--_astryx-reduced-motion-fade-duration, 200ms);
+      animation-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1));
+    }
+  }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  @media (pointer: coarse) {
+    :where([data-astryx-reduced-motion]) .astryx-more-menu__layer[data-placement] {
       animation-name: astryx-layer-fade-in;
       animation-duration: var(--_astryx-reduced-motion-fade-duration, 200ms);
       animation-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1));

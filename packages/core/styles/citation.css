@@ -107,4 +107,9 @@
       transition: none;
     }
   }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-citation {
+    transition: none;
+  }
 }
