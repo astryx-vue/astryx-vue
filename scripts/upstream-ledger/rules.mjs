@@ -153,6 +153,7 @@ export const COMPONENT_SPEC_EXTRA_NODES = {
   ChartSwatch: ['F2b'],
   ChartTooltip: ['F2b'],
   RichTextEditorToolbar: ['F1b'],
+  VegaChart: ['F5'],
 }
 
 /** 组件规范按目录名查节点：先查 core，再查 lab 孵化转正，最后查 lab，都查不到再看补充表。 */
@@ -222,7 +223,7 @@ export const KNOWLEDGE_DOC_NODES = {
     D5: ['template-authoring'],
   }),
   design: invert({
-    B1: ['color-emphasis', 'control-rhythm', 'elevation-hierarchy', 'mobile-typography', 'motion', 'shape-relationships', 'spatial-hierarchy', 'typography-hierarchy'],
+    B1: ['color-emphasis', 'control-rhythm', 'elevation-hierarchy', 'mobile-typography', 'motion', 'non-text-contrast', 'shape-relationships', 'spatial-hierarchy', 'typography-hierarchy'],
     B3: ['user-states', 'reduced-motion'],
     B5: ['iconography', 'bidirectionality'],
     C10: ['agentic-states'],
@@ -381,7 +382,7 @@ export const RULES = [
   to('lab-status-announcement', /^packages\/lab\/src\/(?:LoadingMessage|useStatusAnnouncement)[^/]*$/, ['C15'], 'lab 里的加载播报通道（Spinner 独立加载时用），归 C15'),
   to('lab-emoji-script', /^packages\/lab\/scripts\/generate-emoji-data\.mjs$/, ['F3e']),
   to('lab-drawer-blocks', /^packages\/lab\/blocks\/Drawer/, ['F3c']),
-  to('lab-package', /^packages\/lab\/(?:blocks\/|README\.md$|astryx\.integration\.mjs$|src\/index\.ts$|src\/__tests__\/)/, ['F3f'], 'lab 包级文件（入口、README、示例块、集成描述、包级测试）归 F3f'),
+  to('lab-package', /^packages\/lab\/(?:blocks\/|README\.md$|astryx\.integration\.mjs$|src\/index\.ts$|src\/__tests__\/|src\/promotedComponents\.test\.ts$|src\/privateAttributes\/)/, ['F3f'], 'lab 包级文件（入口、README、示例块、集成描述、包级测试、组件间约定的私有属性）归 F3f'),
   to('lab-internal', /^packages\/lab\/src\/internal\//, ['F3a'], 'lab 内部共享的移动端底部确认、触摸拖动收起搜索，就近归 F3a（MobilePowerSearch、MobileTokenizer）'),
   to('lab-reorder-styles', /^packages\/lab\/src\/reorderStyles\.ts$/, ['F3a'], 'lab 内部共享的拖拽排序样式，就近归 F3a（ListInput、TransferList）'),
   to('lab-promoted', /^packages\/lab\/src\/([^/]+)\//, lookup(LAB_PROMOTED_DIR_NODES), 'BottomSheet、Stepper 在 lab 孵化期的改动，归 core 对应节点 C8、C15'),
