@@ -11,6 +11,8 @@ export interface DropdownMenuFrameState {
   hasRegions: boolean
   isOpen: boolean
   isDrilled: boolean
+  /** 这次关闭缩回到触发器：浮层自己的 CSS 退场不播。 */
+  isShrinking: boolean
   hasOverflow: boolean
   regionFocus: boolean
   surfaceId: string
