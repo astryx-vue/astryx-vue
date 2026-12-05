@@ -14,7 +14,7 @@ import LayoutPanel from '../Layout/LayoutPanel.vue'
 import { useComponentMessages } from '../locale/context.js'
 import { layoutMessages } from '../locale/messages/layout.js'
 import { navMessages } from '../locale/messages/nav.js'
-import MobileNav from '../MobileNav/MobileNav.vue'
+import MobileNavDrawer from '../MobileNav/MobileNavDrawer.vue'
 import MobileNavToggle from '../MobileNav/MobileNavToggle.vue'
 import { sideNavShellKey } from '../SideNav/context.js'
 import SideNavRenderMode from '../SideNav/SideNavRenderMode.vue'
@@ -279,7 +279,7 @@ function onMainFocusOut(event: FocusEvent) {
       </div>
     </Layout>
     <slot v-if="hasCustomDrawer" name="mobileNav" />
-    <MobileNav
+    <MobileNavDrawer
       v-else-if="isBelow && mobileEnabled"
       :id="mobileNavId"
       v-model:is-open="open"
@@ -289,6 +289,6 @@ function onMainFocusOut(event: FocusEvent) {
       <SideNavRenderMode mode="drawer-content">
         <slot name="sideNav" />
       </SideNavRenderMode>
-    </MobileNav>
+    </MobileNavDrawer>
   </div>
 </template>

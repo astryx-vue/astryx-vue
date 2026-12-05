@@ -300,6 +300,17 @@
     transition: transform var(--astryx-duration-fast-max) var(--astryx-ease-standard);
   }
 
+  /* 减少动效时箭头直接转到位：系统设置，或主题对所有人减少动效。 */
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-top-nav-menu__chevron {
+      transition-duration: 0s;
+    }
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-top-nav-menu__chevron {
+    transition-duration: 0s;
+  }
+
   .astryx-top-nav-menu__chevron--open { transform: rotate(180deg); }
 
   .astryx-top-nav-menu--drawer,
