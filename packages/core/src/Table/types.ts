@@ -225,6 +225,25 @@ export interface TableVirtualizationContribution {
   columns?: () => { initialViewportWidth: number }
 }
 
+/**
+ * 内部扩展点，只给 @astryx-vue/lab 的 TableInfinity 用：表格只渲染调用方给的那一段行和列，
+ * 自己不滚动，位置、平移和滚动条都归外部的窗口。不写文档，不在兼容承诺里。
+ */
+export interface TableExternalWindow {
+  /** 窗口里第 `position` 列（从 0 计）格子的 `aria-colindex`，返回 `undefined` 时不写。 */
+  ariaColIndex: (position: number) => number | undefined
+  /** 写在 `<table>` 上的属性和样式，例如 `aria-colcount`、挂载列的总宽。 */
+  table?: { attrs?: Record<string, string | number | undefined>, style?: CSSProperties }
+  /** 写在表头行上的属性和样式。 */
+  headerRow?: { attrs?: Record<string, string | number | undefined>, style?: CSSProperties }
+  /** 窗口里第 `index` 行（从 0 计）的行内样式。 */
+  rowStyle?: (index: number) => CSSProperties | undefined
+  /** 代替默认滚动区的视口：裁掉窗口外的部分，不滚动。 */
+  viewport: { attrs?: Record<string, string | number | undefined>, style?: CSSProperties }
+  /** 包住视口的外框，参数渲染视口本身。 */
+  frame?: (viewport: () => VNodeChild) => VNodeChild
+}
+
 export interface TablePlugin<T extends Record<string, unknown> = Record<string, unknown>> {
   /** 见 `TableRowModel`。 */
   rowModel?: TableRowModel
@@ -257,6 +276,8 @@ export interface TablePlugin<T extends Record<string, unknown> = Record<string, 
   headerPatch?: (column: TableColumn<T>) => TableHeaderPatch | null
   /** 表格滚动容器挂上或卸下时调用，用来画固定列的滚动阴影。 */
   bindScrollRoot?: (element: HTMLElement | null) => void
+  /** 内部扩展点，见 `TableExternalWindow`。 */
+  unstable_externalWindow?: () => TableExternalWindow
 }
 
 export interface TableProps<T extends Record<string, unknown> = Record<string, unknown>> {

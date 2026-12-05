@@ -1,3 +1,5 @@
+// 只给 @astryx-vue/lab 的 TableInfinity 用的内部入口：不写进文档，不在兼容承诺里，跟着 core 的版本走（unstable_ 开头的几个）。
+export { calculateListWindow as unstable_calculateListWindow } from '../composables/internal/listWindow/listWindow.js'
 export { capitalize, cellText, generateColumns, paginateData, pixel, proportional, resolveColumnFloorWidths, resolveColumnWidths, sortRows } from './columnUtils.js'
 export {
   columnResizeDirectionSign,
@@ -96,3 +98,4 @@ export type {
   TableVerticalAlign,
   TableVirtualizationContribution,
 } from './types.js'
+export type { TableExternalWindow as unstable_TableExternalWindow } from './types.js'
