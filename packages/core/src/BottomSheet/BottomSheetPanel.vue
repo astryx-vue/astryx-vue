@@ -10,7 +10,7 @@ import { useMobileKeyboard } from '../keyboard/useMobileKeyboard.js'
 import { provideLayerDepth } from '../layer/layerDepth.js'
 import { resetLayerScopedContext } from '../layer/scopedProvide.js'
 import { provideLayoutContainer } from '../Layout/context.js'
-import { defaultPrefersReducedMotion } from '../motion/animator'
+import { reducesMotion } from '../motion/reducedMotion'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import { motionForPanelState } from './panelState.js'
 import { dragExitFade, playDragExit, resetDragExit, supportsWebAnimations } from './sheetDragExit.js'
@@ -79,8 +79,8 @@ useScrollbars(body)
 const isInteractive = computed(() => props.state === 'open')
 const isRetained = computed(() => props.state === 'retained')
 const motion = computed(() => motionForPanelState(props.state, props.retainedMotion))
-// 减弱动效时被替换的面板不往下对齐（那是位移），原地淡出。
-const retainedOffset = computed(() => isRetained.value && !defaultPrefersReducedMotion() ? props.alignmentOffset : 0)
+// 减弱动效时（系统设置，或主题对所有人减少动效）被替换的面板不往下对齐（那是位移），原地淡出。
+const retainedOffset = computed(() => isRetained.value && !reducesMotion(panel.value) ? props.alignmentOffset : 0)
 const attrs = useAttrs()
 const reserve = useSheetReserve(computed(() => props.state !== 'hidden'), () => isSizedByCaller(attrs))
 
@@ -132,11 +132,11 @@ const keyboard = useMobileKeyboard(panel, {
 dismissKeyboard = keyboard.dismiss
 
 // A finger's swipe close under reduced motion fades out where the finger left the sheet.
-const isCrossFade = computed(() => gestures.isDismissedByTouchDrag.value && defaultPrefersReducedMotion())
+const isCrossFade = computed(() => gestures.isDismissedByTouchDrag.value && reducesMotion(panel.value))
 // A finger's swipe close plays the dismiss spring from the release speed.
 const playedDragExit = computed(() => {
   const exit = gestures.dragExit.value
-  return exit != null && !isCrossFade.value && !defaultPrefersReducedMotion() && supportsWebAnimations() ? exit : null
+  return exit != null && !isCrossFade.value && !reducesMotion(panel.value) && supportsWebAnimations() ? exit : null
 })
 // The close holds the drag's transform while its spring or its fade plays.
 const holdsDragClose = computed(() => gestures.dragExit.value != null && (playedDragExit.value != null || isCrossFade.value))

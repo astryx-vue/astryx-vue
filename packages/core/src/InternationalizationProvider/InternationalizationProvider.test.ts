@@ -38,6 +38,38 @@ describe('getLocaleDirection', () => {
     expect(getLocaleDirection('he')).toBe('rtl')
   })
 
+  it('reads the script a tag names, through the engine\'s text info', () => {
+    expect(getLocaleDirection('pa-Arab')).toBe('rtl')
+    expect(getLocaleDirection('az-Arab')).toBe('rtl')
+    expect(getLocaleDirection('ku-Latn')).toBe('ltr')
+  })
+
+  it('takes the likely script in an engine without Intl.Locale text info', () => {
+    const proto = Intl.Locale.prototype as unknown as Record<string, unknown>
+    const method = Object.getOwnPropertyDescriptor(proto, 'getTextInfo')
+    const accessor = Object.getOwnPropertyDescriptor(proto, 'textInfo')
+    Object.defineProperty(proto, 'getTextInfo', { configurable: true, value: undefined })
+    Object.defineProperty(proto, 'textInfo', { configurable: true, get: () => undefined })
+    try {
+      expect(getLocaleDirection('ar-SA')).toBe('rtl')
+      expect(getLocaleDirection('he')).toBe('rtl')
+      expect(getLocaleDirection('ckb')).toBe('rtl')
+      expect(getLocaleDirection('pa-Arab')).toBe('rtl')
+      expect(getLocaleDirection('ku')).toBe('ltr')
+      expect(getLocaleDirection('en-US')).toBe('ltr')
+    }
+    finally {
+      if (method)
+        Object.defineProperty(proto, 'getTextInfo', method)
+      else
+        delete proto.getTextInfo
+      if (accessor)
+        Object.defineProperty(proto, 'textInfo', accessor)
+      else
+        delete proto.textInfo
+    }
+  })
+
   it('falls back to ltr for an unparseable tag', () => {
     expect(getLocaleDirection('')).toBe('ltr')
     expect(getLocaleDirection('not a tag')).toBe('ltr')

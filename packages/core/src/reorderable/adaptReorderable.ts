@@ -35,6 +35,8 @@ export function adaptReorderable<TKey extends string | number, TTo>(
   const adapted: ReorderableInternals = {
     options: {
       ...(options as unknown as ListReorderOptions),
+      // 转接出来的列表照原对象的列表摆放把手。
+      handle: options.handle ?? source.options.handle,
       startedBy: source.options.startedBy ?? source.options,
     },
     [REORDER_ENGINE]: source[REORDER_ENGINE],

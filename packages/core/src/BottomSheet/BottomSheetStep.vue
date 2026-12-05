@@ -207,6 +207,9 @@ defineExpose({ element: computed(() => panel.value?.element ?? null) })
     :data-sheet-stack-depth="switcher.hasScrim() && isPresented && switcher.stackView.value.depth > 0 ? switcher.stackView.value.depth : undefined"
     :role="dialogRole"
     @cancel="switcher.onCancel"
+    @pointerdown.capture="switcher.onPointerDown"
+    @pointerup.capture="switcher.onPointerUp"
+    @pointercancel.capture="switcher.onPointerCancel"
     @click="switcher.onClick"
     @keydown="switcher.onKeydown"
   >

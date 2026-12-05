@@ -84,7 +84,9 @@ describe.each([
     vi.useFakeTimers()
     const wrapper = mountHeading(component)
 
+    // 浏览器进块时先来 pointerenter，再来落点上的 pointerover；侧栏标题按落点判断触发区。
     await wrapper.get('.astryx-nav-disclosure').trigger('pointerenter')
+    await wrapper.get(`.${block}__title`).trigger('pointerover')
     vi.advanceTimersByTime(150)
     await settle()
     const echo = panel()!.querySelector<HTMLElement>(`.${block}--echo`)!
@@ -116,6 +118,7 @@ describe('nav heading hover delay', () => {
     vi.useFakeTimers()
     const wrapper = mountHeading(SideNavHeading)
     await wrapper.get('.astryx-nav-disclosure').trigger('pointerenter')
+    await wrapper.get('.astryx-side-nav-heading__title').trigger('pointerover')
     vi.advanceTimersByTime(100)
     await settle()
     expect(panel()).toBeNull()

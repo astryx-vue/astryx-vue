@@ -65,12 +65,12 @@ describe('metadata list', () => {
     expect(wrapper.find('button').exists()).toBe(false)
   })
 
-  it('透传属性落在根元素上，组件自己管的 data-columns 优先', async () => {
+  it('透传属性落在根元素上（名字落在 dl 上），组件自己管的 data-columns 优先', async () => {
     const onClick = vi.fn()
     const wrapper = mount(MetadataList, {
       attrs: { 'aria-label': 'Details', 'id': 'details', 'data-testid': 'metadata', 'data-columns': 'x', 'onClick': onClick },
     })
-    expect(wrapper.attributes('aria-label')).toBe('Details')
+    expect(wrapper.get('dl').attributes('aria-label')).toBe('Details')
     expect(wrapper.attributes('id')).toBe('details')
     expect(wrapper.attributes('data-testid')).toBe('metadata')
     expect(wrapper.attributes('data-columns')).toBe('single')
@@ -135,5 +135,23 @@ describe('metadata list value wrapping', () => {
     expect(shared).not.toContain('word-break')
     const labels = css.slice(css.indexOf('.astryx-metadata-list__label,\n  .astryx-metadata-list__item-label {'))
     expect(labels.slice(0, labels.indexOf('}'))).toContain('word-break: break-word')
+  })
+})
+
+describe('metadataList naming', () => {
+  it('puts aria-label, aria-labelledby and aria-describedby on the dl, not the wrapper', () => {
+    const wrapper = mount(MetadataList, {
+      attrs: { 'aria-label': 'Order details', 'aria-labelledby': 'heading', 'aria-describedby': 'hint', 'data-testid': 'root' },
+      slots: { default: () => [] },
+    })
+    const dl = wrapper.get('dl')
+    expect(dl.attributes('aria-label')).toBe('Order details')
+    expect(dl.attributes('aria-labelledby')).toBe('heading')
+    expect(dl.attributes('aria-describedby')).toBe('hint')
+    const root = wrapper.get('.astryx-metadata-list')
+    expect(root.attributes('aria-label')).toBeUndefined()
+    expect(root.attributes('aria-labelledby')).toBeUndefined()
+    expect(root.attributes('aria-describedby')).toBeUndefined()
+    expect(root.attributes('data-testid')).toBe('root')
   })
 })

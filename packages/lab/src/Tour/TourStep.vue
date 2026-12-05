@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TargetRect, TourStepProps, TourStepSlots } from './types.js'
-import { Button, Heading, HStack, IconButton, Text, useDismiss, useLayer, useResolvedLayerTeleport, VStack } from '@astryx-vue/core'
+import { Button, Heading, HStack, IconButton, Text, tourMessages, useComponentMessages, useDismiss, useLayer, useResolvedLayerTeleport, VStack } from '@astryx-vue/core'
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, shallowRef, toValue, useId, useSlots, watch } from 'vue'
 import { TOUR_CONTEXT_KEY } from './context.js'
 import TourHighlight from './TourHighlight.vue'
@@ -13,6 +13,7 @@ const props = withDefaults(defineProps<TourStepProps>(), {
 })
 defineSlots<TourStepSlots>()
 const slots = useSlots()
+const messages = useComponentMessages({ tour: tourMessages })
 const tour = inject(TOUR_CONTEXT_KEY, null)
 const id = `astryx-tour-step-${useId()}`
 const headingId = `${id}-heading`
@@ -171,7 +172,7 @@ onBeforeUnmount(() => {
                 <slot />
               </Text>
             </VStack>
-            <IconButton class="astryx-tour-step__close" variant="ghost" size="sm" label="Close tour" @click="tour.onDismiss('close')">
+            <IconButton class="astryx-tour-step__close" variant="ghost" size="sm" :label="messages.tour.close" @click="tour.onDismiss('close')">
               <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
                 <path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
               </svg>
@@ -179,12 +180,12 @@ onBeforeUnmount(() => {
           </HStack>
           <HStack class="astryx-tour-step__footer" :gap="2" h-align="between">
             <Text v-if="tour.isStepCountShown.value && stepCount > 0" type="supporting" color="secondary">
-              {{ activeStepIndex + 1 }} of {{ stepCount }}
+              {{ messages.tour.stepCount(activeStepIndex + 1, stepCount) }}
             </Text>
             <span v-else />
             <HStack :gap="2">
-              <Button v-if="!isFirstStep" variant="ghost" size="sm" label="Back" @click="tour.onPrevious" />
-              <Button variant="primary" size="sm" :label="isLastStep ? 'Done' : 'Next'" @click="tour.onNext" />
+              <Button v-if="!isFirstStep" variant="ghost" size="sm" :label="messages.tour.back" @click="tour.onPrevious" />
+              <Button variant="primary" size="sm" :label="isLastStep ? messages.tour.done : messages.tour.next" @click="tour.onNext" />
             </HStack>
           </HStack>
         </div>

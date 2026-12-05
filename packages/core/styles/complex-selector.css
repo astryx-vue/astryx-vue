@@ -21,7 +21,7 @@
     margin: 0;
     padding-block: var(--astryx-spacing-2, 8px);
     padding-inline: var(--astryx-spacing-3, 12px);
-    border: var(--astryx-border-width, 1px) solid var(--astryx-input-border, #d4d4d4);
+    border: var(--astryx-border-width, 1px) solid var(--astryx-input-border, var(--astryx-color-border-control, light-dark(#848484, #777777)));
     border-radius: var(--astryx-radius-element, 0.625rem);
     background: var(--astryx-input-background, #fff);
     color: var(--astryx-color-text-primary, #171717);
@@ -153,5 +153,10 @@
     .astryx-complex-selector-chevron {
       transition: none;
     }
+  }
+
+  /* 主题对所有人减少动效时，箭头同样直接转到位。 */
+  :where([data-astryx-reduced-motion]) .astryx-complex-selector-chevron {
+    transition: none;
   }
 }

@@ -55,7 +55,7 @@ footer: false
         <td><code>reorderable</code></td>
         <td><code>Reorderable</code></td>
         <td>—</td>
-        <td>The object from <code>useReorderable</code> or <code>createReorderable</code>. With it, each <code>ListItem</code> with an <code>itemKey</code> that the object lets move ends with a reorder handle: hold then drag under a finger, drag under a mouse, or press it and use the arrow keys. Without it the list loads none of the reorder code.</td>
+        <td>The object from <code>useReorderable</code> or <code>createReorderable</code>. With it, each <code>ListItem</code> with an <code>itemKey</code> that the object lets move gets a reorder handle, at its end unless the object's <code>handle.placement</code> is <code>'start'</code>: hold then drag under a finger, drag under a mouse, or press it and use the arrow keys. With <code>handle.revealBehavior</code> <code>'adaptive'</code> it shows while the row is hovered or focused and hangs outside the row's text; the list takes that room from its container's padding. Without it the list loads none of the reorder code.</td>
       </tr>
       <tr>
         <td><code>start</code></td>

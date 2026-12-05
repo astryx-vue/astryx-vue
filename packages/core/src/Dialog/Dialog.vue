@@ -315,6 +315,8 @@ onBeforeUnmount(() => {
     :aria-labelledby="resolvedLabelledBy()"
     :style="rootStyle"
     @pointerdown="backdropPress.onPointerDown"
+    @pointerup="backdropPress.onPointerUp"
+    @pointercancel="backdropPress.onPointerCancel"
     @click="backdropPress.onClick"
     @cancel="onCancel"
   >

@@ -6,6 +6,7 @@ import { hasSlotContent } from '../composables/internal/slotContent.js'
 import { useTouchHitArea } from '../composables/internal/useTouchHitArea.js'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
 import { readLayerScoped } from '../layer/scopedProvide.js'
+import { withholdCallerHandlers } from '../utils/disabledInteraction.js'
 import { cutTextAttrs } from '../utils/textDirection.js'
 import { segmentedControlContextKey } from './context.js'
 import '../../styles/cut-text.css'
@@ -75,9 +76,10 @@ const controlledAttrs = new Set([
   'type',
 ])
 
-const forwardedAttrs = computed(() => Object.fromEntries(
+// 禁用的分段除了聚焦和失焦，不运行调用方的处理函数。
+const forwardedAttrs = computed(() => withholdCallerHandlers(Object.fromEntries(
   Object.entries(attrs).filter(([key]) => !controlledAttrs.has(key)),
-))
+), isDisabled.value))
 
 // 粗指针下每个可用的分段朝 44px 长出一圈看不见的热区，停在和邻居间距的一半，分段自己的盒子不变。
 useTouchHitArea(element, () => !isDisabled.value)

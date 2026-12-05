@@ -13,8 +13,9 @@ footer: false
     <tbody>
       <tr><td><code>page</code></td><td><code>number</code></td><td><code>1</code></td><td>当前页码，从 1 开始。</td></tr>
       <tr><td><code>pageSize</code></td><td><code>number</code></td><td><code>10</code></td><td>每页条目数。</td></tr>
-      <tr><td><code>total</code></td><td><code>number</code></td><td><code>0</code></td><td>总条目数。</td></tr>
-      <tr><td><code>totalItems</code></td><td><code>number</code></td><td>—</td><td>总条目数，<code>total</code> 的原版名字。同时设置时优先于 <code>total</code> 和 <code>totalPages</code>。</td></tr>
+      <tr><td><code>total</code></td><td><code>number</code></td><td><code>0</code></td><td>总条目数。没给 <code>totalPages</code> 时用来算页数。</td></tr>
+      <tr><td><code>totalItems</code></td><td><code>number</code></td><td>—</td><td>总条目数，<code>total</code> 的原版名字，优先于 <code>total</code>。没给 <code>totalPages</code> 时用来算页数；两个都给时只用于显示总数。</td></tr>
+      <tr><td><code>totalPages</code></td><td><code>number</code></td><td>—</td><td>总页数。知道页数、不知道条目数时用，例如圆点。和 <code>totalItems</code>、<code>total</code> 同时给时，页数以它为准。</td></tr>
       <tr><td><code>label</code></td><td><code>string</code></td><td><code>Pagination</code> / <code>分页</code></td><td>导航区的无障碍名称。</td></tr>
       <tr><td><code>showSizeChanger</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否显示每页数量选择器。</td></tr>
       <tr><td><code>pageSizeOptions</code></td><td><code>number[]</code></td><td><code>[10, 20, 50, 100]</code></td><td>每页数量选项。</td></tr>

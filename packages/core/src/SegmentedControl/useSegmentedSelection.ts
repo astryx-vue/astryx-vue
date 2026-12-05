@@ -47,8 +47,13 @@ export function useSegmentedSelection(parts: SegmentedSelectionParts, options: S
   let tracking: SegmentedTracking | null = null
   const observed = new Map<Element, () => void>()
 
+  // observeResize reports each element once as it subscribes; that report
+  // comes before the browser lays the control out, so it is skipped and the
+  // lens waits for the observer's own first report.
+  let isSubscribing = false
   function onResize(): void {
-    motion.resized()
+    if (!isSubscribing)
+      motion.resized()
   }
 
   /** Every segment and the track: a segment that grows, wraps or loads a font moves the lens's box. */
@@ -61,9 +66,15 @@ export function useSegmentedSelection(parts: SegmentedSelectionParts, options: S
         observed.delete(element)
       }
     }
-    for (const element of elements) {
-      if (!observed.has(element))
-        observed.set(element, observeResize(element, onResize))
+    isSubscribing = true
+    try {
+      for (const element of elements) {
+        if (!observed.has(element))
+          observed.set(element, observeResize(element, onResize))
+      }
+    }
+    finally {
+      isSubscribing = false
     }
   }
 

@@ -46,6 +46,8 @@ interface MountOptions {
   fixed?: readonly string[]
   /** 不传 `reorderable`，只用旧的 `isReorderable` 写法。 */
   isLegacy?: boolean
+  /** 对象的 `handle` 选项。 */
+  handle?: { placement?: 'start' | 'end', revealBehavior?: 'always' | 'adaptive' }
 }
 
 function mountList(options: MountOptions = {}) {
@@ -55,7 +57,7 @@ function mountList(options: MountOptions = {}) {
     value.value = moveGuest(value.value, move.key, move.to)
   })
   const onChange = vi.fn()
-  const reorderable = createReorderable({ onReorder, isReorderable: key => !(options.fixed ?? []).includes(String(key)) })
+  const reorderable = createReorderable({ onReorder, isReorderable: key => !(options.fixed ?? []).includes(String(key)), handle: options.handle })
   const Harness = defineComponent({
     setup: () => () => h(ListComponent, {
       'label': 'Guests',
@@ -269,5 +271,49 @@ describe('listInput reorderable', () => {
     await settle()
     expect(document.querySelector('[data-astryx-list-reorder]')).toBeNull()
     expect(document.querySelector('.astryx-list-input')?.hasAttribute('data-reorderable')).toBe(false)
+  })
+
+  it('reveals its handles by default: the end handle shows with Remove, in Remove\'s cell', async () => {
+    mountList()
+    await settle()
+    const group = document.querySelector('.astryx-list-input')!
+    expect(group.getAttribute('data-handle-placement')).toBe('end')
+    expect(group.getAttribute('data-handle-reveal')).toBe('adaptive')
+  })
+
+  it('keeps Remove\'s cell shown when the end handle always shows', async () => {
+    mountList({ handle: { revealBehavior: 'always' } })
+    await settle()
+    const cell = handle('Reorder guest 1').parentElement!
+    expect(cell.classList.contains('astryx-list-input__control-cell')).toBe(true)
+    expect(cell.classList.contains('astryx-reveal__content--preserve')).toBe(false)
+  })
+
+  it('starts each record with its handle under placement start, before the first field, and a record without one keeps the column', async () => {
+    mountList({ handle: { placement: 'start' }, fixed: ['grace'] })
+    await settle()
+    const group = document.querySelector('.astryx-list-input')!
+    expect(group.getAttribute('data-handle-placement')).toBe('start')
+    const first = handle('Reorder guest 1')
+    expect(first.getAttribute('data-placement')).toBe('start')
+    expect(first.getAttribute('data-reveal')).toBe('adaptive')
+    expect(first.hasAttribute('data-hangs')).toBe(true)
+    const cellContent = first.parentElement!
+    expect(cellContent.getAttribute('data-handle-cell')).toBe('handle')
+    expect(cellContent.closest('[data-list-input-cell]')?.getAttribute('data-list-input-cell')).toBe('0')
+    expect(first.nextElementSibling?.tagName).toBe('INPUT')
+    const rows = [...list().querySelectorAll<HTMLElement>(':scope > li')]
+    expect(rows[1]!.querySelector('[data-handle-cell]')?.getAttribute('data-handle-cell')).toBe('empty')
+    // Remove's cell carries no handle.
+    expect(rows[0]!.querySelector('.astryx-list-input__control-cell [data-astryx-list-reorder]')).toBeNull()
+  })
+
+  it('focuses a record\'s first field past the handle that starts it', async () => {
+    mountList({ handle: { placement: 'start', revealBehavior: 'always' } })
+    await settle()
+    const add = [...document.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent?.includes('Add guest'))!
+    await click(add)
+    await settle()
+    expect(document.activeElement?.tagName).toBe('INPUT')
   })
 })

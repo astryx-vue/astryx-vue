@@ -9,6 +9,7 @@ footer: false
 import { Badge } from '@astryx-vue/core/Badge'
 import {
   tableColumnSettings,
+  tableCustomRow,
   tableExpansion,
   tableGridDividers,
   tableGrouped,
@@ -238,4 +239,11 @@ const filterPlugin = useTableFiltering(() => ({
   description="The mark at the start of a row is success, warning, error, or a dot with no signal."
   locale="en"
   title="Table — Row status"
+/>
+
+<DemoExample
+  :demo="tableCustomRow"
+  description="An orders table where a cancelled order renders as one full-width row with a message. The row holds a single TableCell that spans every column; the other orders keep one cell per column."
+  locale="en"
+  title="Table — Custom Row"
 />
