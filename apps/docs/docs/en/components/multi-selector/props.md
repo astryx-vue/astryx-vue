@@ -15,6 +15,7 @@ footer: false
       <tr><td><code>options</code></td><td><code>MultiSelectorOption[]</code></td><td>Required</td><td>Strings, option objects, dividers, or sections.</td></tr>
       <tr><td><code>label</code></td><td><code>string</code></td><td>Required</td><td>Field label.</td></tr>
       <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Hides the label visually while keeping it accessible. <code>labelHidden</code> is the older name; either one hides it.</td></tr>
+      <tr><td><code>labelTooltip</code></td><td><code>string</code></td><td>—</td><td>Tooltip text on an info icon at the end of the label. No effect inside an InputGroup (set the group's <code>labelTooltip</code>) or with the <code>trigger</code> slot, where MultiSelector renders no label of its own.</td></tr>
       <tr><td><code>placeholder</code></td><td><code>string</code></td><td><code>Select…</code> / <code>请选择</code></td><td>Placeholder when nothing is selected.</td></tr>
       <tr><td><code>searchable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Show a search field in the menu.</td></tr>
       <tr><td><code>selectAll</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Show a select-all row. Disabled options are skipped.</td></tr>
@@ -72,7 +73,7 @@ footer: false
       <tr><td><code>icon</code></td><td>—</td><td>Icon at the start of the trigger.</td></tr>
       <tr><td><code>option</code></td><td><code>{ option, selected, active }</code></td><td>Custom option.</td></tr>
       <tr><td><code>empty</code></td><td>—</td><td>Custom empty state.</td></tr>
-      <tr><td><code>trigger</code></td><td><code>{ id, onClick, onKeyDown, onFocus, aria-haspopup, aria-expanded, aria-controls, aria-busy, triggerRef }</code></td><td>Replaces the whole field and trigger with your own control (a glyph in a row, a chip, an icon button). Spread the bindings onto it and pass <code>triggerRef</code> as <code>:ref</code> so the list anchors to it. The field chrome (label, status, clear, spinner) is not rendered.</td></tr>
+      <tr><td><code>trigger</code></td><td><code>{ id, onClick, onKeyDown, onFocus, aria-haspopup, aria-expanded, aria-controls, aria-busy, triggerRef }; read-only: role, aria-label, aria-labelledby, aria-describedby, aria-readonly</code></td><td>Replaces the whole field and trigger with your own control (a glyph in a row, a chip, an icon button). Spread the bindings onto it and pass <code>triggerRef</code> as <code>:ref</code> so the list anchors to it. The field chrome (label, status, clear, spinner) is not rendered. While the field is read-only the control does not open, so the popup attributes are left out: it gets <code>role="combobox"</code>, <code>aria-readonly</code>, <code>aria-expanded="false"</code>, the field <code>label</code> as its name (unless <code>aria-label</code> or <code>aria-labelledby</code> is set on MultiSelector), and <code>aria-describedby</code> pointing at a hidden "Read only" text.</td></tr>
     </tbody>
   </table>
 </div>

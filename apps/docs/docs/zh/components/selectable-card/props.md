@@ -13,7 +13,7 @@ footer: false
       <tr><th>名称</th><th>类型</th><th>默认值</th><th>说明</th></tr>
     </thead>
     <tbody>
-      <tr><td><code>label</code></td><td><code>string</code></td><td>-</td><td>隐藏复选框的无障碍名称。</td></tr>
+      <tr><td><code>label</code></td><td><code>string</code></td><td>-</td><td>卡片复选框的无障碍名称。写卡片代表的那个选项：读屏会连同选中状态一起读出它。</td></tr>
       <tr><td><code>isSelected</code></td><td><code>boolean</code></td><td>-</td><td>是否选中。用 <code>v-model:isSelected</code> 绑定。</td></tr>
       <tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>卡片不再响应激活。</td></tr>
       <tr><td><code>variant</code></td><td><code>CardVariant</code></td><td><code>'default'</code></td><td>背景变体。选中后的描边用这个色相。</td></tr>

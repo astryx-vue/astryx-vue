@@ -70,6 +70,11 @@ describe('template paths', () => {
       if (isError(envelope)) {
         expect(envelope.code).toBe('ERR_PATH_TRAVERSAL')
         expect(envelope.error).toContain('outside the project root')
+        // It names the run-from-its-folder way the suggestions offer, and no
+        // longer says the page can only go inside the project.
+        expect(envelope.error).toContain('run the command from the destination\'s folder')
+        expect(envelope.error).toContain('only inside the folder the command runs in')
+        expect(envelope.error).not.toContain('only inside the project')
         const commands = (envelope.suggestions ?? []).map(item => item.name)
         expect(commands).toContain('astryx-vue template login-card src/pages/LoginCard.vue')
         expect(commands).toContain('astryx-vue template login-card')

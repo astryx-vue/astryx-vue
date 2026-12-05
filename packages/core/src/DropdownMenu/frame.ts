@@ -16,8 +16,10 @@ export interface DropdownMenuFrameState {
   surfaceId: string
   dialogId: string
   dialogLabel: string
+  menuRole: 'menu' | 'none'
   menuAriaLabel: string | undefined
   menuAriaLabelledBy: string | undefined
+  menuDir: 'ltr' | 'rtl' | undefined
   forwardedAttrs: Record<string, unknown>
   menuBindings: Record<string, any>
   surfaceClass: any

@@ -21,6 +21,8 @@ export interface PositionedLayerOptions {
   keepAnchorClear?: boolean
   /** 浮层盖在锚点原位上（见 `computeOverlapPosition`），不再放到锚点旁边。 */
   overlap?: Ref<boolean>
+  /** 盖在原位上时外扩的距离，px。不给或答 `undefined` 时用 `OVERLAP_OUTSET`。 */
+  overlapInset?: () => number | undefined
 }
 
 /**
@@ -61,7 +63,7 @@ export function usePositionedLayer(options: PositionedLayerOptions): PositionedL
       height: options.keepAnchorClear === true ? Math.max(layerEl.offsetHeight, layerEl.scrollHeight) : layerEl.offsetHeight,
     }
     if (options.overlap?.value === true) {
-      position.value = computeOverlapPosition(anchorRect, box, viewport, gutter.value)
+      position.value = computeOverlapPosition(anchorRect, box, viewport, gutter.value, options.overlapInset?.())
       return
     }
     const placed = computeLayerPosition(anchorRect, box, viewport, placement.value, alignment.value, gap, gutter.value)

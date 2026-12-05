@@ -95,6 +95,11 @@ export interface AsyncSource<T extends SearchableItem = SearchableItem> {
   error: ShallowRef<unknown>
   /** 当前的 items 和 status 是为哪个查询发出的请求得到的；请求还在防抖时它落后于 `query`。 */
   searchedQuery: Ref<string | null>
+  /**
+   * 当前 `items` 里的行是哪个查询的结果：有一份列表（含部分列表）到达时更新。
+   * 新查询的请求已发出、行还没到时，它仍是上一个查询。
+   */
+  itemsQuery: Ref<string | null>
   /** 忽略防抖，立刻再搜一次。 */
   reload: () => void
   cancel: () => void
@@ -136,6 +141,7 @@ export function useAsyncSource<T extends SearchableItem = SearchableItem>(
   const status = ref<AsyncSourceStatus>('idle')
   const error = shallowRef<unknown>(null)
   const searchedQuery = ref<string | null>(null)
+  const itemsQuery = ref<string | null>(null)
   let requestId = 0
   let timer: ReturnType<typeof setTimeout> | undefined
   let controller: AbortController | undefined
@@ -171,6 +177,7 @@ export function useAsyncSource<T extends SearchableItem = SearchableItem>(
           return
         shown = shown == null ? [...list] : appendAfterShown(shown, list)
         items.value = shown
+        itemsQuery.value = query
         error.value = null
       },
     }
@@ -195,6 +202,7 @@ export function useAsyncSource<T extends SearchableItem = SearchableItem>(
       else if (!isBootstrap && shown != null)
         resolved = shown
       items.value = resolved
+      itemsQuery.value = query
       error.value = null
       status.value = resolved.length === 0 ? 'empty' : 'ready'
     }
@@ -203,6 +211,7 @@ export function useAsyncSource<T extends SearchableItem = SearchableItem>(
       if (captured !== requestId || ac.signal.aborted || isAbortError(caught))
         return
       items.value = []
+      itemsQuery.value = query
       error.value = caught
       status.value = 'error'
     }
@@ -241,6 +250,7 @@ export function useAsyncSource<T extends SearchableItem = SearchableItem>(
     status,
     error,
     searchedQuery,
+    itemsQuery,
     reload: () => schedule(true),
     cancel,
   }

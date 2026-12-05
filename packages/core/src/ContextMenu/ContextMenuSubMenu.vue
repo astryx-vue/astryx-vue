@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import type { StyleValue } from 'vue'
+import type { MenuDirection } from '../DropdownMenu/menuDirection.js'
 import type { ContextMenuItemData, ContextMenuSubMenuEmits, ContextMenuSubMenuProps, ContextMenuSubMenuSlots } from './types.js'
 import { computed, inject, nextTick, provide, ref, useAttrs, useId, useSlots, useTemplateRef, watch } from 'vue'
 import { focusForLastInput } from '../composables/internal/focusReturn.js'
 import { keepDisabledRowUnfocused } from '../composables/internal/menuActivation.js'
 import { useDismiss } from '../composables/useDismiss.js'
 import { useOverflow } from '../composables/useOverflow.js'
+import MenuBackLabel from '../DropdownMenu/MenuBackLabel.vue'
+import { readMenuDirection, submenuCloseKey, submenuOpenKey } from '../DropdownMenu/menuDirection.js'
 import { useDropdownMenuMessages } from '../DropdownMenu/useDropdownMenuMessages.js'
 import { useSubmenuMode } from '../DropdownMenu/useSubmenuMode.js'
 import Icon from '../Icon/Icon.vue'
@@ -58,6 +61,12 @@ const backLabel = computed(() => {
 const row = useTemplateRef<HTMLElement>('row')
 const flyout = useTemplateRef<HTMLElement>('flyout')
 const isOpen = ref(false)
+// 飞出层挂在 body 上：打开时记下行的方向，写到它的 `dir` 上，也决定飞向哪一侧。
+const flyoutDir = ref<MenuDirection>()
+watch(isOpen, (open) => {
+  if (open)
+    flyoutDir.value = readMenuDirection(row.value)
+}, { flush: 'sync' })
 
 const flyoutId = `astryx-context-menu-submenu-${useId()}`
 const slots = useSlots()
@@ -95,7 +104,7 @@ const { position, teleportTarget } = usePositionedLayer({
   anchor: row,
   layer: flyout,
   isOpen: showsFlyout,
-  placement: computed(() => 'end' as const),
+  placement: computed(() => (flyoutDir.value === 'rtl' ? 'start' as const : 'end' as const)),
   alignment: computed(() => 'start' as const),
   gap: GAP,
 })
@@ -199,7 +208,7 @@ function close(focusRow: boolean): void {
 function onRowKeyDown(event: KeyboardEvent): void {
   if (props.isDisabled || isImeKeyEvent(event))
     return
-  if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowRight') {
+  if (event.key === 'Enter' || event.key === ' ' || event.key === submenuOpenKey(row.value)) {
     event.preventDefault()
     open(true)
     return
@@ -243,7 +252,7 @@ function onRowPointerMove(event: PointerEvent): void {
 function onFlyoutKeyDown(event: KeyboardEvent): void {
   if (isImeKeyEvent(event))
     return
-  if (event.key === 'ArrowLeft') {
+  if (event.key === submenuCloseKey(event.currentTarget as HTMLElement)) {
     event.preventDefault()
     close(true)
     return
@@ -341,7 +350,10 @@ watch(ancestorOpen, (visible) => {
       <LayerContentBoundary>
         <ContextMenuItem :has-close-on-select="false" :label="backLabel" @click="close(true)">
           <template #icon>
-            <Icon color="secondary" icon="chevronLeft" size="sm" />
+            <Icon class="astryx-menu-direction-mirror" color="secondary" icon="chevronLeft" size="sm" />
+          </template>
+          <template #label>
+            <MenuBackLabel :parent="menu?.menuLabel.value" />
           </template>
         </ContextMenuItem>
         <slot>
@@ -362,6 +374,7 @@ watch(ancestorOpen, (visible) => {
         :data-overflow="hasOverflow || undefined"
         :data-placement="position.placement"
         :data-size="size"
+        :dir="flyoutDir"
         role="menu"
         :style="flyoutStyle"
         tabindex="-1"
