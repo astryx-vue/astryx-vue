@@ -60,6 +60,8 @@ import '@astryx-vue/lab/lab.css'
 | [Stat](/en/lab/stat) | Key metrics and trends. |
 | [SVGIcon](/en/lab/svg-icon) | Multi-variant SVG icons with per-shape roles. |
 | [TabBar](/en/lab/tab-bar) | A phone app's bottom tab bar, with iOS 26's floating capsule and a selection lens that follows the finger. |
+| [useTableInfinityVirtualization](/en/lab/use-table-infinity-virtualization) | Scroll a read-only Table on both axes past browser layout limits, with fixed or per-item sizes. |
+| [useTableInfinityMeasuredRows](/en/lab/use-table-infinity-measured-rows) | Give each Table Infinity row the height its cell in one column renders at. |
 | [useTableServerPagination](/en/lab/use-table-server-pagination) | Page a Table through numbered server pages, with the controls and the loading state. |
 | [useTableRowExpansionDataSource](/en/lab/use-table-row-expansion-data-source) | Load a Table row's detail content when its panel opens. |
 | [useTableTreeDataSource](/en/lab/use-table-tree-data-source) | Load the children of a tree row when it expands. |

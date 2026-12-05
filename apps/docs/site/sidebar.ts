@@ -121,6 +121,8 @@ export function labSidebar(english: boolean): Sidebar {
         item('Stat', `${prefix}/lab/stat`),
         item('SVGIcon', `${prefix}/lab/svg-icon`),
         item('TabBar', `${prefix}/lab/tab-bar`),
+        item('useTableInfinityVirtualization', `${prefix}/lab/use-table-infinity-virtualization`),
+        item('useTableInfinityMeasuredRows', `${prefix}/lab/use-table-infinity-measured-rows`),
         item('useTableServerPagination', `${prefix}/lab/use-table-server-pagination`),
         item('useTableRowExpansionDataSource', `${prefix}/lab/use-table-row-expansion-data-source`),
         item('useTableTreeDataSource', `${prefix}/lab/use-table-tree-data-source`),

@@ -321,6 +321,16 @@ export type { TabBarEmits, TabBarIcon, TabBarItemProps, TabBarProps, TabBarSlots
 export { TabBarMoreList } from './TabBarMoreList/index.js'
 export type { TabBarMoreListEmits, TabBarMoreListProps, TabBarMoreListSlots } from './TabBarMoreList/index.js'
 
+export { useTableInfinityMeasuredRows, useTableInfinityVirtualization } from './TableInfinity/index.js'
+export type {
+  TableInfinityItemSize,
+  TableInfinityMeasuredRows,
+  TableInfinityOptions,
+  TableInfinityTableProps,
+  UseTableInfinityMeasuredRowsOptions,
+  UseTableInfinityVirtualizationResult,
+} from './TableInfinity/index.js'
+
 export { useTableRowExpansionDataSource } from './TableRowExpansionDataSource/index.js'
 export type {
   UseTableRowExpansionDataSourceConfig,
