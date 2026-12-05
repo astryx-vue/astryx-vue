@@ -47,7 +47,7 @@ footer: false
         <td><code>isAlwaysVisible</code></td>
         <td><code>boolean</code></td>
         <td><code>true</code></td>
-        <td>Keeps the grip visible at rest.</td>
+        <td>Keeps the grip visible at rest. When <code>false</code>, the grip shows only on hover, keyboard focus, and drag. Keep it <code>true</code> when the handle must be easy to find.</td>
       </tr>
       <tr>
         <td><code>pillPlacement</code></td>

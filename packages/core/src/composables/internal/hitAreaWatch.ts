@@ -11,7 +11,7 @@ import {
   sameInsets,
   screenScale,
 } from './hitArea.js'
-import { applyMutations, groupUnder, interactiveWithin, ungroup } from './hitAreaCandidates.js'
+import { applyMutations, groupUnder, interactiveWithin, takesTaps, ungroup, withFieldFrames } from './hitAreaCandidates.js'
 import { afterMotion, isPageScrolling, motionAbove, movingScopes, whenScrollIdle } from './hitAreaGate.js'
 
 /**
@@ -123,10 +123,10 @@ function interactiveElements(doc: Document): Set<Element> {
   return candidates
 }
 
-/** 读候选的矩形；挪着的祖先下面的元素不算邻居，它们的位置马上就变。 */
+/** 读候选的矩形，连同它们所在的输入外框；挪着的祖先下面的元素不算邻居，它们的位置马上就变。 */
 function readCandidates(doc: Document, scopes: readonly MovingScope[] = []): Candidate[] {
   const read: Candidate[] = []
-  for (const element of interactiveElements(doc)) {
+  for (const element of withFieldFrames(interactiveElements(doc), ownerOf)) {
     if (scopes.length === 0 || motionAbove(scopes, element).length === 0)
       read.push({ element, rect: plainRect(element) })
   }
@@ -141,7 +141,7 @@ function isOwn(element: Element, candidate: Element): boolean {
   return control != null && element.contains(control)
 }
 
-function measureOne(watch: Watch, all: ReadonlyArray<Candidate>): { target: HitRect, insets: HitInsets, neighbours: HitRect[] } {
+function measureOne(watch: Watch, all: ReadonlyArray<Candidate>): { target: HitRect, insets: HitInsets, neighbours: Candidate[] } {
   const target = plainRect(watch.element)
   const scale = screenScale(watch.element, target)
   // 两个各自最多长半个最小尺寸的目标，相距一个最小尺寸以内才可能碰上。
@@ -157,14 +157,13 @@ function measureOne(watch: Watch, all: ReadonlyArray<Candidate>): { target: HitR
       && rect.bottom > rect.top
       && rect.left < band.right && band.left < rect.right && rect.top < band.bottom && band.top < rect.bottom
       && !isOwn(watch.element, element))
-    .map(({ rect }) => rect)
   return {
     target,
     // 热区是控件自己盒子里的长度，所以用布局像素量：从小比例展开的层停稳后保留的是最终大小的热区。
     // 返回的矩形仍是屏幕像素，供触摸的距离判断用。
     insets: clampedHitInsets(
       inLayout(target, target, scale),
-      neighbours.map(rect => inLayout(rect, target, scale)),
+      neighbours.map(({ rect }) => inLayout(rect, target, scale)),
       MIN_TOUCH_TARGET,
       watch.growth?.(target, watch.element),
     ),
@@ -271,7 +270,8 @@ function checkTap(watch: Watch, at: { x: number, y: number }, click: Event | nul
     return
   const { target, neighbours } = measureOne(watch, readCandidates(doc, scopes))
   const own = distanceTo(target, at.x, at.y)
-  if (click == null || !neighbours.some(rect => distanceTo(rect, at.x, at.y) < own))
+  // 离得更近、而且点得到的邻居才吞掉这一下。
+  if (click == null || !neighbours.some(({ element, rect }) => distanceTo(rect, at.x, at.y) < own && takesTaps(element)))
     return
   click.preventDefault()
   click.stopPropagation()

@@ -11,7 +11,7 @@
     height: 24px;
     border-style: solid;
     border-width: var(--astryx-border-width, 1px);
-    border-color: var(--astryx-input-status-color, var(--astryx-color-border-emphasized, #d4d4d4));
+    border-color: var(--astryx-input-status-color, var(--astryx-color-border-control, light-dark(#848484, #777777)));
     border-radius: 50%;
     color: var(--astryx-color-accent, #262626);
     background: var(--astryx-color-background-surface, #fff);
@@ -71,7 +71,7 @@
 
   @media (hover: hover) {
     .astryx-indicator-scope:hover .astryx-radio-indicator[data-state='unchecked']:not([data-disabled='true']) {
-      border-color: color-mix(in srgb, var(--astryx-input-status-color, var(--astryx-color-border-emphasized, #d4d4d4)), var(--astryx-color-tint-hover, black) 20%);
+      border-color: color-mix(in srgb, var(--astryx-input-status-color, var(--astryx-color-border-control, light-dark(#848484, #777777))), var(--astryx-color-tint-hover, black) 20%);
       background-color: color-mix(in srgb, var(--astryx-color-background-surface, #fff), var(--astryx-color-tint-hover, black) 5%);
     }
 
@@ -83,6 +83,11 @@
 
   @media (prefers-reduced-motion: reduce) {
     .astryx-radio-indicator { transition: none; }
+  }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-radio-indicator {
+    transition: none;
   }
 
   @media (forced-colors: active) {

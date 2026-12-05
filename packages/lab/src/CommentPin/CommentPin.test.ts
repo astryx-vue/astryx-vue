@@ -1,4 +1,4 @@
-import type { CommentPinParticipant } from './types.js'
+import type { CommentUser } from '../Comments/types.js'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
@@ -6,11 +6,11 @@ import CommentPin from './CommentPin.vue'
 
 enableAutoUnmount(afterEach)
 
-const ADA: CommentPinParticipant = { id: 'ada', name: 'Ada Lovelace' }
-const LIN: CommentPinParticipant = { id: 'lin', name: 'Lin Chen' }
-const MIRA: CommentPinParticipant = { id: 'mira', name: 'Mira Patel' }
-const NOAH: CommentPinParticipant = { id: 'noah', name: 'Noah Williams' }
-const SAM: CommentPinParticipant = { id: 'sam', name: 'Sam Rivera' }
+const ADA: CommentUser = { id: 'ada', name: 'Ada Lovelace' }
+const LIN: CommentUser = { id: 'lin', name: 'Lin Chen' }
+const MIRA: CommentUser = { id: 'mira', name: 'Mira Patel' }
+const NOAH: CommentUser = { id: 'noah', name: 'Noah Williams' }
+const SAM: CommentUser = { id: 'sam', name: 'Sam Rivera' }
 
 const originalMatches = HTMLElement.prototype.matches
 const popoverOpenState = new WeakMap<HTMLElement, boolean>()
@@ -202,58 +202,82 @@ describe('commentPin', () => {
     expect(pinByName('Open annotation').hasAttribute('data-grouped')).toBe(false)
   })
 
-  it('reflects selected, resolved, and disabled state on the owning target', () => {
+  it('reflects selected and disabled state on the owning target', () => {
     mount(CommentPin, {
       props: {
-        label: 'Resolved selected annotation',
+        label: 'Selected annotation',
         participants: [ADA],
         isSelected: true,
-        isResolved: true,
         isDisabled: true,
       },
       attachTo: document.body,
     })
-    const marker = pinByName('Resolved selected annotation')
+    const marker = pinByName('Selected annotation')
     expect(marker.getAttribute('aria-pressed')).toBe('true')
     expect(marker.hasAttribute('disabled')).toBe(false)
     expect(marker.getAttribute('aria-disabled')).toBe('true')
     expect(marker.getAttribute('data-selected')).toBe('selected')
-    expect(marker.getAttribute('data-resolved')).toBe('resolved')
     expect(marker.getAttribute('data-disabled')).toBe('disabled')
+    expect(marker.hasAttribute('data-resolved')).toBe(false)
+    expect(marker.hasAttribute('data-dimmed')).toBe(false)
   })
 
-  it('renders nothing for a resolved pin unless it is selected', async () => {
+  it('keeps its own selection when isSelected is left out, after the click handler', async () => {
+    const calls: string[] = []
     const wrapper = mount(CommentPin, {
       props: {
-        label: 'Open resolved annotation from Ada',
+        label: 'Open annotation',
         participants: [ADA],
-        isResolved: true,
+        onClick: () => calls.push('click'),
+        onSelectedChange: (isSelected: boolean) => calls.push(`selected:${isSelected}`),
       },
       attachTo: document.body,
     })
-    expect(document.querySelector('.astryx-comment-pin')).toBeNull()
-    expect(document.querySelector('button')).toBeNull()
-    await wrapper.setProps({ isSelected: true })
-    await settle()
-    const pin = pinByName('Open resolved annotation from Ada')
-    expect(pin.getAttribute('data-resolved')).toBe('resolved')
-    expect(pin.getAttribute('data-selected')).toBe('selected')
+    const pin = pinByName('Open annotation')
+    expect(pin.getAttribute('aria-pressed')).toBe('false')
+    await wrapper.find('button').trigger('click')
+    expect(calls).toEqual(['click', 'selected:true'])
+    expect(pin.getAttribute('aria-pressed')).toBe('true')
+    await wrapper.find('button').trigger('click')
+    expect(calls.at(-1)).toBe('selected:false')
+    expect(pin.getAttribute('aria-pressed')).toBe('false')
   })
 
-  it('dims non-selected pins without disabling selection changes', async () => {
-    const wrapper = mount(CommentPin, {
-      props: {
-        label: 'Open another annotation',
-        participants: [LIN],
-        isDimmed: true,
-      },
+  it('starts selected from defaultIsSelected', () => {
+    mount(CommentPin, {
+      props: { label: 'Open annotation', participants: [ADA], defaultIsSelected: true },
       attachTo: document.body,
     })
-    const pin = pinByName('Open another annotation')
-    expect(pin.getAttribute('data-dimmed')).toBe('dimmed')
-    expect(pin.hasAttribute('disabled')).toBe(false)
+    expect(pinByName('Open annotation').getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('requests the opposite selection when controlled and waits for the owner', async () => {
+    const wrapper = mount(CommentPin, {
+      props: { label: 'Open annotation', participants: [ADA], isSelected: false },
+      attachTo: document.body,
+    })
     await wrapper.find('button').trigger('click')
-    expect(wrapper.emitted('click')).toHaveLength(1)
+    expect(wrapper.emitted('selectedChange')).toEqual([[true]])
+    expect(wrapper.emitted('update:isSelected')).toEqual([[true]])
+    expect(pinByName('Open annotation').getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('neither selects nor reports when disabled', async () => {
+    const wrapper = mount(CommentPin, {
+      props: { label: 'Open annotation', participants: [ADA], isDisabled: true },
+      attachTo: document.body,
+    })
+    await wrapper.find('button').trigger('click')
+    expect(wrapper.emitted('selectedChange')).toBeUndefined()
+    expect(pinByName('Open annotation').getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('reads a participant’s src, as Comments’ user records name it', () => {
+    mount(CommentPin, {
+      props: { label: 'Open annotation', participants: [{ id: 'ada', name: 'Ada Lovelace', src: '/ada.png' }] },
+      attachTo: document.body,
+    })
+    expect(document.querySelector('.astryx-comment-pin img')?.getAttribute('src')).toBe('/ada.png')
   })
 
   it('calls the forwarded click handler when enabled', async () => {
@@ -424,9 +448,11 @@ describe('commentPin', () => {
       expect(tooltip?.textContent).toContain('Open annotation from Ada')
       expect(tooltip?.style.display).toBe('none')
       marker.dispatchEvent(new Event('mouseenter'))
+      marker.dispatchEvent(new MouseEvent('mousemove'))
       vi.advanceTimersByTime(200)
       await nextTick()
-      expect(tooltip?.style.display).not.toBe('none')
+      // 气泡第一次显示时才挂上，替换掉同 id 的隐藏副本。
+      expect(document.getElementById(tooltip!.id)?.style.display).not.toBe('none')
     }
     finally {
       vi.useRealTimers()

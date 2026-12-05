@@ -4,12 +4,15 @@
  *   updates
  * @output `ReorderDrop`: the drop reports `onReorder({key, to})` once and
  *   waits for the commit that applies it. That commit glides the rows from
- *   their old places, the dropped row from where it was let go. An order the
- *   app keeps springs back. It also announces each move once it lands
+ *   their old places under every pointer, the dropped row from where it was
+ *   let go, riding above the rows it passes. An order the app keeps springs
+ *   back. It also announces each move once it lands
  * @position The fourth layer of the List reorder controller, over
  *   reorderDrag.ts
  */
 import type { DragSession, PendingAnnouncement, PendingDrop, PendingMove, RowRestore } from './reorderState.js'
+import { reducesMotion } from '../../motion/reducedMotion'
+import { reducedMotionCrossFade } from '../../motion/uikit/timing'
 import { animatorFor, isMoving, motionNow, motionOf, releaseMotion } from '../../utils/rowMotion.js'
 import { hideLine, layoutTop, MIN_MOVE_PX, sameOrder, settleAtRest, shownY } from './reorderDom.js'
 import { ReorderDrag } from './reorderDrag.js'
@@ -25,7 +28,7 @@ interface RebaseRow {
 }
 
 export abstract class ReorderDrop extends ReorderDrag {
-  protected drop(velocity: number): void {
+  protected drop(velocity: number, releasedAt?: number): void {
     const session = this.session
     if (session == null)
       return
@@ -59,7 +62,18 @@ export abstract class ReorderDrop extends ReorderDrag {
       kept: this.messages?.cancelled(dragged + 1, rows.length) ?? '',
       politeness: 'polite',
     })
-    this.pending = { list, rows, tops: session.tops, dragged, droppedTop, velocity, restore: session.restore }
+    this.pending = {
+      list,
+      rows,
+      tops: session.tops,
+      insets: session.insets,
+      dragged,
+      droppedTop,
+      velocity,
+      restore: session.restore,
+      background: session.background,
+      releasedAt,
+    }
     options.onReorder({ key, to: position })
     // An app that keeps its order commits nothing new: the rows go home.
     this.fallback = setTimeout(() => {
@@ -127,6 +141,7 @@ export abstract class ReorderDrop extends ReorderDrag {
         void running.handle.finished.then(settle)
         return
       }
+      this.endTravel(element)
       element.style.zIndex = restore.zIndex
       element.style.backgroundColor = restore.backgroundColor
       for (const row of restore.rows)
@@ -225,16 +240,30 @@ export abstract class ReorderDrop extends ReorderDrag {
    */
   private rebase(pending: PendingDrop): void {
     const { list } = pending
-    const at = motionNow()
+    // 减少动态效果时，淡入淡出从松手那一刻算起：提交来得晚，淡变只会缩短，不会拖过 200ms。
+    // 那时什么都不移动，所以行在松手时和现在读到的一样。松手在动效时钟上，不会晚于现在。
+    const now = motionNow()
+    const releasedAt = reducesMotion(list) ? pending.releasedAt : undefined
+    const at = Math.min(releasedAt ?? now, now)
+    // 提交晚到淡变前一半已经过去，行会在原处淡出成空白；这时直接落到位，也让这次变化在松手后的淡变时长内结束。
+    // SYNC: 一半是减少动态效果的淡出落点（motion/reducedMotionPlan.ts）。
+    const landsAtOnce = releasedAt != null && now - at >= reducedMotionCrossFade.durationMs / 2
     const rows: Array<RebaseRow | null> = pending.rows.map((element, index) => {
       if (!this.rows.holds(element, list))
         return null
-      const from = index === pending.dragged ? pending.droppedTop : pending.tops[index]!
+      // The dragged row glides from where its preview was dropped, the rows
+      // it passed from their old places. A row whose own layout changed with
+      // its place glides by its handle's travel, so its content starts where
+      // it was shown.
+      const from = (index === pending.dragged ? pending.droppedTop : pending.tops[index]!)
+        + pending.insets[index]! - this.handleInset(element)
       return { element, index, shift: from - layoutTop(element, list), value: shownY(element, at), moving: isMoving(element) }
     })
     const settles = (row: RebaseRow): boolean => Math.abs(row.value + row.shift) < MIN_MOVE_PX && !row.moving
     const glides = (row: RebaseRow): boolean => !settles(row) && Math.abs(row.shift) >= MIN_MOVE_PX
-    const spring = this.animates && rows.some(row => row != null && glides(row)) ? touchMotion.glideBase(list) : null
+    // A drop glides under every pointer: the gesture's settle plays its
+    // spring from the release's velocity, as a finger's drop does.
+    const spring = !landsAtOnce && rows.some(row => row != null && glides(row)) ? touchMotion.glideBase(list) : null
     for (const row of rows) {
       if (row == null)
         continue
@@ -245,12 +274,21 @@ export abstract class ReorderDrop extends ReorderDrag {
       }
       if (!glides(row))
         continue
-      if (spring != null && index === pending.dragged)
+      if (spring != null && index === pending.dragged) {
+        // It rides above the rows it passes until it rests, as its preview
+        // did, on the preview's backdrop; a row with its own background
+        // shows it. Under Reduce Motion the drop does not travel, so nothing
+        // rides.
+        if (!reducesMotion(list))
+          this.travel(element, pending.background || 'transparent')
         touchMotion.glide(element, shift, spring, at, pending.velocity)
-      else if (spring != null)
+      }
+      else if (spring != null) {
         touchMotion.follow(element, shift, spring, at)
-      else
+      }
+      else {
         settleAtRest(element, value, moving)
+      }
     }
     clearReordering(list)
     this.restWhenDone(pending.rows[pending.dragged]!, pending.restore)

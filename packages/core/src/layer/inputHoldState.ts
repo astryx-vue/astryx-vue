@@ -45,6 +45,16 @@ export interface PressHold {
   release: () => void
   /** 这个 pointerId 的按压是不是被挡到结束。 */
   holds: (pointerId: number) => boolean
+  /** 记下一次已经结束的暂挡，等它期间按下、迟到的按压。 */
+  ended: (hold: EndedHold) => void
+}
+
+/** 已经结束的一次暂挡：挡的是谁、什么范围、从什么时候挡到什么时候（页面时钟）。 */
+export interface EndedHold {
+  readonly layer: Element
+  readonly scope: InputHoldScope
+  readonly from: number
+  readonly to: number
 }
 
 export const { held, heldDocuments, pressHolds, liveShields } = sharedState(

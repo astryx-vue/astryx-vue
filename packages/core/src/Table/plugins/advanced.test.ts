@@ -266,4 +266,30 @@ describe('row expansion, status, sticky columns, and windowed indexes', () => {
     expect(pinned.attributes('style')).toContain('inset-inline-start: 0px')
     expect(wrapper.get('td[data-column="id"]').attributes('style')).toContain('inset-inline-end: 0px')
   })
+
+  it('computes the pinned offsets once per column list, not once per cell', () => {
+    let widthReads = 0
+    const columns: TableColumn<Person>[] = (['name', 'role', 'id'] as const).map((key) => {
+      const width = pixel(80)
+      return {
+        key,
+        header: key,
+        get width() {
+          widthReads += 1
+          return width
+        },
+      }
+    })
+    const sticky = useTableStickyColumns<Person>({ startKeys: ['name'], endKeys: ['id'] })
+    expect(sticky.cellPatch?.({ column: columns[0]!, columns, row: people[0]!, kind: 'header' })?.style).toMatchObject({ insetInlineStart: '0px' })
+    const once = widthReads
+    expect(once).toBeGreaterThan(0)
+    for (const row of people) {
+      for (const column of columns)
+        sticky.cellPatch?.({ column, columns, row, kind: 'body' })
+    }
+    expect(widthReads).toBe(once)
+    sticky.cellPatch?.({ column: columns[0]!, columns: [...columns], row: people[0]!, kind: 'body' })
+    expect(widthReads).toBeGreaterThan(once)
+  })
 })

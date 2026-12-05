@@ -42,6 +42,8 @@ export interface UseTypeaheadMenuOptions<T extends SearchableItem = SearchableIt
   createLabel?: (query: string) => string
   onSelect: (entry: TypeaheadMenuEntry<T>) => void
   onQueryChange?: (query: string) => void
+  /** 打开时的查询：输入框先拿着它，第一次打开时立刻搜（够长才搜）。 */
+  openingQuery?: string | null
 }
 
 function isEditableTarget(event: KeyboardEvent): boolean {
@@ -65,6 +67,10 @@ export interface TypeaheadMenu<T extends SearchableItem = SearchableItem> {
   /** 数据源这次搜到的全部匹配条数，包括被 `maxItems` 截掉没显示的，不含「创建」行。 */
   matchCount: ComputedRef<number>
   setQuery: (value: string) => void
+  /** 输入框还拿着打开时的查询、等第一次打开。 */
+  holdsOpeningQuery: () => boolean
+  /** 不再等：还拿着打开时的查询就清掉它（比如 Tokenizer 换成弹层打开了）。 */
+  dropOpeningQuery: () => void
   /** 选中后把输入框清空；查询原本不是空的才上报，因为空查询没有变化。 */
   resetQuery: () => void
   open: () => void
@@ -77,7 +83,10 @@ export interface TypeaheadMenu<T extends SearchableItem = SearchableItem> {
  * 键盘在这里处理，避免 combobox 把空格当成选中。
  */
 export function useTypeaheadMenu<T extends SearchableItem>(options: UseTypeaheadMenuOptions<T>): TypeaheadMenu<T> {
-  const query = ref('')
+  const query = ref(options.openingQuery ?? '')
+  // 打开时的查询等第一次打开，和收起前刚打的字一样：那次打开不等防抖，立刻搜。
+  let holdsOpening = query.value !== ''
+  let searchesAtOnce = false
   const menuOpen = ref(false)
   const minQueryLength = computed(() => toValue(options.minQueryLength) ?? 1)
   const belowMinQueryLength = computed(() => isBelowMinQueryLength(query.value, minQueryLength.value))
@@ -86,7 +95,12 @@ export function useTypeaheadMenu<T extends SearchableItem>(options: UseTypeahead
     query,
     // 太短的查询不去打数据源，下拉里也就没有属于这次输入的结果。
     enabled: computed(() => menuOpen.value && !belowMinQueryLength.value),
-    debounceMs: options.debounceMs,
+    debounceMs: () => {
+      if (!searchesAtOnce)
+        return toValue(options.debounceMs) ?? 150
+      searchesAtOnce = false
+      return 0
+    },
   })
 
   // 组合组件（Tokenizer、PowerSearch）会换掉搜索源，旧源那次加载随之作废，
@@ -198,6 +212,8 @@ export function useTypeaheadMenu<T extends SearchableItem>(options: UseTypeahead
   function open(): void {
     if (toValue(options.disabled) || combobox.isOpen.value || !canOpen())
       return
+    searchesAtOnce = holdsOpening
+    holdsOpening = false
     combobox.open()
   }
 
@@ -208,6 +224,7 @@ export function useTypeaheadMenu<T extends SearchableItem>(options: UseTypeahead
   }
 
   function setQuery(value: string): void {
+    holdsOpening = false
     query.value = value
     options.onQueryChange?.(value)
     if (toValue(options.disabled))
@@ -227,10 +244,16 @@ export function useTypeaheadMenu<T extends SearchableItem>(options: UseTypeahead
   }
 
   function resetQuery(): void {
+    holdsOpening = false
     const changed = query.value !== ''
     query.value = ''
     if (changed)
       options.onQueryChange?.('')
+  }
+
+  /** 列表里的行是不是当前文字的结果。太短不搜的文字只有从它派生的行，也算。 */
+  function answersQuery(): boolean {
+    return belowMinQueryLength.value || asyncSource.itemsQuery.value === query.value
   }
 
   function selectHighlighted(): void {
@@ -308,6 +331,9 @@ export function useTypeaheadMenu<T extends SearchableItem>(options: UseTypeahead
       case 'Enter':
         if (openNow && combobox.activeIndex.value >= 0 && list[combobox.activeIndex.value]) {
           event.preventDefault()
+          // 打的字还在防抖或等结果时，列表还是上一个查询（或聚焦清单）的行，回车不从里面选。
+          if (!answersQuery())
+            break
           selectHighlighted()
         }
         break
@@ -342,6 +368,13 @@ export function useTypeaheadMenu<T extends SearchableItem>(options: UseTypeahead
     menuStatus,
     matchCount,
     setQuery,
+    holdsOpeningQuery: () => holdsOpening,
+    dropOpeningQuery: () => {
+      if (!holdsOpening)
+        return
+      holdsOpening = false
+      query.value = ''
+    },
     resetQuery,
     open,
     close,

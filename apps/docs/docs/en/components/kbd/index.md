@@ -12,7 +12,7 @@ import { kbdInline, kbdMenu, kbdModifiers } from '../../../../components/demos/k
 
 ## Usage
 
-`Kbd` presents a keyboard shortcut as a small group of painted key badges, such as `⌘K` or `⇧↵`. It belongs next to the action it triggers — on the right of a menu item, inside a tooltip, or at the end of a line of help text — so you can mention the shortcut without writing out "hold Command and press K".
+`Kbd` presents a keyboard shortcut as a small group of painted key badges, such as `⌘K` or `⇧↵`. It belongs next to the action it triggers — on the right of a menu item or at the end of a line of help text — so you can mention the shortcut without writing out "hold Command and press K".
 
 Pass the shortcut as one string and separate the keys with `+`:
 
@@ -57,13 +57,14 @@ Each key badge keeps the theme's height at the default text size and grows with 
 
 | Guidance | Practices |
 | --- | --- |
-| <Badge variant="success">Do</Badge> | Place the shortcut next to the action it triggers: on the right of a menu item, in a tooltip, or straight after the wording it belongs to. |
+| <Badge variant="success">Do</Badge> | Place the shortcut next to the action it triggers: on the right of a menu item, or straight after the wording it belongs to. |
 | <Badge variant="success">Do</Badge> | Describe a cross-platform shortcut with `mod` rather than `ctrl` or `cmd`, so macOS users read `⌘` and everyone else reads `Ctrl`. |
 | <Badge variant="success">Do</Badge> | Only mention shortcuts that exist and can actually be pressed in the current context. A wrong hint is worse than no hint. |
 | <Badge variant="success">Do</Badge> | Spell shortcuts the same way as the rest of the product, so documentation and settings never disagree. |
 | <Badge variant="error">Don't</Badge> | Treat `Kbd` as the only way to discover an action. Shortcuts supplement visible controls, they do not replace them. |
 | <Badge variant="error">Don't</Badge> | Scatter shortcut hints across a screen. They are supporting information; in bulk they drown out the content. |
 | <Badge variant="error">Don't</Badge> | Hand-write `⌘` or `⇧` characters instead of using the component. Hand-written glyphs do not follow the platform, and screen readers cannot announce what they mean. |
+| <Badge variant="error">Don't</Badge> | Put `Kbd` inside a `Tooltip`. Its keys keep their own surface colors on the tooltip's inverted surface and almost disappear. Write the shortcut in the tooltip's own text instead, for example `Search (/)`. |
 
 ## Examples
 

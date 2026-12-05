@@ -26,7 +26,7 @@ footer: false
       <tr><td><code>isIconOnly</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否只显示 icon 插槽的内容，操作名称仍由 label 提供给辅助技术。</td></tr>
       <tr><td><code>width</code></td><td><code>number | string</code></td><td>—</td><td>按钮宽度。数字按像素处理，CSS 字符串按原样使用。行宽不够时标签以省略号截断，键盘聚焦时在提示里显示完整标签。</td></tr>
       <tr><td><code>loadingLabel</code></td><td><code>string</code></td><td><code>'Loading'</code></td><td>加载文字，用于加载图标与实时区域，建议按应用语言本地化。</td></tr>
-      <tr><td><code>tooltip</code></td><td><code>string</code></td><td>—</td><td>补充提示，悬停或键盘聚焦时显示。</td></tr>
+      <tr><td><code>tooltip</code></td><td><code>string</code></td><td>—</td><td>补充提示，悬停或键盘聚焦时显示。提示显示在按钮上方。要改变位置、使用富内容或控制显示时机，请改用 <code>Tooltip</code> 包裹按钮（<code>placement</code>、<code>content</code> 插槽、<code>isOpen</code>）。</td></tr>
       <tr><td><code>href</code></td><td><code>string</code></td><td>—</td><td>存在且未禁用时，根元素渲染为链接。</td></tr>
       <tr><td><code>as</code></td><td><code>string | Component</code></td><td><code>'a'</code></td><td>href 模式下使用的自定义 Vue 链接组件，可同时接收 href 和 to。</td></tr>
       <tr><td><code>target</code></td><td><code>string</code></td><td>—</td><td>链接的浏览上下文，如 <code>_blank</code>。</td></tr>

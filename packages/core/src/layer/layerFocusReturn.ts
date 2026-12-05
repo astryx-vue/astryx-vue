@@ -1,6 +1,7 @@
 import { focusForLastInput } from '../composables/internal/focusReturn.js'
 import { devWarn } from '../composables/useDevWarning.js'
 import { FOCUSABLE_SELECTOR } from './focus.js'
+import { revealReturnTarget } from './revealReturnTarget.js'
 
 /**
  * 浮层关闭时的焦点归还，Popover（含 usePopover）和 Dialog 共用。
@@ -27,6 +28,8 @@ export interface LayerFocusRecord {
 
 interface MutableRecord extends LayerFocusRecord {
   hasEntered: boolean
+  /** 焦点正从这一层里移到外面的这个元素：从层里的 `blur` 到下一次 `focusin` 之间。 */
+  focusMovingTo: Element | null
   doc: Document | null
   place: { container: Element, index: number } | null
   ancestors: Element[]
@@ -94,16 +97,43 @@ export function trackLayerFocus(options: TrackLayerFocusOptions): LayerFocusReco
     doc,
     place,
     ancestors,
-    stop: () => doc?.removeEventListener('focusin', onFocusIn, true),
+    focusMovingTo: null,
+    stop: () => {
+      doc?.removeEventListener('focusin', onFocusIn, true)
+      doc?.removeEventListener('blur', onBlur, true)
+    },
   }
 
   function onFocusIn(event: FocusEvent): void {
+    record.focusMovingTo = null
     const current = options.getLayer()
     if (current != null && event.target instanceof Node && current.contains(event.target))
       record.hasEntered = true
   }
 
+  // 焦点正在移动时关掉这一层，读到的是「哪儿都没聚焦」。层外的控件在移动结束时会拿到焦点，焦点并没有被困住。
+  // 捕获阶段的 `blur` 先于元素自己的 `blur`、`focusout` 监听到达文档，所以从那两处触发的关闭也看得到这条记录。
+  function onBlur(event: FocusEvent): void {
+    const next = event.relatedTarget
+    const current = options.getLayer()
+    if (
+      next instanceof Element
+      && event.target instanceof Node
+      && current != null
+      && current.contains(event.target)
+      && !current.contains(next)
+    ) {
+      record.focusMovingTo = next
+      // 移动结束时拿不到焦点的目标不会有 focusin，过一个任务就把记录清掉。
+      setTimeout(() => {
+        if (record.focusMovingTo === next)
+          record.focusMovingTo = null
+      }, 0)
+    }
+  }
+
   doc?.addEventListener('focusin', onFocusIn, true)
+  doc?.addEventListener('blur', onBlur, true)
   return record
 }
 
@@ -111,6 +141,9 @@ export function trackLayerFocus(options: TrackLayerFocusOptions): LayerFocusReco
 export function isLayerFocusStranded(record: LayerFocusRecord, layer: HTMLElement | null): boolean {
   const { doc } = record as MutableRecord
   if (!record.hasEntered || doc == null)
+    return false
+  const movingTo = (record as MutableRecord).focusMovingTo
+  if (movingTo instanceof HTMLElement && movingTo.isConnected && qualifies(movingTo, layer))
     return false
   const active = doc.activeElement
   return isDetached(doc) || (layer != null && active != null && layer.contains(active))
@@ -168,6 +201,8 @@ function focusWithTemporaryStop(element: HTMLElement): void {
   // WebKit 会把轻点按钮时落到的最近可聚焦祖先（如 tabindex="-1" 的主区域）记成打开者，
   // 带滚动的聚焦会把页面卷回那个区域的顶边。
   focusForLastInput(element, { preventScroll: true })
+  // 页面滚走了的 Tab 停靠点打开者，焦点回来时滚到刚好看见。临时加了 `tabindex="-1"` 的落点不是停靠点，不滚。
+  revealReturnTarget(element)
 }
 
 /**

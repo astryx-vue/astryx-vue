@@ -4,6 +4,7 @@
  * 是三张独立的底部弹层，叠着开。状态和规则在 usePowerSearchSheetFlow 里，这里摆放弹层、确认框，
  * 并在换步骤后把焦点放到该去的控件上。
  */
+import type { SearchSource } from '../composables/useAsyncSource.js'
 import type { PowerSearchLookup } from './config.js'
 import type { DraftReport } from './sheetDraftEdits.js'
 import type { PowerSearchComponents, PowerSearchConfig, PowerSearchFilter, PowerSearchItem } from './types.js'
@@ -17,11 +18,14 @@ import { useAstryxLocale, useComponentMessages } from '../locale/context.js'
 import { powerSearchSheetMessages } from '../locale/messages/power-search-sheet.js'
 import { powerSearchMessages } from '../locale/messages/power-search.js'
 import { tokenizerMessages } from '../locale/messages/tokenizer.js'
+import TokenizerBottomSheet from '../Tokenizer/TokenizerBottomSheet.vue'
 import PowerSearchSheetFields from './PowerSearchSheetFields.vue'
 import PowerSearchSheetFilters from './PowerSearchSheetFilters.vue'
 import PowerSearchSheetValue from './PowerSearchSheetValue.vue'
+import { entityListValueOf } from './searchItemValues.js'
 import { resolveFilterIdentityIndex } from './sheetFilterIdentity.js'
 import { describeSheetFilter, describeSheetFilterParts, sheetEditorTitle } from './sheetFilterText.js'
+import { useCanReadClock } from './useCanReadClock.js'
 import { usePowerSearchSheetFlow } from './usePowerSearchSheetFlow.js'
 import '../../styles/power-search-sheet.css'
 
@@ -35,7 +39,8 @@ const props = defineProps<{
   lookup: PowerSearchLookup
   /** 已提交的条件，草稿从它开始。 */
   filters: readonly PowerSearchFilter[]
-  search: (query: string) => PowerSearchItem[]
+  /** 联想和内容搜索共用的数据源。 */
+  searchSource: SearchSource<PowerSearchItem>
   placeholder: string
   isReadOnly: boolean
   isDisabled: boolean
@@ -58,6 +63,7 @@ const locale = useAstryxLocale()
 const calendar = useCalendarSystem(undefined, 'PowerSearch')
 const announce = useAnnounce()
 
+const canReadClock = useCanReadClock()
 const textContext = computed(() => ({
   lookup: props.lookup,
   messages: messages.value.powerSearch,
@@ -65,6 +71,7 @@ const textContext = computed(() => ({
   locale: locale.value,
   timeZone: props.timeZone,
   calendar: calendar.value,
+  canReadClock: canReadClock.value,
 }))
 
 const flow = usePowerSearchSheetFlow({
@@ -88,7 +95,16 @@ const sheetText = computed(() => messages.value.powerSearchSheet)
 const panels = reactive<Record<'manage' | 'fields' | 'value', HTMLElement | null>>({ manage: null, fields: null, value: null })
 /** 关上的步骤弹层退场后把焦点还给这里；没有就还给触发器。 */
 const stepReturnTarget = ref<HTMLElement | null>(null)
-const stepFinalFocus = computed(() => stepReturnTarget.value ?? props.finalFocus)
+/** 整个流程关掉时，焦点回触发器，不再去关闭前点名的那一行。 */
+const stepFinalFocus = computed(() => props.isOpen ? stepReturnTarget.value ?? props.finalFocus : props.finalFocus)
+/** 人员弹层把焦点还给换步骤时点名的控件（保存后新加的那一行），否则还给「添加筛选条件」的内容搜索；整个流程关掉时同样回触发器。 */
+const peopleFinalFocus = computed(() => {
+  if (!props.isOpen)
+    return props.finalFocus
+  return stepReturnTarget.value?.isConnected === true
+    ? stepReturnTarget.value
+    : panels.fields?.querySelector<HTMLElement>('[data-sheet-content-search] input, input[data-sheet-content-search]') ?? null
+})
 
 function setPanel(step: 'manage' | 'fields' | 'value', element: unknown): void {
   panels[step] = element instanceof HTMLElement ? element : null
@@ -119,6 +135,11 @@ function placePendingFocus(): void {
   element.focus({ preventScroll: true })
 }
 
+watch(() => props.isOpen, (open) => {
+  if (open)
+    stepReturnTarget.value = null
+})
+
 watch([flow.step, flow.pendingFocus, () => flow.filters.value], () => {
   void nextTick(placePendingFocus)
 }, { flush: 'post' })
@@ -126,6 +147,11 @@ watch([flow.step, flow.pendingFocus, () => flow.filters.value], () => {
 // ---- 进场、退场 ----
 /** 打开过、还没退场播完的弹层。 */
 const shownSheets = new Set<string>()
+
+watch(() => flow.step.value === 'people', (people) => {
+  if (people)
+    shownSheets.add('people')
+})
 
 watch([flow.isManageSheetOpen, flow.isFieldsSheetOpen, flow.isValueSheetOpen], ([manage, fields, value]) => {
   if (manage)
@@ -195,7 +221,7 @@ function closeClearConfirmation(confirmed: boolean): void {
       :flow="flow"
       :lookup="lookup"
       :placeholder="placeholder"
-      :search="search"
+      :search-source="searchSource"
     />
   </LazyBottomSheet>
   <LazyBottomSheet
@@ -223,6 +249,24 @@ function closeClearConfirmation(confirmed: boolean): void {
       :max-operator-menu-items="maxOperatorMenuItems"
     />
   </LazyBottomSheet>
+  <!-- 人员字段的「更多」行：值编辑器自己的 Tokenizer 弹层直接叠在「添加筛选条件」上，已经在搜那段文字。 -->
+  <TokenizerBottomSheet
+    v-if="flow.peopleSearch.value"
+    :key="flow.peopleSearch.value.generation"
+    :is-open="flow.step.value === 'people' && flow.isInteractive.value"
+    :label="flow.peopleSearch.value.field.label"
+    :final-focus="peopleFinalFocus"
+    :initial-query="flow.peopleSearch.value.query"
+    :search-source="flow.peopleSearch.value.source as SearchSource"
+    :value="[]"
+    :has-create="false"
+    :max-menu-items="maxOperatorMenuItems ?? 10"
+    :min-query-length="1"
+    :debounce-ms="150"
+    @commit="items => flow.handlePeopleSave(entityListValueOf(items))"
+    @close="flow.onPeopleClose"
+    @motion-complete="onMotionComplete('people', $event)"
+  />
   <SheetConfirmation
     v-if="flow.isClearConfirmationOpen.value"
     is-open

@@ -36,6 +36,16 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-carousel__scroller {
+    scroll-behavior: auto;
+  }
+
+  /* 主题设了 `reducedMotion: 'always'` 时同样不做平滑滚动。 */
+  [data-astryx-reduced-motion] .astryx-carousel__scroller {
+    scroll-behavior: auto;
+  }
+
   /* 滚动区是焦点的主人，但它的边缘渐隐遮罩会盖住自己画的焦点环；
      所以由外层在内容之上画一层同款焦点环，向内收一个环宽，完整落在轮播框内。 */
   .astryx-carousel__scroller:focus-visible {
@@ -120,6 +130,16 @@
   .astryx-carousel__pill[data-hidden] {
     opacity: 0;
     pointer-events: none;
+  }
+
+  /* 挂载后第一次测量的那一帧，按钮直接到位：淡入会让第一帧画成没有按钮。 */
+  .astryx-carousel__pill[data-unfaded] {
+    transition-property: none;
+  }
+
+  /* 按钮也直接离开禁用态；悬停和按压照常过渡。 */
+  .astryx-carousel__pill[data-unfaded] .astryx-button {
+    transition-property: background-image, background-color, color, transform;
   }
 
   [dir='rtl'] .astryx-carousel__pill .astryx-icon {

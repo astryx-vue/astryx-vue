@@ -9,7 +9,7 @@ footer: false
 
 <div class="component-api-table" role="region" aria-label="ChatComposerInput props" tabindex="0">
 <table><thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>v-model</code></td><td><code>string</code></td><td>—</td><td>The draft. Inside a <code>ChatComposer</code>, the shell's draft is used when this is omitted.</td></tr>
+<tr><td><code>v-model</code></td><td><code>string</code></td><td>—</td><td>The draft. Inside a <code>ChatComposer</code>, the shell's draft is used when this is omitted. A parent that commits each emitted value late, in order, keeps the draft as typed: a value equal to the oldest emitted value it has not committed yet is that value's echo. Any other value, such as a draft of the parent's own, applies.</td></tr>
 <tr><td><code>placeholder</code></td><td><code>string</code></td><td>Composer's, then localized “Type a message…”</td><td>Text shown only while the serialized draft is empty.</td></tr>
 <tr><td><code>maxRows</code></td><td><code>number</code></td><td><code>8</code></td><td>Lines before the editor scrolls.</td></tr>
 <tr><td><code>triggers</code></td><td><code>ChatComposerTrigger[]</code></td><td>—</td><td>Characters that open a suggestion list. Each trigger carries the character, a search source, and what to insert.</td></tr>

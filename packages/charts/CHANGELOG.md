@@ -1,5 +1,95 @@
 # @astryx-vue/charts
 
+## 0.13.3
+
+### Patch Changes
+
+- Updated dependencies [[`e809bfe`](https://github.com/astryx-vue/astryx-vue/commit/e809bfe34bd5e0ddba8e9ad631ab0d519788a351)]:
+  - @astryx-vue/core@0.51.0
+
+## 0.13.2
+
+### Patch Changes
+
+- [#736](https://github.com/astryx-vue/astryx-vue/pull/736) [`c75e03f`](https://github.com/astryx-vue/astryx-vue/commit/c75e03f428b258eb5df5dab1c6aa917ddc0dd465) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 主题设了 `motion.reducedMotion: 'always'` 时，所有响应「减少动态效果」的组件样式和脚本都同样生效：旋转、滑动、过渡立即落定，浮层在手指操作下原地淡入，按压淡出、吸附翻页、标签栏回顶、3D 图表自动旋转等也不再只看系统设置。
+- Updated dependencies [[`c75e03f`](https://github.com/astryx-vue/astryx-vue/commit/c75e03f428b258eb5df5dab1c6aa917ddc0dd465)]:
+  - @astryx-vue/core@0.50.4
+
+## 0.13.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @astryx-vue/core@0.50.0
+
+## 0.13.0
+
+### Minor Changes
+
+- [#730](https://github.com/astryx-vue/astryx-vue/pull/730) [`30ecbcb`](https://github.com/astryx-vue/astryx-vue/commit/30ecbcb9669355ccca5e9a777caf3a63cc93015f) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 图表的 bar、line、area、dot、candlestick 新增 `formatValue`，Chart 新增 `formatXValue`，提示框和隐藏数据表按它们写值，提示框每行带 `formattedValue`；不读任何数据列的系列不再在提示框里多出一行，画了多个主系列时每行都带系列名。
+
+## 0.12.0
+
+### Minor Changes
+
+- [#729](https://github.com/astryx-vue/astryx-vue/pull/729) [`eef96f2`](https://github.com/astryx-vue/astryx-vue/commit/eef96f201ab069581a744d4933424d928e46af95) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ChartAxis 新增 `formatTick`，拿到刻度值、语言和历法，内置格式化函数可直接传入（`tickFormat` 保留为已弃用的旧名）；没有格式时连续刻度显示 `String(value)`，年份不再写成 `2,019`；图例在左右两侧时绘图区按剩下的宽度定尺寸，末端的柱子不再被裁掉。
+
+## 0.11.0
+
+### Minor Changes
+
+- [#725](https://github.com/astryx-vue/astryx-vue/pull/725) [`1734b18`](https://github.com/astryx-vue/astryx-vue/commit/1734b18024910da129cb44275f8dcf460753b6c1) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 图表新增 `trendLine()` 趋势线标注；`referenceLine` 支持 `x`、`x2` 涂出 x 区间，分类轴上可写分类名；新增 `follow()`，区间带跟随折线取色、误差条跟随柱子画在自己的柱子上。
+
+## 0.10.15
+
+### Patch Changes
+
+- Updated dependencies [[`f395729`](https://github.com/astryx-vue/astryx-vue/commit/f39572901a9647fe461eb68aef3644da5d41fcc7)]:
+  - @astryx-vue/core@0.49.0
+
+## 0.10.14
+
+### Patch Changes
+
+- Updated dependencies [[`f1b43d9`](https://github.com/astryx-vue/astryx-vue/commit/f1b43d99daf0e1847aaef68a25a7615e3b477f1c)]:
+  - @astryx-vue/core@0.48.0
+
+## 0.10.13
+
+### Patch Changes
+
+- [#716](https://github.com/astryx-vue/astryx-vue/pull/716) [`65f4624`](https://github.com/astryx-vue/astryx-vue/commit/65f4624313f531d507a965b83e2ba67492cb5b7a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 文案目录跟进上游 v0.7.18：越南语译文补全；Thumbnail 的「标签 — 图片描述」、lab CommentComposer 斜杠菜单两行、lab Tour 的按钮与进度改由当前语言的文案给出（新增 `tourMessages`）；lab ListInput 不传 `itemName` 时用翻译好的名词，空状态不再给名词加复数词尾或冠词；图表提示框和隐藏数据表把空值读作「无数据」。
+- Updated dependencies [[`65f4624`](https://github.com/astryx-vue/astryx-vue/commit/65f4624313f531d507a965b83e2ba67492cb5b7a)]:
+  - @astryx-vue/core@0.47.0
+
+## 0.10.12
+
+### Patch Changes
+
+- Updated dependencies [[`f6214e2`](https://github.com/astryx-vue/astryx-vue/commit/f6214e2d244073c5ff7874923dde2638a4ff5c49)]:
+  - @astryx-vue/core@0.46.0
+
+## 0.10.11
+
+### Patch Changes
+
+- Updated dependencies [[`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9), [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9), [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9), [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9)]:
+  - @astryx-vue/core@0.45.0
+
+## 0.10.10
+
+### Patch Changes
+
+- Updated dependencies [[`7f8df3a`](https://github.com/astryx-vue/astryx-vue/commit/7f8df3a735ee9336d78ba5f950c00ec706e30075), [`7f8df3a`](https://github.com/astryx-vue/astryx-vue/commit/7f8df3a735ee9336d78ba5f950c00ec706e30075)]:
+  - @astryx-vue/core@0.44.0
+
+## 0.10.9
+
+### Patch Changes
+
+- Updated dependencies [[`7091216`](https://github.com/astryx-vue/astryx-vue/commit/7091216e126a2a6f4469aee51c75d0004d52c8d1), [`44f9b4d`](https://github.com/astryx-vue/astryx-vue/commit/44f9b4dfc6232d52e7462825aac507d44ee679c0)]:
+  - @astryx-vue/core@0.43.0
+
 ## 0.10.8
 
 ### Patch Changes

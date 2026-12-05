@@ -38,11 +38,13 @@ import { useZoomDismiss } from './zoomDismissGesture'
 import {
   doubleTapTarget,
   draggedTransform,
+  IDENTITY,
   isZoomed,
   overshootScale,
   pinchScaleFor,
   rawForDragged,
   releaseTarget,
+  restingTransform,
   restRange,
   transformKeepingPoint,
 } from './zoomStage'
@@ -100,6 +102,13 @@ export function useZoomStage(core: ZoomCore, options: ZoomStageGestureOptions): 
   // 每个手势是不是手指起的头，开始时读第一个触点。
   const finger = { pinch: false, catch: false }
   const hasGive = (): boolean => options.isTouchPresentation()
+  // 平移或捏合途中按下的缩小键：每一下移动都会写照片，盖掉缩小，所以等松手再缩。
+  let zoomOutAtLift = false
+  // 直接落回适应大小：内核的 zoomOut 看自己的放大标记，从适应大小开始的捏合不会设它。
+  const runZoomOutAtLift = (geometry: ZoomGeometry): void => {
+    zoomOutAtLift = false
+    settleTo(geometry, restingTransform(geometry, { ...IDENTITY, scale: geometry.minScale }))
+  }
 
   /** 放大后平移的松手：UIScrollView 的惯性，碰到边缘回弹。减少动效时也保留，这是人自己的动作。 */
   const coast = (geometry: ZoomGeometry, velocity: Point): void => {
@@ -194,6 +203,12 @@ export function useZoomStage(core: ZoomCore, options: ZoomStageGestureOptions): 
       write(transformKeepingPoint(geometry, session.start, session.anchor, session.centroid, shown))
       return
     }
+    const isPanHeld = panRecognizer.state === 'began' || panRecognizer.state === 'changed'
+    if (zoomOutAtLift && !isPanHeld) {
+      pan = null
+      runZoomOutAtLift(geometry)
+      return
+    }
     const shown = current()
     const to = releaseTarget(geometry, shown, session.centroid)
     if (to !== shown) {
@@ -209,7 +224,7 @@ export function useZoomStage(core: ZoomCore, options: ZoomStageGestureOptions): 
       })
       return
     }
-    if (panRecognizer.state === 'began' || panRecognizer.state === 'changed') {
+    if (isPanHeld) {
       // 还按着的手指从这里接着平移，不跳。
       const withGive = hasGive()
       pan = {
@@ -264,7 +279,14 @@ export function useZoomStage(core: ZoomCore, options: ZoomStageGestureOptions): 
     stage?.removeAttribute(ZOOM_DRAGGING_ATTRIBUTE)
     const session = pan
     pan = null
-    if (pinch != null || session == null || geometry == null)
+    if (pinch != null || geometry == null)
+      return
+    // 捏合越界松开时会结束平移会话，手指却还按着：那次之后的松手也要补上缩小。
+    if (zoomOutAtLift) {
+      runZoomOutAtLift(geometry)
+      return
+    }
+    if (session == null)
       return
     // 松手带共用滤波器在抬手时的速度：滚动视图的速度，停顿后抬手就是静止。
     coast(geometry, recognizer.state === 'ended' && session.hasGive ? recognizer.scrollVelocity() : { x: 0, y: 0 })
@@ -323,5 +345,18 @@ export function useZoomStage(core: ZoomCore, options: ZoomStageGestureOptions): 
       options.onTapOutside?.(recognizer.location())
   }, recognizerOptions)
 
-  return { ...core.api, reset: dismiss.reset }
+  return {
+    ...core.api,
+    zoomOut: () => {
+      if (pan != null || pinch != null) {
+        zoomOutAtLift = true
+        return
+      }
+      core.api.zoomOut()
+    },
+    reset: () => {
+      zoomOutAtLift = false
+      dismiss.reset()
+    },
+  }
 }

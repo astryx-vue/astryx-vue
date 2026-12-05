@@ -17,7 +17,7 @@ footer: false
         <td><code>showOn</code></td>
         <td><code>OverlayShowOn</code></td>
         <td><code>'always'</code></td>
-        <td>What reveals the overlay while <code>isOpen</code> stays unbound, driven entirely by CSS. <code>always</code> keeps it visible, <code>hover</code> reveals it on hover or when focus enters the container, <code>focus</code> only on focus, and <code>hover-or-focus</code> is an alias of <code>hover</code>. On a touch device <code>hover</code> becomes tap-to-toggle.</td>
+        <td>What reveals the overlay while <code>isOpen</code> stays unbound, driven entirely by CSS. <code>always</code> keeps it visible, <code>hover</code> reveals it on hover or when focus enters the container, <code>focus</code> only on focus, and <code>hover-or-focus</code> is an alias of <code>hover</code>. With a mouse or trackpad, the content a <code>hover</code> or <code>focus</code> overlay hides stays in the tab order, so Tab reaches it and the focus reveals it. On a touch device <code>hover</code> becomes tap-to-toggle, and <code>focus</code> does not show.</td>
       </tr>
       <tr>
         <td><code>isOpen</code></td>

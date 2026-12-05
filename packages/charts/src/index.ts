@@ -30,8 +30,10 @@ export {
   candlestick,
   dot,
   errorBar,
+  follow,
   line,
   referenceLine,
+  trendLine,
 } from './marks/index.js'
 export type {
   AreaOptions,
@@ -40,8 +42,10 @@ export type {
   CandlestickOptions,
   DotOptions,
   ErrorBarOptions,
+  FollowedSeries,
   LineOptions,
   ReferenceLineOptions,
+  TrendLineOptions,
 } from './marks/index.js'
 
 export { deriveTooltipSeriesValues, shouldRenderHoverDot } from './tooltip.js'

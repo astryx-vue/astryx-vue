@@ -8,6 +8,11 @@ import { isApplePlatform } from './internal/platform.js'
  *
  * `keys` 用 `+` 串起来，例如 `mod+k`、`?`、`escape`。
  * 会被 shift 改变的标点按它敲出来的字符注册：写 `?`，不要写 `shift+/`，因为最后一个键是和 `event.key` 比的。
+ * Apple 平台（macOS，以及接了硬件键盘的 iPadOS、iOS）上 Option 会改掉敲出来的字符（Option+A 敲出 `å`）。
+ * 这时带 `alt` 的组合如果最后一个键是字母、数字、标点或空格，而 Option 敲出的是死键或非 ASCII 字符，
+ * 就改按这个键在美式布局上的位置（`event.code`）匹配，不管实际是什么布局。
+ * Option 敲出普通 ASCII 字符时仍按字符匹配：德语 Mac 的 Option+L 敲出 `@`，命中的是 `alt+@` 而不是 `alt+l`。
+ * Apple 平台上被 shift 改变的标点要连 shift 一起写：`alt+shift+/`，不要写 `alt+?`。
  * `mod` 在 Apple 平台是 ⌘，其他平台是 Ctrl，和 Kbd 用同一套平台判断。
  * 没有写 `shift` 时，忽略 shift 状态，所以单个字母不区分大小写。
  * 字面量 `+` 写成 `plus`。
@@ -34,6 +39,40 @@ const KEY_ALIASES: Record<string, string> = {
   right: 'arrowright',
   return: 'enter',
   plus: '+',
+}
+
+/** 标点键不按 shift 时敲出的字符对应的 `event.code`。 */
+const PUNCTUATION_CODES: Record<string, string> = {
+  ',': 'Comma',
+  '.': 'Period',
+  '/': 'Slash',
+  ';': 'Semicolon',
+  '\'': 'Quote',
+  '[': 'BracketLeft',
+  ']': 'BracketRight',
+  '\\': 'Backslash',
+  '-': 'Minus',
+  '=': 'Equal',
+  '`': 'Backquote',
+}
+
+/** 美式布局上敲出 `key` 的物理键（`event.code`）；字母、数字、标点、空格之外的键返回 null。 */
+function physicalKeyCode(key: string): string | null {
+  if (key === ' ')
+    return 'Space'
+  if (/^[a-z]$/.test(key))
+    return `Key${key.toUpperCase()}`
+  if (/^\d$/.test(key))
+    return `Digit${key}`
+  return PUNCTUATION_CODES[key] ?? null
+}
+
+/**
+ * Option 死键（macOS 上的 Option+E）。有的浏览器会给它报输入法的 keyCode 229，
+ * 但它在这里并没有开始拼字，带 alt 的组合仍然可以命中它。正在输入框里拼字的死键不算。
+ */
+function isOptionDeadKey(event: KeyboardEvent): boolean {
+  return event.key === 'Dead' && event.altKey && event.isComposing !== true
 }
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -72,7 +111,17 @@ function matchesCombo(keys: string, event: KeyboardEvent, isApple: boolean): boo
     return false
 
   const expected = KEY_ALIASES[key] ?? key
-  return event.key.toLowerCase() === expected
+  if (event.key.toLowerCase() === expected)
+    return true
+  // Apple 平台上 Option 会改掉键敲出的字符：Option+A 是 å，Option+1 是 ¡，有的键是死键。
+  // 别的平台 Alt 不改字符，而 AltGr（报成 Ctrl+Alt）敲出的字母不能触发快捷键，所以只在 Apple 上按位置匹配。
+  const isRewrittenByOption = event.key === 'Dead'
+    || (event.key.length === 1 && event.key.charCodeAt(0) > 0x7E)
+  return isApple
+    && wantsAlt
+    && isRewrittenByOption
+    && event.code !== ''
+    && event.code === physicalKeyCode(expected)
 }
 
 /**
@@ -94,7 +143,7 @@ export function useHotkeys(hotkeys: MaybeRefOrGetter<readonly Hotkey[]>): void {
     const isApple = isApplePlatform()
 
     function handleKeyDown(event: KeyboardEvent): void {
-      if (event.defaultPrevented || isImeKeyEvent(event))
+      if (event.defaultPrevented || (isImeKeyEvent(event) && !isOptionDeadKey(event)))
         return
       const isTyping = isTypingTarget(event.target)
       for (const hotkey of toValue(hotkeys)) {

@@ -5,6 +5,7 @@ import { computed, onBeforeUnmount, onMounted, onScopeDispose, onUpdated, provid
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
 import { invokeNativeEventHandler } from '../Button/eventHandlers.js'
 import { useSize } from '../SizeContext/SizeContext.js'
+import { withholdCallerHandlers } from '../utils/disabledInteraction.js'
 import { segmentedControlContextKey } from './context.js'
 import { useSegmentedSelection } from './useSegmentedSelection.js'
 import '../../styles/segmented-control.css'
@@ -154,7 +155,9 @@ function focusIndex(items: HTMLElement[], index: number): void {
 
 function handleKeydown(event: KeyboardEvent): void {
   selection.keyPressed()
-  invokeNativeEventHandler(attrs.onKeydown ?? attrs.onKeyDown, event)
+  // A disabled control runs no caller handler but focus and blur.
+  if (!props.isDisabled)
+    invokeNativeEventHandler(attrs.onKeydown ?? attrs.onKeyDown, event)
 
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey)
     return
@@ -212,10 +215,9 @@ function matchesFocusVisible(element: HTMLElement): boolean {
 }
 
 function handleFocusIn(event: FocusEvent): void {
+  // Focus behavior is not cancelable: a caller's preventDefault() leaves the
+  // Tab-stop sync, the disabled-reason tooltip and selection-follows-focus in place.
   invokeNativeEventHandler(attrs.onFocusin ?? attrs.onFocusIn, event)
-
-  if (event.defaultPrevented)
-    return
 
   syncTabStops()
 
@@ -309,9 +311,9 @@ const controlledAttrs = new Set([
   'style',
 ])
 
-const forwardedAttrs = computed(() => Object.fromEntries(
+const forwardedAttrs = computed(() => withholdCallerHandlers(Object.fromEntries(
   Object.entries(attrs).filter(([key]) => !controlledAttrs.has(key)),
-))
+), !!props.isDisabled))
 
 const rootClass = computed(() => ['astryx-segmented-control', attrs.class])
 const rootStyle = computed(() => attrs.style as StyleValue)

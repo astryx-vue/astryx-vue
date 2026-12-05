@@ -45,19 +45,20 @@
     transition-property: none;
   }
 
-  .astryx-clickable-card:focus-within {
+  /* 只为卡片自己的链接、按钮或复选框画焦点环；子内容里的控件自己画，卡片不再套一圈。 */
+  .astryx-clickable-card:has(> [data-astryx-focus-owner]:focus-visible) {
     outline: var(--astryx-focus-outline-width, 2px) solid var(--astryx-focus-outline-color, var(--astryx-color-text-primary, #171717));
     outline-offset: var(--astryx-focus-outline-offset, 2px);
   }
 
-  .astryx-clickable-card[data-disabled='true'] {
+  .astryx-clickable-card[data-disabled] {
     cursor: default;
     opacity: 0.5;
   }
 
-  .astryx-clickable-card[data-disabled='true']::after,
-  .astryx-clickable-card[data-disabled='true']:hover::after,
-  .astryx-clickable-card[data-disabled='true']:active::after {
+  .astryx-clickable-card[data-disabled]::after,
+  .astryx-clickable-card[data-disabled]:hover::after,
+  .astryx-clickable-card[data-disabled]:active::after {
     background-color: transparent;
   }
 
@@ -112,11 +113,27 @@
     --astryx-selectable-card-accent: var(--astryx-color-yellow, #ca8a04);
   }
 
+  /*
+   * 强制颜色模式去掉选中环的阴影、重画边框，选中需要自己的环：画在不占地方的 ::after 上，切换选中时什么都不挪动。
+   * 主题给卡片设的边框色到不了这一层；内容会滚动的定高卡片上，这一层跟着内容滚。
+   */
+  @media (forced-colors: active) {
+    .astryx-selectable-card[data-selected='true']::after {
+      border: 2px solid Highlight;
+    }
+  }
+
   /* 减少动态效果时，悬停、按下、选中的颜色和边框都立即切换，不做过渡。 */
   @media (prefers-reduced-motion: reduce) {
     .astryx-clickable-card::after,
     .astryx-selectable-card {
       transition-duration: 0s;
     }
+  }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-clickable-card::after,
+  :where([data-astryx-reduced-motion]) .astryx-selectable-card {
+    transition-duration: 0s;
   }
 }

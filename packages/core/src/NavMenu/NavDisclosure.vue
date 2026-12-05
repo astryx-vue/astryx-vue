@@ -45,8 +45,24 @@ const { position } = usePositionedLayer({
   isOpen,
   layer: surfaceRef,
   overlap,
+  overlapInset: () => props.measuresOverlapInset ? measureOverlapInset() : undefined,
   placement,
 })
+
+/** 弹出层第一行离弹出层上边的距离：弹出层的上内边距加第一行的上外边距。量不出来时交回默认值。 */
+function measureOverlapInset(): number | undefined {
+  const surface = surfaceRef.value
+  const first = surface?.firstElementChild
+  if (surface == null || first == null || typeof getComputedStyle !== 'function')
+    return undefined
+  const inset = Number.parseFloat(getComputedStyle(surface).paddingTop) + Number.parseFloat(getComputedStyle(first).marginTop)
+  return Number.isFinite(inset) ? inset : undefined
+}
+
+/** 这次事件落在触发区里不算触发区的部分上。 */
+function isOutsideTrigger(target: EventTarget | null): boolean {
+  return props.isOutsideTrigger != null && target instanceof Element && props.isOutsideTrigger(target)
+}
 
 const panelStyle = computed(() => ({
   'left': `${position.value.left}px`,
@@ -91,6 +107,8 @@ function onTriggerClick(event: MouseEvent): void {
   const target = event.target
   if (target instanceof Element && target.closest('a'))
     return
+  if (isOutsideTrigger(target))
+    return
   clearTimers()
   // 键盘产生的 click 没有 detail。悬停刚打开时，鼠标的第一下是确认，菜单钉住。
   if (event.detail === 0) {
@@ -113,8 +131,23 @@ function onTriggerClick(event: MouseEvent): void {
   close(false)
 }
 
+/**
+ * 面板盖住了触发器时（标题块的展开面板），确认悬停打开的那一下点在面板里的标题行上。
+ * 悬停打开后不久的这一下钉住菜单、把焦点交给第一个菜单项，返回 true；其余时候返回 false，由调用方关闭。
+ */
+function confirmHoverOpen(): boolean {
+  if (!(hoverOpenedAt > 0 && Date.now() - hoverOpenedAt < MENU_HOVER_CLICK_GUARD_MS))
+    return false
+  hoverOpenedAt = 0
+  clearTimers()
+  focusRequest.value = 'first'
+  return true
+}
+
 function onTriggerKeydown(event: KeyboardEvent): void {
   if (event.target instanceof Element && event.target.closest('a, input, textarea, select'))
+    return
+  if (isOutsideTrigger(event.target))
     return
   if (event.key === 'ArrowDown') {
     event.preventDefault()
@@ -147,6 +180,40 @@ function onPointerEnter(): void {
     hoverOpenedAt = Date.now()
     open(null)
   }, props.showDelay)
+}
+
+/** 指针此刻是否在触发区上（只在给了 `isOutsideTrigger` 时记）。 */
+let isOverTrigger = false
+
+/**
+ * 给了 `isOutsideTrigger` 时，悬停跟着 pointerover 走：指针不离开整块也能在触发区和
+ * 链接、末端内容之间移动，pointerenter 只在进整块时来一次，分不出落在哪。
+ */
+function onTriggerPointerEnter(): void {
+  if (props.isOutsideTrigger == null)
+    onPointerEnter()
+}
+
+function onTriggerPointerOver(event: PointerEvent): void {
+  if (props.isOutsideTrigger == null)
+    return
+  const over = !isOutsideTrigger(event.target)
+  if (over === isOverTrigger)
+    return
+  isOverTrigger = over
+  if (over)
+    onPointerEnter()
+  else
+    onPointerLeave()
+}
+
+function onTriggerPointerLeave(): void {
+  if (props.isOutsideTrigger != null) {
+    if (!isOverTrigger)
+      return
+    isOverTrigger = false
+  }
+  onPointerLeave()
 }
 
 function onPointerLeave(): void {
@@ -183,8 +250,9 @@ watch(isOpen, (open) => {
     class="astryx-nav-disclosure"
     @click="onTriggerClick"
     @keydown="onTriggerKeydown"
-    @pointerenter="onPointerEnter"
-    @pointerleave="onPointerLeave"
+    @pointerenter="onTriggerPointerEnter"
+    @pointerover="onTriggerPointerOver"
+    @pointerleave="onTriggerPointerLeave"
   >
     <slot name="trigger" :is-open="isOpen" :panel-id="panelId" />
   </span>
@@ -200,7 +268,7 @@ watch(isOpen, (open) => {
       @pointerenter="onPointerEnter"
       @pointerleave="onPointerLeave"
     >
-      <slot :close="() => close(true)" :focus-request="focusRequest" />
+      <slot :close="() => close(true)" :confirm-hover-open="confirmHoverOpen" :focus-request="focusRequest" />
     </div>
   </Teleport>
 </template>

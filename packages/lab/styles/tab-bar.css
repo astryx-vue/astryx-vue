@@ -99,6 +99,14 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-tab-bar__item-box::before {
+    transition-duration: min(var(--astryx-duration-exit), 200ms);
+  }
+  :where([data-astryx-reduced-motion]) .astryx-tab-bar-item[data-tab-bar-pressed] .astryx-tab-bar__item-box::before {
+    transition-duration: 0s;
+  }
+
   /* 静止时选中的标签画自己的选中样子，和副本一样的强调色。 */
   .astryx-tab-bar__item-box--selected {
     color: var(--astryx-color-accent);
@@ -160,6 +168,11 @@
     .astryx-tab-bar__lens {
       transition-duration: 0s;
     }
+  }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-tab-bar__lens {
+    transition-duration: 0s;
   }
 
   .astryx-tab-bar__lens--under {

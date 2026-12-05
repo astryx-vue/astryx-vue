@@ -1,4 +1,6 @@
 import type { IconName, IconRegistry } from './types.js'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { mount } from '@vue/test-utils'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { h } from 'vue'
@@ -22,6 +24,19 @@ describe('icon registry contract', () => {
     expect(defaultSemanticIcons.upload).toBe('lucide:upload')
     expect(defaultSemanticIcons.upload).not.toBe(defaultSemanticIcons.arrowUp)
     expect(ICON_GLYPHS).toContain('upload')
+  })
+
+  it('ships drag as a shared name that a complete registry may still omit', () => {
+    expectTypeOf<'drag'>().toExtend<IconName>()
+    expect(defaultSemanticIcons.drag).toBe('lucide:grip-vertical')
+    expect(ICON_GLYPHS).toContain('drag')
+    const { drag: _omitted, ...withoutDrag } = defaultSemanticIcons
+    const older: IconRegistry = withoutDrag
+    expect(older).not.toHaveProperty('drag')
+    const css = readFileSync(resolve(process.cwd(), 'packages/core/styles/icon.css'), 'utf8')
+    expect(css).toContain('.astryx-icon--drag {')
+    const wrapper = mount(Icon, { props: { icon: 'drag' } })
+    expect(wrapper.find('.astryx-icon__glyph').classes()).toContain('astryx-icon--drag')
   })
 
   it('draws every shared name in the default registry and as a built-in glyph', () => {

@@ -150,9 +150,9 @@ provide(stepperContextKey, {
       <span class="astryx-stepper-summary-body" aria-hidden="true">
         <span class="astryx-stepper-summary-row">
           <StepMarker :glyph="currentGlyph" :number-label="String(activeStep + 1)" />
-          <span class="astryx-step-label">{{ current.label }}</span>
+          <span class="astryx-step-label" :data-disabled="current.isDisabled || undefined" data-selected="selected" data-progress="in-progress" :data-status="current.status">{{ current.label }}</span>
         </span>
-        <span v-if="current.description" class="astryx-step-description">{{ current.description }}</span>
+        <span v-if="current.description" class="astryx-step-description" data-progress="in-progress" :data-status="current.status">{{ current.description }}</span>
       </span>
       <button
         v-if="showControls"

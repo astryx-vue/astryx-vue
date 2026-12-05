@@ -1,7 +1,8 @@
 import type { UpstreamMapPart } from './types.js'
 
-/** lab 包里的记录编辑器与两栏选择器。文案由 lab 组件自己取，core 只负责保存。 */
+/** lab 包里的记录编辑器、两栏选择器与产品导览。文案由 lab 组件自己取，core 只负责保存。 */
 export const labUpstreamMap: UpstreamMapPart = {
+  '@astryx.listInput.defaultItemName': [{ path: 'listInput.defaultItemName' }],
   '@astryx.listInput.emptyTitle': [{ path: 'listInput.emptyTitle', args: ['itemName'] }],
   '@astryx.listInput.emptyDescription': [{ path: 'listInput.emptyDescription', args: ['itemName'] }],
   '@astryx.listInput.addItem': [{ path: 'listInput.addItem', args: ['itemName'] }],
@@ -82,4 +83,10 @@ export const labUpstreamMap: UpstreamMapPart = {
   '@astryx.transferListSelector.triggerLabel': [
     { path: 'transferListSelector.triggerLabel', args: ['count'] },
   ],
+  '@astryx.tour.back': [{ path: 'tour.back' }],
+  '@astryx.tour.next': [{ path: 'tour.next' }],
+  '@astryx.tour.done': [{ path: 'tour.done' }],
+  '@astryx.tour.skip': [{ path: 'tour.skip' }],
+  '@astryx.tour.close': [{ path: 'tour.close' }],
+  '@astryx.tour.stepCount': [{ path: 'tour.stepCount', args: ['current', 'total'] }],
 }

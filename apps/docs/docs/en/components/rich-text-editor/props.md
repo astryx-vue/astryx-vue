@@ -50,7 +50,8 @@ footer: false
 | `promptForUrl` | `(selectedText: string) => string \| null \| undefined` | - | Custom callback function to prompt for a URL. |
 | `hasNewTabLinks` | `boolean` | `true` | Whether inserted links open in a new tab. |
 
-- **Slots**: `#end` custom slot at the end, rendered to the right of default buttons.
+- **Slots**: `#end` custom slot at the end, rendered to the right of default buttons after a vertical divider.
+- **Icons**: each control resolves its glyph by a stable `richtext:*` key (see `RICHTEXT_ICON_KEYS`): the theme's `icons` map wins when it names the key, else the bundled drawing. A theme restyles any glyph without forking the toolbar, such as `defineTheme({ icons: { 'richtext:bold': 'lucide:bold' } })`. Undo and redo point backward and forward in time, so they mirror under right-to-left direction, whichever glyph draws them.
 
 ### `<RichTextView>` props, events and slots
 
@@ -63,7 +64,10 @@ footer: false
 | `namespace` | `string` | `'astryx-view'` | Namespace for the underlying Lexical instance. |
 
 - **Events**: `@parseError="(error: Error) => void"` fires when parsing content fails.
-- **Slots**: `#errorFallback` fallback content when parsing fails; `#default` internal extension slot.
+- **Slots**: `#errorFallback` fallback content when parsing fails, for the first value and for a later one alike, without throwing; `#default` internal extension slot.
+- **Template ref**: `element` is the view's root element, also while it shows `#errorFallback`.
+
+The view is document content, not a form field, and takes no label. Where people need a labelled, read-only field, use `<RichTextEditor is-read-only>` instead of `RichTextView`.
 
 ### `<RichTextEditorAutoLinkPlugin>` props and events
 

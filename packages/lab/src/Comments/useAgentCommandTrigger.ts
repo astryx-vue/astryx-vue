@@ -1,11 +1,11 @@
-import type { ChatComposerTrigger, ChatComposerTriggerItem } from '@astryx-vue/core'
+import type { ChatComposerTrigger, ChatComposerTriggerItem, CommentComposerMessages } from '@astryx-vue/core'
 import type { ComputedRef, MaybeRefOrGetter } from 'vue'
 import type { CommentAgentCommand } from './types.js'
 import { Avatar, commentComposerMessages, createStaticSource, HStack, Text, useComponentMessages, VStack } from '@astryx-vue/core'
 import { computed, h, toValue } from 'vue'
 import { agentToken } from './agentToken.js'
 
-function renderAgentCommandItem(item: ChatComposerTriggerItem): ReturnType<typeof h> {
+function renderAgentCommandItem(item: ChatComposerTriggerItem, messages: CommentComposerMessages): ReturnType<typeof h> {
   const agent = item.auxiliaryData as CommentAgentCommand
   return h(HStack, { gap: 2, align: 'center' }, {
     default: () => [
@@ -18,9 +18,9 @@ function renderAgentCommandItem(item: ChatComposerTriggerItem): ReturnType<typeo
       }),
       h(VStack, { gap: 0.5 }, {
         default: () => [
-          h(Text, { weight: 'semibold' }, { default: () => `/${agent.command} <prompt>` }),
+          h(Text, { weight: 'semibold' }, { default: () => messages.agentCommandUsage(agent.command) }),
           h(Text, { type: 'supporting', color: 'secondary' }, {
-            default: () => `${agent.name} · ${agent.description}`,
+            default: () => messages.agentCommandSummary(agent.name, agent.description),
           }),
         ],
       }),
@@ -47,7 +47,7 @@ export function useAgentCommandTrigger(
       searchSource: createStaticSource(items, {
         keywords: item => [item.auxiliaryData.command, item.auxiliaryData.name],
       }),
-      renderItem: renderAgentCommandItem,
+      renderItem: item => renderAgentCommandItem(item, messages.value.commentComposer),
       onSelect: item => agentToken((item as { auxiliaryData: CommentAgentCommand }).auxiliaryData),
       emptySearchText: messages.value.commentComposer.noAgents,
       menuLabel: messages.value.commentComposer.agents,

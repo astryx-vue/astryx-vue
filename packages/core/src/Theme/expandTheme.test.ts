@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { resolveDefaultColors } from '../palette/colorDefaults.js'
 import { contrastRatio, parseColor } from './contrast.js'
 import { defineTheme } from './defineTheme.js'
 import { expandColorScale } from './expandColorScale.js'
@@ -46,6 +47,33 @@ describe('expandColorScale', () => {
     expect(ratio(onDark, accentDark)).toBeGreaterThanOrEqual(4.5)
     expect(ratio(borderLight, surfaceLight)).toBeGreaterThanOrEqual(3)
     expect(ratio(borderDark, surfaceDark)).toBeGreaterThanOrEqual(3)
+  })
+
+  it('derives a form-control edge at 3:1 against the surface, the page body and a card', () => {
+    const configs = [
+      {},
+      { accent: '#0064E0' },
+      { accent: '#B7410E', neutralStyle: 'warm' as const },
+      { accent: ['#2f7d33', '#a4d6a3'] as const, neutralStyle: 'neutral' as const },
+      { accent: '#0064E0', contrast: 'high' as const },
+    ]
+    for (const config of configs) {
+      const tokens = expandColorScale(config)
+      const edge = stops(tokens['--color-border-control'] ?? '')
+      for (const page of ['--color-background-surface', '--color-background-body', '--color-background-card']) {
+        const behind = stops(tokens[page] ?? '')
+        expect(ratio(edge[0], behind[0]), `${JSON.stringify(config)} light ${page}`).toBeGreaterThanOrEqual(3)
+        expect(ratio(edge[1], behind[1]), `${JSON.stringify(config)} dark ${page}`).toBeGreaterThanOrEqual(3)
+      }
+    }
+  })
+
+  it('gives Core\'s own form-control edge 3:1 against Core\'s surface, page body and card', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const colors = resolveDefaultColors(mode)
+      for (const page of ['--color-background-surface', '--color-background-body', '--color-background-card'])
+        expect(ratio(colors['--color-border-control'] ?? '', colors[page] ?? ''), `${mode} ${page}`).toBeGreaterThanOrEqual(3)
+    }
   })
 
   it('seeds each scheme from its own accent', () => {

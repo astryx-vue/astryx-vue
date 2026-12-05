@@ -1,6 +1,7 @@
-import type { ComputedRef, WritableComputedRef } from 'vue'
+import type { ComputedRef, Ref, WritableComputedRef } from 'vue'
 import type { AdaptivePresentation } from '../composables/internal/presentation.js'
-import { computed } from 'vue'
+import { computed, onMounted, watch } from 'vue'
+import { preloadBottomSheet } from '../BottomSheet/lazyBottomSheet.js'
 import { useHeldPresentation } from '../layer/useHeldPresentation.js'
 
 export interface SelectorSheet {
@@ -10,6 +11,8 @@ export interface SelectorSheet {
   sheetOpen: WritableComputedRef<boolean>
   /** 锚定浮层是否打开。 */
   popoverOpen: ComputedRef<boolean>
+  /** 打开的列表已经在页面上。底部弹层还在加载时为假：这时没有选项可看，移动高亮的键和键入的字母都不起作用。 */
+  isListShown: ComputedRef<boolean>
   /** 接到 BottomSheet 的 `motionComplete` 上。 */
   onSheetMotionComplete: (motion: 'entering' | 'exiting') => void
 }
@@ -18,8 +21,17 @@ export interface SelectorSheet {
 export function useSelectorSheet(
   presentation: () => AdaptivePresentation,
   combobox: { isOpen: { value: boolean }, close: () => void },
+  sheetSlot: Readonly<Ref<HTMLElement | null>>,
 ): SelectorSheet {
   const { isSheet, settle } = useHeldPresentation(presentation, () => combobox.isOpen.value)
+  // 底部弹层按需加载（LazyBottomSheet）：只用浮层的页面不请求它；会用底部弹层时挂载后就先加载好，
+  // 打开时它已经在了。
+  onMounted(() => {
+    watch(isSheet, (sheet) => {
+      if (sheet)
+        void preloadBottomSheet()
+    }, { immediate: true })
+  })
   const sheetOpen = computed({
     get: () => isSheet.value && combobox.isOpen.value,
     set: (open: boolean) => {
@@ -31,6 +43,7 @@ export function useSelectorSheet(
     isSheet,
     sheetOpen,
     popoverOpen: computed(() => combobox.isOpen.value && !isSheet.value),
+    isListShown: computed(() => combobox.isOpen.value && (!isSheet.value || sheetSlot.value != null)),
     onSheetMotionComplete: (motion) => {
       if (motion === 'exiting')
         settle()

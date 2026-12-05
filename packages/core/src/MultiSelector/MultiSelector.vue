@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { FieldStatusInput } from '../Field/types.js'
-import type { MultiSelectorEmits, MultiSelectorHandle, MultiSelectorProps, MultiSelectorSlots, MultiSelectorTriggerProps } from './types.js'
+import type { MultiSelectorEmits, MultiSelectorHandle, MultiSelectorProps, MultiSelectorSlots } from './types.js'
 import { computed, nextTick, onMounted, ref, shallowRef, useAttrs, useId, useTemplateRef } from 'vue'
-import BottomSheet from '../BottomSheet/BottomSheet.vue'
+import { LazyBottomSheet } from '../BottomSheet/lazyBottomSheet.js'
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
 import { useButtonTooltip } from '../Button/useButtonTooltip.js'
 import { useBusyAnnouncement } from '../composables/internal/busyAnnouncement.js'
@@ -25,16 +25,20 @@ import { multiSelectorMessages } from '../locale/messages/multi-selector.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import { bindListboxEscape } from '../Selector/selectorEscape.js'
 import { useSelectorSheet } from '../Selector/useSelectorSheet.js'
+import { holdKeysWhileListLoads } from '../selectors/heldOpenKeys.js'
 import { normalizeTriggerVariant } from '../selectors/triggerVariant.js'
 import { useSize } from '../SizeContext/SizeContext.js'
 import Spinner from '../Spinner/Spinner.vue'
 import Token from '../Token/Token.vue'
 import { useAnchoredListbox } from '../Typeahead/useAnchoredListbox.js'
 import { consumeWhileDisabled } from '../utils/disabledInteraction.js'
+import { TEXT_ISOLATE_CLASS } from '../utils/textDirection.js'
 import MultiSelectorPanel from './MultiSelectorPanel.vue'
+import { useMultiSelectorCustomTrigger } from './useMultiSelectorCustomTrigger.js'
 import { useMultiSelectorDisplay } from './useMultiSelectorDisplay.js'
 import { useMultiSelectorMenu } from './useMultiSelectorMenu.js'
 import '../../styles/button.css'
+import '../../styles/cut-text.css'
 import '../../styles/multi-selector.css'
 import '../../styles/visually-hidden-utility.css'
 import '../../styles/layer.css'
@@ -157,7 +161,7 @@ const hiddenCarrierValues = computed(() => control.isDisabled.value ? [] : selec
 trackInteractionModality()
 const searchKeyboardFocus = ref(false)
 const sheetSlot = useTemplateRef<HTMLElement>('sheetSlot')
-const { isSheet, sheetOpen, popoverOpen, onSheetMotionComplete } = useSelectorSheet(() => props.presentation, combobox)
+const { isSheet, sheetOpen, popoverOpen, isListShown, onSheetMotionComplete } = useSelectorSheet(() => props.presentation, combobox, sheetSlot)
 const listboxTarget = computed(() => isSheet.value && sheetSlot.value ? sheetSlot.value : 'body')
 
 function onSearchFocus(): void {
@@ -177,7 +181,7 @@ const anchored = useAnchoredListbox({
   },
 })
 
-const { overflow, visibleBadgeCount, hiddenBadgeCount, measureMoreLabel, labelText, formattedValue } = useMultiSelectorDisplay({
+const { overflow, visibleBadgeCount, hiddenBadgeCount, measureMoreLabel, labelParts, formattedValue } = useMultiSelectorDisplay({
   props,
   selectedOptions,
   messages,
@@ -226,10 +230,12 @@ function onTriggerFocus(event: FocusEvent): void {
   disabledTooltip.onFocus(event)
 }
 
+const onHeldMenuKeyDown = holdKeysWhileListLoads(() => ({ isOpen: combobox.isOpen.value, isListShown: isListShown.value, isGrid: menu.gridMode.value }), menu.onKeyDown)
+
 function onTriggerKeyDown(event: KeyboardEvent): void {
   if (consumeWhileDisabled(event, control.isDisabled.value))
     return
-  menu.onKeyDown(event)
+  onHeldMenuKeyDown(event)
   if (!event.defaultPrevented)
     emit('keydown', event)
 }
@@ -241,34 +247,23 @@ bindListboxEscape(listboxRef, (event) => {
   menu.onKeyDown(event)
 })
 
-/**
- * 自制控件在禁用、只读（含 InputGroup 带来的禁用）时仍可聚焦，但调用方绑在同一个
- * 元素上的点击和按键处理也不该运行：先到的这一份把事件整个拦下。
- */
-function onCustomTriggerClick(event: MouseEvent): void {
-  if (!control.canActivate.value)
-    event.stopImmediatePropagation()
-  onTriggerClick(event)
-}
-
-function onCustomTriggerKeyDown(event: KeyboardEvent): void {
-  if (!control.canActivate.value && event.key !== 'Tab')
-    event.stopImmediatePropagation()
-  onTriggerKeyDown(event)
-}
-
-const triggerProps = computed<MultiSelectorTriggerProps>(() => ({
-  'id': triggerId,
-  'onClick': onCustomTriggerClick,
-  'onKeyDown': onCustomTriggerKeyDown,
-  'onFocus': onTriggerFocus,
-  'aria-disabled': control.isDisabled.value ? 'true' : undefined,
-  'aria-haspopup': menu.popupKind.value,
-  'aria-expanded': combobox.isOpen.value,
-  'aria-controls': listboxId,
-  'aria-busy': control.isLoading.value ? true : undefined,
-  'triggerRef': setCustomTrigger,
-}))
+const triggerProps = useMultiSelectorCustomTrigger({
+  triggerId,
+  listboxId,
+  readOnlyId,
+  label: () => props.label,
+  attrs,
+  isDisabled: control.isDisabled,
+  isReadOnly: control.isReadOnly,
+  isLoading: control.isLoading,
+  canActivate: control.canActivate,
+  isOpen: combobox.isOpen,
+  popupKind: menu.popupKind,
+  onClick: onTriggerClick,
+  onKeyDown: onTriggerKeyDown,
+  onFocus: onTriggerFocus,
+  setTrigger: setCustomTrigger,
+})
 
 onMounted(() => {
   if (!props.isDefaultOpen)
@@ -302,7 +297,10 @@ defineExpose({
 </script>
 
 <template>
-  <slot v-if="hasCustomTrigger" name="trigger" v-bind="triggerProps" />
+  <template v-if="hasCustomTrigger">
+    <slot name="trigger" v-bind="triggerProps" />
+    <span v-if="control.isReadOnly.value" :id="readOnlyId" class="astryx-visually-hidden">{{ messages.multiSelector.readOnly }}</span>
+  </template>
   <Field
     v-else
     class="astryx-multi-selector"
@@ -316,6 +314,7 @@ defineExpose({
     :is-required="inGroup ? false : props.required"
     :is-optional="inGroup ? false : props.optional"
     :description="inGroup ? undefined : props.description"
+    :label-tooltip="inGroup ? undefined : props.labelTooltip"
     :status="inGroup ? undefined : fieldStatus"
     :status-variant="effectiveStatusVariant"
     :width="props.width"
@@ -363,7 +362,9 @@ defineExpose({
       >
         <span v-if="selectedOptions.length === 0" class="astryx-multi-selector-placeholder">{{ placeholder }}</span>
         <span v-else-if="props.triggerDisplay === 'count'" class="astryx-multi-selector-value">{{ formattedValue ?? messages.multiSelector.selected(selectedOptions.length) }}</span>
-        <span v-else-if="props.triggerDisplay === 'labels'" class="astryx-multi-selector-value">{{ formattedValue ?? labelText }}</span>
+        <span v-else-if="props.triggerDisplay === 'labels'" class="astryx-multi-selector-value">
+          <template v-for="(part, index) in labelParts" :key="index"><span v-if="part.isolated" :class="TEXT_ISOLATE_CLASS" :dir="part.dir">{{ part.text }}</span><template v-else>{{ part.text }}</template></template>
+        </span>
         <span v-else :ref="overflow.containerRef" class="astryx-multi-selector-badges">
           <Token
             v-for="option in selectedOptions.slice(0, visibleBadgeCount)"
@@ -404,7 +405,7 @@ defineExpose({
       <input v-for="value in hiddenCarrierValues" :key="value" type="hidden" :name="props.name" :value="value" :disabled="!props.name">
     </div>
   </Field>
-  <BottomSheet
+  <LazyBottomSheet
     v-if="isSheet"
     v-model:is-open="sheetOpen"
     height="hug"
@@ -417,17 +418,17 @@ defineExpose({
         {{ props.label }}
       </div>
     </div>
-  </BottomSheet>
+  </LazyBottomSheet>
   <Teleport :to="listboxTarget">
     <div
-      v-show="combobox.isOpen.value"
+      v-show="isListShown"
       :id="listboxId"
       ref="listboxRef"
       class="astryx-multi-selector-listbox astryx-layer"
       :data-keyboard-highlight="menu.isKeyboardHighlight.value || undefined"
       :class="{ 'is-sheet': isSheet }"
-      :role="menu.gridMode.value ? 'grid' : 'listbox'"
-      aria-multiselectable="true"
+      :role="menu.showEmpty.value ? 'group' : menu.gridMode.value ? 'grid' : 'listbox'"
+      :aria-multiselectable="menu.showEmpty.value ? undefined : 'true'"
       :aria-label="props.label"
       :data-placement="isSheet ? undefined : anchored.position.value.placement"
       :style="isSheet ? undefined : anchored.style.value"

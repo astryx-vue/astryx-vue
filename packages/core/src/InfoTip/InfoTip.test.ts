@@ -40,8 +40,10 @@ function render(props: Record<string, unknown> = {}, attrs: Record<string, unkno
   return { wrapper, trigger, bubble }
 }
 
+/** 气泡第一次显示时才挂上，之前是同 id 的隐藏副本：按 id 现查。 */
 function shows(bubble: HTMLElement): boolean {
-  return bubble.style.display !== 'none'
+  const current = document.getElementById(bubble.id)
+  return current != null && current.style.display !== 'none'
 }
 
 function pointer(target: EventTarget, type: string, init: Record<string, unknown> = {}): void {
@@ -67,6 +69,7 @@ async function flush(ms = 0): Promise<void> {
 async function hover(trigger: HTMLElement, type = 'mouse'): Promise<void> {
   pointer(trigger, 'pointerenter', { pointerType: type })
   trigger.dispatchEvent(new Event('mouseenter'))
+  trigger.dispatchEvent(new MouseEvent('mousemove'))
   await flush(500)
 }
 
@@ -192,6 +195,7 @@ describe('infoTip', () => {
         pointer(trigger, 'pointerdown', { pointerType: 'touch' })
         pointer(trigger, 'pointerup', { pointerType: 'touch' })
         trigger.dispatchEvent(new Event('mouseenter'))
+        trigger.dispatchEvent(new MouseEvent('mousemove'))
         trigger.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
       }
       tap()

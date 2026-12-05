@@ -1,5 +1,144 @@
 # @astryx-vue/lab
 
+## 0.21.3
+
+### Patch Changes
+
+- Updated dependencies [[`e809bfe`](https://github.com/astryx-vue/astryx-vue/commit/e809bfe34bd5e0ddba8e9ad631ab0d519788a351)]:
+  - @astryx-vue/core@0.51.0
+
+## 0.21.2
+
+### Patch Changes
+
+- [#736](https://github.com/astryx-vue/astryx-vue/pull/736) [`c75e03f`](https://github.com/astryx-vue/astryx-vue/commit/c75e03f428b258eb5df5dab1c6aa917ddc0dd465) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 主题设了 `motion.reducedMotion: 'always'` 时，所有响应「减少动态效果」的组件样式和脚本都同样生效：旋转、滑动、过渡立即落定，浮层在手指操作下原地淡入，按压淡出、吸附翻页、标签栏回顶、3D 图表自动旋转等也不再只看系统设置。
+- Updated dependencies [[`c75e03f`](https://github.com/astryx-vue/astryx-vue/commit/c75e03f428b258eb5df5dab1c6aa917ddc0dd465)]:
+  - @astryx-vue/core@0.50.4
+
+## 0.21.1
+
+### Patch Changes
+
+- [#734](https://github.com/astryx-vue/astryx-vue/pull/734) [`d15ba3d`](https://github.com/astryx-vue/astryx-vue/commit/d15ba3da9f37a2ee372b797685b9fc88f4ecd94e) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ListInput 的行首重排手柄在粗指针下居中在自己的轨道里，手指的热区朝第一个字段伸得和行尾手柄一样远，整组留出热区伸到记录前面的那段。
+- Updated dependencies [[`d15ba3d`](https://github.com/astryx-vue/astryx-vue/commit/d15ba3da9f37a2ee372b797685b9fc88f4ecd94e), [`d15ba3d`](https://github.com/astryx-vue/astryx-vue/commit/d15ba3da9f37a2ee372b797685b9fc88f4ecd94e)]:
+  - @astryx-vue/core@0.50.3
+
+## 0.21.0
+
+### Minor Changes
+
+- [#732](https://github.com/astryx-vue/astryx-vue/pull/732) [`c2da2d8`](https://github.com/astryx-vue/astryx-vue/commit/c2da2d8003440cf75f13a8533d0344358b4a3da0) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Tour 改为以数据接收步骤：`steps` 传 `{ id, title, body, anchorRef, placement, alignment, showAction }` 数组，当前步骤用 `v-model:activeId` 由应用决定（`null` 时不显示），结束时发 `end`（带原因），锚点找不到时按 `missingAnchorBehavior` 居中、跳过或结束并发 `missingAnchor`。去掉 `TourStep` 组件和 `useTour`。气泡自带标题焦点、读屏播报、有遮罩时的焦点循环和结束后的焦点归还。
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @astryx-vue/core@0.50.2
+
+## 0.20.0
+
+### Minor Changes
+
+- [#731](https://github.com/astryx-vue/astryx-vue/pull/731) [`522e5f8`](https://github.com/astryx-vue/astryx-vue/commit/522e5f8475aa2601dd58124955b7a8706f00a097) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - SelectableCardGroup 用 `type` 选单选或多选（替换 `selectionMode`，类型 `SelectableCardGroupSelectionMode` 改名 `SelectableCardGroupType`，根元素的 `data-selection-mode` 改为 `data-type`）；TransferList 和 TransferListSelector 的 `noResultsText` 改名 `emptySearchText`，另有 `#emptySearch` 插槽可以放链接或按钮；ListInput 的 `class`、`style` 落到字段外框，其余属性（含 `id`、`aria-*`）落到分组元素；TransferList 两栏的布局层不再是主题目标（`astryx-transfer-list-collection` 改为根块的元素类 `astryx-transfer-list__panels`）。
+
+### Patch Changes
+
+- [#731](https://github.com/astryx-vue/astryx-vue/pull/731) [`522e5f8`](https://github.com/astryx-vue/astryx-vue/commit/522e5f8475aa2601dd58124955b7a8706f00a097) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ListInput 的增删要等绑定值真的变了才播报和移焦，用户已经把焦点移走时不再抢回；TransferListSelector 有改动在提交时，列表的增删、全部添加和清空仍可聚焦但标成忙碌，不改值也不播报。
+
+## 0.19.0
+
+### Minor Changes
+
+- [#726](https://github.com/astryx-vue/astryx-vue/pull/726) [`e4887cc`](https://github.com/astryx-vue/astryx-vue/commit/e4887cc7ab99c0714c549026c12a8f605ac37075) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - DiffViewer 的文件折叠改用和 Banner、Collapsible 一样的 `collapsible`、`defaultIsOpen`、`v-model:isOpen`（替换 `isCollapsible`、`isCollapsed`、`defaultIsCollapsed` 和 `collapsedChange`）；CommentPin 支持非受控选中（`defaultIsSelected`、`v-model:isSelected`、`selectedChange`），参与者改用 Comments 的 `CommentUser`（`avatarSrc` 改为 `src`，`CommentUser.avatarUrl` 也改为 `src`），`size` 用 `ElementSize`，去掉 `isDimmed` 和 `isResolved`，哪些图钉显示由宿主决定。
+
+### Patch Changes
+
+- [#726](https://github.com/astryx-vue/astryx-vue/pull/726) [`e4887cc`](https://github.com/astryx-vue/astryx-vue/commit/e4887cc7ab99c0714c549026c12a8f605ac37075) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - DiffViewer 行号按钮至少有 24px 宽的按压范围、强制颜色下改动行仍有竖条、RTL 下折叠箭头镜像；MediaPlayer 开播前打开标记气泡或速度菜单时控件条不再消失；NavigationStack 在浏览器自己播过返回动画后不再滑第二次；LineClamp 出现在不动的鼠标下不再弹提示；线程外的 CommentComposer 让点击照常冒泡；选中的评论线程在强制颜色下也显示焦点环。
+
+## 0.18.10
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @astryx-vue/core@0.50.0
+
+## 0.18.9
+
+### Patch Changes
+
+- [#723](https://github.com/astryx-vue/astryx-vue/pull/723) [`79e7bc2`](https://github.com/astryx-vue/astryx-vue/commit/79e7bc23460d53e0bcb26dce460be79e20d9f46b) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ListInput 和 TransferList 跟着 `createReorderable` 的 `handle` 选项摆放重排手柄：ListInput 的手柄可以放到第一个字段前面，默认只在记录悬停或聚焦时出现；TransferList 的手柄可以放在行首或只在悬停时出现，标签和删除按钮都不挪位置；两者都按新的 1rem 握把留出空间。
+- Updated dependencies [[`f395729`](https://github.com/astryx-vue/astryx-vue/commit/f39572901a9647fe461eb68aef3644da5d41fcc7)]:
+  - @astryx-vue/core@0.49.0
+
+## 0.18.8
+
+### Patch Changes
+
+- Updated dependencies [[`f1b43d9`](https://github.com/astryx-vue/astryx-vue/commit/f1b43d99daf0e1847aaef68a25a7615e3b477f1c)]:
+  - @astryx-vue/core@0.48.0
+
+## 0.18.7
+
+### Patch Changes
+
+- [#716](https://github.com/astryx-vue/astryx-vue/pull/716) [`65f4624`](https://github.com/astryx-vue/astryx-vue/commit/65f4624313f531d507a965b83e2ba67492cb5b7a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 文案目录跟进上游 v0.7.18：越南语译文补全；Thumbnail 的「标签 — 图片描述」、lab CommentComposer 斜杠菜单两行、lab Tour 的按钮与进度改由当前语言的文案给出（新增 `tourMessages`）；lab ListInput 不传 `itemName` 时用翻译好的名词，空状态不再给名词加复数词尾或冠词；图表提示框和隐藏数据表把空值读作「无数据」。
+- Updated dependencies [[`65f4624`](https://github.com/astryx-vue/astryx-vue/commit/65f4624313f531d507a965b83e2ba67492cb5b7a)]:
+  - @astryx-vue/core@0.47.0
+
+## 0.18.6
+
+### Patch Changes
+
+- Updated dependencies [[`f6214e2`](https://github.com/astryx-vue/astryx-vue/commit/f6214e2d244073c5ff7874923dde2638a4ff5c49)]:
+  - @astryx-vue/core@0.46.0
+
+## 0.18.5
+
+### Patch Changes
+
+- Updated dependencies [[`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9), [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9), [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9), [`2c4b7a6`](https://github.com/astryx-vue/astryx-vue/commit/2c4b7a61118290c892fc1fa491dc3c105ccb92a9)]:
+  - @astryx-vue/core@0.45.0
+
+## 0.18.4
+
+### Patch Changes
+
+- Updated dependencies [[`7f8df3a`](https://github.com/astryx-vue/astryx-vue/commit/7f8df3a735ee9336d78ba5f950c00ec706e30075), [`7f8df3a`](https://github.com/astryx-vue/astryx-vue/commit/7f8df3a735ee9336d78ba5f950c00ec706e30075)]:
+  - @astryx-vue/core@0.44.0
+
+## 0.18.3
+
+### Patch Changes
+
+- [#705](https://github.com/astryx-vue/astryx-vue/pull/705) [`d7fbdab`](https://github.com/astryx-vue/astryx-vue/commit/d7fbdab2f769e163dd5af789758600111070a8b3) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - MediaPlayer 时间轴上带内容的标记，气泡（Popover）改为按需加载：标记按钮先画出来，气泡的代码加载好后再挂到按钮上，没有带内容标记的时间轴不带 Popover 的代码。
+- Updated dependencies [[`f7c1a86`](https://github.com/astryx-vue/astryx-vue/commit/f7c1a86654c7fff8030a1684dc101a8b603e503b), [`56b84f5`](https://github.com/astryx-vue/astryx-vue/commit/56b84f57c774caa3796e9c3c181d6c95f01a56f0), [`f7c1a86`](https://github.com/astryx-vue/astryx-vue/commit/f7c1a86654c7fff8030a1684dc101a8b603e503b), [`56b84f5`](https://github.com/astryx-vue/astryx-vue/commit/56b84f57c774caa3796e9c3c181d6c95f01a56f0), [`56b84f5`](https://github.com/astryx-vue/astryx-vue/commit/56b84f57c774caa3796e9c3c181d6c95f01a56f0), [`56b84f5`](https://github.com/astryx-vue/astryx-vue/commit/56b84f57c774caa3796e9c3c181d6c95f01a56f0), [`f7c1a86`](https://github.com/astryx-vue/astryx-vue/commit/f7c1a86654c7fff8030a1684dc101a8b603e503b), [`56b84f5`](https://github.com/astryx-vue/astryx-vue/commit/56b84f57c774caa3796e9c3c181d6c95f01a56f0), [`d7fbdab`](https://github.com/astryx-vue/astryx-vue/commit/d7fbdab2f769e163dd5af789758600111070a8b3), [`56b84f5`](https://github.com/astryx-vue/astryx-vue/commit/56b84f57c774caa3796e9c3c181d6c95f01a56f0), [`f7c1a86`](https://github.com/astryx-vue/astryx-vue/commit/f7c1a86654c7fff8030a1684dc101a8b603e503b)]:
+  - @astryx-vue/core@0.43.4
+
+## 0.18.2
+
+### Patch Changes
+
+- [#691](https://github.com/astryx-vue/astryx-vue/pull/691) [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Comments 里「标记为已解决」和「重新打开」互相替换时，焦点交给替换上来的按钮。
+- Updated dependencies [[`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52), [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52), [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52), [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52), [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52), [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52), [`5528eca`](https://github.com/astryx-vue/astryx-vue/commit/5528eca1502c0328541793c6ac9ddd5a4e02cc4c), [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52), [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52), [`1f4c4ac`](https://github.com/astryx-vue/astryx-vue/commit/1f4c4acbb7fa717d0fdc227f3b9f0625e74b0e52)]:
+  - @astryx-vue/core@0.43.2
+
+## 0.18.1
+
+### Patch Changes
+
+- Updated dependencies [[`7091216`](https://github.com/astryx-vue/astryx-vue/commit/7091216e126a2a6f4469aee51c75d0004d52c8d1), [`44f9b4d`](https://github.com/astryx-vue/astryx-vue/commit/44f9b4dfc6232d52e7462825aac507d44ee679c0)]:
+  - @astryx-vue/core@0.43.0
+
+## 0.18.0
+
+### Minor Changes
+
+- [#692](https://github.com/astryx-vue/astryx-vue/pull/692) [`7b7ffba`](https://github.com/astryx-vue/astryx-vue/commit/7b7ffba4fceb79b2cf2b5d7fb94f4df34586556b) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 新增三个给 Table 配的数据源：`useTableServerPagination` 按服务端的编号分页加载并画出分页控件和加载状态；`useTableRowExpansionDataSource` 在行详情面板打开时加载内容；`useTableTreeDataSource` 在树形行展开时加载子行。三者都带加载中和失败重试的状态，并为读屏播报（上游 [#14000](https://github.com/astryx-vue/astryx-vue/issues/14000) [#14002](https://github.com/astryx-vue/astryx-vue/issues/14002) [#14003](https://github.com/astryx-vue/astryx-vue/issues/14003) [#14127](https://github.com/astryx-vue/astryx-vue/issues/14127)）。
+
+### Patch Changes
+
+- Updated dependencies [[`357e2af`](https://github.com/astryx-vue/astryx-vue/commit/357e2afb54c67594213b176532833e94dfa35624), [`77c4fea`](https://github.com/astryx-vue/astryx-vue/commit/77c4fea6f919db99d4a76e49179ff35af90a08e8), [`b43399a`](https://github.com/astryx-vue/astryx-vue/commit/b43399a1205b6fe984b7dd456d48089f4f8c9859)]:
+  - @astryx-vue/core@0.42.6
+
 ## 0.17.1
 
 ### Patch Changes

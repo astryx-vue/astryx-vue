@@ -15,6 +15,7 @@ import type {
 import { computed, nextTick, ref } from 'vue'
 import { useTokenRemoveTap } from '../composables/internal/useTokenRemoveTap.js'
 import { useLayerGutter } from '../LayerProvider/context.js'
+import { provideOpeningQuery } from '../Typeahead/openingQuery.js'
 import { resolveEditorPlacement } from './placement.js'
 import PowerSearchEditor from './PowerSearchEditor.vue'
 
@@ -25,6 +26,8 @@ interface EditorSession {
   placement: EditorPlacement
   ready: boolean
   control: HTMLElement | null
+  /** 只按值匹配的「更多」行带来的文字：会搜索的值编辑器打开时的查询。 */
+  openingQuery?: string
 }
 
 export interface PowerSearchMenuBridge {
@@ -84,6 +87,8 @@ export function usePowerSearchActions(options: {
   const internal = ref<PowerSearchFilter[]>([])
   const filters = computed(() => props.filters ?? internal.value)
   const session = ref<EditorSession | null>(null)
+  // 编辑器（内置的那个只交给打开时的字段和运算符的值输入）在挂载时读一次。
+  provideOpeningQuery(() => session.value?.openingQuery ?? null)
   const openingControl = ref<HTMLElement | null>(null)
   const editorOpen = computed(() => session.value != null)
   const tokenEls = new Map<number, HTMLElement>()
@@ -168,13 +173,13 @@ export function usePowerSearchActions(options: {
     })
   }
 
-  function openEditor(mode: 'create' | 'edit', filter: PartialFilter, index: number, control: HTMLElement | null): void {
+  function openEditor(mode: 'create' | 'edit', filter: PartialFilter, index: number, control: HTMLElement | null, openingQuery?: string): void {
     const placement = measure(control)
     if (placement == null)
       return
     menu.close()
     openingControl.value = control
-    session.value = { mode, index, filter, placement, ready: false, control }
+    session.value = { mode, index, filter, placement, ready: false, control, openingQuery }
     void nextTick(() => {
       requestAnimationFrame(() => {
         if (session.value)
@@ -220,7 +225,11 @@ export function usePowerSearchActions(options: {
       focusInput()
       return
     }
-    openEditor('create', { field: field.key, operator: operator.key }, filters.value.length, options.inputRef.value)
+    // 「更多」行在它的运算符的编辑器里打开这段文字：文字字段把它当值，会搜索的编辑器用它作打开时的查询。
+    const isTextField = operator.value.type === 'string' && operator.value.searchSource == null
+    const opening = data.openingQuery
+    const value = opening != null && isTextField ? { type: 'string' as const, value: opening } : undefined
+    openEditor('create', { field: field.key, operator: operator.key, value }, filters.value.length, options.inputRef.value, isTextField ? undefined : opening)
   }
 
   function onEditorSave(filter: PowerSearchFilter | null): void {

@@ -10,10 +10,12 @@
  * 还原手感，所以从这里拿动效引擎和手势识别器本身。
  */
 
+export { useFocusAcrossSwap } from '../composables/internal/focusAcrossSwap'
 export { isFocusLost } from '../composables/internal/focusLeaving'
 export { focusForLastInput } from '../composables/internal/focusReturn'
 export { measureLogicalScrollAxis } from '../composables/internal/scrollGeometry'
 export type { LogicalAxisMapping } from '../composables/internal/scrollGeometry'
+export { useReducesMotion } from '../composables/internal/useReducesMotion'
 export { useTouchHitArea } from '../composables/internal/useTouchHitArea'
 export { getGestureHost } from '../gestures/GestureHost'
 export { LongPressGestureRecognizer } from '../gestures/LongPressGestureRecognizer'
@@ -37,6 +39,7 @@ export type {
 export { cubicBezier } from '../motion/bezier'
 export { mapProgress } from '../motion/progress'
 export { reducedMotionFade } from '../motion/reducedMotion'
+export { reducesMotion } from '../motion/reducedMotionMark'
 export { resolveMotion } from '../motion/resolveMotion'
 export { parseCssEasing, parseMotionRoleValue } from '../motion/roles'
 export { rubberBand, rubberBandInverse, rubberBandSlope } from '../motion/rubberBand'

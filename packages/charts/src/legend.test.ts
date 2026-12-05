@@ -68,8 +68,8 @@ describe('deriveTooltipSeriesValues', () => {
       resolvedKeys,
     )
     expect(rows).toEqual([
-      { key: 'a', label: 'a', color: 'var(--color-accent)', type: 'line', value: 3 },
-      { key: 'b', label: 'b', color: 'var(--color-accent)', type: 'bar', value: 7 },
+      { key: 'a', label: 'a', color: 'var(--color-accent)', type: 'line', value: 3, formattedValue: '3' },
+      { key: 'b', label: 'b', color: 'var(--color-accent)', type: 'bar', value: 7, formattedValue: '7' },
     ])
   })
 

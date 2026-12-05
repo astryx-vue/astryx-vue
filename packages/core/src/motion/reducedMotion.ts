@@ -37,9 +37,9 @@
  * `reducedMotionKeys`, exactly.
  */
 
-import { defaultIsCoarsePointer, defaultPrefersReducedMotion } from './animator'
+import { defaultIsCoarsePointer } from './animator'
 import { quietFinished } from './quietFinished'
-import { themeReducesMotion } from './reducedMotionMark'
+import { reducesMotion } from './reducedMotionMark'
 import { resolveMotion } from './resolveMotion'
 import {
   reducedMotionCrossFade,
@@ -63,6 +63,8 @@ export interface ReducedMotionFade {
   readonly easing: string
 }
 
+export { reducesMotion }
+
 /**
  * The Reduced Motion fade for a change to `element` now, for motion the
  * animator does not drive (two titles cross-fading with Web Animations):
@@ -79,7 +81,7 @@ export function reducedMotionFade(
   } = {},
 ): ReducedMotionFade | null {
   // A theme that reduces motion for everyone counts as the setting.
-  if (!defaultPrefersReducedMotion() && !themeReducesMotion(element)) {
+  if (!reducesMotion(element)) {
     return null
   }
   const fades = options.touchRelease === true || defaultIsCoarsePointer()

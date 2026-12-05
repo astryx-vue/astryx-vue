@@ -1,17 +1,24 @@
 <script setup lang="ts">
+import type { TourEndReason, TourStep } from '@astryx-vue/lab'
 import { Button } from '@astryx-vue/core'
-import { Tour, TourStep } from '@astryx-vue/lab'
-import { ref } from 'vue'
+import { Tour } from '@astryx-vue/lab'
+import { ref, shallowRef } from 'vue'
 
-const active = ref(false)
+const activeId = ref<string | null>(null)
 const reason = ref('')
-const save = ref<HTMLElement | null>(null)
-const share = ref<HTMLElement | null>(null)
-const history = ref<HTMLElement | null>(null)
+const save = shallowRef<HTMLElement | null>(null)
+const share = shallowRef<HTMLElement | null>(null)
+const history = shallowRef<HTMLElement | null>(null)
 
-function dismiss(source: string): void {
-  reason.value = source
-  active.value = false
+const steps: TourStep[] = [
+  { id: 'save', title: 'Save your work', body: 'Changes save automatically to the cloud.', anchorRef: save },
+  { id: 'share', title: 'Share with your team', body: 'Invite teammates from here.', anchorRef: share },
+  { id: 'history', title: 'Review the history', body: 'Every change stays available here.', anchorRef: history },
+]
+
+function end(why: TourEndReason): void {
+  reason.value = why
+  activeId.value = null
 }
 </script>
 
@@ -28,19 +35,9 @@ function dismiss(source: string): void {
         History
       </button>
     </div>
-    <Button class="tour-demo__start" label="Start tour" @click="active = true" />
-    <span v-if="reason" class="tour-demo__reason">Dismissed: {{ reason }}</span>
-    <Tour :is-active="active" has-backdrop is-step-count-shown @dismiss="dismiss">
-      <TourStep :target-ref="save" heading="Save your work">
-        Changes save automatically to the cloud.
-      </TourStep>
-      <TourStep :target-ref="share" heading="Share with your team">
-        Invite teammates from here.
-      </TourStep>
-      <TourStep :target-ref="history" heading="Review the history">
-        Every change stays available here.
-      </TourStep>
-    </Tour>
+    <Button class="tour-demo__start" label="Start tour" @click="activeId = 'save'" />
+    <span v-if="reason" class="tour-demo__reason">Ended: {{ reason }}</span>
+    <Tour v-model:active-id="activeId" :steps="steps" has-backdrop has-step-count has-skip-button @end="end" />
   </div>
 </template>
 

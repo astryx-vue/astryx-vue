@@ -12,3 +12,12 @@ describe('popover.css 的高度上限', () => {
     expect(body).toMatch(/max-block-size: calc\(100dvh - max\(16px, env\(safe-area-inset-top, 0px\)\) - max\(16px, env\(safe-area-inset-bottom, 0px\)\)\)/)
   })
 })
+
+describe('popover.css 在强制配色下的边', () => {
+  it('画在盒子里面的轮廓，不是会撑大盒子的边框', () => {
+    const forced = css.slice(css.indexOf('@media (forced-colors: active)'))
+    expect(forced).toContain('outline: 1px solid CanvasText')
+    expect(forced).toContain('outline-offset: -1px')
+    expect(forced).not.toMatch(/border:\s*1px solid CanvasText/)
+  })
+})

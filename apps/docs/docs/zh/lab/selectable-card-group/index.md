@@ -7,10 +7,16 @@ title: SelectableCardGroup
 一组 `SelectableCard`，读出来就是它做的那种选择。单选是一个单选组：卡片是同名的原生单选框，整组只占一个 Tab 停靠点，方向键在卡片之间移动，读屏会说「第 2 项，共 3 项」。多选是一组带名字的复选框。单选组里的卡片只会选中；再选一次已选的卡片什么都不发生。属于 Lab，只通过 `canary` 标签发布。
 
 <script setup lang="ts">
-import { labSelectableCardGroup } from '../../../../components/lab-demos'
+import { labSelectableCardGroup, labSelectableCardGroupShipping } from '../../../../components/lab-demos'
 </script>
 
-<ClientOnly><DemoExample :demo="labSelectableCardGroup" description="三个方案选一个，卡片组成一个单选组。" locale="zh" title="单选" /></ClientOnly>
+<ClientOnly><DemoExample :demo="labSelectableCardGroup" description="三个套餐选一个，是一组卡片式单选。每张卡片写着套餐名、价格和包含的内容。" locale="zh" title="选套餐" /></ClientOnly>
+
+## 带说明的卡片
+
+每张卡片都有一行说明时竖着排，价格放在这一行的末尾。
+
+<ClientOnly><DemoExample :demo="labSelectableCardGroupShipping" description="三种配送速度竖着排，每张卡片写着速度、送达时间和价格。" locale="zh" title="配送速度" /></ClientOnly>
 
 ## 引入
 
@@ -23,8 +29,8 @@ import { SelectableCardGroup, SelectableCardGroupItem } from '@astryx-vue/lab'
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `label` | `string` | 必填 | 组的可见标签，也是组的无障碍名。 |
-| `modelValue` | `string \| null \| string[]` | 必填 | 选中卡片的值，还没选时为 `null`。`selectionMode="multiple"` 时是选中值的数组。用 `v-model` 绑定。 |
-| `selectionMode` | `'single' \| 'multiple'` | `'single'` | `single` 是单选组，`multiple` 是一组复选框。 |
+| `modelValue` | `string \| null \| string[]` | 必填 | 选中卡片的值，还没选时为 `null`。`type="multiple"` 时是选中值的数组。用 `v-model` 绑定。 |
+| `type` | `'single' \| 'multiple'` | `'single'` | `single` 是单选组，`multiple` 是一组复选框。 |
 | `description` | `string` | `undefined` | 标签下方的说明，和组关联。 |
 | `isLabelHidden` | `boolean` | `false` | 视觉上隐藏标签，读屏仍然读得到。 |
 | `htmlName` | `string` | 自动生成 | 表单提交这一组的值时用的名字。 |

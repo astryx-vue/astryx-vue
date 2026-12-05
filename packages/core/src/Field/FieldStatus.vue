@@ -2,6 +2,7 @@
 import type { FieldStatusProps } from './types.js'
 import { nextTick, onMounted, onScopeDispose, shallowRef, useTemplateRef, watch } from 'vue'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
+import { DirectionText } from './DirectionText.js'
 import FieldIcon from './FieldIcon.vue'
 import '../../styles/field.css'
 
@@ -43,10 +44,9 @@ onScopeDispose(() => {
 <template>
   <div v-if="message" v-bind="$attrs" ref="message" class="astryx-field-status" :data-type="type" :data-variant="variant" :data-hidden="isVisuallyHidden || undefined">
     <FieldIcon v-if="variant === 'detached'" :type="type" />
-    <span v-if="variant === 'detached'">{{ message }}</span>
-    <template v-else>
-      {{ message }}
-    </template>
+    <!-- 没有右到左字母的纯文字在右到左页面上保持写下的顺序；外框和图标仍跟页面。 -->
+    <span v-if="variant === 'detached'"><DirectionText :text="message" /></span>
+    <DirectionText v-else :text="message" />
   </div>
   <VisuallyHidden aria-live="assertive" aria-atomic="true">
     {{ assertive }}

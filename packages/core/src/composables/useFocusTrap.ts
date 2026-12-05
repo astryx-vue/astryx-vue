@@ -1,5 +1,6 @@
 import type { MaybeRefOrGetter, Ref } from 'vue'
 import { onScopeDispose, ref, toValue, watch } from 'vue'
+import { isTabStop } from '../layer/focus.js'
 import { isImeKeyEvent } from '../utils/ime.js'
 import { attemptFocus, collapseRadioGroups, focusablesIn, hasInnerRegionHolding, precedes, registerRegion } from './internal/focusRegion.js'
 import { focusForLastInput } from './internal/focusReturn.js'
@@ -68,9 +69,16 @@ export function useFocusTrap(options: UseFocusTrapOptions = {}): FocusTrap {
     return el != null && event.target instanceof Node && el.contains(event.target)
   }
 
-  /** 把焦点绕到 `target`，只有焦点真的过去了才拦下这次 Tab；被拒绝时（被上层模态盖住）交给浏览器。 */
+  /**
+   * 把焦点绕到 `target`，只有焦点真的动了才拦下这次 Tab；被拒绝时（被上层模态盖住）交给浏览器。
+   * 目标可能在自己的 focus 处理里把焦点再转给别的元素，那也算动了。
+   */
   function wrapFocus(event: KeyboardEvent, target: HTMLElement | undefined): void {
-    if (target != null && attemptFocus(target))
+    if (target == null)
+      return
+    const doc = target.ownerDocument
+    const before = doc.activeElement
+    if (attemptFocus(target) || doc.activeElement !== before)
       event.preventDefault()
   }
 
@@ -102,7 +110,8 @@ export function useFocusTrap(options: UseFocusTrapOptions = {}): FocusTrap {
     if (hasInnerRegionHolding(el, active))
       return
 
-    const focusables = focusablesIn(el)
+    // 负 tabindex 的元素（漫游焦点组里没轮到的成员）不是 Tab 落脚点，不能当循环的头尾。
+    const focusables = focusablesIn(el).filter(isTabStop)
     if (focusables.length === 0) {
       // 没有地方可去。焦点留在当前的程序聚焦目标上（例如 tabindex=-1 的对话框面板），不放到背景内容里。
       event.preventDefault()

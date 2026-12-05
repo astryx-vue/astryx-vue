@@ -65,7 +65,11 @@
     --layout-padding-own-outer-y: initial;
     --layout-padding-inner-x: initial;
     --layout-padding-inner-y: initial;
-    --_section-padding-propagated: initial;
+    /* 外层 Section 显式给的内边距靠继承传给里面没给 padding 的 Section，也停在这里。 */
+    --_section-inline-start: initial;
+    --_section-inline-end: initial;
+    --_section-block-start: initial;
+    --_section-block-end: initial;
     /* 步骤条的连接线空隙只属于外面那条轨道。浮层里的步骤条回到自己的 0。 */
     --astryx-step-connector-gap: initial;
     /* 外面容器传给 Text 的 anywhere 换行也停在这里，浮层里的 Text 回到自己的 break-word。 */

@@ -65,7 +65,7 @@ footer: false
         <td><code>autoSaveId</code></td>
         <td><code>string</code></td>
         <td>—</td>
-        <td>把尺寸和收起状态存进 localStorage 的键名，实际键名前面带 <code>astryx-resizable:</code>。</td>
+        <td>把尺寸和收起状态存进 localStorage 的键名，实际键名前面带 <code>astryx-resizable:</code>。只存人选过的尺寸：第一次拖动、调整、收起或展开之后才写，默认值算出的尺寸、恢复出来的尺寸和没挪动的按压都不写。</td>
       </tr>
       <tr>
         <td><code>defaultIsCollapsed</code></td>

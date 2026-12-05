@@ -9,6 +9,7 @@ footer: false
 import { Badge } from '@astryx-vue/core/Badge'
 import {
   tableColumnSettings,
+  tableCustomRow,
   tableExpansion,
   tableGridDividers,
   tableGrouped,
@@ -49,7 +50,7 @@ Behavior is added with plugins, composed in the `plugins` object:
 
 A column with no width stays at least 60px wide. A `style.minWidth` smaller than the sum of those floors is raised so the columns stay readable; a larger value is kept. A table that fits does not trap the scroll chain. Horizontal overscroll is contained only while the table actually overflows.
 
-To open a row (go to a detail page, open a side panel), put a `Link` or a `Button` in the row's main cell with `renderCell`. Table has no row-click prop. A click handler on the `<tr>` cannot be reached with the keyboard or a screen reader, so do not make it the only way to open a row.
+Table has no row-click prop. There are two supported ways to open a row's details. To open a dialog, a side panel or a detail page, put a `Link` or a `Button` that opens it in the row's main cell with `renderCell`. To show a row's details inline on a click anywhere on the row, use `useTableRowExpansion` with `hasRowClickExpansion`. A click handler on the `<tr>` cannot be reached with the keyboard or a screen reader, so do not make it the only way to open a row.
 
 ```ts
 const columns: TableColumn<User>[] = [
@@ -61,6 +62,16 @@ const columns: TableColumn<User>[] = [
 A custom plugin is a plain `TablePlugin` object of optional hooks: `transformColumns` adds, removes or reorders columns; `rowPatch` and `cellPatch` add classes, attributes and handlers to rows and cells; `headerPatch` puts content before a header label; `above` and `below` render content around the table; `bindScrollRoot` receives the scroll region. Plugins run in the order of the `plugins` object.
 
 When you pass `columns`, a data-driven table sizes them from their definitions, not their content, so under `textOverflow="wrap"` a token longer than its column, such as a code identifier or a URL, breaks inside the token. To keep such tokens whole, give that column a floor that fits them with `proportional(1, { minWidth })` or `pixel()`, or compose the table in children mode, whose columns follow their content.
+
+When you pass `columns`, the floors set with `minWidth` or `pixel()` are minimums, and cell content never widens a column (only children mode sizes columns to content). When the floors add up to more than the screen, the table scrolls sideways on a phone: the columns past the edge stay out of sight until the reader swipes. For a page read mostly on phones, show the data below a breakpoint as one `List` with `hasDividers` (not a `Card` per item) instead of a wide table. Render both the `List` and the `Table`, and switch them with a CSS `display` rule below the theme's `md` breakpoint (768px by default, or your theme's own `md`). CSS picks the layout in the first paint and without script; `useMediaQuery` picks it only after the page's script runs.
+
+```css
+.people-list { display: none; }
+@media (not (min-width: 768px)) {
+  .people-list { display: block; }
+  .people-table { display: none; }
+}
+```
 
 `density` is `compact`, `balanced`, or `spacious`. `dividers` is `rows`, `columns`, `grid`, or `none`. `isStriped` and `hasHover` are independent. An empty `data` array renders the localized empty message, or the `empty` slot.
 
@@ -109,8 +120,11 @@ const filterPlugin = useTableFiltering(() => ({
 | <Badge variant="success">Do</Badge> | Keep sort, selection, and filter state outside the table and pass the derived rows in `data`. |
 | <Badge variant="success">Do</Badge> | When filters or a search can leave no rows, fill the `empty` slot with what happened and a way out, such as a "Clear filters" button. |
 | <Badge variant="success">Do</Badge> | Open a row from a link or button in its main cell. |
+| <Badge variant="success">Do</Badge> | Compose rich cells with `Text`, `StatusDot` and `Avatar` in `renderCell`. Pair a `StatusDot` with `Text`, and keep a solid `Badge` for the rare cell that needs attention. |
 | <Badge variant="error">Don't</Badge> | Sort or paginate inside `renderCell`. The cell only paints the row it is given. |
 | <Badge variant="error">Don't</Badge> | Rely on a click handler on the `<tr>` as the only way to open a row. |
+| <Badge variant="error">Don't</Badge> | Put a solid `Badge` (success, warning, error, info) in every cell of a column. The repeated fills compete with the data; pair a `StatusDot` with `Text` instead. |
+| <Badge variant="error">Don't</Badge> | Put a control (a button, link or input) in the header of a sortable column. The Sort control wraps the whole header, so the control nests inside it and assistive technology cannot operate it; the column warns in development. Keep header controls on columns that are not sortable. |
 | <Badge variant="error">Don't</Badge> | Turn on every plugin in one table. A dense grid rarely also needs filters, resize, and selection at once. |
 
 ## Examples
@@ -225,4 +239,11 @@ const filterPlugin = useTableFiltering(() => ({
   description="The mark at the start of a row is success, warning, error, or a dot with no signal."
   locale="en"
   title="Table — Row status"
+/>
+
+<DemoExample
+  :demo="tableCustomRow"
+  description="An orders table where a cancelled order renders as one full-width row with a message. The row holds a single TableCell that spans every column; the other orders keep one cell per column."
+  locale="en"
+  title="Table — Custom Row"
 />

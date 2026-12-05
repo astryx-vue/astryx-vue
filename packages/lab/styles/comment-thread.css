@@ -56,6 +56,11 @@
   }
 }
 
+/* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+:where([data-astryx-reduced-motion]) .astryx-comment-unread-badge {
+  animation-duration: 1ms;
+}
+
 @keyframes astryx-comment-unread-fade {
   from {
     opacity: 1;
@@ -101,6 +106,13 @@
     background-image: none;
     animation-name: none;
   }
+}
+
+/* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+:where([data-astryx-reduced-motion]) .astryx-comment-progress-label {
+  color: var(--astryx-color-text-secondary);
+  background-image: none;
+  animation-name: none;
 }
 
 @keyframes astryx-comment-progress-shimmer {
@@ -160,13 +172,6 @@
   cursor: pointer;
 }
 
-.astryx-thread-surface[data-focused='true'] {
-  outline-style: var(--astryx-focus-outline-style, solid);
-  outline-width: var(--astryx-focus-outline-width, 2px);
-  outline-color: var(--astryx-focus-outline-color, Highlight);
-  outline-offset: var(--astryx-focus-outline-offset, 2px);
-}
-
 .astryx-thread-surface[data-thread-surface='card'][data-filled='true'] {
   background-color: var(--astryx-color-background-muted);
 }
@@ -178,6 +183,14 @@
     outline-color: Highlight;
     outline-offset: calc(var(--astryx-border-width, 1px) * -2);
   }
+}
+
+/* 焦点环排在选中描边后面：选中或高亮的线程拿到键盘焦点时，强制颜色下也显示焦点环。 */
+.astryx-thread-surface[data-focused='true'] {
+  outline-style: var(--astryx-focus-outline-style, solid);
+  outline-width: var(--astryx-focus-outline-width, 2px);
+  outline-color: var(--astryx-focus-outline-color, Highlight);
+  outline-offset: var(--astryx-focus-outline-offset, 2px);
 }
 
 .astryx-thread-section-overlap:not(:first-child) {

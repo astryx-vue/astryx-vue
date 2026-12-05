@@ -221,7 +221,9 @@
     margin-inline-start: var(--astryx-spacing-1, 4px);
   }
 
-  [dir='rtl'] .astryx-context-menu-item__chevron {
+  /* 子菜单箭头和返回箭头按最近的 dir 翻转；挂到 body 上的菜单把触发处的方向写在自己的 dir 上。 */
+  .astryx-context-menu-item__chevron:dir(rtl),
+  .astryx-menu-direction-mirror:dir(rtl) {
     transform: scaleX(-1);
   }
 
@@ -257,8 +259,24 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-context-menu,
+  :where([data-astryx-reduced-motion]) .astryx-context-menu[data-placement] {
+    animation: none;
+  }
+  :where([data-astryx-reduced-motion]) .astryx-context-menu-item {
+    transition: none;
+  }
+
   @media (prefers-reduced-motion: reduce) and (not (pointer: coarse)) {
     .astryx-context-menu[data-placement]:not(.astryx-context-menu-leave-active, .astryx-context-menu-flyout-leave-active) {
+      animation: none;
+    }
+  }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  @media (not (pointer: coarse)) {
+    :where([data-astryx-reduced-motion]) .astryx-context-menu[data-placement]:not(.astryx-context-menu-leave-active, .astryx-context-menu-flyout-leave-active) {
       animation: none;
     }
   }
@@ -271,10 +289,28 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  @media (pointer: coarse) {
+    :where([data-astryx-reduced-motion]) .astryx-context-menu[data-placement]:not(.astryx-context-menu-leave-active, .astryx-context-menu-flyout-leave-active) {
+      animation-name: astryx-layer-fade-in;
+      animation-duration: var(--_astryx-reduced-motion-fade-duration, 200ms);
+      animation-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1));
+    }
+  }
+
   @media (forced-colors: active) {
-    /* 强制配色会去掉阴影，阴影是这块浮层唯一的边，这里补一圈系统色边框。 */
-    .astryx-context-menu {
-      border: 1px solid CanvasText;
+    /*
+     * 强制配色会去掉阴影，阴影是这块浮层唯一的边。边画成盒子里面的 1px 轮廓，不加尺寸，
+     * 贴着视口上限的菜单照样留出两边的空隙；键盘聚焦在菜单本身时换成共用的焦点环。
+     */
+    .astryx-context-menu:not(:focus-visible) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+
+    .astryx-context-menu:focus-visible {
+      outline: var(--astryx-focus-outline-width, 2px) var(--astryx-focus-outline-style, solid) var(--astryx-focus-outline-color, currentcolor);
+      outline-offset: var(--astryx-focus-outline-offset, 0px);
     }
   }
 }

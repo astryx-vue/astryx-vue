@@ -1,4 +1,5 @@
 import type { Suggestion } from '../error.ts'
+import { levenshtein } from '../query-words.ts'
 import { BINARY, COMMANDS } from '../spec.ts'
 
 /** Words from other command lines that name a command here, and the words that follow them. */
@@ -33,15 +34,40 @@ const ALIASES: Record<string, Alias> = {
   lint: { run: 'doctor', keepsRest: true },
   validate: { run: 'doctor', keepsRest: true },
   setup: { run: 'init', keepsRest: true },
+  icon: { run: 'docs guide/icons', keepsRest: false },
+  icons: { run: 'docs guide/icons', keepsRest: false },
 }
 
-/** The commands a typed word that is no command points to: the other tool's word for it, or a command it starts. */
-export function unknownCommandHints(name: string, rest: readonly string[]): Suggestion[] {
+/**
+ * The command names a typo of the word could be: one edit away for a word of up to four
+ * letters, two for a longer one, two swapped letters counting as one edit. A looser likeness
+ * is no typo, and naming it would send a reader to a command they did not mean.
+ */
+function nearNames(word: string): string[] {
+  const typed = word.toLowerCase()
+  const allowed = typed.length <= 4 ? 1 : 2
+  return COMMANDS
+    .map(command => ({ name: command.name, distance: levenshtein(typed, command.name.toLowerCase(), true) }))
+    .filter(item => item.distance <= allowed)
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, 3)
+    .map(item => item.name)
+}
+
+/**
+ * The commands a typed word that is no command points to: the other tool's word for it, a
+ * command it starts, or a command it is a typo of. A word that is none of these gets the help
+ * (in the form the reader asked for), never a list of every command.
+ */
+export function unknownCommandHints(name: string, rest: readonly string[], json = false): Suggestion[] {
   const alias = ALIASES[name.toLowerCase()]
   if (alias) {
     const run = [BINARY, alias.run, ...(alias.keepsRest ? rest : [])].join(' ')
     return [{ name: run, reason: 'do this instead' }]
   }
-  const starts = COMMANDS.filter(command => command.name.startsWith(name))
-  return (starts.length > 0 ? starts : COMMANDS).map(command => ({ name: command.name, reason: 'similar name' }))
+  const starts = name.length > 0 ? COMMANDS.filter(command => command.name.startsWith(name)).map(command => command.name) : []
+  const names = starts.length > 0 ? starts : nearNames(name)
+  if (names.length > 0)
+    return names.map(command => ({ name: command, reason: 'similar name' }))
+  return [{ name: [BINARY, '--help', ...(json ? ['--json'] : [])].join(' '), reason: 'do this instead' }]
 }

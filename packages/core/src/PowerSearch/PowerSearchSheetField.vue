@@ -8,6 +8,7 @@
  * 弹层流程从按下挂到退场播完、焦点回到触发器。
  */
 import type { Component } from 'vue'
+import type { SearchSource } from '../composables/useAsyncSource.js'
 import type { PowerSearchMessages } from '../locale/messages/power-search.js'
 import type { PowerSearchLookup } from './config.js'
 import type { DraftReport } from './sheetDraftEdits.js'
@@ -45,7 +46,8 @@ const props = defineProps<{
   maxOperatorMenuItems?: number
   saveLabel?: string
   components?: PowerSearchComponents
-  search: (query: string) => PowerSearchItem[]
+  /** 联想和内容搜索共用的数据源。 */
+  searchSource: SearchSource<PowerSearchItem>
   tokenComponent: (filter: PowerSearchFilter) => Component | undefined
 }>()
 
@@ -199,7 +201,7 @@ defineExpose({
     :config="config"
     :lookup="lookup"
     :filters="filters"
-    :search="search"
+    :search-source="searchSource"
     :placeholder="placeholder"
     :is-read-only="isReadOnly"
     :is-disabled="isDisabled"

@@ -1,7 +1,7 @@
 import type { CalendarSystem } from '../utils/calendarSystem.js'
 import type { InstantFormat } from './formatInstant.js'
 import { devWarn } from '../composables/useDevWarning.js'
-import { formatInstant } from './formatInstant.js'
+import { dateTimeFormatFor, formatInstant } from './formatInstant.js'
 
 export type TimestampTooltipFormat = InstantFormat
 
@@ -26,6 +26,8 @@ export interface TimestampTooltipLine {
 
 const LOCAL_ZONE = 'local'
 const warned = new Set<string>()
+// 认过的时区不再构造格式器去确认。
+const knownZones = new Set<string>()
 
 /**
  * 把时区交给 `Intl` 之前先确认它存在。`undefined` 和 `'local'` 是观看者自己的时区，
@@ -34,6 +36,8 @@ const warned = new Set<string>()
 export function resolveTimezoneID(timezoneID: string | undefined, context = 'tooltipEntries'): string | undefined {
   if (timezoneID == null || timezoneID.toLowerCase() === LOCAL_ZONE)
     return undefined
+  if (knownZones.has(timezoneID))
+    return timezoneID
   try {
     new Intl.DateTimeFormat('en-US', { timeZone: timezoneID }).format()
   }
@@ -45,12 +49,13 @@ export function resolveTimezoneID(timezoneID: string | undefined, context = 'too
     }
     return undefined
   }
+  knownZones.add(timezoneID)
   return timezoneID
 }
 
 /** 一个时区在这一刻的完整名字（`Pacific Standard Time`）。`timeZone` 缺省是观看者的时区。 */
 export function longZoneName(date: Date, locale: string, timeZone?: string): string {
-  const parts = new Intl.DateTimeFormat(locale, { timeZoneName: 'long', ...(timeZone == null ? {} : { timeZone }) }).formatToParts(date)
+  const parts = dateTimeFormatFor(locale, { timeZoneName: 'long', ...(timeZone == null ? {} : { timeZone }) }).formatToParts(date)
   return parts.find(part => part.type === 'timeZoneName')?.value ?? ''
 }
 

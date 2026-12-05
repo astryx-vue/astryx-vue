@@ -126,6 +126,12 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-thumbnail__open::after,
+  :where([data-astryx-reduced-motion]) .astryx-thumbnail__frame[data-interactive='true']::after {
+    transition-duration: 0s;
+  }
+
   .astryx-thumbnail__loading {
     position: absolute;
     inset: 0;

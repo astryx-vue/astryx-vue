@@ -18,6 +18,7 @@ import { powerSearchSheetMessages } from '../locale/messages/power-search-sheet.
 import RadioList from '../Radio/RadioList.vue'
 import RadioListItem from '../RadioList/RadioListItem.vue'
 import Text from '../Text/Text.vue'
+import { provideOpeningQuery } from '../Typeahead/openingQuery.js'
 import { resolveOperatorLabel } from './operators.js'
 import PowerSearchEditor from './PowerSearchEditor.vue'
 import PowerSearchSheetChoices from './PowerSearchSheetChoices.vue'
@@ -52,6 +53,8 @@ const showsOperatorGroup = computed(() => operators.value.length > 1 && operator
 const isEditorDisabled = computed(() => props.isDisabled || props.isReadOnly)
 const isSaveDisabled = computed(() => isEditorDisabled.value || draft.value?.operator == null || draft.value.value == null)
 const saveButtonLabel = computed(() => props.saveLabel ?? (draft.value?.mode === 'edit' ? props.messages.editor.apply : sheet.value.addFilter))
+// 「更多」行带来的文字：运算符还是打开时那个，值输入挂载时就拿它作打开时的查询。
+provideOpeningQuery(() => draft.value?.openingQuery != null && draft.value.operator === draft.value.openingOperator ? draft.value.openingQuery : null)
 const editorKey = computed(() => draft.value ? `${draft.value.generation}-${draft.value.field}-${draft.value.operator}` : '')
 
 /** 覆盖整个编辑区的编辑器：调用方按类型给的，或 `nested` 条件的内置编辑器。 */

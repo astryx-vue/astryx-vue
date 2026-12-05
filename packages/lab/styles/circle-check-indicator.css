@@ -120,6 +120,11 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-circle-check-indicator {
+    transition-duration: 0s;
+  }
+
   /* 强制颜色模式会丢掉内阴影圆环，改用系统色边框画出来；对勾用 CanvasText 保证看得见。 */
   @media (forced-colors: active) {
     .astryx-circle-check-indicator {

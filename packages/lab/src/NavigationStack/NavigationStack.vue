@@ -3,7 +3,8 @@
  * 推入/退出式导航：UIKit UINavigationController 的转场、返回按钮和滑动返回，全部跑在合成层上。
  *
  * 路径归应用管（`v-model:path`）。栈渲染根屏幕（`#root`）和每个条目一屏（`#screen`），
- * 最上面的在最后；路径多一个或少一个顶部条目时播转场。
+ * 最上面的在最后；路径多一个或少一个顶部条目时播转场，只有浏览器自己刚给这次历史前进或后退
+ * 播过动画时例外，那时直接换上，屏幕不动第二次。
  *
  * 动效是 iOS 26.2 上实测的 UIKit 数值（core 的 motion/uikit/navigation.ts）：推入是临界阻尼弹簧
  * （response 0.3s），起步速度每秒 8.773 个宽度；下面那张卡片以上面卡片 0.3 倍的速度移动，
@@ -41,6 +42,7 @@ import { createNavigationFocus } from './navigationFocus'
 import { springs } from './navigationMotion'
 import { readScreen } from './NavigationScreen'
 import { programmaticVelocity, progressFromScreen } from './navigationTransition'
+import { createPlatformAnimatedTraversal } from './platformTraversal'
 import { useNavigationView } from './useNavigationView'
 import '../../styles/navigation-stack.css'
 
@@ -89,13 +91,19 @@ const focus = createNavigationFocus({
 
 // 记下推入来自哪个控件。直接挂原生监听：经 Vue 的事件包装会给事件打上时间戳，
 // 同一毫秒里挂上的屏幕内容就会把这次点击当成挂载前的旧事件丢掉。
+const platformTraversal = createPlatformAnimatedTraversal()
+let detachTraversal: (() => void) | null = null
 onMounted(() => {
   container.value?.addEventListener('click', focus.rememberActivation, true)
   container.value?.addEventListener('keydown', focus.rememberActivation, true)
+  if (container.value != null)
+    detachTraversal = platformTraversal.attach(container.value)
 })
 onBeforeUnmount(() => {
   container.value?.removeEventListener('click', focus.rememberActivation, true)
   container.value?.removeEventListener('keydown', focus.rememberActivation, true)
+  detachTraversal?.()
+  detachTraversal = null
 })
 
 const driver = createNavigationDriver({
@@ -156,6 +164,26 @@ watch(() => view.value.transition.id, () => {
   const released = release
   release = null
   pendingFocus = null
+  // 浏览器已经给这次历史前进或后退播过动画：直接换上，屏幕不再动第二次。焦点照常移动。
+  if (released == null && platformTraversal.take()) {
+    running = { id, done: true }
+    if (transition.kind === 'pop') {
+      if (under != null) {
+        driver.settle(under, 'top')
+        pendingFocus = { popped: top, revealed: under }
+      }
+      dropLeaving(id)
+    }
+    else {
+      if (under != null)
+        driver.settle(under, 'covered')
+      driver.settle(top, 'top')
+      focus.focusAfter('push', top)
+    }
+    backControl.animator.set({ opacity: 1 })
+    backChevron.animator.set({ opacity: 1 })
+    return
+  }
   let promise: Promise<boolean>
   if (transition.kind === 'push') {
     if (!wasRunning)

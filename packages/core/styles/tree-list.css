@@ -106,6 +106,11 @@
         animation-duration: min(var(--astryx-duration-exit, 175ms), 200ms);
       }
     }
+
+    /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+    :where([data-astryx-reduced-motion]) .astryx-tree-list__content.astryx-pressable:not([data-disabled='true'])[data-astryx-press='fading']::after {
+      animation-duration: min(var(--astryx-duration-exit, 175ms), 200ms);
+    }
   }
 
   @media (hover: hover) {
@@ -229,6 +234,17 @@
 
   [dir='rtl'] .astryx-tree-list__chevron[data-state='expanded'] .astryx-icon {
     transform: scaleX(-1) rotate(90deg);
+  }
+
+  /* 减少动效时展开箭头直接转到位：系统设置和主题对所有人减少动效都算。 */
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-tree-list__chevron .astryx-icon {
+      transition-duration: 0s;
+    }
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-tree-list__chevron .astryx-icon {
+    transition-duration: 0s;
   }
 
   .astryx-tree-list__guide {

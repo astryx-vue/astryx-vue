@@ -23,15 +23,15 @@ const isAgent = computed(() => props.user?.kind === 'agent')
     :data-avatar-shape="isAgent ? 'agent' : 'person'"
   >
     <Thumbnail
-      v-if="isAgent && user.avatarUrl != null && user.avatarUrl.trim() !== ''"
-      :src="user.avatarUrl"
+      v-if="isAgent && user.src != null && user.src.trim() !== ''"
+      :src="user.src"
       :alt="messages.comments.agentLogo(user.name)"
       class="astryx-comment-avatar"
     />
     <Avatar
       v-else
       :name="user.name"
-      :src="user.avatarUrl === '' ? undefined : user.avatarUrl"
+      :src="user.src === '' ? undefined : user.src"
       :size="32"
       :shape="isAgent ? 'rounded' : 'circle'"
       :tooltip="false"

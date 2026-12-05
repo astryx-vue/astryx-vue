@@ -80,14 +80,50 @@ describe.each([
     wrapper.unmount()
   })
 
-  it('opens on hover without a delay', async () => {
+  it('a click on the panel heading soon after a hover-open keeps the menu open and focuses the first item', async () => {
     vi.useFakeTimers()
     const wrapper = mountHeading(component)
 
+    // 浏览器进块时先来 pointerenter，再来落点上的 pointerover；侧栏标题按落点判断触发区。
+    await wrapper.get('.astryx-nav-disclosure').trigger('pointerenter')
+    await wrapper.get(`.${block}__title`).trigger('pointerover')
+    vi.advanceTimersByTime(150)
+    await settle()
+    const echo = panel()!.querySelector<HTMLElement>(`.${block}--echo`)!
+    echo.click()
+    await settle()
+    expect(panel()).not.toBeNull()
+    expect(document.activeElement?.textContent).toContain('Dashboard')
+
+    // 钉住之后再点标题行就关闭。
+    panel()!.querySelector<HTMLElement>(`.${block}--echo`)!.click()
+    await settle()
+    expect(panel()).toBeNull()
+    wrapper.unmount()
+  })
+})
+
+describe('nav heading hover delay', () => {
+  it('opens a TopNavHeading on hover without a delay', async () => {
+    vi.useFakeTimers()
+    const wrapper = mountHeading(TopNavHeading)
     await wrapper.get('.astryx-nav-disclosure').trigger('pointerenter')
     vi.advanceTimersByTime(0)
     await settle()
+    expect(panel()).not.toBeNull()
+    wrapper.unmount()
+  })
 
+  it('waits the menu hover delay before a hover opens a SideNavHeading', async () => {
+    vi.useFakeTimers()
+    const wrapper = mountHeading(SideNavHeading)
+    await wrapper.get('.astryx-nav-disclosure').trigger('pointerenter')
+    await wrapper.get('.astryx-side-nav-heading__title').trigger('pointerover')
+    vi.advanceTimersByTime(100)
+    await settle()
+    expect(panel()).toBeNull()
+    vi.advanceTimersByTime(50)
+    await settle()
     expect(panel()).not.toBeNull()
     wrapper.unmount()
   })

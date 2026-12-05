@@ -25,6 +25,10 @@ const value = ref('')
 const mentionTrigger: ChatComposerTrigger = {
   character: '@',
   searchSource: userSource,
+  deserialize: (serialized) => {
+    const user = users.find(user => `@${user.id}` === serialized)
+    return user ? { value: serialized, label: user.label, variant: 'blue' } : null
+  },
   renderItem: item => h(TypeaheadItem, {
     item,
     description: (item.auxiliaryData as UserMeta | undefined)?.role,

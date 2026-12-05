@@ -155,6 +155,61 @@ describe('useResizable', () => {
       expect(JSON.parse(localStorage.getItem('astryx-resizable:drag-save') ?? '{}').size).toBe(260)
     })
 
+    it('writes nothing before a person resizes, even for a percentage default', () => {
+      let region: ReturnType<typeof useResizable> | undefined
+      mount(defineComponent({
+        setup() {
+          region = useResizable({ autoSaveId: 'drag-save', defaultSize: '67%', minSize: 100 })
+          return () => h('span')
+        },
+      }))
+      expect(region!.size).toBeGreaterThan(0)
+      expect(localStorage.getItem('astryx-resizable:drag-save')).toBeNull()
+    })
+
+    it('does not write a restored size back, nor a resize to the size it already has', () => {
+      localStorage.setItem('astryx-resizable:drag-save', JSON.stringify({ size: 300, isCollapsed: false }))
+      const setItem = vi.spyOn(localStorage, 'setItem')
+      let region: ReturnType<typeof useResizable> | undefined
+      mount(defineComponent({
+        setup() {
+          region = useResizable({ autoSaveId: 'drag-save', defaultSize: 200, minSize: 100, maxSize: 400 })
+          return () => h('span')
+        },
+      }))
+      expect(region!.size).toBe(300)
+      region!.resize(300)
+      expect(setItem).not.toHaveBeenCalled()
+      region!.resize(320)
+      expect(JSON.parse(localStorage.getItem('astryx-resizable:drag-save') ?? '{}').size).toBe(320)
+    })
+
+    it('writes a restored size that the bounds changed', () => {
+      localStorage.setItem('astryx-resizable:drag-save', JSON.stringify({ size: 900, isCollapsed: false }))
+      let region: ReturnType<typeof useResizable> | undefined
+      mount(defineComponent({
+        setup() {
+          region = useResizable({ autoSaveId: 'drag-save', defaultSize: 200, minSize: 100, maxSize: 400 })
+          return () => h('span')
+        },
+      }))
+      expect(region!.size).toBe(400)
+      region!.resize(400)
+      expect(JSON.parse(localStorage.getItem('astryx-resizable:drag-save') ?? '{}').size).toBe(400)
+    })
+
+    it('writes nothing for a press on the divider that moves nothing', () => {
+      const { props } = mountSaved()
+      props()._onResizeStart()
+      props()._onResizeEnd()
+      expect(localStorage.getItem('astryx-resizable:drag-save')).toBeNull()
+
+      props()._onResizeStart()
+      props()._onResizeMove(-20)
+      props()._onResizeEnd()
+      expect(JSON.parse(localStorage.getItem('astryx-resizable:drag-save') ?? '{}').size).toBe(180)
+    })
+
     it('writes the size a drag reached when the region unmounts mid-drag', () => {
       const { wrapper, props } = mountSaved()
       props()._onResizeStart()

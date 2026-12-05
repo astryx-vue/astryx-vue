@@ -53,7 +53,7 @@ onMounted(() => {
           class="astryx-dropdown-menu is-sheet"
           :class="frame.surfaceClass"
           :data-overflow="frame.hasOverflow || undefined"
-          role="menu"
+          :role="frame.menuRole"
           tabindex="-1"
           @keydown="frame.onSurfaceKeydown"
         >
@@ -75,7 +75,8 @@ onMounted(() => {
     </LayerContentBoundary>
   </MenuBottomSheet>
   <Teleport v-else :to="frame.teleportTarget">
-    <Transition name="astryx-dropdown-menu">
+    <!-- 手指打开的菜单缩回触发器时，退场在副本上播，浮层自己立即藏起。 -->
+    <Transition name="astryx-dropdown-menu" :css="!frame.isShrinking">
       <div
         v-if="frame.hasRegions"
         v-show="frame.isOpen"
@@ -85,6 +86,7 @@ onMounted(() => {
         role="dialog"
         aria-modal="true"
         :aria-label="frame.dialogLabel"
+        :dir="frame.menuDir"
         :data-placement="frame.placement"
         :style="frame.surfaceStyle"
       >
@@ -108,7 +110,7 @@ onMounted(() => {
               :class="frame.surfaceClass"
               :data-overflow="frame.hasOverflow || undefined"
               :data-region-focus="frame.regionFocus || undefined"
-              role="menu"
+              :role="frame.menuRole"
               tabindex="0"
               @focus="frame.onSurfaceFocus"
               @keydown="frame.onSurfaceKeydown"
@@ -142,7 +144,7 @@ onMounted(() => {
         :class="frame.surfaceClass"
         :data-placement="frame.placement"
         :data-overflow="frame.hasOverflow || undefined"
-        role="menu"
+        :role="frame.menuRole"
         :style="frame.surfaceStyle"
         tabindex="-1"
         @focus="frame.onSurfaceFocus"

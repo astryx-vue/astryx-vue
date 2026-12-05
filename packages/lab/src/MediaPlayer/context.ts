@@ -1,7 +1,7 @@
 import type { ComputedRef, InjectionKey, Ref, ShallowRef } from 'vue'
 import type { MediaStore } from './mediaStore.js'
 import type { MediaPlayerActions, MediaPlayerState } from './types.js'
-import { useMediaQuery } from '@astryx-vue/core'
+import { useReducesMotion } from '@astryx-vue/core/internal/touch'
 import { computed, inject, shallowRef, watch } from 'vue'
 
 /** 让控件在播放时保持显示的原因。 */
@@ -14,6 +14,13 @@ export interface MediaPlayerContext {
   wakeControls: () => void
   /** 让控件一直显示，直到同一个原因被释放。 */
   holdControls: (hold: MediaControlsHold, isHeld: boolean) => void
+  /** 播放器打开的菜单或标记气泡是否开着。 */
+  isLayerOpen: Readonly<Ref<boolean>>
+  /**
+   * 按主人报告播放器打开的菜单或标记气泡开没开。任何一个开着控件就留着，
+   * 开始播放前控件条也一直画着。
+   */
+  holdLayer: (owner: string, isOpen: boolean) => void
   /** 点一下画面：控件藏着就显示，显示着就藏起。点出来的控件留到下一次点。 */
   toggleControls: () => void
   /** 把键盘焦点移到播放器根元素上，给马上要消失、手里还拿着焦点的控件用。 */
@@ -72,7 +79,7 @@ export function useMediaPlaybackTime(): ComputedRef<number> {
   const isAdvancing = computed(() => !state.value.isPaused && !state.value.isEnded && !state.value.isWaiting)
   const duration = computed(() => state.value.duration)
   const playbackRate = computed(() => state.value.playbackRate)
-  const isReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const isReducedMotion = useReducesMotion()
   // 平滑后的时间，以及它从哪个报告时间长出来。新的报告时间（比如跳转后）立刻生效。
   const smooth = shallowRef({ from: currentTime.value, time: currentTime.value })
 

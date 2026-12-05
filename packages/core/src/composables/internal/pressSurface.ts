@@ -1,4 +1,6 @@
 import { hasInteractiveAncestor } from '../useClickableContainer.js'
+import { innermostInteractive, labelledControl } from './interactiveAncestor.js'
+import { PRESS_GROUP_ITEM_ATTRIBUTE } from './pressGroupItem.js'
 import { isPressHeld } from './pressHeld.js'
 
 /**
@@ -22,8 +24,7 @@ export const PRESS_CONTAINER_ATTRIBUTE = 'data-astryx-press-container'
 /** 可按容器自己的动作元素：按它就是按容器。 */
 export const PRESS_ACTION_ATTRIBUTE = 'data-astryx-press-action'
 
-/** 按钮组、提示对话框跟踪滑动的动作带这个标记，值是组跟踪的指针类型，比如 `touch pen`。 */
-export const PRESS_GROUP_ITEM_ATTRIBUTE = 'data-astryx-press-group-item'
+export { PRESS_GROUP_ITEM_ATTRIBUTE }
 
 /** 这个元素（或它外面）是不是由组来画 `pointerType` 这种指针的按压。 */
 export function isTrackedByGroup(element: Element, pointerType: string): boolean {
@@ -42,6 +43,14 @@ function landsOnNestedControl(target: Element, container: HTMLElement): boolean 
   const action = target.closest(`[${PRESS_ACTION_ATTRIBUTE}]`)
   if (action != null && container.contains(action))
     return false
+  // 按在容器自己动作的 label 上，也是按容器的动作；label 里的链接、按钮除外，它们自己接走按压。
+  const owner = innermostInteractive(target, container)
+  const control = owner == null ? null : labelledControl(owner)
+  if (control != null) {
+    const ownAction = container.querySelector(`[${PRESS_ACTION_ATTRIBUTE}]`)
+    if (ownAction?.contains(control) === true)
+      return false
+  }
   return hasInteractiveAncestor(target, container)
 }
 

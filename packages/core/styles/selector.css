@@ -22,7 +22,7 @@
     min-height: var(--_selector-size);
     padding-block: calc((var(--_selector-size) - var(--_selector-line) - 2 * var(--astryx-border-width, 1px)) / 2);
     padding-inline: var(--astryx-spacing-3, 12px);
-    border: var(--astryx-border-width, 1px) solid var(--astryx-input-status-color, var(--astryx-input-border, #d4d4d4));
+    border: var(--astryx-border-width, 1px) solid var(--astryx-input-status-color, var(--astryx-input-border, var(--astryx-color-border-control, light-dark(#848484, #777777))));
     border-radius: var(--astryx-radius-element, 0.625rem);
     background: var(--astryx-input-background, #fff);
     color: var(--astryx-color-text-primary, light-dark(#171717, #fafafa));
@@ -63,7 +63,7 @@
 
   @media (hover: hover) {
     .astryx-selector-field:hover:not(.is-disabled):not(:focus-within) {
-      box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--astryx-input-status-color, var(--astryx-input-border, #d4d4d4)) 30%, transparent);
+      box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--astryx-input-status-color, var(--astryx-input-border, var(--astryx-color-border-control, light-dark(#848484, #777777)))) 30%, transparent);
     }
   }
 
@@ -104,6 +104,11 @@
   .astryx-selector-field.is-ghost.is-open {
     border-color: transparent;
     box-shadow: none;
+  }
+
+  /* 没有边框的 ghost、secondary 不会顶出 token，行高不封顶（内边距仍按封顶的行高算）。 */
+  .astryx-selector-field:is(.is-ghost, [data-variant='secondary']) {
+    line-height: max(var(--astryx-spacing-5, 20px), 20px, 1rem);
   }
 
   .astryx-selector-field[data-variant='secondary'] {
@@ -495,14 +500,44 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-selector-field,
+  :where([data-astryx-reduced-motion]) .astryx-selector-trigger,
+  :where([data-astryx-reduced-motion]) .astryx-selector-icon,
+  :where([data-astryx-reduced-motion]) .astryx-selector-listbox {
+    transition: none;
+    animation: none;
+  }
+
+  /* 主题对所有人减少动效时，箭头同样直接转到位。 */
+  :where([data-astryx-reduced-motion]) .astryx-selector-icon {
+    transition: none;
+  }
+
   @media (prefers-reduced-motion: reduce) and (not (pointer: coarse)) {
     .astryx-selector-listbox[data-placement] {
       animation: none;
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  @media (not (pointer: coarse)) {
+    :where([data-astryx-reduced-motion]) .astryx-selector-listbox[data-placement] {
+      animation: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) and (pointer: coarse) {
     .astryx-selector-listbox[data-placement] {
+      animation-name: astryx-layer-fade-in;
+      animation-duration: var(--_astryx-reduced-motion-fade-duration, 200ms);
+      animation-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1));
+    }
+  }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  @media (pointer: coarse) {
+    :where([data-astryx-reduced-motion]) .astryx-selector-listbox[data-placement] {
       animation-name: astryx-layer-fade-in;
       animation-duration: var(--_astryx-reduced-motion-fade-duration, 200ms);
       animation-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1));

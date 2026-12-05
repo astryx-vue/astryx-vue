@@ -89,7 +89,7 @@ footer: false
         <td><code>hasTruncateTooltip</code></td>
         <td><code>boolean | 'above' | 'below' | 'start' | 'end'</code></td>
         <td><code>true</code></td>
-        <td>Puts the full text in a tooltip after truncation. <code>false</code> turns it off and skips the measurement. It stays closed when the text fits. The tooltip mounts on the first hover, tap or keyboard focus; until then the element has no tooltip layer and no <code>aria-describedby</code>.</td>
+        <td>Puts the full text in a tooltip after truncation. <code>false</code> turns it off and skips the measurement. It stays closed when the text fits. The tooltip mounts on the first hover, tap or keyboard focus; until then the element has no tooltip layer. Its text is the element's own, so it adds no <code>aria-describedby</code> and a screen reader reads the text once.</td>
       </tr>
       <tr>
         <td><code>maxLines</code></td>

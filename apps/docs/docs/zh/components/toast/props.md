@@ -50,18 +50,6 @@ footer: false
         <td><code>autoHideDuration</code> 的旧名字，写哪个都行，同名时以 <code>autoHideDuration</code> 为准。</td>
       </tr>
       <tr>
-        <td><code>uniqueID</code></td>
-        <td><code>string</code></td>
-        <td>-</td>
-        <td>用来把同一条提示合并成一个的标识。</td>
-      </tr>
-      <tr>
-        <td><code>collisionBehavior</code></td>
-        <td><code>'ignore' | 'overwrite'</code></td>
-        <td><code>'overwrite'</code></td>
-        <td>屏幕上已有同 <code>uniqueID</code> 的提示时怎么办。</td>
-      </tr>
-      <tr>
         <td><code>endContent</code></td>
         <td><code>Component</code></td>
         <td>-</td>
@@ -72,12 +60,6 @@ footer: false
         <td><code>(reason: 'auto' | 'manual') =&gt; void</code></td>
         <td>-</td>
         <td>卡片自己关掉提示时触发：计时器、关闭按钮或自定义内容。<code>useToast()</code> 的参数里使用。</td>
-      </tr>
-      <tr>
-        <td><code>onHide</code></td>
-        <td><code>(reason: 'auto' | 'manual') =&gt; void</code></td>
-        <td>-</td>
-        <td>提示被移除时触发，包括用 <code>useToast()</code> 返回的函数关掉的情况。<code>useToast()</code> 的参数里使用。</td>
       </tr>
     </tbody>
   </table>

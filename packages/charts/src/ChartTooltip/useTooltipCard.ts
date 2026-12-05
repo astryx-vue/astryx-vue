@@ -1,11 +1,14 @@
 import type { Ref } from 'vue'
 import type { TooltipSeriesValue } from '../tooltip.js'
 import type { ChartPointerEvent } from '../types.js'
+import type { ValueTextContext } from '../valueText.js'
 import type { ChartTooltipPlacement } from './types.js'
-import { useLayer } from '@astryx-vue/core'
-import { computed, nextTick, onScopeDispose, ref, watch, watchEffect } from 'vue'
-import { useChart } from '../context.js'
+import { useLayer, useLocale } from '@astryx-vue/core'
+import { computed, inject, nextTick, onScopeDispose, ref, watch, watchEffect } from 'vue'
+import { chartValueTextKey, useChart } from '../context.js'
+import { useChartMessages } from '../messages.js'
 import { deriveTooltipSeriesValues } from '../tooltip.js'
+import { formatValueText } from '../valueText.js'
 import { computeCardPosition } from './position.js'
 
 /** 卡片内容渲染完以后还要再等一帧，`v-show` 才把元素显示出来、量得到尺寸。 */
@@ -24,6 +27,8 @@ export interface TooltipCard {
   hoveredIndex: Readonly<Ref<number | null>>
   /** 悬停的 x 原始值 */
   xValue: Readonly<Ref<unknown>>
+  /** 悬停的 x 显示成的文字：图表的 `formatXValue` 结果，或者默认文字 */
+  xText: Readonly<Ref<string>>
   /** 悬停的这一行在数据里存在（有内容可显示） */
   hasDatum: Readonly<Ref<boolean>>
   /** 每个系列在悬停位置的一行数据 */
@@ -65,11 +70,16 @@ export function useTooltipCard(options: {
   const datum = computed(() => (hoveredIndex.value == null ? undefined : chart.data[hoveredIndex.value]))
   const xValue = computed(() => datum.value?.[chart.xKey])
   const resolvedKeys = computed(() => new Set(chart.resolved.keys()))
+  // 图表根解析好的格式化上下文；不在图表根下（理论上不会）时自己解析一份。
+  const textContext = inject(chartValueTextKey, null) ?? useOwnTextContext()
   const seriesValues = computed(() => deriveTooltipSeriesValues(
     options.series(),
     datum.value,
     resolvedKeys.value,
+    textContext.value,
   ))
+  // 只在默认卡片用到时才求值，所以自定义内容下 x 的格式不会白跑。
+  const xText = computed(() => formatValueText(xValue.value, chart.formatXValue, textContext.value))
 
   /** 自定义内容渲染出来是空的，就等于上游 `render()` 返回 `null`：不显示卡片。 */
   function hasRenderedContent(element: HTMLElement): boolean {
@@ -163,7 +173,15 @@ export function useTooltipCard(options: {
     portalTarget,
     hoveredIndex,
     xValue,
+    xText,
     hasDatum: computed(() => datum.value != null),
     seriesValues,
   }
+}
+
+/** 没有图表根提供的上下文时，按最近的 provider 解析语言、历法和「无数据」文字。 */
+function useOwnTextContext(): Readonly<Ref<ValueTextContext>> {
+  const { locale, calendar } = useLocale()
+  const t = useChartMessages()
+  return computed(() => ({ noDataText: t('@astryx.chart.noData'), locale: locale.value, calendar: calendar.value }))
 }

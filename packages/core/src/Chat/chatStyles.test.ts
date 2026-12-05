@@ -69,3 +69,32 @@ describe('chat.css 消息列表', () => {
     expect(css).not.toContain('data-astryx-scrolling')
   })
 })
+
+describe('chat.css 听写与减少动效', () => {
+  it('还没确认的听写文字用次要文字色、不减透明度', () => {
+    const interim = rule('.astryx-chat-composer-input__interim')
+    expect(interim).toContain('color: var(--astryx-color-text-secondary)')
+    expect(interim).toContain('font-style: italic')
+    expect(interim).not.toContain('opacity')
+  })
+
+  it('主题减少动效标记下，滚动按钮、工具调用箭头和听写音量条直接落位', () => {
+    const marked = /((?::where\(\[data-astryx-reduced-motion\]\) [^{,]+(?:,\s*)?)+)\{([^}]*)\}/g
+    const covered = new Set<string>()
+    for (const match of css.matchAll(marked)) {
+      if (!/transition: none/.test(match[2]))
+        continue
+      for (const selector of match[1].split(','))
+        covered.add(selector.replace(':where([data-astryx-reduced-motion])', '').trim())
+    }
+    for (const part of ['.astryx-chat-scroll-button__pill', '.astryx-chat-tool-calls__chevron', '.astryx-chat-dictation__bar'])
+      expect(covered).toContain(part)
+  })
+})
+
+describe('chat.css 无阴影输入区的边框', () => {
+  it('静止和悬停读 3:1 的控件边框角色，和文字输入框一致', () => {
+    expect(rule('.astryx-chat-composer__body[data-elevation=\'none\']')).toContain('border-color: var(--astryx-color-border-control, light-dark(#848484, #777777))')
+    expect(rule('.astryx-chat-composer__body[data-elevation=\'none\']:hover:not(:focus-within)')).toContain('color-mix(in srgb, var(--astryx-color-border-control, light-dark(#848484, #777777)) 30%, transparent)')
+  })
+})

@@ -76,6 +76,8 @@ describe('statusDot', () => {
     })
 
     await wrapper.get('.astryx-status-dot').trigger('mouseenter')
+
+    await wrapper.get('.astryx-status-dot').trigger('mousemove')
     await new Promise(resolve => setTimeout(resolve, 50))
     expect(document.body.textContent).toContain('Degraded service')
     wrapper.unmount()

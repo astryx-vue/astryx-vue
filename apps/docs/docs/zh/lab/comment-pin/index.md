@@ -26,23 +26,24 @@ import { CommentPin } from '@astryx-vue/lab'
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `label` | `string` | — | 必填的无障碍操作名，也用作悬停/聚焦时的提示。当分组、未读或已解决会改变操作含义时，应写进标签，例如 “打开 Ada 和 Lin 的 4 条分组批注，其中 2 条未读”。 |
-| `participants` | `readonly [CommentPinParticipant, ...CommentPinParticipant[]]` | — | 非空的参与者列表，首位是代表。单线程图钉渲染第一个；分组图钉按不重复的 `id` 组成最多三个圆的 `AvatarGroup`：不超过三人时全部显示，否则前两个加省略号溢出圆。请传入全部不重复的参与者，这样只有超过三人时才会出现省略号。每条记录包含 `id`、`name` 和可选的 `avatarSrc`。 |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'sm'` | 按元素尺寸档：`sm` 28px、`md` 32px、`lg` 36px，对应 22px、24px、28px 的头像圆。 |
+| `label` | `string` | — | 必填的无障碍操作名，也用作悬停/聚焦时的提示。当分组或未读会改变操作含义时，应写进标签，例如 “打开 Ada 和 Lin 的 4 条分组批注，其中 2 条未读”。 |
+| `participants` | `readonly [CommentUser, ...CommentUser[]]` | — | 非空的参与者列表，首位是代表。单线程图钉渲染第一个；分组图钉按不重复的 `id` 组成最多三个圆的 `AvatarGroup`：不超过三人时全部显示，否则前两个加省略号溢出圆。请传入全部不重复的参与者，这样只有超过三人时才会出现省略号。图钉读取每个人的 `id`、`name` 和可选的 `src`，和 Comments 系列用的是同一种 `CommentUser` 记录。 |
+| `size` | `ElementSize`（`'sm' \| 'md' \| 'lg'`） | `'sm'` | 按元素尺寸档：`sm` 28px、`md` 32px、`lg` 36px，对应 22px、24px、28px 的头像圆。 |
 | `threadCount` | `number` | `1` | 此标记代表的线程总数。大于 1 时使用分组样式并显示精确总数。非法值回退为 1。 |
 | `unreadCount` | `number` | `0` | 其中有未读动态的线程数，会封顶到 `threadCount`。大于 0 时在图钉末尾显示强调色状态点，不会再显示第二个数字。非法值会被忽略。 |
-| `isSelected` | `boolean` | `false` | 此图钉是否为当前选中的批注目标。 |
-| `isDimmed` | `boolean` | `false` | 宿主中是否另有图钉被选中。会把此图钉变淡，但不禁用，以便切换选中项。 |
-| `isResolved` | `boolean` | `false` | 此图钉代表的全部线程是否都已解决。已解决且未选中的图钉不渲染，这样已解决的讨论会离开画面，但读者正在打开的线程仍保留锚点。 |
+| `isSelected` | `boolean` | 非受控 | 此图钉是否为选中的批注目标，用 `v-model:isSelected` 绑定。不绑定时图钉自己保存选中状态。 |
+| `defaultIsSelected` | `boolean` | `false` | 没绑定 `isSelected` 时是否一开始就选中。 |
 | `isDisabled` | `boolean` | `false` | 是否不可激活。禁用的图钉仍可聚焦，使用 `aria-disabled="true"` 而不是原生 `disabled`，因此在聚焦时变为禁用不会丢失焦点。 |
 
-`CommentPinParticipant` 为 `{ id: string, name: string, avatarSrc?: string }`。
+图钉不会自己消失：哪些图钉要渲染由宿主决定，要藏起的（比如线程全部已解决的）就不再渲染。宿主移除一个拿着焦点的图钉时，把焦点移到图钉打开的线程，或者它批注的内容上。
 
 ## 事件
 
 | 名称 | 载荷 | 说明 |
 | --- | --- | --- |
 | `click` | `event: MouseEvent` | 图钉被激活。禁用时不会触发，点击也不会冒泡到可点击的祖先。 |
+| `selectedChange` | `isSelected: boolean` | 激活（点击、Enter 或空格）时在 `click` 之后请求相反的选中状态。禁用时不触发。 |
+| `update:isSelected` | `isSelected: boolean` | 支持 `v-model:isSelected`。 |
 
 ## 放置
 

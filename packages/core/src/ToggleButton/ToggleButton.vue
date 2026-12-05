@@ -4,7 +4,7 @@ import type { ToggleButtonEmits, ToggleButtonProps, ToggleButtonSlots } from './
 import { computed, shallowRef, useTemplateRef } from 'vue'
 
 import Button from '../Button/Button.vue'
-import { pressGroupItemProps } from '../composables/internal/useActionGroupTracking.js'
+import { pressGroupItemProps } from '../composables/internal/pressGroupItem.js'
 import { readLayerScoped } from '../layer/scopedProvide.js'
 import { toggleButtonGroupContextKey } from './context.js'
 import '../../styles/toggle-button.css'

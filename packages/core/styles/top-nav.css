@@ -300,6 +300,17 @@
     transition: transform var(--astryx-duration-fast-max) var(--astryx-ease-standard);
   }
 
+  /* 减少动效时箭头直接转到位：系统设置，或主题对所有人减少动效。 */
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-top-nav-menu__chevron {
+      transition-duration: 0s;
+    }
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-top-nav-menu__chevron {
+    transition-duration: 0s;
+  }
+
   .astryx-top-nav-menu__chevron--open { transform: rotate(180deg); }
 
   .astryx-top-nav-menu--drawer,
@@ -371,6 +382,13 @@
 
   @media (prefers-reduced-motion: reduce) and (pointer: coarse) {
     .astryx-nav-disclosure__panel.astryx-top-nav-mega__panel {
+      animation: astryx-top-nav-mega-fade-in var(--_astryx-reduced-motion-fade-duration, 200ms) var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1)) both;
+    }
+  }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  @media (pointer: coarse) {
+    :where([data-astryx-reduced-motion]) .astryx-nav-disclosure__panel.astryx-top-nav-mega__panel {
       animation: astryx-top-nav-mega-fade-in var(--_astryx-reduced-motion-fade-duration, 200ms) var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1)) both;
     }
   }

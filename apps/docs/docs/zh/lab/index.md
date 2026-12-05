@@ -61,6 +61,9 @@ import '@astryx-vue/lab/lab.css'
 | [Stat](/lab/stat) | 展示关键指标及趋势。 |
 | [SVGIcon](/lab/svg-icon) | 按路径角色渲染多变体 SVG 图标。 |
 | [TabBar](/lab/tab-bar) | 手机应用底部的标签栏，带 iOS 26 式的浮动胶囊和跟着手指走的选中透镜。 |
+| [useTableServerPagination](/lab/use-table-server-pagination) | 按服务端的编号分页加载 Table，带分页控件和加载状态。 |
+| [useTableRowExpansionDataSource](/lab/use-table-row-expansion-data-source) | 行详情面板打开时再加载它的内容。 |
+| [useTableTreeDataSource](/lab/use-table-tree-data-source) | 树形表格的一行展开时再加载它的子行。 |
 | [EmojiPicker](/lab/emoji-picker) | 按分组搜索全部表情并选中，可内嵌或放进弹出层。 |
 | [ChatEmojiPicker](/lab/chat-emoji-picker) | 在弹出层里按短名过滤并选择表情。 |
 | [ChatReactionBar](/lab/chat-reaction-bar) | 在消息下展示表情回应，并可继续添加。 |

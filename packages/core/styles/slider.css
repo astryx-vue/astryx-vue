@@ -92,6 +92,8 @@
     font-size: var(--astryx-text-label-size, 14px);
     line-height: var(--astryx-text-label-leading, 1.4286);
     font-variant-numeric: tabular-nums;
+    /* 盒子按最长的值留宽（Slider.vue 的 min-inline-size），文字贴着末端。 */
+    text-align: end;
     overflow-wrap: anywhere;
     /* Text 和 Heading 在里面也按 anywhere 换行。 */
     --_astryx-text-overflow-wrap: anywhere;
@@ -160,6 +162,11 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .astryx-slider-thumb { transition: none; }
+  }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-slider-thumb {
+    transition: none;
   }
   @media (forced-colors: active) {
     .astryx-slider-track { background: CanvasText; forced-color-adjust: none; }

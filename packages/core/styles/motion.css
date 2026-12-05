@@ -34,6 +34,14 @@
       --astryx-motion-offset: 0px;
     }
   }
+
+  /* A theme that reduces motion for everyone marks its root (and <html> for the root theme). */
+  [data-astryx-reduced-motion] {
+    --astryx-motion-enter-opacity: 1;
+    --astryx-motion-exit-opacity: 0;
+    --astryx-motion-scale-from: 1;
+    --astryx-motion-offset: 0px;
+  }
 }
 
 @keyframes astryx-fade-in {
@@ -257,5 +265,38 @@
     .astryx-motion-slide-out-end {
       animation-duration: 0.01ms;
     }
+  }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-motion-fade-in,
+  :where([data-astryx-reduced-motion]) .astryx-motion-fade-out,
+  :where([data-astryx-reduced-motion]) .astryx-motion-scale-in,
+  :where([data-astryx-reduced-motion]) .astryx-motion-scale-out,
+  :where([data-astryx-reduced-motion]) .astryx-motion-slide-in-above,
+  :where([data-astryx-reduced-motion]) .astryx-motion-slide-out-above,
+  :where([data-astryx-reduced-motion]) .astryx-motion-slide-in-below,
+  :where([data-astryx-reduced-motion]) .astryx-motion-slide-out-below,
+  :where([data-astryx-reduced-motion]) .astryx-motion-slide-in-start,
+  :where([data-astryx-reduced-motion]) .astryx-motion-slide-out-start,
+  :where([data-astryx-reduced-motion]) .astryx-motion-slide-in-end,
+  :where([data-astryx-reduced-motion]) .astryx-motion-slide-out-end {
+    animation-duration: 0.01ms;
+  }
+
+  :where([data-astryx-reduced-motion]) :is(
+    .astryx-motion-fade-in,
+    .astryx-motion-fade-out,
+    .astryx-motion-scale-in,
+    .astryx-motion-scale-out,
+    .astryx-motion-slide-in-above,
+    .astryx-motion-slide-out-above,
+    .astryx-motion-slide-in-below,
+    .astryx-motion-slide-out-below,
+    .astryx-motion-slide-in-start,
+    .astryx-motion-slide-out-start,
+    .astryx-motion-slide-in-end,
+    .astryx-motion-slide-out-end
+  ) {
+    animation-duration: 0.01ms;
   }
 }

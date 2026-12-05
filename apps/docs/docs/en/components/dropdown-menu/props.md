@@ -31,7 +31,7 @@ footer: false
         <td><code>isMenuOpen</code></td>
         <td><code>boolean</code></td>
         <td>-</td>
-        <td>Controlled open state, paired with <code>v-model:is-menu-open</code>. Left out, the menu manages its own state. A menu mounted already open does not move focus.</td>
+        <td>Controlled open state, paired with <code>v-model:is-menu-open</code>. Left out, the menu manages its own state. An anchored popover mounted already open does not move focus. A menu presented as a bottom sheet is modal and manages its own initial focus, so focus moves inside it whenever it opens, on mount included.</td>
       </tr>
       <tr>
         <td><code>menuWidth</code></td>
@@ -97,7 +97,7 @@ footer: false
         <td><code>icon</code></td>
         <td><code>string | Component</code></td>
         <td>-</td>
-        <td>Icon before the label: a CSS icon class (an UnoCSS class such as <code>i-carbon-copy</code>, or one of your own), or a component that draws the SVG. astryx-vue ships no icons. Use the <code>icon</code> slot for arbitrary content.</td>
+        <td>Icon before the label: a built-in meaning such as <code>'search'</code>, a CSS icon class (an UnoCSS class such as <code>i-carbon-copy</code>, or one of your own), or any SVG component from your icon library. Use the <code>icon</code> slot for arbitrary content.</td>
       </tr>
       <tr>
         <td><code>isDisabled</code></td>
@@ -445,6 +445,6 @@ Apart from the props above, native attributes fall through to the menu panel ele
 - <code>aria-*</code> attributes.
 - <code>class</code> and <code>style</code>.
 
-The panel carries a generated <code>id</code> that the trigger's <code>aria-controls</code> points at. Passing <code>id</code> explicitly replaces both that generated id and the value of <code>aria-controls</code>, so the two cannot drift apart. Passing <code>aria-label</code> or <code>aria-labelledby</code> overrides the menu's default name, which comes from the trigger button's label, or from the control itself when the <code>trigger</code> slot is used.
+The panel carries a generated <code>id</code> that the trigger's <code>aria-controls</code> points at. Passing <code>id</code> explicitly replaces both that generated id and the value of <code>aria-controls</code>, so the two cannot drift apart. Passing <code>aria-label</code> or <code>aria-labelledby</code> overrides the menu's default name, which comes from the trigger button's label, or from the control itself when the <code>trigger</code> slot is used. When that control names itself with its own <code>aria-labelledby</code> and those ids resolve to text, the menu points at the same ids.
 
 The trigger button carries <code>aria-haspopup="menu"</code>, <code>aria-expanded</code> and <code>aria-controls</code>. It sits inside a <code>span.astryx-dropdown-menu-trigger</code> that anchors the panel.

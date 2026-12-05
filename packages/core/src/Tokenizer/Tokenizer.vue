@@ -17,6 +17,7 @@ import { useComponentMessages } from '../locale/context.js'
 import { tokenizerMessages } from '../locale/messages/tokenizer.js'
 import { useSize } from '../SizeContext/SizeContext.js'
 import Token from '../Token/Token.vue'
+import { placeCaretAtEnd } from '../Typeahead/openingQuery.js'
 import TypeaheadPopup from '../Typeahead/TypeaheadPopup.vue'
 import { pickInputAttrs } from './inputAttrs.js'
 import TokenizerSheetField from './TokenizerSheetField.vue'
@@ -26,6 +27,7 @@ import { useTokenizerFieldAria } from './useTokenizerFieldAria.js'
 import { useTokenizerFocus } from './useTokenizerFocus.js'
 import { useTokenizerKeys } from './useTokenizerKeys.js'
 import { useTokenizerMenu } from './useTokenizerMenu.js'
+import { useTokenizerOpeningQuery } from './useTokenizerOpeningQuery.js'
 import { useTokenizerPresentation } from './useTokenizerPresentation.js'
 import { useTokenizerSelection } from './useTokenizerSelection.js'
 import '../../styles/typeahead.css'
@@ -134,12 +136,10 @@ const { fieldStatus, labelledBy, statusIcon, statusIconProps, describedBy } = us
   group: inputGroup,
 })
 
-function inputAttrs(): Record<string, unknown> {
-  return pickInputAttrs(attrs)
-}
-
+const { openingQuery, sheetOpeningQuery, bindInline } = useTokenizerOpeningQuery(sheetOpen)
 const { menu, menuConfig, anchored, optionGrid, listboxRef, highlight, selectById } = useTokenizerMenu<T>({
   props,
+  openingQuery,
   isDisabled: () => isDisabled.value,
   values,
   atMax,
@@ -158,8 +158,10 @@ const { menu, menuConfig, anchored, optionGrid, listboxRef, highlight, selectByI
   },
   onOpenChange: isOpen => emit('openChange', isOpen),
 })
+bindInline(menu)
 
 onMounted(() => {
+  placeCaretAtEnd(inputRef.value, openingQuery)
   if (props.hasAutoFocus)
     inputRef.value?.focus()
 })
@@ -308,8 +310,9 @@ defineExpose({
       v-if="isSheet"
       ref="sheetFieldRef"
       v-model:is-open="sheetOpen"
-      v-bind="inputAttrs()"
+      v-bind="pickInputAttrs(attrs)"
       :values="values"
+      :opening-query="sheetOpeningQuery"
       :input-id="inputId"
       :label="props.label"
       :labelled-by="labelledBy"
@@ -397,7 +400,7 @@ defineExpose({
             <span class="astryx-tokenizer-more" data-overflow-indicator>{{ measureMoreLabel }}</span>
           </span>
           <input
-            v-bind="inputAttrs()"
+            v-bind="pickInputAttrs(attrs)"
             :id="inputId"
             ref="inputRef"
             class="astryx-tokenizer-input"

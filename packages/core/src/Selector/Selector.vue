@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { SelectorEmits, SelectorOption, SelectorProps, SelectorSlots } from './types.js'
 import { computed, nextTick, useAttrs, useId, useSlots, useTemplateRef, watch } from 'vue'
-import BottomSheet from '../BottomSheet/BottomSheet.vue'
+import { LazyBottomSheet } from '../BottomSheet/lazyBottomSheet.js'
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
 import { useButtonTooltip } from '../Button/useButtonTooltip.js'
 import { useBusyAnnouncement } from '../composables/internal/busyAnnouncement.js'
@@ -22,6 +22,7 @@ import { useComponentMessages } from '../locale/context.js'
 import { selectorMessages } from '../locale/messages/selector.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import { assertOptionsArray } from '../selectors/assertOptions.js'
+import { holdKeysWhileListLoads } from '../selectors/heldOpenKeys.js'
 import { normalizeTriggerVariant } from '../selectors/triggerVariant.js'
 import { useSize } from '../SizeContext/SizeContext.js'
 import Spinner from '../Spinner/Spinner.vue'
@@ -153,7 +154,7 @@ const combobox = useCombobox({
   },
 })
 const { isKeyboardHighlight } = useKeyboardHighlight(combobox.activeIndex)
-const { isSheet, sheetOpen, popoverOpen, onSheetMotionComplete } = useSelectorSheet(() => props.presentation, combobox)
+const { isSheet, sheetOpen, popoverOpen, isListShown, onSheetMotionComplete } = useSelectorSheet(() => props.presentation, combobox, sheetSlot)
 
 const { position, teleportTarget } = usePositionedLayer({
   anchor: fieldRef,
@@ -280,7 +281,7 @@ const { onClick: onTriggerClick, onKeyDown: onTriggerKeyDown } = createTriggerAc
   canActivate: () => control.canActivate.value,
   toggle: () => combobox.toggle(),
   emitClick: event => emit('click', event),
-  onKeyDown: event => popup.onTriggerKeyDown(event),
+  onKeyDown: holdKeysWhileListLoads(() => ({ isOpen: combobox.isOpen.value, isListShown: isListShown.value, isGrid: popup.gridMode.value }), event => popup.onTriggerKeyDown(event)),
 })
 const { gridMode, actionGrid, popupKind } = popup
 
@@ -290,12 +291,15 @@ function onOptionClick(option: SelectorOption): void {
   }
 }
 
-function onClear(event: Event): void {
+/** 清除后按钮消失：键盘按下时焦点回到触发器；指针按下不抢焦点，焦点留在原处。 */
+function onClear(event: MouseEvent): void {
   event.stopPropagation()
   if (!control.canActivate.value)
     return
   modelValueRef.value = null
   combobox.close()
+  if (event.detail === 0)
+    focusTrigger()
 }
 
 function onPanelQuery(value: string): void {
@@ -385,6 +389,7 @@ const listboxStyle = useListboxStyle({ fieldRef, isOpen: combobox.isOpen, isShee
         type="button"
         class="astryx-selector-clear"
         :aria-label="valueClearLabel"
+        @mousedown.prevent
         @click="onClear"
       >
         <Icon icon="close" size="sm" />
@@ -411,7 +416,7 @@ const listboxStyle = useListboxStyle({ fieldRef, isOpen: combobox.isOpen, isShee
       @pointer-leave="disabledTooltip.onTooltipPointerLeave"
     />
 
-    <BottomSheet
+    <LazyBottomSheet
       v-if="isSheet"
       v-model:is-open="sheetOpen"
       height="hug"
@@ -424,13 +429,13 @@ const listboxStyle = useListboxStyle({ fieldRef, isOpen: combobox.isOpen, isShee
           {{ sheetLabel }}
         </div>
       </div>
-    </BottomSheet>
+    </LazyBottomSheet>
     <Teleport :to="(isSheet && sheetSlot) ? sheetSlot : teleportTarget">
       <div
-        v-show="combobox.isOpen.value"
+        v-show="isListShown"
         :id="listboxId"
         ref="listboxRef"
-        :role="gridMode ? 'grid' : 'listbox'"
+        :role="showEmpty ? 'group' : gridMode ? 'grid' : 'listbox'"
         :aria-label="fieldLabel"
         class="astryx-selector-listbox astryx-layer"
         :class="[{ 'is-sheet': isSheet, 'is-input': triggerVariant === 'input' }, `size-${size}`]"

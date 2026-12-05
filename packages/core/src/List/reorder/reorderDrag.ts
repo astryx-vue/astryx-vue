@@ -15,6 +15,7 @@ import { reorder } from '../../motion/uikit/reorder.js'
 import { edgeAutoscroll } from '../../utils/edgeAutoscroll.js'
 import { subscribeInput } from '../../utils/inputStream.js'
 import { animatorFor, motionNow } from '../../utils/rowMotion.js'
+import { markTravelling, setTravellingBackdrop } from '../listRowMarks.js'
 import {
   boundsOf,
   hideLine,
@@ -35,6 +36,36 @@ import { autoscrollStep, clampTop, dropPosition } from './reorderModel.js'
 import { ReorderNames } from './reorderNames.js'
 
 export abstract class ReorderDrag extends ReorderNames {
+  /** A re-grab or the rest step ends the mark that the drop started. */
+  private readonly travelEnds = new WeakMap<HTMLElement, () => void>()
+
+  /**
+   * Marks a dropped row as travelling for the length of its glide: it rides
+   * above the rows it passes, on its preview's backdrop.
+   */
+  protected travel(row: HTMLElement, backdrop: string): void {
+    setTravellingBackdrop(row, backdrop)
+    this.travelEnds.set(row, markTravelling(row))
+  }
+
+  protected endTravel(row: HTMLElement): void {
+    const end = this.travelEnds.get(row)
+    if (end != null) {
+      this.travelEnds.delete(row)
+      end()
+      setTravellingBackdrop(row, null)
+    }
+  }
+
+  /**
+   * The row's handle top inside the row, or 0 without a handle. It reads
+   * layout; a transform on the row moves both boxes alike.
+   */
+  protected handleInset(row: HTMLElement): number {
+    const handle = this.handleIn(row)
+    return handle == null ? 0 : handle.getBoundingClientRect().top - row.getBoundingClientRect().top
+  }
+
   gesture(row: HTMLElement | null, event: ReorderGestureEvent): void {
     switch (event.state) {
       case 'began':
@@ -45,7 +76,7 @@ export abstract class ReorderDrag extends ReorderNames {
         this.track(event.y)
         break
       case 'ended':
-        this.drop(event.velocity ?? 0)
+        this.drop(event.velocity ?? 0, event.time)
         break
       case 'cancelled':
         this.cancel()
@@ -53,7 +84,7 @@ export abstract class ReorderDrag extends ReorderNames {
     }
   }
 
-  protected abstract drop(velocity: number): void
+  protected abstract drop(velocity: number, releasedAt?: number): void
   abstract cancel(): void
   protected abstract flushPending(): void
 
@@ -76,6 +107,7 @@ export abstract class ReorderDrag extends ReorderNames {
     // Every read before the first write: one layout for the pick-up.
     const at = motionNow()
     const tops = rows.map(element => layoutTop(element, list))
+    const insets = rows.map(element => this.handleInset(element))
     const heights = rows.map(element => element.offsetHeight)
     const lineSpan = lineSpanOf(row, list)
     const previewSpan = previewSpanOf(row, list)
@@ -88,6 +120,9 @@ export abstract class ReorderDrag extends ReorderNames {
     const shown = shownY(row, at)
     const origin = row.getBoundingClientRect().top - shown - tops[dragged]!
     const scroller = scrollerOf(list)
+    // A row grabbed again mid-glide still travels. Its preview rides above
+    // the rows now, so the mark ends.
+    this.endTravel(row)
     const restore: RowRestore = {
       zIndex: row.style.zIndex,
       backgroundColor: row.style.backgroundColor,
@@ -115,6 +150,7 @@ export abstract class ReorderDrag extends ReorderNames {
       list,
       rows,
       tops,
+      insets,
       geometry,
       dragged,
       lineSpan,
@@ -135,6 +171,7 @@ export abstract class ReorderDrag extends ReorderNames {
       step: 0,
       restore,
       preview,
+      background,
       previewOffset: 0,
       scrollStale: false,
       ownScroll: false,

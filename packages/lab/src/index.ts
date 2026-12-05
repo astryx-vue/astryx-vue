@@ -31,9 +31,7 @@ export type { CodeEditorEmits, CodeEditorProps } from './CodeEditor/index.js'
 export { CommentPin } from './CommentPin/index.js'
 export type {
   CommentPinEmits,
-  CommentPinParticipant,
   CommentPinProps,
-  CommentPinSize,
 } from './CommentPin/index.js'
 
 export {
@@ -238,8 +236,8 @@ export type {
   SelectableCardGroupItemSlots,
   SelectableCardGroupOrientation,
   SelectableCardGroupProps,
-  SelectableCardGroupSelectionMode,
   SelectableCardGroupSlots,
+  SelectableCardGroupType,
 } from './SelectableCardGroup/index.js'
 
 export { Stat } from './Stat/index.js'
@@ -326,15 +324,31 @@ export type { TabBarEmits, TabBarIcon, TabBarItemProps, TabBarProps, TabBarSlots
 export { TabBarMoreList } from './TabBarMoreList/index.js'
 export type { TabBarMoreListEmits, TabBarMoreListProps, TabBarMoreListSlots } from './TabBarMoreList/index.js'
 
-export { Tour, TourStep, useTour } from './Tour/index.js'
+export { useTableRowExpansionDataSource } from './TableRowExpansionDataSource/index.js'
 export type {
-  TourDismissSource,
+  UseTableRowExpansionDataSourceConfig,
+  UseTableRowExpansionDataSourceResult,
+} from './TableRowExpansionDataSource/index.js'
+
+export { useTableServerPagination } from './TableServerPagination/index.js'
+export type {
+  TableServerPage,
+  TableServerPageRequest,
+  TableServerPaginationDisplay,
+  UseTableServerPaginationConfig,
+  UseTableServerPaginationResult,
+} from './TableServerPagination/index.js'
+
+export { useTableTreeDataSource } from './TableTreeDataSource/index.js'
+export type { UseTableTreeDataSourceConfig, UseTableTreeDataSourceResult } from './TableTreeDataSource/index.js'
+
+export { Tour } from './Tour/index.js'
+export type {
   TourEmits,
+  TourEndReason,
+  TourMissingAnchorBehavior,
   TourProps,
-  TourSlots,
-  TourStepProps,
-  TourStepSlots,
-  UseTourReturn,
+  TourStep,
 } from './Tour/index.js'
 
 export { TransferList, TransferListSelector } from './TransferList/index.js'

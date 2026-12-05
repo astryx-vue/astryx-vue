@@ -1,5 +1,7 @@
+import { reducesMotion } from '../motion/reducedMotion'
 import { rubberBand } from '../motion/rubberBand'
 import { scroll } from '../motion/uikit/scroll'
+import { touchActionAllowsPan } from '../utils/scrollView'
 import { visibleHeightForOffset } from './snapOffsets.js'
 
 /**
@@ -53,6 +55,19 @@ export function isInsideNestedLayer(target: EventTarget | null, body: HTMLElemen
       return true
   }
   return false
+}
+
+/**
+ * Whether the content between `target` and the body leaves no one-finger pan
+ * to the browser, as a menu whose rows fit does with `pinch-zoom`. A finger's
+ * drag leaves such a touch to that content. Content that allows a pan on either
+ * axis (`pan-x` on the date pickers' month scroller) does not count, nor do the
+ * body and the sheet's own surfaces above it.
+ */
+export function leavesNoPan(target: EventTarget | null, body: HTMLElement): boolean {
+  if (!(target instanceof Element) || target === body)
+    return false
+  return !touchActionAllowsPan(target, 'x', body) && !touchActionAllowsPan(target, 'y', body)
 }
 
 export function magnetize(value: number, targets: readonly number[]): number {
@@ -112,10 +127,11 @@ export function naturalEndGapFor(body: HTMLElement | null): number {
   return maxScrollTop - body.scrollTop
 }
 
-export function hapticTick(): void {
+/** A short tick as the sheet settles on a new stop; none under reduced motion, from the setting or `sheet`'s theme. */
+export function hapticTick(sheet: Element | null): void {
   if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function')
     return
-  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  if (reducesMotion(sheet))
     return
   navigator.vibrate(8)
 }

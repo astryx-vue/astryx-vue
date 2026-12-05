@@ -67,11 +67,27 @@ export interface NavDisclosureProps {
    * @default false
    */
   overlap?: boolean
+  /**
+   * 盖在原位上的弹出层按自己的内边距加第一行的上外边距外扩，而不是固定 8px：
+   * 主题改了间距或浏览器字号变大时，弹出层里的第一行仍和触发区重合。
+   * @default false
+   */
+  measuresOverlapInset?: boolean
+  /**
+   * 触发区里不算触发区的部分（例如独立的链接、调用方放的末端内容）：
+   * 点它不开关弹出层，悬停它不打开，指针从触发区移到它上面按离开处理。
+   */
+  isOutsideTrigger?: (target: Element) => boolean
 }
 
 export interface NavDisclosureSlots {
   trigger?: (props: { isOpen: boolean, panelId: string }) => unknown
-  default?: (props: { close: () => void, focusRequest: NavMenuFocusRequest }) => unknown
+  default?: (props: {
+    close: () => void
+    /** 悬停打开后不久的点击用来钉住菜单并把焦点交给第一项，返回 true；其余时候返回 false。 */
+    confirmHoverOpen: () => boolean
+    focusRequest: NavMenuFocusRequest
+  }) => unknown
 }
 
 export interface NavHeadingMenuProps {

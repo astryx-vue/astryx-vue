@@ -44,6 +44,19 @@ const calm = defineTheme({
 - 子主题（`extends`）没写的旋钮沿用父主题的。自适应规则（`adaptations`）里也能写这两个旋钮，比如触屏上放慢一点。
 - 不写 `motion` 的主题不会输出任何动效 token，渲染结果和以前完全一样。
 
+## 对所有人减少动效：reducedMotion
+
+`reducedMotion` 决定主题跟谁的「减少动态效果」设置走。`'system'`（默认）跟每个人自己的系统设置；`'always'` 让主题里的所有人都按减少动效来，不管系统里开没开：
+
+```ts
+const calm = defineTheme({
+  name: 'calm',
+  motion: { reducedMotion: 'always' },
+})
+```
+
+`Theme` 会在自己的根元素上写 `data-astryx-reduced-motion` 标记，根主题还会写到 `<html>` 上，所以传送到 `<body>` 的对话框、菜单、Toast 也跟着走。core、lab、charts 里所有响应「减少动态效果」的组件样式都同样认这个标记，脚本里的读取方（动画器和它的弹簧、流式文字、聊天滚动、Carousel 和 BottomSheet 的滚动、按压反馈、MobileNav、TabBar、3D 图表的自动旋转等）也一样：`'always'` 下的表现和打开系统设置完全相同。旋转、滑动、开关拇指的移动立刻落定；手指操作时浮层进场按下文那样原地淡入。服务端渲染会输出这个标记，水合时不会突然动起来。嵌套主题可以再加上 `'always'`，但取消不了外层主题的：没有哪个值能放松减少动效。`reducedMotion` 是整个主题的设置：子主题通过 `extends` 继承它，自适应规则（`adaptations`）里不能写。
+
 ## 共享进出场关键帧
 
 在 `@astryx-vue/core` 的 `styles/motion.css` 中，我们预制了一组通用的进入与退出 CSS 类名。只要你的项目引入了 `@astryx-vue/core/styles.css` 或者使用了带样式的组件，就可以在任何你自己的 HTML 元素或 Vue 过渡（`<Transition>`）中直接复用它们：
@@ -68,6 +81,43 @@ const calm = defineTheme({
 - 浮层（Popover、Tooltip、HoverCard、菜单、Selector 的列表）和 Dialog 的进场不再移动和缩放：主指针是粗略指针（手指）时原地淡入，200ms、缓入缓出；用鼠标时直接出现。
 
 **注意：** 为了保证关键交互状态不发生破坏性错位，组件自身特定的内部时长 token 保持原值，无障碍规则主要通过限制大幅位移与缩放来保障体验。
+
+## 在自己的 CSS 里用动效 token
+
+动效 token 都是 CSS 自定义属性，普通 CSS 直接用 `var()` 读。用 Web Animations API 时，先用 `getComputedStyle` 读出 token 的值。动画的时长用 `--astryx-duration-*`，缓动用 `--astryx-ease-*`，这样它会跟着主题的动效走。开启「减少动态效果」时，保留状态变化，去掉位移：不移动、不缩放、不裁切。鼠标和触控板下变化立即发生；手指下只做透明度的交叉淡入，不超过 200ms。
+
+```css
+.panel {
+  transition:
+    transform var(--astryx-duration-medium) var(--astryx-ease-entrance),
+    opacity var(--astryx-duration-medium) var(--astryx-ease-entrance);
+}
+.panel[data-hidden] {
+  transform: translateY(16px);
+  opacity: 0;
+  /* 离开时用退场 token。 */
+  transition:
+    transform var(--astryx-duration-exit) var(--astryx-ease-exit),
+    opacity var(--astryx-duration-exit) var(--astryx-ease-exit);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* 不位移：面板直接出现在最终位置。 */
+  .panel,
+  .panel[data-hidden] {
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (pointer: coarse) {
+  /* 手指下改成一小段交叉淡入，进出都一样。 */
+  .panel,
+  .panel[data-hidden] {
+    transition: opacity 200ms linear;
+  }
+}
+```
 
 ## 手指下的进场和退场
 

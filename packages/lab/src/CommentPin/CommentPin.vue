@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { AvatarSize, IconSize } from '@astryx-vue/core'
-import type { CommentPinEmits, CommentPinParticipant, CommentPinProps, CommentPinSize } from './types.js'
+import type { AvatarSize, ElementSize, IconSize } from '@astryx-vue/core'
+import type { CommentUser } from '../Comments/types.js'
+import type { CommentPinEmits, CommentPinProps } from './types.js'
 import {
   Avatar,
   AvatarGroup,
@@ -21,15 +22,17 @@ const props = withDefaults(defineProps<CommentPinProps>(), {
   size: 'sm',
   threadCount: 1,
   unreadCount: 0,
-  isSelected: false,
-  isDimmed: false,
-  isResolved: false,
+  isSelected: undefined,
+  defaultIsSelected: false,
   isDisabled: false,
 })
 const emit = defineEmits<CommentPinEmits>()
 const attrs = useAttrs()
 
 const rootRef = ref<HTMLElement | null>(null)
+// 没绑定 isSelected 时选中状态由自己保存。
+const internalIsSelected = ref(props.defaultIsSelected)
+const isSelected = computed(() => props.isSelected ?? internalIsSelected.value)
 const { pressableProps } = usePressFeedback()
 
 const buttonBind = computed(() => {
@@ -46,22 +49,22 @@ function setRootRef(el: unknown): void {
 }
 
 const MAX_GROUP_CIRCLES = 3
-const AVATAR_SIZE: Record<CommentPinSize, AvatarSize> = {
+const AVATAR_SIZE: Record<ElementSize, AvatarSize> = {
   sm: 22 as AvatarSize,
   md: 24,
   lg: 28 as AvatarSize,
 }
-const OVERFLOW_ICON_SIZE: Record<CommentPinSize, IconSize> = {
+const OVERFLOW_ICON_SIZE: Record<ElementSize, IconSize> = {
   sm: 'xsm',
   md: 'xsm',
   lg: 'sm',
 }
 
 function takeDistinctParticipants(
-  participants: readonly CommentPinParticipant[],
+  participants: readonly CommentUser[],
   limit: number,
-): CommentPinParticipant[] {
-  const result: CommentPinParticipant[] = []
+): CommentUser[] {
+  const result: CommentUser[] = []
   const seen = new Set<string>()
   for (const participant of participants) {
     if (seen.has(participant.id))
@@ -82,7 +85,7 @@ function isValidUnreadCount(unreadCount: number): boolean {
   return Number.isFinite(unreadCount) && Number.isInteger(unreadCount) && unreadCount >= 0
 }
 
-const resolvedSize = computed<CommentPinSize>(() =>
+const resolvedSize = computed<ElementSize>(() =>
   props.size === 'md' || props.size === 'lg' ? props.size : 'sm',
 )
 const validThreadCount = computed(() => isValidThreadCount(props.threadCount))
@@ -93,7 +96,6 @@ const resolvedUnreadCount = computed(() =>
   validUnreadCount.value ? Math.min(props.unreadCount, resolvedThreadCount.value) : 0,
 )
 const hasUnread = computed(() => resolvedUnreadCount.value > 0)
-const isVisible = computed(() => !(props.isResolved && !props.isSelected))
 const hasTooltip = computed(() => !props.isDisabled && props.label.trim() !== '')
 
 const distinctParticipants = computed(() =>
@@ -109,7 +111,7 @@ const overflowCount = computed(() => distinctParticipants.value.length - visible
 const avatarParticipants = computed(() =>
   visibleParticipants.value.length > 0
     ? visibleParticipants.value
-    : [{ id: '__anonymous__', name: '', avatarSrc: undefined }],
+    : [{ id: '__anonymous__', name: '' }],
 )
 const avatarSize = computed(() => AVATAR_SIZE[resolvedSize.value])
 
@@ -141,6 +143,11 @@ function onClick(event: MouseEvent): void {
     return
   }
   emit('click', event)
+  const next = !isSelected.value
+  if (props.isSelected === undefined)
+    internalIsSelected.value = next
+  emit('update:isSelected', next)
+  emit('selectedChange', next)
 }
 
 function onKeyDown(event: KeyboardEvent): void {
@@ -155,7 +162,6 @@ defineExpose({ element: rootRef })
 
 <template>
   <Tooltip
-    v-if="isVisible"
     :content="label"
     placement="above"
     :is-enabled="hasTooltip"
@@ -172,8 +178,6 @@ defineExpose({ element: rootRef })
       :data-grouped="isGrouped ? 'grouped' : undefined"
       :data-unread="hasUnread ? 'unread' : undefined"
       :data-selected="isSelected ? 'selected' : undefined"
-      :data-dimmed="isDimmed ? 'dimmed' : undefined"
-      :data-resolved="isResolved ? 'resolved' : undefined"
       :data-disabled="isDisabled ? 'disabled' : undefined"
       @click="onClick"
       @keydown="onKeyDown"
@@ -188,7 +192,7 @@ defineExpose({ element: rootRef })
             v-for="participant in avatarParticipants"
             :key="participant.id"
             :name="participant.name"
-            :src="participant.avatarSrc"
+            :src="participant.src"
             :tooltip="false"
           />
           <AvatarGroupOverflow
@@ -204,7 +208,7 @@ defineExpose({ element: rootRef })
             v-for="participant in avatarParticipants"
             :key="participant.id"
             :name="participant.name"
-            :src="participant.avatarSrc"
+            :src="participant.src"
             :size="avatarSize"
             :tooltip="false"
           />

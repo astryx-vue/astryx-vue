@@ -10,7 +10,7 @@ footer: false
 <div class="component-api-table" role="region" aria-label="图标属性" tabindex="0">
 <table><thead><tr><th>名称</th><th>类型</th><th>默认值</th><th>说明</th></tr></thead><tbody>
 <tr><td><code>name</code></td><td><code>string</code></td><td>—</td><td>Iconify 的 id，格式是 <code>集合:图标</code>。carbon 集合注册之后，<code>carbon-settings</code> 与 <code>carbon:settings</code> 相同。集合名里带连字符时请保留冒号。</td></tr>
-<tr><td><code>icon</code></td><td><code>string | Component</code></td><td>—</td><td>语义名、CSS 图标类，或你自己的组件。语义名由最近的主题换成 Iconify id；该图标尚未注册时用内置字形。设置了 <code>name</code> 时忽略它。</td></tr>
+<tr><td><code>icon</code></td><td><code>string | Component</code></td><td>—</td><td>内置含义（语义名）、CSS 图标类，或图标库里的任意 SVG 组件（<code>:icon="TrashIcon"</code>）。语义名由最近的主题换成 Iconify id；该图标尚未注册时用内置字形。设置了 <code>name</code> 时忽略它。</td></tr>
 <tr><td><code>color</code></td><td><code>'inherit' | 'primary' | 'secondary' | 'tertiary' | 'disabled' | 'accent' | 'info' | 'success' | 'error' | 'warning' | 'blue' | 'cyan' | 'green' | 'gray' | 'orange' | 'pink' | 'purple' | 'red' | 'teal' | 'yellow'</code></td><td><code>'inherit'</code></td><td>决定图标里 <code>currentColor</code> 解析成哪种颜色。<code>inherit</code> 保持周围文字的颜色。</td></tr>
 <tr><td><code>size</code></td><td><code>'xsm' | 'sm' | 'md' | 'lg'</code></td><td>—</td><td>根字号 16px 时分别是 12px、16px、20px、24px。不传时，<code>name</code> 图标是 <code>1em</code>。其他图标在没有父级尺寸时回退到 <code>md</code>。主题在 <code>components.icon['size:sm']</code>（以及其他尺寸）上用 px 或 rem 写 <code>width</code> 和 <code>height</code>，就能改这一档的尺寸。</td></tr>
 <tr><td><code>variant</code></td><td><code>IconVariant</code></td><td>—</td><td>向最近的主题要这个语义名的另一种画法，比如 <code>filled</code>。只有主题在 <code>iconVariants</code> 里列了它，主题的函数条目才收得到；否则画普通的样子。不会写进 DOM。</td></tr>
@@ -68,10 +68,11 @@ footer: false
 <tr><td><code>stop</code></td><td><code>lucide:square</code></td></tr>
 <tr><td><code>microphone</code></td><td><code>lucide:mic</code></td></tr>
 <tr><td><code>image</code></td><td><code>lucide:image</code></td></tr>
+<tr><td><code>drag</code></td><td><code>lucide:grip-vertical</code></td></tr>
 </tbody></table>
 </div>
 
-表里这些是**共享名字**，所有组件共用一套。`IconRegistry` 类型表示「每个共享名字都画了」的完整注册表，`upload` 也在必填之列。自己写一整套主题图标时，要给 `upload` 单独配一个上传图形，不能拿 `arrowUp` 顶替。换 `upload` 不会影响表格排序箭头或发送按钮用的 `arrowUp`。
+表里这些是**共享名字**，所有组件共用一套。`IconRegistry` 类型表示「每个共享名字都画了」的完整注册表，`upload` 也在必填之列。自己写一整套主题图标时，要给 `upload` 单独配一个上传图形，不能拿 `arrowUp` 顶替。换 `upload` 不会影响表格排序箭头或发送按钮用的 `arrowUp`。`drag`（重排把手用的六点握把）是完整注册表唯一还可以不写的共享名字，这样在它之前写好的注册表照样能编译；不写时用默认图形。
 
 只有某一个组件自己用的图标，不进共享名字，而是用带命名空间的键，写成 `组件:用途`，类型是 `NamespacedIconName`。现在有一个：
 
@@ -113,6 +114,7 @@ const brand = defineTheme({
 <tr><td><code>timestamp-copy</code></td><td><code>{ copied }</code></td><td><code>copy</code>，复制后显示 <code>check</code></td><td>悬浮卡片里的复制按钮保留名称和功能。</td></tr>
 <tr><td><code>table-sort-indicator</code></td><td><code>{ direction }</code>：<code>ascending</code>、<code>descending</code> 或 <code>none</code></td><td>降序 <code>arrowDown</code>，其余 <code>arrowUp</code></td><td>排序按钮保留文字和排序功能，表头保留 <code>aria-sort</code>，文字旁不留空隙。</td></tr>
 <tr><td><code>table-row-expand</code></td><td><code>{ expanded }</code></td><td><code>chevronRight</code>，展开时转 90°</td><td>展开按钮保留尺寸、名称和 <code>aria-expanded</code>。换成更大的图形也不会撑高行。</td></tr>
+<tr><td><code>list-reorder-handle</code></td><td>无</td><td><code>drag</code>，小号</td><td>把手保留 1rem 的框、至少 24px 的点按范围、名称和 <code>aria-pressed</code>。换成更大的图形会从框的四边均匀溢出，不撑高行。</td></tr>
 </tbody></table>
 </div>
 

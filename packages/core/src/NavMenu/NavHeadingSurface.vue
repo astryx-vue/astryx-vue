@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { NavLinkComponent } from '../NavItem/types.js'
 import type { NavMenuFocusRequest } from './context.js'
-import { computed, useSlots } from 'vue'
+import { computed, useAttrs, useSlots } from 'vue'
 import { hasSlotContent } from '../composables/internal/slotContent.js'
+import { INTERACTIVE_SELECTORS } from '../composables/useClickableContainer.js'
 import Icon from '../Icon/Icon.vue'
 import { useLinkComponent } from '../LinkProvider/context.js'
 import { useComponentMessages } from '../locale/context.js'
@@ -12,7 +13,8 @@ import NavDisclosure from './NavDisclosure.vue'
 import { resolveNavHeadingMode } from './navHeadingMode.js'
 import NavHeadingText from './NavHeadingText.vue'
 
-defineOptions({ name: 'AstryxNavHeadingSurface' })
+// 调用方的属性和监听放在标题块自己的根上：带菜单时根是 NavDisclosure 里的那个 div，不是组件的根。
+defineOptions({ name: 'AstryxNavHeadingSurface', inheritAttrs: false })
 
 const props = defineProps<{
   kind: 'top' | 'side'
@@ -34,6 +36,7 @@ defineSlots<{
 }>()
 
 const slots = useSlots()
+const attrs = useAttrs()
 const messages = useComponentMessages({ nav: navMessages })
 const linkComponent = useLinkComponent()
 /** 自己的 `as` 优先，其次是 LinkProvider 给的默认链接组件。 */
@@ -61,6 +64,19 @@ const menuButtonLabel = computed(() => {
 })
 const logoIsLink = computed(() => Boolean(safeHeadingHref.value) && mode.value !== 'whole-link' && mode.value !== 'logo')
 
+/**
+ * 侧栏标题的触发区不含块里的链接和末端内容：链接有自己的去处，末端内容归调用方。
+ * 点它们不开关菜单，悬停它们不打开。顶栏标题保持整块都是触发区。
+ */
+function isOutsideSideTrigger(target: Element): boolean {
+  if (target.closest(`.${block.value}__end`) != null)
+    return true
+  const control = target.closest(INTERACTIVE_SELECTORS)
+  return control != null
+    && !control.classList.contains(`${block.value}__chevron`)
+    && control.closest(`.${block.value}`) != null
+}
+
 const textProps = computed(() => ({
   as: customLink.value,
   block: block.value,
@@ -77,6 +93,7 @@ const textProps = computed(() => ({
   <component
     :is="safeHeadingHref ? headingRoot : 'div'"
     v-if="mode === 'logo'"
+    v-bind="attrs"
     :class="[block, { [`${block}--link`]: safeHeadingHref }]"
     :href="safeHeadingHref"
     :to="safeHeadingHref && customLink != null ? safeHeadingHref : undefined"
@@ -94,6 +111,7 @@ const textProps = computed(() => ({
   >
     <component
       :is="headingRoot"
+      v-bind="attrs"
       :class="`${block}__whole-link`"
       :href="safeHeadingHref"
       :to="safeHeadingHref && customLink != null ? safeHeadingHref : undefined"
@@ -111,6 +129,7 @@ const textProps = computed(() => ({
   <component
     :is="headingRoot"
     v-else-if="mode === 'whole-link'"
+    v-bind="attrs"
     :class="[block, `${block}--link`]"
     :href="safeHeadingHref"
     :to="safeHeadingHref && customLink != null ? safeHeadingHref : undefined"
@@ -128,12 +147,14 @@ const textProps = computed(() => ({
     v-else-if="mode === 'trigger' || mode === 'mixed'"
     hover
     overlap
-    :show-delay="0"
+    :show-delay="kind === 'top' ? 0 : undefined"
+    :measures-overlap-inset="kind === 'side'"
+    :is-outside-trigger="kind === 'side' ? isOutsideSideTrigger : undefined"
     :label="heading || logoName"
     :panel-class="`${block}__panel`"
   >
     <template #trigger="{ isOpen, panelId }">
-      <div :class="block" :data-open="isOpen || undefined">
+      <div v-bind="attrs" :class="block" :data-open="isOpen || undefined">
         <component
           :is="headingRoot"
           v-if="logoIsLink && hasSlotContent($slots.icon)"
@@ -167,8 +188,9 @@ const textProps = computed(() => ({
         </span>
       </div>
     </template>
-    <template #default="{ close, focusRequest }">
-      <button type="button" :class="[block, `${block}--echo`]" @click="close()">
+    <template #default="{ close, confirmHoverOpen, focusRequest }">
+      <!-- 面板盖住了标题块：确认悬停打开的那一下点在这里，钉住菜单；之后再点才关闭。 -->
+      <button type="button" :class="[block, `${block}--echo`]" @click="confirmHoverOpen() || close()">
         <span v-if="hasSlotContent($slots.icon)" :class="`${block}__icon`">
           <slot name="icon" />
         </span>
@@ -186,7 +208,7 @@ const textProps = computed(() => ({
     </template>
   </NavDisclosure>
 
-  <div v-else :class="block">
+  <div v-else v-bind="attrs" :class="block">
     <component
       :is="headingRoot"
       v-if="logoIsLink && hasSlotContent($slots.icon)"

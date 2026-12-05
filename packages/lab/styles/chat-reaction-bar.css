@@ -93,4 +93,10 @@
       transition-duration: 0s;
     }
   }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-chat-reaction-bar__pill,
+  :where([data-astryx-reduced-motion]) .astryx-chat-reaction-bar__add {
+    transition-duration: 0s;
+  }
 }

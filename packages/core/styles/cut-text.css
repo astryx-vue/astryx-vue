@@ -1,0 +1,18 @@
+@layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
+
+/*
+ * 自己截短文字的元素按文字的书写方向设了 `dir`（cutTextDirection），省略号才截在文字末尾。
+ * 这个类让它仍按父元素的方向对齐：`match-parent` 按父元素的方向解析 start 和 end，
+ * Chromium 只认带前缀的写法，所以两种都写。
+ */
+@layer astryx.components {
+  .astryx-cut-text-page-align {
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
+
+  /* 列表里的一项自成一段，方向由它自己的 `dir` 决定，不和相邻的项混排。 */
+  .astryx-text-isolate {
+    unicode-bidi: isolate;
+  }
+}

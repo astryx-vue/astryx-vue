@@ -29,7 +29,7 @@ footer: false
         <td><code>delay</code></td>
         <td><code>number | MaybeRefOrGetter</code></td>
         <td><code>200</code></td>
-        <td>悬停多久才显示，单位毫秒。</td>
+        <td>悬停多久才显示，单位毫秒。从鼠标或笔第一次在触发元素上移动算起，触发元素出现在一只不动的指针下面时不会打开。</td>
       </tr>
       <tr>
         <td><code>hideDelay</code></td>

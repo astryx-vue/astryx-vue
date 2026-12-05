@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { CSSProperties } from 'vue'
+import type { MenuPressPointerType } from '../composables/internal/menuPressGesture.js'
 import type { DropdownMenuContextValue } from './context.js'
 import type { DropdownMenuFrameState } from './frame.js'
+import type { MenuDirection } from './menuDirection.js'
 import type { DropdownMenuEmits, DropdownMenuProps, DropdownMenuSlots, DropdownMenuTriggerProps } from './types.js'
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, useAttrs, useId, useSlots, watch } from 'vue'
 import Button from '../Button/Button.vue'
@@ -11,19 +13,21 @@ import { useMenuPress } from '../composables/useMenuPress.js'
 import { useOverflow } from '../composables/useOverflow.js'
 import { useTypeahead } from '../composables/useTypeahead.js'
 import Icon from '../Icon/Icon.vue'
-import { clampInlineSize, isIntrinsicInlineSize, LAYER_MAX_INLINE_SIZE } from '../layer/inlineSize.js'
 import { useHeldPresentation } from '../layer/useHeldPresentation.js'
 import { useMenuEntranceHold } from '../layer/useMenuEntranceHold.js'
 import { usePositionedLayer } from '../layer/usePositionedLayer.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import DropdownMenuFrame from './DropdownMenuFrame.vue'
 import { dropdownMenuFrameKey } from './frame.js'
+import { readMenuDirection } from './menuDirection.js'
 import { activateFocusedMenuItem } from './menuItemRoles.js'
+import { menuSurfaceStyle } from './menuSurfaceStyle.js'
 import { useDropdownMenuMessages } from './useDropdownMenuMessages.js'
 import { useMenuDrillIn } from './useMenuDrillIn.js'
 import { useMenuFocus } from './useMenuFocus.js'
 import { useMenuNaming } from './useMenuNaming.js'
 import { useMenuRegions } from './useMenuRegions.js'
+import { useMenuTouchGrow } from './useMenuTouchGrow.js'
 import '../../styles/dropdown-menu.css'
 
 defineOptions({ name: 'AstryxDropdownMenu', inheritAttrs: false })
@@ -42,8 +46,6 @@ const messages = useDropdownMenuMessages()
 const focusReturn = useFocusReturnVisibility()
 
 const GAP = 4
-const DEFAULT_MAX_WIDTH = 320
-const DEFAULT_MAX_HEIGHT = '300px'
 
 const open = defineModel<boolean | undefined>('isMenuOpen', { default: undefined })
 
@@ -55,6 +57,8 @@ const menuId = `astryx-dropdown-menu-${uid}`
 const triggerId = `astryx-dropdown-menu-trigger-${uid}`
 
 const anchorRef = ref<HTMLElement | null>(null)
+// 菜单挂在 body 上：打开时把触发处的方向写到菜单的 `dir` 上，子菜单的箭头和按键跟着它。
+const menuDir = ref<MenuDirection>()
 const surfaceRef = ref<HTMLElement | null>(null)
 useScrollbars(surfaceRef)
 const popoverRef = ref<HTMLElement | null>(null)
@@ -125,31 +129,12 @@ watch(isOpen, (nowOpen) => {
   layerIsOpen.value = nowOpen && !isSheet.value
 })
 useMenuEntranceHold(positionedEl, layerIsOpen)
+// 手指或笔打开的锚定菜单从触发器长出，关闭时缩回去（Popover 的表面动效）。
+const touchGrow = useMenuTouchGrow({ layer: positionedEl, source: () => anchorRef.value, isShown: layerIsOpen, isUikit: () => props.presentation !== 'popover' })
 
-const surfaceStyle = computed<CSSProperties>(() => {
-  if (isSheet.value)
-    return {}
-  const style: Record<string, string> = {
-    'top': `${position.value.top}px`,
-    'left': `${position.value.left}px`,
-    '--_dropdown-menu-max-block': `min(${props.menuMaxHeight == null ? DEFAULT_MAX_HEIGHT : `${props.menuMaxHeight}px`}, calc(100dvh - 16px))`,
-    // Whatever width the menu prefers, the viewport keeps the last word.
-    'maxWidth': props.menuWidth == null ? clampInlineSize(`${DEFAULT_MAX_WIDTH}px`) : LAYER_MAX_INLINE_SIZE,
-  }
-
-  if (props.menuWidth == null) {
-    style.minWidth = `min(${anchorWidth.value}px, ${DEFAULT_MAX_WIDTH}px)`
-    return style
-  }
-
-  const width = (typeof props.menuWidth === 'number' ? `${props.menuWidth}px` : props.menuWidth).trim()
-  if (isIntrinsicInlineSize(width))
-    style.width = width
-  else
-    style.minWidth = clampInlineSize(width)
-
-  return style
-})
+const surfaceStyle = computed<CSSProperties>(() => (isSheet.value
+  ? {}
+  : menuSurfaceStyle({ ...position.value, anchorWidth: anchorWidth.value, menuWidth: props.menuWidth, menuMaxHeight: props.menuMaxHeight })))
 
 const focusNav = useMenuFocus({ list: surfaceRef })
 
@@ -212,9 +197,10 @@ function isTriggerDisabled(): boolean {
   return control?.matches(':disabled, [aria-disabled="true"]') === true
 }
 
-function openMenu(modality: 'keyboard' | 'pointer'): boolean {
+function openMenu(modality: 'keyboard' | 'pointer', pointerType?: MenuPressPointerType): boolean {
   if (isTriggerDisabled() || isOpen.value)
     return false
+  touchGrow.markOpen(modality, pointerType)
   focusReturn.resetFocusReturn()
   openModality = modality
   shouldFocusOnOpen.value = true
@@ -228,12 +214,12 @@ const press = useMenuPress({
   // 没写 presentation 时，打开菜单的手指按 UIMenu 的方式挑行；写死 'popover' 才按指针的规则。
   touchModel: props.presentation === 'popover' ? 'pointer' : 'uikit',
   isEnabled: () => !isSheet.value && !isTriggerDisabled(),
-  onTriggerPress: () => {
+  onTriggerPress: (pointerType) => {
     if (isOpen.value) {
       closeMenu()
       return false
     }
-    return openMenu('pointer')
+    return openMenu('pointer', pointerType)
   },
   onDismiss: () => closeMenu(),
 })
@@ -278,6 +264,7 @@ watch(isOpen, async (nowOpen) => {
   layerIsOpen.value = nowOpen && !isSheet.value
   if (nowOpen) {
     captureTriggerName()
+    menuDir.value = readMenuDirection(anchorRef.value)
     anchorWidth.value = anchorRef.value?.getBoundingClientRect().width ?? 0
     await focusMenuOnOpen()
     return
@@ -396,6 +383,7 @@ const menuContext: DropdownMenuContextValue = markRaw({
 
 const paintedStyle = computed(() => [surfaceStyle.value, attrs.style as CSSProperties])
 const menuBindings = computed(() => ({
+  dir: menuDir.value,
   ...forwardedAttrs.value,
   ...press.menuProps,
 }))
@@ -408,13 +396,17 @@ provide(dropdownMenuFrameKey, reactive({
   hasRegions,
   isOpen,
   isDrilled,
+  isShrinking: touchGrow.isShrinking,
   hasOverflow,
   regionFocus,
   surfaceId,
   dialogId,
   dialogLabel,
-  menuAriaLabel,
-  menuAriaLabelledBy,
+  // 抽屉视图显示时，那一层才是唯一的菜单：外面这个盒子不再是菜单，也不再有名字。
+  menuRole: computed(() => (isDrilled.value ? 'none' : 'menu')),
+  menuAriaLabel: computed(() => (isDrilled.value ? undefined : menuAriaLabel.value)),
+  menuAriaLabelledBy: computed(() => (isDrilled.value ? undefined : menuAriaLabelledBy.value)),
+  menuDir,
   forwardedAttrs,
   menuBindings,
   surfaceClass: computed(() => attrs.class),
@@ -438,6 +430,7 @@ onMounted(() => {
     return
   layerIsOpen.value = true
   captureTriggerName()
+  menuDir.value = readMenuDirection(anchorRef.value)
   anchorWidth.value = anchorRef.value?.getBoundingClientRect().width ?? 0
 })
 
@@ -453,7 +446,7 @@ onBeforeUnmount(() => {
     :data-open="isOpen ? 'true' : undefined"
     @contextmenu="press.triggerProps.onContextmenu"
     @focusin="focusReturn.onFocusReturnTargetFocus"
-    @pointerdown="press.triggerProps.onPointerdown"
+    @pointerdown="touchGrow.onTriggerPointerDown($event); press.triggerProps.onPointerdown($event)"
   >
     <slot v-if="slots.trigger" name="trigger" v-bind="triggerProps" />
     <Button

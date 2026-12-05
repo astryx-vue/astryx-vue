@@ -50,6 +50,11 @@
 
 @layer astryx.components {
   .astryx-button {
+    /*
+     * 按下时的缩放倍数。打开的弹层把这个按钮当锚点时，在按钮上把它设成 1，按下不缩，弹层不跟着挪。
+     * 这里写 initial，外层控件上的值传不进来。
+     */
+    --_astryx-press-scale: initial;
     --button-focus-offset: 3px;
     --button-icon-only-aspect: 1 / 1;
     /* 悬停叠层和描边都先落到这两组内部变量，变体块只改内部变量。 */
@@ -184,13 +189,13 @@
         var(--astryx-button-pressed-overlay, #0000001a),
         var(--astryx-button-pressed-overlay, #0000001a)
       );
-      transform: scale(0.98);
+      transform: scale(var(--_astryx-press-scale, 0.98));
     }
   }
 
   /* 和悬停、:active 同一权重，写在后面，按压盖过悬停。底色留给变体，按压只换上层图片。 */
   .astryx-button:not(:disabled):not([aria-disabled='true'])[data-astryx-press='on'] {
-    transform: scale(0.98);
+    transform: scale(var(--_astryx-press-scale, 0.98));
   }
 
   .astryx-button:not(:disabled):not([aria-disabled='true'])[data-astryx-press] {
@@ -445,6 +450,27 @@
     .astryx-button-tooltip {
       animation-duration: 0s;
     }
+  }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-button {
+    transition-duration: 0s;
+  }
+  :where([data-astryx-reduced-motion]) .astryx-button:not(:disabled):not([aria-disabled='true']):is(:active, [data-astryx-press='on']) {
+    transform: none;
+  }
+  :where([data-astryx-reduced-motion]) .astryx-button:not(:disabled):not([aria-disabled='true'])[data-astryx-press='fading']::before {
+    animation-duration: min(var(--astryx-duration-exit, 175ms), 200ms);
+  }
+  :where([data-astryx-reduced-motion]) .astryx-button[data-delay-spinner='true'] .astryx-button__spinner-overlay,
+  :where([data-astryx-reduced-motion]) .astryx-button[aria-busy='true'][data-delay-spinner='true'] .astryx-button__content {
+    animation-delay: 0s;
+  }
+  :where([data-astryx-reduced-motion]) .astryx-button__spinner::after {
+    animation-duration: 3s;
+  }
+  :where([data-astryx-reduced-motion]) .astryx-button-tooltip {
+    animation-duration: 0s;
   }
 
   @media (forced-colors: active) {

@@ -7,6 +7,7 @@ import { pixel } from '../../columnUtils.js'
 import Table from '../../Table.vue'
 import { useTableRowExpansion } from '../rowExpansion.js'
 import { useTableRowIndex } from '../rowIndex.js'
+import { useTableRowStatus } from '../rowStatus.js'
 import { useTableSelection } from '../selection.js'
 import { useTableSortable } from '../sortable.js'
 import { useTableStickyColumns } from '../stickyColumns.js'
@@ -33,6 +34,13 @@ interface MountOptions {
 
 const mounted: VueWrapper[] = []
 
+let updates = 0
+const countUpdates = {
+  updated() {
+    updates++
+  },
+}
+
 function mountTable(options: MountOptions = {}): VueWrapper {
   const Host = defineComponent({
     setup() {
@@ -46,7 +54,7 @@ function mountTable(options: MountOptions = {}): VueWrapper {
       return () => h(Table, props)
     },
   })
-  const wrapper = mount(Host, { attachTo: document.body })
+  const wrapper = mount(Host, { attachTo: document.body, global: { mixins: [countUpdates] } })
   mounted.push(wrapper)
   return wrapper
 }
@@ -197,6 +205,28 @@ describe('useTableRowsVirtualization', () => {
     expect(wrapper.findAll('tbody tr').length).toBeGreaterThanOrEqual(100)
     expect(warn).toHaveBeenCalled()
   })
+
+  it('点名挡住窗口化的自定义单元格列，并说明哪些列照样窗口化', () => {
+    mountTable({ rows: makeRows(100), columns: [
+      { key: 'id', header: 'Id' },
+      { key: 'name', header: 'Name', renderCell: (row: Row) => String(row.name) },
+    ] })
+    const message = warn.mock.calls.map((call: unknown[]) => String(call[0])).find((text: string) => text.includes('Windowing disabled'))
+    expect(message).toContain('column "name" has a custom renderCell')
+    expect(message).toContain('Columns without renderCell')
+  })
+
+  it('行状态列挡住窗口化时说出它自己的原因', () => {
+    mountTable({
+      rows: makeRows(100),
+      plugins: () => ({
+        rows: useTableRowsVirtualization<Row>({ rowHeight: 40, initialViewportHeight: 400 }),
+        status: useTableRowStatus<Row>({ getStatus: () => null }),
+      }),
+    })
+    const message = warn.mock.calls.map((call: unknown[]) => String(call[0])).find((text: string) => text.includes('Windowing disabled'))
+    expect(message).toContain('the useTableRowStatus column is not one Table checks for a fixed row height')
+  })
 })
 
 describe('useTableColumnsVirtualization', () => {
@@ -217,6 +247,17 @@ describe('useTableColumnsVirtualization', () => {
     await viewport.scroll({ left: 2000 })
     expect(headerColumnIndices(wrapper)).toEqual([19, 20, 21, 22, 23, 24, 25, 26])
     expect(wrapper.get('tbody td[aria-colindex="19"]').attributes('style')).toBeUndefined()
+  })
+
+  it('只有列做窗口时，列范围不变的滚动不重新渲染', async () => {
+    const wrapper = mountColumns(() => ({ columns: useTableColumnsVirtualization<Row>({ initialViewportWidth: 400 }) }))
+    const viewport = stubViewport(wrapper, { height: 400, width: 400 })
+    await viewport.scroll({ left: 2010 })
+    const columns = headerColumnIndices(wrapper)
+    updates = 0
+    await viewport.scroll({ left: 2040 })
+    expect(headerColumnIndices(wrapper)).toEqual(columns)
+    expect(updates).toBe(0)
   })
 
   it('还挂着的格子在列范围变化时保留原来的元素', async () => {

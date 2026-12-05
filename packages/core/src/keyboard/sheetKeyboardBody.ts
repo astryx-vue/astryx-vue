@@ -16,6 +16,7 @@ import type { Animator } from '../motion/animator'
 import type { KeyboardLayoutGuide } from './keyboardLayoutGuide'
 import type { KeyboardTransition } from './keyboardModel'
 import { animatorFor } from '../motion/animator'
+import { reducesMotion } from '../motion/reducedMotionMark'
 import { deepActiveElement } from '../utils/flatTree'
 import { layoutViewportHeight } from '../utils/layoutViewport'
 import { drawnOffsetOf, FIELD_CLEARANCE_AT_REPORT } from './keyboardGeometry'
@@ -363,10 +364,8 @@ export function createSheetKeyboardBody({
       body.scrollTop += distance
       return
     }
-    // Reduce Motion applies on any pointer.
-    const reduceMotion
-      = typeof window.matchMedia === 'function'
-        && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // Reduce Motion (the setting or a theme's 'always') applies on any pointer.
+    const reduceMotion = reducesMotion(body)
     const behavior = smoothly && !reduceMotion ? 'smooth' : 'instant'
     if (behavior === 'smooth') {
       self.smoothTarget = body.scrollTop + distance

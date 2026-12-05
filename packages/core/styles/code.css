@@ -506,4 +506,18 @@
       transition: none;
     }
   }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-code-block__chevron {
+    animation: none;
+  }
+
+  /* 主题对所有人减少动效：箭头的旋转和折叠也直接落定。 */
+  :where([data-astryx-reduced-motion]) .astryx-code-block__chevron-icon {
+    transition: none;
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-code-block__collapse {
+    transition: none;
+  }
 }

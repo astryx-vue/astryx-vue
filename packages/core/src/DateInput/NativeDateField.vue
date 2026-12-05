@@ -12,6 +12,7 @@ import Field from '../Field/Field.vue'
 import FieldIcon from '../Field/FieldIcon.vue'
 import { useAriaRequired } from '../FormLayout/context.js'
 import Icon from '../Icon/Icon.vue'
+import { getLocaleDirection } from '../InternationalizationProvider/direction.js'
 import { useAstryxLocale, useComponentMessages } from '../locale/context.js'
 import { dateInputMessages } from '../locale/messages/date-input.js'
 import Spinner from '../Spinner/Spinner.vue'
@@ -305,7 +306,8 @@ watch(nativeValue, (value) => {
               @keydown="onKeydown"
             >
             <span class="astryx-date-input-overlay" :data-placeholder="modelValue ? undefined : 'true'" aria-hidden="true">
-              {{ overlay }}
+              <!-- 叠在原生框上的文字按语言的方向排，位置仍跟页面。 -->
+              <span class="astryx-date-input-overlay-text" :dir="getLocaleDirection(locale)">{{ overlay }}</span>
             </span>
           </span>
           <button

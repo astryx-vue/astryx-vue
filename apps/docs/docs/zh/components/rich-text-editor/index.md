@@ -99,4 +99,6 @@ import '@astryx-vue/richtext/richtext.css'
 
 需要在服务端读写 Markdown 时，从 `@astryx-vue/richtext/markdown` 导入 `markdownToEditorStateJSON` 和 `editorStateJSONToMarkdown`。这两个函数不依赖浏览器 DOM。
 
+这些 Markdown 工具不解析 HTML，也不创建 DOM。如果你自己的代码用 `@lexical/headless/dom` 的 `withDOM` 解析不可信的 HTML（它在浏览器之外、没有全局 `window` 时会创建一个 happy-dom 窗口），请在应用的依赖里把 happy-dom 覆盖到 21.0.4 或更高版本，更早的版本在处理不可信 HTML 时有安全公告。
+
 完整的属性、事件和插槽见[属性文档](/components/rich-text-editor/props)。

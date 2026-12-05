@@ -9,6 +9,7 @@ import { provideLayerDepth } from '../layer/layerDepth.js'
 import { resetLayerScopedContext } from '../layer/scopedProvide.js'
 import { useComponentMessages } from '../locale/context.js'
 import { navMessages } from '../locale/messages/nav.js'
+import { reducesMotion } from '../motion/reducedMotionMark.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import { resolveAutoSide } from './autoSide.js'
 import { mobileNavCloseKey, mobileNavKey } from './context.js'
@@ -94,12 +95,6 @@ function finishClose(dialog: HTMLDialogElement): void {
   closing.value = false
 }
 
-function reduceMotion(): boolean {
-  return typeof window !== 'undefined'
-    && typeof window.matchMedia === 'function'
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
 function syncDialog(open: boolean): void {
   const dialog = dialogRef.value
   if (!dialog)
@@ -118,7 +113,7 @@ function syncDialog(open: boolean): void {
     })
     return
   }
-  if (!dialog.open || reduceMotion()) {
+  if (!dialog.open || reducesMotion(dialog)) {
     finishClose(dialog)
     return
   }
@@ -154,7 +149,7 @@ watch(isOpen, (open) => {
   if (open)
     resolvedSide.value = resolveSide()
   // Keep the modal and its focus boundary alive while the exit animation runs.
-  if (!open && dialogRef.value?.open && !reduceMotion())
+  if (!open && dialogRef.value?.open && !reducesMotion(dialogRef.value))
     closing.value = true
   void nextTick(() => syncDialog(open))
 }, { flush: 'pre' })

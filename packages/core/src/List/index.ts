@@ -5,6 +5,7 @@ export { default as Item } from './Item.vue'
 export { default as List } from './List.vue'
 export { default as ListItem } from './ListItem.vue'
 export { ListReorderScope as unstable_ListReorderScope, useListReorderScope as unstable_useListReorderScope } from './reorder/ListReorderScope.js'
+export { isReorderHandle as unstable_isReorderHandle } from './reorder/reorderMarks.js'
 export type { ListReorderContextValue as unstable_ListReorderContextValue } from './reorder/reorderTypes.js'
 export type {
   ItemAlign,

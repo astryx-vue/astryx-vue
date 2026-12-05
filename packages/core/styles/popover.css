@@ -85,6 +85,13 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  @media (not (pointer: coarse)) {
+    :where([data-astryx-reduced-motion]) .astryx-popover[data-placement] {
+      animation: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) and (pointer: coarse) {
     .astryx-popover[data-placement] {
       animation-name: astryx-layer-fade-in;
@@ -93,10 +100,27 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  @media (pointer: coarse) {
+    :where([data-astryx-reduced-motion]) .astryx-popover[data-placement] {
+      animation-name: astryx-layer-fade-in;
+      animation-duration: var(--_astryx-reduced-motion-fade-duration, 200ms);
+      animation-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1));
+    }
+  }
+
+  /* 浮层自己拿到键盘焦点时（内容里没有可聚焦的控件）画共用的焦点环。 */
+  .astryx-popover:focus-visible {
+    outline: var(--astryx-focus-outline-width, 2px) var(--astryx-focus-outline-style, solid) var(--astryx-focus-outline-color, var(--astryx-color-accent, #0074e2));
+    outline-offset: var(--astryx-focus-outline-offset, 0px);
+  }
+
   @media (forced-colors: active) {
-    /* 强制配色会去掉阴影，阴影是这块浮层唯一的边，这里补一圈系统色边框。 */
-    .astryx-popover {
-      border: 1px solid CanvasText;
+    /* 强制配色会去掉阴影，阴影是这块浮层唯一的边。边画成盒子里面的 1px 轮廓，不加尺寸，
+       贴着视口上限的浮层照样留出两边的空隙；键盘聚焦时焦点环换掉这条边。 */
+    .astryx-popover:not(:focus-visible) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
     }
   }
 }

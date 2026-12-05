@@ -7,15 +7,19 @@
  *   the arrow keys move its row a place at a time and commit at once
  * @position The last layer of the List reorder controller, over
  *   reorderDrop.ts. listReorderEngine.ts creates it, and List renders its
- *   `Host`, `Handle` and `RowName`
+ *   `Host`, `Handle` and `RowName` and lays its rows out with `rowLayout`
+ *   and `listLayout`
  */
 import type { ListReorderSession, ReorderKey } from './reorderTypes.js'
 import { VelocityTracker } from '../../gestures/VelocityTracker.js'
+import { msSinceInput } from '../../utils/inputAge'
+import { motionNow } from '../../utils/rowMotion.js'
 import ListReorderHandle from './ListReorderHandle.vue'
 import ListReorderHost from './ListReorderHost.vue'
 import ListReorderRowName from './ListReorderRowName.js'
 import { boundsOf, layoutTop, MOUSE_DRAG_SLOP, START_FOCUS_CLAIM_MS } from './reorderDom.js'
 import { ReorderDrop } from './reorderDrop.js'
+import { reorderListLayout, reorderRowLayout } from './reorderLayout.js'
 import { clearReordering, markReordering } from './reorderMarks.js'
 import { gestureStateOf } from './reorderState.js'
 import { attachTouchHold } from './reorderTouch.js'
@@ -24,6 +28,8 @@ export class ListReorderController extends ReorderDrop implements ListReorderSes
   readonly Host = ListReorderHost
   readonly Handle = ListReorderHandle
   readonly RowName = ListReorderRowName
+  readonly rowLayout = reorderRowLayout
+  readonly listLayout = reorderListLayout
 
   /** Starts reorder mode on `handle`, or ends it there. */
   toggleMode(handle: HTMLElement | null): void {
@@ -123,7 +129,13 @@ export class ListReorderController extends ReorderDrop implements ListReorderSes
         end()
         if (isDragging) {
           velocity.add(up.clientX, up.clientY, up.timeStamp)
-          this.gesture(null, { state: 'ended', y: up.clientY, velocity: velocity.velocity(up.timeStamp).y })
+          this.gesture(null, {
+            state: 'ended',
+            y: up.clientY,
+            velocity: velocity.velocity(up.timeStamp).y,
+            // 松手在动效时钟上的时刻，按指针自己的时间戳算。
+            time: motionNow() - msSinceInput(up.timeStamp, up),
+          })
         }
       }
       const onCancel = (cancel: PointerEvent): void => {
@@ -180,6 +192,8 @@ export class ListReorderController extends ReorderDrop implements ListReorderSes
             state,
             y: recognizer.location().y,
             velocity: state === 'ended' && touch != null ? velocity.velocity(touch.time).y : undefined,
+            // 跟踪的触摸留着最后一次移动的时间，可能比抬起早很多。识别器在抬起自己的任务里结束，所以此刻就是抬起。
+            time: state === 'ended' ? motionNow() : undefined,
           })
         }
       },

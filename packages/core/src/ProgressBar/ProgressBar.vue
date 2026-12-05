@@ -3,6 +3,8 @@ import type { CSSProperties } from 'vue'
 import type { ProgressBarProps } from './types.js'
 import { computed, useAttrs, useId, useTemplateRef } from 'vue'
 import { useCoarsePointer } from '../composables/useCoarsePointer.js'
+import { useAstryxLocale } from '../locale/context.js'
+import { formatPercent } from '../locale/format.js'
 import Tooltip from '../Tooltip/Tooltip.vue'
 import { reducedMotionPulseVars, useProgressBarTouch } from './progressBarMotion.js'
 import '../../styles/progress-bar.css'
@@ -46,13 +48,14 @@ const fillShare = computed<CSSProperties>(() => ({
 }))
 const pulseVars = reducedMotionPulseVars() as CSSProperties
 const widthStyle = computed<CSSProperties>(() => ({ width: typeof props.width === 'number' ? `${props.width}px` : props.width }))
+const locale = useAstryxLocale()
 const showsValue = computed(() => Boolean(props.showValue || props.hasValueLabel))
 const displayValue = computed(() => {
   if (props.valueText != null)
     return props.valueText
   if (props.formatValueLabel)
     return props.formatValueLabel(clamped.value, max.value)
-  return `${Math.round(percentage.value)}%`
+  return formatPercent(Math.round(percentage.value), locale.value)
 })
 const labelledBy = computed(() => [labelId.value, attrs['aria-labelledby']].filter(Boolean).join(' ') || undefined)
 const describedBy = computed(() => [descriptionId.value, attrs['aria-describedby']].filter(Boolean).join(' ') || undefined)

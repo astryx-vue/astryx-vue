@@ -9,8 +9,9 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { PRESS_FADE_REDUCED_MAX_MS, pressFadeMs } from '../composables/internal/pressFade'
 import { reducedMotionFade } from './reducedMotion'
-import { themeReducesMotion } from './reducedMotionMark'
+import { reducesMotion, themeReducesMotion } from './reducedMotionMark'
 import { timing } from './uikit/timing'
 
 const MARK = 'data-astryx-reduced-motion'
@@ -75,5 +76,36 @@ describe('reducedMotionFade under the mark', () => {
       duration: 0,
       easing: 'linear',
     })
+  })
+})
+
+describe('reducesMotion', () => {
+  it('is false with the setting off and no mark', () => {
+    settings(false)
+    expect(reducesMotion(inTheme(false))).toBe(false)
+    expect(reducesMotion()).toBe(false)
+  })
+
+  it('counts the mark as the setting', () => {
+    settings(false)
+    expect(reducesMotion(inTheme(true))).toBe(true)
+  })
+
+  it('reads the setting without a mark or an element', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)', media: query }))
+    expect(reducesMotion(inTheme(false))).toBe(true)
+    expect(reducesMotion()).toBe(true)
+  })
+})
+
+describe('script readers under the mark', () => {
+  it('caps a press release fade at 200 ms', () => {
+    settings(false)
+    const loose = inTheme(false)
+    loose.style.setProperty('--astryx-duration-exit', '500ms')
+    expect(pressFadeMs(loose)).toBe(500)
+    const marked = inTheme(true)
+    marked.style.setProperty('--astryx-duration-exit', '500ms')
+    expect(pressFadeMs(marked)).toBe(PRESS_FADE_REDUCED_MAX_MS)
   })
 })

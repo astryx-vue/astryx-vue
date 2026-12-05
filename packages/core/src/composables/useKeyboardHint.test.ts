@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, nextTick } from 'vue'
+import { defineComponent, nextTick, ref } from 'vue'
 import { useKeyboardHint } from './useKeyboardHint.js'
 
 const matches = HTMLElement.prototype.matches
@@ -139,6 +139,67 @@ describe('useKeyboardHint', () => {
     button.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
     await nextTick()
     expect(wrapper.get('.astryx-keyboard-hint').isVisible()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('closes the open hint when the widget becomes disabled', async () => {
+    vi.spyOn(HTMLElement.prototype, 'matches').mockImplementation(function (this: HTMLElement, selector: string) {
+      if (selector === ':focus-visible')
+        return true
+      return matches.call(this, selector)
+    } as HTMLElement['matches'])
+    const isEnabled = ref(true)
+    const Host = defineComponent({
+      setup() {
+        return useKeyboardHint({ isEnabled })
+      },
+      template: `
+        <div @focusin="onFocus" @focusout="onBlur" @keydown="onKeyDown">
+          <button type="button">One</button>
+          <component :is="Hint" />
+        </div>
+      `,
+    })
+    const wrapper = mount(Host, { attachTo: document.body })
+    wrapper.get('button').element.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    await nextTick()
+    expect(wrapper.get('.astryx-keyboard-hint').isVisible()).toBe(true)
+    isEnabled.value = false
+    await nextTick()
+    await nextTick()
+    expect(wrapper.get('.astryx-keyboard-hint').isVisible()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('keeps the closing hint beside the control it was anchored to', async () => {
+    vi.spyOn(HTMLElement.prototype, 'matches').mockImplementation(function (this: HTMLElement, selector: string) {
+      if (selector === ':focus-visible')
+        return true
+      return matches.call(this, selector)
+    } as HTMLElement['matches'])
+    let hint: ReturnType<typeof useKeyboardHint> | undefined
+    const Host = defineComponent({
+      setup() {
+        hint = useKeyboardHint()
+        return hint
+      },
+      template: `
+        <div @focusin="onFocus" @focusout="onBlur" @keydown="onKeyDown">
+          <button type="button">One</button>
+          <button type="button">Two</button>
+        </div>
+      `,
+    })
+    const wrapper = mount(Host, { attachTo: document.body })
+    const [first, second] = wrapper.findAll('button').map(button => button.element)
+    first!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    await nextTick()
+    expect(hint!.anchor.value).toBe(first)
+    await wrapper.get('div').trigger('keydown', { key: 'ArrowRight' })
+    second!.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: first }))
+    await nextTick()
+    expect(hint!.visible.value).toBe(false)
+    expect(hint!.anchor.value).toBe(first)
     wrapper.unmount()
   })
 })

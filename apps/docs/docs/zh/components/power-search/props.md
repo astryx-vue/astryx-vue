@@ -25,16 +25,16 @@ footer: false
       <tr><td><code>statusMessage</code></td><td><code>string</code></td><td>-</td><td>状态说明。</td></tr>
       <tr><td><code>statusVariant</code></td><td><code>'attached' | 'detached' | 'tooltip'</code></td><td><code>attached</code></td><td>说明贴在输入框下面、隔开一段，或收进输入框里的信息按钮。三种都会正确描述输入框。</td></tr>
       <tr><td><code>maxTokenLength</code></td><td><code>number</code></td><td><code>40</code></td><td>标签里的值最多显示多少个字符。</td></tr>
-      <tr><td><code>maxSearchResults</code></td><td><code>number</code></td><td><code>10</code></td><td>输入了文字之后，字段菜单最多几条。空查询最多浏览 1000 个字段。</td></tr>
-      <tr><td><code>maxOperatorMenuItems</code></td><td><code>number</code></td><td><code>10</code></td><td>字符串和实体的值补全最多几条。不影响字段菜单和枚举菜单。</td></tr>
-      <tr><td><code>menuWidth</code></td><td><code>number</code></td><td>-</td><td>字段菜单的精确宽度，单位是像素。不作用于值编辑器。</td></tr>
+      <tr><td><code>maxSearchResults</code></td><td><code>number</code></td><td><code>10</code></td><td>输入了文字之后，字段菜单最多几条。空查询最多浏览 1000 个字段。只按值匹配的行不算在内。</td></tr>
+      <tr><td><code>maxOperatorMenuItems</code></td><td><code>number</code></td><td><code>10</code></td><td>字符串和实体的值补全最多几条。不影响字段菜单和枚举菜单。只按值匹配时，每个搜索源也最多加这么多条。</td></tr>
+      <tr><td><code>menuWidth</code></td><td><code>number</code></td><td>-</td><td>字段菜单的宽度，单位是像素，菜单不会窄于输入框。不作用于值编辑器。</td></tr>
       <tr><td><code>popoverSaveButtonLabel</code></td><td><code>string</code></td><td>应用</td><td>筛选编辑器里保存按钮的文字。旧名 <code>saveLabel</code> 同样可用。</td></tr>
       <tr><td><code>timezoneID</code></td><td><code>string</code></td><td>-</td><td>日期读写所用的时区 ID，例如 America/New_York。只有日期的值按它里面的那一天显示、编辑，并以那天的零点存储；没设置时是 UTC 的那一天。<code>isDateOnly: false</code> 的值在这个时区里保留时刻，没设置时用查看者的时区。旧名 <code>timeZone</code> 同样可用。绝对日期按 provider 的 <code>calendar</code> 写。</td></tr>
       <tr><td><code>overflow</code></td><td><code>'none' | 'unfocused-inline' | 'unfocused-layer'</code></td><td><code>none</code></td><td>标签放不下时换行、失焦收成一行，或失焦后浮层展开。</td></tr>
       <tr><td><code>presentation</code></td><td><code>'popover' | 'bottom-sheet' | 'adaptive'</code></td><td><code>'adaptive'</code></td><td>条件在哪里编辑。<code>popover</code> 是行内输入框加字段菜单和浮层编辑器。<code>bottom-sheet</code> 让字段变成触发器，点开触屏底部弹层：在「筛选条件」里看、改、删条件，在「添加筛选条件」里挑字段，在值那一步选运算符和值，全部改动按「完成」一次提交。<code>adaptive</code> 在紧凑触屏上用底部弹层（主指针是手指这类粗略指针，并且视口宽度小于主题的 <code>md</code> 断点或高度小于 500px），其余用浮层；服务端渲染和水合时是浮层。打开那一刻定下用哪种，退场播完才重新判断。底部弹层里 <code>menuWidth</code> 和 <code>overflow</code> 没有地方生效，开发期会提示一次；<code>editor</code> 插槽也不用，值那一步只认 <code>components[type].editor</code>。想在所有设备上保留行内字段就传 <code>popover</code>。</td></tr>
       <tr><td><code>resultCount</code></td><td><code>number | string</code></td><td>-</td><td>匹配数量。数字会按结果的单复数格式化。</td></tr>
       <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>md</code></td><td>输入框和标签的尺寸。</td></tr>
-      <tr><td><code>components</code></td><td><code>PowerSearchComponents</code></td><td>-</td><td>按值的类型替换标签或编辑器。</td></tr>
+      <tr><td><code>components</code></td><td><code>PowerSearchComponents</code></td><td>-</td><td>按值的类型覆盖筛选标签和筛选编辑器。键是运算符的值类型，例如 <code>'string'</code>、<code>'enum'</code> 或 <code>'date_absolute'</code>。条目的 <code>token</code> 替换该类型筛选的标签，<code>editor</code> 替换编辑器内容。</td></tr>
       <tr><td><code>containerClass</code></td><td><code>string</code></td><td>-</td><td>加到字段外壳，也就是标签和状态说明那一层。不会进到画边框的外框，也不会进到原生 input。</td></tr>
       <tr><td><code>containerStyle</code></td><td><code>StyleValue</code></td><td>-</td><td>字段外壳的行内样式。落点和 <code>containerClass</code> 相同。</td></tr>
       <tr><td><code>controlClass</code></td><td><code>string</code></td><td>-</td><td>加到画边框的外框。写在组件上的 <code>class</code> 也落在这里，不会进到原生 input。</td></tr>
@@ -68,3 +68,7 @@ footer: false
 `createPowerSearchConfig` 接受字符串、数字、布尔、日期、枚举、枚举列表和字符串列表。字符串有包含、开头、结尾和等于。数字有大小比较。日期有早于、晚于和介于。布尔值不需要再填值。
 
 手写配置时还可以使用时间、相对日期、实体列表、自定义编辑器和嵌套条件。相对日期从一组固定选项里挑：1、3、7、14、30 天，1、2、4 周，1、3、6、12 个月，前后两个方向都有，值写成 `3d_ago`、`2w_from_now` 这样；把 `isPastAllowed` 或 `isFutureAllowed` 设成 false 就去掉对应方向。自定义编辑器要同时提供怎么把值读成文字。
+
+给运算符设 `isValueOnlyMatchAllowed: true`，只打值、前面不带字段名时，联想里也会给出它的完整条件：打“fiction”，在字段行和“字段 运算符”行后面给出 `Genre is Fiction`。没有 `searchSource` 的 `string`、`string_list` 运算符给出打的文字，`enum`、`enum_list` 运算符给出有词以它开头的值（不分大小写和变音符号，整个标签相等的排前面），带 `searchSource` 的运算符给出数据源返回的条目。每个不同的数据源在文字停稳 150ms 后每次查询只问一次，它的行接在其他行下面。从两个字符起（或字段的 `typeaheadMinQueryLength`）每个字段最多列三行；还有更多时最后跟一行「更多匹配“{text}”的{字段}」，选它打开这个字段的值编辑器：文字字段把这段文字当值，会搜索的编辑器打开时就在搜它。这些行不算进 `maxSearchResults`。这个选项默认关闭。字段设了 `isValueMatchAllowed: false` 也会关掉这些行，同时又选择加入的运算符在开发期警告一次。
+
+在底部弹层里，“添加筛选条件”的内容搜索列出同样的行。不用等数据源的行马上显示，数据源回答后它的行接在下面；等待期间搜索框显示忙碌，不显示“没有结果”，落定时念一次条数。人员字段（第一个选择加入的运算符取带 `searchSource` 的 `entity_list` 值）的“更多”行直接在“添加筛选条件”上面打开这个运算符的 Tokenizer 弹层，已经在搜这段文字。保存加一个条件并回到“筛选条件”；什么都没选就保存或关掉，回到“添加筛选条件”，文字还在。
