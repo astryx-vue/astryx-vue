@@ -1,5 +1,11 @@
 # @astryx-vue/core
 
+## 0.51.1
+
+### Patch Changes
+
+- [#737](https://github.com/astryx-vue/astryx-vue/pull/737) [`7437b7f`](https://github.com/astryx-vue/astryx-vue/commit/7437b7f9c962d8ec9e1f8fdcca685774867c0733) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Selector、MultiSelector 的底部弹层还在加载时，方向键、Home、End、PageUp、PageDown（网格里还有左右方向键）和键入的字母不再移动高亮，弹层出现时停在打开时的那一项。
+
 ## 0.51.0
 
 ### Minor Changes
