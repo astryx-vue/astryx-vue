@@ -1,5 +1,12 @@
 # @astryx-vue/lab
 
+## 0.21.3
+
+### Patch Changes
+
+- Updated dependencies [[`e809bfe`](https://github.com/astryx-vue/astryx-vue/commit/e809bfe34bd5e0ddba8e9ad631ab0d519788a351)]:
+  - @astryx-vue/core@0.51.0
+
 ## 0.21.2
 
 ### Patch Changes
