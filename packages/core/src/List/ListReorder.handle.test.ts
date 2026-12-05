@@ -93,6 +93,14 @@ describe('the reorder handle is its grip alone', () => {
     expect(handle.getAttribute('aria-label')).toBe('Reorder')
   })
 
+  it('draws the shared drag glyph when the theme maps nothing for its slot', async () => {
+    mountRows(['A'])
+    await settle()
+    const grip = handleIn(row('A'))!
+    expect(grip.querySelector('.astryx-icon .astryx-icon--drag')).not.toBeNull()
+    expect(grip.querySelector('.astryx-icon--menu')).toBeNull()
+  })
+
   it('takes the theme\'s componentIcons for its slot: null hides the grip, the handle stays', async () => {
     const reorderable = createReorderable<string>({ onReorder: () => {} })
     mounted.push(mount(Theme, {

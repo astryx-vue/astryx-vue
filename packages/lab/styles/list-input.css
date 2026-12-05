@@ -55,15 +55,27 @@
     --_list-input-hang-reach: min(var(--_list-input-hang-room), var(--container-padding-inline-start, 0px));
   }
 
+  /*
+   * 粗指针下行首手柄在自己的轨道里居中：core 的手柄离记录的边留出手指的范围减去它读到的内缩，
+   * 内缩取那段范围的一半，手柄就居中，手指的热区朝第一个字段伸得和行尾手柄朝删除按钮一样远。
+   * 居中的手柄的热区伸到记录前面这么远，整组留出这块位置，能借容器内边距多少借多少。
+   */
   @media (pointer: coarse) {
     .astryx-list-input[data-reorderable] {
       --_list-input-handle-room: calc(1rem + (44px - 1rem) / 2);
+      --_list-input-touch-centre: calc((44px - 1rem) / 4);
+      --_list-input-touch-start-reach: min(var(--_list-input-touch-centre), var(--container-padding-inline-start, 0px));
+    }
+
+    .astryx-list-input[data-handle-placement='start'] .astryx-list-reorder-handle[data-placement='start'] {
+      --astryx-item-inset-inline: var(--_list-input-touch-centre);
     }
   }
 
   /*
    * 手柄在行首、只在悬停或焦点时显示时，挂在每条记录前面。整组在左侧留出这块位置，并伸进容器的内边距，
-   * 能借多少借多少：裁剪的容器不会切掉手柄，记录只往里挪内边距不够的那部分。粗指针下手柄在记录里。
+   * 能借多少借多少：裁剪的容器不会切掉手柄，记录只往里挪内边距不够的那部分。粗指针下手柄在记录里，
+   * 整组只留居中手柄的热区伸出去的那段（见上）。
    */
   .astryx-list-input[data-handle-placement='start'][data-handle-reveal='adaptive'] {
     box-sizing: border-box;
@@ -118,10 +130,11 @@
   }
 
   @media (pointer: coarse) {
-    .astryx-list-input[data-handle-placement='start'][data-handle-reveal='adaptive'] {
-      margin-inline-start: 0;
-      padding-inline-start: 0;
-      width: 100%;
+    .astryx-list-input[data-handle-placement='start']:is([data-handle-reveal='adaptive'], [data-handle-reveal='always']) {
+      box-sizing: border-box;
+      margin-inline-start: calc(-1 * var(--_list-input-touch-start-reach));
+      padding-inline-start: var(--_list-input-touch-centre);
+      width: calc(100% + var(--_list-input-touch-start-reach));
     }
 
     .astryx-list-input__cell-content[data-handle-cell] {
