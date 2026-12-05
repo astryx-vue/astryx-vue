@@ -3,13 +3,14 @@ import { ref, toValue, watch } from 'vue'
 import { subscribeInput } from '../utils/inputStream.js'
 import { scrollEventTarget, scrollportTop, scrollsPage } from '../utils/pageScroller.js'
 import { markFollowing } from './internal/streamFollowing.js'
-import { useMediaQuery } from './useMediaQuery.js'
+import { useReducesMotion } from './internal/useReducesMotion.js'
 
 /** How `scrollToBottom` moves. `instant` skips the spring. */
 export interface ChatScrollToBottomOptions {
   /**
    * `instant` jumps in one frame. `spring` eases toward the bottom, and also
-   * jumps when the user prefers reduced motion.
+   * jumps when motion is reduced (the person's setting or a Theme with
+   * `motion.reducedMotion: 'always'`).
    * @default 'spring'
    */
   behavior?: 'instant' | 'spring'
@@ -89,7 +90,7 @@ export function useChatStreamScroll(options: UseChatStreamScrollOptions): UseCha
 
   const isScrolledUp = ref(false)
   const isLocked = ref(true)
-  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const prefersReducedMotion = useReducesMotion()
 
   let locked = true
   let initialFillPending = true

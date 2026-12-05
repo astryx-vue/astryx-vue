@@ -2,7 +2,8 @@
  * @file reducedMotionMark.ts
  * @input Whether a theme reduces motion for everyone
  * @output reducedMotionMarkProps and setRootReducedMotionMark, which write the
- *   mark, and themeReducesMotion, which reads it
+ *   mark, themeReducesMotion, which reads it, and themeReducesMotionKey,
+ *   through which Theme passes the same answer to code that holds no element
  * @position Owner module of the private reduced-motion attribute: the only
  *   file that writes its name. A theme that reduces motion for everyone
  *   spreads the mark on its root, and the root theme sets it on `<html>`; the
@@ -10,7 +11,15 @@
  *   setting. No package entry exports it.
  */
 
+import type { ComputedRef, InjectionKey } from 'vue'
+
 const REDUCED_MOTION = 'data-astryx-reduced-motion'
+
+/**
+ * Whether a Theme around reduces motion for everyone. Theme provides it; a
+ * nested Theme keeps an ancestor's `true`. Read it through useReducesMotion.
+ */
+export const themeReducesMotionKey: InjectionKey<ComputedRef<boolean>> = Symbol('astryx-theme-reduces-motion')
 
 /** Spread on a theme's root when the theme reduces motion for everyone. */
 export function reducedMotionMarkProps(
