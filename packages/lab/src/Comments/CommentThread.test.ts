@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
+import { visibleCommentAction } from './commentActionLookup.js'
 import CommentThread from './CommentThread.vue'
 import ThreadSurface from './ThreadSurface.vue'
 import { unsavedDraftOf } from './useCommentThreadDismissal.js'
@@ -223,8 +224,8 @@ describe('commentThread', () => {
       attachTo: document.body,
     })
     await settle()
-    const article = document.querySelector('[data-comment-id="margin"]')
-    article?.querySelector<HTMLElement>('[data-comment-action="reply"]')?.click()
+    const article = document.querySelector<HTMLElement>('[data-comment-id="margin"]')
+    visibleCommentAction(article, 'reply')?.click()
     await settle()
     const context = { kind: 'reply' as const, parentCommentId: 'margin', repliedToCommentId: 'margin' }
     document.querySelector('button') && Array.from(document.querySelectorAll('button')).find(el => el.textContent === 'Set live draft')?.click()
@@ -313,7 +314,7 @@ describe('commentThread dismissal', () => {
   }
 
   async function openReply(): Promise<HTMLTextAreaElement> {
-    document.querySelector<HTMLElement>('[data-comment-id="margin"] [data-comment-action="reply"]')?.click()
+    visibleCommentAction(document.querySelector<HTMLElement>('[data-comment-id="margin"]'), 'reply')?.click()
     await settle()
     const textbox = document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Reply to Maya Chen…"]')
     if (textbox == null)
