@@ -1,5 +1,11 @@
 # @astryx-vue/core
 
+## 0.45.2
+
+### Patch Changes
+
+- [#710](https://github.com/astryx-vue/astryx-vue/pull/710) [`27d1377`](https://github.com/astryx-vue/astryx-vue/commit/27d13774677311b088b9b17582d121446ce63457) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - DropdownMenu、ContextMenu：抽屉视图展开时只有这一层是菜单；返回行里的上一级名字保持自己的书写方向；展开着的子菜单从菜单里消失时回到还在的那一层；子菜单的箭头、打开键和飞出的一侧跟着触发处最近的 `dir`，挂到页面外层的菜单也带上这个方向。强制配色下菜单的边改成画在盒子里面的 1px 轮廓，贴着视口上限的菜单照样留出空隙，键盘聚焦在菜单本身时换成焦点环。
+
 ## 0.45.1
 
 ### Patch Changes
