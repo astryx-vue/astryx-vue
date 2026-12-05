@@ -28,11 +28,12 @@ import PowerSearchFilterToken from './PowerSearchFilterToken.vue'
 import PowerSearchListbox from './PowerSearchListbox.vue'
 import PowerSearchSheetField from './PowerSearchSheetField.vue'
 import PowerSearchToken from './PowerSearchToken.vue'
-import { searchPowerSearchFields } from './source.js'
+import { createPowerSearchSource } from './source.js'
 import { useFilterTokenNaming } from './useFilterTokenNaming.js'
 import { usePowerSearchActions } from './usePowerSearchActions.js'
 import { usePowerSearchPresentation } from './usePowerSearchPresentation.js'
 import { useResultCountAnnouncement } from './useResultCountAnnouncement.js'
+import { useValueOnlyOptInWarning } from './valueOnlyOptIn.js'
 import '../../styles/power-search.css'
 import '../../styles/typeahead.css'
 import '../../styles/visually-hidden-utility.css'
@@ -82,7 +83,6 @@ const listboxId = computed(() => `${inputId.value}-listbox`)
 const disabledId = computed(() => `${inputId.value}-disabled`)
 const focused = ref(false)
 const placeholderHeight = ref(0)
-const queryMirror = ref('')
 const anchorRef = useTemplateRef<HTMLElement>('anchorRef')
 const listboxRef = useTemplateRef<{ element: HTMLElement | null }>('listboxRef')
 const listboxElement = computed(() => listboxRef.value?.element ?? null)
@@ -110,12 +110,11 @@ const describedBy = computed(() => [
   props.statusMessage ? `${inputId.value}-status` : undefined,
 ].filter(Boolean).join(' ') || undefined)
 
-const source = computed(() => ({
-  search(query: string) {
-    const limit = query.trim() === '' ? 1000 : props.maxSearchResults
-    return searchPowerSearchFields(lookup.value, query, text.value, limit)
-  },
-}))
+const source = computed(() => {
+  const current = { lookup: lookup.value, messages: text.value, maxTyped: props.maxSearchResults, maxSource: props.maxOperatorMenuItems ?? 10 }
+  return createPowerSearchSource({ lookup: () => current.lookup, messages: () => current.messages, maxTypedResults: () => current.maxTyped, maxSourceItems: () => current.maxSource })
+})
+useValueOnlyOptInWarning(lookup)
 
 const bridge = {
   pick: (_item: PowerSearchItem) => {},
@@ -127,12 +126,10 @@ const menu = useTypeaheadMenu<PowerSearchItem>({
   source: () => source.value,
   debounceMs: 0,
   showOnFocus: () => !props.readOnly,
-  maxItems: () => queryMirror.value.trim() === '' ? 1000 : props.maxSearchResults,
+  // 打字查询的行由数据源按 maxSearchResults 截好，只按值匹配的行不算在内；这里只是安全上限。
+  maxItems: 1000,
   disabled: () => props.disabled || props.readOnly || bridge.sessionOpen(),
   onSelect: entry => bridge.pick(entry.item),
-  onQueryChange: (query) => {
-    queryMirror.value = query
-  },
 })
 
 const anchored = useAnchoredListbox({
@@ -313,7 +310,7 @@ defineExpose({
         :max-operator-menu-items="maxOperatorMenuItems"
         :save-label="resolvedSaveLabel"
         :components="components"
-        :search="query => source.search(query)"
+        :search-source="source"
         :token-component="tokenComponent"
         @commit="commit"
         @motion-complete="sheet.onSheetMotionComplete"
@@ -452,6 +449,7 @@ defineExpose({
     :active-index="menu.combobox.activeIndex.value"
     :label="text.results"
     :empty-text="text.empty"
+    :is-loading="menu.status.value === 'loading'"
     :placement="anchored.position.value.placement"
     :menu-style="menuStyle"
     :lookup="lookup"

@@ -5,12 +5,14 @@
  * 没分组的排最前（「常规」）。只有一个 `empty` 运算符的字段一点就加，行末是加号，其余是箭头。
  * 从触发器直接进来时（没有条件）底下有「完成」。
  */
+import type { SearchSource } from '../composables/useAsyncSource.js'
 import type { PowerSearchLookup } from './config.js'
 import type { PowerSearchField, PowerSearchItem } from './types.js'
 import type { PowerSearchSheetFlow } from './usePowerSearchSheetFlow.js'
 import { computed, useId, useTemplateRef } from 'vue'
 import Button from '../Button/Button.vue'
 import { dismissSearchOnTouchDrag } from '../composables/internal/dismissSearchOnTouchDrag.js'
+import { useAnnounce } from '../composables/useAnnounce.js'
 import EmptyState from '../EmptyState/EmptyState.vue'
 import Heading from '../Heading/Heading.vue'
 import Icon from '../Icon/Icon.vue'
@@ -18,7 +20,9 @@ import List from '../List/List.vue'
 import ListItem from '../List/ListItem.vue'
 import { useComponentMessages } from '../locale/context.js'
 import { powerSearchSheetMessages } from '../locale/messages/power-search-sheet.js'
+import { typeaheadMessages } from '../locale/messages/typeahead.js'
 import TextInput from '../TextInput/TextInput.vue'
+import { useSheetContentSearch } from './sheetContentSearch.js'
 import { fieldMatchesQuery } from './sheetFilterIdentity.js'
 import { PlusGlyph } from './sheetIcons.js'
 
@@ -29,15 +33,14 @@ const props = defineProps<{
   lookup: PowerSearchLookup
   /** 内容搜索的占位文字：PowerSearch 自己的占位文字。 */
   placeholder: string
-  /** 行内菜单的建议来源。 */
-  search: (query: string) => PowerSearchItem[]
+  /** 行内菜单的数据源：内容搜索列出同样的建议，含只按值匹配的行。 */
+  searchSource: SearchSource<PowerSearchItem>
 }>()
 
 /** 字段少于这么多时整张清单都在屏幕上，搜索框只是噪音。 */
 const SEARCHABLE_FIELD_COUNT = 8
-const MAX_BROWSE_ITEMS = 1000
 
-const messages = useComponentMessages({ powerSearchSheet: powerSearchSheetMessages })
+const messages = useComponentMessages({ powerSearchSheet: powerSearchSheetMessages, typeahead: typeaheadMessages })
 const text = computed(() => messages.value.powerSearchSheet)
 const resultsId = `astryx-power-search-sheet-${useId()}-results`
 const rootRef = useTemplateRef<HTMLElement>('rootRef')
@@ -50,12 +53,16 @@ const hasContentSearch = computed(() => {
 const isFieldSearchShown = computed(() => !hasContentSearch.value && fields.value.length >= SEARCHABLE_FIELD_COUNT)
 const normalizedFieldQuery = computed(() => props.flow.fieldQuery.value.trim().toLowerCase())
 
-const contentResults = computed<PowerSearchItem[]>(() => {
-  if (!hasContentSearch.value || !props.flow.isFieldsSheetOpen.value || !props.flow.isInteractive.value)
-    return []
-  return props.search(props.flow.contentQuery.value)
-    .filter(item => item.auxiliaryData != null && props.lookup.getField(item.auxiliaryData.fieldKey) != null)
-    .slice(0, MAX_BROWSE_ITEMS)
+const announce = useAnnounce()
+const { results: contentResults, isPending: isContentPending } = useSheetContentSearch({
+  source: () => props.searchSource,
+  query: () => props.flow.contentQuery.value,
+  isActive: () => hasContentSearch.value && props.flow.isFieldsSheetOpen.value && props.flow.isInteractive.value,
+  lookup: () => props.lookup,
+  onSettle: (count) => {
+    if (props.flow.step.value === 'fields')
+      announce(messages.value.typeahead.resultCount(count))
+  },
 })
 
 const groupedFields = computed(() => {
@@ -102,6 +109,7 @@ function onContentKeydown(event: KeyboardEvent): void {
         start-icon="search"
         has-clear
         :is-disabled="!flow.isInteractive.value"
+        :is-loading="isContentPending"
         size="lg"
         width="100%"
         @update:model-value="flow.setContentQuery(String($event ?? ''))"
@@ -140,7 +148,7 @@ function onContentKeydown(event: KeyboardEvent): void {
           </List>
           <div v-else :id="resultsId" class="astryx-power-search-sheet__results-empty">
             <EmptyState
-              v-if="flow.contentQuery.value.trim() !== '' && flow.step.value === 'fields'"
+              v-if="flow.contentQuery.value.trim() !== '' && !isContentPending && flow.step.value === 'fields'"
               class="astryx-power-search-sheet__empty"
               :title="text.noResults"
               :description="text.tryDifferentSearch"

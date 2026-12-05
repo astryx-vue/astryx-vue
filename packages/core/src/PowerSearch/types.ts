@@ -182,6 +182,12 @@ export type FilterValue
 export interface PowerSearchOperatorBase {
   readonly key: string
   readonly value: OperatorValue
+  /**
+   * 只打值、前面不带字段名时，也把这个运算符的完整条件列进联想：打「fiction」给出「Genre is Fiction」。
+   * 没有 `searchSource` 的 `string`、`string_list` 给出打的文字，`enum`、`enum_list` 给出有词以它开头的值，
+   * 带 `searchSource` 的给出数据源为它返回的条目。字段的 `isValueMatchAllowed: false` 也会关掉这些行。默认 false。
+   */
+  readonly isValueOnlyMatchAllowed?: boolean
 }
 
 export interface PowerSearchOperatorWithLabel extends PowerSearchOperatorBase {
@@ -242,6 +248,8 @@ export interface PowerSearchAuxData {
   readonly filterValue?: FilterValue
   readonly filterIndex?: number
   readonly group?: string
+  /** 只按值匹配的「更多」行：值编辑器打开时带着的文字。 */
+  readonly openingQuery?: string
 }
 
 export type PowerSearchItem = SearchableItem<PowerSearchAuxData>
