@@ -7,6 +7,7 @@ footer: false
 
 <script setup lang="ts">
 import { Badge } from '@astryx-vue/core/Badge'
+import { useLongPressContextActions } from '../../../../components/demos/use-long-press'
 </script>
 
 ## 使用方法
@@ -46,3 +47,14 @@ const longPress = useLongPress({
 | <Badge variant="success">推荐</Badge> | 用报上来的坐标给打开的浮层定位，让它出现在手指下面。 |
 | <Badge variant="success">推荐</Badge> | 和指针的 `contextmenu` 处理一起用，而不是替换它；这个 hook 只管触摸。 |
 | <Badge variant="error">避免</Badge> | 把按住不放做成控件的主操作；只能靠长按才能做到的事，用户发现不了。 |
+
+## 示例
+
+常见配置、变体和状态。
+
+<DemoExample
+  :demo="useLongPressContextActions"
+  description="把 useLongPress 和 contextmenu 处理器、一个明确的 Actions 按钮用在文档卡片上：触摸按住或右键会在触点或光标处打开操作面板；Actions 按钮用 DropdownMenu 提供同样的操作，不需要按住。"
+  locale="zh"
+  title="useLongPress — 触摸与右键上下文操作"
+/>
