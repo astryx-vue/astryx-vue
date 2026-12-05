@@ -8,6 +8,8 @@ import { createSheetPointerArm } from './sheetPointerArm.js'
 import { createSheetPointerSession } from './sheetPointerSession.js'
 import { resolveSheetRelease } from './sheetRelease.js'
 import { createSheetTouchArm } from './sheetTouchArm.js'
+import { waitForTransition } from './sheetTransition.js'
+import { useOpenWindowResize } from './sheetWindowResize.js'
 import { computeDetentOffsets, peekOffsetFor, scrimOpacityForOffset, visibleHeightForOffset } from './snapOffsets.js'
 
 interface SheetDetents {
@@ -109,6 +111,12 @@ export function useSheetGestures(options: UseSheetGesturesOptions): SheetGesture
   /** The scrim of the stop a drag's close left, until the host answers the close. */
   let pendingDismissal: { restingScrim: number } | null = null
   let reconcileToken = 0
+  /** The stop the sheet rests at, by its index: a new window puts the sheet on the same stop. */
+  let settledIndex = 0
+  /** Ends the wait for the settle in flight; null while the sheet rests. */
+  let stopSettleWait: (() => void) | null = null
+  /** The layout a settle that a resize turned takes once it lands. */
+  let pendingLayoutOffset: number | null = null
   let observer: ResizeObserver | null = null
   let session!: SheetPointerSession
 
@@ -173,15 +181,67 @@ export function useSheetGestures(options: UseSheetGesturesOptions): SheetGesture
     // A peek keeps the full layout height and slides below the viewport; every
     // taller stop resizes the scrolling area to what it shows.
     const targetLayoutOffset = target === detents.peekOffset ? 0 : target
+    settledIndex = Math.max(0, detents.offsets.indexOf(target))
+    waitForSettle()
     settledOffset.value = target
     scrollPreservationInset.value = Math.max(0, fromOffset - targetLayoutOffset - naturalEndGapFor(body.value))
     reportScrim(scrimFor(target, detents))
     onSnap(visibleHeightForOffset(detents.height, target, detents.reserve))
     if (target !== fromOffset)
-      hapticTick()
+      hapticTick(panel.value)
     if (targetLayoutOffset === settledLayoutOffset.value && !isReconciling.value)
       return
     void reconcileLayout(targetLayoutOffset)
+  }
+
+  function waitForSettle(): void {
+    stopSettleWait?.()
+    stopSettleWait = null
+    pendingLayoutOffset = null
+    let hasLanded = false
+    const stop = waitForTransition(panel.value, 'transform', () => {
+      hasLanded = true
+      stopSettleWait = null
+      const layout = pendingLayoutOffset
+      pendingLayoutOffset = null
+      if (layout != null && layout !== settledLayoutOffset.value)
+        void reconcileLayout(layout)
+    })
+    if (!hasLanded)
+      stopSettleWait = stop
+  }
+
+  /**
+   * A new window moves the stops, so the sheet takes the same stop, by index, in it: at rest without
+   * travel (the window moved, not the finger); a settle in flight keeps moving, toward that stop.
+   */
+  function reanchor(): void {
+    if (!isOpen.value || dragState != null || heldClose.value != null)
+      return
+    const detents = resolveDetents()
+    const target = detents.offsets[Math.min(settledIndex, detents.offsets.length - 1)] ?? 0
+    const targetLayoutOffset = target === detents.peekOffset ? 0 : target
+    if (target === settledOffset.value && targetLayoutOffset === settledLayoutOffset.value)
+      return
+    reportScrim(scrimFor(target, detents))
+    if (stopSettleWait != null) {
+      // Only the end point moves: the transform turns toward it, and the layout follows on landing.
+      settledOffset.value = target
+      pendingLayoutOffset = targetLayoutOffset
+      return
+    }
+    const token = ++reconcileToken
+    isReconciling.value = true
+    scrollPreservationInset.value = 0
+    settledOffset.value = target
+    settledLayoutOffset.value = targetLayoutOffset
+    void nextTick(() => {
+      if (token !== reconcileToken)
+        return
+      // Lay out the new stop with transitions off before they come back.
+      void panel.value?.getBoundingClientRect()
+      isReconciling.value = false
+    })
   }
 
   function clearDragClose(): void {
@@ -369,8 +429,17 @@ export function useSheetGestures(options: UseSheetGesturesOptions): SheetGesture
     updateOverflow()
   }, { immediate: true })
 
+  useOpenWindowResize(isOpen, reanchor)
+
+  // The host writes the reserve for a new window after the resize is heard, so the stops move again then.
+  watch(reserve, reanchor)
+
   watch(isOpen, (open) => {
     ++reconcileToken
+    settledIndex = 0
+    stopSettleWait?.()
+    stopSettleWait = null
+    pendingLayoutOffset = null
     cancelDrag()
     isReconciling.value = false
     scrollPreservationInset.value = 0
@@ -394,6 +463,7 @@ export function useSheetGestures(options: UseSheetGesturesOptions): SheetGesture
   })
 
   onBeforeUnmount(() => {
+    stopSettleWait?.()
     session.destroy()
     observer?.disconnect()
     observer = null

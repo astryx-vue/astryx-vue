@@ -3,4 +3,4 @@
  * `createReorderable` 和它的类型。
  */
 export { createReorderable } from '../reorderable/createReorderable.js'
-export type { Reorderable, ReorderableOptions, ReorderMove } from '../reorderable/createReorderable.js'
+export type { Reorderable, ReorderableOptions, ReorderHandleOptions, ReorderMove } from '../reorderable/createReorderable.js'

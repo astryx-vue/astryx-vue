@@ -15,5 +15,11 @@ import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from '@astryx-vu
     <SideNavSection title="Documents">
       <SideNavItem href="#documents" icon-class="i-heroicons-document-text" label="All Documents" />
     </SideNavSection>
+    <template #footer>
+      <SideNavSection title="Support" is-header-hidden>
+        <SideNavItem href="#help" icon-class="i-heroicons-question-mark-circle" label="Help & docs" />
+        <SideNavItem href="#settings" icon-class="i-heroicons-cog-6-tooth" label="Settings" />
+      </SideNavSection>
+    </template>
   </SideNav>
 </template>

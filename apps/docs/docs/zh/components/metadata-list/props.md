@@ -73,4 +73,4 @@ footer: false
 
 ## 原生属性
 
-其余属性落到根元素 `<dl>`，以及每一项的 `<dt>` 或包裹元素上。
+其余属性落到外层根元素，以及每一项的 `<dt>` 或包裹元素上。`aria-label`、`aria-labelledby`、`aria-describedby` 落在承载列表含义的 `<dl>` 上，读屏器念列表时会一起念出名字。

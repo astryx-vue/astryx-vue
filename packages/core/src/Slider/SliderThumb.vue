@@ -19,7 +19,6 @@ const props = defineProps<{
   valueText?: string
   isInvalid?: boolean
   isDisabled?: boolean
-  isFocusable: boolean
   tooltipText?: string
   dragging: boolean
   /** 有滑块在被拖动（不一定是这一个）。 */
@@ -34,7 +33,6 @@ const emit = defineEmits<{
 }>()
 const thumb = useTemplateRef<HTMLDivElement>('thumb')
 const tooltip = useTemplateRef<InstanceType<typeof ButtonTooltip>>('tooltip')
-const tabIndex = computed(() => props.isFocusable ? 0 : -1)
 const focused = shallowRef(false)
 const hovered = shallowRef(false)
 const dismissed = shallowRef(false)
@@ -68,9 +66,9 @@ function enter(): void {
 </script>
 
 <template>
-  <!-- eslint-disable-next-line vue-a11y/interactive-supports-focus -- The tested dynamic tabindex is always 0 or -1. -->
+  <!-- A disabled thumb stays focusable with aria-disabled, so keyboard and assistive technology still reach it. -->
   <div
-    v-bind="extraAttrs" :id="id" ref="thumb" class="astryx-slider-thumb" role="slider" :style="style" :tabindex="tabIndex"
+    v-bind="extraAttrs" :id="id" ref="thumb" class="astryx-slider-thumb" role="slider" :style="style" tabindex="0"
     :data-thumb-index="index" :data-dragging="dragging || undefined" :data-keyboard-focus="keyboardFocus || undefined"
     :aria-valuemin="min" :aria-valuemax="max" :aria-valuenow="value"
     :aria-valuetext="valueText" :aria-orientation="orientation" :aria-labelledby="labelledBy" :aria-describedby="describedBy"

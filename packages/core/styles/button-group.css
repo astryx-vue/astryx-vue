@@ -96,12 +96,14 @@
     /*
      * 强制配色下实心按钮各自画一圈边。相邻两个按钮的边会叠成双线，所以末尾成员以外
      * 都不画结束边，接缝只留下一个按钮的起始边（即组的分隔线）。组的外沿仍然完整。
+     * 这里的「末尾」不算带 hidden 属性的成员：后面跟着隐藏按钮时，外沿收在最后一个看得见的按钮上
+     * （圆角仍按上面的规则，把隐藏成员算在内）。
      */
-    .astryx-button-group[data-orientation='horizontal'] > .astryx-button:not(:nth-last-child(1 of :not([popover], template, dialog))) {
+    .astryx-button-group[data-orientation='horizontal'] > .astryx-button:not(:nth-last-child(1 of :not([popover], template, dialog, [hidden]))) {
       border-inline-end-width: 0;
     }
 
-    .astryx-button-group[data-orientation='vertical'] > .astryx-button:not(:nth-last-child(1 of :not([popover], template, dialog))) {
+    .astryx-button-group[data-orientation='vertical'] > .astryx-button:not(:nth-last-child(1 of :not([popover], template, dialog, [hidden]))) {
       border-block-end-width: 0;
     }
   }

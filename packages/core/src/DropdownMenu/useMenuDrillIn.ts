@@ -15,6 +15,8 @@ export interface MenuDrillIn {
   host: HTMLElement | null
   push: (viewId: string) => void
   pop: () => void
+  /** Drops a view that left the menu, and every view opened from it. */
+  remove: (viewId: string) => void
 }
 
 export interface UseMenuDrillInReturn {
@@ -60,11 +62,18 @@ export function useMenuDrillIn(isOpen: Ref<boolean>): UseMenuDrillInReturn {
     viewStack.value = viewStack.value.slice(0, -1)
   }
 
+  function remove(viewId: string): void {
+    const index = viewStack.value.indexOf(viewId)
+    if (index !== -1)
+      viewStack.value = viewStack.value.slice(0, index)
+  }
+
   const drillIn = computed<MenuDrillIn>(() => ({
     host: host.value,
     isCompactTouch: isCompactTouch.value,
     pop,
     push,
+    remove,
     viewStack: viewStack.value,
   }))
 

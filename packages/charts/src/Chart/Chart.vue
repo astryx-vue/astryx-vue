@@ -37,7 +37,15 @@ const props = withDefaults(defineProps<ChartProps>(), {
 
 defineSlots<ChartSlots>()
 
-const { containerRef, svgRef, containerWidth, safeHeight, margin, innerWidth, innerHeight, resolved, seriesCtx, overlayRenderers, chart, handlePointerMove, handlePointerLeave } = useChartFrame(props)
+/** 图例摆在左右两侧时，绘图区按自己量到的宽度定尺寸。 */
+function isSideLegend(): boolean {
+  if (!props.legend)
+    return false
+  const position = props.legend === true ? undefined : props.legend.position
+  return position === 'start' || position === 'end'
+}
+
+const { containerRef, plotRef, svgRef, containerWidth, plotWidth, safeHeight, margin, innerWidth, innerHeight, resolved, seriesCtx, overlayRenderers, chart, handlePointerMove, handlePointerLeave } = useChartFrame(props, isSideLegend)
 const { clipId, descId } = useChartIds()
 
 /** 模板里写变量名的 ref 读不到类型，绑定统一用函数式 ref 显式赋值。 */
@@ -47,6 +55,10 @@ function setSvgRef(element: unknown): void {
 
 function setContainerRef(element: unknown): void {
   containerRef.value = (element as HTMLElement | null) ?? null
+}
+
+function setPlotRef(element: unknown): void {
+  plotRef.value = (element as HTMLElement | null) ?? null
 }
 
 provide(chartContextKey, chart)
@@ -161,8 +173,14 @@ defineExpose({ element: containerRef })
           :position="legendPosition"
           :alignment="legendAlignment"
         />
-        <div class="astryx-chart__plot">
+        <!-- 侧边图例时绘图区还没报宽度就先只撑住高度，不画图，免得按整张图的宽度画出被裁掉的末端。 -->
+        <div
+          :ref="setPlotRef"
+          class="astryx-chart__plot"
+          :style="plotWidth === 0 ? { height: `${safeHeight}px` } : undefined"
+        >
           <svg
+            v-if="plotWidth !== 0"
             :ref="setSvgRef"
             role="img"
             width="100%"

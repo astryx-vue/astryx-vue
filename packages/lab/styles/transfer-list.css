@@ -139,11 +139,66 @@
   }
 
   /*
-   * 已选栏的重排手柄是 core List 的手柄：28px 见方，伸进行尾内边距 8px。
-   * 留在原位的行没有手柄，删除按钮让出这段距离，所有删除按钮排成一列。
+   * 已选栏的重排手柄是 core List 的手柄，只有一个 1rem 的握把，在行尾或行首（对象的 `handle.placement`）。
+   * 它离行边留出点按范围减去行内边距的距离，粗指针下手指的范围伸得更远。紧凑行的内边距是 --spacing-2，
+   * 表头不是行，也按它算。挂着的手柄（`revealBehavior: 'adaptive'`）在行内容外面占握把加两倍点按范围，
+   * 行自己的内边距占去一部分；core List 重排时留着这块位置，表头和搜索暂停重排时的每一行也留出同样的位置，
+   * 查询变化时什么都不挪。粗指针下手柄留在行里。没有手柄的行让标签或删除按钮避开手柄的位置，
+   * 每个标签、每个删除按钮都留在自己那一列。
    */
-  .astryx-transfer-list-row-action--clears-handle {
-    margin-inline-end: 20px;
+  .astryx-transfer-list-panel {
+    --_transfer-reach: max(4px, (24px - 1rem) / 2);
+    --_transfer-inset: var(--astryx-item-inset-inline, var(--astryx-spacing-2, 8px));
+    --_transfer-guard: max(0px, calc(var(--_transfer-reach) - var(--_transfer-inset)));
+    --_transfer-hang-room: calc(1rem + 2 * var(--_transfer-reach) - var(--astryx-spacing-2, 8px));
+    --_transfer-start-room: calc(var(--_transfer-guard) + 1rem + var(--astryx-spacing-2, 8px));
+  }
+
+  @media (pointer: coarse) {
+    .astryx-transfer-list-panel {
+      --_transfer-guard: max(0px, calc((44px - 1rem) / 2 - var(--_transfer-inset)));
+    }
+  }
+
+  /* 连写到列表和行，压过 core 给不动的行留的行首位置，不受样式表引入顺序影响。 */
+  .astryx-transfer-list-panel__header[data-handle-room='hang-start'],
+  .astryx-transfer-list-panel .astryx-list > .astryx-item.astryx-transfer-list-item[data-handle-room='hang-start'] {
+    padding-inline-start: calc(var(--astryx-spacing-3, 12px) + var(--_transfer-hang-room));
+  }
+
+  .astryx-transfer-list-panel__header[data-handle-room='hang-end'],
+  .astryx-transfer-list-panel .astryx-list > .astryx-item.astryx-transfer-list-item[data-handle-room='hang-end'] {
+    padding-inline-end: calc(var(--astryx-spacing-3, 12px) + var(--_transfer-hang-room));
+  }
+
+  .astryx-transfer-list-panel .astryx-list > .astryx-item.astryx-transfer-list-item[data-handle-room='clears-start'] {
+    padding-inline-start: var(--astryx-spacing-3, 12px);
+  }
+
+  .astryx-transfer-list-panel__header[data-handle-room='shown-start'],
+  .astryx-transfer-list-panel .astryx-list > .astryx-item.astryx-transfer-list-item[data-handle-room='shown-start'] {
+    padding-inline-start: calc(var(--astryx-spacing-3, 12px) + var(--_transfer-start-room));
+  }
+
+  /* 行尾：一直显示的手柄挨着删除按钮，在行尾插槽里；挂着的手柄在插槽之后、隔着行的间距，只在粗指针下占位置。 */
+  .astryx-transfer-list-row-action[data-handle-room='shown-end'] {
+    margin-inline-end: calc(1rem + var(--_transfer-guard));
+  }
+
+  @media (pointer: coarse) {
+    .astryx-transfer-list-panel__header[data-handle-room='hang-start'],
+    .astryx-transfer-list-panel .astryx-list > .astryx-item.astryx-transfer-list-item:is([data-handle-room='hang-start'], [data-handle-room='clears-start']) {
+      padding-inline-start: calc(var(--astryx-spacing-3, 12px) + var(--_transfer-start-room));
+    }
+
+    .astryx-transfer-list-panel__header[data-handle-room='hang-end'],
+    .astryx-transfer-list-panel .astryx-list > .astryx-item.astryx-transfer-list-item[data-handle-room='hang-end'] {
+      padding-inline-end: var(--astryx-spacing-3, 12px);
+    }
+
+    .astryx-transfer-list-row-action[data-handle-room='end'] {
+      margin-inline-end: calc(var(--astryx-spacing-2, 8px) + 1rem + var(--_transfer-guard));
+    }
   }
 
   /* 禁用的行仍接收指针，这样灰掉的按钮和手柄还能显示说明。 */
