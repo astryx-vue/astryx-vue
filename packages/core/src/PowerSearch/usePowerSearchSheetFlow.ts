@@ -1,109 +1,28 @@
-import type { ComputedRef, Ref, ShallowRef } from 'vue'
-import type { PowerSearchLookup } from './config.js'
-import type { DraftEdit, DraftReport } from './sheetDraftEdits.js'
+import type { SearchSource } from '../composables/useAsyncSource.js'
+import type { DraftEdit } from './sheetDraftEdits.js'
+import type { FilterDraft, PendingSheetFocus, PeopleSearch, PowerSearchSheetFlow, PowerSearchSheetFlowOptions, SheetStep } from './sheetFlowTypes.js'
 import type { FilterValue, PowerSearchChangeType, PowerSearchField, PowerSearchFilter, PowerSearchItem, PowerSearchOperator } from './types.js'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { hasSameFilters, replayDraftEdits } from './sheetDraftEdits.js'
 import { filterSignature, nearestEditableIndex, resolveFilterIdentityIndex } from './sheetFilterIdentity.js'
 
-export type SheetStep = 'manage' | 'fields' | 'value'
-
-/** 换步骤之后焦点该落在哪。 */
-export type PendingSheetFocus
-  = | { readonly type: 'manager-add' }
-    | { readonly type: 'content-search' }
-    | {
-      readonly type: 'manager-filter'
-      readonly sourceFilter: PowerSearchFilter
-      readonly sourceSignature: string
-      readonly preferredIndex: number
-      /** 删除之后落到那一行末尾的删除按钮上，连着删不用重新瞄准。 */
-      readonly part?: 'remove'
-    }
-    | { readonly type: 'field', readonly fieldKey: string }
-
-/** 值那一步正在编辑的条件。 */
-export interface FilterDraft {
-  readonly mode: 'create' | 'edit'
-  /** 这次流程里打开过几次值那一步：编辑器按它重建，同一字段的两个条件不共用状态。 */
-  readonly generation: number
-  /** 从「添加筛选条件」里的哪个控件来的，取消时回到那里。 */
-  readonly returnFocus?: 'field' | 'content-search'
-  readonly filterIndex?: number
-  readonly sourceFilter?: PowerSearchFilter
-  readonly sourceSignature?: string
-  readonly field: string
-  readonly operator?: string
-  readonly value?: FilterValue
-}
-
-export interface PowerSearchSheetFlowOptions {
-  isOpen: () => boolean
-  /** 字段已提交的条件，草稿从它开始。 */
-  committed: () => readonly PowerSearchFilter[]
-  lookup: () => PowerSearchLookup
-  isInteractive: () => boolean
-  /** 「完成」把草稿的改动按顺序交给它。 */
-  commit: DraftReport
-  /** 整个流程关上。 */
-  close: () => void
-  /** 一个条件读出来的文字。 */
-  describe: (filter: PowerSearchFilter) => string
-  /** 换步骤之后要播报的话。 */
-  announce: (message: string) => void
-  added: (label: string) => string
-  removed: (label: string) => string
-  cleared: (keptReadOnly: boolean) => string
-}
-
-export interface PowerSearchSheetFlow {
-  step: Readonly<Ref<SheetStep | null>>
-  /** 草稿里的条件。 */
-  filters: Readonly<ShallowRef<readonly PowerSearchFilter[]>>
-  draft: Readonly<ShallowRef<FilterDraft | null>>
-  pendingFocus: ShallowRef<PendingSheetFocus | null>
-  fieldQuery: Readonly<Ref<string>>
-  contentQuery: Readonly<Ref<string>>
-  isClearConfirmationOpen: Readonly<Ref<boolean>>
-  isDiscardConfirmationOpen: Ref<boolean>
-  isInteractive: ComputedRef<boolean>
-  isDraftDirty: ComputedRef<boolean>
-  /** 从触发器直接进了「添加筛选条件」（没有条件时）。 */
-  isDirectEntry: ComputedRef<boolean>
-  isManageSheetOpen: ComputedRef<boolean>
-  isFieldsSheetOpen: ComputedRef<boolean>
-  isValueSheetOpen: ComputedRef<boolean>
-  isRowButton: (filter: PowerSearchFilter) => boolean
-  isImmediateAddField: (field: PowerSearchField) => boolean
-  commitAndClose: () => void
-  requestDismiss: () => void
-  discard: () => void
-  openFieldList: () => void
-  handleFieldSelect: (field: PowerSearchField) => void
-  handleContentSuggestionSelect: (item: PowerSearchItem | null | undefined) => void
-  handleFilterEdit: (index: number) => void
-  handleRemoveFilter: (index: number) => void
-  setFieldQuery: (query: string) => void
-  setContentQuery: (query: string) => void
-  openClearConfirmation: () => void
-  closeClearConfirmation: (confirmed: boolean) => void
-  handleOperatorSelect: (operator: PowerSearchOperator) => void
-  setDraftValue: (value: FilterValue) => void
-  /** 值被清空：草稿回到没有值。 */
-  unstageDraft: () => void
-  handleSave: () => void
-  commitSavedFilter: (current: FilterDraft, filter: PowerSearchFilter) => void
-  returnFromValue: () => void
-  handleRemove: () => void
-  onManageOpenChange: (open: boolean) => void
-  onFieldsOpenChange: (open: boolean) => void
-  onValueOpenChange: (open: boolean) => void
-}
+export type { FilterDraft, PendingSheetFocus, PeopleSearch, PowerSearchSheetFlow, PowerSearchSheetFlowOptions, SheetStep } from './sheetFlowTypes.js'
 
 function resolveDraftFilterIndex(filters: readonly PowerSearchFilter[], draft: FilterDraft): number | null {
   if (draft.mode !== 'edit' || draft.filterIndex == null || draft.sourceFilter == null || draft.sourceSignature == null)
     return null
   return resolveFilterIdentityIndex(filters, draft.sourceFilter, draft.sourceSignature, draft.filterIndex)
+}
+
+/**
+ * 「更多」行在弹层里直接打开人员搜索的字段：按运算符顺序第一个选择加入的运算符取 `entity_list` 值，
+ * 并且带 `searchSource`。
+ */
+function findPeopleOperator(field: PowerSearchField): { operator: PowerSearchOperator, source: SearchSource } | null {
+  const first = field.operators.find(operator => operator.isValueOnlyMatchAllowed === true)
+  return first?.value.type === 'entity_list' && first.value.searchSource != null
+    ? { operator: first, source: first.value.searchSource }
+    : null
 }
 
 function filterFocus(filter: PowerSearchFilter, preferredIndex: number, part?: 'remove'): PendingSheetFocus {
@@ -124,6 +43,7 @@ export function usePowerSearchSheetFlow(options: PowerSearchSheetFlowOptions): P
   const step = ref<SheetStep | null>(null)
   const fieldPickerOrigin = ref<'manage' | 'trigger'>('manage')
   const draft = shallowRef<FilterDraft | null>(null)
+  const peopleSearch = shallowRef<PeopleSearch | null>(null)
   let generation = 0
   const fieldQuery = ref('')
   const contentQuery = ref('')
@@ -135,9 +55,9 @@ export function usePowerSearchSheetFlow(options: PowerSearchSheetFlowOptions): P
   const isDraftDirty = computed(() => !hasSameFilters(filtersAtOpen.value, filters.value))
   const isDirectEntry = computed(() => fieldPickerOrigin.value === 'trigger')
   const isManageSheetOpen = computed(() => step.value === 'manage'
-    || (step.value === 'fields' && !isDirectEntry.value)
+    || ((step.value === 'fields' || step.value === 'people') && !isDirectEntry.value)
     || (step.value === 'value' && (draft.value?.mode === 'edit' || !isDirectEntry.value)))
-  const isFieldsSheetOpen = computed(() => step.value === 'fields' || (step.value === 'value' && draft.value?.mode === 'create'))
+  const isFieldsSheetOpen = computed(() => step.value === 'fields' || step.value === 'people' || (step.value === 'value' && draft.value?.mode === 'create'))
   const isValueSheetOpen = computed(() => step.value === 'value')
 
   watch(options.isOpen, (open) => {
@@ -222,14 +142,20 @@ export function usePowerSearchSheetFlow(options: PowerSearchSheetFlowOptions): P
     goTo('manage', filterFocus(filter, index))
   }
 
-  function openCreateEditor(field: PowerSearchField, operator: PowerSearchOperator, returnFocus: 'field' | 'content-search' = 'field'): void {
+  /** 「更多」行带来的文字：文字字段把它当值，会搜索的编辑器用它作打开时的查询。 */
+  function openCreateEditor(field: PowerSearchField, operator: PowerSearchOperator, returnFocus: 'field' | 'content-search' = 'field', openingQuery?: string): void {
+    const isTextField = operator.value.type === 'string' && operator.value.searchSource == null
     draft.value = {
       mode: 'create',
       generation: ++generation,
       returnFocus,
       field: field.key,
       operator: operator.key,
-      value: operator.value.type === 'empty' ? { type: 'empty' } : undefined,
+      value: operator.value.type === 'empty'
+        ? { type: 'empty' }
+        : openingQuery != null && isTextField ? { type: 'string', value: openingQuery } : undefined,
+      openingQuery: isTextField ? undefined : openingQuery,
+      openingOperator: operator.key,
     }
     goTo('value', null)
   }
@@ -258,12 +184,34 @@ export function usePowerSearchSheetFlow(options: PowerSearchSheetFlowOptions): P
     const operator = aux.operatorKey == null ? lookup.getDefaultOperator(aux.fieldKey) : lookup.getOperator(aux.fieldKey, aux.operatorKey)
     if (field == null || operator == null)
       return
+    const people = aux.openingQuery == null ? null : findPeopleOperator(field)
+    if (aux.openingQuery != null && people != null) {
+      // 人员字段的「更多」行跳过值那一步：Tokenizer 的弹层直接叠在「添加筛选条件」上，已经在搜这段文字；
+      // 没加条件就回来时，「添加筛选条件」的文字还在。
+      peopleSearch.value = { field, ...people, query: aux.openingQuery, generation: ++generation }
+      goTo('people', null)
+      return
+    }
     contentQuery.value = ''
     if (aux.filterValue != null) {
       addAtOnce({ field: field.key, operator: operator.key, value: aux.filterValue }, item.label)
       return
     }
-    openCreateEditor(field, operator, 'content-search')
+    openCreateEditor(field, operator, 'content-search', aux.openingQuery)
+  }
+
+  function handlePeopleSave(value: FilterValue): void {
+    const people = peopleSearch.value
+    if (people == null || step.value !== 'people' || value.type !== 'entity_list' || value.value.length === 0)
+      return
+    const filter: PowerSearchFilter = { field: people.field.key, operator: people.operator.key, value }
+    contentQuery.value = ''
+    addAtOnce(filter, options.describe(filter))
+  }
+
+  function onPeopleClose(): void {
+    if (step.value === 'people')
+      goTo('fields', { type: 'content-search' })
   }
 
   function handleFilterEdit(index: number): void {
@@ -407,6 +355,7 @@ export function usePowerSearchSheetFlow(options: PowerSearchSheetFlowOptions): P
     step,
     filters,
     draft,
+    peopleSearch,
     pendingFocus,
     fieldQuery,
     contentQuery,
@@ -448,5 +397,7 @@ export function usePowerSearchSheetFlow(options: PowerSearchSheetFlowOptions): P
     onManageOpenChange,
     onFieldsOpenChange,
     onValueOpenChange,
+    handlePeopleSave,
+    onPeopleClose,
   }
 }

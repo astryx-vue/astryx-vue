@@ -38,7 +38,7 @@ export function useTokenizerFocus<T extends SearchableItem>(options: TokenizerFo
     if (!options.focused.value && options.isFloatingLayer())
       options.placeholderHeight.value = options.anchor.value?.offsetHeight ?? 0
     options.focused.value = true
-    if (event.target === options.input.value && options.showsEntriesOnFocus() && !options.isDisabled() && !options.atMax())
+    if (event.target === options.input.value && (options.showsEntriesOnFocus() || options.menu.holdsOpeningQuery()) && !options.isDisabled() && !options.atMax())
       options.menu.open()
     if (comingFromOutside && !options.isHandingOffFocus())
       options.onFocus(event)

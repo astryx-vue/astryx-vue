@@ -24,6 +24,8 @@ defineOptions({ name: 'AstryxTokenizerSheetField', inheritAttrs: false })
 
 const props = defineProps<{
   values: readonly T[]
+  /** 打开时的查询：弹层第一次打开时搜它。挂载时读一次。 */
+  openingQuery?: string | null
   inputId: string
   label: string
   labelledBy?: string
@@ -75,7 +77,7 @@ const tokenId = (index: number): string => `${countId}-token-${index}`
 /** 弹层从按下挂到退场播完；平时字段只有触发器，没有关着的对话框、行和确认框。 */
 const isSheetMounted = ref(false)
 /** 字段替弹层保管查询：用户关闭会清空它，字段被禁用而强制关上时留着。 */
-const sheetQuery = ref('')
+const sheetQuery = ref(props.openingQuery ?? '')
 let hasReportedFocus = false
 
 const describedBy = computed(() => [

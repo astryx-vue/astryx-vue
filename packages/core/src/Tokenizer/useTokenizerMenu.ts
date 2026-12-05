@@ -32,6 +32,8 @@ export interface TokenizerMenuOptions<T extends SearchableItem> {
   onSelect: (entry: TypeaheadMenuEntry<T>) => void
   onQueryChange: (query: string) => void
   onOpenChange: (isOpen: boolean) => void
+  /** 打开时的查询：行内输入框拿着它等第一次打开。 */
+  openingQuery?: string | null
 }
 
 export interface TokenizerMenu<T extends SearchableItem> {
@@ -54,6 +56,7 @@ export function useTokenizerMenu<T extends SearchableItem>(options: TokenizerMen
 
   const menu = useTypeaheadMenu<T>({
     source: () => props.searchSource,
+    openingQuery: options.openingQuery,
     debounceMs: () => props.debounceMs ?? 150,
     showOnFocus: () => showsEntriesOnFocus.value && !atMax.value,
     minQueryLength: () => props.minQueryLength ?? 1,

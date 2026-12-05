@@ -16,6 +16,8 @@ import Spinner from '../Spinner/Spinner.vue'
 import Token from '../Token/Token.vue'
 import { isImeKeyEvent } from '../utils/ime.js'
 import { typeaheadChromeKey, typeaheadFocusKey } from './context.js'
+import { pickTypeaheadInputAttrs } from './inputAttrs.js'
+import { placeCaretAtEnd, useOpeningQuery } from './openingQuery.js'
 import TypeaheadPopup from './TypeaheadPopup.vue'
 import { scrollOptionIntoView, useAnchoredListbox } from './useAnchoredListbox.js'
 import { useTypeaheadAnnouncement } from './useTypeaheadAnnouncement.js'
@@ -100,44 +102,18 @@ const describedBy = computed(() => {
     .join(' ') || undefined
 })
 
-/**
- * 这些属性由组件自己算，不能让外面透传的值盖掉。
- * 其余的原生属性和事件监听（@keydown / @focus / @blur …）原样落到输入框上。
- */
-const controlledAttrs = new Set([
-  'id',
-  'type',
-  'role',
-  'value',
-  'class',
-  'style',
-  'disabled',
-  'readonly',
-  'autofocus',
-  'placeholder',
-  'tabindex',
-  'autocomplete',
-  'aria-label',
-  'aria-labelledby',
-  'aria-describedby',
-  'aria-expanded',
-  'aria-controls',
-  'aria-activedescendant',
-  'aria-autocomplete',
-  'aria-disabled',
-  'aria-required',
-  'aria-invalid',
-])
-
 function inputAttrs(): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(attrs).filter(([key]) => !controlledAttrs.has(key)))
+  return pickTypeaheadInputAttrs(attrs)
 }
 
 /** dialog 角色的菜单只能由 `open()` 打开，输入和聚焦都不开结果列表。 */
 const isDialogMenu = computed(() => props.menu?.role === 'dialog')
 
+/** 打开时的查询：挂载时读一次，输入框拿着它等第一次打开。 */
+const openingQuery = useOpeningQuery(props.modelValue != null)
 const menu = useTypeaheadMenu<T>({
   source: () => props.searchSource,
+  openingQuery,
   debounceMs: () => props.debounceMs,
   showOnFocus: () => showsEntriesOnFocus.value,
   minQueryLength: () => props.minQueryLength,
@@ -200,6 +176,7 @@ const showToken = computed(() => hasChrome && selected.value != null && !editing
 const resolvedTabIndex = computed(() => props.inputTabIndex ?? (showToken.value ? -1 : undefined))
 
 onMounted(() => {
+  placeCaretAtEnd(inputRef.value, openingQuery)
   if (props.hasAutoFocus)
     inputRef.value?.focus()
 })
@@ -289,7 +266,7 @@ function onFocus(): void {
     startEdit()
     return
   }
-  if (showsEntriesOnFocus.value)
+  if (showsEntriesOnFocus.value || menu.holdsOpeningQuery())
     menu.open()
 }
 

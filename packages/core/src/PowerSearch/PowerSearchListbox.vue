@@ -6,6 +6,7 @@ import type { PowerSearchItem } from './types.js'
 import { nextTick, useTemplateRef, watch } from 'vue'
 import Icon from '../Icon/Icon.vue'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
+import Spinner from '../Spinner/Spinner.vue'
 import { scrollOptionIntoView } from '../Typeahead/useAnchoredListbox.js'
 import { powerSearchGroupLabel, powerSearchItemIcon } from './menuPresentation.js'
 import '../../styles/layer.css'
@@ -19,6 +20,8 @@ const props = defineProps<{
   activeIndex: number
   label: string
   emptyText: string
+  /** 还在等搜索源、手里还没有行：转圈，不说「没有结果」。 */
+  isLoading?: boolean
   placement: string
   menuStyle: CSSProperties
   lookup: PowerSearchLookup
@@ -60,7 +63,10 @@ defineExpose({ element: listboxRef })
       tabindex="-1"
     >
       <div class="astryx-typeahead-menu" role="presentation">
-        <div v-if="entries.length === 0" class="astryx-typeahead-state">
+        <div v-if="entries.length === 0 && isLoading" class="astryx-typeahead-state" aria-hidden="true">
+          <Spinner size="sm" />
+        </div>
+        <div v-else-if="entries.length === 0" class="astryx-typeahead-state">
           {{ emptyText }}
         </div>
         <div v-else class="astryx-typeahead-options" role="presentation">

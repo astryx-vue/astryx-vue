@@ -1,7 +1,10 @@
+import type { SearchSource } from '../composables/useAsyncSource.js'
 import type { PowerSearchMessages } from '../locale/messages/power-search.js'
 import type { PowerSearchLookup } from './config.js'
 import type { FilterValue, PowerSearchItem, PowerSearchOperator } from './types.js'
+import type { ValueOnlyPending } from './valueOnlyMatches.js'
 import { resolveOperatorLabel } from './operators.js'
+import { hasValueOnlyOptIn, withValueOnlyMatches } from './valueOnlyMatches.js'
 
 const MAX_BROWSE_ITEMS = 1000
 
@@ -70,9 +73,17 @@ export function searchPowerSearchFields(
   messages: PowerSearchMessages,
   maxTypedResults: number,
 ): PowerSearchItem[] {
+  return query.trim() === '' ? browseItems(lookup) : typedRows(lookup, query, messages, maxTypedResults).rows
+}
+
+/** 打字查询的行（字段、字段加运算符、字段前缀的值、内容搜索），以及内容搜索那一行在不在。 */
+function typedRows(
+  lookup: PowerSearchLookup,
+  query: string,
+  messages: PowerSearchMessages,
+  maxTypedResults: number,
+): { rows: PowerSearchItem[], hasContentSearchRow: boolean } {
   const trimmed = query.trim()
-  if (trimmed === '')
-    return browseItems(lookup)
 
   const lower = trimmed.toLowerCase()
   const results: PowerSearchItem[] = []
@@ -159,6 +170,7 @@ export function searchPowerSearchFields(
     }
   }
 
+  let hasContentSearchRow = false
   const contentKey = lookup.config.contentSearchFieldKey
   const exact = lookup.getVisibleFields().some(field =>
     field.label.toLowerCase() === lower
@@ -168,6 +180,7 @@ export function searchPowerSearchFields(
     const field = lookup.getField(contentKey)
     const operator = lookup.getDefaultOperator(contentKey)
     if (field && operator) {
+      hasContentSearchRow = true
       results.unshift({
         id: `__content_search__:${trimmed}`,
         label: `"${trimmed}"`,
@@ -180,5 +193,39 @@ export function searchPowerSearchFields(
     }
   }
 
-  return results.slice(0, maxTypedResults)
+  return { rows: results.slice(0, maxTypedResults), hasContentSearchRow }
+}
+
+export interface PowerSearchSourceOptions {
+  lookup: () => PowerSearchLookup
+  messages: () => PowerSearchMessages
+  /** 打字查询的行最多几条；只按值匹配的行不算在内。 */
+  maxTypedResults: () => number
+  /** 每个运算符的搜索源最多加几行：和它的值编辑器列的一样多。 */
+  maxSourceItems: () => number
+}
+
+/**
+ * PowerSearch 联想和底部弹层内容搜索共用的数据源：打字查询的行后面接选择加入的运算符的只按值匹配。
+ * 要等搜索源时先经 `context.update` 显示已有的行，新的查询或 `cancel` 取消还在等的那次。
+ */
+export function createPowerSearchSource(options: PowerSearchSourceOptions): SearchSource<PowerSearchItem> {
+  const pending: ValueOnlyPending = { query: null }
+  return {
+    search(query, _signal, context) {
+      const lookup = options.lookup()
+      if (query.trim() === '')
+        return browseItems(lookup)
+      const messages = options.messages()
+      const { rows, hasContentSearchRow } = typedRows(lookup, query, messages, options.maxTypedResults())
+      if (!hasValueOnlyOptIn(lookup))
+        return rows
+      return withValueOnlyMatches({ lookup, query, messages, typedRows: rows, hasContentSearchRow, maxSourceItems: options.maxSourceItems(), context, pending })
+    },
+    cancel() {
+      const request = pending.query
+      pending.query = null
+      request?.cancel()
+    },
+  }
 }

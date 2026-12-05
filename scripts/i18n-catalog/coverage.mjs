@@ -30,11 +30,6 @@ export const UNPORTED_KEYS = {
     'triggerLabel',
     'rangeValue',
   ], 'DateRangeInput 触发器名称和所选区间的目录化归日期控件的同步任务（上游 35bda7f8f 的 DateRangeInput 部分）'),
-  ...keys('@astryx.powersearch.valueOnlyMatch.', [
-    'text',
-    'value',
-    'more',
-  ], 'PowerSearch 的「只按值匹配」联想（上游 9064cbb97）还没移植'),
   ...keys('@astryx.dateInput.', [
     'nonexistentDate',
     'outOfRangeDate',
