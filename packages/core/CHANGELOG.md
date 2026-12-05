@@ -1,5 +1,11 @@
 # @astryx-vue/core
 
+## 0.51.4
+
+### Patch Changes
+
+- [#745](https://github.com/astryx-vue/astryx-vue/pull/745) [`c21238e`](https://github.com/astryx-vue/astryx-vue/commit/c21238e767ac3f676d3e74ff8c24a02bf16b74ac) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - useKeyboardHint 的方向键提示改到当前项下方、起始边对齐，放不下时挪回视口并留出浮层空隙，和上游一致（原来在上方居中）。
+
 ## 0.51.3
 
 ### Patch Changes

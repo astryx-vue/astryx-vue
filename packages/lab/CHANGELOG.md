@@ -1,5 +1,13 @@
 # @astryx-vue/lab
 
+## 0.23.1
+
+### Patch Changes
+
+- [#746](https://github.com/astryx-vue/astryx-vue/pull/746) [`8a3cc79`](https://github.com/astryx-vue/astryx-vue/commit/8a3cc798da9104d4b5f203dee8ccff3378038af3) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Comments 的评论头部变窄时，标为已解决或重新打开、添加回应、回复、复制链接会从末尾开始收进更多菜单；标为已解决或重新打开之后（包括从更多菜单里选的），焦点留在评论头部：交给替换上来的按钮，放不下时交给更多菜单按钮。
+- Updated dependencies [[`c21238e`](https://github.com/astryx-vue/astryx-vue/commit/c21238e767ac3f676d3e74ff8c24a02bf16b74ac)]:
+  - @astryx-vue/core@0.51.4
+
 ## 0.23.0
 
 ### Minor Changes
