@@ -92,11 +92,15 @@ export class SegmentedSelectionMotion {
     this.lens = new SegmentedLens({ now: clock, onMotion: handle => this.trackHandle(handle) })
   }
 
-  /** Attaches the radiogroup and its two layers, and lays the lens on the selection. */
+  /**
+   * Attaches the radiogroup and its two layers. Nothing is measured here: a
+   * read at mount forces a layout for every control on the page. The lens
+   * lands on the selection at the resize observer's first report (resized),
+   * and until then the selected segment paints its own surface.
+   */
   attach(track: HTMLElement, lens: HTMLElement, leaving: HTMLElement): void {
     this.track = track
     this.lens.attach(lens, leaving)
-    this.settle()
   }
 
   detach(): void {

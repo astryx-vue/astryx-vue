@@ -21,6 +21,7 @@ export const formsUpstreamMap: UpstreamMapPart = {
   '@astryx.slider.minimumThumb': [{ path: 'slider.minimumThumb' }],
   '@astryx.slider.maximumThumb': [{ path: 'slider.maximumThumb' }],
   '@astryx.slider.required': [{ path: 'slider.required' }],
+  '@astryx.slider.rangeValue': [{ path: 'slider.rangeValue', args: ['start', 'end'] }],
   '@astryx.inputClearButton.tooltip': [
     { path: 'input.tooltip' },
     { path: 'fileInput.clear' },
