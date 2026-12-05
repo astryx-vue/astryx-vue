@@ -35,7 +35,12 @@ vi.mock('../motion/layout/index.js', async (importOriginal) => {
 })
 
 const ROW_PX = 40
-const handle = layout.createAnimatedLayout(() => null)
+// 和 useAnimatedLayout 一样，句柄带着 List 要用的布局动效函数（这里是上面换掉的那几个）。
+const handle = layout.createAnimatedLayout(() => null, {
+  reportLayoutChange: layout.reportLayoutChange,
+  playLayoutChange: layout.playLayoutChange,
+  holdLayoutExit: layout.holdLayoutExit,
+})
 
 /** happy-dom 不排版：每行的盒子按它在列表里的位置给出，一行 40px。 */
 function stubRowBoxes(): void {
@@ -165,6 +170,14 @@ describe('a list with an animatedLayout handle', () => {
 
   it('reports nothing without a handle', async () => {
     const { state, labels } = mountList(ABC, { animatedLayout: undefined })
+    state.rows = [ABC[0]!, ABC[2]!]
+    await nextTick()
+    expect(layout.reportLayoutChange).not.toHaveBeenCalled()
+    expect(labels()).toEqual(['Alpha', 'Gamma'])
+  })
+
+  it('reports nothing with a handle made without the list\'s layout calls', async () => {
+    const { state, labels } = mountList(ABC, { animatedLayout: layout.createAnimatedLayout(() => null) })
     state.rows = [ABC[0]!, ABC[2]!]
     await nextTick()
     expect(layout.reportLayoutChange).not.toHaveBeenCalled()

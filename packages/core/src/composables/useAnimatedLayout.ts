@@ -1,7 +1,7 @@
 import type { ComponentPublicInstance, MaybeRefOrGetter } from 'vue'
 import type { AnimatedLayout } from '../motion/layout'
 import { toValue } from 'vue'
-import { createAnimatedLayout } from '../motion/layout'
+import { createAnimatedLayout, holdLayoutExit, playLayoutChange, reportLayoutChange } from '../motion/layout'
 
 export type { AnimatedLayout } from '../motion/layout'
 
@@ -49,5 +49,6 @@ function elementOf(value: Element | ComponentPublicInstance | null | undefined):
  * ```
  */
 export function useAnimatedLayout({ containerRef }: UseAnimatedLayoutOptions): AnimatedLayout {
-  return createAnimatedLayout(() => elementOf(toValue(containerRef)))
+  // 句柄带着 List 要用的布局动效函数，没给句柄的 List 就不加载它们。
+  return createAnimatedLayout(() => elementOf(toValue(containerRef)), { reportLayoutChange, playLayoutChange, holdLayoutExit })
 }
