@@ -1,5 +1,16 @@
 # @astryx-vue/lab
 
+## 0.22.0
+
+### Minor Changes
+
+- [#741](https://github.com/astryx-vue/astryx-vue/pull/741) [`e1223eb`](https://github.com/astryx-vue/astryx-vue/commit/e1223ebf0e5901127d343d693ec5a90efb9d46a5) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 移除 `@astryx-vue/lab` 里已弃用的 `InfoTip`、`InfoTipProps`、`InfoTipSize` 转出口，请改从 `@astryx-vue/core`（或 `@astryx-vue/core/InfoTip`）导入；组件本身不变。
+
+### Patch Changes
+
+- Updated dependencies [[`e1223eb`](https://github.com/astryx-vue/astryx-vue/commit/e1223ebf0e5901127d343d693ec5a90efb9d46a5), [`e1223eb`](https://github.com/astryx-vue/astryx-vue/commit/e1223ebf0e5901127d343d693ec5a90efb9d46a5)]:
+  - @astryx-vue/core@0.51.2
+
 ## 0.21.3
 
 ### Patch Changes

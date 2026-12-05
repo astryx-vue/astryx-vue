@@ -1,5 +1,13 @@
 # @astryx-vue/core
 
+## 0.51.2
+
+### Patch Changes
+
+- [#741](https://github.com/astryx-vue/astryx-vue/pull/741) [`e1223eb`](https://github.com/astryx-vue/astryx-vue/commit/e1223ebf0e5901127d343d693ec5a90efb9d46a5) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Spinner 的 `aria-label` 或字符串 `label` 为空串或只含空白时视为没给：名称依次取有文字的 `aria-label`、有文字的 `label`，最后是当前语言的「加载中」，不再出现没有名字的加载圈；空的 `label` 仍渲染带标签的布局。
+
+- [#741](https://github.com/astryx-vue/astryx-vue/pull/741) [`e1223eb`](https://github.com/astryx-vue/astryx-vue/commit/e1223ebf0e5901127d343d693ec5a90efb9d46a5) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Text、Heading 的多行截断（`maxLines` 大于 1）和 `useTruncation` 改为按行的垂直中心判断：所有行都放得下时，行内子元素上下相等（或相差不到一行）的内边距，比如加大了点击区的链接，不再被当成截断，也就不再弹出显示全文的提示。Lightbox 的说明文字和 Lab 的 LineClamp 用同一个测量，一并生效。
+
 ## 0.51.1
 
 ### Patch Changes

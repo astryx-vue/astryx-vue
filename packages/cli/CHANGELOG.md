@@ -1,5 +1,11 @@
 # @astryx-vue/cli
 
+## 0.9.41
+
+### Patch Changes
+
+- [#741](https://github.com/astryx-vue/astryx-vue/pull/741) [`e1223eb`](https://github.com/astryx-vue/astryx-vue/commit/e1223ebf0e5901127d343d693ec5a90efb9d46a5) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Text、Heading 的多行截断（`maxLines` 大于 1）和 `useTruncation` 改为按行的垂直中心判断：所有行都放得下时，行内子元素上下相等（或相差不到一行）的内边距，比如加大了点击区的链接，不再被当成截断，也就不再弹出显示全文的提示。Lightbox 的说明文字和 Lab 的 LineClamp 用同一个测量，一并生效。
+
 ## 0.9.40
 
 ### Patch Changes
