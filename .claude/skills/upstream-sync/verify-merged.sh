@@ -11,7 +11,7 @@ wt=$root/.claude/worktrees/verify-tmp
 cd "$wt"
 git fetch -q origin
 git checkout -q -B verify-tmp-br origin/$br
-if ! git merge -q --no-edit origin/main >/tmp/vm-merge.log 2>&1; then echo "MERGE CONFLICT"; git diff --name-only --diff-filter=U; exit 2; fi
+if ! git merge -q --no-edit origin/main >/tmp/vm-merge.log 2>&1; then echo "MERGE CONFLICT"; git diff --name-only --diff-filter=U; git merge --abort; git checkout -q -f --detach origin/main; exit 2; fi
 pnpm install --frozen-lockfile >/dev/null 2>&1
 pnpm check:packages >/tmp/vm-check.log 2>&1; echo check=$?
 pnpm typecheck >/tmp/vm-tc.log 2>&1; echo tc=$?
