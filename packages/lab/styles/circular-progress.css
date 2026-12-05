@@ -200,6 +200,11 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-circular-progress__svg--indeterminate {
+    animation-duration: calc(3s * 100);
+  }
+
   @keyframes astryx-circular-progress-rotate {
     from {
       transform: rotate(0deg);

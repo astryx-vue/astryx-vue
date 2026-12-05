@@ -342,6 +342,11 @@
         animation-duration: min(var(--astryx-duration-exit, 175ms), 200ms);
       }
     }
+
+    /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+    :where([data-astryx-reduced-motion]) .astryx-item[data-astryx-press='fading']:not([data-disabled='true'])::before {
+      animation-duration: min(var(--astryx-duration-exit, 175ms), 200ms);
+    }
   }
 
   /*

@@ -152,4 +152,9 @@
       animation-duration: calc(3s * 100);
     }
   }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-spinner__rotor {
+    animation-duration: calc(3s * 100);
+  }
 }

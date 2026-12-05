@@ -38,6 +38,14 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  @media (not (pointer: coarse)) {
+    :where([data-astryx-reduced-motion]) .astryx-keyboard-hint-enter-active,
+    :where([data-astryx-reduced-motion]) .astryx-keyboard-hint-leave-active {
+      transition-duration: 0s;
+    }
+  }
+
   .astryx-keyboard-hint__keys {
     display: inline-flex;
     align-items: center;

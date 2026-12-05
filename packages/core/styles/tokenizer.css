@@ -236,6 +236,11 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-tokenizer-control {
+    transition: none;
+  }
+
   /*
    * InputGroup 里的 Tokenizer：整行由组定高、画边框和焦点，Tokenizer 只留内容。
    * 一行放不下就横向滚动，不换行，否则第二行会溢出组的边框；

@@ -145,8 +145,23 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-hover-card-enter-active[data-placement],
+  :where([data-astryx-reduced-motion]) .astryx-hover-card-leave-active[data-placement] {
+    animation: none;
+  }
+
   @media (prefers-reduced-motion: reduce) and (pointer: coarse) {
     .astryx-hover-card-enter-active[data-placement] {
+      animation-name: astryx-layer-fade-in;
+      animation-duration: var(--_astryx-reduced-motion-fade-duration, 200ms);
+      animation-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1));
+    }
+  }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  @media (pointer: coarse) {
+    :where([data-astryx-reduced-motion]) .astryx-hover-card-enter-active[data-placement] {
       animation-name: astryx-layer-fade-in;
       animation-duration: var(--_astryx-reduced-motion-fade-duration, 200ms);
       animation-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1));

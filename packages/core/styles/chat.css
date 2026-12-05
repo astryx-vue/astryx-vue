@@ -1409,9 +1409,28 @@
     }
   }
 
-  /* 主题对所有人减少动效时，会位移的部分（滚动按钮、工具调用箭头、听写音量条）直接落位。 */
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-chat-metadata__status[data-status='sending'],
+  :where([data-astryx-reduced-motion]) .astryx-chat-reasoning__label[data-streaming],
+  :where([data-astryx-reduced-motion]) .astryx-chat-typing__dot {
+    animation: none;
+  }
+  :where([data-astryx-reduced-motion]) .astryx-chat-reasoning__label[data-streaming] {
+    color: var(--astryx-chat-foreground-secondary, var(--astryx-color-text-secondary));
+    background: none;
+  }
+
+  /* 主题对所有人减少动效时，过渡同样直接落位：滚动按钮、工具调用箭头、展开面板、抽屉和听写音量条。 */
   :where([data-astryx-reduced-motion]) .astryx-chat-scroll-button__pill,
   :where([data-astryx-reduced-motion]) .astryx-chat-tool-calls__chevron,
+  :where([data-astryx-reduced-motion]) .astryx-chat-tool-calls__panel,
+  :where([data-astryx-reduced-motion]) .astryx-chat-reasoning__panel,
+  :where([data-astryx-reduced-motion]) .astryx-chat-composer__body,
+  :where([data-astryx-reduced-motion]) .astryx-chat-drawer__summary,
+  :where([data-astryx-reduced-motion]) .astryx-chat-drawer__handle,
+  :where([data-astryx-reduced-motion]) .astryx-chat-drawer__label,
+  :where([data-astryx-reduced-motion]) .astryx-chat-drawer__grid,
+  :where([data-astryx-reduced-motion]) .astryx-chat-drawer__content,
   :where([data-astryx-reduced-motion]) .astryx-chat-dictation__bar {
     transition: none;
   }

@@ -25,4 +25,10 @@
       transition: none;
     }
   }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .os-scrollbar.os-theme-astryx,
+  :where([data-astryx-reduced-motion]) .os-scrollbar.os-theme-astryx .os-scrollbar-handle {
+    transition: none;
+  }
 }

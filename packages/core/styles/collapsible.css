@@ -198,6 +198,11 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-collapsible-content {
+    transition-duration: 0.01ms;
+  }
+
   /* 主题对所有人减少动效时箭头的旋转同样立刻落定。 */
   :where([data-astryx-reduced-motion]) .astryx-collapsible-chevron {
     transition: none;

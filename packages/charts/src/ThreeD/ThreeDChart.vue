@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ThreeDChartProps, ThreeDContext } from './types.js'
-import { useMediaQuery } from '@astryx-vue/core'
+import { useReducesMotion } from '@astryx-vue/core/internal/touch'
 import { computed, onMounted, onScopeDispose, provide, ref, watch } from 'vue'
 import { useChartMessages } from '../messages.js'
 import { threeDContextKey } from './context.js'
@@ -36,7 +36,7 @@ const hovered = ref(false)
 const focused = ref(false)
 const dragging = ref(false)
 const dragStart = ref<{ x: number, y: number, azimuth: number, elevation: number } | null>(null)
-const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+const prefersReducedMotion = useReducesMotion()
 const t = useChartMessages()
 
 onMounted(() => {

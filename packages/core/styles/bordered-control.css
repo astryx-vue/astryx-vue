@@ -72,6 +72,11 @@
     }
   }
 
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-bordered-control {
+    transition: none;
+  }
+
   @media (forced-colors: active) {
     .astryx-bordered-control {
       border-color: ButtonText;

@@ -1,3 +1,4 @@
+import { reducesMotion } from '../../motion/reducedMotionMark.js'
 import { PRESS_FADE_MS } from './pressGesture.js'
 import { PRESSABLE_ATTRIBUTE } from './pressSurface.js'
 
@@ -17,12 +18,6 @@ function parseTimeMs(value: string): number | null {
 
 /** 减少动态效果时，抬手淡出最多这么长，和样式里的上限一致。 */
 export const PRESS_FADE_REDUCED_MAX_MS = 200
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined'
-    && typeof window.matchMedia === 'function'
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
 
 /**
  * 自定义属性读出来是原文，`calc(100ms + 75ms)` 这类写法不是纯时间。
@@ -58,7 +53,7 @@ export function pressFadeMs(element: HTMLElement): number {
     return PRESS_FADE_MS
   const ms = resolveTimeMs(element, getComputedStyle(element).getPropertyValue('--astryx-duration-exit'))
   const exit = ms != null && ms >= 0 ? ms : PRESS_FADE_MS
-  return prefersReducedMotion() ? Math.min(exit, PRESS_FADE_REDUCED_MAX_MS) : exit
+  return reducesMotion(element) ? Math.min(exit, PRESS_FADE_REDUCED_MAX_MS) : exit
 }
 
 /**
