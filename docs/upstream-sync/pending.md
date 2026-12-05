@@ -102,8 +102,9 @@
 
 ### v0.7.19
 
-- [ ] [`4bf6867d4`](https://github.com/meta/astryx/commit/4bf6867d4) fix(Comments): after a focused Mark as resolved or Reopen, or one picked from the more menu, focus stays in the comment's header in a narrow comment (#14251)
+- [x] [`4bf6867d4`](https://github.com/meta/astryx/commit/4bf6867d4) fix(Comments): after a focused Mark as resolved or Reopen, or one picked from the more menu, focus stays in the comment's header in a narrow comment (#14251)
   - 暂缓：Vue CommentActions 头部未接 OverflowList，窄评论不会把操作收进更多菜单，缺头部溢出收起设施，届时接 getFallbackTarget
+  - 已移植：[#746](https://github.com/astryx-vue/astryx-vue/pull/746)。Comments 头部操作接上 core OverflowList 从末尾收进更多菜单，标为已解决/重新打开（含从菜单选中）后焦点用 getFallbackTarget 留在头部，补测试和中英文档
 - [x] [`5a502128e`](https://github.com/meta/astryx/commit/5a502128e) refactor(Comments): Core's focus-swap hook takes a fallback target, and Comments drops its own hand-offs (#14285)
   - 已移植：[#741](https://github.com/astryx-vue/astryx-vue/pull/741)。core 内部 useFocusAcrossSwap 增加 getFallbackTarget 后备目标并补单测；Vue Comments 本无自建焦点交接可删
 
