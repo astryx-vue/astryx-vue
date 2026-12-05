@@ -52,7 +52,7 @@ watch(showUpload, (isUploading) => {
 const showPlaceholder = computed(() => (!props.isLoading && !hasSrc.value) || Boolean(hasError.value))
 const accessibleName = computed(() => {
   if (props.label && props.alt)
-    return `${props.label} — ${props.alt}`
+    return messages.value.thumbnail.nameWithAlt(props.label, props.alt)
   return props.label ?? props.alt ?? messages.value.thumbnail.fallbackName
 })
 

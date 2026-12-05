@@ -244,7 +244,10 @@ function onPost(): void {
 }
 
 function onRootClick(event: MouseEvent): void {
-  event.stopPropagation()
+  // 线程里的编写框留住点击：按在回复框空白处的点击不然会传到线程上把它收起。
+  // 线程外的编写框让点击照常冒泡。调用方的 click 监听经 $attrs 先跑。
+  if (props.context.kind !== 'comment')
+    event.stopPropagation()
   const target = event.target
   if (!(target instanceof Element))
     return

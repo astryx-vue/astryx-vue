@@ -14,7 +14,7 @@ The fields of a `SelectorOption` object. These are data, not attributes: they go
 <tr><td><code>value</code></td><td><code>string | number</code></td><td>—</td><td>The value the selector reports when this option is chosen. Required, and unique inside one list.</td></tr>
 <tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>Primary text of the row, and its accessible name. Required.</td></tr>
 <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>Secondary text under the label. Its own line, smaller and quieter than the label.</td></tr>
-<tr><td><code>icon</code></td><td><code>string</code></td><td>—</td><td>Icon drawn before the label, given as a CSS icon class such as <code>i-carbon-user</code>.</td></tr>
+<tr><td><code>icon</code></td><td><code>string | Component</code></td><td>—</td><td>Icon drawn before the label: a built-in meaning such as <code>'search'</code>, a CSS icon class such as <code>i-carbon-user</code>, or an icon component.</td></tr>
 <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Keeps the option in the list but stops it from being chosen. The arrows skip it.</td></tr>
 </tbody></table>
 </div>

@@ -71,6 +71,7 @@ export type IconName
     | 'stop'
     | 'microphone'
     | 'image'
+    | 'drag'
 
 /**
  * A key owned by one component or library, written `<owner>:<role>`, such as
@@ -91,8 +92,12 @@ export type NamespacedIconName = `${string}:${string}`
  * `defaultSemanticIcons` is one. A theme's `icons` only lists the names it
  * changes, so it is a partial map; a registry that claims to be complete must
  * draw every shared name, including `upload`.
+ *
+ * `drag` is the one name a complete registry may still omit: requiring it
+ * would break registries written before it existed. An omitted `drag` keeps
+ * the default drawing.
  */
-export type IconRegistry = Readonly<Record<IconName, string>>
+export type IconRegistry = Readonly<Record<Exclude<IconName, 'drag'>, string> & Partial<Record<'drag', string>>>
 
 /**
  * A built-in name, a namespaced component key, or any other string.

@@ -20,10 +20,10 @@ export const forecast = [
 ]
 
 export const experiments = [
-  { group: 'A', mean: 42, lower95: 36, upper95: 49 },
-  { group: 'B', mean: 55, lower95: 50, upper95: 61 },
-  { group: 'C', mean: 48, lower95: 38, upper95: 58 },
-  { group: 'D', mean: 61, lower95: 57, upper95: 66 },
+  { group: 'A', control: 42, controlLo: 36, controlHi: 49, test: 47, testLo: 42, testHi: 53 },
+  { group: 'B', control: 55, controlLo: 50, controlHi: 61, test: 58, testLo: 51, testHi: 64 },
+  { group: 'C', control: 48, controlLo: 38, controlHi: 58, test: 54, testLo: 47, testHi: 60 },
+  { group: 'D', control: 61, controlLo: 57, controlHi: 66, test: 63, testLo: 59, testHi: 68 },
 ]
 
 export const prices = [
@@ -35,10 +35,10 @@ export const prices = [
 ]
 
 export const samples = [
-  { size: 10, score: 31, other: 22 },
-  { size: 20, score: 44, other: 35 },
-  { size: 30, score: 38, other: 41 },
-  { size: 40, score: 57, other: 36 },
-  { size: 50, score: 52, other: 49 },
-  { size: 60, score: 69, other: 58 },
+  { size: 10, score: 31, other: 22, scoreTrend: 31.9 },
+  { size: 20, score: 44, other: 35, scoreTrend: 38.5 },
+  { size: 30, score: 38, other: 41, scoreTrend: 45.2 },
+  { size: 40, score: 57, other: 36, scoreTrend: 51.8 },
+  { size: 50, score: 52, other: 49, scoreTrend: 58.5 },
+  { size: 60, score: 69, other: 58, scoreTrend: 65.1 },
 ]

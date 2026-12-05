@@ -142,7 +142,7 @@ describe('stepper', () => {
         <Stepper :active-step="active" :on-step-click="(index) => { active = index }">
           <Step :step="0" label="Cart" />
           <Step :step="1" label="Shipping" />
-          <Step :step="2" label="Payment" />
+          <Step :step="2" label="Payment" description="Card declined" status="error" />
           <Step :step="3" label="Review" />
           <Step :step="4" label="Confirm" />
         </Stepper>
@@ -151,6 +151,14 @@ describe('stepper', () => {
     await wrapper.vm.$nextTick()
     expect(wrapper.get('.astryx-stepper-root').attributes('data-collapsed')).toBe('true')
     expect(wrapper.get('.astryx-stepper-summary').text()).toContain('Payment')
+    // 摘要里重画的标签和说明带着和步骤里一样的主题挂点属性，主题写给 step-label、step-description 的规则也落在这里。
+    const summaryLabel = wrapper.get('.astryx-stepper-summary .astryx-step-label')
+    expect(summaryLabel.attributes('data-progress')).toBe('in-progress')
+    expect(summaryLabel.attributes('data-status')).toBe('error')
+    const summaryDescription = wrapper.get('.astryx-stepper-summary .astryx-step-description')
+    expect(summaryDescription.text()).toBe('Card declined')
+    expect(summaryDescription.attributes('data-progress')).toBe('in-progress')
+    expect(summaryDescription.attributes('data-status')).toBe('error')
     expect(wrapper.find('[aria-label="Previous step"]').exists()).toBe(true)
     expect(wrapper.find('[aria-label="Next step"]').exists()).toBe(true)
     vi.unstubAllGlobals()

@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import type { TargetRect, TourEmits, TourProps } from './types.js'
 import type { TourFlow } from './useTourFlow.js'
-import { Button, Heading, HStack, IconButton, Text, useAnnounce, useDismiss, useLayer, useResolvedLayerTeleport, VStack } from '@astryx-vue/core'
+import { Button, Heading, HStack, IconButton, Text, tourMessages, useAnnounce, useComponentMessages, useDismiss, useLayer, useResolvedLayerTeleport, VStack } from '@astryx-vue/core'
 import { computed, defineComponent, nextTick, onBeforeUnmount, shallowRef, useId, watch } from 'vue'
 import TourHighlight from './TourHighlight.vue'
-import { useTourText } from './tourText.js'
 import { useTourFlow } from './useTourFlow.js'
 import '../../styles/tour.css'
 
@@ -25,7 +24,9 @@ const props = withDefaults(defineProps<TourProps>(), {
 })
 const emit = defineEmits<TourEmits>()
 
-const text = useTourText()
+const messages = useComponentMessages({ tour: tourMessages })
+/** 按钮和进度的内置文字，跟着 provider 的语言。 */
+const text = computed(() => messages.value.tour)
 const announce = useAnnounce()
 const uid = useId()
 const titleId = `astryx-tour-title-${uid}`

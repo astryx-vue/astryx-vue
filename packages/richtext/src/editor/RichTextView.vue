@@ -118,12 +118,26 @@ watch(() => props.value, (next) => {
     void nextTick(attach)
     return
   }
-  instance.setEditorState(instance.parseEditorState(next))
+  // 合法的 JSON 也可能用了没注册的节点类型，解析时才抛出：和首个值一样显示 `errorFallback` 并报告。
+  try {
+    instance.setEditorState(instance.parseEditorState(next))
+  }
+  catch (error) {
+    attached.value = null
+    dispose()
+    editor.value = null
+    hasError.value = true
+    emit('parseError', error instanceof Error ? error : new Error(String(error)))
+  }
 })
 
 // 插件在 `v-if="attached"` 里，视图出错再恢复时换了编辑器，它们会跟着重新渲染、拿到新的。
 // 提供的是一个 getter：每次问都给当前挂着的那个，不是创建时的那一个。
 provide(editorKey, () => attached.value ?? editor.value)
+
+const rootRef = shallowRef<HTMLDivElement | null>(null)
+/** 模板 ref 上的 `element` 是视图的根元素，显示 `errorFallback` 时也一样。 */
+defineExpose({ element: rootRef })
 
 const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style }))
 const restAttrs = computed(() => {
@@ -133,7 +147,7 @@ const restAttrs = computed(() => {
 </script>
 
 <template>
-  <div class="astryx-richtext-view" v-bind="{ ...restAttrs, ...rootAttrs }">
+  <div ref="rootRef" class="astryx-richtext-view" v-bind="{ ...restAttrs, ...rootAttrs }">
     <slot v-if="hasError" name="errorFallback" />
     <template v-else>
       <!--

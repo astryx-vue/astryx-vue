@@ -107,7 +107,9 @@ const descriptionIdBase = `astryx-item-description-${useId()}`
 const hasDescription = computed(() => slots.description != null || isRenderable(props.description))
 const hasLabel = computed(() => slots.label != null || isRenderable(props.label))
 // 包着这一行的 ListItem 可以给行末加一个子元素（重排手柄），也可以要求标签带 id 好让别人借它命名。
-const { trailing, shownLabelId } = useItemSlotsFromWrapper(`astryx-item-label-${useId()}`, hasLabel)
+const { edgeControl, shownLabelId } = useItemSlotsFromWrapper(`astryx-item-label-${useId()}`, hasLabel)
+const leading = computed(() => (edgeControl.value?.edge === 'start' ? edgeControl.value.render : null))
+const trailing = computed(() => (edgeControl.value?.edge === 'end' ? edgeControl.value.render : null))
 
 const listRow = readLayerScoped(itemListRowKey)
 const isListRow = listRow != null
@@ -312,7 +314,13 @@ function handleContainerClick(event: MouseEvent): void {
     return
   }
 
+  // 往上一直查到行外：在链接或按钮里的行不响应，只读的原生输入框也算控件。
   if (target instanceof HTMLElement && target.closest(NATIVE_CONTROL_SELECTOR) != null)
+    return
+
+  // 不在行里的目标（行外挂出去的内容）和带角色的控件（tab、switch、menuitem、checkbox、option……）的点击归它们自己。
+  const row = event.currentTarget as HTMLElement
+  if (target instanceof Element && (!row.contains(target) || (target !== row && hasInteractiveAncestor(target, row))))
     return
 
   if (target instanceof Element && isInControlLabel(target, event.currentTarget as Element))
@@ -446,6 +454,7 @@ defineExpose({ element, focus, blur })
     />
     <slot name="marker" />
     <MarkerCell>
+      <component :is="leading" v-if="leading" />
       <span v-if="$slots.startContent" class="astryx-item__start">
         <slot name="startContent" />
       </span>

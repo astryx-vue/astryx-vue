@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { MediaTimelineMarker } from './types.js'
-import { defineAsyncComponent, defineComponent, useTemplateRef } from 'vue'
+import { defineAsyncComponent, defineComponent, onBeforeUnmount, useTemplateRef } from 'vue'
 import { MARKER_CONTENT_ATTRIBUTE } from './context.js'
 
 /**
@@ -36,6 +36,19 @@ const MarkerContent = defineComponent({
   setup: () => () => props.marker.content?.(),
 })
 const contentAttrs = { [MARKER_CONTENT_ATTRIBUTE]: '' }
+
+let isOpen = false
+function onOpenChange(next: boolean): void {
+  isOpen = next
+  emit('openChange', next)
+}
+// 气泡开着时标记被移除，也报告一次关闭，免得它那一层一直让控件留着。
+onBeforeUnmount(() => {
+  if (isOpen) {
+    isOpen = false
+    emit('openChange', false)
+  }
+})
 </script>
 
 <template>
@@ -57,7 +70,7 @@ const contentAttrs = { [MARKER_CONTENT_ATTRIBUTE]: '' }
       alignment="center"
       :width="MARKER_POPOVER_WIDTH"
       :padding="0"
-      @open-change="(isOpen: boolean) => emit('openChange', isOpen)"
+      @open-change="onOpenChange"
     >
       <template #content>
         <div class="astryx-media-timeline__marker-content" v-bind="contentAttrs">

@@ -1,6 +1,6 @@
 import type { ComputedRef, MaybeRefOrGetter } from 'vue'
 import { computed, ref, toValue, watch } from 'vue'
-import { useMediaQuery } from './useMediaQuery.js'
+import { useReducesMotion } from './internal/useReducesMotion.js'
 
 export type StreamingTextSpeed = 'natural' | 'fast' | 'instant'
 
@@ -69,7 +69,8 @@ export function snapToGraphemeBoundary(text: string, offset: number): number {
 
 /**
  * Smooth a burst of streamed text into a steady reveal.
- * While `isStreaming` is false, or the user prefers reduced motion, the full
+ * While `isStreaming` is false, or motion is reduced (the person's setting or a
+ * Theme with `motion.reducedMotion: 'always'`), the full
  * source is returned. The reveal steps by UTF-16 units and then snaps back to
  * a grapheme boundary.
  */
@@ -79,7 +80,7 @@ export function useStreamingText(
   options?: MaybeRefOrGetter<UseStreamingTextOptions>,
 ): ComputedRef<string> {
   const displayedLen = ref(0)
-  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const prefersReducedMotion = useReducesMotion()
   const target = computed(() => toValue(targetText))
   const streaming = computed(() => toValue(isStreaming))
   const speed = computed<StreamingTextSpeed>(() => toValue(options)?.speed ?? 'natural')

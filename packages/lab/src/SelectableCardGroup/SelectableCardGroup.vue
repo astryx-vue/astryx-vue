@@ -9,7 +9,7 @@ import '../../styles/selectable-card-group.css'
 defineOptions({ name: 'AstryxSelectableCardGroup', inheritAttrs: false })
 
 const props = withDefaults(defineProps<SelectableCardGroupProps>(), {
-  selectionMode: 'single',
+  type: 'single',
   orientation: 'horizontal',
   isLabelHidden: false,
   isDisabled: false,
@@ -23,7 +23,7 @@ const inputId = `astryx-selectable-card-group-${useId()}`
 const descriptionId = `astryx-selectable-card-group-description-${useId()}`
 const generatedName = `astryx-selectable-card-group-name-${useId()}`
 
-const isMultiple = computed(() => props.selectionMode === 'multiple')
+const isMultiple = computed(() => props.type === 'multiple')
 const submitName = computed(() => props.htmlName ?? generatedName)
 
 const labelledBy = computed(() => [labelId, attrs['aria-labelledby']].filter(Boolean).join(' '))
@@ -87,7 +87,7 @@ provide(selectableCardGroupKey, () => context.value)
       :aria-describedby="describedBy"
       :aria-disabled="isDisabled || undefined"
       :data-orientation="orientation"
-      :data-selection-mode="selectionMode"
+      :data-type="type"
     >
       <slot />
     </div>

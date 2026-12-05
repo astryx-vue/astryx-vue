@@ -20,9 +20,11 @@ defineProps<{
   markers?: readonly MediaTimelineMarker[]
 }>()
 
-const { store, isControlsVisible } = useMediaPlayerContext('VideoPlayer')
+const { store, isControlsVisible, isLayerOpen } = useMediaPlayerContext('VideoPlayer')
 // 播完以后控件条留在重播键旁边，时间轴还够得着。
 const isBeforePlayback = computed(() => store.state.value.error == null && !store.state.value.hasStarted)
+// 控件条打开的菜单或标记气泡让它一直画着，和键盘焦点在条里一样：
+// 气泡画在浏览器的顶层，`:focus-within` 到不了那里。
 const element = useTemplateRef<HTMLDivElement>('bar')
 
 defineExpose({ element })
@@ -35,7 +37,7 @@ defineExpose({ element })
       class="astryx-video-player__frosted astryx-video-player__bar"
       dir="ltr"
       :data-visible="isControlsVisible ? 'true' : 'false'"
-      :data-before-playback="isBeforePlayback || undefined"
+      :data-before-playback="(isBeforePlayback && !isLayerOpen) || undefined"
     >
       <MediaPlayButton class="astryx-video-player__control" />
       <MediaTimeSlider :chapters="chapters" :markers="markers" />

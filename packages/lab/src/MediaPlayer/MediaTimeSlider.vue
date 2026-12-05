@@ -25,7 +25,7 @@ import {
 defineOptions({ name: 'AstryxMediaTimeSlider', inheritAttrs: false })
 const props = defineProps<MediaTimeSliderProps>()
 
-const { store, scrubTime, holdControls, wakeControls } = useMediaPlayerContext('MediaTimeSlider')
+const { store, scrubTime, holdControls, holdLayer, wakeControls } = useMediaPlayerContext('MediaTimeSlider')
 const messages = useMediaPlayerMessages()
 const locale = useAstryxLocale()
 const playbackTime = useMediaPlaybackTime()
@@ -231,7 +231,7 @@ function onKeydownCapture(event: KeyboardEvent): void {
         :marker="marker"
         :x="scale.toX(marker.time)"
         @press="store.actions.seek(marker.time)"
-        @open-change="isOpen => holdControls('menu', isOpen)"
+        @open-change="isOpen => holdLayer(`marker-${marker.time}-${marker.label}`, isOpen)"
       />
     </div>
   </div>

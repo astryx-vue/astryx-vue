@@ -14,7 +14,7 @@ import {
   watchPostEffect,
 } from 'vue'
 import { useChart } from '../context.js'
-import { shouldRenderHoverDot } from '../tooltip.js'
+import { hasMultiplePrimarySeries, shouldRenderHoverDot } from '../tooltip.js'
 import { isBandScale, xPixel } from '../utils.js'
 import ChartTooltipContent from './ChartTooltipContent.vue'
 import { useTooltipCard } from './useTooltipCard.js'
@@ -37,7 +37,7 @@ const hasCustomContent = computed(() => slots.content != null)
 
 const chart = useChart()
 
-const { cardRef, cardStyle, isVisible, portalTarget, hoveredIndex, xValue, hasDatum, seriesValues }
+const { cardRef, cardStyle, isVisible, portalTarget, hoveredIndex, xValue, xText, hasDatum, seriesValues }
   = useTooltipCard({
     series: () => props.series,
     placement: () => props.placement,
@@ -73,8 +73,9 @@ function cardBody(): VNodeChild {
     }) as VNodeChild
   }
   return h(ChartTooltipContent, {
-    xValue: xValue.value,
+    xText: xText.value,
     rows: seriesValues.value,
+    labelRows: hasMultiplePrimarySeries(props.series),
   })
 }
 

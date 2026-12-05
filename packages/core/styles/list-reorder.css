@@ -1,22 +1,34 @@
 @layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
 
 /*
- * List 拖动重排（createReorderable）：行末的手柄、列表的插入线、重排模式提示里的按钮。
- * 标记属性由 List/reorder/reorderMarks.ts 写。
+ * List 拖动重排（createReorderable）：行首或行末的手柄、可重排列表和行为手柄留的位置、列表的插入线、
+ * 重排模式提示里的按钮。标记属性由 List/reorder/reorderMarks.ts 写，列表和行的布局属性由
+ * List/reorder/reorderLayout.ts 给出。
  */
 @layer astryx.components {
-  /* 手柄 28px 见方，里面三条 20×2 的横线（::before 加上下两道投影），行距 6px。 */
+  /*
+   * 手柄只有一个握把：主题 `list-reorder-handle` 槽位的图标，框固定 1rem，槽位的尺寸只改图标、
+   * 图标从框的四边均匀溢出。框外一圈看不见的点按范围（::before）伸出 `--_reorder-target-reach`，
+   * 至少 24px 见方；焦点环的外缘就是它的边。粗指针下手指的热区（::after，touch-hit-area.css）朝 44px 长。
+   * 手柄离行的边留出点按范围减去行自己内边距的距离，裁剪的列表不会切掉它的点按范围和焦点环。
+   */
   .astryx-list-reorder-handle {
+    --_reorder-grip: 1rem;
+    --_reorder-target-reach: max(4px, (24px - 1rem) / 2);
+    --_reorder-edge-guard: max(0px, calc(var(--_reorder-target-reach) - var(--astryx-item-inset-inline, 0px)));
+    /* 挂在行内容外面时离内容的距离：握把加点按范围，点按范围止于内容。 */
+    --_reorder-hang: calc(var(--_reorder-grip) + var(--_reorder-target-reach));
+    /* 挂着的手柄内侧的外边距：把行的间距还回去，减去止于内容的点按范围。 */
+    --_reorder-give-back: calc(var(--_reorder-target-reach) - var(--astryx-spacing-2, 8px));
     position: relative;
+    isolation: isolate;
     align-self: center;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-    margin-block: -7px;
-    margin-inline-end: calc(-1 * min(8px, var(--astryx-item-inset-inline, 8px)));
+    inline-size: var(--_reorder-grip);
+    block-size: var(--_reorder-grip);
     padding: 0;
     border: 0;
     border-radius: 4px;
@@ -28,22 +40,28 @@
 
   .astryx-list-reorder-handle::before {
     content: '';
-    display: block;
-    width: 20px;
-    height: 2px;
-    border-radius: 1px;
-    background-color: currentcolor;
-    box-shadow: 0 -6px currentcolor, 0 6px currentcolor;
-    forced-color-adjust: none;
+    position: absolute;
+    inset: calc(-1 * var(--_reorder-target-reach));
+    z-index: -1;
+  }
+
+  /* 按在握把上就是按在手柄上。 */
+  .astryx-list-reorder-handle > * {
     pointer-events: none;
   }
 
   .astryx-list-reorder-handle:focus-visible {
     outline: var(--astryx-focus-outline-width, 2px) var(--astryx-focus-outline-style, solid) var(--astryx-focus-outline-color, currentcolor);
-    outline-offset: calc(-1 * var(--astryx-focus-outline-width, 2px));
+    outline-offset: calc(var(--_reorder-target-reach) - var(--astryx-focus-outline-width, 2px));
   }
 
+  /* 重排模式填满点按范围，像按下的切换按钮；强制颜色下用系统高亮。 */
   .astryx-list-reorder-handle[aria-pressed='true'] {
+    forced-color-adjust: none;
+  }
+
+  .astryx-list-reorder-handle[aria-pressed='true']::before {
+    border-radius: 4px;
     background-color: var(--astryx-color-overlay-pressed, light-dark(#05365919, #ffffff19));
     forced-color-adjust: none;
   }
@@ -57,22 +75,83 @@
     cursor: grabbing;
   }
 
+  /* 在行里占自己的位置：行尾在内容或尾部插槽之后，行首在内容之前，都离行的边留出距离。 */
+  .astryx-list-reorder-handle[data-placement='end']:not([data-hangs]) {
+    margin-inline-end: var(--_reorder-edge-guard);
+  }
+
+  .astryx-list-reorder-handle[data-placement='start']:not([data-hangs]) {
+    margin-inline-start: var(--_reorder-edge-guard);
+  }
+
+  /* 只在悬停或焦点时显示（细指针）时挂在行内容外面，不占宽度，内容不挪；内侧的外边距还回行的间距。 */
+  .astryx-list-reorder-handle[data-placement='start'][data-hangs] {
+    margin-inline-start: calc(-1 * var(--_reorder-hang));
+    margin-inline-end: var(--_reorder-give-back);
+  }
+
+  .astryx-list-reorder-handle[data-placement='end'][data-hangs] {
+    margin-inline-start: var(--_reorder-give-back);
+    margin-inline-end: calc(-1 * var(--_reorder-hang));
+  }
+
+  /*
+   * 一直显示的手柄在尾部插槽外面时自己跟着行变暗（插槽和标签在禁用的行里减半）。
+   * 跟着行显示的手柄在行悬停或含焦点时出现（行是揭示的容器），重排模式里一直显示，藏起时仍可聚焦。
+   */
+  .astryx-list-reorder-handle[data-reveal='always'][aria-disabled='true']:not([data-in-end-slot]) {
+    opacity: 0.5;
+  }
+
+  .astryx-list-reorder-handle[data-reveal='adaptive'] {
+    opacity: var(--_reveal-opacity, 1);
+  }
+
+  .astryx-list-reorder-handle[data-reveal='adaptive'][aria-disabled='true'] {
+    opacity: calc(0.5 * var(--_reveal-opacity, 1));
+  }
+
+  .astryx-list-reorder-handle[data-reveal='adaptive'][aria-pressed='true'] {
+    opacity: 1;
+  }
+
+  /*
+   * 粗指针下：手柄一直显示，在行里占位置，点按范围伸得更远。在手柄把滚动交给浏览器之前，
+   * 页面保留滚动和双指缩放（`manipulation`）。
+   */
   @media (pointer: coarse) {
     .astryx-list-reorder-handle {
+      --_reorder-edge-guard: max(0px, calc((44px - 1rem) / 2 - var(--astryx-item-inset-inline, 0px)));
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    .astryx-list-reorder-handle[data-placement='start'][data-hangs] {
+      margin-inline-start: var(--_reorder-edge-guard);
+      margin-inline-end: 0;
+    }
+
+    .astryx-list-reorder-handle[data-placement='end'][data-hangs] {
+      margin-inline-start: auto;
+      margin-inline-end: var(--_reorder-edge-guard);
     }
   }
 
   @media (forced-colors: active) {
     .astryx-list-reorder-handle[aria-pressed='true'] {
-      background-color: Highlight;
       color: HighlightText;
+    }
+
+    .astryx-list-reorder-handle[aria-pressed='true']::before {
+      background-color: Highlight;
     }
   }
 
-  /* 没有尾部内容的行里，手柄是行自己的最后一个子元素，靠到末端并跟着行的对齐方式。 */
-  .astryx-list-reorder-handle[data-row-align] {
+  /*
+   * 尾部插槽之外、在行尾占位的手柄是行自己的子元素：靠到末端，并像行的 `align` 对齐那个插槽一样对齐。
+   * 挂着的手柄保留还回去的间距：会伸长的行内容已经顶到了末端。
+   */
+  .astryx-list-reorder-handle[data-row-align][data-placement='end']:not([data-hangs]) {
     margin-inline-start: auto;
   }
 
@@ -82,7 +161,89 @@
 
   .astryx-list-reorder-handle[data-row-align='first-line'] {
     align-self: flex-start;
-    margin-block-start: calc((var(--astryx-text-body-leading, 1.4286) * var(--astryx-text-body-size, 0.875rem) - 28px) / 2);
+    margin-block-start: calc((var(--astryx-text-body-leading, 1.4286) * var(--astryx-text-body-size, 0.875rem) - var(--_reorder-grip)) / 2);
+  }
+
+  /*
+   * 可重排的 List 给行发布：手柄的点按范围伸出握把多远（`--_reorder-reach`），手柄是否在行里占位置
+   * （`--_reorder-shown`，1 或 0）；`bleed` 列表还发布容器的起始内边距。不动的行据此留出邻居的手柄位置。
+   */
+  .astryx-list[data-reorder-handle] {
+    --_reorder-reach: max(4px, (24px - 1rem) / 2);
+  }
+
+  .astryx-list[data-reorder-shown='always'] {
+    --_reorder-shown: 1;
+  }
+
+  .astryx-list[data-reorder-shown='coarse'] {
+    --_reorder-shown: 0;
+  }
+
+  .astryx-list[data-reorder-handle][data-edge='bleed'] {
+    --_reorder-bleed-start: var(--container-padding-inline-start, 0px);
+  }
+
+  /*
+   * 手柄只在悬停或焦点时显示时，挂在行文字外面。列表在手柄那一侧留出这块位置（握把、两倍点按范围，
+   * 减去行自己的内边距），并伸进容器的内边距，能借多少借多少：列表的裁剪不会切掉手柄，行只往里挪
+   * 内边距不够的那部分。容器没发布内边距时整块都往里挪，手柄不会伸出列表的宿主。
+   */
+  .astryx-list[data-reorder-gutter] {
+    --_reorder-gutter: calc(1rem + 2 * max(4px, (24px - 1rem) / 2));
+  }
+
+  .astryx-list[data-reorder-gutter='padded'] {
+    --_reorder-room: calc(var(--_reorder-gutter) - var(--astryx-spacing-2, 8px));
+  }
+
+  .astryx-list[data-reorder-gutter='spacious'] {
+    --_reorder-room: calc(var(--_reorder-gutter) - var(--astryx-spacing-3, 12px));
+  }
+
+  .astryx-list[data-reorder-gutter='flush'] {
+    --_reorder-room: var(--_reorder-gutter);
+  }
+
+  .astryx-list[data-reorder-handle='start'][data-reorder-gutter] {
+    margin-inline-start: calc(-1 * min(var(--_reorder-room), var(--container-padding-inline-start, 0px)));
+    padding-inline-start: var(--_reorder-room);
+  }
+
+  .astryx-list[data-reorder-handle='end'][data-reorder-gutter] {
+    margin-inline-end: calc(-1 * min(var(--_reorder-room), var(--container-padding-inline-end, 0px)));
+    padding-inline-end: var(--_reorder-room);
+  }
+
+  /*
+   * 不动的行留出邻居手柄的位置（离边的距离、握把、之后的间距），只在手柄占位置时：一直，或粗指针下。
+   * 列表标记之后的手柄总是占位置，Item 在标记之后留出这块位置（`--_item-marker-room`）。
+   */
+  .astryx-list[data-reorder-handle] > .astryx-list-item {
+    --_reorder-row-room: calc(max(0px, calc(var(--_reorder-reach, 4px) - var(--astryx-item-inset-inline))) + 1rem + var(--astryx-spacing-2, 8px));
+  }
+
+  .astryx-list[data-reorder-handle] > .astryx-list-item[data-reorder-room='start'] {
+    padding-inline-start: calc(max(var(--_reorder-bleed-start, 0px), var(--astryx-item-inset-inline)) + var(--_reorder-shown, 1) * var(--_reorder-row-room));
+  }
+
+  .astryx-list[data-reorder-handle] > .astryx-list-item[data-reorder-room='marker'] {
+    --_item-marker-room: var(--_reorder-row-room);
+  }
+
+  @media (pointer: coarse) {
+    .astryx-list[data-reorder-handle] {
+      --_reorder-reach: calc((44px - 1rem) / 2);
+    }
+
+    .astryx-list[data-reorder-shown='coarse'] {
+      --_reorder-shown: 1;
+    }
+
+    .astryx-list[data-reorder-handle][data-reorder-gutter] {
+      margin-inline: 0;
+      padding-inline: 0;
+    }
   }
 
   /*

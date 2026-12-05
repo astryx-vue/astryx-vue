@@ -16,12 +16,12 @@ footer: false
 <tr><td><code>subheading</code></td><td><code>string</code></td><td>—</td><td>Small line below the heading, such as the current account.</td></tr>
 <tr><td><code>subheadingHref</code></td><td><code>string</code></td><td>—</td><td>Link for the line below the heading. With a menu it stays an independent link.</td></tr>
 <tr><td><code>logoLabel</code></td><td><code>string</code></td><td><code>heading</code></td><td>Accessible name for the icon when it is a link of its own and no readable text sits beside it.</td></tr>
-<tr><td><code>as</code></td><td><code>NavLinkComponent</code></td><td><code>'a'</code></td><td>Custom link root component, such as <code>RouterLink</code>. It receives the address as <code>to</code> as well. Used only when there is an address.</td></tr>
+<tr><td><code>as</code></td><td><code>NavLinkComponent</code></td><td><code>'a'</code></td><td>Custom link root component, such as <code>RouterLink</code>. It receives the address as <code>to</code> as well. Used only when there is an address, for every link the heading draws: the icon link, the whole-heading link, and each line's own link. It takes precedence over the link component set by <code>LinkProvider</code>.</td></tr>
 </tbody></table>
 </div>
 
 ## Slots
 
 - `icon`: mark before the text. A `NavIcon`, an image, or any element. Collapsed, it becomes the whole heading.
-- `menu`: popover content for the heading. A chevron appears automatically. Without an address the whole heading opens the menu; with one the links stay independent. Receives `close` and `focusRequest`.
-- `end`: content at the trailing edge of the heading row, such as a badge.
+- `menu`: popover content for the heading. A chevron appears automatically. Without an address the whole heading opens the menu; with one the links stay independent, and hovering or clicking a link does not open the menu. Receives `close` and `focusRequest`.
+- `end`: content at the trailing edge of the heading, after the text and, with a menu, after the chevron. With `headingHref` and no menu it sits beside the link, not inside it. In the menu forms it is not part of the menu's trigger: a click or hover on it leaves the menu alone. Hidden while the rail is collapsed.

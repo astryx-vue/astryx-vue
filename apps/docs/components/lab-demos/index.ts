@@ -61,6 +61,8 @@ import refreshControlDemo from './refresh-control.vue'
 import refreshControlSource from './refresh-control.vue?raw&highlighted'
 import scheduleDemo from './schedule.vue'
 import scheduleSource from './schedule.vue?raw&highlighted'
+import selectableCardGroupShippingDemo from './selectable-card-group-shipping.vue'
+import selectableCardGroupShippingSource from './selectable-card-group-shipping.vue?raw&highlighted'
 import selectableCardGroupDemo from './selectable-card-group.vue'
 import selectableCardGroupSource from './selectable-card-group.vue?raw&highlighted'
 import statDemo from './stat.vue'
@@ -94,6 +96,7 @@ export const labChatEmojiPicker = defineDemo(chatEmojiPickerDemo, chatEmojiPicke
 export const labChatReactionBar = defineDemo(chatReactionBarDemo, chatReactionBarSource, options)
 export const labChatVirtualizer = defineDemo(chatVirtualizerDemo, chatVirtualizerSource, options)
 export const labSelectableCardGroup = defineDemo(selectableCardGroupDemo, selectableCardGroupSource, options)
+export const labSelectableCardGroupShipping = defineDemo(selectableCardGroupShippingDemo, selectableCardGroupShippingSource, options)
 export const labCircleCheckIndicator = defineDemo(circleCheckIndicatorDemo, circleCheckIndicatorSource, options)
 export const labDialogHeroHeader = defineDemo(dialogHeroHeaderDemo, dialogHeroHeaderSource, options)
 export const labCircularProgress = defineDemo(circularProgressDemo, circularProgressSource, options)

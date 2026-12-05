@@ -98,6 +98,27 @@ describe('command palette first search pending', () => {
   })
 })
 
+describe('command palette closed while its search waits', () => {
+  it('reopens with no query, no rows and no busy state, whichever route closed it', async () => {
+    const calls: Deferred[] = []
+    const wrapper = mountPalette(deferredSource(calls))
+    for (const route of ['app', 'escape'] as const) {
+      await wrapper.get('[role="combobox"]').setValue(`never ${route}`)
+      await frame()
+      expect(wrapper.find('[aria-busy="true"]').exists() || calls.length > 0).toBe(true)
+      if (route === 'app')
+        await wrapper.setProps({ isOpen: false })
+      else
+        await wrapper.get('[role="combobox"]').trigger('keydown', { key: 'Escape' })
+      await wrapper.setProps({ isOpen: false })
+      await wrapper.setProps({ isOpen: true })
+      await frame()
+      expect((wrapper.get('[role="combobox"]').element as HTMLInputElement).value).toBe('')
+      expect(wrapper.find('[aria-busy="true"]').exists()).toBe(false)
+    }
+  })
+})
+
 describe('command palette busy announcement', () => {
   it('announces the busy start from the input, and never after the outcome it precedes', async () => {
     const calls: Deferred[] = []

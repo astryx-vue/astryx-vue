@@ -231,6 +231,17 @@
     transform: scaleX(-1) rotate(90deg);
   }
 
+  /* 减少动效时展开箭头直接转到位：系统设置和主题对所有人减少动效都算。 */
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-tree-list__chevron .astryx-icon {
+      transition-duration: 0s;
+    }
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-tree-list__chevron .astryx-icon {
+    transition-duration: 0s;
+  }
+
   .astryx-tree-list__guide {
     position: absolute;
     z-index: 1;

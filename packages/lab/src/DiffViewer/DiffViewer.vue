@@ -24,9 +24,9 @@ const props = withDefaults(defineProps<DiffViewerProps>(), {
   inlineHighlight: 'word',
   changeIndicator: 'classic',
   hasChangeBackground: true,
-  isCollapsible: true,
-  isCollapsed: undefined,
-  defaultIsCollapsed: false,
+  collapsible: true,
+  isOpen: undefined,
+  defaultIsOpen: true,
   maxHeight: undefined,
   syntaxTheme: undefined,
   label: 'Diff',
@@ -108,18 +108,18 @@ const statsText = computed(() => {
   return `${lines(stats.value.added, 'line')} added, ${lines(stats.value.removed, 'line')} removed`
 })
 
-const uncontrolledCollapsed = ref(props.defaultIsCollapsed)
-const canCollapse = computed(() => props.isCollapsible && displayPath.value != null)
-const isCollapsed = computed(() => canCollapse.value && (props.isCollapsed ?? uncontrolledCollapsed.value))
+const uncontrolledOpen = ref(props.defaultIsOpen)
+const canCollapse = computed(() => props.collapsible && displayPath.value != null)
+const isCollapsed = computed(() => canCollapse.value && !(props.isOpen ?? uncontrolledOpen.value))
 
 function toggleCollapsed(): void {
-  const next = !isCollapsed.value
+  const next = isCollapsed.value
 
-  if (props.isCollapsed === undefined)
-    uncontrolledCollapsed.value = next
+  if (props.isOpen === undefined)
+    uncontrolledOpen.value = next
 
-  emit('update:isCollapsed', next)
-  emit('collapsedChange', next)
+  emit('update:isOpen', next)
+  emit('openChange', next)
 }
 
 const STATUS_COLORS: Partial<Record<DiffViewerFileStatus, TokenColor>> = {
@@ -177,8 +177,15 @@ function relayLineNumberClick(ref: DiffViewerLineRef, event: MouseEvent): void {
           :aria-controls="bodyId"
           @click="toggleCollapsed"
         >
-          <span class="astryx-diff-viewer__chevron" :class="{ 'astryx-diff-viewer__chevron--expanded': !isCollapsed }">
-            <Icon icon="chevronRight" size="xsm" color="inherit" />
+          <!-- 折叠时箭头指向行尾，RTL 下镜像；旋转写在图标自己身上，镜像放在外框，向下时镜像后仍朝下。 -->
+          <span class="astryx-diff-viewer__chevron">
+            <Icon
+              icon="chevronRight"
+              size="xsm"
+              color="inherit"
+              class="astryx-diff-viewer__chevron-icon"
+              :class="{ 'astryx-diff-viewer__chevron-icon--expanded': !isCollapsed }"
+            />
           </span>
           <span class="astryx-diff-viewer__path">{{ displayPath }}</span>
         </button>

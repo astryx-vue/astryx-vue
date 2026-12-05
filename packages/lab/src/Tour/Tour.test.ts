@@ -1,4 +1,5 @@
 import type { TourEndReason, TourMissingAnchorBehavior, TourStep } from './types.js'
+import { InternationalizationProvider } from '@astryx-vue/core'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref, shallowRef } from 'vue'
@@ -35,6 +36,7 @@ function callout(): HTMLElement | null {
 }
 
 interface TourOptions {
+  locale?: string
   activeId?: string | null
   backdrop?: boolean
   count?: boolean
@@ -55,7 +57,7 @@ function mountTour(options: TourOptions = {}) {
   ])
   const wrapper = mount(defineComponent({
     setup() {
-      return () => [
+      return () => h(InternationalizationProvider, { locale: options.locale ?? 'en' }, () => [
         h('button', { ref: first, type: 'button' }, 'Target A'),
         h('button', { ref: second, type: 'button' }, 'Target B'),
         h(Tour, {
@@ -74,13 +76,26 @@ function mountTour(options: TourOptions = {}) {
           },
           'onMissingAnchor': (id: string) => options.onMissing?.(id),
         }),
-      ]
+      ])
     },
   }), { attachTo: document.body })
   return { wrapper, activeId, steps }
 }
 
 describe('tour', () => {
+  it('words its buttons and progress through the locale\'s messages', async () => {
+    const { wrapper } = mountTour({ locale: 'zh-CN', count: true, skip: true })
+    await flush()
+    expect(button('关闭导览')).toBeTruthy()
+    expect(button('跳过')).toBeTruthy()
+    expect(document.body.textContent).toContain('第 1 步，共 2 步')
+    button('下一步')!.click()
+    await flush()
+    expect(button('上一步')).toBeTruthy()
+    expect(button('完成')).toBeTruthy()
+    wrapper.unmount()
+  })
+
   it('shows the app’s active step and moves through the steps array with Next and Back', async () => {
     const { wrapper, activeId } = mountTour()
     await flush()

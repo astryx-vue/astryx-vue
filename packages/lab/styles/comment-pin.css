@@ -69,15 +69,10 @@
 
 .astryx-comment-pin[data-selected='selected'] {
   forced-color-adjust: none;
-  opacity: 1;
   border-color: transparent;
   background-color: var(--astryx-color-background-popover);
   box-shadow: 0 0 0 2px var(--astryx-color-accent), var(--astryx-shadow-med);
   color: var(--astryx-color-text-secondary);
-}
-
-.astryx-comment-pin[data-dimmed='dimmed']:not([data-selected='selected']) {
-  opacity: 0.4;
 }
 
 .astryx-comment-pin[data-disabled='disabled'] {
@@ -141,7 +136,6 @@
     color: HighlightText;
   }
 
-  .astryx-comment-pin[data-dimmed='dimmed']:not([data-selected='selected']),
   .astryx-comment-pin[data-disabled='disabled'] {
     opacity: 1;
   }

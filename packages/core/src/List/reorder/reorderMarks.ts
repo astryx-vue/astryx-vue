@@ -8,7 +8,8 @@
  *   (`data-astryx-reorder-source`) and the preview copy
  *   (`data-astryx-reorder-preview`)
  * @position List reorder internals: only this file writes these names.
- *   styles/list.css reads them. Not exported from the package root.
+ *   styles/list.css reads them. Only `isReorderHandle` leaves the package,
+ *   as `unstable_isReorderHandle`, for Lab's collections.
  */
 
 const LIST_REORDER = 'data-astryx-list-reorder'
@@ -20,6 +21,11 @@ const REORDER_PREVIEW = 'data-astryx-reorder-preview'
 /** Bound on a reorder handle. */
 export const listReorderHandleAttrs: Readonly<Record<string, string>> = {
   [LIST_REORDER]: '',
+}
+
+/** Whether `element` is a List reorder handle: a Lab collection tells it from its own controls. */
+export function isReorderHandle(element: Element): boolean {
+  return element.hasAttribute(LIST_REORDER)
 }
 
 export function closestReorderHandle(target: Element): HTMLElement | null {
