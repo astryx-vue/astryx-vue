@@ -6,6 +6,8 @@ export interface UseComposerHistoryOptions {
   enabled: Ref<boolean>
   editable: Ref<HTMLElement | null>
   onRecall: () => void
+  /** 用一条序列化后的草稿重建编辑区，其中的令牌会还原成芯片。 */
+  restore: (value: string) => void
 }
 
 export interface UseComposerHistoryReturn {
@@ -50,7 +52,7 @@ export function useComposerHistory(options: UseComposerHistoryOptions): UseCompo
       if (index === -1)
         draft = serializeComposer(editable)
       index = index === -1 ? history.length - 1 : Math.max(0, index - 1)
-      editable.textContent = history[index] ?? ''
+      options.restore(history[index] ?? '')
       selectAllContents(editable)
       options.onRecall()
       event.preventDefault()
@@ -62,13 +64,13 @@ export function useComposerHistory(options: UseComposerHistoryOptions): UseCompo
     const next = index + 1
     if (next >= history.length) {
       index = -1
-      editable.textContent = draft
+      options.restore(draft)
       if (draft)
         selectAllContents(editable)
     }
     else {
       index = next
-      editable.textContent = history[next] ?? ''
+      options.restore(history[next] ?? '')
       selectAllContents(editable)
     }
     options.onRecall()
