@@ -98,7 +98,7 @@ function worklist(markdown, upstream, family) {
     if (entry.checked || !headingMatches(entry.heading, family))
       continue
     rows.push(`${entry.hash} ${entry.subject}`)
-    for (const file of files.get(`${family}\n${entry.hash}`) ?? [])
+    for (const file of files.get(`${titleOf(entry.heading)}\n${entry.hash}`) ?? [])
       rows.push(`    ${file}`)
     rows.push(...otherFamilyNotes(lines, entries, entry))
   }

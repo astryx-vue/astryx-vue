@@ -44,7 +44,9 @@ astryx-vue 是 React 组件库 meta/astryx 的 Vue 3 移植。追上游的目标
    - 不要用 `gh pr edit`（Projects classic 报错）；改 PR 正文用 `gh api -X PATCH .../pulls/<N> -F body=@file`。
    - GitHub 偶尔回 405（还在算可合并性）：等几秒重试。
 4. 勾选清单：
-   `node scripts/upstream-sync-checklist.mjs tick --checklist .claude/worktrees/pending/docs/upstream-sync/pending.md --results /tmp/results/<任务>.txt`
+   `node scripts/upstream-sync-checklist.mjs tick --checklist .claude/worktrees/pending/docs/upstream-sync/pending.md --results /tmp/results/<任务>.txt --family <族标题> --upstream <上游克隆>`
+   - 一定要带 `--family`：不带时同一个哈希在所有族里都会被勾掉（「chore: land batch N」这类提交横跨很多族），别族还没判的条目会被错误勾选。一个任务覆盖几个族就按族各跑一次。
+   - 本地跑 `worklist`、`triage`、`tick` 都要传 `--upstream <上游克隆>`，默认路径在本环境找不到。
    然后在 pending worktree 里提交、推送。
 5. 清理代理的 worktree：`git -C <wt> checkout -q --detach origin/main && git worktree remove -f -f <wt>`。
 
