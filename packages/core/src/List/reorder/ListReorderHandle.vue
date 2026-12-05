@@ -3,7 +3,7 @@
  * 可重排行的手柄：一个切换按钮，默认在行末，`handle.placement` 为 `start` 时在行首。鼠标按住拖过 4px、
  * 手指按住片刻后拖，都会拖动这一行；点一下（或空格、回车）进入重排模式，`aria-pressed` 表示模式开着。
  *
- * 手柄只有一个握把：主题 `list-reorder-handle` 槽位的图标（默认 `menu`），对辅助技术隐藏，框固定 1rem。
+ * 手柄只有一个握把：主题 `list-reorder-handle` 槽位的图标（默认 `drag`），对辅助技术隐藏，框固定 1rem。
  * 四周有一圈看不见、至少 24px 的点按范围；粗指针下它朝 44px 长，但不伸出列表的上下边。
  * `isAlwaysVisible` 为假时，细指针下它只在行悬停或含焦点时显示，挂在行内容外面，不占位置。
  *
@@ -37,7 +37,7 @@ const props = withDefaults(defineProps<ListReorderHandleProps>(), {
 })
 
 /** 主题没给槽位时画的握把。 */
-const REORDER_GRIP_FALLBACK = { icon: 'menu', size: 'sm' } as const
+const REORDER_GRIP_FALLBACK = { icon: 'drag', size: 'sm' } as const
 
 const button = useTemplateRef<HTMLButtonElement>('button')
 const list = useListContext()
