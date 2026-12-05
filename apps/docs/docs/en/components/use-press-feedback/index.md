@@ -34,7 +34,7 @@ const { pressableProps } = usePressFeedback()
 
 The hook brings `styles/pressable.css` along. The default `astryx-pressable` class paints the pressed token on a `::after` layer, keeps `:active` for a mouse, and under a finger reads the `data-astryx-press` attribute the controller writes (`on` while held, `fading` for the release). The press's strength is the registered `--astryx-press-alpha`; the release animates it from 1 to 0. A component that paints its own press passes `{ hasOverlay: false }` and paints both `[data-astryx-press]` states from `var(--_press-paint-image)` in its own styles.
 
-A container that holds other buttons or inputs, such as a list row or a card, passes `{ isContainer: true }`: a finger pressing one of those controls does not run the container's own action, so the container shows no press. Spread the returned `pressActionProps` on the container's own action element (such as a row's invisible link) so a press on it still presses the container.
+A container that holds other buttons or inputs, such as a list row or a card, passes `{ isContainer: true }`: a press on one of those controls does not run the container's own action, so the container shows no press. That holds for a finger, and for a mouse or a pen with any button: the browser gives `:active` to every ancestor of the pressed element, so for such a press the controller turns off the default `astryx-pressable` overlay's `:active` paint on the container until release, and the container keeps its rest look (hover included) while the control paints its own press. Spread the returned `pressActionProps` on the container's own action element (such as a row's invisible link) so a press on it still presses the container.
 
 ## Best practices
 

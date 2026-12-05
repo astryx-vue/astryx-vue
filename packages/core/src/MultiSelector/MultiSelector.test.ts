@@ -56,6 +56,21 @@ describe('multi selector', () => {
     wrapper.unmount()
   })
 
+  it.each([false, true])('keeps focus in the field on a mouse press on an option or Select all (search: %s)', async (searchable) => {
+    const wrapper = mountSelector({ selectAll: true, searchable })
+    await wrapper.get('button[aria-haspopup="listbox"]').trigger('click')
+    await flush()
+    const read = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(option => option.textContent?.includes('Read'))!
+    const label = read.querySelector('.astryx-multi-selector-option-label')!
+    const selectAll = document.querySelector<HTMLElement>('[data-option-id="__astryx_select_all__"]')!
+    for (const target of [read, label, selectAll]) {
+      const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+      target.dispatchEvent(press)
+      expect(press.defaultPrevented).toBe(true)
+    }
+    wrapper.unmount()
+  })
+
   it('does not paint a keyboard ring when a pointer opens the search', async () => {
     const wrapper = mountSelector({ searchable: true })
     document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))

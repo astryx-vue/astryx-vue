@@ -184,7 +184,7 @@
 
   /* 鼠标按下才用 :active。粗指针落手就匹配 :active，滚动时还可能亮着，改看按压模型。 */
   @media not all and (pointer: coarse) {
-    .astryx-button:not(:disabled):not([aria-disabled='true']):active {
+    .astryx-button:not(:disabled):not([aria-disabled='true']):where(:not([data-astryx-nested-press])):active {
       background-image: linear-gradient(
         var(--astryx-button-pressed-overlay, #0000001a),
         var(--astryx-button-pressed-overlay, #0000001a)

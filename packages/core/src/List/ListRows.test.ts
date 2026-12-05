@@ -60,7 +60,7 @@ describe('row touch target', () => {
 describe('selected row interaction paint', () => {
   it('layers hover and press over a selected row\'s fill instead of replacing it', () => {
     expect(listCss).toContain('.astryx-item[data-interactive=\'true\'][data-selected=\'true\']:not([data-disabled=\'true\']):hover')
-    expect(listCss).toContain('.astryx-item[data-interactive=\'true\'][data-selected=\'true\']:not([data-disabled=\'true\']):active')
+    expect(listCss).toContain('.astryx-item[data-interactive=\'true\'][data-selected=\'true\']:not([data-disabled=\'true\']):where(:not([data-astryx-nested-press])):active')
     expect(cssRule('.astryx-item[data-astryx-press]:not([data-disabled=\'true\'])')).toContain('background-image: var(--_press-paint-image)')
   })
 })

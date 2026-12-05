@@ -394,6 +394,69 @@ describe('list reorderable', () => {
     await announced('Done, Inbox at position 2 of 3')
   })
 
+  it('disables the hint\'s move past either end of the list, updating after each move', async () => {
+    const onReorder = vi.fn()
+    mountRows(['Inbox', 'Sent', 'Drafts'], { onReorder })
+    await settle()
+    const handle = handleOf('Reorder Inbox')
+    handle.focus()
+    await click(handle)
+    const up = (): HTMLElement => hintButton('Move up')!
+    const down = (): HTMLElement => hintButton('Move down')!
+    expect(up().getAttribute('aria-disabled')).toBe('true')
+    expect(down().hasAttribute('aria-disabled')).toBe(false)
+    // 不可用的移动什么都不做，焦点留在手柄上。
+    await click(up())
+    expect(onReorder).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(handle)
+    await click(down())
+    expect(up().hasAttribute('aria-disabled')).toBe(false)
+    expect(down().hasAttribute('aria-disabled')).toBe(false)
+    await click(down())
+    expect(labels()).toEqual(['Sent', 'Drafts', 'Inbox'])
+    expect(down().getAttribute('aria-disabled')).toBe('true')
+    expect(up().hasAttribute('aria-disabled')).toBe(false)
+    await click(down())
+    expect(onReorder).toHaveBeenCalledTimes(2)
+    expect(document.activeElement).toBe(handle)
+    expect(handle.getAttribute('aria-pressed')).toBe('true')
+    // 完成从不禁用。
+    expect(hintButton('Done')!.hasAttribute('aria-disabled')).toBe(false)
+  })
+
+  it('places the hint below the handle at its start, shifted back inside the viewport near the end edge', async () => {
+    mountRows(['Inbox', 'Sent'])
+    await settle()
+    const handle = handleOf('Reorder Inbox')
+    const viewport = window.innerWidth
+    const rect = (left: number): DOMRect => ({ left, right: left + 24, top: 30, bottom: 54, width: 24, height: 24, x: left, y: 30, toJSON: () => ({}) }) as DOMRect
+    handle.getBoundingClientRect = () => rect(viewport - 30)
+    const width = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains('astryx-list-reorder-hint') ? 200 : 0
+    })
+    try {
+      await click(handle)
+      const hint = document.querySelector<HTMLElement>('.astryx-list-reorder-hint')!
+      expect(hint.style.top).toBe('62px')
+      expect(hint.style.insetInlineStart).toBe(`${viewport - 200 - 16}px`)
+      await click(hintButton('Done')!)
+      handle.getBoundingClientRect = () => rect(4)
+      await click(handle)
+      expect(document.querySelector<HTMLElement>('.astryx-list-reorder-hint')!.style.insetInlineStart).toBe('16px')
+    }
+    finally {
+      width.mockRestore()
+    }
+  })
+
+  it('disables both of the hint\'s moves for a list\'s only row', async () => {
+    mountRows(['Inbox'])
+    await settle()
+    await click(handleOf('Reorder Inbox'))
+    expect(hintButton('Move up')!.getAttribute('aria-disabled')).toBe('true')
+    expect(hintButton('Move down')!.getAttribute('aria-disabled')).toBe('true')
+  })
+
   it('drags with a mouse once it moves the slop; a smaller move stays a click', async () => {
     const onReorder = vi.fn()
     mountRows(['A', 'B', 'C'], { onReorder })

@@ -295,6 +295,12 @@
     padding-inline: var(--astryx-spacing-1, 4px);
   }
 
+  /* 键帽自己画颜色，所以整颗按钮变淡。 */
+  .astryx-list-reorder-hint__button[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: default;
+  }
+
   .astryx-list-reorder-hint__button:focus-visible {
     outline: var(--astryx-focus-outline-width, 2px) var(--astryx-focus-outline-style, solid) var(--astryx-focus-outline-color, currentcolor);
   }

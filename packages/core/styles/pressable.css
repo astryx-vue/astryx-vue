@@ -98,7 +98,7 @@
   }
 
   @media not all and (pointer: coarse) {
-    .astryx-pressable:where(:not(:disabled, [aria-disabled='true'])):active::after {
+    .astryx-pressable:where(:not(:disabled, [aria-disabled='true'], [data-astryx-nested-press])):active::after {
       background-color: var(--astryx-color-overlay-pressed, light-dark(#05365919, #ffffff19));
     }
   }

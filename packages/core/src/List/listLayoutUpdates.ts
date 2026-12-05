@@ -1,6 +1,7 @@
 /**
  * @file listLayoutUpdates.ts
- * @input List 的元素、它的 `animatedLayout` 句柄和 motion/layout 的布局动效模块
+ * @input List 的元素和它的 `animatedLayout` 句柄；句柄带着 motion/layout 布局动效模块的函数（motion/listLayoutKey.ts），
+ *   所以没给句柄的 List 不加载那个模块
  * @output `useListLayoutUpdates`：两次渲染之间插入、移除、移动的每一行都报告给句柄
  * @position List 内部，List 把自己的 `animatedLayout` 传进来
  *
@@ -13,8 +14,9 @@
  *   离开的行直接在自己的盒子上退场。
  */
 import type { AnimatedLayout, LayoutChange } from '../motion/layout/index.js'
+import type { ListLayoutCalls } from '../motion/listLayoutKey.js'
 import { onBeforeUpdate, onUpdated } from 'vue'
-import { holdLayoutExit, playLayoutChange, reportLayoutChange } from '../motion/layout/index.js'
+import { LIST_LAYOUT } from '../motion/listLayoutKey.js'
 import { setReportedRows, showAsItLeft } from './listPresentation.js'
 import { isLeaving, itemKeyOf, markLeaving, markTravelling } from './listRowMarks.js'
 import { keyedRows, placeBefore, rowSequence, rowsMeeting } from './listRows.js'
@@ -41,14 +43,26 @@ function viewportHeight(list: HTMLElement): number {
   return list.ownerDocument.defaultView?.innerHeight ?? 0
 }
 
-function report(handle: AnimatedLayout, target: HTMLElement): LayoutChange {
-  const change = reportLayoutChange(handle, () => target)
+/** 句柄和它带着的布局动效函数。 */
+interface Layout {
+  readonly handle: AnimatedLayout
+  readonly calls: ListLayoutCalls
+}
+
+/** 句柄带着的布局动效函数；不带的句柄（不是 useAnimatedLayout 建的）返回 null。 */
+function layoutOf(handle: AnimatedLayout | null | undefined): Layout | null {
+  const calls = handle == null ? undefined : (handle as { readonly [LIST_LAYOUT]?: ListLayoutCalls })[LIST_LAYOUT]
+  return handle == null || calls == null ? null : { handle, calls }
+}
+
+function report(layout: Layout, target: HTMLElement): LayoutChange {
+  const change = layout.calls.reportLayoutChange(layout.handle, () => target)
   change.measureBefore()
   return change
 }
 
 /** DOM 变化之前：量可见区域附近的行，把要报告的行交给模块。只读不写。 */
-function measure(list: HTMLElement, handle: AnimatedLayout): Measured {
+function measure(list: HTMLElement, layout: Layout): Measured {
   const rows = keyedRows(list)
   if (rows.size === 0) {
     // 还没有带键的行：用列表最后一个子元素，列表空着时用列表自己顶替。
@@ -61,7 +75,7 @@ function measure(list: HTMLElement, handle: AnimatedLayout): Measured {
       tops: new Map(),
       near: null,
       reported: new Set([target]),
-      changes: [report(handle, target)],
+      changes: [report(layout, target)],
       sequence: rowSequence(list),
     }
   }
@@ -89,7 +103,7 @@ function measure(list: HTMLElement, handle: AnimatedLayout): Measured {
     tops,
     near,
     reported: new Set(targets),
-    changes: targets.map(target => report(handle, target)),
+    changes: targets.map(target => report(layout, target)),
     sequence: rowSequence(list),
   }
 }
@@ -152,7 +166,7 @@ function markCrossings(measured: Measured, now: ReadonlyMap<string, HTMLElement>
 }
 
 /** DOM 变化之后：离开的行放回原处播退场，量过的变化开始滑，新出现在可见区域的行入场。 */
-function play(list: HTMLElement, handle: AnimatedLayout, measured: Measured): void {
+function play(list: HTMLElement, layout: Layout, measured: Measured): void {
   const now = keyedRows(list)
   const order = [...now.keys()]
   // 同样的行、同样的顺序：没什么可播（量到的变化下一帧自己作废）。
@@ -190,7 +204,7 @@ function play(list: HTMLElement, handle: AnimatedLayout, measured: Measured): vo
     change.animate()
   for (const element of leaving) {
     // 模块不接的退场（在可见区域外、减少动态效果配精确指针）：这一帧画出来之前就移除。
-    if (!holdLayoutExit(handle, element, () => element.remove()))
+    if (!layout.calls.holdLayoutExit(layout.handle, element, () => element.remove()))
       element.remove()
   }
   // 出现在可见区域里的新行入场（模块只在可见区域里播入场）。
@@ -200,7 +214,7 @@ function play(list: HTMLElement, handle: AnimatedLayout, measured: Measured): vo
       const element = current[index]!
       const key = itemKeyOf(element)
       if (key != null && !measured.rows.has(key))
-        playLayoutChange(handle, element)
+        layout.calls.playLayoutChange(layout.handle, element)
     }
   }
   markCrossings(measured, now)
@@ -220,7 +234,7 @@ export function useListLayoutUpdates(
   onBeforeUpdate(() => {
     measured = null
     const element = list()
-    const handle = animatedLayout()
+    const handle = layoutOf(animatedLayout())
     // 拖动重排或重排模式的一步拥有这次提交，行的滑动由重排自己来做。
     if (element == null || handle == null || skips())
       return
@@ -235,7 +249,7 @@ export function useListLayoutUpdates(
     const element = list()
     if (element != null)
       setReportedRows(element, null)
-    const handle = animatedLayout()
+    const handle = layoutOf(animatedLayout())
     if (pending == null || element == null || handle == null)
       return
     play(element, handle, pending)

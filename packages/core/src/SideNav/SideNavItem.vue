@@ -203,9 +203,11 @@ const toggleLabel = computed(() =>
   </template>
   <div v-else class="astryx-side-nav-item" v-bind="rowMarker">
     <div class="astryx-side-nav-item__main">
-      <div v-if="splitToggle" class="astryx-nav-item astryx-nav-item--block" :class="[`astryx-nav-item--${size}`, { 'astryx-nav-item--selected': isSelected }]">
+      <!-- 拆开的行：主元素是行自己的动作，按展开按钮时行不画按压，只有按钮自己画（pressNested.ts）。 -->
+      <div v-if="splitToggle" class="astryx-nav-item astryx-nav-item--block" :class="[`astryx-nav-item--${size}`, { 'astryx-nav-item--selected': isSelected }]" data-astryx-press-container="">
         <NavItem
           v-bind="attrs"
+          data-astryx-press-action=""
           plain
           :style="rowStyle"
           class="astryx-side-nav-item__split"

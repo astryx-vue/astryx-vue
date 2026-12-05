@@ -113,3 +113,25 @@ describe('列表行的触屏按压在合成层上淡出', () => {
     expect(reducedMotionBlocks(coarse)).toContain('animation-duration: min(var(--astryx-duration-exit, 175ms), 200ms)')
   })
 })
+
+describe('容器里的控件被按下时，容器的 :active 让开', () => {
+  it.each([
+    ['clickable-card.css', '.astryx-clickable-card:active'],
+    ['list.css', '.astryx-item[data-interactive=\'true\']:not([data-disabled=\'true\']):not([data-selected=\'true\'])'],
+    ['list.css', '.astryx-item[data-interactive=\'true\'][data-selected=\'true\']:not([data-disabled=\'true\'])'],
+    ['pressable.css', '.astryx-pressable:where('],
+    ['nav-item.css', '.astryx-nav-item:active'],
+    ['button.css', '.astryx-button:not(:disabled):not([aria-disabled=\'true\'])'],
+  ])('%s 的 :active 规则带着 data-astryx-nested-press 的排除', (file, prefix) => {
+    const mouse = read(file).split('@media not all and (pointer: coarse)').slice(1).join('\n')
+    const rules = mouse.split('\n').filter(line => line.trim().startsWith(prefix) && line.includes(':active') && !line.includes(':is(:active'))
+    expect(rules.length, `${file} 里找不到 ${prefix}`).toBeGreaterThan(0)
+    for (const rule of rules)
+      expect(rule).toContain('[data-astryx-nested-press]')
+  })
+
+  it('排除不增加选择器权重，混合设备上手指的按压规则照样盖过 :active', () => {
+    expect(read('clickable-card.css')).toContain(':where(:not([data-astryx-nested-press]))')
+    expect(read('list.css')).toContain(':where(:not([data-astryx-nested-press]))')
+  })
+})
