@@ -1,5 +1,17 @@
 # @astryx-vue/lab
 
+## 0.23.0
+
+### Minor Changes
+
+- [#744](https://github.com/astryx-vue/astryx-vue/pull/744) [`8d6294b`](https://github.com/astryx-vue/astryx-vue/commit/8d6294be09c090d3e9419a52a2a2c5da04a2710d) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - lab 新增 `useTableInfinityVirtualization` 和 `useTableInfinityMeasuredRows`：只读 Table 在两个方向上都能滚到浏览器布局上限之外，行高、列宽可以定长、按下标给出或按某一列量出，自绘的滚动条可以用键盘操作；core 的 Table 为此加了一个只给 lab 用的内部入口。
+
+### Patch Changes
+
+- [#742](https://github.com/astryx-vue/astryx-vue/pull/742) [`2f920ee`](https://github.com/astryx-vue/astryx-vue/commit/2f920eef25baa0cef0bd1ff2c26c39795c92cfc1) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 开了「减少动态效果」时，手机上 RefreshControl 松手和刷新结束改为通过列表副本交叉淡化，列表不再先淡出成空白再淡入（最多 1500 个元素，带读不出像素的 canvas 的列表照旧）。
+- Updated dependencies [[`8d6294b`](https://github.com/astryx-vue/astryx-vue/commit/8d6294be09c090d3e9419a52a2a2c5da04a2710d), [`dc4e55a`](https://github.com/astryx-vue/astryx-vue/commit/dc4e55a898661d996053961b07c55280d6030897), [`343f9b9`](https://github.com/astryx-vue/astryx-vue/commit/343f9b9d9c9b6263cb571ae98b899850003734f9), [`c74ffe4`](https://github.com/astryx-vue/astryx-vue/commit/c74ffe488bec67acf5fd670f3e73e00f109761a7), [`2f920ee`](https://github.com/astryx-vue/astryx-vue/commit/2f920eef25baa0cef0bd1ff2c26c39795c92cfc1), [`2f920ee`](https://github.com/astryx-vue/astryx-vue/commit/2f920eef25baa0cef0bd1ff2c26c39795c92cfc1), [`2f920ee`](https://github.com/astryx-vue/astryx-vue/commit/2f920eef25baa0cef0bd1ff2c26c39795c92cfc1), [`2f920ee`](https://github.com/astryx-vue/astryx-vue/commit/2f920eef25baa0cef0bd1ff2c26c39795c92cfc1)]:
+  - @astryx-vue/core@0.51.3
+
 ## 0.22.0
 
 ### Minor Changes

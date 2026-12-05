@@ -1,5 +1,25 @@
 # @astryx-vue/core
 
+## 0.51.3
+
+### Patch Changes
+
+- [#744](https://github.com/astryx-vue/astryx-vue/pull/744) [`8d6294b`](https://github.com/astryx-vue/astryx-vue/commit/8d6294be09c090d3e9419a52a2a2c5da04a2710d) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - lab 新增 `useTableInfinityVirtualization` 和 `useTableInfinityMeasuredRows`：只读 Table 在两个方向上都能滚到浏览器布局上限之外，行高、列宽可以定长、按下标给出或按某一列量出，自绘的滚动条可以用键盘操作；core 的 Table 为此加了一个只给 lab 用的内部入口。
+
+- [#743](https://github.com/astryx-vue/astryx-vue/pull/743) [`dc4e55a`](https://github.com/astryx-vue/astryx-vue/commit/dc4e55a898661d996053961b07c55280d6030897) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 没给 `animatedLayout` 句柄的 List 不再把行布局动效模块打进包里；这部分代码由 `useAnimatedLayout` 建的句柄带进来。
+
+- [#743](https://github.com/astryx-vue/astryx-vue/pull/743) [`343f9b9`](https://github.com/astryx-vue/astryx-vue/commit/343f9b9d9c9b6263cb571ae98b899850003734f9) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - List 的重排模式提示里，行已经在第一位时「上移」不可用、在最后一位时「下移」不可用（只有一行时两个都不可用），每挪一步跟着更新；提示在视口末端放不下时往回挪进视口，左右至少留出浮层空隙。
+
+- [#743](https://github.com/astryx-vue/astryx-vue/pull/743) [`c74ffe4`](https://github.com/astryx-vue/astryx-vue/commit/c74ffe488bec67acf5fd670f3e73e00f109761a7) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 鼠标或笔按在 ClickableCard、SelectableCard、列表行、TreeList 行、Token 里的按钮、链接、输入框上，或按 SideNav 拆开的行的展开按钮时，只有被按的控件显示按压底色，外层容器保持静止时的样子（悬停色照旧）；列表行里的只读输入框也不再让整行亮起。Item 用 `interactiveRef` 转发给的控件本身可按（例如 Link）时，按它只亮整行一次，不再行和控件各亮一层。
+
+- [#742](https://github.com/astryx-vue/astryx-vue/pull/742) [`2f920ee`](https://github.com/astryx-vue/astryx-vue/commit/2f920eef25baa0cef0bd1ff2c26c39795c92cfc1) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 动画在退役之前一直保留合成层：动画时钟落后于页面时钟或被暂停时，元素不再在动画还在播时提前失去合成层。
+
+- [#742](https://github.com/astryx-vue/astryx-vue/pull/742) [`2f920ee`](https://github.com/astryx-vue/astryx-vue/commit/2f920eef25baa0cef0bd1ff2c26c39795c92cfc1) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 触屏呈现下 DropdownMenu 和 MoreMenu 进场之后，手指或笔在菜单外面轻点会在抬起时关掉菜单、拖动会在开始平移时关掉菜单，下面响应 click 的控件不再收到这一下，页面照样滚动和缩放。
+
+- [#742](https://github.com/astryx-vue/astryx-vue/pull/742) [`2f920ee`](https://github.com/astryx-vue/astryx-vue/commit/2f920eef25baa0cef0bd1ff2c26c39795c92cfc1) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 键盘的点按聚焦不再连带加载选区锁（selection lock）模块，只用到键盘高度的页面首屏少加载一个模块。
+
+- [#742](https://github.com/astryx-vue/astryx-vue/pull/742) [`2f920ee`](https://github.com/astryx-vue/astryx-vue/commit/2f920eef25baa0cef0bd1ff2c26c39795c92cfc1) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 开了「减少动态效果」时，手机上 RefreshControl 松手和刷新结束改为通过列表副本交叉淡化，列表不再先淡出成空白再淡入（最多 1500 个元素，带读不出像素的 canvas 的列表照旧）。
+
 ## 0.51.2
 
 ### Patch Changes

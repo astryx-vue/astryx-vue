@@ -1,5 +1,13 @@
 # @astryx-vue/cli
 
+## 0.9.42
+
+### Patch Changes
+
+- [#743](https://github.com/astryx-vue/astryx-vue/pull/743) [`c74ffe4`](https://github.com/astryx-vue/astryx-vue/commit/c74ffe488bec67acf5fd670f3e73e00f109761a7) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 鼠标或笔按在 ClickableCard、SelectableCard、列表行、TreeList 行、Token 里的按钮、链接、输入框上，或按 SideNav 拆开的行的展开按钮时，只有被按的控件显示按压底色，外层容器保持静止时的样子（悬停色照旧）；列表行里的只读输入框也不再让整行亮起。Item 用 `interactiveRef` 转发给的控件本身可按（例如 Link）时，按它只亮整行一次，不再行和控件各亮一层。
+
+- [#742](https://github.com/astryx-vue/astryx-vue/pull/742) [`2f920ee`](https://github.com/astryx-vue/astryx-vue/commit/2f920eef25baa0cef0bd1ff2c26c39795c92cfc1) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 触屏呈现下 DropdownMenu 和 MoreMenu 进场之后，手指或笔在菜单外面轻点会在抬起时关掉菜单、拖动会在开始平移时关掉菜单，下面响应 click 的控件不再收到这一下，页面照样滚动和缩放。
+
 ## 0.9.41
 
 ### Patch Changes
