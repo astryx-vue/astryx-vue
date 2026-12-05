@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ClickableCardEmits, ClickableCardProps, ClickableCardSlots } from './types.js'
-import { computed, useTemplateRef } from 'vue'
+import { computed, mergeProps, useAttrs, useTemplateRef } from 'vue'
 import Card from '../Card/Card.vue'
 import { useClickableContainer } from '../composables/useClickableContainer.js'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
@@ -8,7 +8,7 @@ import { disabledInteractionProps } from '../utils/disabledInteraction.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
 import '../../styles/clickable-card.css'
 
-defineOptions({ name: 'AstryxClickableCard' })
+defineOptions({ name: 'AstryxClickableCard', inheritAttrs: false })
 
 const props = withDefaults(defineProps<ClickableCardProps>(), {
   elevation: 'none',
@@ -19,6 +19,15 @@ const props = withDefaults(defineProps<ClickableCardProps>(), {
 const emit = defineEmits<ClickableCardEmits>()
 defineSlots<ClickableCardSlots>()
 
+/**
+ * 读屏在获得焦点的元素上读当前、展开、按下状态和描述。那个元素是隐藏的链接或按钮，卡片根没有角色，
+ * 所以这几个 ARIA 属性交给隐藏控件，其余属性照常落在卡片根上。
+ */
+const CONTROL_ARIA = new Set(['aria-current', 'aria-describedby', 'aria-expanded', 'aria-pressed'])
+const attrs = useAttrs()
+const rootAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter(([key]) => !CONTROL_ARIA.has(key))))
+const controlAria = computed(() => Object.fromEntries(Object.entries(attrs).filter(([key]) => CONTROL_ARIA.has(key))))
+
 const cardRef = useTemplateRef<{ element: HTMLElement | null }>('card')
 const interactiveRef = useTemplateRef<{ element: HTMLElement | null }>('interactive')
 const containerRef = computed(() => cardRef.value?.element ?? null)
@@ -28,6 +37,9 @@ const controlRef = computed(() => interactiveRef.value?.element ?? null)
 const { pressableProps, pressActionProps } = usePressFeedback({ hasOverlay: false, isContainer: true })
 /** 禁用时不再用原生 disabled 或 tabIndex=-1，改用可聚焦的 aria-disabled 加共用事件守卫。 */
 const disabledInteraction = computed(() => props.isDisabled ? disabledInteractionProps() : undefined)
+
+/** 卡片根上的属性：调用方给的（除了交给隐藏控件的 ARIA）加上按压反馈，同名监听器两边都跑。 */
+const surfaceAttrs = computed(() => mergeProps(rootAttrs.value, props.isDisabled ? {} : pressableProps))
 
 const handlers = useClickableContainer({
   containerRef,
@@ -79,7 +91,7 @@ function onInteractiveClick(event: MouseEvent): void {
     :padding="padding"
     :variant="variant"
     :width="width"
-    v-bind="isDisabled ? undefined : pressableProps"
+    v-bind="surfaceAttrs"
     @click="onSurfaceClick"
     @mouseup="onSurfaceMouseUp"
   >
@@ -93,7 +105,8 @@ function onInteractiveClick(event: MouseEvent): void {
       :role="isDisabled ? 'link' : undefined"
       :tabindex="0"
       :target="isDisabled ? undefined : target"
-      v-bind="{ ...disabledInteraction, ...pressActionProps }"
+      data-astryx-focus-owner=""
+      v-bind="{ ...controlAria, ...disabledInteraction, ...pressActionProps }"
     />
     <VisuallyHidden
       v-else
@@ -102,7 +115,8 @@ function onInteractiveClick(event: MouseEvent): void {
       :aria-label="label"
       :aria-disabled="isDisabled || undefined"
       type="button"
-      v-bind="{ ...disabledInteraction, ...pressActionProps }"
+      data-astryx-focus-owner=""
+      v-bind="{ ...controlAria, ...disabledInteraction, ...pressActionProps }"
       @click="onInteractiveClick"
     />
     <slot />

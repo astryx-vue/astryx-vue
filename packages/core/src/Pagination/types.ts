@@ -11,10 +11,10 @@ export interface PaginationProps {
   page?: number
   /** 每页条目数 */
   pageSize?: number
-  /** 总条目数。和 `totalPages` 同时存在时以总条目数为准。 */
+  /** 总条目数。没给 `totalPages` 时用来算页数；同时给了时页数以 `totalPages` 为准，这里只用于显示总数。 */
   total?: number
   /**
-   * 总页数。没有总条目数时使用，例如圆点轮播。
+   * 总页数。知道页数、不知道条目数时使用，例如圆点轮播。同时给了条目数时，页数以它为准。
    */
   totalPages?: number
   /**
@@ -84,7 +84,7 @@ export interface PaginationProps {
   /** 导航区的无障碍名称。不传时用当前语言的「Pagination」或「分页」。 */
   label?: string
   /**
-   * 总条目数，用来算总页数。和新版同名属性一致，优先于 `total` 和 `totalPages`。
+   * 总条目数，没给 `totalPages` 时用来算总页数。和新版同名属性一致，优先于 `total`。
    */
   totalItems?: number
   /** 上一页按钮文本 */

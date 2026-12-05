@@ -4,7 +4,8 @@
  * @output textDirection：纯文字里一个从右往左的字母都没有时答 `'ltr'`，
  *   其余情况答 `undefined`，让文字沿用页面方向；cutTextDirection：自己用省略号截短的标签
  *   该用的方向；plainSlotText：插槽内容全是纯文字时拼出的文字；isolateTextDirection：
- *   和 textDirection 同一判断下给纯文字包上一对从左到右的隔离符
+ *   和 textDirection 同一判断下给纯文字包上一对从左到右的隔离符；cutTextAttrs：截短元素该带的
+ *   `dir` 和对齐类；TEXT_ISOLATE_CLASS：列表里每一项自成一段的隔离类
  * @position 内部工具，不从包里导出。InputGroupText 把 textDirection 放在装调用方文字的
  *   元素上，和 `unicode-bidi: isolate` 搭配使用。Badge、Token、Button 这类自己截短标签的
  *   元素用 cutTextDirection，并在同一个元素上加 `CUT_TEXT_PAGE_ALIGN_CLASS`
@@ -87,6 +88,22 @@ export function cutTextDirection(content: unknown): 'ltr' | 'rtl' | undefined {
 
 /** 和 cutTextDirection 配套的类名：带 `dir` 的截短元素仍按父元素的方向对齐。 */
 export const CUT_TEXT_PAGE_ALIGN_CLASS = 'astryx-cut-text-page-align'
+
+/**
+ * 自己用省略号截短文字的元素该带的属性：cutTextDirection 给出方向时带上 `dir` 和
+ * `CUT_TEXT_PAGE_ALIGN_CLASS`，否则什么都不带，沿用页面方向。直接 `v-bind` 到截短的元素上。
+ */
+export function cutTextAttrs(content: unknown): { dir?: 'ltr' | 'rtl', class?: string } {
+  const dir = cutTextDirection(content)
+  return dir == null ? {} : { dir, class: CUT_TEXT_PAGE_ALIGN_CLASS }
+}
+
+/**
+ * 让一段文字和旁边的文字隔开排的类（`unicode-bidi: isolate`，styles/cut-text.css）：
+ * 一项里的中性字符（逗号、数字）不会并进相邻一项的方向。给混有两种方向的列表里的每一项用，
+ * 再配上那一项自己的 `dir`。文字内容和可访问名称都不变，这一点双向控制字符做不到。
+ */
+export const TEXT_ISOLATE_CLASS = 'astryx-text-isolate'
 
 /**
  * 插槽内容全是纯文字（模板里直接写的字）时拼出的文字，否则答 `undefined`。

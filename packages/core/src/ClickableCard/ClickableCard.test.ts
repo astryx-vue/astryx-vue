@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, ref } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 import ClickableCard from './ClickableCard.vue'
 
 const Harness = defineComponent({
@@ -97,5 +99,51 @@ describe('clickable card', () => {
       slots: { default: 'Docs' },
     })
     expect(wrapper.get('.astryx-card').attributes('data-astryx-pressable')).toBe('')
+  })
+
+  describe('aria-current, aria-describedby, aria-expanded and aria-pressed', () => {
+    const ARIA = { 'aria-current': 'page', 'aria-describedby': 'hint', 'aria-expanded': 'true', 'aria-pressed': 'false' }
+
+    it('apply to the hidden button, not to the root, which keeps its other attributes', () => {
+      const wrapper = mount(ClickableCard, { props: { label: 'Settings' }, attrs: { ...ARIA, 'data-testid': 'card' } })
+      const button = wrapper.get('button[aria-label="Settings"]')
+      for (const [name, value] of Object.entries(ARIA)) {
+        expect(button.attributes(name)).toBe(value)
+        expect(wrapper.get('.astryx-card').attributes(name)).toBeUndefined()
+      }
+      expect(wrapper.get('.astryx-card').attributes('data-testid')).toBe('card')
+    })
+
+    it('apply to the hidden link, which keeps its destination and target', () => {
+      const wrapper = mount(ClickableCard, {
+        props: { label: 'Settings', href: '/settings', target: '_blank' },
+        attrs: { 'aria-current': 'page', 'aria-describedby': 'hint', 'aria-expanded': 'false' },
+      })
+      const link = wrapper.get('a[aria-label="Settings"]')
+      expect(link.attributes('aria-current')).toBe('page')
+      expect(link.attributes('aria-describedby')).toBe('hint')
+      expect(link.attributes('aria-expanded')).toBe('false')
+      expect(link.attributes('href')).toBe('/settings')
+      expect(link.attributes('target')).toBe('_blank')
+      expect(wrapper.get('.astryx-card').attributes('aria-current')).toBeUndefined()
+    })
+
+    it('apply to the hidden control of a disabled card, which stays disabled', () => {
+      const wrapper = mount(ClickableCard, { props: { label: 'Toggle', isDisabled: true }, attrs: { 'aria-pressed': 'true' } })
+      const button = wrapper.get('button[aria-label="Toggle"]')
+      expect(button.attributes('aria-pressed')).toBe('true')
+      expect(button.attributes('aria-disabled')).toBe('true')
+    })
+  })
+
+  it('rings only for its own link or button; a control in its children rings itself', () => {
+    const wrapper = mount(Harness)
+    expect(wrapper.get('button[aria-label="View product"]').attributes()).toHaveProperty('data-astryx-focus-owner')
+    expect(wrapper.get('[data-testid="cart"]').attributes()).not.toHaveProperty('data-astryx-focus-owner')
+    const link = mount(ClickableCard, { props: { label: 'Open', href: '/a' }, slots: { default: () => h('span', 'Body') } })
+    expect(link.get('a').attributes()).toHaveProperty('data-astryx-focus-owner')
+    const css = readFileSync(resolve(process.cwd(), 'packages/core/styles/clickable-card.css'), 'utf8')
+    expect(css).toContain('.astryx-clickable-card:has(> [data-astryx-focus-owner]:focus-visible)')
+    expect(css).not.toContain(':focus-within')
   })
 })

@@ -16,7 +16,7 @@ import { Text } from '@astryx-vue/core/Text'
           :source="{
             title: 'GitHub',
             url: 'https://github.com',
-            icon: 'https://github.githubassets.com/favicons/favicon.svg',
+            icon: 'i-heroicons-code-bracket',
           }"
           :number="2"
           variant="label"

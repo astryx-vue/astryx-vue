@@ -28,4 +28,17 @@ describe('a theme that reduces motion for everyone', () => {
     expect(rule).toContain('.astryx-toast {')
     expect(rule).toContain('transition-duration: 0.01ms')
   })
+
+  it('turns a collapsible\'s chevron at once', () => {
+    expect(ruleFor('collapsible.css', ':where([data-astryx-reduced-motion]) .astryx-collapsible-chevron')).toContain('transition: none')
+  })
+
+  it('shows, colors and moves a resize grip at once', () => {
+    expect(ruleFor('resize-handle.css', ':where([data-astryx-reduced-motion]) .astryx-resize-handle-pill')).toContain('transition-duration: 0s')
+  })
+
+  it('collapses the shared keyframes\' distance, scale and opacity, and their duration', () => {
+    expect(ruleFor('motion.css', '  [data-astryx-reduced-motion] {')).toContain('--astryx-motion-offset: 0px')
+    expect(ruleFor('motion.css', ':where([data-astryx-reduced-motion]) :is(')).toContain('animation-duration: 0.01ms')
+  })
 })

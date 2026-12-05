@@ -492,8 +492,10 @@
     transition-delay: 0s, 0s;
   }
 
+  /* min-width: 0 让下级的轨道保持列表宽度：长标签截短，不把展开的分组撑出侧栏。 */
   .astryx-side-nav-item__children-inner {
     min-height: 0;
+    min-width: 0;
   }
 
   .astryx-side-nav-item__popover {
@@ -519,5 +521,13 @@
       transition-duration: 0.01ms;
       transition-delay: 0s;
     }
+  }
+
+  /* 主题对所有人减少动效时同样直接落位。 */
+  :where([data-astryx-reduced-motion]) .astryx-side-nav-item__children,
+  :where([data-astryx-reduced-motion]) .astryx-side-nav-item__chevron,
+  :where([data-astryx-reduced-motion]) .astryx-side-nav-collapse__chevron {
+    transition-duration: 0.01ms;
+    transition-delay: 0s;
   }
 }

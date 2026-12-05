@@ -16,9 +16,9 @@ export type MoreMenuPresentation = 'popover' | 'bottom-sheet' | 'adaptive'
 export type MoreMenuResolvedPresentation = 'popover' | 'bottom-sheet'
 
 /**
- * An item icon: a CSS icon class — for example an UnoCSS class such as
- * `'i-carbon-copy'` — or a Vue component that draws the SVG. astryx-vue ships
- * no icons of its own.
+ * An item icon: a built-in meaning such as `'search'`, a CSS icon class — for
+ * example an UnoCSS class such as `'i-carbon-copy'` — or any SVG component
+ * from your icon library.
  */
 export type MoreMenuIcon = string | Component
 

@@ -1,6 +1,11 @@
 import type { VNode } from 'vue'
 import type { CardElevation, CardProps, CardVariant } from '../Card/types.js'
 
+/**
+ * The `aria-current`, `aria-describedby`, `aria-expanded` and `aria-pressed`
+ * attributes given to the card apply to its visually hidden link or button.
+ * `aria-pressed` applies only when the card renders as a button (no `href`).
+ */
 export interface ClickableCardProps extends Pick<CardProps, 'padding' | 'width' | 'height' | 'maxWidth'> {
   /**
    * Accessible name of the card. It labels the visually hidden control that

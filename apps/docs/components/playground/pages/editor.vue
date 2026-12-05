@@ -169,7 +169,9 @@ const SIZES = [
   { label: 'Large', value: 'lg' },
 ]
 
-const isMobile = useMediaQuery('(max-width: 768px)')
+// 侧栏收进顶部的宽度。
+const PHONE_QUERY = '(max-width: 768px)'
+const isMobile = useMediaQuery(PHONE_QUERY)
 
 const blocks = ref<Block[]>([...DEFAULT_BLOCKS])
 const selectedId = ref<string | null>(null)
@@ -681,6 +683,13 @@ function preview() {
 .sidebar-panel {
   width: 320px;
   flex-shrink: 0;
+}
+
+/* 脚本运行前 isMobile 还是 false，侧栏会占 320px 把手机页面撑宽；手机上 CSS 先让出这块。 */
+@media (max-width: 768px) {
+  .sidebar-panel {
+    display: none;
+  }
 }
 
 .mobile-sidebar {

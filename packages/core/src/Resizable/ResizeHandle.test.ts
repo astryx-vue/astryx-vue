@@ -164,6 +164,27 @@ describe('resizeHandle structure and ARIA', () => {
     await separatorOf(wrapper).trigger('blur')
     expect(separatorOf(wrapper).attributes('data-active')).toBeUndefined()
   })
+
+  it('runs caller focus, blur and double-click listeners beside its own grip and collapse', async () => {
+    const onFocus = vi.fn()
+    const onBlur = vi.fn()
+    const onDblclick = vi.fn()
+    const resizable = makeResizable({ _collapsible: true })
+    const wrapper = mount(ResizeHandle, {
+      attachTo: document.body,
+      attrs: { onFocus, onBlur, onDblclick },
+      props: { resizable, label: 'Resize' },
+    })
+    await separatorOf(wrapper).trigger('focus')
+    expect(onFocus).toHaveBeenCalledOnce()
+    expect(separatorOf(wrapper).attributes('data-active')).toBe('true')
+    await separatorOf(wrapper).trigger('blur')
+    expect(onBlur).toHaveBeenCalledOnce()
+    expect(separatorOf(wrapper).attributes('data-active')).toBeUndefined()
+    await separatorOf(wrapper).trigger('dblclick')
+    expect(onDblclick).toHaveBeenCalledOnce()
+    expect(resizable._onResizeMove).toHaveBeenLastCalledWith(-200)
+  })
 })
 
 describe('resizeHandle keyboard', () => {

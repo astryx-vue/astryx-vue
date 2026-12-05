@@ -72,18 +72,42 @@ describe('sideNavCollapseButton', () => {
     wrapper.unmount()
   })
 
-  it('turns into a text button when a label is given and honours size', async () => {
+  it('stays icon-only with a label, which names it in both states, and honours size', async () => {
     const wrapper = mount(SideNavCollapseButton, { props: { isCollapsed: false, label: 'Hide rail' } })
     const button = wrapper.get('.astryx-side-nav-collapse')
 
     expect(button.attributes('data-size')).toBe('md')
-    expect(button.attributes('data-icon-only')).toBeUndefined()
-    expect(button.attributes('aria-label')).toBeUndefined()
-    expect(button.text()).toContain('Hide rail')
+    expect(button.attributes('data-icon-only')).toBe('true')
+    expect(button.attributes('aria-label')).toBe('Hide rail')
+    expect(button.text()).not.toContain('Hide rail')
 
-    await wrapper.setProps({ size: 'lg' })
+    await wrapper.setProps({ isCollapsed: true, size: 'lg' })
     expect(wrapper.get('.astryx-side-nav-collapse').attributes('data-size')).toBe('lg')
+    expect(wrapper.get('.astryx-side-nav-collapse').attributes('aria-label')).toBe('Hide rail')
     wrapper.unmount()
+  })
+
+  it('names the rail it reads, and no rail under its own collapsible config', () => {
+    const inside = mount(SideNav, {
+      props: { collapsible: true },
+      slots: { default: () => h(SideNavItem, { href: '/home', label: 'Home' }) },
+    })
+    const railId = inside.get('.astryx-side-nav-collapse').attributes('aria-controls')
+    expect(railId).toBeTruthy()
+    expect(inside.find(`[id="${railId}"]`).exists()).toBe(true)
+    inside.unmount()
+
+    const configured = mount(SideNav, {
+      props: { collapsible: true },
+      slots: {
+        default: () => h(SideNavCollapseButton, { collapsible: { isCollapsed: false, onCollapsedChange: () => {} } }),
+      },
+    })
+    const buttons = configured.findAll('.astryx-side-nav-collapse')
+    const own = buttons.find(button => button.attributes('aria-controls') == null)
+    expect(own).toBeDefined()
+    expect(own!.attributes('aria-expanded')).toBe('true')
+    configured.unmount()
   })
 
   it('stays hidden outside a collapsible sidebar with no state to read', () => {

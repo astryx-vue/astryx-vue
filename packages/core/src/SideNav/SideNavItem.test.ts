@@ -129,4 +129,31 @@ describe('side-nav nested group styles', () => {
     const inner = /\.astryx-side-nav-item__children-inner \{[^}]*\}/.exec(css)?.[0] ?? ''
     expect(inner).not.toContain('overflow')
   })
+
+  it('keeps an open group at the list\'s width, so a long nested label truncates', () => {
+    const inner = /\.astryx-side-nav-item__children-inner \{[^}]*\}/.exec(css)?.[0] ?? ''
+    expect(inner).toContain('min-width: 0')
+  })
+})
+
+describe('side-nav section hidden header', () => {
+  it('makes end content inert while the header is hidden, and only then', async () => {
+    const wrapper = mount(SideNavSection, {
+      props: { title: 'Library', isHeaderHidden: true },
+      slots: { end: () => h('button', { type: 'button' }, 'Add') },
+    })
+    expect(wrapper.get('.astryx-side-nav-section__end').attributes('inert')).toBeDefined()
+    await wrapper.setProps({ isHeaderHidden: false })
+    expect(wrapper.get('.astryx-side-nav-section__end').attributes('inert')).toBeUndefined()
+  })
+
+  it('makes end content inert in a collapsed rail', () => {
+    const wrapper = mount(SideNav, {
+      props: { collapsible: true, isCollapsed: true },
+      slots: {
+        default: () => h(SideNavSection, { title: 'Library' }, { end: () => h('button', { type: 'button' }, 'Add') }),
+      },
+    })
+    expect(wrapper.get('.astryx-side-nav-section__end').attributes('inert')).toBeDefined()
+  })
 })

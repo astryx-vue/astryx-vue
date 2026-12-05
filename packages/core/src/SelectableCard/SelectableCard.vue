@@ -100,7 +100,7 @@ const formOwner = computed(() => {
   <Card
     ref="card"
     class="astryx-clickable-card astryx-selectable-card"
-    :data-disabled="isDisabled || undefined"
+    :data-disabled="isDisabled ? 'disabled' : undefined"
     :data-selected="isSelected || undefined"
     :elevation="elevation"
     :height="height"
@@ -121,6 +121,7 @@ const formOwner = computed(() => {
       :name="groupName"
       :value="groupValue"
       :form="formOwner"
+      data-astryx-focus-owner=""
       v-bind="pressActionProps"
       @change="onInputChange"
       @keydown="onKeyDown"

@@ -5,7 +5,7 @@ const sources = {
   abc1: {
     title: 'Tokyo - Wikipedia',
     url: 'https://en.wikipedia.org/wiki/Tokyo',
-    icon: 'https://en.wikipedia.org/favicon.ico',
+    icon: 'i-heroicons-book-open',
   },
   def2: {
     title: 'Japan Statistics Bureau - Population',
@@ -18,7 +18,7 @@ const sources = {
   jkl4: {
     title: 'Reuters — Tokyo GDP',
     url: 'https://www.reuters.com/markets/',
-    icon: 'https://www.reuters.com/favicon.ico',
+    icon: 'i-heroicons-newspaper',
   },
   mno5: {
     title: 'UN Urbanization Prospects',

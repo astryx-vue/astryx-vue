@@ -16,12 +16,14 @@ import FieldIcon from '../Field/FieldIcon.vue'
 import { useAriaRequired, useEntryErrorBehavior } from '../FormLayout/context.js'
 import Icon from '../Icon/Icon.vue'
 import IconButton from '../IconButton/IconButton.vue'
+import { getLocaleDirection } from '../InternationalizationProvider/direction.js'
 import { useAstryxLocale, useComponentMessages } from '../locale/context.js'
 import { dateInputMessages } from '../locale/messages/date-input.js'
 import { timeInputMessages } from '../locale/messages/time-input.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import Spinner from '../Spinner/Spinner.vue'
 import { isImeKeyEvent } from '../utils/ime.js'
+import { CUT_TEXT_PAGE_ALIGN_CLASS, TEXT_ISOLATE_CLASS } from '../utils/textDirection.js'
 import { resolveHourFormat } from '../utils/timeFormat.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
 import TouchTimeWheels from './TouchTimeWheels.vue'
@@ -31,6 +33,7 @@ import '../../styles/bordered-control.css'
 import '../../styles/date-input.css'
 import '../../styles/time-input.css'
 import '../../styles/layer.css'
+import '../../styles/cut-text.css'
 
 defineOptions({ name: 'AstryxTimeField', inheritAttrs: false })
 
@@ -86,6 +89,9 @@ const ariaRequired = useAriaRequired(props)
 const messages = useComponentMessages({ dateInput: dateInputMessages, timeInput: timeInputMessages })
 const locale = useAstryxLocale()
 const hourFormat = computed(() => resolveHourFormat(locale.value, props.hourFormat))
+// 时间按格式化它的语言的方向排（英文 "9:00 AM" 在右到左页面上不会变成 "AM 9:00"），
+// 调用方给的 `dir` 优先；对齐仍跟页面。
+const textDir = computed(() => (attrs.dir as string | undefined) ?? getLocaleDirection(locale.value))
 const entryErrorBehavior = useEntryErrorBehavior(() => props.entryErrorBehavior)
 const sheetOpen = shallowRef(false)
 const coarse = useMediaQuery('(pointer: coarse)')
@@ -344,7 +350,7 @@ function onInputClick(): void {
     <input
       v-if="surface === 'native'"
       v-bind="attrs"
-      :id="inputId" class="astryx-time-input-control" type="time"
+      :id="inputId" :dir="textDir" class="astryx-time-input-control" :class="CUT_TEXT_PAGE_ALIGN_CLASS" type="time"
       :value="model ?? ''" :min="min" :max="max" :step="hasSeconds ? 1 : increment * 60"
       :readonly="isReadOnly || busy || isDisabled"
       :aria-disabled="isDisabled || undefined" :aria-busy="busy || undefined"
@@ -356,7 +362,7 @@ function onInputClick(): void {
     <input
       v-else-if="surface === 'sheet'"
       v-bind="attrs"
-      :id="inputId" class="astryx-time-input-control" type="text" readonly inputmode="none" autocomplete="off"
+      :id="inputId" :dir="textDir" class="astryx-time-input-control" :class="CUT_TEXT_PAGE_ALIGN_CLASS" type="text" readonly inputmode="none" autocomplete="off"
       role="combobox" aria-haspopup="dialog" :aria-expanded="sheetOpen" :aria-controls="sheetId"
       :value="draft" :placeholder="shownPlaceholder"
       :aria-disabled="isDisabled || undefined" :aria-busy="busy || undefined"
@@ -368,7 +374,7 @@ function onInputClick(): void {
     <input
       v-else
       v-bind="attrs"
-      :id="inputId" class="astryx-time-input-control" type="text" inputmode="text" autocomplete="off"
+      :id="inputId" :dir="textDir" class="astryx-time-input-control" :class="CUT_TEXT_PAGE_ALIGN_CLASS" type="text" inputmode="text" autocomplete="off"
       :value="draft" :placeholder="shownPlaceholder"
       :readonly="isReadOnly || busy || isDisabled"
       :aria-disabled="isDisabled || undefined" :aria-busy="busy || undefined"
@@ -441,7 +447,7 @@ function onInputClick(): void {
         @mousedown.prevent
         @click="selectOption(index)"
       >
-        {{ formatDisplayTime(option, hourFormat, hasSeconds, locale) }}
+        <span :class="TEXT_ISOLATE_CLASS" :dir="getLocaleDirection(locale)">{{ formatDisplayTime(option, hourFormat, hasSeconds, locale) }}</span>
       </div>
     </div>
   </Teleport>

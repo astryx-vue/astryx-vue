@@ -341,11 +341,11 @@ describe('selector', () => {
     })
 
     await wrapper.find('.astryx-selector-trigger').trigger('click')
+    // 底部弹层按需加载，等它的模块到了再看。
+    await vi.waitFor(() => expect(document.querySelector('.astryx-bottom-sheet, .astryx-bottom-sheet-inline, dialog')).not.toBeNull(), { timeout: 10_000 })
     await flushPromises()
     await nextTick()
 
-    const sheet = document.querySelector('.astryx-bottom-sheet, .astryx-bottom-sheet-inline, dialog')
-    expect(sheet).not.toBeNull()
     expect(document.body.textContent).toContain('Apple')
     wrapper.unmount()
   })
