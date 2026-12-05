@@ -3,25 +3,20 @@ import type { TooltipSeriesValue } from '../tooltip.js'
 import { HStack, Text, VStack } from '@astryx-vue/core'
 import { ChartSwatch } from '../ChartSwatch/index.js'
 import { swatchVariantForType } from '../ChartSwatch/swatch.js'
-import { useChartMessages } from '../messages.js'
-import { resolveValueText } from '../valueText.js'
 
 /**
  * 提示框的默认内容：上面一行是悬停的 x 值，下面每个系列一行。
- * 只有一个系列时省掉系列名——图里只有一个东西，写出来是多余的。
+ * 图里只画一个主系列时省掉系列名——只有一个东西，写出来是多余的；
+ * 画了不止一个主系列时每行都写系列名，悬停处只算出一行也一样。
+ * 文字都是算好的：x 用图表的 `formatXValue`，每行用自己系列的 `formatValue`，空值读作「无数据」。
  */
 defineOptions({ name: 'AstryxChartTooltipContent' })
 
-defineProps<{
-  xValue: unknown
+withDefaults(defineProps<{
+  xText: string
   rows: TooltipSeriesValue[]
-}>()
-
-const t = useChartMessages()
-/** 空值（null、undefined）读作「无数据」，不再显示成 "null"。 */
-function valueText(value: unknown): string {
-  return resolveValueText(value, t('@astryx.chart.noData'))
-}
+  labelRows?: boolean
+}>(), { labelRows: false })
 </script>
 
 <template>
@@ -30,13 +25,13 @@ function valueText(value: unknown): string {
       type="body"
       weight="semibold"
     >
-      {{ valueText(xValue) }}
+      {{ xText }}
     </Text>
     <Text
-      v-if="rows.length === 1"
+      v-if="rows.length === 1 && !labelRows"
       type="supporting"
     >
-      {{ valueText(rows[0].value) }}
+      {{ rows[0].formattedValue }}
     </Text>
     <VStack
       v-else
@@ -60,7 +55,7 @@ function valueText(value: unknown): string {
           type="supporting"
           weight="semibold"
         >
-          {{ valueText(row.value) }}
+          {{ row.formattedValue }}
         </Text>
       </HStack>
     </VStack>

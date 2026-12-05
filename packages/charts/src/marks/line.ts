@@ -1,4 +1,4 @@
-import type { SeriesDef } from '../types.js'
+import type { ChartValueFormat, SeriesDef } from '../types.js'
 import type { CurveType } from './linePath.js'
 import { h } from 'vue'
 import { seriesFill } from '../markColor.js'
@@ -16,6 +16,11 @@ export interface LineOptions {
   strokeWidth?: number
   dots?: boolean
   label?: string
+  /**
+   * 这个系列的值在提示框和隐藏数据表里怎么写。拿到每个值（空值也算）、provider 的语言和历法；
+   * 返回 `null` 或 `undefined` 读作「无数据」。
+   */
+  formatValue?: ChartValueFormat
 }
 
 /**
@@ -39,6 +44,7 @@ export function line(dataKey: string, options: LineOptions = {}): SeriesDef {
     dataKeys: [dataKey],
     color,
     label: options.label ?? dataKey,
+    formatValue: options.formatValue,
     layout: dots ? { xOverhang: dotRadius } : {},
 
     resolve(ctx) {

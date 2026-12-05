@@ -1,5 +1,5 @@
 import type { CurveFactory } from 'd3-shape'
-import type { ResolvedPoint, SeriesDef } from '../types.js'
+import type { ChartValueFormat, ResolvedPoint, SeriesDef } from '../types.js'
 import {
   curveLinear,
   curveMonotoneX,
@@ -57,6 +57,11 @@ export interface AreaOptions {
   gradient?: boolean
   stroke?: boolean
   label?: string
+  /**
+   * 这个系列的值在提示框和隐藏数据表里怎么写。拿到每个值（空值也算）、provider 的语言和历法；
+   * 返回 `null` 或 `undefined` 读作「无数据」。
+   */
+  formatValue?: ChartValueFormat
 }
 
 /** 面积的两条边界都有限，这段才画得出来。 */
@@ -85,6 +90,7 @@ export function area(dataKey: string, options: AreaOptions = {}): SeriesDef {
     dataKeys: [dataKey],
     color,
     label: options.label ?? dataKey,
+    formatValue: options.formatValue,
     layout: { stack: options.stack, includeZero: true },
 
     resolve(ctx, stackOffsets): ResolvedPoint[] {
