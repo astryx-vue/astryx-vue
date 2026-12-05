@@ -1,7 +1,7 @@
 /**
  * @file themeMotion.ts
- * @input A theme's motion configuration: the knobs (`tempo`, `character`),
- *   a `MotionScaleConfig`, or both
+ * @input A theme's motion configuration: the knobs (`tempo`, `character`,
+ *   `reducedMotion`), a `MotionScaleConfig`, or both
  * @output The resolved knobs, the motion tokens they generate, and
  *   `resolveThemeMotion`, the internal resolver the motion foundation and
  *   server code read
@@ -9,8 +9,9 @@
  *   adaptations.ts. Pure: no DOM, no import-time work, safe on the server.
  *
  * `tempo` scales every motion duration token, clamped to 0.75–1.5.
- * `character` picks the entrance and move curves. Every theme follows each
- * person's Reduce Motion setting (`reducedMotion` resolves to `'system'`).
+ * `character` picks the entrance and move curves. `reducedMotion: 'always'`
+ * writes no token: Theme marks its root, and every reader of the person's
+ * Reduce Motion setting also reads the mark (motion/reducedMotionMark.ts).
  * The animator's springs follow `tempo` (motion/themeTempo.ts), but not
  * `character`. With the defaults (tempo 1, `'standard'`) every token keeps
  * the value `@astryx-vue/themes` declares (motionTokenDefaults.ts).
@@ -23,7 +24,7 @@
  */
 
 import type { MotionScaleConfig } from './expandMotionScale.js'
-import type { MotionCharacter, ResolvedMotionKnobs, ThemeMotionKnobs } from './motionKnobs.js'
+import type { MotionCharacter, ResolvedMotionKnobs, ThemeRootMotionKnobs } from './motionKnobs.js'
 import { expandMotionScale } from './expandMotionScale.js'
 import { resolveKnobs } from './motionKnobs.js'
 import { durationDefaults, easeDefaults } from './motionTokenDefaults.js'
@@ -31,13 +32,13 @@ import { normalizeTokenName, prefixTokenReferences } from './tokenName.js'
 import { resolveTokenReferences } from './tokenReferences.js'
 
 export { TEMPO_RANGE } from './motionKnobs.js'
-export type { MotionCharacter, ResolvedMotionKnobs, ThemeMotionKnobs, ThemeReducedMotion } from './motionKnobs.js'
+export type { MotionCharacter, ResolvedMotionKnobs, ThemeMotionKnobs, ThemeReducedMotion, ThemeRootMotionKnobs } from './motionKnobs.js'
 
 /**
  * A theme's `motion`: the knobs, a `MotionScaleConfig`, or both. A
  * `MotionScaleConfig`'s fields win over `tempo` for the durations they set.
  */
-export type ThemeMotionConfig = ThemeMotionKnobs | (MotionScaleConfig & ThemeMotionKnobs)
+export type ThemeMotionConfig = ThemeRootMotionKnobs | (MotionScaleConfig & ThemeRootMotionKnobs)
 
 /**
  * The entrance and move curve at each character. `'standard'` is the theme's
@@ -55,7 +56,7 @@ export function resolveMotionKnobs(config: ThemeMotionConfig | undefined): Resol
   return resolveKnobs(config)
 }
 
-export function isScaleConfig(config: ThemeMotionConfig): config is MotionScaleConfig & ThemeMotionKnobs {
+export function isScaleConfig(config: ThemeMotionConfig): config is MotionScaleConfig & ThemeRootMotionKnobs {
   return 'fast' in config && 'medium' in config && 'ratio' in config
 }
 

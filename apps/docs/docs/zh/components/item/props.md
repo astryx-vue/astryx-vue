@@ -17,7 +17,7 @@ footer: false
 <tr><td><code>layout</code></td><td><code>'stacked' | 'inline'</code></td><td><code>'stacked'</code></td><td><code>stacked</code> 让说明单独占一行。<code>inline</code> 把说明和主文字放同一行，空间不够先截断说明，这样这一行能塞进高度固定的容器。</td></tr>
 <tr><td><code>labelLines</code></td><td><code>number</code></td><td>—</td><td>主文字最多显示几行，超过就用省略号。不传时，字符串主文字只显示一行。</td></tr>
 <tr><td><code>descriptionLines</code></td><td><code>number</code></td><td>—</td><td>说明最多显示几行，超过就用省略号。不传时，字符串说明只显示一行。</td></tr>
-<tr><td><code>onClick</code></td><td><code>(event: MouseEvent) =&gt; void</code></td><td>—</td><td>点了之后做什么。给了它就渲染一个铺满行内容区的按钮，这一行也就有了按钮语义和悬停、按下样式。模板里写 <code>@click</code>。</td></tr>
+<tr><td><code>onClick</code></td><td><code>(event: MouseEvent) =&gt; void</code></td><td>—</td><td>点了之后做什么。给了它就渲染一个铺满行内容区的按钮，这一行也就有了按钮语义和悬停、按下样式。点在行里的控件上（原生控件，或带 <code>tab</code>、<code>switch</code>、<code>checkbox</code> 这类角色的控件）归那个控件，不运行它。模板里写 <code>@click</code>。</td></tr>
 <tr><td><code>interactiveRef</code></td><td><code>MaybeRefOrGetter&lt;HTMLElement | null | undefined&gt;</code></td><td>—</td><td>指向行里那个本来就能操作的控件，比如 <code>startContent</code> 里的复选框。这时整行变成更大的点击区域，点行面就转给那个控件，行自己不再渲染按钮。它和 <code>onClick</code>、<code>href</code> 只能用一个，写了它那两个会被忽略。</td></tr>
 <tr><td><code>href</code></td><td><code>string</code></td><td>—</td><td>链接地址。行里会渲染一个链接元素。如果根元素本身就是链接组件（见 <code>as</code>），地址直接挂在根上，不再多画一个元素。</td></tr>
 <tr><td><code>target</code></td><td><code>'_blank' | '_self'</code></td><td>—</td><td>链接在哪打开，只有写了 <code>href</code> 才有用。<code>_blank</code> 会自动补上 <code>noopener</code> 和 <code>noreferrer</code>。</td></tr>

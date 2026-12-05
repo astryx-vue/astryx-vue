@@ -31,7 +31,7 @@ import { TransferList } from '@astryx-vue/lab'
 | `isDisabled` | `boolean` | `false` | Disables every transfer, reorder, Clear, Add all and search control. Row controls and the search field stay focusable. |
 | `hasSearch` | `boolean` | `false` | Shows shared search. |
 | `searchLabel` / `searchPlaceholder` | `string` | Built-in text | Search label and placeholder. |
-| `reorderable` | `Reorderable<T>` | `undefined` | Takes over selected-option reordering: an object from `useReorderable` or `createReorderable` gets each move through its `onReorder` (`to` is the place in the whole value), and its `isReorderable` decides which values move. When passed, `isReorderable` is ignored. |
+| `reorderable` | `Reorderable<T>` | `undefined` | Takes over selected-option reordering: an object from `useReorderable` or `createReorderable` gets each move through its `onReorder` (`to` is the place in the whole value), and its `isReorderable` decides which values move. Its `handle` option places the handles: `placement: 'start'` starts each selected row with its handle, and `revealBehavior: 'adaptive'` shows it only while its row is hovered or focused, keeping its room so the labels never move. When passed, `isReorderable` is ignored. |
 | `isReorderable` | `boolean` | `true` | Without `reorderable`, whether the built-in reordering runs, committing through `v-model` and `change`. |
 | `hasSelectAll` / `hasClear` | `boolean` | `false` | Shows bulk add and clear actions. |
 | `selectedEmptyText` / `availableEmptyText` | `string` | Built-in text | Empty-state text. |

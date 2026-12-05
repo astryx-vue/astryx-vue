@@ -9,7 +9,7 @@ footer: false
 
 <div class="component-api-table" role="region" aria-label="ChatComposerInput 属性" tabindex="0">
 <table><thead><tr><th>属性</th><th>类型</th><th>默认值</th><th>说明</th></tr></thead><tbody>
-<tr><td><code>v-model</code></td><td><code>string</code></td><td>—</td><td>草稿内容。放在 <code>ChatComposer</code> 里时，不传就用外层那份草稿。</td></tr>
+<tr><td><code>v-model</code></td><td><code>string</code></td><td>—</td><td>草稿内容。放在 <code>ChatComposer</code> 里时，不传就用外层那份草稿。父级晚一步、按顺序提交每个发出的值时，草稿保持用户打的样子：和最早发出、父级还没提交的那个值相同的值算它的回声；其他任何值（比如父级自己的草稿）照常应用。</td></tr>
 <tr><td><code>placeholder</code></td><td><code>string</code></td><td>先用外层的，再用本地化的“Type a message…”</td><td>草稿为空时才显示的提示文字。</td></tr>
 <tr><td><code>maxRows</code></td><td><code>number</code></td><td><code>8</code></td><td>超过几行以后输入框开始自己滚动。</td></tr>
 <tr><td><code>triggers</code></td><td><code>ChatComposerTrigger[]</code></td><td>—</td><td>敲哪些字符会弹出候选列表。每个触发项带上字符、搜索来源、以及选中后插什么。</td></tr>

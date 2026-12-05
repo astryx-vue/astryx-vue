@@ -29,9 +29,9 @@ import { createDiffFile, DiffViewer, parseUnifiedDiff } from '@astryx-vue/lab'
 | `hasLineNumbers` | `boolean` | `true` | Shows the old and new line-number gutters. |
 | `isWrapped` | `boolean` | `false` | Wraps long lines instead of scrolling sideways. |
 | `inlineHighlight` | `'word' \| 'char' \| 'none'` | `'word'` | Highlights changed words (or characters) inside paired removed/added lines. |
-| `isCollapsible` | `boolean` | `true` | Makes the file header a disclosure; needs a file path to name it. |
-| `isCollapsed` | `boolean` | Uncontrolled | Controlled collapsed state. |
-| `defaultIsCollapsed` | `boolean` | `false` | Initial collapsed state when uncontrolled. |
+| `collapsible` | `boolean` | `true` | Makes the file header a disclosure, configured like Banner and Collapsible; needs a file path to name it. `false` keeps the hunks showing and the path as plain text. |
+| `isOpen` | `boolean` | Uncontrolled | Controlled open state of the disclosure, bound with `v-model:isOpen`. |
+| `defaultIsOpen` | `boolean` | `true` | Open state the disclosure starts in while `isOpen` stays unbound. |
 | `maxHeight` | `number \| string` | `undefined` | Maximum height of the hunk area before it scrolls. |
 | `syntaxTheme` | `SyntaxThemeDefinition` | `undefined` | Per-instance syntax theme. |
 | `label` | `string` | `'Diff'` | Accessible name for the hunk area when the file has no path. |
@@ -41,8 +41,8 @@ import { createDiffFile, DiffViewer, parseUnifiedDiff } from '@astryx-vue/lab'
 
 | Name | Payload | Description |
 | --- | --- | --- |
-| `collapsedChange` | `(isCollapsed: boolean)` | The header disclosure was toggled. |
-| `update:isCollapsed` | `(isCollapsed: boolean)` | Supports `v-model:isCollapsed`. |
+| `openChange` | `(isOpen: boolean)` | The header disclosure was toggled; carries the open state it asks for. |
+| `update:isOpen` | `(isOpen: boolean)` | Supports `v-model:isOpen`. |
 | `lineNumberClick` | `(ref: DiffViewerLineRef, event: MouseEvent)` | A line number was clicked. Only the line's anchor side is a button. |
 
 ## Slots

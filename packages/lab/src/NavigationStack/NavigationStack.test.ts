@@ -357,6 +357,46 @@ describe('navigationStack', () => {
     wrapper.unmount()
   })
 
+  describe('platform-animated traversal', () => {
+    function platformBack(): void {
+      const event = new PopStateEvent('popstate')
+      Object.defineProperty(event, 'hasUAVisualTransition', { value: true })
+      window.dispatchEvent(event)
+    }
+
+    it('drops the leaving screen at once after a history back the browser animated', async () => {
+      const { wrapper, path } = mountHarness({ initial: ['General'] })
+      platformBack()
+      path.value = []
+      await nextTick()
+      await nextTick()
+      expect(document.body.textContent).not.toContain('General content')
+      expect(screenCard('Settings')?.hasAttribute('inert')).toBe(false)
+      wrapper.unmount()
+    })
+
+    it('still slides a pop the browser did not animate', async () => {
+      const { wrapper, path } = mountHarness({ initial: ['General'] })
+      window.dispatchEvent(new PopStateEvent('popstate'))
+      path.value = []
+      await nextTick()
+      await nextTick()
+      expect(document.body.textContent).toContain('General content')
+      wrapper.unmount()
+    })
+
+    it('puts a forward screen on top at once and moves focus to its title', async () => {
+      const { wrapper, path } = mountHarness()
+      platformBack()
+      path.value = ['General']
+      await nextTick()
+      await nextTick()
+      expect(screenCard('Settings')?.hasAttribute('inert')).toBe(true)
+      await vi.waitFor(() => expect(document.activeElement).toBe(heading('General', 2)), { timeout: 1000 })
+      wrapper.unmount()
+    })
+  })
+
   describe('motion', () => {
     it('reads the back chevron’s delay and spring through the theme on a push from the root', async () => {
       const { wrapper } = mountHarness()

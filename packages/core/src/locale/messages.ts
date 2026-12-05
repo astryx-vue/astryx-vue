@@ -58,6 +58,7 @@ import type { TimestampMessages } from './messages/timestamp.js'
 import type { ToastMessages } from './messages/toast.js'
 import type { TokenMessages } from './messages/token.js'
 import type { TokenizerMessages } from './messages/tokenizer.js'
+import type { TourMessages } from './messages/tour.js'
 import type { TransferListSelectorMessages } from './messages/transfer-list-selector.js'
 import type { TransferListMessages } from './messages/transfer-list.js'
 import type { TreeListMessages } from './messages/tree-list.js'
@@ -121,6 +122,7 @@ import { timestampMessages } from './messages/timestamp.js'
 import { toastMessages } from './messages/toast.js'
 import { tokenMessages } from './messages/token.js'
 import { tokenizerMessages } from './messages/tokenizer.js'
+import { tourMessages } from './messages/tour.js'
 import { transferListSelectorMessages } from './messages/transfer-list-selector.js'
 import { transferListMessages } from './messages/transfer-list.js'
 import { treeListMessages } from './messages/tree-list.js'
@@ -185,6 +187,7 @@ export interface AstryxMessages {
   toast: ToastMessages
   token: TokenMessages
   tokenizer: TokenizerMessages
+  tour: TourMessages
   transferListSelector: TransferListSelectorMessages
   transferList: TransferListMessages
   treeList: TreeListMessages
@@ -251,6 +254,7 @@ export const astryxMessages: Record<AstryxLocale, AstryxMessages> = {
     toast: toastMessages.en,
     token: tokenMessages.en,
     tokenizer: tokenizerMessages.en,
+    tour: tourMessages.en,
     transferListSelector: transferListSelectorMessages.en,
     transferList: transferListMessages.en,
     treeList: treeListMessages.en,
@@ -315,6 +319,7 @@ export const astryxMessages: Record<AstryxLocale, AstryxMessages> = {
     toast: toastMessages['zh-CN'],
     token: tokenMessages['zh-CN'],
     tokenizer: tokenizerMessages['zh-CN'],
+    tour: tourMessages['zh-CN'],
     transferListSelector: transferListSelectorMessages['zh-CN'],
     transferList: transferListMessages['zh-CN'],
     treeList: treeListMessages['zh-CN'],

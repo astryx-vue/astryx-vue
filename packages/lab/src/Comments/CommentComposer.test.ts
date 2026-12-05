@@ -86,6 +86,27 @@ describe('commentComposer', () => {
     expect(onSubmit).toHaveBeenCalledWith('Looks good')
   })
 
+  it('runs the caller’s click and lets it bubble outside a thread, but keeps it inside one', async () => {
+    const outside = vi.fn()
+    const onClick = vi.fn()
+    const host = document.body.appendChild(document.createElement('div'))
+    host.addEventListener('click', outside)
+    const mountWith = (context: { kind: 'comment' } | { kind: 'reply', parentCommentId: string, repliedToCommentId: string }) => mount(CommentComposerBase, {
+      attachTo: host,
+      props: { value: '', placeholder: 'Comment', context, highlightColor: 'yellow', triggers: [], agentCommands: [] },
+      attrs: { onClick },
+    })
+    const top = mountWith({ kind: 'comment' })
+    top.get('.astryx-comment-composer').element.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(outside).toHaveBeenCalledTimes(1)
+
+    const reply = mountWith({ kind: 'reply', parentCommentId: 'c1', repliedToCommentId: 'c1' })
+    reply.get('.astryx-comment-composer').element.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(onClick).toHaveBeenCalledTimes(2)
+    expect(outside).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps Cancel in the tab order but inert while submitting (AST-085 FR1, FR2)', async () => {
     const onCancel = vi.fn()
     mount(CommentComposerBase, {

@@ -1,4 +1,4 @@
-import type { ResolvedPoint, SeriesContext, SeriesDef } from '../types.js'
+import type { ChartValueFormat, ResolvedPoint, SeriesContext, SeriesDef } from '../types.js'
 import { h } from 'vue'
 import { isBandScale, xPixel } from '../utils.js'
 
@@ -9,6 +9,11 @@ export interface CandlestickOptions {
   close: string
   upColor?: string
   downColor?: string
+  /**
+   * 这个系列的值在提示框和隐藏数据表里怎么写。拿到每个值（空值也算）、provider 的语言和历法；
+   * 返回 `null` 或 `undefined` 读作「无数据」。
+   */
+  formatValue?: ChartValueFormat
 }
 
 /** 读一个数据列的有限数字，缺失或不是数字时给 NaN。 */
@@ -53,6 +58,7 @@ export function candlestick(options: CandlestickOptions): SeriesDef {
     type: 'candlestick',
     key: `ohlc-${options.close}`,
     dataKeys: [options.open, options.high, options.low, options.close],
+    formatValue: options.formatValue,
     layout: {},
 
     resolve(ctx): ResolvedPoint[] {

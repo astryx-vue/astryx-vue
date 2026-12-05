@@ -77,6 +77,9 @@ describe('richTextEditorToolbar structure', () => {
     mounted.push(wrapper)
     await nextTick()
     expect(wrapper.find('#mine').exists()).toBe(true)
+    // 分隔线带工具栏自己的类，拉伸到整行高度才看得见。
+    const divider = wrapper.get('#mine').element.previousElementSibling
+    expect(divider?.classList.contains('astryx-richtext-toolbar__divider')).toBe(true)
   })
 
   it('translates labels into Chinese from the package fallback', async () => {

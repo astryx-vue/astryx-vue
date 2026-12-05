@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ScaleBand, ScaleLinear, ScaleTime } from 'd3-scale'
 import type { ChartAxisProps } from './types.js'
-import { characterCount, truncateCharacters } from '@astryx-vue/core'
+import { characterCount, truncateCharacters, useLocale } from '@astryx-vue/core'
 import { computed } from 'vue'
 import { useChart } from '../context.js'
 import { isBandScale } from '../utils.js'
@@ -13,6 +13,7 @@ defineOptions({ name: 'AstryxChartAxis' })
 const props = withDefaults(defineProps<ChartAxisProps>(), {
   tickCount: 5,
   maxTicks: undefined,
+  formatTick: undefined,
   tickFormat: undefined,
   truncate: undefined,
   animated: true,
@@ -53,22 +54,18 @@ const safeTickCount = computed(() => (Number.isFinite(props.tickCount) && props.
   ? Math.min(Math.floor(props.tickCount), 1000)
   : 5))
 
-/**
- * 连续比例尺（数值、时间）默认用 d3 自己的刻度格式化：数值不会出现
- * `0.30000000000000004` 这类浮点尘埃，时间也按日历写法输出。
- * 分类比例尺保留类名本身。
- */
-const autoFormat = computed<((value: unknown) => string) | null>(() => {
-  const current = scale.value
-  if (isBandScale(current))
-    return null
-  const tickFormat = (current as ScaleLinear<number, number> | ScaleTime<number, number>)
-    .tickFormat(safeTickCount.value)
-  return (value: unknown) => tickFormat(value as number & Date)
-})
+const { locale, calendar } = useLocale()
 
+/**
+ * 刻度文字。`formatTick` 拿到刻度值、provider 的语言和解析后的历法；没给它、或者它返回
+ * `null`、`undefined` 时，连续刻度显示 `String(value)`（和提示框、数据表的默认文字一样），
+ * 分类刻度显示分类名本身。`truncate` 作用在最终文字上。
+ */
 function format(value: unknown): string {
-  const str = props.tickFormat?.(value) ?? (autoFormat.value ?? String)(value)
+  const custom = props.formatTick
+    ? props.formatTick(value, locale.value, calendar.value)
+    : props.tickFormat?.(value)
+  const str = custom ?? String(value)
   if (!props.truncate)
     return str
   const shortened = truncateCharacters(str, props.truncate, '')

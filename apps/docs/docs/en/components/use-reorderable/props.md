@@ -31,6 +31,12 @@ footer: false
         <td>—</td>
         <td>Whether the item with this key can move. An item it rejects shows no handle and cannot be picked up; one at either end of the list also bounds the others, so nothing drops beyond it and a keyboard move into it is refused. Every item moves without it.</td>
       </tr>
+      <tr>
+        <td><code>options.handle</code></td>
+        <td><code>{ placement?: 'start' | 'end', revealBehavior?: 'always' | 'adaptive' }</code></td>
+        <td>—</td>
+        <td>Where each item's handle sits and when it shows. <code>placement</code> is <code>'end'</code> (the default, after the item's content) or <code>'start'</code> (before it). <code>revealBehavior</code> <code>'always'</code> gives the handle its own place, always shown; <code>'adaptive'</code> shows it while its item is hovered or holds the focus where the primary pointer is fine, and always where it is coarse. A handle that shows only on hover or focus hangs outside the item's text, so the text keeps its place, and the list takes that room from its container's padding. Without it, <code>List</code> and <code>TransferList</code> use <code>'always'</code> and <code>ListInput</code> uses <code>'adaptive'</code>.</td>
+      </tr>
     </tbody>
   </table>
 </div>

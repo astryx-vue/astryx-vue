@@ -332,7 +332,7 @@ describe('transferList', () => {
       const remove = buttonByName(wrapper, 'Remove Owner')
       expect(remove.attributes('aria-disabled')).toBe('true')
       // 没有手柄的行，删除按钮让出手柄的位置，和可挪的行对齐。
-      expect(remove.classes()).toContain('astryx-transfer-list-row-action--clears-handle')
+      expect(remove.attributes('data-handle-room')).toBe('shown-end')
       expect(findButton(wrapper, 'Reorder Owner')).toBeUndefined()
       expect(buttonByName(wrapper, 'Reorder Status').attributes('aria-disabled')).toBeUndefined()
     })

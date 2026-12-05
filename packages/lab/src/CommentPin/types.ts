@@ -1,23 +1,10 @@
-/**
- * Identity data for one representative shown inside a CommentPin.
- */
-export interface CommentPinParticipant {
-  /** Stable identity used to remove duplicate representatives. */
-  id: string
-  /** Display name used by Avatar for image fallback initials. */
-  name: string
-  /** Optional image source passed to Avatar. */
-  avatarSrc?: string
-}
-
-/** Pin heights on the shared element-size scale: 28, 32, or 36px. */
-export type CommentPinSize = 'sm' | 'md' | 'lg'
+import type { ElementSize } from '@astryx-vue/core'
+import type { CommentUser } from '../Comments/types.js'
 
 export interface CommentPinProps {
   /**
    * Accessible action name and visual hover/focus tooltip.
-   * Include grouped, unread, or resolved context when it changes the action's
-   * meaning.
+   * Include grouped or unread context when it changes the action's meaning.
    */
   label: string
   /**
@@ -26,15 +13,16 @@ export interface CommentPinProps {
    * circles: every participant when three or fewer are distinct, otherwise the
    * first two plus an ellipsis overflow circle. Pass every distinct
    * participant so the overflow appears only when more than three people
-   * participate.
+   * participate. The pin reads each person's `id`, `name`, and `src`, the
+   * same `CommentUser` records the Comments family takes.
    */
-  participants: readonly [CommentPinParticipant, ...CommentPinParticipant[]]
+  participants: readonly [CommentUser, ...CommentUser[]]
   /**
    * Pin height on the element-size scale: `sm` 28px, `md` 32px, `lg` 36px,
    * with 22px, 24px, and 28px participant circles.
    * @default 'sm'
    */
-  size?: CommentPinSize
+  size?: ElementSize
   /**
    * Total number of threads represented by this marker. Values above one use
    * the grouped presentation and show the exact total.
@@ -49,23 +37,27 @@ export interface CommentPinProps {
    * @default 0
    */
   unreadCount?: number
-  /** Whether this pin is the currently selected annotation target. */
+  /**
+   * Whether this pin is the selected annotation target, bound with
+   * `v-model:isSelected`. Leave it unbound and the pin keeps its own selection.
+   */
   isSelected?: boolean
   /**
-   * Whether another pin is selected in the host. Dims this pin without
-   * disabling it, so it remains available to switch selection.
+   * Whether the pin starts selected while `isSelected` stays unbound.
+   * @default false
    */
-  isDimmed?: boolean
-  /**
-   * Whether every thread represented by this pin is resolved. A resolved pin
-   * renders nothing unless it is selected, so resolved discussion leaves the
-   * content while a thread the reader opened keeps its anchor.
-   */
-  isResolved?: boolean
+  defaultIsSelected?: boolean
   /** Whether activation is unavailable. */
   isDisabled?: boolean
 }
 
 export interface CommentPinEmits {
-  click: [event: MouseEvent]
+  'click': [event: MouseEvent]
+  /**
+   * The requested selection when activation flips it: a click, Enter, or
+   * Space. A disabled pin does not emit it.
+   */
+  'selectedChange': [isSelected: boolean]
+  /** v-model:isSelected support. */
+  'update:isSelected': [isSelected: boolean]
 }

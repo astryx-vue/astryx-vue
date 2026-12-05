@@ -1,7 +1,7 @@
 {
   "name": "@astryx-vue/lab",
   "type": "module",
-  "version": "0.18.3",
+  "version": "0.18.10",
   "description": "Astryx lab components for Vue 3 — experimental components that may change.",
   "author": "ShenQingchuan",
   "license": "MIT",

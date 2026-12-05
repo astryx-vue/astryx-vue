@@ -50,6 +50,18 @@ const matched = computed(() => applyFilters(filters.value, people))
 </template>
 ```
 
+## Anatomy
+
+| Element | Description |
+| --- | --- |
+| Label | Names the search field for assistive technology. Defaults to the localized "Search" and is visually hidden unless `isLabelHidden` is `false`. |
+| Filter tokens | One token per filter, reading field, operator and value. A date range reads as the days it covers, such as `Mar 9 – 10, 2026`. Activating a token opens its editor, except for an operator that takes no value. A remove button follows it unless the field is read-only or disabled, or the filter is read-only. |
+| Search input | The combobox after the tokens. Typing lists fields and field-and-operator pairs. Choosing a field opens the editor; an operator that takes no value adds the filter at once. |
+| Filter editor | A popover that picks the operator and the value and applies them. For a built-in token it opens as a dialog named by the token text. |
+| Clear all | Removes every editable filter and keeps read-only ones. Shows while `hasClear` is set, the field is neither read-only nor disabled, and an editable filter exists. |
+| End content | The result count, `endContent` and the status icon, at the end of the field. |
+| Sheet trigger and sheets | In the bottom-sheet presentation the field is one button with display-only tokens. It opens the Filters sheet when a filter exists or the field is read-only, otherwise the Add filter sheet; a value step opens above them. |
+
 ## Best practices
 
 | Guidance | Practices |

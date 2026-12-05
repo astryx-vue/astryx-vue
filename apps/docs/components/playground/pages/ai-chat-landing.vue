@@ -82,6 +82,10 @@ const composerTriggers: ChatComposerTrigger[] = [
     character: '@',
     menuLabel: 'People',
     searchSource: createStaticSource(MENTION_ITEMS),
+    deserialize: (value) => {
+      const user = MENTION_ITEMS.find(user => `@${user.id}` === value)
+      return user ? { value, label: user.label, variant: 'blue' } : null
+    },
     onSelect: item => ({ value: `@${item.id}`, label: item.label, variant: 'blue' }),
   },
   {

@@ -27,9 +27,10 @@ const selectedValue = computed(() => context?.selectedValue.value ?? null)
 const isSelected = computed(() => selectedValue.value === props.value)
 const isDisabled = computed(() => props.isDisabled || context?.isGroupDisabled.value)
 const isReadOnly = computed(() => props.isReadOnly || context?.isGroupReadOnly.value)
-const groupMessage = computed(() => context?.disabledMessage.value)
-const explainedByMessage = computed(() => isDisabled.value && groupMessage.value != null)
-const messageDescriptionId = computed(() => explainedByMessage.value ? context?.disabledMessageId.value : undefined)
+// 整组禁用时，选项（自己没被禁用的）带 aria-disabled 留在 Tab 顺序里，有没有原因都一样；
+// 单独禁用的选项用原生 disabled。
+const keepsFocusableWhileDisabled = computed(() => !!context?.isGroupDisabled.value && !props.isDisabled)
+const messageDescriptionId = computed(() => keepsFocusableWhileDisabled.value ? context?.disabledMessageId.value : undefined)
 const RadioMark = useIndicator('radio')
 // 粗指针下整行朝 44px 长出一圈看不见的热区，行自己的大小不变。
 const row = useTemplateRef<HTMLElement>('row')
@@ -45,9 +46,9 @@ function change(event: Event): void {
     emit('change', props.value, event as CustomEvent)
 }
 
-/** 只因 `disabledMessage` 而“禁用”时，仍然能聚焦，用取消点击来拦住切换。 */
+/** 整组禁用的选项仍然能聚焦，用取消点击来拦住切换（方向键的切换也走这次点击）。 */
 function click(event: MouseEvent): void {
-  if (explainedByMessage.value)
+  if (keepsFocusableWhileDisabled.value)
     event.preventDefault()
 }
 
@@ -55,7 +56,7 @@ const hasDescription = computed(() => !!props.description || slots.description !
 function describedBy(): string | undefined {
   return [hasDescription.value ? `${inputId.value}-description` : undefined, messageDescriptionId.value].filter(Boolean).join(' ') || undefined
 }
-// 禁用的单选项还能聚焦（整组带原因时），调用方的处理函数除了聚焦和失焦都不运行。
+// 禁用的单选项（整组禁用时还能聚焦），调用方的处理函数除了聚焦和失焦都不运行。
 const rowAttrs = computed(() => mergeProps(withholdCallerHandlers(attrs, !!isDisabled.value), isDisabled.value ? {} : press.pressableProps))
 function rowClick(event: MouseEvent): void {
   const target = event.target
@@ -69,9 +70,9 @@ function rowClick(event: MouseEvent): void {
   <label ref="row" v-bind="rowAttrs" :for="inputId" class="astryx-radio" :class="{ 'astryx-indicator-scope': !isDisabled, 'astryx-touch-hit-area-band': !isDisabled }" :data-size="indicatorSize" :data-align="align && align !== 'center' ? align : undefined" :data-disabled="isDisabled || undefined" :data-readonly="isReadOnly || undefined" @click="rowClick">
     <input
       :id="inputId" class="astryx-radio-native" type="radio" :name="name" :value="value"
-      :checked="isSelected" :disabled="isDisabled && !explainedByMessage" :readonly="isReadOnly"
-      :form="explainedByMessage ? '' : undefined"
-      :aria-disabled="explainedByMessage || undefined"
+      :checked="isSelected" :disabled="isDisabled && !keepsFocusableWhileDisabled" :readonly="isReadOnly"
+      :form="keepsFocusableWhileDisabled ? '' : undefined"
+      :aria-disabled="keepsFocusableWhileDisabled || undefined"
       :required="context?.isRequired.value || undefined"
       :aria-invalid="context?.isRequired.value ? context.hasErrorStatus.value : undefined"
       :aria-describedby="describedBy()"

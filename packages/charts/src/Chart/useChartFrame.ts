@@ -18,9 +18,13 @@ import { DEFAULT_MARGIN } from './types.js'
 /** 图表根算出来的一切：尺寸、比例尺、点位、配色和指针事件。 */
 export interface ChartFrame {
   containerRef: Ref<HTMLElement | null>
+  /** 放 svg 的绘图区元素。图例在左右两侧时量它的宽度。 */
+  plotRef: Ref<HTMLElement | null>
   svgRef: Ref<SVGSVGElement | null>
   /** 容器量到的宽度还没出来（服务端渲染，或者还没挂载）时是 0。 */
   containerWidth: ComputedRef<number>
+  /** svg 能占的宽度：图例在左右两侧时是绘图区量到的宽度，否则就是容器宽度。还没量到时是 0。 */
+  plotWidth: ComputedRef<number>
   safeHeight: ComputedRef<number>
   margin: ComputedRef<ChartMargin>
   innerWidth: ComputedRef<number>
@@ -50,15 +54,21 @@ function nonNegative(value: number): number {
  * 宽度有两个来源：浏览器里量容器（`ResizeObserver`，量到之后一直用），
  * 量不到时用 `width` prop。服务端没有 DOM，只有 `width` 这一条路。
  */
-export function useChartFrame(props: ChartProps): ChartFrame {
+export function useChartFrame(props: ChartProps, isSideLegend: () => boolean = () => false): ChartFrame {
   const containerRef = ref<HTMLElement | null>(null)
+  const plotRef = ref<HTMLElement | null>(null)
   const svgRef = ref<SVGSVGElement | null>(null)
   // 还没量到就是 null，这样 `width` prop 才能当兜底。
   const measuredWidth = ref<number | null>(null)
+  // 图例在左右两侧时绘图区量到的宽度；换了被量的元素就清空，等新的第一次上报。
+  const measuredPlotWidth = ref<number | null>(null)
+  const isMounted = ref(false)
+  const canObserve = typeof ResizeObserver !== 'undefined'
 
   onMounted(() => {
+    isMounted.value = true
     const element = containerRef.value
-    if (!element || typeof ResizeObserver === 'undefined')
+    if (!element || !canObserve)
       return
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0]
@@ -69,11 +79,33 @@ export function useChartFrame(props: ChartProps): ChartFrame {
     onScopeDispose(() => observer.disconnect())
   })
 
+  // 图例在左右两侧时，它占掉一部分宽度，绘图区要按自己量到的宽度定尺寸，不能按整张图的宽度。
+  if (canObserve) {
+    watch(() => (isSideLegend() ? plotRef.value : null), (element, _previous, onCleanup) => {
+      measuredPlotWidth.value = null
+      if (!element)
+        return
+      const observer = new ResizeObserver((entries) => {
+        const entry = entries[0]
+        if (entry)
+          measuredPlotWidth.value = entry.contentRect.width
+      })
+      observer.observe(element)
+      onCleanup(() => observer.disconnect())
+    }, { flush: 'post' })
+  }
+
   const margin = computed<ChartMargin>(() => ({ ...DEFAULT_MARGIN, ...props.margin }))
   const safeHeight = computed(() => nonNegative(props.height as number))
   const containerWidth = computed(() => measuredWidth.value ?? props.width ?? 0)
+  // 服务端渲染和水合那一帧没有可量的元素，沿用容器宽度，两边输出一致；挂载后侧边图例要等绘图区报宽度。
+  const plotWidth = computed(() => {
+    if (!isSideLegend() || !canObserve || !isMounted.value)
+      return containerWidth.value
+    return measuredPlotWidth.value ?? 0
+  })
 
-  const innerWidth = computed(() => nonNegative(containerWidth.value - margin.value.left - margin.value.right))
+  const innerWidth = computed(() => nonNegative(plotWidth.value - margin.value.left - margin.value.right))
   const innerHeight = computed(() => nonNegative(safeHeight.value - margin.value.top - margin.value.bottom))
 
   // 没写死颜色的主系列（自动配色或按点取色）各分一个调色板颜色。
@@ -197,6 +229,9 @@ export function useChartFrame(props: ChartProps): ChartFrame {
     get resolved() {
       return layout.value.resolved
     },
+    get formatXValue() {
+      return props.formatXValue
+    },
     onPointer,
     registerOverlay,
     svgRef,
@@ -204,8 +239,10 @@ export function useChartFrame(props: ChartProps): ChartFrame {
 
   return {
     containerRef,
+    plotRef,
     svgRef,
     containerWidth,
+    plotWidth,
     safeHeight,
     margin,
     innerWidth,

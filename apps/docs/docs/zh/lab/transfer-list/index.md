@@ -31,7 +31,7 @@ import { TransferList } from '@astryx-vue/lab'
 | `isDisabled` | `boolean` | `false` | 禁用所有搬运、排序、清空、全部添加和搜索，行上的按钮和搜索框仍可聚焦。 |
 | `hasSearch` | `boolean` | `false` | 是否显示共用搜索框。 |
 | `searchLabel` / `searchPlaceholder` | `string` | 内置文案 | 搜索框名称和提示。 |
-| `reorderable` | `Reorderable<T>` | `undefined` | 自己接管已选项的重排：传 `useReorderable` 或 `createReorderable` 做的对象，挪动交给它的 `onReorder`（`to` 是在整个值里的位置），它的 `isReorderable` 决定哪些值能挪。传了就不看 `isReorderable`。 |
+| `reorderable` | `Reorderable<T>` | `undefined` | 自己接管已选项的重排：传 `useReorderable` 或 `createReorderable` 做的对象，挪动交给它的 `onReorder`（`to` 是在整个值里的位置），它的 `isReorderable` 决定哪些值能挪。它的 `handle` 选项决定手柄怎么摆：`placement: 'start'` 把手柄放在每个已选行的开头，`revealBehavior: 'adaptive'` 让它只在行悬停或含焦点时显示，位置照样留着，标签不挪。传了就不看 `isReorderable`。 |
 | `isReorderable` | `boolean` | `true` | 没传 `reorderable` 时，是否用内置重排：挪动走 `v-model` 和 `change`。 |
 | `hasSelectAll` / `hasClear` | `boolean` | `false` | 是否显示全部添加和清空。 |
 | `selectedEmptyText` / `availableEmptyText` | `string` | 内置文案 | 空状态文案。 |

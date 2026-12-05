@@ -6,6 +6,7 @@ import {
   createReorderable,
   EmptyState,
   Field,
+  unstable_isReorderHandle as isReorderHandle,
   listInputMessages,
   unstable_ListReorderScope as ListReorderScope,
   useAnnounce,
@@ -22,7 +23,7 @@ defineOptions({ name: 'AstryxListInput', inheritAttrs: false })
 
 const props = withDefaults(defineProps<ListInputProps<T>>(), {
   modelValue: () => [],
-  itemName: 'item',
+  itemName: undefined,
   reorderable: undefined,
   isReorderable: false,
   isDisabled: false,
@@ -40,6 +41,8 @@ const props = withDefaults(defineProps<ListInputProps<T>>(), {
 const emit = defineEmits<ListInputEmits<T>>()
 const messages = useComponentMessages({ listInput: listInputMessages })
 const announce = useAnnounce()
+/** 调用方没给名词时用目录里翻译好的「item」。 */
+const itemName = computed(() => props.itemName ?? messages.value.listInput.defaultItemName)
 
 const uid = useId()
 const attrs = useAttrs()
@@ -76,10 +79,10 @@ watch(() => props.modelValue, (next) => {
 })
 
 const labels = {
-  remove: (position: number) => messages.value.listInput.removeItem(props.itemName, position),
+  remove: (position: number) => messages.value.listInput.removeItem(itemName.value, position),
   removeUnavailable: () => messages.value.listInput.removeUnavailable,
-  itemName: (position: number) => messages.value.listInput.itemName(props.itemName, position),
-  fieldLabel: (header: string, position: number, total: number) => messages.value.listInput.fieldLabelWithPosition(header, props.itemName, position, total),
+  itemName: (position: number) => messages.value.listInput.itemName(itemName.value, position),
+  fieldLabel: (header: string, position: number, total: number) => messages.value.listInput.fieldLabelWithPosition(header, itemName.value, position, total),
 }
 
 function emitValue(nextValue: T[], change: ListInputChange<T>): void {
@@ -128,7 +131,31 @@ function rowReorder(item: T, index: number) {
   return { handle: scope.session.Handle, itemKey: key, label: labels.itemName(index + 1) }
 }
 
+/**
+ * 手柄的摆法：对象 `handle` 的位置和显现方式。没有说的话，ListInput 的手柄只在记录悬停或含焦点时显示：
+ * 记录的控件用到时才出现。在行尾时手柄和删除按钮一起出现，在删除按钮那一格里。没有重排时为 null。
+ */
+const handleLayout = computed(() => {
+  const scope = reorderScope.value
+  if (scope == null)
+    return null
+  return {
+    placement: scope.options.handle?.placement === 'start' ? 'start' as const : 'end' as const,
+    isAlwaysVisible: scope.options.handle?.revealBehavior === 'always',
+  }
+})
+
+// 手柄在行首时，它是第一格里的开关按钮；聚焦字段时跳过它。
 const focusableFieldSelector = '[data-list-input-cell] input, [data-list-input-cell] select, [data-list-input-cell] textarea, [data-list-input-cell] button, [data-list-input-cell] [tabindex]:not([tabindex="-1"])'
+
+/** 一条记录的第一个字段控件。它那一格里的重排手柄不算。 */
+function firstFieldIn(record: ParentNode | null | undefined): HTMLElement | null {
+  for (const control of record?.querySelectorAll<HTMLElement>(focusableFieldSelector) ?? []) {
+    if (!isReorderHandle(control))
+      return control
+  }
+  return null
+}
 
 /** 改完数据之后要落在哪个元素上：新加的那条的格子、下一条的删除按钮，或者 Add。 */
 type PendingFocus
@@ -184,7 +211,7 @@ watch(() => props.modelValue, (value) => {
     return
   let target: HTMLElement | null = null
   if (pending.target === 'first-field') {
-    target = rowElement(pending.itemKey)?.querySelector<HTMLElement>(focusableFieldSelector) ?? null
+    target = firstFieldIn(rowElement(pending.itemKey))
   }
   else if (pending.target === 'remove') {
     // 计划落脚的那条也可能在同一次值里被删掉，这时交给现在处在被删那条位置上的记录。
@@ -203,7 +230,7 @@ function handleAdd(): void {
   const itemKey = itemKeyOf(item)
   requestChange(itemKey, {
     type: 'add',
-    announcement: keys => messages.value.listInput.announceAdded(props.itemName, keys.indexOf(itemKey) + 1),
+    announcement: keys => messages.value.listInput.announceAdded(itemName.value, keys.indexOf(itemKey) + 1),
     focusedBefore: ownerDocument().activeElement,
     focus: { itemKey, target: 'first-field' },
   })
@@ -227,10 +254,10 @@ function handleRemove(item: T): void {
     return
   const nextValue = props.modelValue.filter((_, itemIndex) => itemIndex !== index)
   const nextFocusItem = nextValue[Math.min(index, nextValue.length - 1)]
-  const itemName = props.itemName
+  const removedName = itemName.value
   requestChange(itemKey, {
     type: 'remove',
-    announcement: () => messages.value.listInput.announceRemoved(itemName, index + 1),
+    announcement: () => messages.value.listInput.announceRemoved(removedName, index + 1),
     focusedBefore: ownerDocument().activeElement,
     focus: nextFocusItem == null
       ? { target: 'add' }
@@ -285,6 +312,8 @@ watch([() => props.modelValue, () => props.columns, () => props.getItemKey], () 
       :id="groupId" ref="groupRef" role="group" :aria-labelledby="groupLabelledBy" :aria-describedby="describedBy"
       :aria-disabled="isDisabled || undefined" :aria-busy="isLoading || undefined"
       class="astryx-list-input" :data-reorderable="reorderScope ? 'true' : undefined"
+      :data-handle-placement="handleLayout?.placement"
+      :data-handle-reveal="handleLayout == null ? undefined : handleLayout.isAlwaysVisible ? 'always' : 'adaptive'"
       :data-state="isLoading ? 'loading' : isDisabled ? 'disabled' : undefined"
     >
       <ListReorderScope :reorder="reorderScope">
@@ -299,7 +328,7 @@ watch([() => props.modelValue, () => props.columns, () => props.getItemKey], () 
             v-for="(item, index) in modelValue" :key="itemKeyOf(item)"
             :item="item as unknown as Record<string, unknown>" :index="index" :total="modelValue.length"
             :columns="columns as never" :grid-template="gridTemplate" :item-key="itemKeyOf(item)"
-            :is-disabled="isDisabled" :is-loading="isLoading" :reorder="rowReorder(item, index)"
+            :is-disabled="isDisabled" :is-loading="isLoading" :reorder="rowReorder(item, index)" :handle-layout="handleLayout"
             :field-status="fieldStatusFor(item, index)" :item-status="getItemStatus?.(item, index)"
             :item-status-id="getItemStatus?.(item, index)?.message ? `${baseId}-item-${index}-status` : undefined"
             :labels="labels" :handlers="handlers as never"

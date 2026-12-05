@@ -20,7 +20,7 @@ export { createPanGesture } from './createPanGesture.js'
 export type { PanGesture, PanGestureEvent, PanGestureOptions, PanGestureState } from './createPanGesture.js'
 
 export { createReorderable } from './createReorderable.js'
-export type { Reorderable, ReorderableOptions, ReorderMove } from './createReorderable.js'
+export type { Reorderable, ReorderableOptions, ReorderHandleOptions, ReorderMove } from './createReorderable.js'
 
 export { useAnimatedLayout } from './useAnimatedLayout.js'
 export type { AnimatedLayout, UseAnimatedLayoutOptions } from './useAnimatedLayout.js'

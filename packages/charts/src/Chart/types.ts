@@ -1,6 +1,6 @@
 import type { ChartLegendProps } from '../ChartLegend/types.js'
 import type { ChartTooltipProps } from '../ChartTooltip/types.js'
-import type { ChartMargin, SeriesDef, YBaseline } from '../types.js'
+import type { ChartMargin, ChartValueFormat, SeriesDef, YBaseline } from '../types.js'
 
 /** 不写 `margin` 时绘图区四周留多少像素。 */
 export const DEFAULT_MARGIN: ChartMargin = { top: 24, right: 24, bottom: 32, left: 48 }
@@ -41,6 +41,11 @@ export interface ChartProps {
   yBaseline?: YBaseline
   /** 显式 y 轴范围 `[min, max]`。它说了算——不加基线、不留余量。 */
   yDomain?: [number, number]
+  /**
+   * `xKey` 下的值在提示框标题和隐藏数据表行头里怎么写。拿到每个 x 值（空值也算）、
+   * provider 的语言和历法；返回 `null` 或 `undefined` 读作「无数据」。不给时，有值就显示 `String(value)`。
+   */
+  formatXValue?: ChartValueFormat
   /** 数值 x 轴的显式范围 `[min, max]`。`data` 为空时也照用（流式窗口要稳定）。band 轴上忽略。 */
   xDomain?: [number, number]
   /** 显示从系列推出来的图例，或者改成别的摆位。@default false */

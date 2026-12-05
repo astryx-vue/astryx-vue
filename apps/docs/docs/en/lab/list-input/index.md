@@ -33,11 +33,11 @@ import { ListInput } from '@astryx-vue/lab'
 | `columns` | `ListInputColumn<T>[]` | Required | Column definitions and input renderers. |
 | `getItemKey` | `(item) => string \| number` | Required | Returns a stable record key. |
 | `createItem` | `() => T` | Required | Creates a record for the add action. |
-| `description` / `itemName` | `string` | `undefined` | List description and singular item noun. |
+| `description` / `itemName` | `string` | `undefined` | List description and singular item noun, such as "guest" in "Add guest". Without `itemName`, ListInput uses the translated catalog noun, "item" in English. |
 | `status` | `FieldStatus` | `undefined` | Whole-list validation status. |
 | `getItemStatus` | `(item, index) => FieldStatus` | `undefined` | Per-record validation status. |
 | `getFieldStatus` | `(item, columnKey, index) => FieldStatus` | `undefined` | Per-cell validation status. |
-| `reorderable` | `Reorderable` | `undefined` | An object from `useReorderable` or `createReorderable` makes the records reorderable. Moves go to its `onReorder` (`{ key, to }`, with `key` from `getItemKey`) and you update the array; records its `isReorderable` rejects have no handle and stay in place. |
+| `reorderable` | `Reorderable` | `undefined` | An object from `useReorderable` or `createReorderable` makes the records reorderable. Moves go to its `onReorder` (`{ key, to }`, with `key` from `getItemKey`) and you update the array; records its `isReorderable` rejects have no handle and stay in place. Its `handle` option places the handles: by default each shows with Remove while its record is hovered or focused; `revealBehavior: 'always'` keeps it shown, and `placement: 'start'` puts it before the first field, hanging outside the record where it shows only on hover. |
 | `isReorderable` | `boolean` | `false` | **Deprecated**: pass `reorderable` instead. Still works: it becomes a default reorderable whose moves go through `v-model` and a `reorder` `change`, with a one-time development warning. |
 | `isDisabled` / `isLoading` | `boolean` | `false` | Disabled or busy state. |
 | `maxItems` | `number` | `undefined` | Maximum record count. |

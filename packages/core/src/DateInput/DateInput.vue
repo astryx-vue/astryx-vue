@@ -26,6 +26,7 @@ import { useSize } from '../SizeContext/SizeContext.js'
 import Spinner from '../Spinner/Spinner.vue'
 import { isImeKeyEvent } from '../utils/ime.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
+import { dateFieldAttrs } from './dateFieldAttrs.js'
 import PassThrough from './DateInputPassThrough.js'
 import { parseTypedDate, resolveDateStatus, toIsoDate } from './dateText.js'
 import NativeDateField from './NativeDateField.vue'
@@ -207,10 +208,7 @@ function describedBy(fieldIds?: string): string | undefined {
 }
 
 function inputAttrs(): Record<string, unknown> {
-  const forwarded = parts.forwardedAttrs()
-  if (locked.value)
-    delete forwarded.onClick
-  return forwarded
+  return dateFieldAttrs(parts.forwardedAttrs(), { isDisabled: isDisabled.value, isLocked: locked.value, locale: locale.value })
 }
 
 function onInput(event: Event): void {

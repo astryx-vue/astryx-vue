@@ -21,9 +21,9 @@ footer: false
       <tr><td><code>hasNumberSteppers</code></td><td><code>boolean</code></td><td><code>false</code></td><td>在输入框末尾显示加、减按钮。这一步不会改变值时，对应按钮带 <code>aria-disabled</code>。用鼠标或笔按住按钮会重复步进，松手时只提交一次。触屏（粗指针）上按钮会隐藏，仍可直接输入和用方向键步进。</td></tr>
       <tr><td><code>isWheelEnabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>输入框聚焦时，滚轮是否改变值。页面滚动应该优先的场景把它关掉。</td></tr>
       <tr><td><code>isIntegerOnly</code></td><td><code>boolean</code></td><td><code>false</code></td><td>只提交整数。写小数时文字留在框里，离开输入框后丢弃。键盘也切到数字键盘。</td></tr>
-      <tr><td><code>formatValue</code></td><td><code>(value: number) =&gt; string</code></td><td>—</td><td>未聚焦时显示的文本，例如 <code>(v) =&gt; `${v} 件`</code>。聚焦后显示原始数字方便编辑，格式化后的文本通过 <code>aria-valuetext</code> 暴露给读屏。</td></tr>
+      <tr><td><code>formatValue</code></td><td><code>(value: number) =&gt; string</code></td><td>—</td><td>未聚焦时显示的文本，例如 <code>(v) =&gt; `${v} 件`</code>。聚焦后显示使用当前语言小数分隔符的普通数字，方便编辑，格式化后的文本通过 <code>aria-valuetext</code> 暴露给读屏。</td></tr>
       <tr><td><code>units</code></td><td><code>string | null</code></td><td>—</td><td>显示在输入框末尾的单位，例如 %。</td></tr>
-      <tr><td><code>hasClear</code></td><td><code>boolean</code></td><td><code>false</code></td><td>有值时显示清除按钮。提示只说「清除」，读屏名称带字段名。清除后值为 <code>null</code>。把内容删空后离开，只有开了这个按钮才会提交 <code>null</code>，否则回到原值。</td></tr>
+      <tr><td><code>hasClear</code></td><td><code>boolean</code></td><td><code>false</code></td><td>有值且可编辑（未禁用、非只读）时显示清除按钮。提示只说「清除」，读屏名称带字段名。清除后值为 <code>null</code>。把内容删空后离开，只有开了这个按钮才会提交 <code>null</code>，否则回到原值。</td></tr>
       <tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否禁用。禁用的字段仍留在 Tab 顺序里（带 <code>aria-disabled</code>），只读、不能编辑或步进，除聚焦和失焦外不运行调用方的处理函数，值也不参与表单提交。</td></tr>
       <tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>禁用原因。与 <code>isDisabled</code> 一起用时，悬停或键盘聚焦会显示提示；输入框通过 <code>aria-disabled</code> 保持可聚焦，不会被移出 Tab 顺序。</td></tr>
       <tr><td><code>isReadOnly</code></td><td><code>boolean</code></td><td><code>false</code></td><td>值照常显示、照常提交，但不能编辑。只读时方向键、滚轮、加减按钮全部关闭。和 <code>isDisabled</code> 同时设置时以禁用以准。</td></tr>
