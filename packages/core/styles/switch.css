@@ -295,6 +295,16 @@
     }
   }
 
+  /* 主题对所有人减少动效时同样立刻到位。 */
+  :where([data-astryx-reduced-motion]) .astryx-switch-track,
+  :where([data-astryx-reduced-motion]) .astryx-switch-thumb {
+    transition: none;
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-switch-spinner {
+    animation: none;
+  }
+
   @media (forced-colors: active) {
     .astryx-switch-track {
       border-width: 1px;

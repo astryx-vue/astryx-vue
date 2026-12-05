@@ -230,7 +230,7 @@ watch(() => [props.activeIndex, props.isOpen] as const, ([index, open]) => {
       </template>
     </div>
 
-    <div v-else-if="showEmpty" class="astryx-selector-empty" role="presentation">
+    <div v-else-if="showEmpty" class="astryx-selector-empty">
       <slot v-if="!searching && $slots.empty" name="empty" />
       <template v-else>
         {{ emptyText }}

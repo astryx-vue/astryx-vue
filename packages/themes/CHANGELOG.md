@@ -1,5 +1,63 @@
 # @astryx-vue/themes
 
+## 0.47.0
+
+No changes in this release.
+
+## 0.46.4
+
+No changes in this release.
+
+## 0.46.3
+
+No changes in this release.
+
+## 0.46.2
+
+### Patch Changes
+
+- [#714](https://github.com/astryx-vue/astryx-vue/pull/714) [`6d0534a`](https://github.com/astryx-vue/astryx-vue/commit/6d0534a7792e5bac748082a0c02bcf6112e23ba0) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 输入框、选择器、InputGroup 前后缀以及未选中的复选框和单选框改用新的 `--astryx-color-border-control` 描边，在页面表面、底色和卡片上都达到 3:1 对比度，每个主题包都设了自己的值，`defineTheme({ color })` 也会推出一个；Neutral 主题的 SegmentedControl 选项在大字号下会随文字行高长高。
+
+## 0.46.1
+
+No changes in this release.
+
+## 0.46.0
+
+No changes in this release.
+
+## 0.45.3
+
+No changes in this release.
+
+## 0.45.2
+
+No changes in this release.
+
+## 0.45.1
+
+No changes in this release.
+
+## 0.45.0
+
+No changes in this release.
+
+## 0.44.2
+
+No changes in this release.
+
+## 0.44.1
+
+No changes in this release.
+
+## 0.44.0
+
+No changes in this release.
+
+## 0.43.6
+
+No changes in this release.
+
 ## 0.43.5
 
 No changes in this release.

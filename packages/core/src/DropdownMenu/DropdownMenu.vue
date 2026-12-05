@@ -2,6 +2,7 @@
 import type { CSSProperties } from 'vue'
 import type { DropdownMenuContextValue } from './context.js'
 import type { DropdownMenuFrameState } from './frame.js'
+import type { MenuDirection } from './menuDirection.js'
 import type { DropdownMenuEmits, DropdownMenuProps, DropdownMenuSlots, DropdownMenuTriggerProps } from './types.js'
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, useAttrs, useId, useSlots, watch } from 'vue'
 import Button from '../Button/Button.vue'
@@ -18,6 +19,7 @@ import { usePositionedLayer } from '../layer/usePositionedLayer.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import DropdownMenuFrame from './DropdownMenuFrame.vue'
 import { dropdownMenuFrameKey } from './frame.js'
+import { readMenuDirection } from './menuDirection.js'
 import { activateFocusedMenuItem } from './menuItemRoles.js'
 import { useDropdownMenuMessages } from './useDropdownMenuMessages.js'
 import { useMenuDrillIn } from './useMenuDrillIn.js'
@@ -55,6 +57,8 @@ const menuId = `astryx-dropdown-menu-${uid}`
 const triggerId = `astryx-dropdown-menu-trigger-${uid}`
 
 const anchorRef = ref<HTMLElement | null>(null)
+// 菜单挂在 body 上：打开时把触发处的方向写到菜单的 `dir` 上，子菜单的箭头和按键跟着它。
+const menuDir = ref<MenuDirection>()
 const surfaceRef = ref<HTMLElement | null>(null)
 useScrollbars(surfaceRef)
 const popoverRef = ref<HTMLElement | null>(null)
@@ -278,6 +282,7 @@ watch(isOpen, async (nowOpen) => {
   layerIsOpen.value = nowOpen && !isSheet.value
   if (nowOpen) {
     captureTriggerName()
+    menuDir.value = readMenuDirection(anchorRef.value)
     anchorWidth.value = anchorRef.value?.getBoundingClientRect().width ?? 0
     await focusMenuOnOpen()
     return
@@ -396,6 +401,7 @@ const menuContext: DropdownMenuContextValue = markRaw({
 
 const paintedStyle = computed(() => [surfaceStyle.value, attrs.style as CSSProperties])
 const menuBindings = computed(() => ({
+  dir: menuDir.value,
   ...forwardedAttrs.value,
   ...press.menuProps,
 }))
@@ -413,8 +419,11 @@ provide(dropdownMenuFrameKey, reactive({
   surfaceId,
   dialogId,
   dialogLabel,
-  menuAriaLabel,
-  menuAriaLabelledBy,
+  // 抽屉视图显示时，那一层才是唯一的菜单：外面这个盒子不再是菜单，也不再有名字。
+  menuRole: computed(() => (isDrilled.value ? 'none' : 'menu')),
+  menuAriaLabel: computed(() => (isDrilled.value ? undefined : menuAriaLabel.value)),
+  menuAriaLabelledBy: computed(() => (isDrilled.value ? undefined : menuAriaLabelledBy.value)),
+  menuDir,
   forwardedAttrs,
   menuBindings,
   surfaceClass: computed(() => attrs.class),
@@ -438,6 +447,7 @@ onMounted(() => {
     return
   layerIsOpen.value = true
   captureTriggerName()
+  menuDir.value = readMenuDirection(anchorRef.value)
   anchorWidth.value = anchorRef.value?.getBoundingClientRect().width ?? 0
 })
 

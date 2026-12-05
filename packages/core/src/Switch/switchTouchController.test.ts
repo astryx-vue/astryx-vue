@@ -338,6 +338,17 @@ describe('the track geometry', () => {
     press.onControlEvent('touchDown', { x: 0, startX: 0 })
     expect(boxReads.filter(element => element === track)).toHaveLength(2)
   })
+
+  it('reads no computed style when it attaches: direction, thumb size and fade colour wait for their first use', () => {
+    const styleReads = vi.spyOn(window, 'getComputedStyle')
+    const { controller, track, input } = mount()
+    expect(styleReads).not.toHaveBeenCalled()
+    controller.setThumbSizes({ off: 16, on: 20 })
+    input.checked = true
+    controller.setValue(true)
+    expect(styleReads).toHaveBeenCalled()
+    expect(track.style.getPropertyValue('--_switch-fade-fill')).not.toBe('')
+  })
 })
 
 describe('the first value change before any measurement', () => {

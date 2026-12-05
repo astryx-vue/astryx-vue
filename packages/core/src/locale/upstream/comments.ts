@@ -89,6 +89,10 @@ export const commentsUpstreamMap: UpstreamMapPart = {
   '@astryx.comments.viewReplies': [{ path: 'comments.viewReplies', args: ['count'] }],
   '@astryx.commentComposer.addEmoji': [{ path: 'commentComposer.addEmoji' }],
   '@astryx.commentComposer.agents': [{ path: 'commentComposer.agents' }],
+  '@astryx.commentComposer.agentCommandUsage': [{ path: 'commentComposer.agentCommandUsage', args: ['command'] }],
+  '@astryx.commentComposer.agentCommandSummary': [
+    { path: 'commentComposer.agentCommandSummary', args: ['name', 'description'] },
+  ],
   '@astryx.commentComposer.attachImages': [{ path: 'commentComposer.attachImages' }],
   '@astryx.commentComposer.cancel': [{ path: 'commentComposer.cancel' }],
   '@astryx.commentComposer.chooseImages': [{ path: 'commentComposer.chooseImages' }],

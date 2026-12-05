@@ -7,6 +7,7 @@ footer: false
 
 <script setup lang="ts">
 import { Badge } from '@astryx-vue/core/Badge'
+import { useIndicatorFocusRingCustomCheckbox } from '../../../../components/demos/use-indicator-focus-ring'
 </script>
 
 ## 使用方法
@@ -26,3 +27,14 @@ import { useIndicatorFocusRing } from '@astryx-vue/core'
 | <Badge variant="success">推荐</Badge> | 被 ref 指向的元素只包指示器；连文案一起包会把整行都圈起来。 |
 | <Badge variant="success">推荐</Badge> | `focusProps` 绑在「包着那个隐藏输入框」的元素上（`@focusin` / `@focusout`），不要绑在输入框自己身上。 |
 | <Badge variant="error">不要</Badge> | 让主题里的指示器自己画焦点环；换一个不理这个属性的指示器，控件就没有可见焦点了。 |
+
+## 示例
+
+常见配置、变体和状态。
+
+<DemoExample
+  :demo="useIndicatorFocusRingCustomCheckbox"
+  description="用一个视觉隐藏的原生输入框做自定义复选框：把 useIndicatorFocusRing 的 focusProps 绑在装着输入框的 label 上，只用目标 ref 包住 CheckboxIndicator，焦点环就紧贴指示器。"
+  locale="zh"
+  title="useIndicatorFocusRing — 自定义复选框焦点环"
+/>

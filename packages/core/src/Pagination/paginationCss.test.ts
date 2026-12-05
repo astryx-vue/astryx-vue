@@ -14,3 +14,14 @@ describe('pagination dots 焦点与禁用外观', () => {
     expect(focusRule).toContain('outline-offset')
   })
 })
+
+describe('pagination dots 换页渐变', () => {
+  it('圆点的底色渐变，减少动效时（系统设置或主题）不渐变', () => {
+    const dot = /\.astryx-pagination-dot \{([^}]*)\}/.exec(css)?.[1] ?? ''
+    expect(dot).toContain('position: relative')
+    expect(dot).toContain('transition: background-color var(--astryx-duration-fast')
+    const media = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))
+    expect(/\.astryx-pagination-dot \{([^}]*)\}/.exec(media)?.[1]).toContain('transition-duration: 0s')
+    expect(/:where\(\[data-astryx-reduced-motion\]\) \.astryx-pagination-dot \{([^}]*)\}/.exec(css)?.[1]).toContain('transition-duration: 0s')
+  })
+})

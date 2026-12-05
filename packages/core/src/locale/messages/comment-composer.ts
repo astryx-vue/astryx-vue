@@ -4,6 +4,10 @@ import type { AstryxLocale } from '../types.js'
 export interface CommentComposerMessages {
   addEmoji: string
   agents: string
+  /** 斜杠菜单里一个智能体的第一行：怎么叫它，比如 `/ask <prompt>`。只有 prompt 这个占位词要翻译。 */
+  agentCommandUsage: (command: string) => string
+  /** 斜杠菜单里一个智能体的第二行：名字和它做什么，两者都由应用给出。 */
+  agentCommandSummary: (name: string, description: string) => string
   attachImages: string
   cancel: string
   chooseImages: string
@@ -19,6 +23,8 @@ export const commentComposerMessages: Record<AstryxLocale, CommentComposerMessag
   'en': {
     addEmoji: 'Add emoji',
     agents: 'Agents',
+    agentCommandUsage: command => `/${command} <prompt>`,
+    agentCommandSummary: (name, description) => `${name} · ${description}`,
     attachImages: 'Attach images',
     cancel: 'Cancel',
     chooseImages: 'Choose images',
@@ -32,6 +38,8 @@ export const commentComposerMessages: Record<AstryxLocale, CommentComposerMessag
   'zh-CN': {
     addEmoji: '添加表情',
     agents: '智能体',
+    agentCommandUsage: command => `/${command} <提问>`,
+    agentCommandSummary: (name, description) => `${name} · ${description}`,
     attachImages: '添加图片',
     cancel: '取消',
     chooseImages: '选择图片',

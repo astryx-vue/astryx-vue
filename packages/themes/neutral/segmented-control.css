@@ -22,21 +22,22 @@
 
 /*
  * Keeping the outside height means the items lose the extra inset from both
- * sides, so the padding change above does not make the control taller.
+ * sides, so the padding change above does not make the control taller. A
+ * label line taller than that (a large reader text size) grows the item.
  */
 @layer astryx.overrides {
   :where(:root) .astryx-segmented-control-item[data-size='sm']:not(:where([data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
   [data-astryx-theme='neutral'] .astryx-segmented-control-item[data-size='sm'] {
-    height: calc(var(--astryx-size-element-sm) - 8px);
+    height: max(calc(var(--astryx-size-element-sm) - 8px), 1lh);
   }
 
   :where(:root) .astryx-segmented-control-item[data-size='md']:not(:where([data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
   [data-astryx-theme='neutral'] .astryx-segmented-control-item[data-size='md'] {
-    height: calc(var(--astryx-size-element-md) - 8px);
+    height: max(calc(var(--astryx-size-element-md) - 8px), 1lh);
   }
 
   :where(:root) .astryx-segmented-control-item[data-size='lg']:not(:where([data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
   [data-astryx-theme='neutral'] .astryx-segmented-control-item[data-size='lg'] {
-    height: calc(var(--astryx-size-element-lg) - 8px);
+    height: max(calc(var(--astryx-size-element-lg) - 8px), 1lh);
   }
 }

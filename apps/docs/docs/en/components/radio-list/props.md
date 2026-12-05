@@ -17,8 +17,8 @@ footer: false
 <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>Help text under the group label.</td></tr>
 <tr><td><code>status</code></td><td><code>FieldStatusInput</code></td><td>—</td><td>Error, warning, or success.</td></tr>
 <tr><td><code>statusVariant</code></td><td><code>'attached' | 'detached' | 'tooltip'</code></td><td><code>'detached'</code></td><td>Where the status message sits.</td></tr>
-<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables the group.</td></tr>
-<tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>Why the whole group is disabled. With <code>isDisabled</code>, the message shows in a tooltip on hover or keyboard focus and every option stays focusable with <code>aria-disabled</code>; selection stays blocked.</td></tr>
+<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables the group. The radios stay focusable with <code>aria-disabled</code>, so keyboard users can still reach the group, and selection is blocked. A row disabled on its own is natively disabled.</td></tr>
+<tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>Why the whole group is disabled. With <code>isDisabled</code>, the message shows in a tooltip on hover or keyboard focus and describes each radio.</td></tr>
 <tr><td><code>isRequired</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Marks the group required.</td></tr>
 <tr><td><code>containerClass</code></td><td><code>string</code></td><td>—</td><td>Class on the field shell. It has no effect inside a horizontal-labels form.</td></tr>
 <tr><td><code>containerStyle</code></td><td><code>StyleValue</code></td><td>—</td><td>Inline style on the field shell.</td></tr>
