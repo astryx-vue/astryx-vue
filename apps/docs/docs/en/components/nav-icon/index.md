@@ -12,7 +12,7 @@ import { navIconBasic } from '../../../../components/demos/nav-icon'
 
 ## Usage
 
-`NavIcon` is a circular icon container with an accent-colored background. Use it in navigation headers such as `TopNavHeading` and `PageNavHeader` to visually identify a section or application.
+`NavIcon` is a circular icon container with an accent-colored background. Use it in navigation headers such as `TopNavHeading` and `SideNavHeading` to visually identify a section or application.
 
 ```ts
 import { NavIcon } from '@astryx-vue/core/NavItem'
@@ -29,6 +29,7 @@ Pass a CSS icon class through `iconClass`, or put the icon element itself in the
 | --- | --- |
 | <Badge variant="success">Do</Badge> | Use in navigation headers to provide a recognizable visual anchor for the section. |
 | <Badge variant="success">Do</Badge> | Pass an `Icon` or similarly sized icon component to ensure proper proportions. |
+| <Badge variant="success">Do</Badge> | Decide what assistive technology announces: without `label`, `NavIcon` is hidden from screen readers and the heading's text names the section; with `label` it is announced as an image with that name. |
 | <Badge variant="error">Don't</Badge> | Use `NavIcon` for interactive purposes; it is a display-only container, not a button. |
 
 ## Examples

@@ -154,4 +154,9 @@
       transition: none;
     }
   }
+
+  /* 主题对所有人减少动效时，箭头同样直接转到位。 */
+  :where([data-astryx-reduced-motion]) .astryx-complex-selector-chevron {
+    transition: none;
+  }
 }
