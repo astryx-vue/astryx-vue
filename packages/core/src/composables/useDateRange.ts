@@ -86,8 +86,14 @@ export function isDayOutsideSpan(pending: string | null, day: string, minRangeSp
 /**
  * 一段日期范围的显示文字。起止都在今年时省掉年份。`currentYear` 缺省读时钟；
  * 传 `null` 表示今年还不知道（服务端渲染、水合那一趟），这时一律写出年份。
+ * `join` 把两端写成一句，缺省用短横线连起来。
  */
-export function formatDateRange(range: ISODateRange | null, locale: string, currentYear: number | null = new Date().getFullYear()): string {
+export function formatDateRange(
+  range: ISODateRange | null,
+  locale: string,
+  currentYear: number | null = new Date().getFullYear(),
+  join: (start: string, end: string) => string = joinRange,
+): string {
   if (range == null)
     return ''
   const startYear = Number(range.start.slice(0, 4))
@@ -102,5 +108,9 @@ export function formatDateRange(range: ISODateRange | null, locale: string, curr
     const [year, month, day] = iso.split('-').map(Number)
     return formatter.format(new Date(year, month - 1, day))
   }
-  return `${format(range.start)} – ${format(range.end)}`
+  return join(format(range.start), format(range.end))
+}
+
+function joinRange(start: string, end: string): string {
+  return `${start} – ${end}`
 }

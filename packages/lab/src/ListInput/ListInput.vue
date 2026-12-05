@@ -23,7 +23,7 @@ defineOptions({ name: 'AstryxListInput', inheritAttrs: false })
 
 const props = withDefaults(defineProps<ListInputProps<T>>(), {
   modelValue: () => [],
-  itemName: 'item',
+  itemName: undefined,
   reorderable: undefined,
   isReorderable: false,
   isDisabled: false,
@@ -41,6 +41,8 @@ const props = withDefaults(defineProps<ListInputProps<T>>(), {
 const emit = defineEmits<ListInputEmits<T>>()
 const messages = useComponentMessages({ listInput: listInputMessages })
 const announce = useAnnounce()
+/** 调用方没给名词时用目录里翻译好的「item」。 */
+const itemName = computed(() => props.itemName ?? messages.value.listInput.defaultItemName)
 
 const uid = useId()
 const groupId = `list-input-${uid}`
@@ -65,10 +67,10 @@ watch(() => props.modelValue, (next) => {
 })
 
 const labels = {
-  remove: (position: number) => messages.value.listInput.removeItem(props.itemName, position),
+  remove: (position: number) => messages.value.listInput.removeItem(itemName.value, position),
   removeUnavailable: () => messages.value.listInput.removeUnavailable,
-  itemName: (position: number) => messages.value.listInput.itemName(props.itemName, position),
-  fieldLabel: (header: string, position: number, total: number) => messages.value.listInput.fieldLabelWithPosition(header, props.itemName, position, total),
+  itemName: (position: number) => messages.value.listInput.itemName(itemName.value, position),
+  fieldLabel: (header: string, position: number, total: number) => messages.value.listInput.fieldLabelWithPosition(header, itemName.value, position, total),
 }
 
 function emitValue(nextValue: T[], change: ListInputChange<T>): void {
@@ -172,7 +174,7 @@ function handleAdd(): void {
   const nextValue = [...props.modelValue, item]
   pendingFocus = { itemKey: itemKeyOf(item), target: 'first-field' }
   emitValue(nextValue, { type: 'add', item, index: props.modelValue.length })
-  announce(messages.value.listInput.announceAdded(props.itemName, props.modelValue.length + 1))
+  announce(messages.value.listInput.announceAdded(itemName.value, props.modelValue.length + 1))
 }
 
 function handleUpdate(item: T, index: number, nextItem: T, columnKey?: string): void {
@@ -196,7 +198,7 @@ function handleRemove(item: T): void {
     ? { target: 'add' }
     : { itemKey: itemKeyOf(nextFocusItem), target: 'remove' }
   emitValue(nextValue, { type: 'remove', item: props.modelValue[index] as T, index })
-  announce(messages.value.listInput.announceRemoved(props.itemName, index + 1))
+  announce(messages.value.listInput.announceRemoved(itemName.value, index + 1))
 }
 
 const handlers = {

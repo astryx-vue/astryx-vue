@@ -68,10 +68,11 @@ footer: false
 <tr><td><code>stop</code></td><td><code>lucide:square</code></td></tr>
 <tr><td><code>microphone</code></td><td><code>lucide:mic</code></td></tr>
 <tr><td><code>image</code></td><td><code>lucide:image</code></td></tr>
+<tr><td><code>drag</code></td><td><code>lucide:grip-vertical</code></td></tr>
 </tbody></table>
 </div>
 
-表里这些是**共享名字**，所有组件共用一套。`IconRegistry` 类型表示「每个共享名字都画了」的完整注册表，`upload` 也在必填之列。自己写一整套主题图标时，要给 `upload` 单独配一个上传图形，不能拿 `arrowUp` 顶替。换 `upload` 不会影响表格排序箭头或发送按钮用的 `arrowUp`。
+表里这些是**共享名字**，所有组件共用一套。`IconRegistry` 类型表示「每个共享名字都画了」的完整注册表，`upload` 也在必填之列。自己写一整套主题图标时，要给 `upload` 单独配一个上传图形，不能拿 `arrowUp` 顶替。换 `upload` 不会影响表格排序箭头或发送按钮用的 `arrowUp`。`drag`（重排把手用的六点握把）是完整注册表唯一还可以不写的共享名字，这样在它之前写好的注册表照样能编译；不写时用默认图形。
 
 只有某一个组件自己用的图标，不进共享名字，而是用带命名空间的键，写成 `组件:用途`，类型是 `NamespacedIconName`。现在有一个：
 

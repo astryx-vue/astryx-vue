@@ -30,3 +30,11 @@ describe('tree list 内部焦点', () => {
     expect(css).not.toMatch(/\.astryx-tree-list__item:has\(:focus-visible\)/)
   })
 })
+
+describe('tree list 减少动效', () => {
+  it('系统减少动效和主题的减少动效标记下，展开箭头的旋转直接落定', () => {
+    const media = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce) {\n    .astryx-tree-list__chevron .astryx-icon'))
+    expect(media).toMatch(/^@media \(prefers-reduced-motion: reduce\) \{\s*\.astryx-tree-list__chevron \.astryx-icon \{\s*transition-duration: 0s;/)
+    expect(css).toMatch(/:where\(\[data-astryx-reduced-motion\]\) \.astryx-tree-list__chevron \.astryx-icon \{\s*transition-duration: 0s;/)
+  })
+})

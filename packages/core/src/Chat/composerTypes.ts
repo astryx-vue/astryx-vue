@@ -133,8 +133,11 @@ export interface ChatComposerTrigger {
    */
   hasMultiWordQuery?: boolean
   /**
-   * Turn a serialized value back into a chip when a saved draft is loaded.
-   * The input stores the value; callers use this when they rebuild chips.
+   * Turn a serialized value back into a chip when a saved draft is loaded or
+   * recalled. Each whitespace-delimited word of the draft is passed in; a
+   * returned token replaces the word only when its `value` equals that word,
+   * so restoring never changes the serialized draft. Values that contain
+   * whitespace stay plain text.
    */
   deserialize?: (value: string) => ChatComposerToken | null
   /**

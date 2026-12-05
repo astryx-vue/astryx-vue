@@ -314,7 +314,13 @@ function handleContainerClick(event: MouseEvent): void {
     return
   }
 
+  // 往上一直查到行外：在链接或按钮里的行不响应，只读的原生输入框也算控件。
   if (target instanceof HTMLElement && target.closest(NATIVE_CONTROL_SELECTOR) != null)
+    return
+
+  // 不在行里的目标（行外挂出去的内容）和带角色的控件（tab、switch、menuitem、checkbox、option……）的点击归它们自己。
+  const row = event.currentTarget as HTMLElement
+  if (target instanceof Element && (!row.contains(target) || (target !== row && hasInteractiveAncestor(target, row))))
     return
 
   if (target instanceof Element && isInControlLabel(target, event.currentTarget as Element))

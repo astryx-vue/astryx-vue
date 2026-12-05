@@ -56,6 +56,9 @@ export interface BottomSheetSwitcherContext {
   requestClose: (id: string) => void
   onCancel: (event: Event) => void
   onClick: (event: MouseEvent) => void
+  onPointerDown: (event: PointerEvent) => void
+  onPointerUp: (event: PointerEvent) => void
+  onPointerCancel: () => void
   onKeydown: (event: KeyboardEvent) => void
 }
 

@@ -86,6 +86,7 @@ const upstreamTokens = [
   '--color-on-error-muted',
   '--color-border',
   '--color-border-emphasized',
+  '--color-border-control',
   '--color-skeleton',
   '--color-track',
   '--color-shadow',
@@ -292,7 +293,7 @@ describe('neutral base.css semantic tokens', () => {
       '--astryx-font-weight-regular',
     ])
     expect(new Set(declared.keys())).toEqual(expected)
-    expect(upstreamTokens.filter(token => token.startsWith('--color-'))).toHaveLength(98)
+    expect(upstreamTokens.filter(token => token.startsWith('--color-'))).toHaveLength(99)
     expect(upstreamTokens.filter(token => token.startsWith('--duration-'))).toHaveLength(10)
     expect(upstreamTokens.filter(token => token.startsWith('--shadow-'))).toHaveLength(8)
   })

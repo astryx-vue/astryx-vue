@@ -318,6 +318,27 @@
   }
 
   /*
+   * 子菜单行的箭头和返回行的箭头按最近的 dir 翻转，和打开键、飞出的一侧一致。
+   * 挂到 body 上的菜单把触发处的方向写在自己的 dir 上，所以这里也跟得上。
+   */
+  .astryx-menu-direction-mirror:dir(rtl) {
+    transform: scaleX(-1);
+  }
+
+  /* 「返回到 <上一级>」：一行放不下时以省略号截断；上一级的名字隔离开，保持自己的字符顺序。 */
+  .astryx-dropdown-menu-back-label {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .astryx-dropdown-menu-back-parent {
+    unicode-bidi: isolate;
+  }
+
+  /*
    * The selection mark is decorative. On a coarse pointer it moves to the
    * inline end, where a touch toggle is usually drawn.
    */
@@ -335,7 +356,7 @@
     justify-content: center;
     width: 24px;
     height: 24px;
-    border: 1px solid var(--astryx-input-border, #d4d4d4);
+    border: 1px solid var(--astryx-input-border, var(--astryx-color-border-control, light-dark(#848484, #777777)));
     border-radius: var(--astryx-radio-radius, 999px);
     background: var(--astryx-input-background, #fff);
     transition:
@@ -443,11 +464,20 @@
   }
 
   @media (forced-colors: active) {
-    /* 强制配色会去掉阴影，阴影是这块浮层唯一的边，这里补一圈系统色边框。 */
-    /* 底部抽屉和框里的菜单不是独立浮层，不加。子菜单的弹出面板同样带 .astryx-dropdown-menu。 */
-    .astryx-dropdown-menu:not(.is-sheet, .is-in-frame),
-    .astryx-dropdown-menu-popover {
-      border: 1px solid CanvasText;
+    /*
+     * 强制配色会去掉阴影，阴影是这块浮层唯一的边。边画成盒子里面的 1px 轮廓，不加尺寸，
+     * 贴着视口上限的菜单照样留出两边的空隙；键盘聚焦在菜单本身时换成共用的焦点环。
+     * 底部抽屉和框里的菜单不是独立浮层，不加。子菜单的弹出面板同样带 .astryx-dropdown-menu。
+     */
+    .astryx-dropdown-menu:not(.is-sheet, .is-in-frame, [data-region-focus='true']):not(:focus-visible),
+    .astryx-dropdown-menu-popover:not(:focus-visible) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+
+    .astryx-dropdown-menu:not(.is-sheet, .is-in-frame):focus-visible {
+      outline: var(--astryx-focus-outline-width, 2px) var(--astryx-focus-outline-style, solid) var(--astryx-focus-outline-color, currentcolor);
+      outline-offset: var(--astryx-focus-outline-offset, 0px);
     }
   }
 }

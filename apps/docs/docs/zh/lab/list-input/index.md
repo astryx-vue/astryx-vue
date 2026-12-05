@@ -33,7 +33,7 @@ import { ListInput } from '@astryx-vue/lab'
 | `columns` | `ListInputColumn<T>[]` | 必填 | 列定义和单元格渲染器。 |
 | `getItemKey` | `(item) => string \| number` | 必填 | 返回记录唯一键。 |
 | `createItem` | `() => T` | 必填 | 添加时创建新记录。 |
-| `description` / `itemName` | `string` | `undefined` | 列表说明和操作使用的单数名词。 |
+| `description` / `itemName` | `string` | `undefined` | 列表说明和操作使用的单数名词，比如「添加 guest」里的 guest。不传 `itemName` 时用当前语言翻译好的名词，中文是「条目」，英文是 "item"。 |
 | `status` | `FieldStatus` | `undefined` | 整个列表的校验状态。 |
 | `getItemStatus` | `(item, index) => FieldStatus` | `undefined` | 单条记录的校验状态。 |
 | `getFieldStatus` | `(item, columnKey, index) => FieldStatus` | `undefined` | 单元格的校验状态。 |

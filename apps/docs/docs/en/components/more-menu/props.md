@@ -103,7 +103,7 @@ An action entry in `items` carries:
         <td><code>icon</code></td>
         <td><code>string | Component</code></td>
         <td>-</td>
-        <td>Icon shown before the label: a CSS icon class (an UnoCSS class such as <code>i-carbon-copy</code>, or one of your own), or a component that draws the SVG. astryx-vue ships no icons.</td>
+        <td>Icon shown before the label: a built-in meaning such as <code>'search'</code>, a CSS icon class (an UnoCSS class such as <code>i-carbon-copy</code>, or one of your own), or any SVG component from your icon library.</td>
       </tr>
       <tr>
         <td><code>description</code></td>
@@ -201,7 +201,7 @@ An action entry in `items` carries:
     <tbody>
       <tr>
         <td><code>icon</code></td>
-        <td>Artwork of the trigger, replacing the default three-dot icon. The trigger stays icon-only and takes its accessible name from <code>label</code>.</td>
+        <td>Artwork of the trigger, replacing the default three-dot drawing (the theme's icon, else a registered or built-in drawing). The trigger stays icon-only and takes its accessible name from <code>label</code>.</td>
       </tr>
     </tbody>
   </table>

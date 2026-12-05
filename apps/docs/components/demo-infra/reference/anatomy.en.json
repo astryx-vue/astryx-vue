@@ -1387,16 +1387,20 @@
   ],
   "radio-list": [
     {
-      "name": "Header",
-      "description": "Optional heading above the radio list."
+      "name": "Group label",
+      "description": "Names the radio group. Screen readers still read it when isLabelHidden hides it."
     },
     {
-      "name": "Children",
-      "description": "The radio list items rendered as selectable options."
+      "name": "Description",
+      "description": "Optional text below the group label."
     },
     {
-      "name": "Label/Value",
-      "description": "The text label and associated value for each radio item."
+      "name": "Options",
+      "description": "The RadioListItem rows, one radio each, in a column or a row."
+    },
+    {
+      "name": "Status message",
+      "description": "Optional message below the options for an error, warning, or success status."
     }
   ],
   "scrollable-area": [

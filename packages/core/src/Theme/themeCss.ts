@@ -5,7 +5,8 @@ import type { ComponentStyleMap } from './types.js'
 import { syntaxThemeStyle } from '../Code/syntaxTheme.js'
 import { compileComponentRules, tokenRule } from './componentStyles.js'
 import { readerTextSizeTokens } from './dynamicType.js'
-import { propGuardRules, touchesGuardedTargets } from './propGuards.js'
+import { ownColorRules } from './ownColors.js'
+import { propGuardRules, surfaceReplayRules, touchesGuardedTargets } from './propGuards.js'
 import { bridgeComponentTokens } from './themeStyle.js'
 
 /** Everything that compiles into one theme's stylesheet. */
@@ -117,6 +118,24 @@ function surfaceRules(source: ThemeCssSource, surface: MediaSurface): string[] {
 }
 
 /**
+ * After the surfaces, each adaptation rule's own prop values again on the
+ * surfaces that restyle the same targets, in rule order (see
+ * surfaceReplayRules).
+ */
+function adaptationSurfaceReplay(source: ThemeCssSource): string[] {
+  const blocks: string[] = []
+  for (const rule of source.adaptationRules ?? []) {
+    const replay = [
+      ...surfaceReplayRules(rule.components, source.onDarkComponents, 'dark'),
+      ...surfaceReplayRules(rule.components, source.onLightComponents, 'light'),
+    ]
+    if (replay.length > 0)
+      blocks.push(`@media ${rule.query} {\n${scoped(source.name, replay)}\n}`)
+  }
+  return blocks
+}
+
+/**
  * Compile one theme's stylesheet into the `astryx.overrides` layer.
  *
  * Order is the cascade order: root rules, then each adaptation in authored
@@ -139,11 +158,16 @@ export function compileThemeCss(source: ThemeCssSource): string | undefined {
   const surfaces = [...surfaceRules(source, 'dark'), ...surfaceRules(source, 'light')]
   if (surfaces.length > 0)
     blocks.push(scoped(source.name, surfaces))
+  blocks.push(...adaptationSurfaceReplay(source))
   if (blocks.length === 0)
     return undefined
+  // Core's own color values sit in the lowest layer, under every token the
+  // theme or a theme package writes (see ownColors.ts).
+  const ownColors = ownColorRules(TOKEN_SCOPE, source.tokens, source.adaptationRules, source.syntax !== undefined)
+  const reset = ownColors.length > 0 ? `@layer astryx.reset {\n${scoped(source.name, ownColors)}\n}\n` : ''
   // The sheet is written into a <style> element as raw text, so `</style`
   // must not appear in it. `<\/` reads as `</` inside a CSS string, and the
   // sequence has no other valid place in a declaration.
-  const sheet = `@layer astryx.overrides {\n${blocks.join('\n')}\n}\n`
+  const sheet = `${reset}@layer astryx.overrides {\n${blocks.join('\n')}\n}\n`
   return sheet.replace(/<\/(style)/gi, '<\\/$1')
 }

@@ -334,7 +334,7 @@ const fileTree = computed(() => buildFileTree((name) => {
                         :label="item.label"
                       >
                         <template #startContent>
-                          <span class="history-timeline-dot" />
+                          <Icon name="heroicons:clock" size="xsm" color="secondary" />
                         </template>
                         <template #endContent>
                           <Text type="supporting" color="secondary" :max-lines="1">
@@ -371,15 +371,6 @@ const fileTree = computed(() => buildFileTree((name) => {
 
 .metadata-compact {
   gap: var(--astryx-spacing-1) var(--astryx-spacing-3);
-}
-
-.history-timeline-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--astryx-color-border-emphasized);
-  margin-top: 6px;
-  flex-shrink: 0;
 }
 
 .editor-area {
