@@ -1,5 +1,13 @@
 # @astryx-vue/lab
 
+## 0.18.9
+
+### Patch Changes
+
+- [#723](https://github.com/astryx-vue/astryx-vue/pull/723) [`79e7bc2`](https://github.com/astryx-vue/astryx-vue/commit/79e7bc23460d53e0bcb26dce460be79e20d9f46b) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ListInput 和 TransferList 跟着 `createReorderable` 的 `handle` 选项摆放重排手柄：ListInput 的手柄可以放到第一个字段前面，默认只在记录悬停或聚焦时出现；TransferList 的手柄可以放在行首或只在悬停时出现，标签和删除按钮都不挪位置；两者都按新的 1rem 握把留出空间。
+- Updated dependencies [[`f395729`](https://github.com/astryx-vue/astryx-vue/commit/f39572901a9647fe461eb68aef3644da5d41fcc7)]:
+  - @astryx-vue/core@0.49.0
+
 ## 0.18.8
 
 ### Patch Changes
