@@ -21,7 +21,7 @@
     margin: 0;
     padding-block: var(--astryx-spacing-2, 8px);
     padding-inline: var(--astryx-spacing-3, 12px);
-    border: var(--astryx-border-width, 1px) solid var(--astryx-input-border, #d4d4d4);
+    border: var(--astryx-border-width, 1px) solid var(--astryx-input-border, var(--astryx-color-border-control, light-dark(#848484, #777777)));
     border-radius: var(--astryx-radius-element, 0.625rem);
     background: var(--astryx-input-background, #fff);
     color: var(--astryx-color-text-primary, #171717);
