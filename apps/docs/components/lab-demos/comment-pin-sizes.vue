@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import type { CommentPinParticipant, CommentPinSize } from '@astryx-vue/lab'
+import type { ElementSize } from '@astryx-vue/core'
+import type { CommentUser } from '@astryx-vue/lab'
 import { CommentPin } from '@astryx-vue/lab'
 
 const PEOPLE = {
-  ada: { id: 'ada', name: 'Ada Lovelace', avatarSrc: 'https://i.pravatar.cc/80?img=47' },
-  lin: { id: 'lin', name: 'Lin Chen', avatarSrc: 'https://i.pravatar.cc/80?img=32' },
-  mira: { id: 'mira', name: 'Mira Patel', avatarSrc: 'https://i.pravatar.cc/80?img=5' },
-  noah: { id: 'noah', name: 'Noah Williams', avatarSrc: 'https://i.pravatar.cc/80?img=12' },
-  sam: { id: 'sam', name: 'Sam Rivera', avatarSrc: 'https://i.pravatar.cc/80?img=15' },
-} as const satisfies Record<string, CommentPinParticipant>
+  ada: { id: 'ada', name: 'Ada Lovelace', src: 'https://i.pravatar.cc/80?img=47' },
+  lin: { id: 'lin', name: 'Lin Chen', src: 'https://i.pravatar.cc/80?img=32' },
+  mira: { id: 'mira', name: 'Mira Patel', src: 'https://i.pravatar.cc/80?img=5' },
+  noah: { id: 'noah', name: 'Noah Williams', src: 'https://i.pravatar.cc/80?img=12' },
+  sam: { id: 'sam', name: 'Sam Rivera', src: 'https://i.pravatar.cc/80?img=15' },
+} as const satisfies Record<string, CommentUser>
 
-const EVERYONE = [PEOPLE.ada, PEOPLE.lin, PEOPLE.mira, PEOPLE.noah, PEOPLE.sam] as const satisfies readonly [CommentPinParticipant, ...CommentPinParticipant[]]
-const SIZES: CommentPinSize[] = ['sm', 'md', 'lg']
+const EVERYONE = [PEOPLE.ada, PEOPLE.lin, PEOPLE.mira, PEOPLE.noah, PEOPLE.sam] as const satisfies readonly [CommentUser, ...CommentUser[]]
+const SIZES: ElementSize[] = ['sm', 'md', 'lg']
 
 const rows = [
   {

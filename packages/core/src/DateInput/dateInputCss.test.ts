@@ -62,4 +62,25 @@ describe('date-input.css', () => {
     expect(block('.astryx-picker-wheel-option-label', reduced)).toContain('animation-name: none')
     expect(block('.astryx-picker-wheel-option:disabled .astryx-picker-wheel-option-label', reduced)).toContain('animation-name: astryx-wheel-dim')
   })
+
+  it('日期、时间、日期范围字段按一行正文长高，默认字号下仍是各自尺寸', () => {
+    const rangeCss = readFileSync(resolve(stylesDir, 'date-range-input.css'), 'utf8')
+    const line = /--astryx-date-field-line: calc\(var\(--astryx-text-body-size, 14px\) \* var\(--astryx-text-body-leading, 1\.4286\) \+ 2 \* var\(--astryx-border-width, 1px\)\)/
+    const iosLine = /--astryx-date-field-line: calc\(max\(1rem, var\(--astryx-text-body-size, 14px\)\)/
+    for (const source of [css, rangeCss]) {
+      expect(source).toMatch(line)
+      expect(source).toMatch(iosLine)
+      for (const [size, px] of [['sm', 28], ['lg', 36]] as const) {
+        expect(source).toContain(`[data-size='${size}'] {\n    height: max(var(--astryx-input-height-${size}, ${px}px), var(--astryx-date-field-line, 1.5rem));`)
+      }
+    }
+    expect(block('.astryx-date-input-wrapper')).toContain('height: max(var(--astryx-input-height-md, 32px), var(--astryx-date-field-line, 1.5rem))')
+    expect(css).toContain('.astryx-time-input.astryx-bordered-control {\n    height: max(var(--astryx-input-height-md, 32px), var(--astryx-date-field-line')
+    expect(rangeCss).toContain('height: max(var(--astryx-input-height-md, 32px), var(--astryx-date-field-line, 1.5rem))')
+  })
+
+  it('带着语言方向的输入框仍按页面对齐，叠层文字自成一段', () => {
+    expect(block('.astryx-date-input-field[dir]')).toContain('text-align: match-parent')
+    expect(block('.astryx-date-input-overlay-text')).toContain('unicode-bidi: isolate')
+  })
 })

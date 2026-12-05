@@ -1,5 +1,39 @@
 # @astryx-vue/core
 
+## 0.50.2
+
+### Patch Changes
+
+- 内置文案新增 Tour「跳过」按钮的文字（`tour.skip`），lab Tour 的按钮和步数跟着 InternationalizationProvider 的语言显示。
+
+## 0.50.1
+
+### Patch Changes
+
+- [#728](https://github.com/astryx-vue/astryx-vue/pull/728) [`20d8d85`](https://github.com/astryx-vue/astryx-vue/commit/20d8d8569cd88bb592a3a674efa328d0eb27e9d4) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ChatComposerInput 的父级晚一步按顺序提交发出的值时不再丢字或挪光标；听写中未确认的文字改用次要文字色保证对比度；无阴影输入区的边框改读 3:1 控件边框色；主题减少动效时滚动按钮、工具调用箭头和听写音量条直接落位。
+
+## 0.50.0
+
+No changes in this release.
+
+## 0.49.1
+
+### Patch Changes
+
+- [#724](https://github.com/astryx-vue/astryx-vue/pull/724) [`2acbd14`](https://github.com/astryx-vue/astryx-vue/commit/2acbd14219512bece23d36fc6c86f7f00344b936) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - PowerSearch：日期区间的标签、无障碍名称、底部弹层「筛选条件」行和删除播报现在读作它覆盖的日子（如 `Mar 9 – 10, 2026`），不再是「日期范围」；服务端渲染的页面里带「现在」或相对端的区间，水合前仍读作「日期范围」。`menuWidth` 给定后菜单不会窄于输入框。底部弹层里取消创建、再整体关闭后，焦点回到触发器。CodeBlock 折叠箭头在主题对所有人减少动效时直接转到位。PowerSearch 中英文档补充结构说明并改写 `menuWidth`、`components` 的说明。
+
+## 0.49.0
+
+### Minor Changes
+
+- [#723](https://github.com/astryx-vue/astryx-vue/pull/723) [`f395729`](https://github.com/astryx-vue/astryx-vue/commit/f39572901a9647fe461eb68aef3644da5d41fcc7) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - `createReorderable` 新增 `handle: { placement, revealBehavior }`，可以把 List 的重排手柄放到行首，或者只在行悬停、聚焦时显示（挂在文字外面，不挤动内容）；手柄改成一个握把图标（主题槽位 `list-reorder-handle`），四周至少 24px 的点按范围；鼠标松手后各行也会滑到新位置，放下的行在滑行中浮在经过的行上面。
+
+## 0.48.3
+
+### Patch Changes
+
+- [#717](https://github.com/astryx-vue/astryx-vue/pull/717) [`83d9aa5`](https://github.com/astryx-vue/astryx-vue/commit/83d9aa5fb306078f0778d46ad0a8662987ccda6a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 日期、时间和日期范围字段在放大文字时跟着长高，DateInput 的日期按语言方向排，禁用时只运行调用方的聚焦和失焦处理；DateRangeInput 的按钮名字和范围文字走内置文案，月历在字段第一次有打开意图时才加载；Timestamp 的悬停卡片打开时才格式化各行；TreeList 箭头在减少动效时直接转到位；Item 行的点击不再响应行里带角色的控件；MetadataList 的无障碍名落在 dl 上；只有列做窗口的 Table 在列范围不变的滚动里不重新渲染。
+
 ## 0.48.2
 
 ### Patch Changes

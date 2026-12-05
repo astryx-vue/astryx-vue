@@ -194,4 +194,45 @@ describe('transferList reordering', () => {
     const described = ids.map(id => document.getElementById(id)?.textContent ?? '').join(' ')
     expect(described).toContain('Owner cannot be reordered')
   })
+
+  it('starts each selected row with its handle under `handle.placement` start; a row without one keeps the labels\' column', async () => {
+    const reorderable = createReorderable<string>({ onReorder: () => {}, isReorderable: value => value !== 'owner', handle: { placement: 'start' } })
+    mountList({ props: { reorderable } })
+    await settle()
+    const name = rowOf('name')!
+    expect(name.firstElementChild).toBe(handleOf('name'))
+    expect(name.hasAttribute('data-handle-room')).toBe(false)
+    expect(rowOf('owner')!.getAttribute('data-handle-room')).toBe('shown-start')
+    const header = document.querySelector('.astryx-transfer-list-panel[data-side="selected"] .astryx-transfer-list-panel__header')!
+    expect(header.getAttribute('data-handle-room')).toBe('shown-start')
+    // No Remove clears an end handle's place: the handles start the rows.
+    const remove = rowOf('owner')!.querySelector('[data-transfer-list-action="selected"]')!
+    expect(remove.hasAttribute('data-handle-room')).toBe(false)
+  })
+
+  it('anchors a disabled list\'s handle tooltip on the handle that starts the row', async () => {
+    const reorderable = createReorderable<string>({ onReorder: () => {}, handle: { placement: 'start' } })
+    mountList({ props: { reorderable, isDisabled: true } })
+    await settle(3)
+    const owner = handleOf('owner')!
+    const ids = (owner.getAttribute('aria-describedby') ?? '').split(' ')
+    const described = ids.map(id => document.getElementById(id)?.textContent ?? '').join(' ')
+    expect(described).toContain('Owner cannot be reordered')
+  })
+
+  it('keeps the hanging handles\' room in the heading, and in every row while a search pauses reordering', async () => {
+    const reorderable = createReorderable<string>({ onReorder: () => {}, isReorderable: value => value !== 'owner', handle: { revealBehavior: 'adaptive' } })
+    mountList({ props: { reorderable, hasSearch: true } })
+    await settle()
+    expect(selectedList().getAttribute('data-reorder-gutter')).toBe('padded')
+    const header = document.querySelector('.astryx-transfer-list-panel[data-side="selected"] .astryx-transfer-list-panel__header')!
+    expect(header.getAttribute('data-handle-room')).toBe('hang-end')
+    expect(rowOf('name')!.hasAttribute('data-handle-room')).toBe(false)
+    expect(rowOf('owner')!.querySelector('[data-transfer-list-action="selected"]')!.getAttribute('data-handle-room')).toBe('end')
+    const search = document.querySelector<HTMLInputElement>('[role="searchbox"]')!
+    search.value = 'n'
+    search.dispatchEvent(new Event('input', { bubbles: true }))
+    await settle()
+    expect(rowOf('name')!.getAttribute('data-handle-room')).toBe('hang-end')
+  })
 })

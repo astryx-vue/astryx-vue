@@ -1,4 +1,4 @@
-import type { ComputedRef, ShallowRef } from 'vue'
+import type { ComputedRef, Ref, ShallowRef } from 'vue'
 import type { MediaControlsHold } from './context.js'
 import type { MediaPlayerState } from './types.js'
 import { computed, onScopeDispose, ref, watch } from 'vue'
@@ -12,6 +12,13 @@ export interface ControlsVisibility {
   /** 刚刚是触摸输入：之后不再计时，点一下显示、再点一下藏起。 */
   markTouch: () => void
   holdControls: (hold: MediaControlsHold, isHeld: boolean) => void
+  /** 播放器打开的菜单或标记气泡是否开着。 */
+  isLayerOpen: Readonly<Ref<boolean>>
+  /**
+   * 播放器打开的菜单或标记气泡按各自的主人报告开关。任何一个开着，控件就留着，
+   * 开始播放前控件条也一直画着。
+   */
+  holdLayer: (owner: string, isOpen: boolean) => void
   /** 鼠标离开播放器，没有原因留着控件时立刻藏起。 */
   hideControls: () => void
   toggleControls: () => void
@@ -25,6 +32,9 @@ export function useControlsVisibility(state: Readonly<ShallowRef<MediaPlayerStat
   const isPlaying = computed(() => !state.value.isPaused && !state.value.isEnded)
   const isIdle = ref(false)
   const holds = new Set<MediaControlsHold>()
+  // 每层按自己的主人登记，关掉一层不会把另一层也算成关了。
+  const layers = new Set<string>()
+  const isLayerOpen = ref(false)
   let timer: ReturnType<typeof setTimeout> | null = null
   let isTouch = false
 
@@ -68,6 +78,15 @@ export function useControlsVisibility(state: Readonly<ShallowRef<MediaPlayerStat
     }
   }
 
+  function holdLayer(owner: string, isOpen: boolean): void {
+    if (isOpen)
+      layers.add(owner)
+    else
+      layers.delete(owner)
+    isLayerOpen.value = layers.size > 0
+    holdControls('menu', isLayerOpen.value)
+  }
+
   function hideControls(): void {
     if (holds.size === 0) {
       clearTimer()
@@ -99,6 +118,8 @@ export function useControlsVisibility(state: Readonly<ShallowRef<MediaPlayerStat
     wakeControls,
     markTouch,
     holdControls,
+    isLayerOpen,
+    holdLayer,
     hideControls,
     toggleControls,
   }

@@ -68,6 +68,8 @@ The bar shows the top screen's title, its `endContent` and a round Back button w
 
 While `isInteractivePopEnabled` is on (the default), a sideways drag anywhere in the content pops, under any pointer: a finger, a pen or a mouse drag. In a web app opened from the home screen, a finger's swipe from the leading screen edge pops too; in a browser tab that edge stays the browser's own back swipe.
 
+When the browser has already animated a history back or forward itself, such as Safari's edge swipe or a home-screen web app's back gesture, the path change that follows applies at once: the screen does not slide a second time, and focus moves as after any push or pop. A history step the browser did not animate still slides.
+
 ## NavigationStack
 
 | Name | Type | Default | Description |

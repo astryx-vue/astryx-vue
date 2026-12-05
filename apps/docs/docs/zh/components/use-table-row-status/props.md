@@ -19,7 +19,7 @@ footer: false
         <td><code>getStatus</code></td>
         <td><code>(item: T) =&gt; TableRowStatus | null</code></td>
         <td>—</td>
-        <td>返回语义状态或自定义标记。<code>{status, label}</code> 只认 success、error、warning 三个值，图标和色调从当前主题取。<code>{color, icon?, label}</code> 是自定义标记这条路：颜色只负责上色，不给图标就画 8px 圆点，给了图标就画你指定的那个。颜色名就算叫 success、error、warning，不给图标也还是圆点。可用的图标名：close、chevronDown、chevronLeft、chevronRight、chevronsLeft、chevronsRight、check、success、error、warning、info、calendar、clock、externalLink、menu、moreHorizontal、search、upload、arrowUp、arrowDown、arrowsUpDown、funnel、eyeSlash、viewColumns、copy、checkDouble、wrench、stop、microphone、image。两种写法互斥，<code>label</code> 必填并通过 <code>role="img"</code> 读出来，返回 <code>null</code> 则这一格是空的。</td>
+        <td>返回语义状态或自定义标记。<code>{status, label}</code> 只认 success、error、warning 三个值，图标和色调从当前主题取。<code>{color, icon?, label}</code> 是自定义标记这条路：颜色只负责上色，不给图标就画 8px 圆点，给了图标就画你指定的那个。颜色名就算叫 success、error、warning，不给图标也还是圆点。可用的图标名：close、chevronDown、chevronLeft、chevronRight、chevronsLeft、chevronsRight、check、success、error、warning、info、calendar、clock、externalLink、menu、moreHorizontal、search、upload、arrowUp、arrowDown、arrowsUpDown、funnel、eyeSlash、viewColumns、copy、checkDouble、wrench、stop、microphone、image、drag。两种写法互斥，<code>label</code> 必填并通过 <code>role="img"</code> 读出来，返回 <code>null</code> 则这一格是空的。</td>
       </tr>
     </tbody>
   </table>

@@ -61,10 +61,18 @@
     display: inline-flex;
     flex-shrink: 0;
     color: var(--astryx-color-icon-secondary, light-dark(#525252, #9e9e9e));
+  }
+
+  /* 折叠时箭头指向行尾：外框在 RTL 下镜像，图标自己负责旋转。 */
+  [dir='rtl'] .astryx-diff-viewer__chevron {
+    transform: scaleX(-1);
+  }
+
+  .astryx-diff-viewer__chevron-icon {
     transition: transform var(--astryx-duration-fast-max, 165ms) var(--astryx-ease-standard, cubic-bezier(0.24, 1, 0.4, 1));
   }
 
-  .astryx-diff-viewer__chevron--expanded {
+  .astryx-diff-viewer__chevron-icon--expanded {
     transform: rotate(90deg);
   }
 
@@ -159,6 +167,8 @@
 
   .astryx-diff-viewer__gutter-button {
     display: inline;
+    /* 下面的按压带相对按钮定位。 */
+    position: relative;
     margin: 0;
     padding: 0;
     border: 0;
@@ -172,6 +182,14 @@
 
   .astryx-diff-viewer__gutter-button:hover {
     text-decoration: underline;
+  }
+
+  /* 看不见的按压带让窄行号至少有 24px 宽的按压范围；高度跟行走，不抢别的行。 */
+  .astryx-diff-viewer__gutter-button::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: min(0px, calc((100% - 24px) / 2));
   }
 
   .astryx-diff-viewer__marker {
@@ -468,9 +486,36 @@
     color: var(--astryx-code-syntax-variable, #111111);
   }
 
+  /*
+   * 强制颜色会丢掉底色和渐变：竖条改画成同宽的边框。没有标记列时只靠行染色
+   * 区分改动，强制颜色下染色没了，竖条就在这里出现。
+   */
+  @media (forced-colors: active) {
+    .astryx-diff-viewer__table[data-change-indicator='bars'] .astryx-diff-viewer__marker:is(.is-added, .is-removed)::before,
+    .astryx-diff-viewer__table[data-change-indicator='none']:not([data-change-background='false']) .astryx-diff-viewer__marker:is(.is-added, .is-removed)::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      box-sizing: border-box;
+      width: calc(3 * var(--astryx-border-width, 1px));
+      border-inline-start: calc(3 * var(--astryx-border-width, 1px)) solid CanvasText;
+      background: none;
+    }
+
+    .astryx-diff-viewer__table[data-change-indicator='bars'] .astryx-diff-viewer__marker.is-removed::before,
+    .astryx-diff-viewer__table[data-change-indicator='none'] .astryx-diff-viewer__marker.is-removed::before {
+      border-inline-start-style: dashed;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .astryx-diff-viewer__chevron {
+    .astryx-diff-viewer__chevron-icon {
       transition: none;
     }
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-diff-viewer__chevron-icon {
+    transition: none;
   }
 }

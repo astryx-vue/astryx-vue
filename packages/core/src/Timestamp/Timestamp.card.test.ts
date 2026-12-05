@@ -160,3 +160,62 @@ describe('timestamp live refresh and focus', () => {
     expect(wrapper.get('time').text()).toBe('50 seconds ago')
   })
 })
+
+describe('timestamp hover card formats its rows only when it shows', () => {
+  function countFormatters() {
+    const Original = Intl.DateTimeFormat
+    let builds = 0
+    const Counting = function (this: unknown, ...args: ConstructorParameters<typeof Intl.DateTimeFormat>) {
+      builds++
+      return new Original(...args)
+    } as unknown as typeof Intl.DateTimeFormat
+    Counting.supportedLocalesOf = Original.supportedLocalesOf
+    Intl.DateTimeFormat = Counting
+    return {
+      builds: () => builds,
+      restore: () => {
+        Intl.DateTimeFormat = Original
+      },
+    }
+  }
+
+  it('a closed relative card builds only the formatter its accessible name needs', async () => {
+    const counter = countFormatters()
+    try {
+      const wrapper = mount(Timestamp, { props: { value: VALUE, format: 'relative' } })
+      await nextTick()
+      expect(wrapper.get('time').attributes('aria-label')).toContain('2026')
+      expect(counter.builds()).toBe(1)
+    }
+    finally {
+      counter.restore()
+    }
+  })
+
+  it('formats the rows once the card shows', async () => {
+    const { card } = await openCard({ value: VALUE, format: 'relative' })
+    expect(card.querySelectorAll('dl > div')).toHaveLength(1)
+    expect(card.querySelector('dd')?.textContent).toContain('2026')
+  })
+
+  it('warns about an unknown entry zone as the timestamp renders, before the card shows', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    mount(Timestamp, { props: { value: VALUE, format: 'relative', tooltipEntries: [{ label: 'Bad', timezoneID: 'Not/AZone' }] } })
+    expect(warn.mock.calls.some(call => String(call[0]).includes('Not/AZone'))).toBe(true)
+    warn.mockRestore()
+  })
+
+  it('a pinned time-format timestamp builds no formatter on a later render', async () => {
+    const wrapper = mount(Timestamp, { props: { value: VALUE, format: 'time', timezoneID: 'Asia/Tokyo' } })
+    const expected = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Tokyo' }).format(new Date('2026-02-19T18:00:00Z'))
+    const counter = countFormatters()
+    try {
+      await wrapper.setProps({ value: '2026-02-19T18:00:00Z' })
+      expect(wrapper.get('time').text()).toBe(expected)
+      expect(counter.builds()).toBe(0)
+    }
+    finally {
+      counter.restore()
+    }
+  })
+})

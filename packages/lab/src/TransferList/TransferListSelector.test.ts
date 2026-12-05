@@ -290,6 +290,40 @@ describe('transferListSelector', () => {
     expect(document.activeElement).not.toBe(document.body)
   })
 
+  it('keeps list actions focusable but busy while a change is pending, and drops their transfers', async () => {
+    const harness = mountSelector({ initialValue: ['name'], props: { hasSelectAll: true, hasClear: true } })
+    await openSelector()
+    await harness.update({ isLoading: true })
+
+    const addStatus = buttonInPopover('Add Status') as HTMLButtonElement
+    expect(addStatus.hasAttribute('disabled')).toBe(false)
+    expect(addStatus.getAttribute('aria-disabled')).toBe('true')
+    expect(addStatus.getAttribute('aria-busy')).toBe('true')
+    expect(buttonInPopover('Remove Name')?.getAttribute('aria-busy')).toBe('true')
+    const headerActions = Array.from(popover().querySelectorAll<HTMLButtonElement>('[data-transfer-list-header-action]'))
+    expect(headerActions.length).toBe(2)
+    for (const action of headerActions) {
+      expect(action.getAttribute('aria-disabled')).toBe('true')
+      expect(action.getAttribute('aria-busy')).toBe('true')
+    }
+
+    addStatus.focus()
+    const live = document.querySelector('[aria-live]')
+    const before = live?.textContent ?? ''
+    await clickInPopover('Add Status')
+    for (const action of headerActions)
+      action.click()
+    await flush()
+    expect(harness.spy).not.toHaveBeenCalled()
+    expect(harness.applied()).toBe('["name"]')
+    expect(document.activeElement).toBe(addStatus)
+    expect(document.querySelector('[aria-live]')?.textContent ?? '').toBe(before)
+
+    await harness.update({ isLoading: false })
+    expect(buttonInPopover('Add Status')?.hasAttribute('aria-busy')).toBe(false)
+    expect(buttonInPopover('Add Status')?.hasAttribute('aria-disabled')).toBe(false)
+  })
+
   it('forwards intentional selector shell and transfer-list content props', async () => {
     mountSelector({
       initialValue: ['name'],
@@ -309,6 +343,7 @@ describe('transferListSelector', () => {
         commitBehavior: 'staged',
         applyLabel: 'Save columns',
         cancelLabel: 'Discard changes',
+        emptySearchText: 'No matching columns',
       },
     })
 
@@ -328,6 +363,12 @@ describe('transferListSelector', () => {
     expect(buttonInPopover('Reorder Name')).toBeNull()
     expect(buttonInPopover('Add all')).not.toBeNull()
     expect(buttonInPopover('Clear')).not.toBeNull()
+
+    const search = popover().querySelector<HTMLInputElement>('input[placeholder="Find a column"]')!
+    search.value = 'zzz'
+    search.dispatchEvent(new Event('input', { bubbles: true }))
+    await flush()
+    expect(popover().textContent).toContain('No matching columns')
   })
 
   it.todo('replaces a staged draft in the same render pass as an external value change 的原版断言用 React Profiler 数渲染帧，Vue 没有等价物；草稿同步改成同步 watcher 实现，行为已由「syncs differing applied values」覆盖')

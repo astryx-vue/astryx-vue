@@ -6,6 +6,6 @@ export type {
   SelectableCardGroupItemSlots,
   SelectableCardGroupOrientation,
   SelectableCardGroupProps,
-  SelectableCardGroupSelectionMode,
   SelectableCardGroupSlots,
+  SelectableCardGroupType,
 } from './types.js'

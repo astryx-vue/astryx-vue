@@ -194,3 +194,20 @@ describe('power search sheet flow', () => {
     expect(filters.value).toEqual([locked])
   })
 })
+
+describe('power search sheet focus after a close', () => {
+  it('returns focus to the trigger when the sheet closes after a canceled creation', async () => {
+    phone()
+    renderPowerSearch()
+    await openSheet()
+    await pickField('role')
+    await click(buttonByText(step('value')!, 'Cancel'))
+    await vi.waitFor(() => expect(document.activeElement?.closest('[data-sheet-field="role"]')).not.toBeNull())
+    const dialog = openDialogs().at(-1)!
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+    await settle()
+    await vi.waitFor(() => expect(openDialogs()).toHaveLength(0))
+    await settle()
+    expect(document.activeElement).toBe(trigger())
+  })
+})

@@ -1,7 +1,11 @@
 <script setup lang="ts">
 /**
- * 可重排行末尾的手柄：一个切换按钮。鼠标按住拖过 4px、手指按住片刻后拖，都会拖动这一行；
- * 点一下（或空格、回车）进入重排模式，`aria-pressed` 表示模式开着。
+ * 可重排行的手柄：一个切换按钮，默认在行末，`handle.placement` 为 `start` 时在行首。鼠标按住拖过 4px、
+ * 手指按住片刻后拖，都会拖动这一行；点一下（或空格、回车）进入重排模式，`aria-pressed` 表示模式开着。
+ *
+ * 手柄只有一个握把：主题 `list-reorder-handle` 槽位的图标（默认 `drag`），对辅助技术隐藏，框固定 1rem。
+ * 四周有一圈看不见、至少 24px 的点按范围；粗指针下它朝 44px 长，但不伸出列表的上下边。
+ * `isAlwaysVisible` 为假时，细指针下它只在行悬停或含焦点时显示，挂在行内容外面，不占位置。
  *
  * 名字跟着行走：行有自己的名字时叫「调整「名字」的顺序」；借行的标签元素命名时只写动词，
  * 后半句由 `aria-labelledby` 指过去；行没有能读的名字时按位置叫「调整第 N 项的顺序」。
@@ -10,18 +14,30 @@ import type { ListReorderController } from './reorderController.js'
 import type { ListReorderHandleProps } from './reorderTypes.js'
 import { computed, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useTouchHitArea } from '../../composables/internal/useTouchHitArea.js'
+import ComponentIcon from '../../Icon/ComponentIcon.vue'
 import { useComponentMessages } from '../../locale/context.js'
 import { listMessages } from '../../locale/messages/list.js'
 import { renderedText } from '../../Tooltip/renderedText.js'
 import { useListContext } from '../context.js'
 import { useItemLabelId } from '../itemSlots.js'
+import { REORDER_HANDLE_HIT_AREA } from './reorderHandleHitArea.js'
 import { listReorderHandleAttrs } from './reorderMarks.js'
 import { UNREAD_HANDLE_NAME } from './reorderState.js'
+import '../../../styles/container-reveal.css'
 import '../../../styles/list-reorder.css'
 
 defineOptions({ name: 'AstryxListReorderHandle' })
 
-const props = withDefaults(defineProps<ListReorderHandleProps>(), { isDisabled: false })
+const props = withDefaults(defineProps<ListReorderHandleProps>(), {
+  isDisabled: false,
+  placement: 'end',
+  isAlwaysVisible: true,
+  isInRow: false,
+  isInEndSlot: false,
+})
+
+/** 主题没给槽位时画的握把。 */
+const REORDER_GRIP_FALLBACK = { icon: 'drag', size: 'sm' } as const
 
 const button = useTemplateRef<HTMLButtonElement>('button')
 const list = useListContext()
@@ -116,7 +132,10 @@ const name = computed(() => {
   return text.value !== '' ? list.reorderHandle(text.value) : undefined
 })
 
-useTouchHitArea(button, computed(() => controller.value != null && !props.isDisabled))
+useTouchHitArea(button, computed(() => controller.value != null && !props.isDisabled), REORDER_HANDLE_HIT_AREA)
+
+// 只在悬停或焦点时显示、又不必留在行里的手柄挂在行内容外面。
+const hangs = computed(() => !props.isAlwaysVisible && !props.isInRow)
 
 function onClick(): void {
   const session = controller.value
@@ -149,8 +168,13 @@ function onContextMenu(event: MouseEvent): void {
     ref="button"
     type="button"
     class="astryx-list-reorder-handle astryx-touch-hit-area"
+    :class="{ 'astryx-reveal__content--preserve': !isAlwaysVisible }"
     v-bind="listReorderHandleAttrs"
     data-astryx-pressable=""
+    :data-placement="placement"
+    :data-reveal="isAlwaysVisible ? 'always' : 'adaptive'"
+    :data-hangs="hangs || undefined"
+    :data-in-end-slot="isInEndSlot || undefined"
     :data-row-align="rowAlign"
     :aria-label="name"
     :aria-labelledby="shownLabelledBy == null ? undefined : `${verbId} ${shownLabelledBy}`"
@@ -163,5 +187,12 @@ function onContextMenu(event: MouseEvent): void {
     @pointerdown.stop
     @touchstart.stop.passive
     @contextmenu="onContextMenu"
-  />
+  >
+    <ComponentIcon
+      class="astryx-list-reorder-handle__grip"
+      icon-slot="list-reorder-handle"
+      :fallback="REORDER_GRIP_FALLBACK"
+      color="inherit"
+    />
+  </button>
 </template>

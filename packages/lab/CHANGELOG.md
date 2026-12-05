@@ -1,5 +1,51 @@
 # @astryx-vue/lab
 
+## 0.21.0
+
+### Minor Changes
+
+- [#732](https://github.com/astryx-vue/astryx-vue/pull/732) [`c2da2d8`](https://github.com/astryx-vue/astryx-vue/commit/c2da2d8003440cf75f13a8533d0344358b4a3da0) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Tour 改为以数据接收步骤：`steps` 传 `{ id, title, body, anchorRef, placement, alignment, showAction }` 数组，当前步骤用 `v-model:activeId` 由应用决定（`null` 时不显示），结束时发 `end`（带原因），锚点找不到时按 `missingAnchorBehavior` 居中、跳过或结束并发 `missingAnchor`。去掉 `TourStep` 组件和 `useTour`。气泡自带标题焦点、读屏播报、有遮罩时的焦点循环和结束后的焦点归还。
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @astryx-vue/core@0.50.2
+
+## 0.20.0
+
+### Minor Changes
+
+- [#731](https://github.com/astryx-vue/astryx-vue/pull/731) [`522e5f8`](https://github.com/astryx-vue/astryx-vue/commit/522e5f8475aa2601dd58124955b7a8706f00a097) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - SelectableCardGroup 用 `type` 选单选或多选（替换 `selectionMode`，类型 `SelectableCardGroupSelectionMode` 改名 `SelectableCardGroupType`，根元素的 `data-selection-mode` 改为 `data-type`）；TransferList 和 TransferListSelector 的 `noResultsText` 改名 `emptySearchText`，另有 `#emptySearch` 插槽可以放链接或按钮；ListInput 的 `class`、`style` 落到字段外框，其余属性（含 `id`、`aria-*`）落到分组元素；TransferList 两栏的布局层不再是主题目标（`astryx-transfer-list-collection` 改为根块的元素类 `astryx-transfer-list__panels`）。
+
+### Patch Changes
+
+- [#731](https://github.com/astryx-vue/astryx-vue/pull/731) [`522e5f8`](https://github.com/astryx-vue/astryx-vue/commit/522e5f8475aa2601dd58124955b7a8706f00a097) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ListInput 的增删要等绑定值真的变了才播报和移焦，用户已经把焦点移走时不再抢回；TransferListSelector 有改动在提交时，列表的增删、全部添加和清空仍可聚焦但标成忙碌，不改值也不播报。
+
+## 0.19.0
+
+### Minor Changes
+
+- [#726](https://github.com/astryx-vue/astryx-vue/pull/726) [`e4887cc`](https://github.com/astryx-vue/astryx-vue/commit/e4887cc7ab99c0714c549026c12a8f605ac37075) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - DiffViewer 的文件折叠改用和 Banner、Collapsible 一样的 `collapsible`、`defaultIsOpen`、`v-model:isOpen`（替换 `isCollapsible`、`isCollapsed`、`defaultIsCollapsed` 和 `collapsedChange`）；CommentPin 支持非受控选中（`defaultIsSelected`、`v-model:isSelected`、`selectedChange`），参与者改用 Comments 的 `CommentUser`（`avatarSrc` 改为 `src`，`CommentUser.avatarUrl` 也改为 `src`），`size` 用 `ElementSize`，去掉 `isDimmed` 和 `isResolved`，哪些图钉显示由宿主决定。
+
+### Patch Changes
+
+- [#726](https://github.com/astryx-vue/astryx-vue/pull/726) [`e4887cc`](https://github.com/astryx-vue/astryx-vue/commit/e4887cc7ab99c0714c549026c12a8f605ac37075) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - DiffViewer 行号按钮至少有 24px 宽的按压范围、强制颜色下改动行仍有竖条、RTL 下折叠箭头镜像；MediaPlayer 开播前打开标记气泡或速度菜单时控件条不再消失；NavigationStack 在浏览器自己播过返回动画后不再滑第二次；LineClamp 出现在不动的鼠标下不再弹提示；线程外的 CommentComposer 让点击照常冒泡；选中的评论线程在强制颜色下也显示焦点环。
+
+## 0.18.10
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @astryx-vue/core@0.50.0
+
+## 0.18.9
+
+### Patch Changes
+
+- [#723](https://github.com/astryx-vue/astryx-vue/pull/723) [`79e7bc2`](https://github.com/astryx-vue/astryx-vue/commit/79e7bc23460d53e0bcb26dce460be79e20d9f46b) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ListInput 和 TransferList 跟着 `createReorderable` 的 `handle` 选项摆放重排手柄：ListInput 的手柄可以放到第一个字段前面，默认只在记录悬停或聚焦时出现；TransferList 的手柄可以放在行首或只在悬停时出现，标签和删除按钮都不挪位置；两者都按新的 1rem 握把留出空间。
+- Updated dependencies [[`f395729`](https://github.com/astryx-vue/astryx-vue/commit/f39572901a9647fe461eb68aef3644da5d41fcc7)]:
+  - @astryx-vue/core@0.49.0
+
 ## 0.18.8
 
 ### Patch Changes

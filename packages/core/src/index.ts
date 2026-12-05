@@ -694,6 +694,7 @@ export {
   List,
   ListItem,
   unstable_adaptReorderable,
+  unstable_isReorderHandle,
   unstable_ListReorderScope,
   unstable_reorderableOptions,
   unstable_useListReorderScope,

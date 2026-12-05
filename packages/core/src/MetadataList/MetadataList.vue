@@ -82,8 +82,13 @@ export default defineComponent({
         ? h('div', { class: 'astryx-metadata-list__title' }, slots.title ? slots.title() : props.title)
         : null
 
+      // 无障碍名和描述放在承载列表含义的 dl 上：读屏器不一定念外层普通 div 上的名字。
+      const { 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy, 'aria-describedby': ariaDescribedBy, ...rootAttrs } = attrs
       const list = h('dl', {
         'id': contentId,
+        'aria-label': ariaLabel,
+        'aria-labelledby': ariaLabelledBy,
+        'aria-describedby': ariaDescribedBy,
         'class': 'astryx-metadata-list__dl',
         'data-layout': layout,
         'style': gridTemplateColumns ? { gridTemplateColumns } : undefined,
@@ -102,7 +107,7 @@ export default defineComponent({
         : null
 
       return h('div', {
-        ...attrs,
+        ...rootAttrs,
         'class': ['astryx-metadata-list', attrs.class],
         'data-columns': String(props.columns),
         'data-orientation': orientation,

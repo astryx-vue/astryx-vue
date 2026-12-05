@@ -1,5 +1,37 @@
 # @astryx-vue/charts
 
+## 0.13.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @astryx-vue/core@0.50.0
+
+## 0.13.0
+
+### Minor Changes
+
+- [#730](https://github.com/astryx-vue/astryx-vue/pull/730) [`30ecbcb`](https://github.com/astryx-vue/astryx-vue/commit/30ecbcb9669355ccca5e9a777caf3a63cc93015f) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 图表的 bar、line、area、dot、candlestick 新增 `formatValue`，Chart 新增 `formatXValue`，提示框和隐藏数据表按它们写值，提示框每行带 `formattedValue`；不读任何数据列的系列不再在提示框里多出一行，画了多个主系列时每行都带系列名。
+
+## 0.12.0
+
+### Minor Changes
+
+- [#729](https://github.com/astryx-vue/astryx-vue/pull/729) [`eef96f2`](https://github.com/astryx-vue/astryx-vue/commit/eef96f201ab069581a744d4933424d928e46af95) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ChartAxis 新增 `formatTick`，拿到刻度值、语言和历法，内置格式化函数可直接传入（`tickFormat` 保留为已弃用的旧名）；没有格式时连续刻度显示 `String(value)`，年份不再写成 `2,019`；图例在左右两侧时绘图区按剩下的宽度定尺寸，末端的柱子不再被裁掉。
+
+## 0.11.0
+
+### Minor Changes
+
+- [#725](https://github.com/astryx-vue/astryx-vue/pull/725) [`1734b18`](https://github.com/astryx-vue/astryx-vue/commit/1734b18024910da129cb44275f8dcf460753b6c1) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 图表新增 `trendLine()` 趋势线标注；`referenceLine` 支持 `x`、`x2` 涂出 x 区间，分类轴上可写分类名；新增 `follow()`，区间带跟随折线取色、误差条跟随柱子画在自己的柱子上。
+
+## 0.10.15
+
+### Patch Changes
+
+- Updated dependencies [[`f395729`](https://github.com/astryx-vue/astryx-vue/commit/f39572901a9647fe461eb68aef3644da5d41fcc7)]:
+  - @astryx-vue/core@0.49.0
+
 ## 0.10.14
 
 ### Patch Changes

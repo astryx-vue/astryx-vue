@@ -86,6 +86,7 @@ export const labUpstreamMap: UpstreamMapPart = {
   '@astryx.tour.back': [{ path: 'tour.back' }],
   '@astryx.tour.next': [{ path: 'tour.next' }],
   '@astryx.tour.done': [{ path: 'tour.done' }],
+  '@astryx.tour.skip': [{ path: 'tour.skip' }],
   '@astryx.tour.close': [{ path: 'tour.close' }],
   '@astryx.tour.stepCount': [{ path: 'tour.stepCount', args: ['current', 'total'] }],
 }

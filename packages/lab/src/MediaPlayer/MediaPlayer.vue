@@ -52,6 +52,8 @@ provide(mediaPlayerKey, {
   isControlsVisible: visibility.isControlsVisible,
   wakeControls: visibility.wakeControls,
   holdControls: visibility.holdControls,
+  isLayerOpen: visibility.isLayerOpen,
+  holdLayer: visibility.holdLayer,
   toggleControls: visibility.toggleControls,
   focusPlayer,
   scrubTime,

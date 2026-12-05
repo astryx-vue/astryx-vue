@@ -31,9 +31,7 @@ export type { CodeEditorEmits, CodeEditorProps } from './CodeEditor/index.js'
 export { CommentPin } from './CommentPin/index.js'
 export type {
   CommentPinEmits,
-  CommentPinParticipant,
   CommentPinProps,
-  CommentPinSize,
 } from './CommentPin/index.js'
 
 export {
@@ -238,8 +236,8 @@ export type {
   SelectableCardGroupItemSlots,
   SelectableCardGroupOrientation,
   SelectableCardGroupProps,
-  SelectableCardGroupSelectionMode,
   SelectableCardGroupSlots,
+  SelectableCardGroupType,
 } from './SelectableCardGroup/index.js'
 
 export { Stat } from './Stat/index.js'
@@ -344,15 +342,13 @@ export type {
 export { useTableTreeDataSource } from './TableTreeDataSource/index.js'
 export type { UseTableTreeDataSourceConfig, UseTableTreeDataSourceResult } from './TableTreeDataSource/index.js'
 
-export { Tour, TourStep, useTour } from './Tour/index.js'
+export { Tour } from './Tour/index.js'
 export type {
-  TourDismissSource,
   TourEmits,
+  TourEndReason,
+  TourMissingAnchorBehavior,
   TourProps,
-  TourSlots,
-  TourStepProps,
-  TourStepSlots,
-  UseTourReturn,
+  TourStep,
 } from './Tour/index.js'
 
 export { TransferList, TransferListSelector } from './TransferList/index.js'

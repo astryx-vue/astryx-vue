@@ -81,18 +81,20 @@ export interface DiffViewerProps {
    */
   hasChangeBackground?: boolean
   /**
-   * Make the file header a disclosure that hides and shows the hunks. Needs a
-   * file path to name the control.
+   * Whether the file header is a disclosure that hides and shows the hunks.
+   * Needs a file path to name the control. `false` keeps the hunks showing
+   * and the path as plain text. Configured like Banner and Collapsible:
+   * `defaultIsOpen` sets the uncontrolled start, `v-model:isOpen` controls it.
    * @default true
    */
-  isCollapsible?: boolean
-  /** Controlled collapsed state. Pair with `collapsedChange`. */
-  isCollapsed?: boolean
+  collapsible?: boolean
+  /** Controlled open state of the file disclosure, bound with `v-model:isOpen`. */
+  isOpen?: boolean
   /**
-   * Initial collapsed state when uncontrolled.
-   * @default false
+   * Open state the disclosure starts in while `isOpen` stays unbound.
+   * @default true
    */
-  defaultIsCollapsed?: boolean
+  defaultIsOpen?: boolean
   /** Maximum height of the hunk area before it scrolls. */
   maxHeight?: number | string
   /**
@@ -111,10 +113,13 @@ export interface DiffViewerProps {
 }
 
 export interface DiffViewerEmits {
-  /** The header disclosure was toggled; carries the next collapsed state. */
-  'collapsedChange': [isCollapsed: boolean]
-  /** v-model:isCollapsed support. */
-  'update:isCollapsed': [isCollapsed: boolean]
+  /**
+   * The header disclosure was toggled; carries the open state it asks for.
+   * Uncontrolled it reports the change, controlled it requests it.
+   */
+  'openChange': [isOpen: boolean]
+  /** v-model:isOpen support. */
+  'update:isOpen': [isOpen: boolean]
   /**
    * A line number was clicked. Only the number on the line's anchor side is a
    * button, so a context line reports its new side.

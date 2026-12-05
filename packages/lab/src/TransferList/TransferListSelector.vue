@@ -13,6 +13,7 @@ import {
 import { computed, ref, watch } from 'vue'
 import { moveValue } from './transferItems.js'
 import TransferList from './TransferList.vue'
+import TransferListBusyProvider from './TransferListBusyProvider.vue'
 import '../../styles/transfer-list-selector.css'
 
 defineOptions({ name: 'AstryxTransferListSelector' })
@@ -50,7 +51,8 @@ const props = withDefaults(defineProps<{
   hasClear?: boolean
   selectedEmptyText?: string
   availableEmptyText?: string
-  noResultsText?: string
+  /** 搜索在某一栏里一个都没匹配到时显示的文案。要放链接或按钮时用 `#emptySearch` 插槽。 */
+  emptySearchText?: string
   /** `immediate` 每次改动立刻生效，`staged` 等用户按 Apply。 */
   commitBehavior?: 'immediate' | 'staged'
   applyLabel?: string
@@ -192,20 +194,25 @@ function cancelStaged(close: () => void): void {
     <template #default="{ value: appliedValue, commit, close, state }">
       <div :aria-busy="state.isBusy || undefined" :data-busy="state.isBusy || undefined" class="astryx-transfer-list-selector__surface">
         <fieldset class="astryx-transfer-list-selector__fieldset" :aria-disabled="isDisabled ? 'true' : undefined">
-          <TransferList
-            :label="label" is-label-hidden :options="options" :is-disabled="isDisabled"
-            :model-value="commitBehavior === 'staged' ? draftValue : appliedValue"
-            :selected-label="selectedLabel" :available-label="availableLabel" :has-search="hasSearch"
-            :search-label="searchLabel" :search-placeholder="searchPlaceholder"
-            :reorderable="selectorReorderable(state.isBusy)" :is-reorderable="isReorderable" :has-select-all="hasSelectAll" :has-clear="hasClear"
-            :selected-empty-text="selectedEmptyText" :available-empty-text="availableEmptyText"
-            :no-results-text="noResultsText"
-            @change="handleTransferChange($event, commit, state.isBusy)"
-          >
-            <template v-if="$slots.option" #option="scope">
-              <slot name="option" :option="scope.option" />
-            </template>
-          </TransferList>
+          <TransferListBusyProvider :is-busy="state.isBusy">
+            <TransferList
+              :label="label" is-label-hidden :options="options" :is-disabled="isDisabled"
+              :model-value="commitBehavior === 'staged' ? draftValue : appliedValue"
+              :selected-label="selectedLabel" :available-label="availableLabel" :has-search="hasSearch"
+              :search-label="searchLabel" :search-placeholder="searchPlaceholder"
+              :reorderable="selectorReorderable(state.isBusy)" :is-reorderable="isReorderable" :has-select-all="hasSelectAll" :has-clear="hasClear"
+              :selected-empty-text="selectedEmptyText" :available-empty-text="availableEmptyText"
+              :empty-search-text="emptySearchText"
+              @change="handleTransferChange($event, commit, state.isBusy)"
+            >
+              <template v-if="$slots.option" #option="scope">
+                <slot name="option" :option="scope.option" />
+              </template>
+              <template v-if="$slots.emptySearch" #emptySearch>
+                <slot name="emptySearch" />
+              </template>
+            </TransferList>
+          </TransferListBusyProvider>
         </fieldset>
 
         <div v-if="commitBehavior === 'staged'" class="astryx-transfer-list-selector__footer">

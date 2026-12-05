@@ -1,7 +1,7 @@
 import type { ThemeDefinition } from '../Theme/types.js'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, nextTick } from 'vue'
 import CodeBlock from '../Code/CodeBlock.vue'
 import { useTableSortable, useTableSortableState } from '../Table/plugins/sortable.js'
 import Table from '../Table/Table.vue'
@@ -94,13 +94,17 @@ describe('component icon slots in components', () => {
     wrapper.unmount()
   })
 
-  it('timestamp-copy maps the hover card copy glyph', () => {
+  it('timestamp-copy maps the hover card copy glyph', async () => {
     const theme = defineTheme({ name: 'slot-timestamp', componentIcons: { 'timestamp-copy': 'checkDouble' } })
     const wrapper = mount(Theme, {
       props: { theme },
-      slots: { default: () => h(TimestampHoverCard, { label: 'When', lines: [{ value: '2026-01-01', isCopyable: true }] }) },
-      global: { stubs: { HoverCard: { template: '<div><slot /><slot name="content" /></div>' } } },
+      slots: { default: () => h(TimestampHoverCard, { label: 'When', getLines: () => [{ value: '2026-01-01', isCopyable: true }] }) },
+      // 卡片显示过才渲染各行：替身挂上就报一次打开。
+      global: { stubs: { HoverCard: { emits: ['openChange'], mounted(this: { $emit: (event: string, open: boolean) => void }) {
+        this.$emit('openChange', true)
+      }, template: '<div><slot /><slot name="content" /></div>' } } },
     })
+    await nextTick()
     const action = wrapper.find('.astryx-timestamp__action')
     expect(action.find('.astryx-icon--check-double').exists()).toBe(true)
     expect(action.find('.astryx-icon--copy').exists()).toBe(false)

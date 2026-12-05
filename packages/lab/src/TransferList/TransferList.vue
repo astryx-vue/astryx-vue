@@ -13,9 +13,10 @@ import {
   useComponentMessages,
   VisuallyHidden,
 } from '@astryx-vue/core'
-import { computed, ref, useAttrs, useId, useTemplateRef, watch } from 'vue'
+import { computed, inject, ref, useAttrs, useId, useTemplateRef, watch } from 'vue'
 import { SearchIcon } from './icons.js'
 import { groupOptions, matchesQuery, moveValue } from './transferItems.js'
+import { transferListBusyKey } from './transferListBusy.js'
 import TransferListPanel from './TransferListPanel.vue'
 import '../../styles/transfer-list.css'
 
@@ -38,6 +39,8 @@ defineSlots<TransferListSlots<T>>()
 const attrs = useAttrs()
 const messages = useComponentMessages({ transferList: transferListMessages })
 const announce = useAnnounce()
+/** 外面的选择器有改动在提交时，增删按钮仍可聚焦但标成忙碌，不改值也不播报。 */
+const isBusy = inject(transferListBusyKey, computed(() => false))
 
 const labelId = `astryx-transfer-list-label-${useId()}`
 const descriptionId = `astryx-transfer-list-description-${useId()}`
@@ -66,7 +69,7 @@ const searchLabel = computed(() => props.searchLabel ?? messages.value.transferL
 const searchPlaceholder = computed(() => props.searchPlaceholder ?? messages.value.transferList.searchPlaceholder)
 const selectedEmptyText = computed(() => props.selectedEmptyText ?? messages.value.transferList.selectedEmpty)
 const availableEmptyText = computed(() => props.availableEmptyText ?? messages.value.transferList.availableEmpty)
-const noResultsText = computed(() => props.noResultsText ?? messages.value.transferList.noResults)
+const emptySearchText = computed(() => props.emptySearchText ?? messages.value.transferList.noResults)
 
 /**
  * 整个列表禁用时，每个选项都搬不动，选项自己的说明不再适用。
@@ -159,6 +162,21 @@ function reorderSelected({ key, to }: ReorderMove<T>): void {
   reorderableOptions(source).onReorder({ key, to: nextValue.indexOf(key) })
 }
 
+/**
+ * 已选栏手柄的摆法：对象 `handle` 选项的位置和显现方式。管顺序的列表要按顺序读，默认一直显示手柄。
+ * 没有管顺序的对象时为 null，各行不留手柄的位置。
+ */
+const handleLayout = computed(() => {
+  const source = owner.value
+  if (source == null)
+    return null
+  const handle = reorderableOptions(source).handle
+  return {
+    placement: handle?.placement === 'start' ? 'start' as const : 'end' as const,
+    isAlwaysVisible: (handle?.revealBehavior ?? 'always') === 'always',
+  }
+})
+
 // 引擎是调用方对象自带的，这里不另外加载；调用方的 `start(key)` 也能找到这个列表。
 const reorderable = computed(() => {
   const source = owner.value
@@ -171,10 +189,11 @@ const reorderable = computed(() => {
 function focusAfterTransfer(side: 'selected' | 'available', index: number): void {
   const moveFocus = (): void => {
     const panel = rootRef.value?.querySelector<HTMLElement>(`.astryx-transfer-list-panel[data-side="${side}"]`)
-    const actions = panel?.querySelectorAll<HTMLButtonElement>(
-      `[data-transfer-list-action="${side}"]:not([disabled]):not([aria-disabled="true"])`,
-    )
-    if (actions != null && actions.length > 0)
+    // 忙碌的按钮也算：它们只是暂时不动，焦点不该因此跳走。
+    const actions = Array.from(
+      panel?.querySelectorAll<HTMLButtonElement>(`[data-transfer-list-action="${side}"]:not([disabled])`) ?? [],
+    ).filter(action => action.getAttribute('aria-disabled') !== 'true' || action.getAttribute('aria-busy') === 'true')
+    if (actions.length > 0)
       actions[Math.min(index, actions.length - 1)]?.focus()
     else if (props.hasSearch)
       searchRef.value?.focus()
@@ -188,7 +207,7 @@ function focusAfterTransfer(side: 'selected' | 'available', index: number): void
 }
 
 function addOption(option: TransferListOption<T>, index: number): void {
-  if (option.isTransferDisabled || liveValue.value.includes(option.value))
+  if (isBusy.value || option.isTransferDisabled || liveValue.value.includes(option.value))
     return
   const nextValue = [...liveValue.value, option.value]
   commit(nextValue)
@@ -197,7 +216,7 @@ function addOption(option: TransferListOption<T>, index: number): void {
 }
 
 function removeOption(option: TransferListOption<T>, index: number): void {
-  if (option.isTransferDisabled)
+  if (isBusy.value || option.isTransferDisabled)
     return
   const nextValue = liveValue.value.filter(item => item !== option.value)
   commit(nextValue)
@@ -206,6 +225,8 @@ function removeOption(option: TransferListOption<T>, index: number): void {
 }
 
 function addAll(): void {
+  if (isBusy.value)
+    return
   const additions = options.value
     .filter(option => !option.isTransferDisabled && !liveValue.value.includes(option.value))
     .map(option => option.value)
@@ -216,6 +237,8 @@ function addAll(): void {
 }
 
 function clearSelected(): void {
+  if (isBusy.value)
+    return
   const nextValue = liveValue.value.filter((optionValue) => {
     const option = optionByValue.value.get(optionValue)
     return option == null || option.isTransferDisabled
@@ -289,19 +312,23 @@ const labels = {
       />
     </div>
 
-    <div class="astryx-transfer-list-collection">
+    <div class="astryx-transfer-list__panels">
       <TransferListPanel
         side="selected" :heading-id="selectedHeadingId" :label="selectedLabel"
         :show-action="hasClear" :action-label="messages.transferList.clear"
         :is-action-disabled="isClearDisabled" :groups="selectedGroups" :show-group-headings="false"
         :ungrouped-label="messages.transferList.ungroupedLabel"
-        :empty-text="normalizedQuery === '' ? selectedEmptyText : noResultsText"
-        :reorderable="reorderable" :is-ordering="isOrdering" :can-move="canMove" :is-disabled="isDisabled"
-        :find-row="rowElement" :labels="labels"
+        :empty-text="normalizedQuery === '' ? selectedEmptyText : emptySearchText"
+        :reorderable="reorderable" :is-ordering="isOrdering" :handle-layout="handleLayout"
+        :can-move="canMove" :is-disabled="isDisabled"
+        :find-row="rowElement" :labels="labels" :is-busy="isBusy"
         @action="clearSelected" @remove="removeOption"
       >
         <template v-if="$slots.option" #option="scope">
           <slot name="option" :option="scope.option" />
+        </template>
+        <template v-if="normalizedQuery !== '' && $slots.emptySearch" #empty>
+          <slot name="emptySearch" />
         </template>
       </TransferListPanel>
 
@@ -310,13 +337,16 @@ const labels = {
         :show-action="hasSelectAll" :action-label="messages.transferList.addAll"
         :is-action-disabled="isAddAllDisabled" :groups="availableGroups" :show-group-headings="true"
         :ungrouped-label="messages.transferList.ungroupedLabel"
-        :empty-text="normalizedQuery === '' ? availableEmptyText : noResultsText"
-        :is-ordering="false" :can-move="canMove" :is-disabled="isDisabled"
-        :find-row="rowElement" :labels="labels"
+        :empty-text="normalizedQuery === '' ? availableEmptyText : emptySearchText"
+        :is-ordering="false" :handle-layout="null" :can-move="canMove" :is-disabled="isDisabled"
+        :find-row="rowElement" :labels="labels" :is-busy="isBusy"
         @action="addAll" @add="addOption"
       >
         <template v-if="$slots.option" #option="scope">
           <slot name="option" :option="scope.option" />
+        </template>
+        <template v-if="normalizedQuery !== '' && $slots.emptySearch" #empty>
+          <slot name="emptySearch" />
         </template>
       </TransferListPanel>
     </div>

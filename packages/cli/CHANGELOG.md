@@ -1,5 +1,53 @@
 # @astryx-vue/cli
 
+## 0.9.36
+
+### Patch Changes
+
+- [#728](https://github.com/astryx-vue/astryx-vue/pull/728) [`20d8d85`](https://github.com/astryx-vue/astryx-vue/commit/20d8d8569cd88bb592a3a674efa328d0eb27e9d4) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ChatComposerInput 的父级晚一步按顺序提交发出的值时不再丢字或挪光标；听写中未确认的文字改用次要文字色保证对比度；无阴影输入区的边框改读 3:1 控件边框色；主题减少动效时滚动按钮、工具调用箭头和听写音量条直接落位。
+
+## 0.9.35
+
+### Patch Changes
+
+- [#727](https://github.com/astryx-vue/astryx-vue/pull/727) [`f92ad39`](https://github.com/astryx-vue/astryx-vue/commit/f92ad39bd98f896a06d0e294806992d838cb1ccc) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - RichTextView 的模板 ref 新增 `element`，指向视图根元素；之后换上的值用了未注册的节点时，显示 `errorFallback` 并触发 `parseError`，不再报错。
+
+## 0.9.34
+
+### Patch Changes
+
+- [#730](https://github.com/astryx-vue/astryx-vue/pull/730) [`30ecbcb`](https://github.com/astryx-vue/astryx-vue/commit/30ecbcb9669355ccca5e9a777caf3a63cc93015f) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 图表的 bar、line、area、dot、candlestick 新增 `formatValue`，Chart 新增 `formatXValue`，提示框和隐藏数据表按它们写值，提示框每行带 `formattedValue`；不读任何数据列的系列不再在提示框里多出一行，画了多个主系列时每行都带系列名。
+
+## 0.9.33
+
+### Patch Changes
+
+- [#729](https://github.com/astryx-vue/astryx-vue/pull/729) [`eef96f2`](https://github.com/astryx-vue/astryx-vue/commit/eef96f201ab069581a744d4933424d928e46af95) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ChartAxis 新增 `formatTick`，拿到刻度值、语言和历法，内置格式化函数可直接传入（`tickFormat` 保留为已弃用的旧名）；没有格式时连续刻度显示 `String(value)`，年份不再写成 `2,019`；图例在左右两侧时绘图区按剩下的宽度定尺寸，末端的柱子不再被裁掉。
+
+## 0.9.32
+
+### Patch Changes
+
+- [#725](https://github.com/astryx-vue/astryx-vue/pull/725) [`1734b18`](https://github.com/astryx-vue/astryx-vue/commit/1734b18024910da129cb44275f8dcf460753b6c1) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 图表新增 `trendLine()` 趋势线标注；`referenceLine` 支持 `x`、`x2` 涂出 x 区间，分类轴上可写分类名；新增 `follow()`，区间带跟随折线取色、误差条跟随柱子画在自己的柱子上。
+
+## 0.9.31
+
+### Patch Changes
+
+- [#724](https://github.com/astryx-vue/astryx-vue/pull/724) [`2acbd14`](https://github.com/astryx-vue/astryx-vue/commit/2acbd14219512bece23d36fc6c86f7f00344b936) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - PowerSearch：日期区间的标签、无障碍名称、底部弹层「筛选条件」行和删除播报现在读作它覆盖的日子（如 `Mar 9 – 10, 2026`），不再是「日期范围」；服务端渲染的页面里带「现在」或相对端的区间，水合前仍读作「日期范围」。`menuWidth` 给定后菜单不会窄于输入框。底部弹层里取消创建、再整体关闭后，焦点回到触发器。CodeBlock 折叠箭头在主题对所有人减少动效时直接转到位。PowerSearch 中英文档补充结构说明并改写 `menuWidth`、`components` 的说明。
+
+## 0.9.30
+
+### Patch Changes
+
+- [#723](https://github.com/astryx-vue/astryx-vue/pull/723) [`f395729`](https://github.com/astryx-vue/astryx-vue/commit/f39572901a9647fe461eb68aef3644da5d41fcc7) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - `createReorderable` 新增 `handle: { placement, revealBehavior }`，可以把 List 的重排手柄放到行首，或者只在行悬停、聚焦时显示（挂在文字外面，不挤动内容）；手柄改成一个握把图标（主题槽位 `list-reorder-handle`），四周至少 24px 的点按范围；鼠标松手后各行也会滑到新位置，放下的行在滑行中浮在经过的行上面。
+
+## 0.9.29
+
+### Patch Changes
+
+- [#717](https://github.com/astryx-vue/astryx-vue/pull/717) [`83d9aa5`](https://github.com/astryx-vue/astryx-vue/commit/83d9aa5fb306078f0778d46ad0a8662987ccda6a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 日期、时间和日期范围字段在放大文字时跟着长高，DateInput 的日期按语言方向排，禁用时只运行调用方的聚焦和失焦处理；DateRangeInput 的按钮名字和范围文字走内置文案，月历在字段第一次有打开意图时才加载；Timestamp 的悬停卡片打开时才格式化各行；TreeList 箭头在减少动效时直接转到位；Item 行的点击不再响应行里带角色的控件；MetadataList 的无障碍名落在 dl 上；只有列做窗口的 Table 在列范围不变的滚动里不重新渲染。
+
 ## 0.9.28
 
 ### Patch Changes

@@ -126,6 +126,11 @@ export interface SeriesDef {
   _resolvedColor?: string
   /** 图例上的可读文案，没给就用 `key`。 */
   readonly label?: string
+  /**
+   * 这个系列的值在提示框和隐藏数据表里怎么写，作用于它读的每个数据列。
+   * 不给时，有值就显示 `String(value)`。
+   */
+  readonly formatValue?: ChartValueFormat
   /** 图表根用来跨系列协调的布局提示 */
   readonly layout: {
     /** 堆叠组：同一组的系列累加 */
@@ -193,6 +198,8 @@ export interface ChartContext {
   /** 在 SVG 外的绘图区登记 HTML 覆盖层，返回注销函数。 */
   registerOverlay: (renderer: () => VNodeChild) => () => void
   svgRef: Ref<SVGSVGElement | null>
+  /** `xKey` 下的值怎么写，就是 `Chart` 上设的 `formatXValue`。 */
+  formatXValue?: ChartValueFormat
 }
 
 /**
@@ -202,6 +209,7 @@ export const UTILITY_MARK_TYPES: ReadonlySet<string> = new Set([
   'referenceLine',
   'errorBar',
   'band',
+  'trendLine',
 ])
 
 /** 这个标记类型是不是纯标注类。 */
