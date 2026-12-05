@@ -1,5 +1,13 @@
 # @astryx-vue/core
 
+## 0.50.3
+
+### Patch Changes
+
+- [#734](https://github.com/astryx-vue/astryx-vue/pull/734) [`d15ba3d`](https://github.com/astryx-vue/astryx-vue/commit/d15ba3da9f37a2ee372b797685b9fc88f4ecd94e) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - List 和 ListInput、TransferList 的重排手柄默认画共享的 `drag` 握把图标（原来借用 `menu`），主题仍可在 `list-reorder-handle` 槽位换掉。
+
+- [#734](https://github.com/astryx-vue/astryx-vue/pull/734) [`d15ba3d`](https://github.com/astryx-vue/astryx-vue/commit/d15ba3da9f37a2ee372b797685b9fc88f4ecd94e) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 越南语补上 MultiSelector 触发器「还有几项」的文案（`multiSelector.overflowCount`）。
+
 ## 0.50.2
 
 ### Patch Changes
