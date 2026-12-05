@@ -29,7 +29,7 @@ footer: false
 
 <div class="component-api-table" role="region" aria-label="InternationalizationProvider exports" tabindex="0">
 <table><thead><tr><th>Export</th><th>Type</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>getLocaleDirection</code></td><td><code>(locale: string) =&gt; 'ltr' | 'rtl'</code></td><td>Direction for a language tag. Uses <code>Intl.Locale#getTextInfo</code> when the runtime has it, otherwise a right-to-left language list. An unparseable tag reads as <code>'ltr'</code>.</td></tr>
+<tr><td><code>getLocaleDirection</code></td><td><code>(locale: string) =&gt; 'ltr' | 'rtl'</code></td><td>Direction for a language tag. Uses the text info of <code>Intl.Locale</code> (<code>getTextInfo()</code>, or the older <code>textInfo</code>) when the runtime has it; an engine with neither, such as Firefox, takes the locale's likely script, so the server and the browser agree. An unparseable tag reads as <code>'ltr'</code>.</td></tr>
 <tr><td><code>useLocaleDirection</code></td><td><code>() =&gt; ComputedRef&lt;'ltr' | 'rtl'&gt;</code></td><td>The direction of the nearest provider, or one derived from the nearest locale.</td></tr>
 <tr><td><code>ProviderMessagesByLocale</code></td><td><code>Record&lt;string, AstryxUpstreamCatalog&gt;</code></td><td>Type of <code>messages</code>. The catalog value is a <code>Record&lt;string, string | { defaultMessage: string }&gt;</code> keyed by <code>@astryx.*</code>.</td></tr>
 <tr><td><code>ProviderOverrides</code></td><td><code>ProviderMessagesByLocale</code></td><td>Type of <code>overrides</code>.</td></tr>

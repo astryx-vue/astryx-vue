@@ -50,7 +50,8 @@ footer: false
 | `promptForUrl` | `(selectedText: string) => string \| null \| undefined` | - | 自定义获取网址的回调函数。 |
 | `hasNewTabLinks` | `boolean` | `true` | 插入的链接是否在新标签页打开。 |
 
-- **插槽**：`#end` 尾部自定义插槽，渲染在默认按钮右侧。
+- **插槽**：`#end` 尾部自定义插槽，渲染在默认按钮右侧，前面有一条竖分隔线。
+- **图标**：每个控件按固定的 `richtext:*` 键（见 `RICHTEXT_ICON_KEYS`）取图标：主题的 `icons` 映射了这个键就用它，否则用包内自带的图形。主题不用复制工具栏就能换掉任意图标，例如 `defineTheme({ icons: { 'richtext:bold': 'lucide:bold' } })`。撤销和重做指向时间的前后，从右往左排版时会镜像，不管是哪个图形画的。
 
 ### `<RichTextView>` 属性、事件与插槽
 
@@ -63,7 +64,10 @@ footer: false
 | `namespace` | `string` | `'astryx-view'` | 底层 Lexical 实例命名空间。 |
 
 - **事件**：`@parseError="(error: Error) => void"` 在内容解析失败时触发。
-- **插槽**：`#errorFallback` 解析失败时的降级显示内容；`#default` 内部扩展插槽。
+- **插槽**：`#errorFallback` 解析失败时的降级显示内容（第一个值和之后换的值都一样，不会抛错）；`#default` 内部扩展插槽。
+- **模板 ref**：`element` 是视图的根元素，显示 `#errorFallback` 时也是。
+
+视图是文档内容，不是表单控件，不接受标签。需要带标签的只读字段时，用 `<RichTextEditor is-read-only>`，不要用 `RichTextView`。
 
 ### `<RichTextEditorAutoLinkPlugin>` 属性与事件
 

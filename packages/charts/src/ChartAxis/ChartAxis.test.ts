@@ -124,7 +124,7 @@ describe('chartAxis bottom (band scale)', () => {
 })
 
 describe('chartAxis left (linear scale)', () => {
-  it('renders d3-formatted value ticks without an edge line by default', () => {
+  it('renders value ticks without an edge line by default', () => {
     const { container } = mountWithAxes(() => [h(ChartAxis, { position: 'left' })])
     const axis = byRole('group', 'left axis', container)
     // 柱状系列把零基线算进范围 → 域 [0, 10] → 刻度 0,2,...,10。

@@ -1,3 +1,4 @@
+import { reducesMotion } from '../motion/reducedMotion'
 import { rubberBand } from '../motion/rubberBand'
 import { scroll } from '../motion/uikit/scroll'
 import { touchActionAllowsPan } from '../utils/scrollView'
@@ -126,10 +127,11 @@ export function naturalEndGapFor(body: HTMLElement | null): number {
   return maxScrollTop - body.scrollTop
 }
 
-export function hapticTick(): void {
+/** A short tick as the sheet settles on a new stop; none under reduced motion, from the setting or `sheet`'s theme. */
+export function hapticTick(sheet: Element | null): void {
   if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function')
     return
-  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  if (reducesMotion(sheet))
     return
   navigator.vibrate(8)
 }

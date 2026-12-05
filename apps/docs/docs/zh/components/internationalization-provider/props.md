@@ -29,7 +29,7 @@ footer: false
 
 <div class="component-api-table" role="region" aria-label="InternationalizationProvider 导出" tabindex="0">
 <table><thead><tr><th>导出</th><th>类型</th><th>说明</th></tr></thead><tbody>
-<tr><td><code>getLocaleDirection</code></td><td><code>(locale: string) =&gt; 'ltr' | 'rtl'</code></td><td>按语言标签算书写方向。运行时支持 <code>Intl.Locale#getTextInfo</code> 就用它，否则查一张从右往左的语言表。解析不了的标签按 <code>'ltr'</code> 处理。</td></tr>
+<tr><td><code>getLocaleDirection</code></td><td><code>(locale: string) =&gt; 'ltr' | 'rtl'</code></td><td>按语言标签算书写方向。运行时有 <code>Intl.Locale</code> 的文字信息（<code>getTextInfo()</code> 或较老的 <code>textInfo</code>）就用它；两者都没有的引擎（如 Firefox）按这门语言最可能用的文字判断，服务端和浏览器结果一致。解析不了的标签按 <code>'ltr'</code> 处理。</td></tr>
 <tr><td><code>useLocaleDirection</code></td><td><code>() =&gt; ComputedRef&lt;'ltr' | 'rtl'&gt;</code></td><td>读最近一层 provider 的方向；没有 provider 时按最近的 locale 推导。</td></tr>
 <tr><td><code>ProviderMessagesByLocale</code></td><td><code>Record&lt;string, AstryxUpstreamCatalog&gt;</code></td><td><code>messages</code> 的类型。目录本身是 <code>Record&lt;string, string | { defaultMessage: string }&gt;</code>，键是 <code>@astryx.*</code>。</td></tr>
 <tr><td><code>ProviderOverrides</code></td><td><code>ProviderMessagesByLocale</code></td><td><code>overrides</code> 的类型。</td></tr>

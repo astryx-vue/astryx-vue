@@ -21,6 +21,7 @@ footer: false
 | `margin` | `Partial<ChartMargin>` | `{ top: 24, right: 24, bottom: 32, left: 48 }` | 绘图区内边距的部分覆盖值，没传的边使用默认留白。 |
 | `yBaseline` | `'auto' \| 'zero' \| 'data'` | `'auto'` | 没写 `yDomain` 时 y 轴范围怎么定。 |
 | `yDomain` | `[number, number]` | `undefined` | 显式指定的 y 轴范围 `[min, max]`。一旦指定就以此为准，不额外加基线、也不留上下余量。 |
+| `formatXValue` | `ChartValueFormat` | `undefined` | `xKey` 下的值在提示框标题和隐藏数据表行头里怎么写。拿到每个 x 值（空值也算）、provider 的语言和历法；返回 `null` 或 `undefined` 读作「无数据」。不给时，有值就显示 `String(value)`。子组件从图表上下文读它。 |
 | `xDomain` | `[number, number]` | `undefined` | 数值 x 轴的显式范围 `[min, max]`。即使 `data` 为空也会照常生效（保证流式更新窗口稳定）。在离散类目的 band 轴上会被忽略。 |
 | `legend` | `boolean \| ChartLegendConfig` | `false` | 是否显示从系列推导出的图例，或者传配置对象调整位置与对齐。 |
 | `tooltip` | `boolean \| ChartTooltipConfig` | `false` | 是否显示分组的悬停提示框。 |

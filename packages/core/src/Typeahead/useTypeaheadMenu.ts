@@ -233,6 +233,11 @@ export function useTypeaheadMenu<T extends SearchableItem>(options: UseTypeahead
       options.onQueryChange?.('')
   }
 
+  /** 列表里的行是不是当前文字的结果。太短不搜的文字只有从它派生的行，也算。 */
+  function answersQuery(): boolean {
+    return belowMinQueryLength.value || asyncSource.itemsQuery.value === query.value
+  }
+
   function selectHighlighted(): void {
     const entry = entries.value[combobox.activeIndex.value]
     if (entry && !entry.disabled)
@@ -308,6 +313,9 @@ export function useTypeaheadMenu<T extends SearchableItem>(options: UseTypeahead
       case 'Enter':
         if (openNow && combobox.activeIndex.value >= 0 && list[combobox.activeIndex.value]) {
           event.preventDefault()
+          // 打的字还在防抖或等结果时，列表还是上一个查询（或聚焦清单）的行，回车不从里面选。
+          if (!answersQuery())
+            break
           selectHighlighted()
         }
         break

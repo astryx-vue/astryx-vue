@@ -17,7 +17,7 @@ footer: false
         <td><code>showOn</code></td>
         <td><code>OverlayShowOn</code></td>
         <td><code>'always'</code></td>
-        <td>未绑定 <code>isOpen</code> 时遮罩的出现方式，完全由 CSS 驱动。<code>always</code> 一直可见；<code>hover</code> 在悬停或容器内获得焦点时出现；<code>focus</code> 只在容器内获得焦点时出现；<code>hover-or-focus</code> 是 <code>hover</code> 的别名。触屏设备上 <code>hover</code> 改成点按切换。</td>
+        <td>未绑定 <code>isOpen</code> 时遮罩的出现方式，完全由 CSS 驱动。<code>always</code> 一直可见；<code>hover</code> 在悬停或容器内获得焦点时出现；<code>focus</code> 只在容器内获得焦点时出现；<code>hover-or-focus</code> 是 <code>hover</code> 的别名。有鼠标或触控板时，<code>hover</code> 和 <code>focus</code> 遮罩藏起来的内容仍在 Tab 顺序里，Tab 走到它时遮罩出现。触屏设备上 <code>hover</code> 改成点按切换，<code>focus</code> 不出现。</td>
       </tr>
       <tr>
         <td><code>isOpen</code></td>

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 const FORCED_COLORS = '@media (forced-colors: active) {'
 const LAST_MEMBER = ':nth-last-child(1 of :not([popover], template, dialog))'
+const LAST_RENDERED_MEMBER = ':nth-last-child(1 of :not([popover], template, dialog, [hidden]))'
 
 function css(name: string): string {
   return readFileSync(resolve(process.cwd(), `packages/core/styles/${name}`), 'utf8')
@@ -66,12 +67,13 @@ describe('forced-colors edges', () => {
     expect(declarationsFor(rules, '.astryx-button[data-variant=\'ghost\'] {')).toContain('border: 0')
   })
 
-  it('leaves one seam between grouped buttons and keeps the group’s outer edge', () => {
+  it('leaves one seam between grouped buttons and keeps the group’s outer edge, closed on the last visible button before hidden followers', () => {
     const rules = forcedColorsRules('button-group.css')
-    expect(declarationsFor(rules, `.astryx-button-group[data-orientation='horizontal'] > .astryx-button:not(${LAST_MEMBER})`))
+    expect(declarationsFor(rules, `.astryx-button-group[data-orientation='horizontal'] > .astryx-button:not(${LAST_RENDERED_MEMBER})`))
       .toContain('border-inline-end-width: 0')
-    expect(declarationsFor(rules, `.astryx-button-group[data-orientation='vertical'] > .astryx-button:not(${LAST_MEMBER})`))
+    expect(declarationsFor(rules, `.astryx-button-group[data-orientation='vertical'] > .astryx-button:not(${LAST_RENDERED_MEMBER})`))
       .toContain('border-block-end-width: 0')
+    expect(rules).not.toContain(`.astryx-button:not(${LAST_MEMBER})`)
   })
 
   it('draws the popover surface\'s edge inside its box, so a capped popover keeps its gutters', () => {
@@ -81,9 +83,24 @@ describe('forced-colors edges', () => {
   })
 
   it.each([
-    ['context-menu.css', '.astryx-context-menu {'],
-    ['dropdown-menu.css', '.astryx-dropdown-menu:not(.is-sheet, .is-in-frame),'],
-    ['dropdown-menu.css', '.astryx-dropdown-menu-popover {'],
+    ['context-menu.css', '.astryx-context-menu:not(:focus-visible) {'],
+    ['dropdown-menu.css', '.astryx-dropdown-menu:not(.is-sheet, .is-in-frame, [data-region-focus=\'true\']):not(:focus-visible),'],
+    ['dropdown-menu.css', '.astryx-dropdown-menu-popover:not(:focus-visible) {'],
+  ])('draws the %s menu surface %s edge inside its box, so a capped menu keeps its gutters', (file, selector) => {
+    const declarations = declarationsFor(forcedColorsRules(file), selector)
+    expect(declarations).toContain('outline: 1px solid CanvasText')
+    expect(declarations).toContain('outline-offset: -1px')
+    expect(declarations).not.toContain('border')
+  })
+
+  it.each([
+    ['context-menu.css', '.astryx-context-menu:focus-visible {'],
+    ['dropdown-menu.css', '.astryx-dropdown-menu:not(.is-sheet, .is-in-frame):focus-visible {'],
+  ])('swaps the %s menu edge %s for the shared focus ring on keyboard focus', (file, selector) => {
+    expect(declarationsFor(forcedColorsRules(file), selector)).toContain('var(--astryx-focus-outline-width, 2px)')
+  })
+
+  it.each([
     ['dialog.css', '.astryx-dialog:not(.astryx-dialog--fullscreen) {'],
   ])('gives the %s surface %s a CanvasText edge', (file, selector) => {
     expect(declarationsFor(forcedColorsRules(file), selector)).toContain('border: 1px solid CanvasText')

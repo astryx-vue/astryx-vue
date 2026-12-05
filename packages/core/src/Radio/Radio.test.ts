@@ -88,7 +88,11 @@ describe('radio', () => {
     const inputs = wrapper.findAll('input')
     expect(inputs[1]?.attributes('disabled')).toBe('')
     await wrapper.setProps({ isDisabled: true })
-    expect(inputs[0]?.attributes('disabled')).toBe('')
+    // A disabled group keeps its radios in the tab order; a disabled option stays natively disabled.
+    expect(inputs[0]?.attributes('disabled')).toBeUndefined()
+    expect(inputs[0]?.attributes('aria-disabled')).toBe('true')
+    expect(inputs[1]?.attributes('disabled')).toBe('')
+    expect(inputs[1]?.attributes('aria-disabled')).toBeUndefined()
   })
 
   it('renders server-side with checked state', async () => {

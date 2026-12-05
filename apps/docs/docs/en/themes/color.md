@@ -26,6 +26,14 @@ Info is its own status, not the accent. To change one status, set its fill; a th
 
 The defaults live in `@astryx-vue/themes/neutral/base.css`. Code that measures colors, such as a contrast check, can read the same values from `STATUS_COLOR_DEFAULTS` in `@astryx-vue/core/Theme`.
 
+## Borders
+
+| Variable | Where it goes |
+| --- | --- |
+| `--astryx-color-border` | Hairlines: cards, dividers, list rows. |
+| `--astryx-color-border-emphasized` | Stronger dividers and outlines that are not controls. |
+| `--astryx-color-border-control` | The edge of a form control: text fields, selectors, InputGroup addons, and unchecked checkbox and radio boxes. It holds 3:1 against the surface, the page body and a card, since a field's edge is often the only cue to where it is. Every theme in `@astryx-vue/themes` sets its own; a theme from `defineTheme({ color })` derives one. |
+
 ## Chart colors
 
 Chart colors are `--astryx-color-data-*`, 56 of them, with the same names and values as upstream. Categorical colors give one color to each series, for example `--astryx-color-data-categorical-blue`, and the light and dark stops are the same hex. Sequential ramps run from 5 to 1, 5 darkest and 1 lightest, for example `--astryx-color-data-blue-5`. The gray ramp and `--astryx-color-data-neutral` change with the color scheme. The neutral one is for labels and reference lines.

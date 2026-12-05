@@ -21,6 +21,8 @@ export interface ComponentIconSlotMap {
   'table-sort-indicator': { readonly direction: 'ascending' | 'descending' | 'none' }
   /** A Table row's expansion toggle, by whether the row is expanded. */
   'table-row-expand': { readonly expanded: boolean }
+  /** A reorderable List row's reorder handle: its grip. */
+  'list-reorder-handle': true
 }
 
 /** A slot name from the augmentable {@link ComponentIconSlotMap}. */
