@@ -23,7 +23,7 @@ function asRows(rows: unknown[]): TooltipSeriesValue[] {
     </template>
     <template #axes>
       <ChartAxis position="bottom" />
-      <ChartAxis position="left" :tick-format="money" />
+      <ChartAxis position="left" :format-tick="money" />
     </template>
     <template #tooltip="{ xValue, rows }">
       <div style="display: grid; gap: 4px; padding: 8px 12px; font-size: 13px">

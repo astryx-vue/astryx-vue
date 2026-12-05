@@ -362,7 +362,8 @@ Axes render along chart edges to display ticks and label text.
 | `position` | `'top' \| 'right' \| 'bottom' \| 'left'` | **Required** | Edge to place the axis on. |
 | `tickCount` | `number` | `5` | Desired number of ticks. d3 uses this as a hint to find clean intervals. |
 | `maxTicks` | `number` | `undefined` | Maximum number of tick labels to render. Excess ticks are thinned at uniform intervals; the first and last labels stay. Leave it unset to thin labels to fit the axis width. A set value wins over that fit, so its labels can overlap on a narrow chart. |
-| `tickFormat` | `(value: unknown) => string \| null \| undefined` | `undefined` | Custom tick label formatting function. A `null` or `undefined` result shows the default tick text. |
+| `formatTick` | `ChartValueFormat` | `undefined` | Formats each retained tick. It receives the tick value, the provider locale, and the calendar the provider resolves, so a built-in formatter such as `compactNumber` needs no wrapper. When omitted, or when it returns `null` or `undefined`, a continuous tick shows `String(value)`, the same default text as the tooltip and the data table (a year reads `2019`, a negative value `-20000`), and a band tick shows its category string. `truncate` applies to the returned text. |
+| `tickFormat` | `(value: unknown) => string \| null \| undefined` | `undefined` | Deprecated old name that receives only the value. `formatTick` wins when both are set. |
 | `truncate` | `number` | `undefined` | Maximum characters for tick labels before truncating with an ellipsis. |
 | `animated` | `boolean` | `true` | Whether to smoothly animate tick transitions when positions change. |
 | `showAxisLine` | `boolean` | `true` on bottom axis only | Whether to render the axis baseline. If `showTicks` is true, the baseline is always drawn regardless of position. |
@@ -455,7 +456,7 @@ To inspect or use the current chart palette programmatically, call `useChartColo
 The library includes formatting helpers for common chart values. Each one is a `ChartValueFormat`: it receives a value, a locale and a calendar, and returns text, or `null` or `undefined` to ask for the chart's default text. They assign to `ChartValueFormat` without a wrapper. Formatting functions follow a safe fallback rule: if an input is `NaN`, `Infinity`, or cannot be parsed, the function returns the original string as-is instead of printing errors or throwing exceptions. A `null` or `undefined` value returns `undefined` instead of "0", "0%", "$0" or "null".
 
 - `compactNumber(value, locale)`: Abbreviates large numbers. For example, `1200` becomes "1.2K", `1500000` becomes "1.5M", and `1e12` becomes "1T".
-- `currency(symbol?, locale?)`: Creates a currency formatter. For example, `currency('$')` can be passed to `ChartAxis`'s `tickFormat`. Values over 1,000 are automatically abbreviated (such as "$1.5K"). The returned function also takes a call-time locale; a locale given to the factory wins.
+- `currency(symbol?, locale?)`: Creates a currency formatter. For example, `currency('$')` can be passed to `ChartAxis`'s `formatTick`. Values over 1,000 are automatically abbreviated (such as "$1.5K"). The returned function also takes a call-time locale; a locale given to the factory wins.
 - `percent(value, locale)`: Formats a decimal ratio as a percentage. For example, `0.45` becomes "45%" and `0.005` becomes "0.5%".
 - `shortDate(value, locale, calendar?)`: Formats dates as a short month and day. For example, "Jan 5". Dates are Gregorian unless you pass an `Intl` calendar such as `'persian'`.
 - `monthYear(value, locale, calendar?)`: Formats dates as month and year. For example, "Jan 2024". Takes the same optional calendar.
