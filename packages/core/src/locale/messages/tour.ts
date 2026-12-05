@@ -9,6 +9,8 @@ export interface TourMessages {
   next: string
   /** 最后一步的按钮，按下就结束导览。 */
   done: string
+  /** 可选的「跳过」按钮，按下就在最后一步之前结束导览。 */
+  skip: string
   /** 右上角关闭（X）按钮的读屏名称。 */
   close: string
   /** 气泡里的进度，比如「2 of 5」：当前是第几步，一共几步。 */
@@ -20,6 +22,7 @@ export const tourMessages: Record<AstryxLocale, TourMessages> = {
     back: 'Back',
     next: 'Next',
     done: 'Done',
+    skip: 'Skip',
     close: 'Close tour',
     stepCount: (current, total) => `${formatCount(current, 'en')} of ${formatCount(total, 'en')}`,
   },
@@ -27,6 +30,7 @@ export const tourMessages: Record<AstryxLocale, TourMessages> = {
     back: '上一步',
     next: '下一步',
     done: '完成',
+    skip: '跳过',
     close: '关闭导览',
     stepCount: (current, total) => `第 ${formatCount(current, 'zh-CN')} 步，共 ${formatCount(total, 'zh-CN')} 步`,
   },
