@@ -67,7 +67,7 @@ The pull has no keyboard or screen-reader equivalent, so always offer another wa
 | Release | The content keeps the finger's speed and settles onto the 60px inset, or back to the top, on a critically damped spring (0.5s, no overshoot). Settling to the top fades the indicator along the same curve. |
 | Refresh ends | The content slides back to the top over the theme's `--astryx-duration-medium` (300ms by default) on UIKit's default easeInEaseOut. Without that variable it jumps to the top. |
 | A finger catches a settle | The settle stops where it is and the indicator keeps what it shows, so the pull or settle carries on from there. |
-| Reduced motion | A finger's release cross-fades instead of moving. The indicator does not fade; it resets once the content settles. |
+| Reduced motion | On a phone, a finger's release and the end of a refresh cross-fade instead of moving: a copy of the list fades out where it was while the list lands and fades in, so the list never goes blank. A list of over 1,500 elements, or one holding a canvas that reads back empty, fades out and back in instead. The indicator does not fade; it resets once the content settles. |
 
 The distances, curves and spring are copied from iOS 26 measurements; only the end's duration follows the theme.
 

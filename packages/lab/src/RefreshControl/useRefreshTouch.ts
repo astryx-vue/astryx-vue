@@ -15,12 +15,21 @@
 // 指示器是 app 的。触摸层把它钉在滚动视图顶部，写下拉露出它多少，回落把内容带回去时让它淡掉。
 // 回落把表里的弹簧交给动效引擎；结束在开始时读主题的时长变量、按 UIKit 的曲线播，所以主题的
 // 节奏会缩放它。跟手在主线程上（浏览器没有下拉刷新可以借），松手、回落和结束都在合成线程上。
+//
+// 减少动态效果下，回落和结束通过内容的副本交叉淡化：副本在列表显示的地方淡出，列表落到位后淡入。
+// 所以在副本盖得住的范围里，列表每一帧都看得见。
 
-import type { PointerKind } from '@astryx-vue/core/internal/touch'
+import type { PointerKind, ReducedMotionCrossFade } from '@astryx-vue/core/internal/touch'
 import type { Ref } from 'vue'
 import type { RefreshEvent, RefreshState } from './refreshModel'
 import type { PullMode } from './refreshPull'
-import { mapProgress, scroll, useGestureRecognizer } from '@astryx-vue/core/internal/touch'
+import {
+  mapProgress,
+  playReducedMotionCrossFade,
+  reducedMotionFade,
+  scroll,
+  useGestureRecognizer,
+} from '@astryx-vue/core/internal/touch'
 import { nextTick, onScopeDispose, shallowRef, watch } from 'vue'
 import { useMotionEngine } from '../internal/useMotionEngine'
 import { bezierCurve } from './refreshCurve'
@@ -71,6 +80,9 @@ interface PullGeometry {
   mode: PullMode
 }
 
+/** 内容离目标多近算到了，px。这么小的移动什么也看不出来。 */
+const AT_TARGET_PX = 0.05
+
 function elementOf(value: unknown): HTMLElement | null {
   if (value == null || typeof value !== 'object')
     return null
@@ -116,9 +128,45 @@ export function useRefreshTouch({ isPullEnabled, model, dispatch }: RefreshTouch
     content.animator.set({ y })
     indicator.animator.set({ y: REFRESH_HEIGHT - y })
   }
+  // 进行中的交叉淡化。停下它，列表落在它要去的地方。
+  let crossFade: ReducedMotionCrossFade | null = null
+  /** 结束进行中的交叉淡化：副本移走，它的收尾不再执行。 */
+  function cancelCrossFade(): void {
+    crossFade?.cancel()
+    crossFade = null
+  }
   function stopPlacing(): void {
+    cancelCrossFade()
     content.animator.stop(['y'])
     indicator.animator.stop(['y'])
+  }
+  /**
+   * 减少动态效果把这次移动变成交叉淡化时，让内容交叉淡化到 `land` 写下的位置。引擎自己对移动的
+   * 做法是先淡出再淡入，两种状态之间列表是空白的。`travel` px 的移动看不出来时直接落位、不建副本。
+   * 动效照常播放、变化是瞬时的、或者内容复制不了时返回 null，由引擎播这次变化。超过 1500 个元素，
+   * 或者带着读回来是空白的 canvas 的内容不复制。
+   */
+  function crossFadeContent(land: () => void, travel: number, touchRelease: boolean): Promise<boolean> | null {
+    const element = contentElement.value
+    const fade = element == null || content.animator.reducedMotion({ touchRelease }) !== 'crossfade'
+      ? null
+      : reducedMotionFade(element, { touchRelease })
+    if (element == null || fade == null)
+      return null
+    stopPlacing()
+    if (Math.abs(travel) <= AT_TARGET_PX) {
+      land()
+      return Promise.resolve(true)
+    }
+    const played = playReducedMotionCrossFade(element, fade, land, edge.owner())
+    if (played == null)
+      return null
+    crossFade = played
+    void played.finished.then(() => {
+      if (crossFade === played)
+        crossFade = null
+    })
+    return played.finished
   }
 
   /** 指示器回到不透明，只在变了时写：引擎每写一次都会把它的层提升一阵子。 */
@@ -153,15 +201,26 @@ export function useRefreshTouch({ isPullEnabled, model, dispatch }: RefreshTouch
     // 回落从手指抬起时内容的速度开始；被接住后接着落的从静止开始。
     const velocity = releaseVelocity
     releaseVelocity = 0
-    // 不给开始时刻：引擎在合成线程开始时开始，第一帧就是曲线的起点。手指的松手按触摸松手开始，
-    // 所以减少动态效果下引擎把它交叉淡化。
+    // 手指的松手按触摸松手开始回落，所以减少动态效果下它交叉淡化而不是移动，和粗指针下任何松手一样。
+    // 触控板的松手直接落位。
     const touchRelease = pullPointer === 'touch'
+    const crossFaded = crossFadeContent(() => place(target), target - from, touchRelease)
+    if (crossFaded != null) {
+      if (to === 'top' && !model.current.isRefreshing && from > 0) {
+        void crossFaded.then((done) => {
+          if (done && !model.current.isRefreshing)
+            resetIndicator()
+        })
+      }
+      return
+    }
+    // 不给开始时刻：引擎在合成线程开始时开始，第一帧就是曲线的起点。
     const contentSettle = content.animator.animate({ y: target }, { spring: scroll.bounce, velocity: { y: velocity } }, { touchRelease })
     indicator.animator.animate({ y: REFRESH_HEIGHT - target }, { spring: scroll.bounce, velocity: { y: -velocity } }, { touchRelease })
     if (to !== 'top' || model.current.isRefreshing || from <= 0)
       return
     // 内容盖住指示器时它沿着内容自己的回落曲线淡掉；在同一个任务里开始，两者从同一帧起。
-    // 减少动态效果下回落没有曲线，回落结束后指示器复位。
+    // 没有曲线的回落（瞬时的，或者引擎的交叉淡化）结束后指示器复位。
     const curve = contentSettle.curve('y')
     const { dimension } = pull
     const start = revealProgress(from, dimension) || 1
@@ -207,7 +266,8 @@ export function useRefreshTouch({ isPullEnabled, model, dispatch }: RefreshTouch
     // 滑动在结束渲染（app 的更新和忙碌状态）之后两帧开始：长任务前刚建的动画，WebKit 会从那个
     // 任务前一帧开始；长任务后第一帧带着它本该到的时刻。两种情况下滑动的开头都看不到。
     pendingEnd = () => {
-      // 内容滑上来盖住空隙时指示器保持不透明（UIKit 几乎整个结束都让它是 1）。
+      // 内容滑上来盖住空隙时指示器保持不透明（UIKit 几乎整个结束都让它是 1）。减少动态效果下滑动
+      // 交叉淡化。
       const from = content.animator.get('y')
       const element = contentElement.value
       const finish = (): void => {
@@ -220,6 +280,16 @@ export function useRefreshTouch({ isPullEnabled, model, dispatch }: RefreshTouch
       const timing = element == null ? null : endTiming(getComputedStyle(element))
       if (timing == null || timing.ms <= 0) {
         finish()
+        return
+      }
+      // 减少动态效果下列表交叉淡化到滑动的终点。和滑动一样等它结束再把滚动还回去，所以建副本的那个
+      // 任务不读滚动。
+      const crossFaded = crossFadeContent(() => place(animateTo), animateTo - from, false)
+      if (crossFaded != null) {
+        void crossFaded.then((done) => {
+          if (done)
+            finish()
+        })
         return
       }
       const { ms, points } = timing
@@ -254,7 +324,7 @@ export function useRefreshTouch({ isPullEnabled, model, dispatch }: RefreshTouch
     if (model.current.isPulling)
       return
     const target = releaseTarget(model.current.isRefreshing)
-    if (Math.abs(content.animator.get('y') - target) > 0.05)
+    if (Math.abs(content.animator.get('y') - target) > AT_TARGET_PX)
       settle(model.current.isRefreshing ? 'inset' : 'top')
   }
 
@@ -363,6 +433,8 @@ export function useRefreshTouch({ isPullEnabled, model, dispatch }: RefreshTouch
       stop()
     if (endFrame != null)
       cancelAnimationFrame(endFrame)
+    // 卸载时结束进行中的交叉淡化，副本和推迟的收尾都不会比触摸层活得久。
+    cancelCrossFade()
   })
 
   return {
@@ -370,6 +442,13 @@ export function useRefreshTouch({ isPullEnabled, model, dispatch }: RefreshTouch
       const element = elementOf(value)
       if (element === contentElement.value)
         return
+      if (element == null) {
+        // 列表离开了页面。顶替它的元素在同一次更新里挂上，所以只有没有元素顶替时才结束交叉淡化。
+        queueMicrotask(() => {
+          if (contentElement.value == null)
+            cancelCrossFade()
+        })
+      }
       contentElement.value = element
       content.ref(element)
       edge.contentChanged()
@@ -388,8 +467,10 @@ export function useRefreshTouch({ isPullEnabled, model, dispatch }: RefreshTouch
       showIndicator()
       if (model.current.isPulling)
         return
-      // 内边距出现，没有可见的移动，和 beginRefreshing() 一样。
+      // 内边距出现，没有可见的移动，和 beginRefreshing() 一样。还在播的结束先停下，它的收尾就不会
+      // 去掉内边距。
       cancelPendingEnd()
+      stopPlacing()
       const current = edge.resolveOwner()
       place(REFRESH_HEIGHT)
       scrollOwnerBy(current, REFRESH_HEIGHT)
