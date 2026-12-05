@@ -1,5 +1,15 @@
 # @astryx-vue/lab
 
+## 0.20.0
+
+### Minor Changes
+
+- [#731](https://github.com/astryx-vue/astryx-vue/pull/731) [`522e5f8`](https://github.com/astryx-vue/astryx-vue/commit/522e5f8475aa2601dd58124955b7a8706f00a097) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - SelectableCardGroup 用 `type` 选单选或多选（替换 `selectionMode`，类型 `SelectableCardGroupSelectionMode` 改名 `SelectableCardGroupType`，根元素的 `data-selection-mode` 改为 `data-type`）；TransferList 和 TransferListSelector 的 `noResultsText` 改名 `emptySearchText`，另有 `#emptySearch` 插槽可以放链接或按钮；ListInput 的 `class`、`style` 落到字段外框，其余属性（含 `id`、`aria-*`）落到分组元素；TransferList 两栏的布局层不再是主题目标（`astryx-transfer-list-collection` 改为根块的元素类 `astryx-transfer-list__panels`）。
+
+### Patch Changes
+
+- [#731](https://github.com/astryx-vue/astryx-vue/pull/731) [`522e5f8`](https://github.com/astryx-vue/astryx-vue/commit/522e5f8475aa2601dd58124955b7a8706f00a097) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - ListInput 的增删要等绑定值真的变了才播报和移焦，用户已经把焦点移走时不再抢回；TransferListSelector 有改动在提交时，列表的增删、全部添加和清空仍可聚焦但标成忙碌，不改值也不播报。
+
 ## 0.19.0
 
 ### Minor Changes
