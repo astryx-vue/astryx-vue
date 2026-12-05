@@ -12,7 +12,7 @@ import { useStreamingTextResponse } from '../../../../components/demos/use-strea
 
 ## Usage
 
-Smooths bursty streamed text into a steady character-by-character reveal using requestAnimationFrame. Decouples arrival rate from display rate. Advances on grapheme boundaries, so a slice never cuts a surrogate pair, a flag, or a joined emoji in half. Animation timing comes from the `--astryx-duration-fast-min` motion token, with a fallback outside a theme provider. Snaps to full text when `isStreaming` becomes false, and stays on the full text while the reader prefers reduced motion.
+Smooths bursty streamed text into a steady character-by-character reveal using requestAnimationFrame. Decouples arrival rate from display rate. Advances on grapheme boundaries, so a slice never cuts a surrogate pair, a flag, or a joined emoji in half. Animation timing comes from the `--astryx-duration-fast-min` motion token, with a fallback outside a theme provider. Snaps to full text when `isStreaming` becomes false, and stays on the full text while the reader prefers reduced motion or a `Theme` around sets `motion.reducedMotion: 'always'`.
 
 Pass the accumulated text, not individual chunks; the hook handles the incremental reveal itself. `displayedText` is a `ComputedRef<string>`, so render it straight away.
 

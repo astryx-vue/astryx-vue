@@ -9,7 +9,7 @@ import type { ColorScaleConfig } from './expandColorScale.js'
 import type { MotionScaleConfig } from './expandMotionScale.js'
 import type { RadiusScaleConfig } from './expandRadiusScale.js'
 import type { TypeScaleConfig } from './expandTypeScale.js'
-import type { MotionCharacter, ThemeMotionConfig, ThemeMotionKnobs } from './themeMotion.js'
+import type { MotionCharacter, ThemeMotionConfig, ThemeMotionKnobs, ThemeReducedMotion, ThemeRootMotionKnobs } from './themeMotion.js'
 
 /** Color mode for a theme subtree. `system` follows the page and the OS. */
 export type ThemeMode = 'light' | 'dark' | 'system'
@@ -164,7 +164,8 @@ export interface DefineThemeInput<
    * touch springs; `character` picks the entrance and move curves
    * (`'crisp'`, `'standard'`, `'expressive'`). A duration scale (`fast`,
    * `medium`, `slow`, `ratio`) sets durations itself and wins over `tempo`
-   * for them.
+   * for them. `reducedMotion: 'always'` reduces motion for everyone inside
+   * the theme; the default `'system'` follows each person's setting.
    */
   motion?: ThemeMotionConfig
   /**
@@ -336,5 +337,7 @@ export type {
   RadiusScaleConfig,
   ThemeMotionConfig,
   ThemeMotionKnobs,
+  ThemeReducedMotion,
+  ThemeRootMotionKnobs,
   TypeScaleConfig,
 }

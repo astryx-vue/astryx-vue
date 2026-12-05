@@ -50,3 +50,20 @@ describe('inputClearButton', () => {
     wrapper.unmount()
   })
 })
+
+describe('inputClearButton target under a fine pointer', () => {
+  it('grows to 24 px into the padding and toward the field end, never toward the text', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { dirname, resolve } = await import('node:path')
+    const { fileURLToPath } = await import('node:url')
+    const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../styles/field.css'), 'utf8')
+    const fine = css.slice(css.indexOf('@media (pointer: fine)'))
+    const rule = fine.slice(fine.indexOf('.astryx-input-clear-button::after {'), fine.indexOf('}'))
+    // 20 px button: 2 px up and down, 4 px at the end, nothing at the start.
+    expect(rule).toContain('inset-block: -2px')
+    expect(rule).toContain('inset-inline-start: 0')
+    expect(rule).toContain('inset-inline-end: -4px')
+    expect(rule).toContain('clip-path: polygon(evenodd')
+    expect(fine).toContain('.astryx-input-clear-button:dir(rtl)::after')
+  })
+})

@@ -140,6 +140,30 @@ export function expandColorScale(config: ColorScaleConfig = {}): ColorScaleToken
     ),
   )
 
+  // A form control's edge (a field shell, a checkbox or radio box) holds 3:1
+  // against both the surface and the page body. The body is darker than the
+  // surface in both schemes. The light edge is darker than both, so the body
+  // is its nearest match; the dark edge is lighter than both, so the surface
+  // is its nearest match.
+  const borderControl = lightDark(
+    ensureContrastTone(
+      lightSeed.hue,
+      neutralVariantChroma,
+      high ? 50 : 70,
+      -1,
+      neutralLight[95] ?? '#FFFFFF',
+      NON_TEXT_MIN_CONTRAST,
+    ),
+    ensureContrastTone(
+      darkSeed.hue,
+      neutralVariantChroma,
+      high ? 50 : 30,
+      1,
+      neutralDark[10] ?? '#000000',
+      NON_TEXT_MIN_CONTRAST,
+    ),
+  )
+
   return {
     ...(accent != null
       ? {
@@ -168,6 +192,7 @@ export function expandColorScale(config: ColorScaleConfig = {}): ColorScaleToken
     '--color-background-inverted': lightDark(neutralLight[10] ?? '#000000', neutralDark[99] ?? '#FFFFFF'),
     '--color-border': lightDark(hexWithAlpha(neutralLight[10] ?? '#000000', borderAlpha), hexWithAlpha(neutralDark[95] ?? '#FFFFFF', borderAlpha)),
     '--color-border-emphasized': borderEmphasized,
+    '--color-border-control': borderControl,
     '--color-skeleton': lightDark(neutralVariantLight[70] ?? '#000000', neutralVariantDark[30] ?? '#FFFFFF'),
     '--color-track': lightDark(neutralVariantLight[70] ?? '#000000', neutralVariantDark[30] ?? '#FFFFFF'),
     '--color-shadow': lightDark(hexWithAlpha(neutralLight[0] ?? '#000000', 0.1), hexWithAlpha(neutralDark[0] ?? '#000000', 0.3)),

@@ -7,6 +7,8 @@ export interface SliderMessages {
   maximumThumb: string
   /** 必填滑块加在描述里的读屏文字。 */
   required: string
+  /** 范围滑块旁的文字值：两端已经格式化好的值。 */
+  rangeValue: (start: string, end: string) => string
 }
 
 export const sliderMessages: Record<AstryxLocale, SliderMessages> = {
@@ -14,10 +16,12 @@ export const sliderMessages: Record<AstryxLocale, SliderMessages> = {
     minimumThumb: 'Minimum value',
     maximumThumb: 'Maximum value',
     required: 'Required',
+    rangeValue: (start, end) => `${start} – ${end}`,
   },
   'zh-CN': {
     minimumThumb: '最小值',
     maximumThumb: '最大值',
     required: '必填',
+    rangeValue: (start, end) => `${start} – ${end}`,
   },
 }

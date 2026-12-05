@@ -108,10 +108,19 @@ export function useTabListScroll(options: {
     revealFrame = 0
   }
 
+  /**
+   * 观察器的第一次通知在浏览器排好版之后、这一帧画出来之前到来，那时再把选中的标签滚进可见区域，
+   * 读布局不会强制多算一遍样式和布局。没有 ResizeObserver 时当场露出。
+   */
+  function revealWhenLaidOut(): void {
+    if (typeof ResizeObserver === 'undefined')
+      revealSelected()
+  }
+
   watch(options.enabled, (enabled) => {
     bind(strip)
     if (enabled)
-      revealSelected()
+      revealWhenLaidOut()
   })
 
   watch(options.selectedValue, (value) => {
@@ -135,10 +144,11 @@ export function useTabListScroll(options: {
     revealSelected()
   })
 
+  // 挂载不算选中变化：选中的标签由观察器的第一次通知露出（见 revealWhenLaidOut）。
   onMounted(() => {
     revealedValue = options.selectedValue.value
     if (options.enabled.value)
-      revealSelected()
+      revealWhenLaidOut()
   })
 
   onScopeDispose(() => {

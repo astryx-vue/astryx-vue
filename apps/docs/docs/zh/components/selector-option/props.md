@@ -14,7 +14,7 @@ footer: false
 <tr><td><code>value</code></td><td><code>string | number</code></td><td>—</td><td>选中这一项时报出去的值。必填，同一个列表里不能重复。</td></tr>
 <tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>这一行的主文字，也是它的无障碍名。必填。</td></tr>
 <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>主文字下面那行小字。单独占一行，比主文字更小更淡。</td></tr>
-<tr><td><code>icon</code></td><td><code>string</code></td><td>—</td><td>主文字前面的图标，写 CSS 图标类名，例如 <code>i-carbon-user</code>。</td></tr>
+<tr><td><code>icon</code></td><td><code>string | Component</code></td><td>—</td><td>主文字前面的图标：可传内置含义（如 <code>'search'</code>）、CSS 图标类名（如 <code>i-carbon-user</code>）或图标组件。</td></tr>
 <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>选项还留在列表里，但选不了。方向键会跳过它。</td></tr>
 </tbody></table>
 </div>

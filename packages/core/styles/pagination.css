@@ -69,7 +69,9 @@
     gap: var(--astryx-spacing-2, 8px);
   }
 
+  /* 定位元素：粗指针下的热区伪元素以圆点为包含块。 */
   .astryx-pagination-dot {
+    position: relative;
     width: 8px;
     height: 8px;
     padding: 0;
@@ -77,6 +79,18 @@
     border-radius: var(--astryx-radius-full, 999px);
     background: var(--astryx-color-border, #d4d4d4);
     cursor: pointer;
+    transition: background-color var(--astryx-duration-fast, 130ms) var(--astryx-ease-standard, cubic-bezier(0.24, 1, 0.4, 1));
+  }
+
+  /* 减少动效时换页的圆点不渐变：系统设置，或主题对所有人减少动效。 */
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-pagination-dot {
+      transition-duration: 0s;
+    }
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-pagination-dot {
+    transition-duration: 0s;
   }
 
   .astryx-pagination-dot.is-active {

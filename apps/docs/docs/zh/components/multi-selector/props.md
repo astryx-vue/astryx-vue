@@ -15,6 +15,7 @@ footer: false
       <tr><td><code>options</code></td><td><code>MultiSelectorOption[]</code></td><td>必需</td><td>字符串、选项对象、分隔线或分组。</td></tr>
       <tr><td><code>label</code></td><td><code>string</code></td><td>必需</td><td>字段标签。</td></tr>
       <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td><code>false</code></td><td>视觉上隐藏标签，读屏仍然读得到。旧名 <code>labelHidden</code> 同样可用，两者任一为真就隐藏。</td></tr>
+      <tr><td><code>labelTooltip</code></td><td><code>string</code></td><td>—</td><td>标签末尾信息图标里的提示文字。在 InputGroup 内（请设置该组的 <code>labelTooltip</code>）或使用 <code>trigger</code> 插槽时无效，因为此时 MultiSelector 不渲染自己的标签。</td></tr>
       <tr><td><code>placeholder</code></td><td><code>string</code></td><td><code>Select…</code> / <code>请选择</code></td><td>没有选中项时的占位符。</td></tr>
       <tr><td><code>searchable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>在列表里显示搜索框。</td></tr>
       <tr><td><code>selectAll</code></td><td><code>boolean</code></td><td><code>false</code></td><td>显示全选行。跳过禁用项。</td></tr>
@@ -72,7 +73,7 @@ footer: false
       <tr><td><code>icon</code></td><td>—</td><td>触发器开头的图标。</td></tr>
       <tr><td><code>option</code></td><td><code>{ option, selected, active }</code></td><td>自定义选项。</td></tr>
       <tr><td><code>empty</code></td><td>—</td><td>自定义空状态。</td></tr>
-      <tr><td><code>trigger</code></td><td><code>{ id, onClick, onKeyDown, onFocus, aria-haspopup, aria-expanded, aria-controls, aria-busy, triggerRef }</code></td><td>用一个自制控件（行内图标、芯片、图标按钮）替掉整个字段和触发器。把绑定铺到控件上，并把 <code>triggerRef</code> 作为 <code>:ref</code> 传进去，列表就以它为锚点。字段外壳（标签、状态、清除、加载）都不再渲染。</td></tr>
+      <tr><td><code>trigger</code></td><td><code>{ id, onClick, onKeyDown, onFocus, aria-haspopup, aria-expanded, aria-controls, aria-busy, triggerRef }；只读时：role、aria-label、aria-labelledby、aria-describedby、aria-readonly</code></td><td>用一个自制控件（行内图标、芯片、图标按钮）替掉整个字段和触发器。把绑定铺到控件上，并把 <code>triggerRef</code> 作为 <code>:ref</code> 传进去，列表就以它为锚点。字段外壳（标签、状态、清除、加载）都不再渲染。只读时控件打不开，不再带弹出相关的属性，而是得到 <code>role="combobox"</code>、<code>aria-readonly</code>、<code>aria-expanded="false"</code>，以字段的 <code>label</code> 命名（MultiSelector 上写了 <code>aria-label</code> 或 <code>aria-labelledby</code> 时用它们），并由 <code>aria-describedby</code> 指向一段隐藏的「只读」说明。</td></tr>
     </tbody>
   </table>
 </div>

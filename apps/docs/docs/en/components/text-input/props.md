@@ -27,7 +27,7 @@ footer: false
       <tr><td><code>size</code></td><td><code>&#x27;sm&#x27; | &#x27;md&#x27; | &#x27;lg&#x27;</code></td><td>md</td><td>Neutral heights are 28, 32 and 36px respectively.</td></tr>
       <tr><td><code>isReadOnly</code></td><td><code>boolean</code></td><td>false</td><td>Prevents editing, but remains focusable, undimmed and included in form submission.</td></tr>
       <tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>Disabled reason. Uses aria-disabled and readonly to preserve focus, while blocking edits and excluding the field from submission.</td></tr>
-      <tr><td><code>startIcon</code></td><td><code>IconName | Component</code></td><td>—</td><td>Decorative leading icon: a semantic icon name such as <code>'search'</code>, or an icon component. The icon slot takes precedence.</td></tr>
+      <tr><td><code>startIcon</code></td><td><code>IconName | Component</code></td><td>—</td><td>Decorative leading icon: a built-in meaning such as <code>'search'</code>, or an icon component. The icon slot takes precedence.</td></tr>
       <tr><td><code>status</code></td><td><code>TextInputStatus</code></td><td>—</td><td>Error, warning or success, optionally with message and messageId. Error sets aria-invalid.</td></tr>
       <tr><td><code>statusVariant</code></td><td><code>&#x27;attached&#x27; | &#x27;detached&#x27; | &#x27;tooltip&#x27;</code></td><td>attached</td><td>Attached, detached or an icon tooltip. All variants describe the input accessibly.</td></tr>
       <tr><td><code>changeAction</code></td><td><code>(value: string, event: TextInputChangeEvent) =&gt; void | Promise&lt;void&gt;</code></td><td>—</td><td>Runs after a value change. A returned Promise automatically drives pending state.</td></tr>

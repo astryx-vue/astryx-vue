@@ -7,8 +7,14 @@
     align-items: stretch;
     width: 100%;
     min-width: 0;
-    height: var(--astryx-input-height-md, 32px);
-    border: var(--astryx-border-width, 1px) solid var(--astryx-input-border, #d4d4d4);
+    /*
+     * 行高：尺寸给下限，字放大到一行加边框比它高时跟着长高。有步进按钮时还不低于那一列
+     * （两个 xsm 图标和中间的分隔线，图标随字号变大），粗指针下按钮隐藏，不算这一列。
+     */
+    --_number-input-line: calc(var(--astryx-text-body-size, 14px) * var(--astryx-text-body-leading, 1.4286) + 2 * var(--astryx-border-width, 1px));
+    --_number-input-steppers: 0px;
+    height: max(var(--astryx-input-height-md, 32px), var(--_number-input-line), var(--_number-input-steppers));
+    border: var(--astryx-border-width, 1px) solid var(--astryx-input-border, var(--astryx-color-border-control, light-dark(#848484, #777777)));
     border-radius: var(--astryx-radius-element, 0.625rem);
     background: var(--astryx-input-background, #fff);
     color: var(--astryx-color-text-primary, light-dark(#171717, #fafafa));
@@ -19,11 +25,27 @@
   }
 
   .astryx-number-input.size-sm {
-    height: var(--astryx-input-height-sm, 28px);
+    height: max(var(--astryx-input-height-sm, 28px), var(--_number-input-line), var(--_number-input-steppers));
   }
 
   .astryx-number-input.size-lg {
-    height: var(--astryx-input-height-lg, 36px);
+    height: max(var(--astryx-input-height-lg, 36px), var(--_number-input-line), var(--_number-input-steppers));
+  }
+
+  .astryx-number-input[data-steppers='true'] {
+    --_number-input-steppers: calc(2 * 0.75rem + 3 * var(--astryx-border-width, 1px));
+  }
+
+  @media (pointer: coarse) {
+    .astryx-number-input[data-steppers='true'] {
+      --_number-input-steppers: 0px;
+    }
+
+    @supports (-webkit-touch-callout: none) {
+      .astryx-number-input {
+        --_number-input-line: calc(max(1rem, var(--astryx-text-body-size, 14px)) * var(--astryx-text-body-leading, 1.4286) + 2 * var(--astryx-border-width, 1px));
+      }
+    }
   }
 
   .astryx-number-input[data-status='error'] {
@@ -191,6 +213,10 @@
     .astryx-number-input {
       transition: none;
     }
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-number-input {
+    transition: none;
   }
 
   @media (forced-colors: active) {

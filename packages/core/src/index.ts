@@ -1509,6 +1509,8 @@ export type {
   ThemeMotionConfig,
   ThemeMotionKnobs,
   ThemeProps,
+  ThemeReducedMotion,
+  ThemeRootMotionKnobs,
   ThemeSurfaceInput,
   ThemeTokens,
   ThemeTokenValue,

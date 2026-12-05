@@ -3,7 +3,7 @@
 @layer astryx.tokens {
   [data-astryx-theme='y2k'] {
     --astryx-input-background: var(--astryx-color-background-surface);
-    --astryx-input-border: var(--astryx-color-border-emphasized);
+    --astryx-input-border: var(--astryx-color-border-control);
     --astryx-input-focus: var(--astryx-color-accent);
     --astryx-input-height-sm: var(--astryx-size-element-sm);
     --astryx-input-height-md: var(--astryx-size-element-md);

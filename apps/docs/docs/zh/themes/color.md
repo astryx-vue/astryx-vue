@@ -39,6 +39,14 @@ title: 颜色
 
 默认值写在 `@astryx-vue/themes/neutral/base.css` 里。需要量颜色的代码（比如对比度检查）可以从 `@astryx-vue/core/Theme` 导入 `STATUS_COLOR_DEFAULTS`，读到的是同一组值。
 
+## 边框
+
+| 变量 | 用在哪里 |
+| --- | --- |
+| `--astryx-color-border` | 细分隔线：卡片、分隔线、列表行。 |
+| `--astryx-color-border-emphasized` | 更明显的分隔线和非控件的描边。 |
+| `--astryx-color-border-control` | 表单控件的边：输入框、选择器、InputGroup 的前后缀、未选中的复选框和单选框。输入框的边往往是看出它在哪的唯一线索，所以它对页面表面、页面底色和卡片都保持 3:1 以上的对比度。`@astryx-vue/themes` 里每个主题都有自己的值，`defineTheme({ color })` 生成的主题会自动推出一个。 |
+
 ## 数据可视化与图表色
 
 图表用的颜色以 `--astryx-color-data-*` 开头，一共 56 个，名字和取值都和原版一样：
