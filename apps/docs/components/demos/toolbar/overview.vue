@@ -46,8 +46,6 @@ const showToast = useToast()
 .toolbar-overview {
   width: 600px;
   max-width: 100%;
-  height: 100%;
-  margin-top: 260px;
 }
 
 .toolbar-overview__back:dir(rtl) {
