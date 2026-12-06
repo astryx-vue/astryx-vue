@@ -550,9 +550,19 @@
     gap: var(--astryx-spacing-2, 8px);
   }
 
+  /*
+   * 整行分页栏当分页的尺寸容器，分页自己按内容收窄：这样它能按 data-align 靠边或居中，
+   * 旁边还能并排别的东西（例如 lab 的加载小圈），窄了照样收起按钮文案、改成「当前页 / 总页数」。
+   */
   .astryx-table__pagination {
     display: flex;
     margin-top: var(--astryx-spacing-2, 8px);
+    container: astryx-pagination / inline-size;
+  }
+
+  .astryx-table__pagination .astryx-pagination {
+    width: auto;
+    container: none;
   }
 
   .astryx-table__pagination[data-place='above'] {

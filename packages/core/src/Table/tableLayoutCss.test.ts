@@ -69,6 +69,14 @@ describe('table stylesheet', () => {
     expect(rule('.astryx-table__chevron-icon')).not.toMatch(/transform:/)
   })
 
+  it('makes the pagination row the size container so the controls fit their content on one line', () => {
+    // 分页自己是尺寸容器时，在按内容定宽的父元素里宽度会塌成 0，控件一个一行地竖着排。
+    expect(rule('.astryx-table__pagination')).toMatch(/container:\s*astryx-pagination \/ inline-size/)
+    const pagination = rule('.astryx-table__pagination .astryx-pagination')
+    expect(pagination).toMatch(/container:\s*none/)
+    expect(pagination).toMatch(/width:\s*auto/)
+  })
+
   it('cuts a plain-text heading in its own box and keeps the page alignment beside its own direction', () => {
     expect(rule('.astryx-table__cut-heading')).toMatch(/overflow:\s*hidden/)
     expect(rule('.astryx-table__cut-heading[dir]')).toMatch(/text-align:\s*match-parent/)
