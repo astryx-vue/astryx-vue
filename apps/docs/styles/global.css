@@ -455,6 +455,22 @@ html.dark .component-card__frame {
   translate: var(--component-card-shift-x, 0) var(--component-card-shift-y, 0);
 }
 
+/*
+ * 故意探出画布的示例（data-demo-bleed）：外壳和详情页画布一样撑满、居中，
+ * 示例里的 height: 100% 按画布算，超出的部分照原版裁掉。
+ */
+.component-card__preview:has([data-demo-bleed]) {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.component-card__preview > .astryx-demo:has([data-demo-bleed]) {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  width: 100%;
+  height: 100%;
+}
+
 /* 预览子元素默认 min-width: auto，内容一宽就会撑出格子。允许收缩后，分页才能按容器宽度收起。 */
 .component-card__preview > *,
 .component-example__preview > * {
@@ -740,6 +756,11 @@ html.dark .component-detail__stage {
   .component-detail__stage :where(.astryx-demo) {
     width: auto;
     height: auto;
+  }
+
+  /* 窄屏画布随内容长高，没有可以探出去的底边；探出画布的示例收起往下推的距离，照常居中。 */
+  .component-detail__stage [data-demo-bleed] {
+    margin-block-start: 0;
   }
 }
 

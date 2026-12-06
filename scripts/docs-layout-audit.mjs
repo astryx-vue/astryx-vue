@@ -82,6 +82,8 @@ function measureInPage(rootSelector) {
       top: box.t - area.top,
       bottom: area.bottom - box.b,
       scrollsX: root.scrollWidth > root.clientWidth + 1 && getComputedStyle(root).overflowX !== 'hidden',
+      // 故意从画布下方探出去的示例：竖直方向本来就不居中、底边被裁，只查左右。
+      bleedsY: root.querySelector('[data-demo-bleed]') != null && getComputedStyle(root.querySelector('[data-demo-bleed]')).marginBlockStart !== '0px',
     }
   })
 }
@@ -90,15 +92,16 @@ function judge(m, minGutter) {
   if (m.empty)
     return 'empty'
   const problems = []
-  // 能横向滚动的区域，内容本来就可以比它宽，横向只看纵向的边距。
-  const edge = m.scrollsX ? Math.min(m.top, m.bottom) : Math.min(m.left, m.right, m.top, m.bottom)
+  // 能横向滚动的区域，内容本来就可以比它宽，横向只看纵向的边距；竖直方向探出画布的示例只看横向。
+  const edges = [...(m.scrollsX ? [] : [m.left, m.right]), ...(m.bleedsY ? [] : [m.top, m.bottom])]
+  const edge = edges.length > 0 ? Math.min(...edges) : Infinity
   if (edge < -1)
     problems.push('overflow')
   else if (edge < minGutter)
     problems.push('tight')
   if (!m.scrollsX && Math.abs(m.left - m.right) > CENTER_TOLERANCE)
     problems.push(m.left > m.right ? 'leans-right' : 'leans-left')
-  if (Math.abs(m.top - m.bottom) > CENTER_TOLERANCE)
+  if (!m.bleedsY && Math.abs(m.top - m.bottom) > CENTER_TOLERANCE)
     problems.push(m.top > m.bottom ? 'leans-down' : 'leans-up')
   return problems.join(',')
 }

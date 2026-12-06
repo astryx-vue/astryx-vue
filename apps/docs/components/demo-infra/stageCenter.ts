@@ -1,4 +1,4 @@
-import { fitDirective, visibleBounds } from './visibleBounds'
+import { BLEED_SELECTOR, fitDirective, visibleBounds } from './visibleBounds'
 
 const SHIFT_X_VAR = '--component-stage-shift-x'
 const SHIFT_Y_VAR = '--component-stage-shift-y'
@@ -13,6 +13,8 @@ function center(stage: HTMLElement): void {
   stage.style.removeProperty(SHIFT_Y_VAR)
   stage.style.removeProperty('overflow-x')
   stage.style.removeProperty('overflow-y')
+  if (stage.querySelector(BLEED_SELECTOR) != null)
+    return
   const bounds = visibleBounds(stage)
   if (bounds == null)
     return
