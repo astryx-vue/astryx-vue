@@ -14,6 +14,7 @@ import { paginationMessages } from '../locale/messages/pagination.js'
 import NumberInput from '../NumberInput/NumberInput.vue'
 import Selector from '../Selector/Selector.vue'
 import { consumeWhileDisabled } from '../utils/disabledInteraction.js'
+import { findPaginationContainer } from './paginationContainer.js'
 import { usePaginationLinks } from './usePaginationLinks.js'
 import '../../styles/pagination.css'
 
@@ -78,11 +79,13 @@ onMounted(() => {
   if (!element || typeof ResizeObserver === 'undefined')
     return
 
+  // 和样式里的容器查询量同一个元素，页码疏密才和按钮文案的显隐对得上。
+  const container = findPaginationContainer(element)
   resizeObserver = new ResizeObserver((entries) => {
     applyContainerWidth(entries[0]?.contentRect.width ?? 0)
   })
-  resizeObserver.observe(element)
-  applyContainerWidth(element.getBoundingClientRect().width)
+  resizeObserver.observe(container)
+  applyContainerWidth(container.getBoundingClientRect().width)
 })
 
 onBeforeUnmount(() => {
