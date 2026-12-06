@@ -1,5 +1,11 @@
 # @astryx-vue/core
 
+## 0.51.5
+
+### Patch Changes
+
+- [#748](https://github.com/astryx-vue/astryx-vue/pull/748) [`cc41b2d`](https://github.com/astryx-vue/astryx-vue/commit/cc41b2d414c17a6a4e1bfc3f741f8a0839a08c94) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Table 的分页栏按 `align` 居中或靠边，宽度贴合内容；`useTableServerPagination` 的分页控件不再塌成一个一个竖着排，加载小圈紧挨在控件旁边。
+
 ## 0.51.4
 
 ### Patch Changes
