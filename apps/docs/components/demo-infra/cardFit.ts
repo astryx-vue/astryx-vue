@@ -1,4 +1,4 @@
-import { fitDirective, visibleBounds } from './visibleBounds'
+import { BLEED_SELECTOR, fitDirective, visibleBounds } from './visibleBounds'
 
 /** 缩得再小就看不清了，到这个比例为止。 */
 const MIN_SCALE = 0.25
@@ -37,6 +37,8 @@ function fit(frame: HTMLElement): void {
   let shiftY = 0
   if (scale !== baseScale)
     setVars(frame, scale, shiftX, shiftY)
+  if (preview.querySelector(BLEED_SELECTOR) != null)
+    return
   for (let round = 0; round < 4; round++) {
     const area = frame.getBoundingClientRect()
     const bounds = visibleBounds(preview)

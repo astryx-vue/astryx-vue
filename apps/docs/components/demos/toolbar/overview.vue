@@ -11,7 +11,8 @@ const showToast = useToast()
 </script>
 
 <template>
-  <Card class="toolbar-overview">
+  <!-- 和原版一样，卡片撑满画布高度、再往下推 260px，从画布下方探出来；data-demo-bleed 让文档站不把它挪回正中。 -->
+  <Card class="toolbar-overview" data-demo-bleed>
     <Toolbar label="Document toolbar" :dividers="['bottom']">
       <template #start>
         <Button label="Back" variant="ghost" is-icon-only @click="showToast({ body: 'Demo: Back would run here' })">

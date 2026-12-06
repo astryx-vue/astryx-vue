@@ -1,6 +1,12 @@
 import type { Directive } from 'vue'
 
 const HIDDEN_SELECTOR = '.astryx-visually-hidden, [hidden]'
+
+/**
+ * 故意探出画布的示例（例如从画布下方露出半截的工具栏卡片）在根节点上标 data-demo-bleed。
+ * 画布按原版的位置摆它，不按画出的范围缩放、平移。
+ */
+export const BLEED_SELECTOR = '[data-demo-bleed]'
 const MEDIA_TAGS = new Set(['svg', 'IMG', 'CANVAS', 'VIDEO', 'INPUT', 'TEXTAREA', 'IFRAME'])
 
 export interface Rect { left: number, top: number, right: number, bottom: number }
