@@ -9,7 +9,7 @@
 - `status.mjs`：进度看板。检查、查询、修改 `ROADMAP.md` 里的节点状态。
 - `worktree.mjs`：节点工作区。建、列、删、rebase，以及「复核加合入」。
 
-后两个的用法见本文末尾，追上游工作区的约定见 `.agents-work/README.md`。
+后两个的用法见本文末尾，追上游的流程见 `.agents/specs/upstream-sync/README.md`。
 
 ## 视觉对照
 
