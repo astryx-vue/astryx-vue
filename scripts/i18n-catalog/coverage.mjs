@@ -1,5 +1,5 @@
 // 原版 en.json 里暂时不接进 upstreamMap 的命名空间（`@astryx.<命名空间>.*`）。
-// 这些组件在 Vue 版还没有，接入由对应节点负责，见 docs/adr/0001-new-packages.md。
+// 这些组件在 Vue 版还没有（包的范围见 .agents/specs/packages/README.md）。
 // 节点接入时把命名空间从这里删掉，再把键写进 packages/core/src/locale/upstream/。
 export const UNPORTED_NAMESPACES = {
   chart: 'F2b 图表组件（packages/charts）',

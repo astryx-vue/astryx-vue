@@ -44,8 +44,8 @@ astryx-vue 是 Astryx 设计系统的非官方 Vue 社区版本。项目用 Vue 
 
 - 用户提供了 Astryx 官网首页截图作为样式参考。
 - 已有两份可缩放 Logo：`public/icon-logo.svg` 和 `public/full-text-logo.svg`。
-- 仓库内已有调研、架构方案（`docs/adr/`）和追上游记录（`docs/upstream-sync/`）。
-- 各包已有 npm 发布版本；PR 里的组件对照截图在 `docs/pr-assets/`。
+- 仓库的移植规约和维护准则在 `.agents/`（入口是根目录 `AGENTS.md`）。
+- 各包已有 npm 发布版本。
 - 目前没有用户案例和性能数据；文档不得编造这些内容。
 
 ## Product Principles

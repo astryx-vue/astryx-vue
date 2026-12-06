@@ -12,7 +12,7 @@ coverage/
 visual-out/
 .upstream-sync/
 
-# Claude Code 的本地文件（技能 .claude/skills/ 要提交）
+# Claude Code 的本地文件（.claude/skills 是指向 .agents/skills 的软链接，要提交）
 .claude/worktrees/
 .claude/settings.local.json
 .claude/launch.json
