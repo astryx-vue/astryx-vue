@@ -1,9 +1,11 @@
 /**
  * 解析 `pnpm a11y` 的命令行参数。
  */
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 
-export const DEFAULT_OUT_DIR = '.agents-work/upstream-sync/a11y'
+export const DEFAULT_OUT_DIR = join(tmpdir(), 'astryx-vue-a11y')
 export const KNOWN_ISSUES_FILE = 'scripts/guardrails/a11y-known-issues.json'
 export const SCHEMES = ['light', 'dark']
 

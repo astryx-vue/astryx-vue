@@ -1,12 +1,12 @@
 # 001 追上游辅助脚本
 
 - 关联规格：`.agents/specs/upstream-sync/README.md`
-- 状态：取数脚本已完成（单元测试 `tests/upstream-component-brief.test.ts`）；待跑一轮真实同步后退役旧工具
+- 状态：取数脚本（单元测试 `tests/upstream-component-brief.test.ts`）与旧工具退役已完成；验证第 2 步留到下一轮真实同步时做
 
 ## 目标与范围
 
 1. 整理待更新清单时，每个组件都有一批纯机械、需要重复执行的取数步骤。把这些步骤写成小脚本 `.agents/skills/upstream-sync/scripts/component-brief.mjs`，减少 AI 花在取数上的 token。需要判断的工作（条目归属、一条拆几条、React 与 Vue 的名字对照、测试是否真测到了行为、写结论）仍交给 AI。
-2. 脚本可用并跑通一轮真实同步后，退役上一代追上游工具、调度脚本与对应分支。
+2. 退役上一代追上游工具、调度脚本与对应分支。
 
 ## 依据：手工试跑
 
@@ -43,23 +43,23 @@
 - 只用 Node 自带模块和 `git`，不开浏览器，不加依赖；单文件不超过 500 行（预计约 100 行）。
 - 调用 `git` 等子进程时直接执行程序本身，不经过 shell，避免本机命令改写钩子截断输出。
 
-## 旧工具退役（脚本跑通一轮真实同步后执行）
+## 旧工具退役
 
 - 删除 `scripts/upstream-ledger.mjs` 及其测试；
 - 删除 `scripts/swarm/status.mjs` 及其测试，以及 `tests/fixtures/swarm-roadmap.md`；
 - 删除 `scripts/upstream-sync.mjs`、`scripts/upstream-sync-checklist.mjs` 与 `scripts/upstream-sync/` 目录；
 - 删除 `.github/workflows/upstream-sync.yml` 及 `upstream-sync/pending` 分支；
 - 删除 `scripts/swarm/README.md` 中对应的旧章节；
-- 将 `scripts/swarm/a11y-scan`、`scripts/swarm/visual-compare` 的默认输出目录从 `.agents-work/upstream-sync/` 改到系统临时目录，并同步调整 `.gitignore` 与 `eslint.config.mjs`。
+- 将 `scripts/swarm/a11y-scan`、`scripts/swarm/visual-compare` 的默认输出目录改到系统临时目录，并删去 `.gitignore`、`eslint.config.mjs` 与 `package.json` 里对应的旧条目。
 
 ## 风险与回滚
 
 - **CHANGELOG 候选会多收或漏收**：按名字匹配会把只拿该组件举例的条目也收进来，同时可能漏掉只写"表头单元格"这类说法、没提组件名的条目；前者由 AI 剔除，后者靠关键组件的净代码 diff 和新增测试兜底。
 - **`doc.mjs` 出现非纯数据写法**：动态 `import` 时可能会报错；此时脚本跳过这一段并给出提示，由 AI 改看原始 diff。
-- **回滚**：把旧工具退役放在独立提交中最后执行；如果脚本有遗漏，可直接按规约手工整理清单。
+- **回滚**：旧工具退役在独立提交中完成，需要时可从 git 历史找回；脚本有遗漏时，直接按规约手工整理清单。
 
 ## 验证
 
 1. **样本区间**：以 `v0.7.16` → `v0.7.17` 为区间运行 `component-brief.mjs Table v0.7.16 v0.7.17`，输出应包含新增的 prop `emptyState`、`table-row` 主题的 `selected` 与 `striped` 状态，以及编号为 `Table.cl:core@0.7.17#149` 的 Invalid Date 条目。
 2. **对比试跑**：用脚本的输出重跑 Table 一节，对比之前手工试跑的 token 消耗和条目数。
-3. **退役后检查**：完成旧工具删除和配置调整后，确认仓库里没有残留引用，且 `scripts/swarm/a11y-scan`、`scripts/swarm/visual-compare` 默认不再向 `.agents-work/upstream-sync/` 写入文件。
+3. **退役后检查**：完成旧工具删除和配置调整后，确认仓库里没有残留引用，且 `scripts/swarm/a11y-scan`、`scripts/swarm/visual-compare` 默认写到系统临时目录。

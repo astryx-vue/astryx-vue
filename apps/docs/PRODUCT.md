@@ -22,7 +22,7 @@ astryx-vue 是 Astryx 设计系统的非官方 Vue 社区版本。项目用 Vue 
 
 ## Operating Context
 
-读者会从文档站（kawapress 搭建）了解安装方式、主题、组件和 API。真实组件示例使用 Vue 运行。开发进度、试做范围和内部安排不属于正式文档内容，只记录在仓库内部的 `.agents-work`。
+读者会从文档站（kawapress 搭建）了解安装方式、主题、组件和 API。真实组件示例使用 Vue 运行。开发进度、试做范围和内部安排不属于正式文档内容，只记录在仓库内部的 `.agents/` 目录。
 
 ## Capabilities and Constraints
 
