@@ -10,7 +10,11 @@ description: 把 astryx-vue 跟进到上游 meta/astryx 的指定版本。用在
 ## 1. 准备与生成清单
 
 1. 查看根目录 `package.json` 的 `upstream.syncedTo` 确定起点标签，选定上游稳定标签作终点并冻结，一轮完成前不更换。
-2. 按规约整理 `upstream-sync/<起点标签>..<终点标签>.md`：先取上游各包 `CHANGELOG.md` 中区间内的版本段落作主干，关键组件再看 `doc.mjs` 对比、净代码 diff 和新增测试。每个关键组件可交给一个代理单独整理（取数辅助脚本的建设见 `.agents/engineering/001-upstream-diff-generator/README.md`）。
+2. 按规约整理 `upstream-sync/<起点标签>..<终点标签>.md`：先取上游各包 `CHANGELOG.md` 中区间内的版本段落作主干，关键组件再看 `doc.mjs` 对比、净代码 diff 和新增测试。每个关键组件可交给一个代理单独整理。取数先跑：
+   ```bash
+   node .agents/skills/upstream-sync/scripts/component-brief.mjs <组件> <起点标签> <终点标签>
+   ```
+   一次输出该组件的 CHANGELOG 候选条目（已带规约编号）、`doc.mjs` 的 props 与 theming 对比、上游源码改动规模、上游新增与删除的测试标题，以及 Vue 版现有测试标题索引。候选条目按名字匹配，归属仍要自己判断；Vue 目录名和上游不同时加 `--vue-dir <目录名>`。
 3. 查阅上游代码使用本地克隆 `../astryx-upstream`（partial clone，按需拉取，稍慢正常）：
    - 读终态文件：`git -C ../astryx-upstream show <终点标签>:<路径>`
    - 看单次提交：`git -C ../astryx-upstream show <hash>`
