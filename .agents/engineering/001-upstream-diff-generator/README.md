@@ -1,7 +1,7 @@
 # 001 追上游辅助脚本
 
 - 关联规格：`.agents/specs/upstream-sync/README.md`
-- 状态：未开始
+- 状态：取数脚本已完成（单元测试 `tests/upstream-component-brief.test.ts`）；待跑一轮真实同步后退役旧工具
 
 ## 目标与范围
 
