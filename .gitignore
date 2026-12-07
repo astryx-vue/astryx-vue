@@ -5,12 +5,8 @@ coverage/
 *.tsbuildinfo
 .DS_Store
 
-# 蜂群运行时产物
-.agents-work/upstream-sync/visual/
-.agents-work/upstream-sync/a11y/
 # CI 视觉对照的输出目录（.github/workflows/visual-compare.yml）
 visual-out/
-.upstream-sync/
 
 # Claude Code 的本地文件（.claude/skills 是指向 .agents/skills 的软链接，要提交）
 .claude/worktrees/

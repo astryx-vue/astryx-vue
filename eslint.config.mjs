@@ -3,7 +3,6 @@ import antfu from '@antfu/eslint-config'
 export default antfu({
   type: 'lib',
   ignores: [
-    '.agents-work/**',
     '**/coverage/**',
     '**/dist/**',
     'apps/docs/public/monaco/**',

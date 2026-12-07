@@ -1,11 +1,13 @@
 /**
  * 解析 `pnpm visual` 的命令行参数。
  */
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import process from 'node:process'
 import { parseArgs } from 'node:util'
 import { parseCombos } from './names.mjs'
 
-export const DEFAULT_OUT_DIR = '.agents-work/upstream-sync/visual'
+export const DEFAULT_OUT_DIR = join(tmpdir(), 'astryx-vue-visual')
 export const DEFAULT_PROXY = 'http://127.0.0.1:7890'
 
 export const USAGE = `用法: pnpm visual <组件> [选项]
