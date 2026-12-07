@@ -10,7 +10,7 @@ description: 把 astryx-vue 跟进到上游 meta/astryx 的指定版本。用在
 ## 1. 准备与生成清单
 
 1. 查看根目录 `package.json` 的 `upstream.syncedTo` 确定起点标签，选定上游稳定标签作终点并冻结，一轮完成前不更换。
-2. 运行 `scripts/upstream-diff.mjs`（建设方案见 `.agents/engineering/001-upstream-diff-generator/README.md`）生成 `upstream-sync/<起点标签>..<终点标签>.md`；脚本未就绪前，由代理按规约手工整理。
+2. 按规约整理 `upstream-sync/<起点标签>..<终点标签>.md`：先取上游各包 `CHANGELOG.md` 中区间内的版本段落作主干，关键组件再看 `doc.mjs` 对比、净代码 diff 和新增测试。每个关键组件可交给一个代理单独整理（取数辅助脚本的建设见 `.agents/engineering/001-upstream-diff-generator/README.md`）。
 3. 查阅上游代码使用本地克隆 `../astryx-upstream`（partial clone，按需拉取，稍慢正常）：
    - 读终态文件：`git -C ../astryx-upstream show <终点标签>:<路径>`
    - 看单次提交：`git -C ../astryx-upstream show <hash>`
@@ -41,6 +41,6 @@ description: 把 astryx-vue 跟进到上游 meta/astryx 的指定版本。用在
 
 ## 4. 抽查与收尾
 
-- **随机抽查**：每轮由维护者随机抽 `10～20` 条亲自核对，或交给另一位不知原结论的代理重判。
-- **结束本轮**：清单全部条目都有非 `待做` 结论后，把 `package.json` 的 `upstream.syncedTo` 改成终点标签，汇总发版说明，删除本轮的 `upstream-sync/<起点标签>..<终点标签>.md`。
+- **随机抽查**：每轮由维护者随机抽 `10～20` 条（至少一半是 `已有`）亲自核对，或交给另一位不知原结论的代理重判。
+- **结束本轮**：清单全部条目都有结论、且没有 `待做` 和 `待补测试` 后，把 `package.json` 的 `upstream.syncedTo` 改成终点标签，汇总发版说明，删除本轮的 `upstream-sync/<起点标签>..<终点标签>.md`。
 - **运行习惯**：耗时命令放后台，靠完成通知继续，不要轮询；汇报前确认自己启动的后台命令均已结束。
