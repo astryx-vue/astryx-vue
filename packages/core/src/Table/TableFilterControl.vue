@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue'
 import Button from '../Button/Button.vue'
 import DateInput from '../DateInput/DateInput.vue'
 import Icon from '../Icon/Icon.vue'
+import IconButton from '../IconButton/IconButton.vue'
 import { useComponentMessages } from '../locale/context.js'
 import { tableMessages } from '../locale/messages/table.js'
 import MultiSelector from '../MultiSelector/MultiSelector.vue'
@@ -149,14 +150,15 @@ function onMultiSelect(value: (string | number)[]) {
       />
     </template>
     <Popover v-else :label="triggerLabel" :has-close-button="false" :width="240">
-      <button
-        type="button"
-        class="astryx-table__filter-trigger"
-        :aria-label="triggerLabel"
+      <IconButton
+        class="astryx-table__header-control astryx-table__filter-trigger"
+        :label="triggerLabel"
         :data-active="hasValue || undefined"
+        variant="ghost"
+        size="sm"
       >
-        <Icon icon="funnel" size="xsm" :color="hasValue ? 'accent' : 'secondary'" />
-      </button>
+        <Icon icon="funnel" :color="hasValue ? 'accent' : 'secondary'" />
+      </IconButton>
       <template #content>
         <div class="astryx-table__filter-popover">
           <TextInput

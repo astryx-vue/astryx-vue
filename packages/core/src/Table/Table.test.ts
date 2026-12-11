@@ -230,16 +230,18 @@ describe('table', () => {
       template: '<Table :data="sortedData" :columns="columns" :plugins="{ sortable }" id-key="id" />',
     })
     const [name, age] = harness.findAll('th button')
+    const describe = (button: typeof name) => button!.attributes('aria-describedby')!.split(' ').map(id => harness.get(`#${id}`))
     expect(name!.attributes('aria-label')).toBeUndefined()
-    expect(name!.text()).toBe('Name2')
+    expect(harness.get(`#${name!.attributes('aria-labelledby')}`).text()).toBe('Name')
+    expect(harness.findAll('th')[0]!.get('.astryx-table__sort-rank').text()).toBe('2')
     expect(harness.findAll('th')[1]!.attributes('aria-sort')).toBe('descending')
-    const description = harness.get(`#${age!.attributes('aria-describedby')}`)
-    expect(description.text()).toBe('Priority 1 of 2')
-    expect(description.attributes('hidden')).toBeDefined()
-    expect(name!.get('.astryx-table__sort-rank').attributes('aria-hidden')).toBe('true')
+    const descriptions = describe(age)
+    expect(descriptions.map(item => item.text())).toEqual(['Clear sort', 'Priority 1 of 2'])
+    expect(descriptions.every(item => item.attributes('hidden') != null)).toBe(true)
+    expect(harness.findAll('th')[0]!.get('.astryx-table__sort-rank').attributes('aria-hidden')).toBe('true')
 
     await name!.trigger('click')
-    expect(harness.get('th button').attributes('aria-describedby')).toBeUndefined()
+    expect(describe(harness.findAll('th button')[0]).map(item => item.text())).toEqual(['Clear sort'])
   })
 
   it('selects a row and the whole page', async () => {
