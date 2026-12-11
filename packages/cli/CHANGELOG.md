@@ -1,5 +1,11 @@
 # @astryx-vue/cli
 
+## 0.9.49
+
+### Patch Changes
+
+- [#767](https://github.com/astryx-vue/astryx-vue/pull/767) [`53e36da`](https://github.com/astryx-vue/astryx-vue/commit/53e36da8787cc99df86a25b816109f5c3c95897a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Toast 支持按 F6 跳到通知：焦点落到最新一条提示里第一个能聚焦的控件（展开摘要也算，不可聚焦的控件角色会跳过），没有控件就落到通知区域本身；有提示时通知区域是一个名为「通知」的页面区域，关掉最后一条后焦点回到按 F6 之前的位置。
+
 ## 0.9.48
 
 ### Patch Changes
