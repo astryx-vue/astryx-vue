@@ -2,7 +2,7 @@
  * @file Lightbox.pager.test.ts
  * @input vitest (happy-dom)，精细指针（桌面）下的 Lightbox.vue
  * @output 精细指针下按钮和方向键换页时轨道直接到位，触屏下才滑过去；鼠标双击在点上放大
- * @position 测试；Lightbox.vue 接 lightboxPager.ts 和 zoomCore.ts
+ * @position 测试；Lightbox.vue 接 composables/internal/usePager.ts 和 zoomCore.ts
  */
 
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'

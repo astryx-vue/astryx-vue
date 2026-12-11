@@ -23,6 +23,7 @@ import {
   calendarYearMonthOf,
 } from '../utils/calendarSystem.js'
 import { plainDateAddDays, plainDateFromDate, plainDateToDate, plainDateToISO } from '../utils/plainDate.js'
+import MonthPager from './MonthPager.vue'
 import { createMonthRows } from './monthRows.js'
 import PickerWheel from './PickerWheel.vue'
 import { clampMonth, isMonthAfter, isMonthBefore, isMonthOutside, reachableMonths } from './sheetMonths.js'
@@ -61,7 +62,9 @@ const coarse = useMediaQuery('(pointer: coarse)')
 const titleRef = useTemplateRef<HTMLButtonElement>('title')
 const prevRef = useTemplateRef<HTMLButtonElement>('prev')
 const nextRef = useTemplateRef<HTMLButtonElement>('next')
-const monthsRef = useTemplateRef<InstanceType<typeof TouchMonthScroller>>('months')
+const monthsRef = useTemplateRef<InstanceType<typeof TouchMonthScroller> | InstanceType<typeof MonthPager>>('months')
+/** 手指下日历像 UIDatePicker 一样按月翻页；鼠标或触控板为主指针时留着浏览器的原生滚动。 */
+const monthGrid = computed(() => coarse.value ? MonthPager : TouchMonthScroller)
 // 今天在服务端和浏览器上可能不是同一天，所以挂载之后才读；在那之前面板什么都不画，
 // 服务端渲染出来的标记和水合时一致。
 const today = shallowRef<Date | null>(null)
@@ -257,7 +260,8 @@ function onVisible(row: number): void {
         @update:model-value="setYear"
       />
     </div>
-    <TouchMonthScroller
+    <component
+      :is="monthGrid"
       v-else
       ref="months"
       :key="rowsKey"

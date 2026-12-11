@@ -350,6 +350,34 @@
     scroll-snap-align: start;
   }
 
+  /*
+   * 手指下按月翻页的月历：视口裁切，翻页器用脚本平移轨道，不用浏览器的滚动吸附。
+   * 横向拖动归翻页器，竖向平移留给浏览器（`pan-y`），日历外面的底部面板还能从格子上往下拖；
+   * 捏合缩放仍归浏览器。
+   */
+  .astryx-date-touch-pager {
+    position: relative;
+    box-sizing: border-box;
+    overflow: hidden;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  /* 所有月份叠在轨道唯一的一格里，各自按「第几排 × 一屏宽」错开，高度取挂着的月份里最高的。 */
+  .astryx-date-touch-pager-track {
+    display: grid;
+    grid-template-columns: 100%;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  /* 每个月一个图层：主线程忙时，Mobile Safari 能挪轨道，却画不出新的一页，所以先整页画好再动。 */
+  .astryx-date-touch-pager-pane {
+    position: relative;
+    grid-row: 1;
+    grid-column: 1;
+    min-width: 0;
+    will-change: transform;
+  }
+
   .astryx-date-touch-wheels,
   .astryx-time-wheels {
     display: grid;
