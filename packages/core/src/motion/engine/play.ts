@@ -21,6 +21,7 @@ export function installPlay(engine: MotionEngine): void {
     }
     const time = playOptions.at ?? callTime(now)
     const { owner, finished } = engine.newOwner()
+    owner.shiftsWhole = true
     const byProperty: Partial<Record<MotionProperty, MotionCurve>> = {}
     // `scale` first, so an explicit `scaleX` or `scaleY` beside it wins.
     const entries = (

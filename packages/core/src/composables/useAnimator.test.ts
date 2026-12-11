@@ -51,10 +51,10 @@ function probe(show: { value: boolean }, key?: { value: string }): { box: Probe,
 }
 
 describe('useAnimator', () => {
-  it('returns the handle’s six methods, and nothing else: no destroy of its own', () => {
+  it('returns the handle’s seven methods, and nothing else: no destroy of its own', () => {
     const { box, component } = probe(ref(true))
     const wrapper = mount(component)
-    expect(Object.keys(box.animator!).sort()).toEqual(['animate', 'decay', 'get', 'getVelocity', 'set', 'stop'])
+    expect(Object.keys(box.animator!).sort()).toEqual(['animate', 'decay', 'get', 'getVelocity', 'set', 'shift', 'stop'])
     wrapper.unmount()
   })
 

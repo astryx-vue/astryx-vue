@@ -1,11 +1,10 @@
 import type { ComputedRef } from 'vue'
 import type { ResolvedColorMode } from './colorMode.js'
-import { computed, inject } from 'vue'
+import { computed } from 'vue'
 import { resolveLightDark } from './colorMode.js'
-import { themeContextKey } from './context.js'
 import { DATA_TOKEN_DEFAULTS } from './dataTokens.js'
 import { normalizeTokenName } from './tokenName.js'
-import { usePageReadable, useResolvedColorMode } from './useResolvedColorMode.js'
+import { useThemeIdentity } from './useThemeIdentity.js'
 
 export interface UseThemeReturn {
   /** Name of the nearest theme, or `neutral` when no theme is present. */
@@ -43,11 +42,7 @@ function readDocumentToken(name: string, mode: ResolvedColorMode): string {
  * changes, so watching them does not trigger on unrelated renders.
  */
 export function useTheme(): UseThemeReturn {
-  const context = inject(themeContextKey, null)
-  const pageReadable = usePageReadable()
-  const mode = useResolvedColorMode(() => context?.value.mode, pageReadable)
-
-  const theme = computed(() => context?.value.theme)
+  const { theme, mode, pageReadable } = useThemeIdentity()
   const name = computed(() => theme.value?.name ?? 'neutral')
 
   const tokens = computed(() => {

@@ -1,22 +1,21 @@
 <script setup lang="ts">
 import { useCollapsible } from '@astryx-vue/core/Collapsible'
 
-const { isOpen, isEnabled, toggle } = useCollapsible({ isCollapsible: true })
+const { isOpen, isEnabled, triggerProps, regionProps } = useCollapsible({ isCollapsible: true })
 </script>
 
 <template>
   <div class="hook-collapsible">
+    <!-- triggerProps 带上点击、aria-expanded 和 aria-controls -->
     <button
       type="button"
       class="hook-collapsible__trigger"
-      :aria-expanded="isOpen"
-      aria-controls="use-collapsible-demo-panel"
-      @click="toggle"
+      v-bind="triggerProps"
     >
       <span>Release checklist</span>
       <span class="hook-collapsible__chevron" :data-open="isOpen || undefined" aria-hidden="true" />
     </button>
-    <div v-show="isOpen" id="use-collapsible-demo-panel" class="hook-collapsible__panel">
+    <div v-show="isOpen" v-bind="regionProps" class="hook-collapsible__panel">
       <p>Review docs, run visual checks, and confirm keyboard behavior before shipping the component update.</p>
       <p class="hook-collapsible__state">
         isEnabled: {{ isEnabled }} · isOpen: {{ isOpen }}

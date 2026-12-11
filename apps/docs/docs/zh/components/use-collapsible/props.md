@@ -88,6 +88,21 @@ footer: false
         <td><code>() =&gt; void</code></td>
         <td>切换展开状态：组内交给组，否则写受控 ref 或内部状态。</td>
       </tr>
+      <tr>
+        <td><code>setIsOpen</code></td>
+        <td><code>(next: boolean) =&gt; void</code></td>
+        <td>直接设定展开状态，适合区域自带关闭控件、只报告 <code>false</code> 的情况，比如 <code>Drawer</code> 的 <code>openChange</code>。规则与 <code>toggle</code> 相同。</td>
+      </tr>
+      <tr>
+        <td><code>triggerProps</code></td>
+        <td><code>ComputedRef&lt;{ onClick?: () =&gt; void, 'aria-expanded'?: boolean, 'aria-controls': string }&gt;</code></td>
+        <td>用 <code>v-bind</code> 绑到页面别处负责开合的按钮上，按钮就会报告区域是否展开、并指向它，不用自己写 <code>aria-*</code>。折叠能力关闭时只剩 <code>aria-controls</code>，不报告开合状态，也不响应点击。</td>
+      </tr>
+      <tr>
+        <td><code>regionProps</code></td>
+        <td><code>{ readonly id: string }</code></td>
+        <td>用 <code>v-bind</code> 绑到按钮开合的元素上：一块页内区域或一个 <code>Drawer</code>。id 在 hook 的整个生命周期内不变，区域没渲染时按钮也指向同一个 id。hook 不负责隐藏，由这个元素自己决定怎样隐藏。</td>
+      </tr>
     </tbody>
   </table>
 </div>

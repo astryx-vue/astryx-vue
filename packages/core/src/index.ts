@@ -319,7 +319,9 @@ export type {
   CollapsibleGroupType,
   CollapsibleGroupValue,
   CollapsibleProps,
+  CollapsibleRegionProps,
   CollapsibleSlots,
+  CollapsibleTriggerProps,
   UseCollapsibleOptions,
   UseCollapsibleReturn,
 } from './Collapsible/index.js'

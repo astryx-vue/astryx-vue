@@ -47,6 +47,11 @@ footer: false
         <td>直接把给定通道放到这些值，并结束它们的动画。</td>
       </tr>
       <tr>
+        <td><code>shift</code></td>
+        <td><code>(offsets: AnimatorValues) =&gt; void</code></td>
+        <td>把给定通道平移这些量，原有运动照常继续：弹簧保留速度和目标，惯性滑行整段平移，静止通道直接挪过去。</td>
+      </tr>
+      <tr>
         <td><code>get</code></td>
         <td><code>() =&gt; AnimatorSnapshot</code></td>
         <td>每个通道此刻在屏幕上的值。</td>

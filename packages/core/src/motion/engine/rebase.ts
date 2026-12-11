@@ -12,6 +12,9 @@ import { SETTLE_THRESHOLD } from '../types'
 import { CHANNEL_OF, MAX_DURATION_MS, PROPERTIES, SAME_VALUE } from './constants'
 import { expand, expandList } from './cssValues'
 
+/** An opacity as it is drawn: between 0 and 1. */
+const unitOpacity = (value: number): number => Math.min(1, Math.max(0, value))
+
 export function installRebase(engine: MotionEngine): void {
   const { animator, heldForFrame, landings, now, restWaits, resting, retireFrames, retireLooks, retireTimers, running, segments, shown, stale } = engine
 
@@ -29,6 +32,31 @@ export function installRebase(engine: MotionEngine): void {
       if (delta === 0) {
         continue
       }
+      // A curve's Reduce Motion move still waiting to land lands that much
+      // further: it shifts whole, its end included. A spring's lands on its
+      // target, which a shift keeps.
+      for (const landing of landings) {
+        const { fadeIn } = landing
+        const end = landing.values.get(property)
+        const call = landing.owners.get(property) ?? landing.owner
+        if (end != null && call.shiftsWhole === true) {
+          landing.values.set(property, end + delta)
+        }
+        // A dip comes back to the opacity the element rests at, which a
+        // shift moves as it moves a resting channel. The stylesheet cannot
+        // hold the shifted value, so a borrowed one becomes the animator's.
+        // A dip back to the call's own opacity keeps it, as a spring keeps
+        // its target.
+        if (property === 'opacity' && fadeIn != null && fadeIn.named !== true) {
+          landing.fadeIn = {
+            to: unitOpacity(fadeIn.to + delta),
+            ms: fadeIn.ms,
+          }
+        }
+      }
+      if (property === 'opacity') {
+        engine.borrowedOpacity = null
+      }
       const noted = shown.get(property)
       if (noted != null) {
         noted.offset += delta
@@ -36,7 +64,14 @@ export function installRebase(engine: MotionEngine): void {
       const segment = engine.segmentAt(property, time)
       if (segment == null) {
         changed.push(property)
-        resting[property] = engine.valueAt(property, time) + delta
+        // A shift adds to the value as drawn: an opacity the animator holds
+        // none of is the stylesheet's. An opacity stays between 0 and 1.
+        const shifted
+          = (property === 'opacity' && !engine.writesOwnOpacity()
+            ? engine.ownOpacity()
+            : engine.valueAt(property, time)) + delta
+        resting[property]
+          = property === 'opacity' ? unitOpacity(shifted) : shifted
         segments.delete(property)
         continue
       }
@@ -111,16 +146,64 @@ export function installRebase(engine: MotionEngine): void {
           spring: segment.spring,
         })
       }
-      else {
+      else if (segment.isFade === true) {
+        // A Reduce Motion fade is never left half done: from the shifted
+        // value, it plays the rest of its stops to its own end. A dip's fade
+        // back in comes back to the opacity the element rests at, which the
+        // shift moves too. Every value stays between 0 and 1.
+        const moved = segment.returnsToRest === true ? delta : 0
+        const from = unitOpacity(engine.valueAt(property, time) + delta)
         if (latest != null) {
           engine.leaveWaitingCall(segment, CHANNEL_OF[property], latest)
         }
+        const elapsed = time - segment.start
+        const ahead = (segment.fadeStops ?? [])
+          .filter(stop => stop.at > elapsed)
+          .map(stop => ({
+            at: stop.at - elapsed,
+            value: unitOpacity(stop.value + moved),
+          }))
         replace({
-          ...segment,
-          source: undefined,
-          target: segment.target + delta,
-          at: t => segment.at(t) + delta,
+          ...engine.fadeSegment(segment.owner, group?.provisional ?? time, [
+            { at: 0, value: from },
+            ...(ahead.length > 0
+              ? ahead
+              : [{ at: 0, value: unitOpacity(segment.target + moved) }]),
+          ]),
+          ...(segment.returnsToRest === true ? { returnsToRest: true } : {}),
+          ...(group != null ? { group } : {}),
         })
+      }
+      else {
+        // A curve that gives `rebased` is planned again from the shifted
+        // value at its velocity; any other curve shifts whole.
+        const rebased = segment.source?.rebased?.(
+          engine.valueAt(property, time) + delta,
+          engine.velocityAt(property, time),
+        )
+        if (latest != null) {
+          engine.leaveWaitingCall(segment, CHANNEL_OF[property], latest)
+        }
+        replace(
+          rebased == null
+            ? {
+                ...segment,
+                source: undefined,
+                target: segment.target + delta,
+                at: t => segment.at(t) + delta,
+              }
+            : {
+                start: group?.provisional ?? time,
+                ...(group != null ? { group } : {}),
+                duration: Math.min(MAX_DURATION_MS, rebased.duration * 1000),
+                target: rebased.at(rebased.duration),
+                at: t => rebased.at(t / 1000),
+                speed: t => rebased.velocity(t / 1000),
+                jumps: [],
+                owner: segment.owner,
+                source: rebased,
+              },
+        )
       }
     }
     // A waiting channel shows its old curve, moved with the element, until
