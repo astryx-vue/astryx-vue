@@ -11,9 +11,23 @@
 let gesture = 0
 let clickedGesture: number | null = null
 let isListening = false
+/** 最后一下读到的输入：一次按下或一次按键。 */
+let lastInput: Event | null = null
+/** 还按着的那一下的 pointerdown；抬起或取消时清掉。 */
+let pressDown: PointerEvent | null = null
+/** 已经有菜单接管了按压的那次手势。 */
+let claimedGesture: number | null = null
 
-function advance(): void {
+function advance(event: Event): void {
   gesture += 1
+  lastInput = event
+  if (event.type === 'pointerdown')
+    pressDown = event as PointerEvent
+}
+
+function endPress(event: PointerEvent): void {
+  if (pressDown != null && event.pointerId === pressDown.pointerId)
+    pressDown = null
 }
 
 function markClicked(): void {
@@ -26,6 +40,8 @@ function listen(): void {
   isListening = true
   document.addEventListener('pointerdown', advance, true)
   document.addEventListener('keydown', advance, true)
+  document.addEventListener('pointerup', endPress, true)
+  document.addEventListener('pointercancel', endPress, true)
   // 捕获阶段，就算有人 stopPropagation 也看得见这次 click。
   document.addEventListener('click', markClicked, true)
 }
@@ -40,4 +56,23 @@ export function currentGesture(): number {
 export function currentGestureHasClicked(): boolean {
   listen()
   return clickedGesture === gesture
+}
+
+/** 菜单的按压模型接管了当前这次按压：别的菜单不能再接。 */
+export function claimCurrentPress(): void {
+  listen()
+  claimedGesture = gesture
+}
+
+/**
+ * 还按着、没被任何菜单接管、而且是最后一下输入的那次鼠标按压的 pointerdown；否则 null。
+ * 在这次按压下才显示出来的菜单可以把它接过来，当成按在自己触发器上的那一下。
+ * 监听装上之前开始的按压、按压期间有按键、手指和笔的按压都不算。
+ */
+export function unclaimedMousePressInFlight(): PointerEvent | null {
+  listen()
+  const down = pressDown
+  if (down == null || lastInput !== down || down.pointerType !== 'mouse')
+    return null
+  return claimedGesture === gesture ? null : down
 }
