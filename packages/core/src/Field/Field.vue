@@ -9,12 +9,12 @@ import '../../styles/field.css'
 
 defineOptions({ name: 'AstryxField', inheritAttrs: false })
 const props = withDefaults(defineProps<FieldProps>(), { statusVariant: 'attached' })
-defineSlots<FieldSlots>()
+const slots = defineSlots<FieldSlots>()
 const attrs = useAttrs()
 const element = useTemplateRef<HTMLDivElement>('field')
 defineExpose({ element })
 const slotProps = computed<FieldSlotProps>(() => {
-  const descriptionId = props.description ? (props.descriptionId ?? `${props.inputId}-description`) : undefined
+  const descriptionId = (props.description || slots.description) ? (props.descriptionId ?? `${props.inputId}-description`) : undefined
   const statusId = props.status?.message ? (props.status.messageId ?? `${props.inputId}-status`) : undefined
   return {
     inputId: props.inputId,
@@ -42,6 +42,9 @@ const horizontalLabels = computed(() => formLayout.value?.direction === 'horizon
     >
       <template v-if="$slots.labelIcon" #labelIcon>
         <slot name="labelIcon" />
+      </template>
+      <template v-if="$slots.description" #description>
+        <slot name="description" />
       </template>
     </FieldLabel>
     <div class="astryx-field-control">

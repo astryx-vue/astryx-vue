@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { FieldLabelProps, FieldLabelSlots } from './types.js'
 import { computed, toRaw, useTemplateRef } from 'vue'
-import { hasInteractiveAncestor } from '../composables/useClickableContainer.js'
+import { useInputContainer } from '../composables/useInputContainer.js'
 import { showsOptionalIndicator, showsRequiredIndicator, useFormLayout } from '../FormLayout/context.js'
 import Icon from '../Icon/Icon.vue'
 import InfoTip from '../InfoTip/InfoTip.vue'
@@ -29,20 +29,17 @@ const optionality = computed(() => formLayout.value?.defaultOptionality)
 const showOptional = computed(() => showsOptionalIndicator(props.isOptional, props.isRequired, optionality.value))
 const showRequired = computed(() => showsRequiredIndicator(props.isRequired, props.isOptional, optionality.value))
 
-function focusFromDescription(event: MouseEvent): void {
-  if (props.isGroupLabel || props.isDisabled)
-    return
-  const target = event.target
-  if (target instanceof Element && event.currentTarget instanceof Element && hasInteractiveAncestor(target, event.currentTarget))
-    return
-  if (element.value?.ownerDocument.getSelection()?.toString())
-    return
-  const control = element.value?.ownerDocument.getElementById(props.inputId)
-  if (control instanceof HTMLInputElement && ['checkbox', 'radio'].includes(control.type))
-    control.click()
-  else
-    control?.focus({ preventScroll: true })
-}
+const descriptionElement = useTemplateRef<HTMLElement>('descriptionElement')
+/**
+ * 点说明等于点标签：交给字段控件。分组标签给一组控件命名，没有单个控件可交。
+ * 点在说明里的链接、按钮等控件上，或正在选中文字时，点击留给它们自己。
+ */
+const forwardsDescriptionClick = computed(() => !props.isGroupLabel)
+const descriptionClick = useInputContainer({
+  containerRef: descriptionElement,
+  inputRef: () => descriptionElement.value?.ownerDocument.getElementById(props.inputId) ?? null,
+  disabled: () => !forwardsDescriptionClick.value || props.isDisabled,
+})
 </script>
 
 <template>
@@ -64,6 +61,11 @@ function focusFromDescription(event: MouseEvent): void {
       </component>
       <InfoTip v-if="labelTooltip" class="astryx-field-label-info-tip" :content="labelTooltip" :label="messages.field.labelTooltip(label)" />
     </div>
-    <span v-if="description" :id="descriptionId" class="astryx-field-description" role="presentation" @click="focusFromDescription"><template v-if="isLabelHidden">{{ description }}</template><DirectionText v-else :text="description" /></span>
+    <span
+      v-if="description || $slots.description" :id="descriptionId" ref="descriptionElement" class="astryx-field-description" role="presentation"
+      :data-clickable="forwardsDescriptionClick || undefined" @click="descriptionClick.onClick"
+    >
+      <slot name="description"><template v-if="isLabelHidden">{{ description }}</template><DirectionText v-else :text="description ?? ''" /></slot>
+    </span>
   </div>
 </template>
