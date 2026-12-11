@@ -11,6 +11,9 @@ import ClickableCard from './ClickableCard/ClickableCard.vue'
 import { NESTED_PRESS_ATTRIBUTE } from './composables/internal/pressNested.js'
 import { PRESS_DELEGATE_ATTRIBUTE } from './composables/internal/pressSurface.js'
 import Item from './List/Item.vue'
+import List from './List/List.vue'
+import ListItem from './List/ListItem.vue'
+import { createReorderable } from './reorderable/createReorderable.js'
 import SelectableCard from './SelectableCard/SelectableCard.vue'
 import SideNavItem from './SideNav/SideNavItem.vue'
 import Token from './Token/Token.vue'
@@ -123,6 +126,23 @@ describe('鼠标或笔按在容器里的控件上，只画控件', () => {
     expect(row.hasAttribute(NESTED_PRESS_ATTRIBUTE)).toBe(true)
     release(row)
     press(wrapper.get('a[href="/docs"]').element, 'mouse')
+    expect(row.hasAttribute(NESTED_PRESS_ATTRIBUTE)).toBe(false)
+    wrapper.unmount()
+  })
+})
+
+describe('可重排列表的重排手柄', () => {
+  it.each(['mouse', 'pen'])('%s 按住手柄：带 onClick 的行的 :active 让开，只留悬停态', async (pointerType) => {
+    const reorderable = createReorderable<string>({ onReorder: () => undefined })
+    const wrapper = mount({
+      setup: () => () => h(List, { reorderable }, () => [h(ListItem, { itemKey: 'row', label: 'Invoice 42', onClick: () => undefined })]),
+    }, { attachTo: document.body })
+    await nextTick()
+    const handle = wrapper.get('.astryx-list-reorder-handle').element
+    const row = handle.closest('.astryx-item')!
+    press(handle, pointerType)
+    expect(row.hasAttribute(NESTED_PRESS_ATTRIBUTE)).toBe(true)
+    press(handle, pointerType, 'pointerup')
     expect(row.hasAttribute(NESTED_PRESS_ATTRIBUTE)).toBe(false)
     wrapper.unmount()
   })

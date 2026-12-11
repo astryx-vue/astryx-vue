@@ -15,6 +15,7 @@ import type { SheetDraftChange } from '../composables/internal/sheetDraft.js'
 import type { SearchableItem, SearchSource } from '../composables/useAsyncSource.js'
 import type { TokenizerSize } from './types.js'
 import { computed, ref, useId, useTemplateRef, watch } from 'vue'
+import { hasInteractiveAncestor } from '../composables/useClickableContainer.js'
 import { useComponentMessages } from '../locale/context.js'
 import { tokenizerMessages } from '../locale/messages/tokenizer.js'
 import Token from '../Token/Token.vue'
@@ -122,8 +123,9 @@ function onBoxClick(event: MouseEvent): void {
     return
   const isInLane = laneRef.value?.contains(target) === true
   const isOnStatusIcon = statusIconRef.value?.contains(target) === true
-  const interactive = target.closest('button, a, input, select, textarea, [tabindex]')
-  if (trigger.contains(target) || (isInLane && !isOnStatusIcon) || (interactive != null && boxRef.value?.contains(interactive)))
+  const box = event.currentTarget as Element
+  const focusable = target.closest('[tabindex]')
+  if (trigger.contains(target) || (isInLane && !isOnStatusIcon) || hasInteractiveAncestor(target, box) || (focusable != null && box.contains(focusable)))
     return
   trigger.click()
 }
