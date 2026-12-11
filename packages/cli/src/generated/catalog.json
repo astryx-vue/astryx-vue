@@ -63078,11 +63078,19 @@
       "notes": {
         "en": [
           {
+            "heading": "Keyboard",
+            "text": "Dismissing a toast reached with <kbd>F6</kbd> hands focus to a remaining toast. When none is left, focus returns to the element that had it before <kbd>F6</kbd>.\n\nScreen readers announce a new toast's text but not its buttons. While toasts show, they sit in a page region (landmark) named \"Notifications\". Press <kbd>F6</kbd> to reach their buttons.\n\n- F6: F6\n- Tab / Shift+Tab: Tab / Shift+Tab"
+          },
+          {
             "heading": "useToast",
             "text": "```ts\nconst toast = useToast()\n\nconst dismiss = toast({\n  body: 'Hello',\n  type: 'info',\n  autoHideDuration: 3000,\n  onDismiss: reason => console.log('dismissed', reason),\n  onHide: reason => console.log('removed', reason),\n})\n// dismiss manually\ndismiss()\n// dismiss all\ntoast.clear()\n```"
           }
         ],
         "zh": [
+          {
+            "heading": "键盘",
+            "text": "用 <kbd>F6</kbd> 进来后关掉提示，焦点交给剩下的提示；一条都不剩时，焦点回到按 <kbd>F6</kbd> 之前所在的元素。\n\n屏幕阅读器会自动播报新提示的文字，但不会读出里面的按钮。有提示时，放提示的区域是一个叫「通知」的页面区域（landmark），按 <kbd>F6</kbd> 进去就能操作这些按钮。\n\n- F6: F6\n- Tab / Shift+Tab: Tab / Shift+Tab"
+          },
           {
             "heading": "useToast",
             "text": "```ts\nconst toast = useToast()\n\nconst dismiss = toast({\n  body: 'Hello',\n  type: 'info',\n  autoHideDuration: 3000,\n  onDismiss: reason => console.log('关闭原因', reason),\n  onHide: reason => console.log('已移除', reason),\n})\n// 手动关闭\ndismiss()\n// 关闭全部\ntoast.clear()\n```"
