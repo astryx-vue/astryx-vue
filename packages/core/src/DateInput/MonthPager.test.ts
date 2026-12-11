@@ -137,6 +137,23 @@ describe('monthPager 按月翻页', () => {
   })
 })
 
+describe('monthPager 到了可选范围的头', () => {
+  it('划到最后一个月时，聚焦的下一月箭头藏起来，焦点交给上一月箭头，不掉出面板', async () => {
+    await open(new Date(2026, 10, 10))
+    const next = document.querySelector<HTMLButtonElement>('.astryx-date-touch-arrow[aria-label="Next month"]')!
+    next.focus()
+    const target = viewport()
+    await finger('touchstart', target, 250, 200)
+    for (const x of [230, 200, 170, 140, 110, 70, 60, 60])
+      await finger('touchmove', target, x, 200, 120)
+    await finger('touchend', target, 60, 200, 120)
+    await settle()
+    expect(title()).toBe('December 2026')
+    expect(next.hasAttribute('data-unavailable')).toBe(true)
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Previous month')
+  })
+})
+
 describe('monthPager 和月份、年份滚轮', () => {
   async function toggleWheels(): Promise<void> {
     document.querySelector<HTMLButtonElement>('.astryx-date-touch-title')!.click()

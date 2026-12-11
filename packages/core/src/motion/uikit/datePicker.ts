@@ -59,6 +59,18 @@ export const datePicker = {
        *   233, 283 ms), Oct 23 2026
        */
       retarget: 'fromPresentation',
+      /**
+       * In the first or last month the bounds allow, the chevron toward the
+       * outside is disabled, not hidden. It stays in place, a touch on it
+       * changes nothing, and its glyph takes the tertiary label colour.
+       * @source measured: UIKit lab, iOS 26.2 simulator, `.date` `.inline`
+       *   at `maximumDate`'s month: the Next button in place with opacity 1
+       *   and `isEnabled` false, a tap on it landing on
+       *   `_UICalendarHeaderView` and changing nothing, its glyph tinted
+       *   rgba(0.235, 0.235, 0.263, 0.298) (#C5C5C7 on white) while the
+       *   button's tintColor stays the accent, Oct 23 2026 and Oct 24 2026
+       */
+      atBound: 'disabled',
     },
     monthYearWheels: {
       /**

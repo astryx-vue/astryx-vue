@@ -308,6 +308,11 @@
     min-height: var(--astryx-size-touch-target, 44px);
   }
 
+  /* 到了可选范围的头，那一头的箭头藏起来但保留占位，另一个箭头不会横着挪。 */
+  .astryx-date-touch-arrow[data-unavailable] {
+    visibility: hidden;
+  }
+
   .astryx-date-touch-save:disabled,
   .astryx-date-touch-segment:disabled,
   .astryx-picker-wheel-option:disabled {
