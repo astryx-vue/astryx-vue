@@ -45,6 +45,17 @@ describe('useFocusTrap 的焦点区域', () => {
     expect(document.activeElement).toBe(byId(root, 'last'))
   })
 
+  it('counts a disclosure summary as a stop, so Tab wraps instead of escaping', async () => {
+    const root = mountTrap('<button id="first">First</button><details><summary id="more">More</summary>Hidden text</details>')
+    await nextTick()
+    const summary = byId(root, 'more')
+    summary.focus()
+    expect(tab(summary).defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(byId(root, 'first'))
+    expect(tab(byId(root, 'first'), { shiftKey: true }).defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(summary)
+  })
+
   it('keeps focus where a control that handled Tab itself left it', async () => {
     const root = mountTrap('<button id="first">First</button><textarea id="editor"></textarea>')
     await nextTick()

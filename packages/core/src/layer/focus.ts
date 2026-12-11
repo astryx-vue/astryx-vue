@@ -10,6 +10,8 @@ export const FOCUSABLE_SELECTOR = [
   'audio[controls]',
   'video[controls]',
   '[tabindex]:not([tabindex="-1"])',
+  // 展开摘要：浏览器把 <details> 的第一个 <summary> 放进 Tab 顺序。
+  'details > summary:first-child',
 ].join(',')
 
 /**
