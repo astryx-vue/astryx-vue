@@ -1728,7 +1728,7 @@
     },
     {
       "name": "Sort control",
-      "description": "Button that wraps a sortable column label and changes that column's sort direction."
+      "description": "Ghost icon-only Button, 1.25rem tall, beside a sortable column label that changes that column's sort direction. It is the header's one sort tab stop; a click on its label, or a tap elsewhere in the header cell outside its controls, presses it too."
     },
     {
       "name": "Sort indicator glyph",

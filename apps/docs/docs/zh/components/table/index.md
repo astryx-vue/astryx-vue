@@ -41,7 +41,7 @@ import {
 
 常用的高级功能可以通过配套的函数插件（`plugins`）按需开启：
 
-- `useTableSortable`：让用户点击表头在升序、降序和恢复默认之间切换。开启 `isMultiSortEnabled` 后，按住 Shift 键再点表头可以同时按多个列排序。搭配 `useTableSortableState` 保存排序规则并返回排好序的数据。
+- `useTableSortable`：在列标签旁边放一个排序按钮，让用户在升序、降序和恢复默认之间切换。点标签也会排序；触屏上点表头格的其他空白处同样会排序。开启 `isMultiSortEnabled` 后，按住 Shift 键再点表头可以同时按多个列排序。搭配 `useTableSortableState` 保存排序规则并返回排好序的数据。
 - `useTableSelection`：在每行最左侧添加复选框，点击可以选中或高亮当前行。搭配 `useTableSelectionState` 保存选中的行 ID。选中之后把返回的 `selectionState` 交给 `TableSelectionToolbar`，就可以对选中项做批量操作；一个都没选中时这条不出现。周围已经用行底色表示别的含义时，把 `hasRowHighlight` 设为 `false`，选中行不再铺底色，读屏仍能读到已选中。
 - `useTablePagination`：在表格底部添加分页器。在传给表格前，用 `paginateData` 把总数据切出当前页的内容。
 - `useTableColumnSettings`：让用户自己勾选显示或隐藏哪些列，带有 `isAlwaysVisible` 的列会固定保留。
@@ -125,10 +125,10 @@ const filterPlugin = useTableFiltering(() => ({
 | <Badge variant="success">推荐</Badge> | 筛选或搜索可能一行都不剩时，在 `empty` 插槽里说明发生了什么，并给一条出路，比如「清除筛选」按钮。 |
 | <Badge variant="success">推荐</Badge> | 用主单元格里的链接或按钮打开一行。 |
 | <Badge variant="success">推荐</Badge> | 在 `renderCell` 里用 `Text`、`StatusDot`、`Avatar` 组合丰富的单元格。状态用 `StatusDot` 配 `Text`，实心 `Badge` 只留给少数需要注意的格子。 |
+| <Badge variant="success">推荐</Badge> | 可排序列的表头也可以放自己的控件，比如按钮或链接。它排在排序按钮旁边、不在按钮里面，辅助技术操作得到；点它不会排序。 |
 | <Badge variant="error">避免</Badge> | 在 `renderCell` 里排序或分页。单元格只画交给它的那一行。 |
 | <Badge variant="error">避免</Badge> | 只靠 `<tr>` 上的点击处理来打开一行。 |
 | <Badge variant="error">避免</Badge> | 一整列每一格都放实心 `Badge`（success、warning、error、info）。重复的色块会和数据抢注意力，改用 `StatusDot` 配 `Text`。 |
-| <Badge variant="error">避免</Badge> | 在可排序列的表头里放控件（按钮、链接或输入框）。排序控件包住了整个表头，里面的控件嵌在它里面，辅助技术操作不到；开发环境会警告。表头控件只放在不可排序的列上。 |
 | <Badge variant="error">避免</Badge> | 一张表把每个插件都打开。又密又要过滤、拖宽度、还要多选，通常太挤。 |
 
 
