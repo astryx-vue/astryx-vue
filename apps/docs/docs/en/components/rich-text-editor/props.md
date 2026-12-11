@@ -76,7 +76,7 @@ Render it in the default slot of `<RichTextEditor>`. It turns typed and pasted U
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `matchers` | `LinkMatcher[]` | `DEFAULT_LINK_MATCHERS` | Link matchers to use. The default recognizes URLs and email addresses and opens the links in a new tab. An array you pass is used instead; spread `DEFAULT_LINK_MATCHERS` (exported by `@astryx-vue/richtext`) into it to keep URL and email links. Build extra matchers with `createLinkMatcherWithRegExp` from `@lexical/link`; their links open in the same tab unless the matcher sets a target, for example `NEW_TAB_LINK_ATTRIBUTES` as `attributes`. |
+| `matchers` | `LinkMatcher[]` | `DEFAULT_LINK_MATCHERS` | Link matchers to use. The default recognizes URLs and email addresses and opens the links in a new tab. An array you pass is used instead; spread `DEFAULT_LINK_MATCHERS` (exported by `@astryx-vue/richtext`) into it to keep URL and email links. Build extra matchers with `createLinkMatcherWithRegExp` from `@lexical/link`; their links open in the same tab unless the matcher sets a target, for example `NEW_TAB_LINK_ATTRIBUTES` as `attributes`. The URL a matcher returns must be relative or use the http, https, mailto or tel scheme, the schemes a link entered by hand may use; text whose URL does not stays text. |
 
 - To link another pattern too, pass `:matchers="[...DEFAULT_LINK_MATCHERS, myMatcher]"`; `:matchers="[myMatcher]"` alone links only your pattern.
 - **Events**: `@change="(url: string | null, prevUrl: string | null) => void"` fires when auto-linking creates, updates or removes a link. It gets the new URL, or `null` when the link is removed, and the previous URL.

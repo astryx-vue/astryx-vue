@@ -60,6 +60,10 @@ const hasClickListener = computed(() => {
 const splitToggle = computed(() =>
   canNest.value && !sidebarCollapsed.value && (Boolean(props.href) || hasClickListener.value),
 )
+/** 整行就是展开开关：带下级、没有自己的链接或动作，侧栏也没收起。 */
+const isRowExpandToggle = computed(() => canNest.value && !splitToggle.value && !sidebarCollapsed.value)
+/** 禁用只管行自己的链接或动作；整行展开开关照样能展开，下级保持可达。 */
+const isRowActionDisabled = computed(() => props.isDisabled && !isRowExpandToggle.value)
 const nestedCollapsed = computed(() => {
   if (!canNest.value)
     return false
@@ -104,11 +108,11 @@ function toggleNested(): void {
 }
 
 function onActivate(event: MouseEvent): void {
-  if (props.isDisabled) {
+  if (isRowActionDisabled.value) {
     event.preventDefault()
     return
   }
-  if (canNest.value && !splitToggle.value && !sidebarCollapsed.value) {
+  if (isRowExpandToggle.value) {
     event.preventDefault()
     toggleNested()
     emit('click', event)
@@ -260,7 +264,7 @@ const toggleLabel = computed(() =>
         :expanded="canNest ? !nestedCollapsed : undefined"
         :href="href"
         :icon-class="iconClass"
-        :is-disabled="isDisabled"
+        :is-disabled="isRowActionDisabled"
         is-focusable-when-disabled
         :is-selected="isSelected"
         :label="label"

@@ -22,9 +22,10 @@
   }
 
   /*
-   * 滚动容器在内边距盒处裁切，而焦点环和选中下划线都画在标签自己的盒子外面。
-   * 条用同样大小的内边距撑出去、再用负外边距收回来，什么都不会被裁，标签也不挪位。
-   * 焦点环那一份只在条里真的画着焦点环时才留，平时条和 TabList 一样大。
+   * 滚动容器在内边距盒处裁切，而条里非标签控件（如动作按钮）的焦点环和选中下划线
+   * 都会画到自己的盒子外面。条用同样大小的内边距撑出去、再用负外边距收回来，
+   * 什么都不会被裁，标签也不挪位。焦点环那一份只在条里真的画着这种环时才留，
+   * 平时条和 TabList 一样大；标签自己的环画在标签里面，不需要留。
    */
   .astryx-tab-list__strip--scroll {
     --_tab-strip-bleed: 0px;
@@ -45,7 +46,8 @@
     transition: mask-image var(--astryx-duration-medium, 240ms) var(--astryx-ease-standard, cubic-bezier(0.24, 1, 0.4, 1));
   }
 
-  .astryx-tab-list__strip--scroll:has(:focus-visible) {
+  /* 标签和 TabMenu 触发器的环画在自己里面，不用留；条里别的控件（如动作按钮）聚焦时才留。 */
+  .astryx-tab-list__strip--scroll:has(:focus-visible:not(.astryx-tab)) {
     --_tab-strip-bleed: 4px;
   }
 
@@ -255,9 +257,12 @@
     cursor: default;
   }
 
+  /* 焦点环画在标签里面：按内边距裁切的 Card 等容器和滚动条都切不到首尾标签的环。
+     选中下划线压进标签底边 1px，环再往里让 2px，和下划线留 1px 缝。
+     往里缩的量只看环宽，主题的 --astryx-focus-outline-offset 挪不动标签的环。 */
   .astryx-tab:focus-visible {
-    outline: 2px solid var(--astryx-color-text-primary, #171717);
-    outline-offset: 2px;
+    outline: var(--astryx-focus-outline-width, 2px) var(--astryx-focus-outline-style, solid) var(--astryx-focus-outline-color, var(--astryx-color-text-primary, #171717));
+    outline-offset: calc(0px - var(--astryx-focus-outline-width, 2px) - 2px);
   }
 
   /* 标签和半粗字重的隐形副本共用一格。换行的标签可能比副本少几行，两者都在格里居中，选中时标签不会跳。 */

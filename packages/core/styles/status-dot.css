@@ -87,9 +87,9 @@
     50% { opacity: 0.4; }
   }
 
-  /* 强制配色会把状态底色换成 Canvas，补一圈边让圆点的形状还看得见。 */
+  /* 强制配色会把所有底色都换成 Canvas，每种圆点都补一圈边，让形状还看得见。 */
   @media (forced-colors: active) {
-    .astryx-status-dot:is([data-variant='info'], [data-variant='success'], [data-variant='warning'], [data-variant='error']) {
+    .astryx-status-dot {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
     }

@@ -1,50 +1,7 @@
 import type { Ref } from 'vue'
 import type { OverlayContainerProps, OverlayScrimProps, UseOverlayOptions, UseOverlayResult } from './types.js'
 import { computed, getCurrentScope, onScopeDispose, ref, toValue } from 'vue'
-
-const INTERACTIVE_SELECTOR = [
-  'button',
-  'a',
-  'input',
-  'select',
-  'textarea',
-  '[role="button"]',
-  '[role="link"]',
-  '[role="checkbox"]',
-  '[role="radio"]',
-  '[role="switch"]',
-  '[role="tab"]',
-  '[role="menuitem"]',
-  '[role="option"]',
-  '[role="combobox"]',
-  '[role="listbox"]',
-  '[role="slider"]',
-  '[role="spinbutton"]',
-  '[data-pressable-container]',
-].join(',')
-
-/**
- * 点击落在容器里的交互元素上时，这一次点击属于那个元素，不属于容器。
- */
-function hasInteractiveAncestor(target: Element, root: Element): boolean {
-  let current: Element | null = target
-  while (current != null && current !== root && current !== document.body) {
-    if (current.matches(INTERACTIVE_SELECTOR) && current.getAttribute('aria-readonly') !== 'true')
-      return true
-    current = current.parentElement
-  }
-  return false
-}
-
-/** 结束一段文字选择的点击不是一次点按，不应触发切换。 */
-function hasTextSelection(node: Element): boolean {
-  if (typeof document === 'undefined' || typeof document.getSelection !== 'function')
-    return false
-  const selection = document.getSelection()
-  if (selection == null || selection.isCollapsed)
-    return false
-  return node.contains(selection.anchorNode)
-}
+import { hasInteractiveAncestor, hasTextSelection } from '../composables/useClickableContainer.js'
 
 function useHoverNone(): Ref<boolean> {
   const isTouchDevice = ref(false)

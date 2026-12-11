@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick } from 'vue'
+import { defineComponent, nextTick } from 'vue'
 import { useTableSortable } from './plugins/sortable.js'
 import Table from './Table.vue'
 import TableBody from './TableBody.vue'
@@ -40,9 +40,9 @@ describe('a cut table heading keeps its start', () => {
     expect(mountData('truncate', `iPhone ${HEBREW}`).get('.astryx-table__header-label').attributes('dir')).toBeUndefined()
   })
 
-  it('does the same for a sortable heading, inside its Sort control', () => {
+  it('does the same for a sortable heading, beside its Sort control', () => {
     const wrapper = mountData('truncate', 'Monthly revenue', true)
-    expect(wrapper.get('.astryx-table__sort .astryx-table__header-label').attributes('dir')).toBe('ltr')
+    expect(wrapper.get('.astryx-table__sort-row .astryx-table__header-label').attributes('dir')).toBe('ltr')
   })
 
   it('leaves a wrapping heading in the page direction', () => {
@@ -65,34 +65,5 @@ describe('a cut table heading keeps its start', () => {
     expect(box.text()).toBe('Monthly revenue')
     expect(make('truncate', HEBREW).get('th .astryx-table__cut-heading').attributes('dir')).toBe('rtl')
     expect(make('wrap', 'Monthly revenue').find('.astryx-table__cut-heading').exists()).toBe(false)
-  })
-})
-
-describe('a sortable column whose header holds a control', () => {
-  it('warns once in development, naming the column', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const wrapper = mount(defineComponent({
-      components: { Table },
-      setup() {
-        const sort = useTableSortable<Row>(() => ({ sort: [], onSortChange: () => {} }))
-        const columns = [
-          { key: 'name', header: () => h('span', [h('a', { href: '#help' }, 'Help')]), sortable: true },
-          { key: 'id', header: 'Id', sortable: true },
-        ]
-        return { rows, columns, plugins: { sort } }
-      },
-      template: '<Table :data="rows" :columns="columns" :plugins="plugins" id-key="id" />',
-    }))
-    await nextTick()
-    await wrapper.setProps({})
-    const messages = warn.mock.calls.map(call => String(call[0])).filter(message => message.includes('holds its own control'))
-    expect(messages).toHaveLength(1)
-    expect(messages[0]).toContain('"name"')
-  })
-
-  it('stays quiet for a plain sortable heading', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    mountData('wrap', 'Name', true)
-    expect(warn.mock.calls.some(call => String(call[0]).includes('holds its own control'))).toBe(false)
   })
 })

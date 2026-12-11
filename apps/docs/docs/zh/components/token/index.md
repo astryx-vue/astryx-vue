@@ -20,6 +20,8 @@ import { tokenClickable, tokenColors, tokenEnd, tokenIcon, tokenRemovable } from
 
 有 `href` 时渲染成链接。删除按钮和链接同时存在时，两者是兄弟节点，按钮不会套在链接里面。点链接时 `@click` 监听照样会调用。禁用的链接型标签仍是可聚焦的链接，读屏会读出「已禁用」，点了也不跳转。
 
+可点击的标签，以及既是链接又可移除的标签，点整颗标签（图标、空白、`#endContent` 里不是控件的地方）都等于点它的按钮或链接。点 `#endContent` 里的按钮、链接、表单控件（及给它命名的 `label`）、展开摘要、菜单勾选项或可编辑文字时，归那个控件自己，标签不响应；标了 `aria-readonly="true"` 的控件仍算标签的一部分。
+
 可点击的标签上，`aria-labelledby`、`aria-describedby`、`aria-haspopup`、`aria-expanded` 和 `aria-pressed` 会落到里面那个真正承担动作的按钮上。筛选标签可以传 `aria-pressed`，读屏就会把它当成开关。
 
 ```vue

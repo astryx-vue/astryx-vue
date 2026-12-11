@@ -1,20 +1,17 @@
 <script setup lang="ts">
 import type { WeekStartsOn } from '../composables/useDateRange.js'
-import type { ReducedMotionDip } from '../motion/reducedMotion.js'
 import type { CalendarSystem } from '../utils/calendarSystem.js'
 import type { PlainDate } from '../utils/plainDate.js'
 import type { MonthRows } from './monthRows.js'
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, shallowRef, useTemplateRef } from 'vue'
-import { weekStartIndex } from '../Calendar/calendarDate.js'
-import { standaloneShortWeekdayNames } from '../locale/format.js'
-import { useAstryxLocale } from '../locale/index.js'
-import { playReducedMotionDip, reducedMotionFade } from '../motion/reducedMotion.js'
+import { reducesMotion } from '../motion/reducedMotionMark.js'
 import { calendarMonthOf } from '../utils/calendarSystem.js'
 import { plainDateToISO } from '../utils/plainDate.js'
 import { attachInlineSwipe } from './inlineSwipe.js'
 import { paneRows, rowAtScrollOffset, scrollOffsetForRow } from './monthRows.js'
 import { attachScrollSettle, createScrollSteer, PASSIVE } from './scrollSettle.js'
 import TouchMonthGrid from './TouchMonthGrid.vue'
+import { useTouchWeekdays } from './touchWeekdays.js'
 
 /**
  * 横向连续、按月吸附的一排月份。每个月正好一屏宽，吸附在起点，所以面板高度不变，
@@ -48,18 +45,13 @@ const emit = defineEmits<{
  */
 const OVERSCAN = 3
 
-const locale = useAstryxLocale()
 const scroller = useTemplateRef<HTMLElement>('scroller')
 const paneSize = shallowRef(0)
 const centerRow = shallowRef(props.initialRow)
 const focusDate = shallowRef<PlainDate | null>(null)
 /** 量到宽度之前（含服务端渲染）只挂当前这个月，量到之后再铺开虚拟轨道。 */
 const visibleRows = computed(() => paneSize.value > 0 ? paneRows(centerRow.value, props.rows.count, OVERSCAN) : [centerRow.value])
-const weekdays = computed(() => {
-  const names = standaloneShortWeekdayNames(locale.value)
-  const start = weekStartIndex(props.weekStartsOn)
-  return Array.from({ length: 7 }, (_, index) => names[(index + start) % 7] ?? '')
-})
+const weekdays = useTouchWeekdays(() => props.weekStartsOn)
 
 let rtl = false
 /** 可见的排，同步记一份，滚动处理不用等渲染就能分清变没变。 */
@@ -74,7 +66,6 @@ let fingerScroll = false
 let snapFrame = 0
 let scrollFrame = 0
 let settleFrame = 0
-let dip: ReducedMotionDip | null = null
 const steer = createScrollSteer()
 const detachers: Array<() => void> = []
 
@@ -100,15 +91,8 @@ function recenter(element: HTMLElement, row: number): void {
   centerRow.value = row
 }
 
-function stopDip(): void {
-  dip?.cancel()
-  dip = null
-}
-
 /** 让第 `row` 排停在滚动区起点。 */
 function scrollToMonth(target: number, behavior: ScrollBehavior = 'smooth'): void {
-  // 每次换月都替掉正在播的淡出淡入，免得它落地时撤销之后的跳转。
-  stopDip()
   const element = scroller.value
   const row = clampRow(target)
   if (element == null || paneSize.value === 0) {
@@ -127,27 +111,18 @@ function scrollToMonth(target: number, behavior: ScrollBehavior = 'smooth'): voi
     return
   }
   const left = offsetFor(row)
-  // 减少动效时换月不滑动：精细指针上直接换，粗指针上在一次透明度下沉里换。
-  const fade = behavior === 'smooth' ? reducedMotionFade(element) : null
-  if (fade != null) {
-    const land = (): void => {
-      steer.end()
-      if (row === centerNow) {
-        element.scrollTo({ left, behavior: 'auto' })
-        return
-      }
-      pendingScroll = row
-      centerNow = row
-      centerRow.value = row
-    }
-    if (fade.duration === 0) {
-      land()
+  // 减少动效时换月直接换，不滑动。这个滚动器只在精细主指针下出现（手指下是 MonthPager），
+  // 所以没有透明度下沉。先挂目标月，挂好再滚，和远跳一样，窗口不会在跳转之后再挪。
+  // 这次落地是最新的引导：之前没到的引导不能再挡住之后的滚动。
+  if (behavior === 'smooth' && reducesMotion(element)) {
+    steer.end()
+    if (row === centerNow) {
+      element.scrollTo({ left, behavior: 'auto' })
       return
     }
-    dip = playReducedMotionDip(element, fade, () => {
-      dip = null
-      land()
-    })
+    pendingScroll = row
+    centerNow = row
+    centerRow.value = row
     return
   }
   steer.start(row)
@@ -260,7 +235,6 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  stopDip()
   cancelAnimationFrame(snapFrame)
   cancelAnimationFrame(scrollFrame)
   cancelAnimationFrame(settleFrame)
@@ -268,10 +242,15 @@ onBeforeUnmount(() => {
     detach()
 })
 
-/** 键盘把焦点挪出了一个月：滚到那个月，等那一天挂好再把焦点交给它。 */
+/**
+ * 键盘把焦点挪出了一个月：滚到那个月，等那一天挂好再把焦点交给它。引导的滚动不报经过的月份，
+ * 所以这里直接报出焦点所在的月，标题和箭头跟着焦点走。
+ */
 function onView(date: PlainDate): void {
   focusDate.value = date
-  scrollToMonth(props.rows.rowOf(calendarMonthOf(props.calendar, date)), 'smooth')
+  const row = clampRow(props.rows.rowOf(calendarMonthOf(props.calendar, date)))
+  scrollToMonth(row, 'smooth')
+  emit('visible', row)
   const iso = plainDateToISO(date)
   void nextTick(() => scroller.value?.querySelector<HTMLElement>(`[data-date="${iso}"]:not(.is-other-month)`)?.focus({ preventScroll: true }))
 }

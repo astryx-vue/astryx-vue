@@ -31,7 +31,12 @@ const props = withDefaults(defineProps<{
   weekdays?: boolean
   /** 键盘焦点所在的日子。落在这个月里时，这一天是这个月唯一能 Tab 到的格子。 */
   focusDate?: PlainDate | null
-}>(), { weekdays: true, focusDate: null })
+  /**
+   * 这个月有没有 Tab 停靠点。手指下的翻页月历只给正在显示的那个月：旁边的月份挂在屏幕外，
+   * Tab 进去会把裁切的视口滚到轨道下面。
+   */
+  tabStop?: boolean
+}>(), { weekdays: true, focusDate: null, tabStop: true })
 
 const emit = defineEmits<{
   'pick': [date: Date]
@@ -44,7 +49,12 @@ const weekStart = computed(() => weekStartIndex(props.weekStartsOn))
 const selectedDate = computed(() => props.selected ? toCalendarDate(props.selected) : null)
 const todayDate = computed(() => toCalendarDate(props.today))
 const root = useTemplateRef<HTMLElement>('root')
-const focused = shallowRef<CalendarDate>(toCalendarDay(props.month.start))
+// 能 Tab 到的那一天：键盘焦点所在的日子，没有就是这个月里的已选日期，再没有就是月初。
+const focused = shallowRef<CalendarDate>(
+  selectedDate.value && isInCalendarMonth(selectedDate.value, props.month)
+    ? selectedDate.value
+    : toCalendarDay(props.month.start),
+)
 
 const headers = computed(() => {
   const shorts = standaloneShortWeekdayNames(locale.value)
@@ -90,6 +100,7 @@ function pick(date: CalendarDate, outside: boolean): void {
 function onKeydown(event: KeyboardEvent): void {
   const move = resolveCalendarKey({
     key: event.key,
+    shiftKey: event.shiftKey,
     rtl: typeof document !== 'undefined' && document.documentElement.dir === 'rtl',
     focused: focused.value,
     weekStartsOn: weekStart.value,
@@ -144,7 +155,7 @@ function onKeydown(event: KeyboardEvent): void {
             'is-other-month': day.outside,
           }"
           :data-date="day.iso"
-          :tabindex="!day.outside && sameCalendarDay(day.date, focused) ? 0 : -1"
+          :tabindex="tabStop && !day.outside && sameCalendarDay(day.date, focused) ? 0 : -1"
           :aria-disabled="day.outside || blocked(day.date) || undefined"
           :aria-current="!day.outside && sameCalendarDay(day.date, todayDate) ? 'date' : undefined"
           :aria-label="formatWeekdayDate(day.date, locale, calendar)"

@@ -76,7 +76,7 @@ footer: false
 
 | 属性名 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `matchers` | `LinkMatcher[]` | `DEFAULT_LINK_MATCHERS` | 要识别哪些写法，默认识别网址和邮箱，链接在新标签页打开。传入的数组会替换默认值；要保留网址和邮箱链接，把 `DEFAULT_LINK_MATCHERS`（由 `@astryx-vue/richtext` 导出）展开进去。自己的匹配器用 `@lexical/link` 的 `createLinkMatcherWithRegExp` 生成，它生成的链接在当前标签页打开，除非匹配器自己给出 target，比如把 `NEW_TAB_LINK_ATTRIBUTES` 作为 `attributes`。 |
+| `matchers` | `LinkMatcher[]` | `DEFAULT_LINK_MATCHERS` | 要识别哪些写法，默认识别网址和邮箱，链接在新标签页打开。传入的数组会替换默认值；要保留网址和邮箱链接，把 `DEFAULT_LINK_MATCHERS`（由 `@astryx-vue/richtext` 导出）展开进去。自己的匹配器用 `@lexical/link` 的 `createLinkMatcherWithRegExp` 生成，它生成的链接在当前标签页打开，除非匹配器自己给出 target，比如把 `NEW_TAB_LINK_ATTRIBUTES` 作为 `attributes`。匹配器给出的网址必须是相对地址，或用 http、https、mailto、tel 协议（和手动输入链接允许的协议一致），否则那段文字保持为文本。 |
 
 - 想在网址和邮箱之外再识别别的写法，传 `:matchers="[...DEFAULT_LINK_MATCHERS, myMatcher]"`；只传 `:matchers="[myMatcher]"` 就只链接你的写法。
 - **事件**：`@change="(url: string | null, prevUrl: string | null) => void"` 在自动创建、更新或去掉链接时触发，参数是新网址（去掉链接时为 `null`）和原来的网址。

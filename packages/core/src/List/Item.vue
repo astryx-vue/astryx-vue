@@ -5,9 +5,10 @@ import { computed, h, provide, toRaw, toValue, useAttrs, useId, useSlots, useTem
 import { useFocusAcrossSwap } from '../composables/internal/focusAcrossSwap.js'
 import { labelledControl } from '../composables/internal/interactiveAncestor.js'
 import { PRESS_CONTAINER_NATIVE } from '../composables/internal/pressSurface.js'
+import { hasInteractiveAncestor } from '../composables/useClickableContainer.js'
 import { useInteractiveRole } from '../composables/useInteractiveRole.js'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
-import { isInLayerSurface, isLayerSurface } from '../layer/layerSurfacePress.js'
+import { isInLayerSurface } from '../layer/layerSurfacePress.js'
 import { readLayerScoped } from '../layer/scopedProvide.js'
 import { useLinkComponent } from '../LinkProvider/context.js'
 import SwipeActionsLayer from '../Swipe/SwipeActionsLayer.vue'
@@ -40,26 +41,6 @@ const ARIA_SELECTED_ROLES = new Set(['option', 'tab', 'row', 'gridcell', 'column
 
 const NATIVE_CONTROL_SELECTOR = 'button, a, input, select, textarea'
 
-const INTERACTIVE_SELECTOR = [
-  'button',
-  'a',
-  'input',
-  'select',
-  'textarea',
-  '[role="button"]',
-  '[role="link"]',
-  '[role="checkbox"]',
-  '[role="radio"]',
-  '[role="switch"]',
-  '[role="tab"]',
-  '[role="menuitem"]',
-  '[role="option"]',
-  '[role="combobox"]',
-  '[role="listbox"]',
-  '[role="slider"]',
-  '[role="spinbutton"]',
-].join(',')
-
 const CONTROLLED_ATTRS = new Set([
   'class',
   'style',
@@ -75,12 +56,6 @@ const root = useTemplateRef<ComponentPublicInstance | HTMLElement>('root')
 
 function isRenderable(value: ItemProps['label']): boolean {
   return value != null && value !== ''
-}
-
-/** 点在表单控件的 label 上，浏览器会把点击送给那个控件，这次按压归控件，不归行。 */
-function isInteractiveElement(element: Element): boolean {
-  return (element.matches(INTERACTIVE_SELECTOR) && !element.matches('[aria-readonly="true"]'))
-    || labelledControl(element) != null
 }
 
 /** `target` 到 `row` 之间有给表单控件命名的 label。 */
@@ -269,19 +244,6 @@ function hasTextSelection(node: HTMLElement): boolean {
     && selection.anchorNode != null
     && node.contains(selection.anchorNode)
   )
-}
-
-function hasInteractiveAncestor(target: Element, container: HTMLElement): boolean {
-  let current: Element | null = target
-
-  while (current != null && current !== container && current !== container.ownerDocument.body) {
-    if (isInteractiveElement(current) || isLayerSurface(current))
-      return true
-
-    current = current.parentElement
-  }
-
-  return false
 }
 
 /** 点按落在行的内边距或粗指针的热区上时，转给行里的链接（带着修饰键，Cmd/Ctrl 点击照样新开标签页）。 */

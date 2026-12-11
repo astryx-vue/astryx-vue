@@ -9,12 +9,31 @@
 
 import type { GestureArenaOptions, GestureClock, Timer, TouchRecord } from './arenaTypes'
 import type { GestureRecognizer } from './GestureRecognizer'
-import type { GestureEnvironment } from './types'
-import {
-  browserClock,
-
-} from './arenaTypes'
+import type { GestureEnvironment, PointerKind, TouchInput } from './types'
+import { browserClock } from './arenaTypes'
 import { DEFAULT_ENVIRONMENT } from './types'
+
+/**
+ * A deadline's timer counts as late when it runs this long after it was due.
+ * In ms: one frame at 60 Hz.
+ */
+const LATE_TIMER_MS = 17
+
+/**
+ * An input counts as late when it reaches the page this long after its own
+ * time. In ms: two frames at 60 Hz.
+ */
+const LATE_INPUT_MS = 33
+
+/**
+ * How long a late deadline waits for input still queued before it. In ms:
+ * three frames at 60 Hz.
+ */
+const LATE_INPUT_WAIT_MS = 50
+
+export function isFingerOrPen(pointerType: PointerKind | undefined): boolean {
+  return pointerType === 'touch' || pointerType === 'pen'
+}
 
 /** The arena's state and clock; GestureArena is the class to use. */
 export abstract class ArenaScheduler {
@@ -38,6 +57,18 @@ export abstract class ArenaScheduler {
   protected currentTime: number | null = null
   /** The latest time processed: input never moves the clock backwards. */
   protected latestTime = Number.NEGATIVE_INFINITY
+  /** The latest input that reached the page late: its own time, and when. */
+  private lateInput: { time: number, arrivedAt: number } | null = null
+  /**
+   * A late deadline waits for queued input only while this is true. A mouse
+   * keeps the one-task yield.
+   */
+  protected isLatestContactFingerOrPen = false
+  /**
+   * When the latest wait for queued input ended with none still coming late.
+   * A deadline that came due during that wait is not late on its own.
+   */
+  private quietSince = Number.NEGATIVE_INFINITY
   protected depth = 0
   /** Open `deferResolution` calls: what their stops unblock waits. */
   protected deferDepth = 0
@@ -206,21 +237,119 @@ export abstract class ArenaScheduler {
       return
     }
     const delay = Math.max(0, earliest - this.clock.now())
-    const fire = (mayYield: boolean): void => {
+    const fire = (after: 'deadline' | 'yield' | 'wait', dueAt: number): void => {
       this.realTimer = null
       this.realTimerDeadline = Number.POSITIVE_INFINITY
-      if (mayYield && this.clock.now() > earliest) {
+      const now = this.clock.now()
+      // A deadline that came due during a quiet wait is late only past it.
+      const lateBy = now - Math.max(dueAt, this.quietSince)
+      // Only the deadline's own timer counts as late. Only input from before
+      // the deadline extends a wait, so a wait ends.
+      const isLateTimer = after === 'deadline' && lateBy > LATE_TIMER_MS
+      if (
+        this.isLatestContactFingerOrPen
+        && after !== 'yield'
+        && (isLateTimer || this.hasLateInputBefore(earliest, now))
+      ) {
+        // Behind a blocked page, input from before the deadline can still be
+        // queued. A touch move can also reach the page a frame after other
+        // input. Wait while that input still comes. An input stamped at or
+        // past the deadline runs the deadline first, which ends the wait.
+        this.realTimerDeadline = earliest
+        const waitUntil = now + LATE_INPUT_WAIT_MS
+        this.realTimer = this.clock.setTimeout(() => fire('wait', waitUntil), LATE_INPUT_WAIT_MS)
+        return
+      }
+      if (after === 'wait') {
+        this.quietSince = now
+      }
+      if (after === 'deadline' && now > earliest) {
         // Late: a long task held the main thread past the deadline, and
         // input queued behind it may come before the deadline (a lift that
         // fails a long press). Let that input dispatch first, once.
         this.realTimerDeadline = earliest
-        this.realTimer = this.clock.setTimeout(() => fire(false), 0)
+        this.realTimer = this.clock.setTimeout(() => fire('yield', now), 0)
         return
       }
       // The event clock moves to the deadline only, so input still queued
       // keeps its own timestamps.
       this.advanceTime(earliest)
     }
-    this.realTimer = this.clock.setTimeout(() => fire(true), delay)
+    this.realTimer = this.clock.setTimeout(() => fire('deadline', earliest), delay)
   }
+
+  // --- Late input --------------------------------------------------------------
+
+  /** Only a finger's or pen's late input keeps a late deadline waiting. */
+  protected noteArrival(time: number, isFingerOrPenInput: boolean): void {
+    const arrivedAt = this.clock.now()
+    if (isFingerOrPenInput && arrivedAt - time > LATE_INPUT_MS) {
+      this.lateInput = { time, arrivedAt }
+    }
+  }
+
+  protected isFingerOrPenContact(id: number): boolean {
+    return isFingerOrPen(this.records.get(id)?.touch.pointerType)
+  }
+
+  /**
+   * The earliest timer deadline among the new samples of `inputs`: after the
+   * earliest of them, and at or before the latest. Null when none falls there.
+   */
+  protected deadlineAmong(inputs: ReadonlyArray<TouchInput>): number | null {
+    let earliest = Number.POSITIVE_INFINITY
+    let latest = Number.NEGATIVE_INFINITY
+    for (const input of inputs) {
+      const known = this.records.get(input.id)?.touch.time ?? Number.NEGATIVE_INFINITY
+      for (const sample of input.history ?? []) {
+        if (sample.time > known) {
+          earliest = Math.min(earliest, sample.time)
+        }
+      }
+      earliest = Math.min(earliest, input.time)
+      latest = Math.max(latest, input.time)
+    }
+    let found: number | null = null
+    for (const timer of this.timers.values()) {
+      if (timer.deadline > earliest && timer.deadline <= latest && (found == null || timer.deadline < found)) {
+        found = timer.deadline
+      }
+    }
+    return found
+  }
+
+  /**
+   * Whether input from before `deadline` reached the page late within the
+   * last `LATE_INPUT_WAIT_MS`, so more of it may still be queued.
+   */
+  private hasLateInputBefore(deadline: number, now: number): boolean {
+    const input = this.lateInput
+    return input != null && input.time < deadline && now - input.arrivedAt < LATE_INPUT_WAIT_MS
+  }
+}
+
+/** Each input cut to its samples stamped before `time`; inputs with none go. */
+export function samplesBefore(inputs: ReadonlyArray<TouchInput>, time: number): TouchInput[] {
+  const cut: TouchInput[] = []
+  for (const input of inputs) {
+    const samples = [
+      ...(input.history ?? []),
+      { x: input.x, y: input.y, time: input.time },
+    ].filter(sample => sample.time < time)
+    const last = samples[samples.length - 1]
+    if (last != null) {
+      cut.push({ id: input.id, x: last.x, y: last.y, time: last.time, history: samples.slice(0, -1) })
+    }
+  }
+  return cut
+}
+
+/** Each input cut to its samples stamped at or after `time`; inputs with none go. */
+export function samplesFrom(inputs: ReadonlyArray<TouchInput>, time: number): TouchInput[] {
+  return inputs
+    .filter(input => input.time >= time)
+    .map(input => ({
+      ...input,
+      history: (input.history ?? []).filter(sample => sample.time >= time),
+    }))
 }

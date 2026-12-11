@@ -463,6 +463,7 @@ const listboxStyle = useListboxStyle({ fieldRef, isOpen: combobox.isOpen, isShee
           :empty-text="isSearching ? resolvedEmptySearchText : resolvedEmptyText"
           :listbox-id="listboxId"
           :is-open="combobox.isOpen.value"
+          :list-shown="isListShown"
           :active-descendant="actionGrid.activeDescendant.value"
           :mark="SelectionMark"
           @query="onPanelQuery"

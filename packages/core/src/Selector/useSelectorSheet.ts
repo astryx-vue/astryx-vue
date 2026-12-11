@@ -22,6 +22,8 @@ export function useSelectorSheet(
   presentation: () => AdaptivePresentation,
   combobox: { isOpen: { value: boolean }, close: () => void },
   sheetSlot: Readonly<Ref<HTMLElement | null>>,
+  /** 列表挂到页面上时调用：底部弹层加载完才挂出列表，打开时的选项要在那时滚进视野。 */
+  onListShown?: () => void,
 ): SelectorSheet {
   const { isSheet, settle } = useHeldPresentation(presentation, () => combobox.isOpen.value)
   // 底部弹层按需加载（LazyBottomSheet）：只用浮层的页面不请求它；会用底部弹层时挂载后就先加载好，
@@ -39,11 +41,16 @@ export function useSelectorSheet(
         combobox.close()
     },
   })
+  const isListShown = computed(() => combobox.isOpen.value && (!isSheet.value || sheetSlot.value != null))
+  watch(isListShown, (shown) => {
+    if (shown)
+      onListShown?.()
+  })
   return {
     isSheet,
     sheetOpen,
     popoverOpen: computed(() => combobox.isOpen.value && !isSheet.value),
-    isListShown: computed(() => combobox.isOpen.value && (!isSheet.value || sheetSlot.value != null)),
+    isListShown,
     onSheetMotionComplete: (motion) => {
       if (motion === 'exiting')
         settle()

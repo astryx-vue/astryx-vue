@@ -110,9 +110,10 @@ const brand = defineTheme({
 
 <div class="component-api-table" role="region" aria-label="组件图标槽位" tabindex="0">
 <table><thead><tr><th>槽位</th><th>状态</th><th>默认</th><th>设为 <code>null</code> 时</th></tr></thead><tbody>
+<tr><td><code>chat-send-button-send</code></td><td>无</td><td><code>arrowUp</code>，取按钮给图标的尺寸</td><td>发送按钮保留尺寸、名称和功能。传了 <code>sendIcon</code> 插槽时以插槽为准。</td></tr>
 <tr><td><code>code-block-copy</code></td><td><code>{ copied }</code></td><td><code>copy</code>，复制后显示 <code>check</code></td><td>复制按钮保留名称、提示和复制功能。</td></tr>
 <tr><td><code>timestamp-copy</code></td><td><code>{ copied }</code></td><td><code>copy</code>，复制后显示 <code>check</code></td><td>悬浮卡片里的复制按钮保留名称和功能。</td></tr>
-<tr><td><code>table-sort-indicator</code></td><td><code>{ direction }</code>：<code>ascending</code>、<code>descending</code> 或 <code>none</code></td><td>降序 <code>arrowDown</code>，其余 <code>arrowUp</code></td><td>排序按钮保留文字和排序功能，表头保留 <code>aria-sort</code>，文字旁不留空隙。</td></tr>
+<tr><td><code>table-sort-indicator</code></td><td><code>{ direction }</code>：<code>ascending</code>、<code>descending</code> 或 <code>none</code></td><td>升序 <code>arrowUp</code>，降序 <code>arrowDown</code>，未排序 <code>arrowsUpDown</code></td><td>排序按钮保持原来的尺寸、名字和点击、键盘排序，表头保留 <code>aria-sort</code>。</td></tr>
 <tr><td><code>table-row-expand</code></td><td><code>{ expanded }</code></td><td><code>chevronRight</code>，展开时转 90°</td><td>展开按钮保留尺寸、名称和 <code>aria-expanded</code>。换成更大的图形也不会撑高行。</td></tr>
 <tr><td><code>list-reorder-handle</code></td><td>无</td><td><code>drag</code>，小号</td><td>把手保留 1rem 的框、至少 24px 的点按范围、名称和 <code>aria-pressed</code>。换成更大的图形会从框的四边均匀溢出，不撑高行。</td></tr>
 </tbody></table>

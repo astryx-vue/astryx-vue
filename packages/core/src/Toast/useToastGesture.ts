@@ -13,7 +13,7 @@ const VERTICAL_INTENT_RATIO = 1.2
 const SWIPE_EXIT_DISTANCE = '120%'
 const SWIPE_ACTIVE_FADE_MAX = 0.4
 const SWIPE_ACTIVE_SCALE_MAX = 0.02
-const SWIPE_EXTRA_TARGET = '[tabindex],[contenteditable]:not([contenteditable="false"])'
+const SWIPE_EXTRA_TARGET = '[tabindex]'
 
 /** 1 朝下甩出，-1 朝上甩出。 */
 export type ToastGestureDirection = 1 | -1
@@ -62,7 +62,7 @@ function clearTransientStyles(root: HTMLElement): void {
   root.style.removeProperty('--_toast-swipe-scale')
 }
 
-/** 点在卡片里的按钮、链接或可聚焦控件上时，滑动让给那个控件。 */
+/** 点在卡片里的控件（共用嵌套控件清单）或带 tabindex 的元素上时，滑动让给它。 */
 function shouldIgnoreTarget(target: EventTarget | null, root: HTMLElement): boolean {
   if (!(target instanceof Element) || target === root)
     return false

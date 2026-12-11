@@ -26,6 +26,12 @@ function arrow(label: string): HTMLButtonElement | null {
   return document.querySelector<HTMLButtonElement>(`.astryx-date-touch-arrow[aria-label="${label}"]`)
 }
 
+/** 箭头还能用：挂着、没藏起来。藏起来的箭头靠 `[data-unavailable]` 的 visibility: hidden 退出无障碍树。 */
+function shown(label: string): boolean {
+  const element = arrow(label)
+  return element != null && !element.hasAttribute('data-unavailable')
+}
+
 async function openWheels(): Promise<void> {
   document.querySelector<HTMLButtonElement>('.astryx-date-touch-title')?.click()
   await nextTick()
@@ -43,7 +49,7 @@ describe('touchDateSheet 翻月箭头的焦点', () => {
     next?.click()
     await nextTick()
     await nextTick()
-    expect(arrow('Next month')).toBeNull()
+    expect(shown('Next month')).toBe(false)
     expect(document.activeElement).toBe(arrow('Previous month'))
   })
 
@@ -53,14 +59,44 @@ describe('touchDateSheet 翻月箭头的焦点', () => {
       props: { selected: new Date(2026, 2, 10), min: new Date(2026, 1, 1), max: new Date(2026, 2, 31) },
     })
     await nextTick()
-    expect(arrow('Next month')).toBeNull()
+    expect(shown('Next month')).toBe(false)
     const prev = wrapper.get<HTMLButtonElement>('.astryx-date-touch-arrow[aria-label="Previous month"]').element
     prev.focus()
     prev.click()
     await nextTick()
     await nextTick()
-    expect(arrow('Previous month')).toBeNull()
+    expect(shown('Previous month')).toBe(false)
     expect(document.activeElement).toBe(arrow('Next month'))
+  })
+
+  it('到了可选范围的头，箭头藏起来但留着位置：仍挂着、标成不可用，点了也不翻', async () => {
+    const wrapper = mount(TouchDateSheet, {
+      attachTo: document.body,
+      props: { selected: new Date(2026, 2, 10), min: new Date(2026, 2, 1), max: new Date(2026, 2, 31) },
+    })
+    await nextTick()
+    for (const label of ['Previous month', 'Next month']) {
+      const element = arrow(label)
+      // 还挂着，表头不会重新排版……
+      expect(element).not.toBeNull()
+      // ……但藏起来了、标成不可用。
+      expect(element!.hasAttribute('data-unavailable')).toBe(true)
+      expect(element!.getAttribute('aria-disabled')).toBe('true')
+      element!.click()
+      await nextTick()
+    }
+    expect(wrapper.get('.astryx-date-touch-title').text()).toBe('March 2026')
+  })
+
+  it('两头都还有月份时，两个箭头都显示', async () => {
+    mount(TouchDateSheet, {
+      attachTo: document.body,
+      props: { selected: new Date(2026, 2, 10), min: new Date(2026, 0, 1), max: new Date(2026, 11, 31) },
+    })
+    await nextTick()
+    expect(shown('Previous month')).toBe(true)
+    expect(shown('Next month')).toBe(true)
+    expect(arrow('Next month')!.hasAttribute('aria-disabled')).toBe(false)
   })
 })
 

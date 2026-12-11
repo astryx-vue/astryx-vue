@@ -2,7 +2,7 @@ import type { AutoLinkConfig, LinkMatcher } from '@lexical/link'
 import type { LexicalEditor } from 'lexical'
 import { $isCodeNode } from '@lexical/code'
 import { createLinkMatcherWithRegExp, registerAutoLink } from '@lexical/link'
-import { EMAIL_MATCHER, sanitizeUrl, URL_MATCHER } from '../../linkUtils.js'
+import { EMAIL_MATCHER, isAllowedLinkTarget, sanitizeUrl, URL_MATCHER } from '../../linkUtils.js'
 
 /**
  * 自动生成的链接都带这两个属性，在新标签页打开。只要有 `target="_blank"`，
@@ -28,10 +28,19 @@ export const DEFAULT_LINK_MATCHERS: LinkMatcher[] = [
   },
 ]
 
+/** 只有相对地址、或协议是手动输入链接也允许的那几种（http、https、mailto、tel），才变成链接；别的匹配结果保持为文本。 */
+function keepAllowedTarget(matcher: LinkMatcher): LinkMatcher {
+  return (text) => {
+    const match = matcher(text)
+    return match != null && isAllowedLinkTarget(match.url) ? match : null
+  }
+}
+
 export interface AutoLinkOptions {
   /**
    * 要识别哪些写法。不传就用 `DEFAULT_LINK_MATCHERS`（网址和邮箱）。传入的数组替换默认值，
    * 要保留网址和邮箱链接就把 `DEFAULT_LINK_MATCHERS` 展开进去。
+   * 匹配器给出的网址必须是相对地址，或用 http、https、mailto、tel 协议，否则那段文字保持为文本。
    */
   matchers?: LinkMatcher[]
   /** 自动加、改、去掉链接时调用：新网址（去掉时是 `null`）和原来的网址。 */
@@ -44,7 +53,7 @@ export interface AutoLinkOptions {
  */
 export function registerRichTextAutoLink(editor: LexicalEditor, options: AutoLinkOptions = {}): () => void {
   const config: Partial<AutoLinkConfig> & Omit<AutoLinkConfig, 'separatorRegex'> = {
-    matchers: options.matchers ?? DEFAULT_LINK_MATCHERS,
+    matchers: (options.matchers ?? DEFAULT_LINK_MATCHERS).map(keepAllowedTarget),
     changeHandlers: options.onChange ? [options.onChange] : [],
     // 代码块里只放代码：输入、粘贴或导入的网址都不自动变成链接。
     excludeParents: [$isCodeNode],
