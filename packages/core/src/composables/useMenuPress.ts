@@ -92,7 +92,7 @@ export interface MenuPress {
   /**
    * 菜单在一次它没看见开始的鼠标按压下显示出来时，按触发器的规则接管这次按压：之后松开在哪一行
    * 就执行哪一行，打开后很快在外面松开菜单保持打开。会调一次 `onTriggerPress`。返回接管了没有。
-   * @internal 给 DropdownMenu 用。
+   * @internal
    */
   takePress: (down: PointerEvent) => boolean
   /** 什么都不执行，结束正在进行的手势（菜单关了）。 */

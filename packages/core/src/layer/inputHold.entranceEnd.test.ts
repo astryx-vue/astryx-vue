@@ -124,15 +124,19 @@ describe('呈现暂挡在进场播完处结束', () => {
     const { layer } = setUp()
     let onFinish: (() => void) | null = null
     let currentTime = 1100
-    vi.spyOn(document, 'timeline', 'get').mockReturnValue({ get currentTime() { return currentTime } } as unknown as DocumentTimeline)
+    const timeline = {
+      get currentTime() {
+        return currentTime
+      },
+    }
+    vi.spyOn(document, 'timeline', 'get').mockReturnValue(timeline as unknown as DocumentTimeline)
     vi.stubGlobal('KeyframeEffect', class {})
     vi.stubGlobal('Animation', class {
       startTime: number | null = null
-      set onfinish(callback: () => void) {
-        onFinish = callback
+      onfinish: (() => void) | null = null
+      play(): void {
+        onFinish = this.onfinish
       }
-
-      play(): void {}
     })
     holdInput(layer, { until: never, scope: 'viewport', entrance: [fakeAnimation({ startTime: 1000, endTime: 200, timeline: document.timeline })] })
     await new Promise(resolve => setTimeout(resolve, 0))

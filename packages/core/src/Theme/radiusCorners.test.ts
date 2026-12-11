@@ -9,7 +9,7 @@ const styles = resolve(dirname(fileURLToPath(import.meta.url)), '../../styles')
 const read = (file: string): string => readFileSync(resolve(styles, file), 'utf8')
 
 function themeCss(target: string, base: Record<string, string>): string {
-  return defineTheme({ name: 'corners', components: { [target]: { base } } }).css
+  return defineTheme({ name: 'corners', components: { [target]: { base } } }).css ?? ''
 }
 
 describe('radiusCorners', () => {
@@ -58,7 +58,7 @@ describe('themed container corners', () => {
       ['dialog.css', '.astryx-dialog', '.astryx-dialog__inner'],
     ] as const) {
       const css = read(file)
-      const escape = (selector: string): string => selector.replace(/[.]/g, '\\.')
+      const escape = (selector: string): string => selector.replace(/\./g, '\\.')
       expect(css).toMatch(new RegExp(`${escape(host)} \\{[^}]*--_container-radius-top-left: initial;[^}]*--_container-radius-end-end: initial;`))
       expect(css).toMatch(new RegExp(`${escape(reader)} \\{[^}]*--_container-corner-start-end: var\\(--_container-radius-start-end, var\\(--_container-radius-top-right, var\\(--_container-radius\\)\\)\\);`))
       expect(css).toMatch(new RegExp(`${escape(reader)}:dir\\(rtl\\) \\{[^}]*--_container-corner-start-end: var\\(--_container-radius-start-end, var\\(--_container-radius-top-left, var\\(--_container-radius\\)\\)\\);`))

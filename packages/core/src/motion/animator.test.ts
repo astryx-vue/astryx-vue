@@ -24,8 +24,8 @@ import {
   PROMOTION_LINGER_MS,
 } from './animator'
 import { cubicBezier } from './bezier'
-import { curveEnds } from './curveEnds'
 import { coast } from './coast'
+import { curveEnds } from './curveEnds'
 import { solveDecay } from './decay'
 import {
   presentedElements,

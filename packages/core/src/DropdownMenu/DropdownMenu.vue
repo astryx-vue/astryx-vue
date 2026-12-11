@@ -216,7 +216,7 @@ function openMenu(modality: 'keyboard' | 'pointer', pointerType?: MenuPressPoint
   return true
 }
 
-const adoption = createPressAdoption(() => press)
+const adoption = createPressAdoption()
 const press = useMenuPress({
   menuRef: surfaceRef,
   triggerRef: anchorRef,
@@ -274,7 +274,7 @@ async function focusMenuOnOpen(): Promise<void> {
 watch(isOpen, async (nowOpen) => {
   layerIsOpen.value = nowOpen && !isSheet.value
   if (nowOpen) {
-    adoption.take()
+    adoption.take(press)
     captureTriggerName()
     menuDir.value = readMenuDirection(anchorRef.value)
     anchorWidth.value = anchorRef.value?.getBoundingClientRect().width ?? 0
@@ -441,7 +441,7 @@ onMounted(() => {
   if (!isOpen.value)
     return
   layerIsOpen.value = true
-  adoption.take()
+  adoption.take(press)
   captureTriggerName()
   menuDir.value = readMenuDirection(anchorRef.value)
   anchorWidth.value = anchorRef.value?.getBoundingClientRect().width ?? 0

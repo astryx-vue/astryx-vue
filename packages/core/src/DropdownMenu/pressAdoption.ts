@@ -10,20 +10,20 @@ export interface PressAdoption {
    * 按触发器的规则接管这次按压，松开在哪一行就执行哪一行，很快在外面松开菜单保持打开。
    * 只接没被别的菜单接管、而且是 core 读到的最后一下输入的鼠标按压。
    */
-  take: () => void
+  take: (press: MenuPress) => void
 }
 
-export function createPressAdoption(getPress: () => MenuPress): PressAdoption {
+export function createPressAdoption(): PressAdoption {
   let isTaking = false
   return {
     isTaking: () => isTaking,
-    take() {
+    take(press) {
       const down = unclaimedMousePressInFlight()
       if (down == null)
         return
       isTaking = true
       try {
-        getPress().takePress(down)
+        press.takePress(down)
       }
       finally {
         isTaking = false
