@@ -27,9 +27,9 @@ footer: false
       </tr>
       <tr>
         <td><code>options.inputRef</code></td>
-        <td><code>Ref&lt;HTMLElement | null&gt;</code></td>
+        <td><code>MaybeRefOrGetter&lt;HTMLElement | null&gt;</code></td>
         <td>—</td>
-        <td>Ref to the inner input, textarea, or other focusable control. Required.</td>
+        <td>Ref to the inner input, textarea, or other focusable control, or a getter when the control can only be found by id. Required.</td>
       </tr>
       <tr>
         <td><code>options.disabled</code></td>

@@ -27,9 +27,9 @@ footer: false
       </tr>
       <tr>
         <td><code>options.inputRef</code></td>
-        <td><code>Ref&lt;HTMLElement | null&gt;</code></td>
+        <td><code>MaybeRefOrGetter&lt;HTMLElement | null&gt;</code></td>
         <td>—</td>
-        <td>必填。里面那个输入框、文本域或别的可聚焦控件的 ref。</td>
+        <td>必填。里面那个输入框、文本域或别的可聚焦控件的 ref；控件只能按 id 找到时也可以传一个取值函数。</td>
       </tr>
       <tr>
         <td><code>options.disabled</code></td>

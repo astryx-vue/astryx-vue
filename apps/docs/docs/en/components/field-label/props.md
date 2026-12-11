@@ -12,7 +12,7 @@ footer: false
 <tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>Label text. Required.</td></tr>
 <tr><td><code>inputId</code></td><td><code>string</code></td><td>—</td><td><code>id</code> of the control this label belongs to. Becomes the <code>for</code> attribute, and the base for the generated label and description ids. Required.</td></tr>
 <tr><td><code>labelId</code></td><td><code>string</code></td><td><code>`${inputId}-label`</code></td><td><code>id</code> put on the label element itself. Point the control's <code>aria-labelledby</code> at it when the label is not a real <code>label</code>.</td></tr>
-<tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>Supporting line under the label. Clicking it focuses the control, unless the label is a group label or disabled.</td></tr>
+<tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>Supporting line under the label. Clicking it focuses the control, unless the label is a group label or disabled. Use the <code>description</code> slot for a link or button.</td></tr>
 <tr><td><code>descriptionId</code></td><td><code>string</code></td><td><code>`${inputId}-description`</code></td><td><code>id</code> put on the description. Reference it from the control's <code>aria-describedby</code>.</td></tr>
 <tr><td><code>isGroupLabel</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Renders the label as a <code>span</code> with no <code>for</code>, for a group of controls instead of a single input.</td></tr>
 <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Hides the label visually. It stays in the accessibility tree.</td></tr>
@@ -29,6 +29,7 @@ footer: false
 ## Slots
 
 - `labelIcon`: icon before the label text. Same place as the `labelIcon` prop, and the slot wins when both are passed.
+- `description`: rich description that can hold a link or button. The slot wins over the `description` prop. A click on a link or button inside it does not focus or activate the control, and the description id and `aria-describedby` association still apply.
 
 ## Exposed
 

@@ -29637,7 +29637,7 @@
           },
           {
             "heading": "Slots",
-            "text": "Field requires a default slot receiving the following properties:\n\n```ts\ninterface FieldSlotProps {\n  inputId: string\n  labelId: string\n  descriptionId?: string\n  statusId?: string\n  describedBy?: string\n}\n```\n\n- `Field` and `FieldLabel` provide a `labelIcon` slot.\n- The `labelIcon` slot overrides the matching prop.\n- The icon is decorative.\n- `FieldStatus` has no slots. Pass its text through `message`."
+            "text": "Field requires a default slot receiving the following properties:\n\n```ts\ninterface FieldSlotProps {\n  inputId: string\n  labelId: string\n  descriptionId?: string\n  statusId?: string\n  describedBy?: string\n}\n```\n\n- `Field` and `FieldLabel` provide a `labelIcon` slot.\n- The `labelIcon` slot overrides the matching prop.\n- `Field` and `FieldLabel` provide a `description` slot for a description with a link or button. It overrides the `description` prop. With only the slot, `descriptionId` and `describedBy` are still generated. A click on a link or button in it does not focus or activate the control.\n- The icon is decorative.\n- `FieldStatus` has no slots. Pass its text through `message`."
           },
           {
             "heading": "Status messages",
@@ -29687,7 +29687,7 @@
           },
           {
             "heading": "插槽",
-            "text": "Field 的 default 为必需插槽，接收以下参数：\n\n```ts\ninterface FieldSlotProps {\n  inputId: string\n  labelId: string\n  descriptionId?: string\n  statusId?: string\n  describedBy?: string\n}\n```\n\n- `Field` 和 `FieldLabel` 提供 `labelIcon` 插槽。\n- `labelIcon` 插槽覆盖同名属性。\n- 图标只作装饰用途。\n- `FieldStatus` 不提供插槽。文字通过 `message` 传入。"
+            "text": "Field 的 default 为必需插槽，接收以下参数：\n\n```ts\ninterface FieldSlotProps {\n  inputId: string\n  labelId: string\n  descriptionId?: string\n  statusId?: string\n  describedBy?: string\n}\n```\n\n- `Field` 和 `FieldLabel` 提供 `labelIcon` 插槽。\n- `labelIcon` 插槽覆盖同名属性。\n- `Field` 和 `FieldLabel` 提供 `description` 插槽，用来放带链接、按钮的说明，优先于 `description` 属性。只写插槽时 `descriptionId` 和 `describedBy` 照样生成。点说明里的链接、按钮不会让控件聚焦或被激活。\n- 图标只作装饰用途。\n- `FieldStatus` 不提供插槽。文字通过 `message` 传入。"
           },
           {
             "heading": "状态消息",
@@ -29846,8 +29846,8 @@
         "zh": "单独拿出来用的标签，带可选、必填标记，也能挂一个提示。"
       },
       "usage": {
-        "en": "Standalone label component with optional/required indicators and tooltip support.\n\n`FieldLabel` is the label half of `Field`. Use it directly when the control it names does not render a label of its own: a custom widget, a group of inputs, or a wrapper built outside this library. `label` and `input-id` are both required; the id is what makes the label point at the control.\n\n```vue\n<script setup lang=\"ts\">\nimport { FieldLabel } from '@astryx-vue/core/Field'\nimport { ref } from 'vue'\n\nconst email = ref('')\n</script>\n\n<template>\n  <div>\n    <FieldLabel label=\"Email address\" input-id=\"email-input\" is-required />\n    <input id=\"email-input\" v-model=\"email\" type=\"email\">\n  </div>\n</template>\n```\n\n`isRequired` and `isOptional` print the \"Required\" or \"Optional\" marker next to the label. Inside a `FormLayout` with a `defaultOptionality`, only the exception gets marked, so a required-by-default form does not need the marker on every field. `description` adds a supporting line under the label that also focuses the control when it is clicked. `labelIcon` puts a small glyph before the label text, and `labelTooltip` adds an info button whose text a screen reader can reach.\n\nSet `isGroupLabel` when the labelled thing is a group of controls rather than one input. The label then renders as a `span` instead of a `label`, so a click on it does not get handed to whichever control happens to sit first.\n\n```ts\nimport { FieldLabel } from '@astryx-vue/core/Field'\n```",
-        "zh": "单独拿出来用的标签，带可选、必填标记，也能挂一个提示。\n\n`FieldLabel` 就是 `Field` 里管标签的那一半。被标注的东西自己不带标签时就直接用它：自己写的控件、一组输入框，或者库外面包的一层。`label` 和 `input-id` 都是必填，靠这个 id 标签才知道自己指向哪个控件。\n\n```vue\n<script setup lang=\"ts\">\nimport { FieldLabel } from '@astryx-vue/core/Field'\nimport { ref } from 'vue'\n\nconst email = ref('')\n</script>\n\n<template>\n  <div>\n    <FieldLabel label=\"邮箱地址\" input-id=\"email-input\" is-required />\n    <input id=\"email-input\" v-model=\"email\" type=\"email\">\n  </div>\n</template>\n```\n\n`isRequired` 和 `isOptional` 会在标签后面写上「必填」或「可选」。放在带 `defaultOptionality` 的 `FormLayout` 里时只标少数派，所以默认必填的表单不用每个字段都写一遍。`description` 在标签下面加一行说明，点这行说明也会把焦点给到控件。`labelIcon` 在标签文字前面加一个小图标，`labelTooltip` 加一个提示按钮，里面的文字读屏也能读到。\n\n被标注的是一组控件、不是一个输入框时，加 `isGroupLabel`。标签这时渲染成 `span` 而不是 `label`，点在标签上就不会莫名其妙地交给第一个控件。\n\n```ts\nimport { FieldLabel } from '@astryx-vue/core/Field'\n```"
+        "en": "Standalone label component with optional/required indicators and tooltip support.\n\n`FieldLabel` is the label half of `Field`. Use it directly when the control it names does not render a label of its own: a custom widget, a group of inputs, or a wrapper built outside this library. `label` and `input-id` are both required; the id is what makes the label point at the control.\n\n```vue\n<script setup lang=\"ts\">\nimport { FieldLabel } from '@astryx-vue/core/Field'\nimport { ref } from 'vue'\n\nconst email = ref('')\n</script>\n\n<template>\n  <div>\n    <FieldLabel label=\"Email address\" input-id=\"email-input\" is-required />\n    <input id=\"email-input\" v-model=\"email\" type=\"email\">\n  </div>\n</template>\n```\n\n`isRequired` and `isOptional` print the \"Required\" or \"Optional\" marker next to the label. Inside a `FormLayout` with a `defaultOptionality`, only the exception gets marked, so a required-by-default form does not need the marker on every field. `description` adds a supporting line under the label that also focuses the control when it is clicked. For a description with a link or button in it, use the `description` slot: a click on the link or button stays with it and does not focus or toggle the control, while a click on the plain text still reaches the control. `labelIcon` puts a small glyph before the label text, and `labelTooltip` adds an info button whose text a screen reader can reach.\n\nSet `isGroupLabel` when the labelled thing is a group of controls rather than one input. The label then renders as a `span` instead of a `label`, so a click on it does not get handed to whichever control happens to sit first.\n\n```ts\nimport { FieldLabel } from '@astryx-vue/core/Field'\n```",
+        "zh": "单独拿出来用的标签，带可选、必填标记，也能挂一个提示。\n\n`FieldLabel` 就是 `Field` 里管标签的那一半。被标注的东西自己不带标签时就直接用它：自己写的控件、一组输入框，或者库外面包的一层。`label` 和 `input-id` 都是必填，靠这个 id 标签才知道自己指向哪个控件。\n\n```vue\n<script setup lang=\"ts\">\nimport { FieldLabel } from '@astryx-vue/core/Field'\nimport { ref } from 'vue'\n\nconst email = ref('')\n</script>\n\n<template>\n  <div>\n    <FieldLabel label=\"邮箱地址\" input-id=\"email-input\" is-required />\n    <input id=\"email-input\" v-model=\"email\" type=\"email\">\n  </div>\n</template>\n```\n\n`isRequired` 和 `isOptional` 会在标签后面写上「必填」或「可选」。放在带 `defaultOptionality` 的 `FormLayout` 里时只标少数派，所以默认必填的表单不用每个字段都写一遍。`description` 在标签下面加一行说明，点这行说明也会把焦点给到控件。说明里要放链接、按钮时改用 `description` 插槽：点链接或按钮只触发它们自己，不会让控件聚焦或被勾选；点说明里的普通文字仍然交给控件。`labelIcon` 在标签文字前面加一个小图标，`labelTooltip` 加一个提示按钮，里面的文字读屏也能读到。\n\n被标注的是一组控件、不是一个输入框时，加 `isGroupLabel`。标签这时渲染成 `span` 而不是 `label`，点在标签上就不会莫名其妙地交给第一个控件。\n\n```ts\nimport { FieldLabel } from '@astryx-vue/core/Field'\n```"
       },
       "practices": {
         "en": [],
@@ -29971,7 +29971,7 @@
                 "name": "`description`",
                 "type": "`string`",
                 "default": "—",
-                "description": "标签下面那行说明。点它会聚焦控件，除非是分组标签或者已经禁用。"
+                "description": "标签下面那行说明。点它会聚焦控件，除非是分组标签或者已经禁用。要放链接、按钮时用 `description` 插槽。"
               },
               {
                 "name": "`descriptionId`",
@@ -30049,7 +30049,7 @@
         "en": [
           {
             "heading": "Slots",
-            "text": "- `labelIcon`: icon before the label text. Same place as the `labelIcon` prop, and the slot wins when both are passed."
+            "text": "- `labelIcon`: icon before the label text. Same place as the `labelIcon` prop, and the slot wins when both are passed.\n- `description`: rich description that can hold a link or button. The slot wins over the `description` prop. A click on a link or button inside it does not focus or activate the control, and the description id and `aria-describedby` association still apply."
           },
           {
             "heading": "Exposed",
@@ -30059,7 +30059,7 @@
         "zh": [
           {
             "heading": "插槽",
-            "text": "- `labelIcon`：标签文字前面的图标，位置和 `labelIcon` 属性一样，两个都写时用插槽。"
+            "text": "- `labelIcon`：标签文字前面的图标，位置和 `labelIcon` 属性一样，两个都写时用插槽。\n- `description`：富内容说明，可以放链接、按钮。两个都写时用插槽。点在里面的链接、按钮上不会让控件聚焦或被激活，说明 id 和 `aria-describedby` 关联照常生效。"
           },
           {
             "heading": "暴露",
@@ -30078,6 +30078,17 @@
             "zh": "单独使用的标签，带必填、可选标记和一行说明。被标注的控件自己不带标签时用它。"
           },
           "code": "<script setup lang=\"ts\">\nimport { FieldLabel } from '@astryx-vue/core/Field'\nimport { VStack } from '@astryx-vue/core/Stack'\n</script>\n\n<template>\n  <VStack :gap=\"4\" style=\"width: min(100%, 20rem)\">\n    <FieldLabel label=\"Email address\" input-id=\"email-input\" is-required />\n    <FieldLabel\n      label=\"Phone number\"\n      input-id=\"phone-input\"\n      is-optional\n      description=\"Include country code for international numbers\"\n    />\n    <FieldLabel\n      label=\"API key\"\n      input-id=\"api-input\"\n      label-tooltip=\"Your API key can be found in the developer settings\"\n    >\n      <template #labelIcon>\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n          <rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\" />\n          <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />\n        </svg>\n      </template>\n    </FieldLabel>\n    <FieldLabel label=\"Disabled field\" input-id=\"disabled-input\" is-disabled />\n  </VStack>\n</template>"
+        },
+        {
+          "title": {
+            "en": "Description with a link",
+            "zh": "带链接的说明"
+          },
+          "description": {
+            "en": "Use the description slot to put a link in the description. A click on the link only follows it; a click on the other text still focuses the control.",
+            "zh": "用 description 插槽在说明里放链接。点链接只打开链接，点其余文字仍会聚焦控件。"
+          },
+          "code": "<script setup lang=\"ts\">\nimport { FieldLabel } from '@astryx-vue/core/Field'\nimport { Link } from '@astryx-vue/core/Link'\n</script>\n\n<template>\n  <FieldLabel label=\"Webhook URL\" input-id=\"webhook-input\">\n    <template #description>\n      Must use HTTPS. <Link href=\"#webhook-guide\">\n        Read the setup guide\n      </Link>\n    </template>\n  </FieldLabel>\n</template>"
         }
       ],
       "anatomy": {
@@ -75394,9 +75405,9 @@
               },
               {
                 "name": "`options.inputRef`",
-                "type": "`Ref<HTMLElement | null>`",
+                "type": "`MaybeRefOrGetter<HTMLElement | null>`",
                 "default": "—",
-                "description": "Ref to the inner input, textarea, or other focusable control. Required."
+                "description": "Ref to the inner input, textarea, or other focusable control, or a getter when the control can only be found by id. Required."
               },
               {
                 "name": "`options.disabled`",
@@ -75440,9 +75451,9 @@
               },
               {
                 "name": "`options.inputRef`",
-                "type": "`Ref<HTMLElement | null>`",
+                "type": "`MaybeRefOrGetter<HTMLElement | null>`",
                 "default": "—",
-                "description": "必填。里面那个输入框、文本域或别的可聚焦控件的 ref。"
+                "description": "必填。里面那个输入框、文本域或别的可聚焦控件的 ref；控件只能按 id 找到时也可以传一个取值函数。"
               },
               {
                 "name": "`options.disabled`",

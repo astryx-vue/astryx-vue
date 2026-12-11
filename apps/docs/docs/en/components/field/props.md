@@ -86,6 +86,7 @@ interface FieldSlotProps {
 
 - `Field` and `FieldLabel` provide a `labelIcon` slot.
 - The `labelIcon` slot overrides the matching prop.
+- `Field` and `FieldLabel` provide a `description` slot for a description with a link or button. It overrides the `description` prop. With only the slot, `descriptionId` and `describedBy` are still generated. A click on a link or button in it does not focus or activate the control.
 - The icon is decorative.
 - `FieldStatus` has no slots. Pass its text through `message`.
 

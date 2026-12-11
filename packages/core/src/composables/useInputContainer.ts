@@ -22,8 +22,8 @@ const TEXT_LIKE_INPUT_TYPES = new Set([
 export interface UseInputContainerOptions {
   /** 外层容器，也就是要变成可点的那一圈。 */
   containerRef: Ref<HTMLElement | null>
-  /** 容器里真正的输入框或文本域。 */
-  inputRef: Ref<HTMLElement | null>
+  /** 容器里真正的输入框或文本域；控件不在组件自己手里时（比如只知道 id）可以传取值函数。 */
+  inputRef: MaybeRefOrGetter<HTMLElement | null>
   /**
    * 输入框停用时不接管点击。
    * @default false
@@ -54,7 +54,7 @@ function isTextLike(element: HTMLElement): boolean {
  */
 export function useInputContainer(options: UseInputContainerOptions): InputContainerHandlers {
   function focusInput(): void {
-    const input = options.inputRef.value
+    const input = toValue(options.inputRef)
     if (input == null)
       return
     if (isTextLike(input))

@@ -12,7 +12,7 @@ footer: false
 <tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>标签文字。必填。</td></tr>
 <tr><td><code>inputId</code></td><td><code>string</code></td><td>—</td><td>这个标签对应的控件 <code>id</code>。会变成 <code>for</code> 属性，也是生成标签 id 和说明 id 的基础。必填。</td></tr>
 <tr><td><code>labelId</code></td><td><code>string</code></td><td><code>`${inputId}-label`</code></td><td>放在标签元素本身的 <code>id</code>。控件不是真正的 <code>label</code> 时，用控件的 <code>aria-labelledby</code> 指向它。</td></tr>
-<tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>标签下面那行说明。点它会聚焦控件，除非是分组标签或者已经禁用。</td></tr>
+<tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>标签下面那行说明。点它会聚焦控件，除非是分组标签或者已经禁用。要放链接、按钮时用 <code>description</code> 插槽。</td></tr>
 <tr><td><code>descriptionId</code></td><td><code>string</code></td><td><code>`${inputId}-description`</code></td><td>放在说明上的 <code>id</code>。用控件的 <code>aria-describedby</code> 指向它。</td></tr>
 <tr><td><code>isGroupLabel</code></td><td><code>boolean</code></td><td><code>false</code></td><td>把标签渲染成不带 <code>for</code> 的 <code>span</code>，用于一组控件而不是单个输入框。</td></tr>
 <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签在视觉上隐藏，读屏仍然能读到。</td></tr>
@@ -29,6 +29,7 @@ footer: false
 ## 插槽
 
 - `labelIcon`：标签文字前面的图标，位置和 `labelIcon` 属性一样，两个都写时用插槽。
+- `description`：富内容说明，可以放链接、按钮。两个都写时用插槽。点在里面的链接、按钮上不会让控件聚焦或被激活，说明 id 和 `aria-describedby` 关联照常生效。
 
 ## 暴露
 
