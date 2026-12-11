@@ -119,6 +119,7 @@ describe('planReducedMotion', () => {
       to: 1,
       ms: MS / 2,
       isBorrowed: false,
+      named: true,
     })
   })
 
@@ -135,6 +136,7 @@ describe('planReducedMotion', () => {
       to: 0.5,
       ms: MS / 2,
       isBorrowed: false,
+      named: true,
     })
   })
 
@@ -156,6 +158,7 @@ describe('planReducedMotion', () => {
       to: 0.6,
       ms: MS / 2,
       isBorrowed: true,
+      named: false,
     })
   })
 
@@ -185,6 +188,7 @@ describe('planReducedMotion', () => {
       to: 1,
       ms: MS / 2,
       isBorrowed: false,
+      named: false,
     })
   })
 

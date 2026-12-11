@@ -3,7 +3,7 @@ import type { ResolvedColorMode } from './colorMode.js'
 import type { RgbColor } from './contrast.js'
 import { onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue'
 import { compositeOver, parseColor, pickMediaMode } from './contrast.js'
-import { useTheme } from './useTheme.js'
+import { useThemeIdentity } from './useThemeIdentity.js'
 
 export type DetectedMediaMode = 'dark' | 'light' | 'off' | null
 
@@ -11,7 +11,7 @@ export type DetectedMediaMode = 'dark' | 'light' | 'off' | null
 interface MeasurementKey {
   backdrop: string
   mode: ResolvedColorMode
-  tokens: unknown
+  theme: unknown
 }
 
 /**
@@ -67,8 +67,8 @@ function paintedColors(host: HTMLElement, tokens: readonly string[]): (RgbColor 
  * media theme, its parent, and pick a surface for it.
  *
  * Measures after mount, after every update of the owning component, whenever
- * the parent's `style` or `class` changes, and whenever the theme's color mode
- * or tokens change, so a surface recolored by its own prop and a surface
+ * the parent's `style` or `class` changes, and whenever the color mode
+ * or theme change, so a surface recolored by its own prop and a surface
  * repainted by a theme switch are both picked up without the media theme
  * re-rendering. The probe is only appended when the painted backdrop or the
  * theme moved. `null` until the surface can be read.
@@ -78,7 +78,9 @@ export function useAutoMediaMode(
   enabled: ComputedRef<boolean>,
 ): Ref<DetectedMediaMode> {
   const detected = ref<DetectedMediaMode>(null)
-  const { mode, tokens } = useTheme()
+  // 画出来的颜色只随背景、主题和深浅模式变化，所以按这三样决定要不要重测，
+  // 不去解析整套 token。
+  const { theme, mode } = useThemeIdentity()
   let lastKey: MeasurementKey | null = null
 
   function measure(): void {
@@ -93,13 +95,13 @@ export function useAutoMediaMode(
     const key: MeasurementKey = {
       backdrop: `${backdrop.r},${backdrop.g},${backdrop.b}`,
       mode: mode.value,
-      tokens: tokens.value,
+      theme: theme.value,
     }
     if (
       lastKey !== null
       && key.backdrop === lastKey.backdrop
       && key.mode === lastKey.mode
-      && key.tokens === lastKey.tokens
+      && key.theme === lastKey.theme
       && detected.value !== null
     ) {
       return
@@ -144,7 +146,7 @@ export function useAutoMediaMode(
   // A color mode switch repaints the ambient text and the `on-*` colors
   // through `light-dark()`, which only the DOM knows. Measure after the new
   // inline styles land, so the read sees the new mode.
-  watch([mode, tokens], measure, { flush: 'post' })
+  watch([mode, theme], measure, { flush: 'post' })
 
   return detected
 }

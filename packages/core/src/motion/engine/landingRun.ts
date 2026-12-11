@@ -44,13 +44,13 @@ export function installLandingRun(engine: MotionEngine): void {
     const appears = landing.fadeIn != null && late >= landing.fadeIn.ms
     if (landing.fadeIn != null && !appears) {
       const ms = landing.fadeIn.ms - late
-      segments.set(
-        'opacity',
-        engine.fadeSegment(landing.owner, time, [
+      segments.set('opacity', {
+        ...engine.fadeSegment(landing.owner, time, [
           { at: 0, value: engine.valueAt('opacity', time) },
           { at: ms, value: landing.fadeIn.to },
         ]),
-      )
+        returnsToRest: landing.fadeIn.named !== true,
+      })
       changed.push('opacity')
       end = time + ms
     }
@@ -172,6 +172,7 @@ export function installLandingRun(engine: MotionEngine): void {
     role?: 'entrance' | 'exit',
   ): ReducedPlan => {
     const heading = engine.opacityHeading()
+    const headsForCall = engine.opacityHeadsForCall(time)
     // An entrance or an exit by role drives the opacity as a named one does.
     engine.takeOverLandings(properties, targets.opacity != null || role != null)
     if (targets.opacity != null) {
@@ -195,7 +196,12 @@ export function installLandingRun(engine: MotionEngine): void {
     return {
       next,
       holds: plan.holds,
-      landing: plan.landing,
+      // A dip back to the opacity a running call heads for keeps it, as a
+      // dip back to the call's own opacity does.
+      landing:
+        headsForCall && plan.landing?.fadeIn != null
+          ? { ...plan.landing, fadeIn: { ...plan.landing.fadeIn, named: true } }
+          : plan.landing,
       borrowed: plan.borrowed,
       joins: plan.joins,
     }

@@ -181,6 +181,7 @@ export function installSegments(engine: MotionEngine): void {
       jumps,
       owner,
       isFade: true,
+      fadeStops: stops,
     }
   }
 }

@@ -162,6 +162,7 @@ export interface MotionEngine {
   adoptLandings: (plan: NonNullable<ReducedPlan['landing']>, properties: ReadonlyArray<MotionProperty>) => { carried: HandleState[], owners: Map<MotionProperty, HandleState> }
   joinWaitingDip: (owner: HandleState) => void
   opacityHeading: () => number
+  opacityHeadsForCall: (time: number) => boolean
   endLanding: (landing: Landing) => void
   fadeHeldFor: (landing: Landing) => number
   landWhenFaded: (landing: Landing) => void

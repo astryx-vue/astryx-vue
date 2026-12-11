@@ -121,6 +121,22 @@ export function installLandings(engine: MotionEngine): void {
     return to
   }
 
+  /**
+   * Whether opacity heads for a call's own target (a running animation's end,
+   * or a waiting dip back to one), not for the opacity the element rests at.
+   * An animation that has ended heads nowhere: its value is the rest.
+   */
+  engine.opacityHeadsForCall = (time: number): boolean => {
+    let named: boolean | undefined
+    for (const landing of landings) {
+      if (landing.fadeIn != null || landing.restore != null) {
+        named = landing.fadeIn?.named === true
+      }
+    }
+    const segment = engine.segmentAt('opacity', time)
+    return named ?? (segment != null && segment.returnsToRest !== true)
+  }
+
   engine.endLanding = (landing: Landing) => {
     if (landing.timer != null) {
       clearTimeout(landing.timer)

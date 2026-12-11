@@ -5,7 +5,7 @@
     {
       "name": "@astryx-vue/core",
       "directory": "packages/core",
-      "version": "0.52.0",
+      "version": "0.52.1",
       "description": "Vue 3 components for the unofficial astryx-vue port of Astryx. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -29,7 +29,7 @@
     {
       "name": "@astryx-vue/richtext",
       "directory": "packages/richtext",
-      "version": "0.52.0",
+      "version": "0.52.1",
       "description": "Astryx rich text for Vue — Lexical nodes and lossless Markdown import/export. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -37,7 +37,7 @@
     {
       "name": "@astryx-vue/themes",
       "directory": "packages/themes",
-      "version": "0.52.0",
+      "version": "0.52.1",
       "description": "CSS themes for the unofficial astryx-vue port of Astryx. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -72541,8 +72541,8 @@
         "zh": "可复用的组合式函数，封装了折叠面板的状态机。支持三种模式：组管理（在 `CollapsibleGroup` 里）、受控（`isOpen` + `onOpenChange`）、不受控（用 `defaultIsOpen` 自己管）。`Collapsible` 组件内部也用它。"
       },
       "usage": {
-        "en": "Reusable hook that encapsulates the collapsible state machine. Supports three modes: group-controlled (inside `CollapsibleGroup`), controlled (`isOpen` + `onOpenChange`), and uncontrolled (self-managed with `defaultIsOpen`). Used internally by `Collapsible`.\n\n```ts\nimport { useCollapsible } from '@astryx-vue/core/Collapsible'\n```\n\nCall it in `setup()` and read `isOpen` / `isEnabled`, or bind `isOpen` to `v-show`. The hook only owns state; the trigger markup stays yours.\n\n```vue\n<script setup lang=\"ts\">\nimport { useCollapsible } from '@astryx-vue/core/Collapsible'\n\nconst { isOpen, toggle } = useCollapsible({ isCollapsible: true })\n</script>\n\n<template>\n  <button type=\"button\" :aria-expanded=\"isOpen\" @click=\"toggle\">\n    Details\n  </button>\n  <div v-show=\"isOpen\">\n    Hidden while collapsed.\n  </div>\n</template>\n```\n\nPass an object to `isCollapsible` for controlled state. `isOpen` is the model ref, usually `v-model:isOpen`:\n\n```ts\nconst isOpen = ref<boolean | undefined>(false)\nconst collapsible = useCollapsible({\n  isCollapsible: { isOpen, onOpenChange: (next) => { isOpen.value = next } },\n})\n```",
-        "zh": "可复用的组合式函数，封装了折叠面板的状态机。支持三种模式：组管理（在 `CollapsibleGroup` 里）、受控（`isOpen` + `onOpenChange`）、不受控（用 `defaultIsOpen` 自己管）。`Collapsible` 组件内部也用它。\n\n```ts\nimport { useCollapsible } from '@astryx-vue/core/Collapsible'\n```\n\n在 `setup()` 里调用，读 `isOpen` / `isEnabled`，或者把 `isOpen` 绑到 `v-show`。hook 只管状态，触发器长什么样由你决定。\n\n```vue\n<script setup lang=\"ts\">\nimport { useCollapsible } from '@astryx-vue/core/Collapsible'\n\nconst { isOpen, toggle } = useCollapsible({ isCollapsible: true })\n</script>\n\n<template>\n  <button type=\"button\" :aria-expanded=\"isOpen\" @click=\"toggle\">\n    Details\n  </button>\n  <div v-show=\"isOpen\">\n    Hidden while collapsed.\n  </div>\n</template>\n```\n\n要做受控，就给 `isCollapsible` 传一个对象。`isOpen` 就是那个 model ref，平时是 `v-model:isOpen`：\n\n```ts\nconst isOpen = ref<boolean | undefined>(false)\nconst collapsible = useCollapsible({\n  isCollapsible: { isOpen, onOpenChange: (next) => { isOpen.value = next } },\n})\n```"
+        "en": "Reusable hook that encapsulates the collapsible state machine. Supports three modes: group-controlled (inside `CollapsibleGroup`), controlled (`isOpen` + `onOpenChange`), and uncontrolled (self-managed with `defaultIsOpen`). Used internally by `Collapsible`.\n\n```ts\nimport { useCollapsible } from '@astryx-vue/core/Collapsible'\n```\n\nCall it in `setup()` and read `isOpen` / `isEnabled`, or bind `isOpen` to `v-show`. The hook only owns state; the trigger markup stays yours.\n\n```vue\n<script setup lang=\"ts\">\nimport { useCollapsible } from '@astryx-vue/core/Collapsible'\n\nconst { isOpen, triggerProps, regionProps } = useCollapsible({ isCollapsible: true })\n</script>\n\n<template>\n  <button type=\"button\" v-bind=\"triggerProps\">\n    Details\n  </button>\n  <div v-show=\"isOpen\" v-bind=\"regionProps\">\n    Hidden while collapsed.\n  </div>\n</template>\n```\n\nCall it inside a component's `setup`: `regionProps.id` comes from Vue's `useId()`, so server rendering and the client agree. An id made outside `setup` does not match between server and client.\n\n`triggerProps` carries the click, `aria-expanded` and `aria-controls`; `regionProps` carries the `id` the button points at. The button can sit anywhere on the page, and the region can be an inline area or a `Drawer`: pass `setIsOpen` to the drawer's `openChange` so its own close control closes it.\n\nPass an object to `isCollapsible` for controlled state. `isOpen` is the model ref, usually `v-model:isOpen`:\n\n```ts\nconst isOpen = ref<boolean | undefined>(false)\nconst collapsible = useCollapsible({\n  isCollapsible: { isOpen, onOpenChange: (next) => { isOpen.value = next } },\n})\n```",
+        "zh": "可复用的组合式函数，封装了折叠面板的状态机。支持三种模式：组管理（在 `CollapsibleGroup` 里）、受控（`isOpen` + `onOpenChange`）、不受控（用 `defaultIsOpen` 自己管）。`Collapsible` 组件内部也用它。\n\n```ts\nimport { useCollapsible } from '@astryx-vue/core/Collapsible'\n```\n\n在 `setup()` 里调用，读 `isOpen` / `isEnabled`，或者把 `isOpen` 绑到 `v-show`。hook 只管状态，触发器长什么样由你决定。\n\n```vue\n<script setup lang=\"ts\">\nimport { useCollapsible } from '@astryx-vue/core/Collapsible'\n\nconst { isOpen, triggerProps, regionProps } = useCollapsible({ isCollapsible: true })\n</script>\n\n<template>\n  <button type=\"button\" v-bind=\"triggerProps\">\n    Details\n  </button>\n  <div v-show=\"isOpen\" v-bind=\"regionProps\">\n    Hidden while collapsed.\n  </div>\n</template>\n```\n\n请在组件的 `setup` 里调用：`regionProps.id` 由 Vue 的 `useId()` 生成，服务端渲染和客户端对得上；在 `setup` 之外调用拿到的 id 在服务端渲染时对不上。\n\n`triggerProps` 带上点击、`aria-expanded` 和 `aria-controls`，`regionProps` 带上按钮指向的 `id`。按钮可以放在页面任何地方，被开合的区域可以是页内一块内容，也可以是 `Drawer`：把 `setIsOpen` 交给抽屉的 `openChange`，抽屉自带的关闭控件就能把它关上。\n\n要做受控，就给 `isCollapsible` 传一个对象。`isOpen` 就是那个 model ref，平时是 `v-model:isOpen`：\n\n```ts\nconst isOpen = ref<boolean | undefined>(false)\nconst collapsible = useCollapsible({\n  isCollapsible: { isOpen, onOpenChange: (next) => { isOpen.value = next } },\n})\n```"
       },
       "practices": {
         "en": [
@@ -72553,6 +72553,14 @@
           {
             "guidance": "Do",
             "text": "For accordion behavior, wrap items in `CollapsibleGroup` and pass unique `value` props."
+          },
+          {
+            "guidance": "Do",
+            "text": "When a button elsewhere on the page opens an inline area or a side panel, bind `triggerProps` on the button and `regionProps` on the area, so a screen reader hears whether the area is open."
+          },
+          {
+            "guidance": "Don't",
+            "text": "Write `aria-expanded` or `aria-controls` by hand on a button that `useCollapsible` drives; `triggerProps` already carries both."
           },
           {
             "guidance": "Don't",
@@ -72630,6 +72638,21 @@
                 "name": "`toggle`",
                 "description": "`toggle`",
                 "type": "`() => void`"
+              },
+              {
+                "name": "`setIsOpen`",
+                "description": "`setIsOpen`",
+                "type": "`(next: boolean) => void`"
+              },
+              {
+                "name": "`triggerProps`",
+                "description": "`triggerProps`",
+                "type": "`ComputedRef<{ onClick?: () => void, 'aria-expanded'?: boolean, 'aria-controls': string }>`"
+              },
+              {
+                "name": "`regionProps`",
+                "description": "`regionProps`",
+                "type": "`{ readonly id: string }`"
               }
             ]
           }
@@ -72701,6 +72724,21 @@
                 "name": "`toggle`",
                 "description": "`toggle`",
                 "type": "`() => void`"
+              },
+              {
+                "name": "`setIsOpen`",
+                "description": "`setIsOpen`",
+                "type": "`(next: boolean) => void`"
+              },
+              {
+                "name": "`triggerProps`",
+                "description": "`triggerProps`",
+                "type": "`ComputedRef<{ onClick?: () => void, 'aria-expanded'?: boolean, 'aria-controls': string }>`"
+              },
+              {
+                "name": "`regionProps`",
+                "description": "`regionProps`",
+                "type": "`{ readonly id: string }`"
               }
             ]
           }
@@ -72719,7 +72757,7 @@
         "zh": [
           {
             "heading": "建议",
-            "text": "- Do: 要自己搭折叠组件、又想要 Astryx 的折叠行为时，直接用这个 hook，不必套 `Collapsible` 外壳。\n- Do: 要做手风琴，就把各项放进 `CollapsibleGroup`，并给每项一个唯一的 `value`。\n- Don't: 不要指望在 `value` 绑定了组的那一项上，本地的 `isOpen`、`defaultIsOpen`、`onOpenChange` 还会生效；那份状态和通知路径归组所有。\n- Don't: `useCollapsible` 已经给了开合状态，就不要再自己写一套；组内的协调它已经处理好了。"
+            "text": "- Do: 要自己搭折叠组件、又想要 Astryx 的折叠行为时，直接用这个 hook，不必套 `Collapsible` 外壳。\n- Do: 要做手风琴，就把各项放进 `CollapsibleGroup`，并给每项一个唯一的 `value`。\n- Do: 页面别处的按钮要开合一块页内区域或侧边面板时，把 `triggerProps` 绑到按钮上、`regionProps` 绑到区域上，读屏软件就能听到区域是否展开。\n- Don't: 不要在由 `useCollapsible` 驱动的按钮上手写 `aria-expanded` 或 `aria-controls`；`triggerProps` 已经带了这两个属性。\n- Don't: 不要指望在 `value` 绑定了组的那一项上，本地的 `isOpen`、`defaultIsOpen`、`onOpenChange` 还会生效；那份状态和通知路径归组所有。\n- Don't: `useCollapsible` 已经给了开合状态，就不要再自己写一套；组内的协调它已经处理好了。"
           }
         ]
       },
@@ -72733,7 +72771,18 @@
             "en": "Custom disclosure UI built directly with useCollapsible for headless open/close state.",
             "zh": "用 useCollapsible 直接搭自定义折叠界面，开关状态完全由 hook 提供。"
           },
-          "code": "<script setup lang=\"ts\">\nimport { useCollapsible } from '@astryx-vue/core/Collapsible'\n\nconst { isOpen, isEnabled, toggle } = useCollapsible({ isCollapsible: true })\n</script>\n\n<template>\n  <div class=\"hook-collapsible\">\n    <button\n      type=\"button\"\n      class=\"hook-collapsible__trigger\"\n      :aria-expanded=\"isOpen\"\n      aria-controls=\"use-collapsible-demo-panel\"\n      @click=\"toggle\"\n    >\n      <span>Release checklist</span>\n      <span class=\"hook-collapsible__chevron\" :data-open=\"isOpen || undefined\" aria-hidden=\"true\" />\n    </button>\n    <div v-show=\"isOpen\" id=\"use-collapsible-demo-panel\" class=\"hook-collapsible__panel\">\n      <p>Review docs, run visual checks, and confirm keyboard behavior before shipping the component update.</p>\n      <p class=\"hook-collapsible__state\">\n        isEnabled: {{ isEnabled }} · isOpen: {{ isOpen }}\n      </p>\n    </div>\n  </div>\n</template>\n\n<style scoped>\n.hook-collapsible {\n  box-sizing: border-box;\n  width: 22rem;\n  max-width: 100%;\n  border: 1px solid var(--astryx-color-border, #e5e5e5);\n  border-radius: var(--astryx-radius-container, 12px);\n  color: var(--astryx-color-text-primary, #171717);\n  font-size: 0.875rem;\n  overflow: hidden;\n}\n\n.hook-collapsible__trigger {\n  display: flex;\n  gap: 12px;\n  align-items: center;\n  justify-content: space-between;\n  box-sizing: border-box;\n  width: 100%;\n  padding: 12px 16px;\n  border: 0;\n  background: var(--astryx-color-background-surface, #fff);\n  color: inherit;\n  font: inherit;\n  font-weight: 600;\n  text-align: start;\n  cursor: pointer;\n}\n\n.hook-collapsible__chevron {\n  width: 8px;\n  height: 8px;\n  border-right: 2px solid currentcolor;\n  border-bottom: 2px solid currentcolor;\n  transform: rotate(45deg);\n  transition: transform 150ms ease;\n}\n\n.hook-collapsible__chevron[data-open] {\n  transform: rotate(225deg);\n}\n\n.hook-collapsible__panel {\n  padding: 0 16px 16px;\n  border-top: 1px solid var(--astryx-color-border, #e5e5e5);\n}\n\n.hook-collapsible__panel p {\n  margin: 12px 0 0;\n  line-height: 1.5;\n}\n\n.hook-collapsible__state {\n  color: var(--astryx-color-text-secondary, #525252);\n  font-family: var(--astryx-font-family-code, ui-monospace, monospace);\n  font-size: 0.75rem;\n}\n</style>"
+          "code": "<script setup lang=\"ts\">\nimport { useCollapsible } from '@astryx-vue/core/Collapsible'\n\nconst { isOpen, isEnabled, triggerProps, regionProps } = useCollapsible({ isCollapsible: true })\n</script>\n\n<template>\n  <div class=\"hook-collapsible\">\n    <!-- triggerProps 带上点击、aria-expanded 和 aria-controls -->\n    <button\n      type=\"button\"\n      class=\"hook-collapsible__trigger\"\n      v-bind=\"triggerProps\"\n    >\n      <span>Release checklist</span>\n      <span class=\"hook-collapsible__chevron\" :data-open=\"isOpen || undefined\" aria-hidden=\"true\" />\n    </button>\n    <div v-show=\"isOpen\" v-bind=\"regionProps\" class=\"hook-collapsible__panel\">\n      <p>Review docs, run visual checks, and confirm keyboard behavior before shipping the component update.</p>\n      <p class=\"hook-collapsible__state\">\n        isEnabled: {{ isEnabled }} · isOpen: {{ isOpen }}\n      </p>\n    </div>\n  </div>\n</template>\n\n<style scoped>\n.hook-collapsible {\n  box-sizing: border-box;\n  width: 22rem;\n  max-width: 100%;\n  border: 1px solid var(--astryx-color-border, #e5e5e5);\n  border-radius: var(--astryx-radius-container, 12px);\n  color: var(--astryx-color-text-primary, #171717);\n  font-size: 0.875rem;\n  overflow: hidden;\n}\n\n.hook-collapsible__trigger {\n  display: flex;\n  gap: 12px;\n  align-items: center;\n  justify-content: space-between;\n  box-sizing: border-box;\n  width: 100%;\n  padding: 12px 16px;\n  border: 0;\n  background: var(--astryx-color-background-surface, #fff);\n  color: inherit;\n  font: inherit;\n  font-weight: 600;\n  text-align: start;\n  cursor: pointer;\n}\n\n.hook-collapsible__chevron {\n  width: 8px;\n  height: 8px;\n  border-right: 2px solid currentcolor;\n  border-bottom: 2px solid currentcolor;\n  transform: rotate(45deg);\n  transition: transform 150ms ease;\n}\n\n.hook-collapsible__chevron[data-open] {\n  transform: rotate(225deg);\n}\n\n.hook-collapsible__panel {\n  padding: 0 16px 16px;\n  border-top: 1px solid var(--astryx-color-border, #e5e5e5);\n}\n\n.hook-collapsible__panel p {\n  margin: 12px 0 0;\n  line-height: 1.5;\n}\n\n.hook-collapsible__state {\n  color: var(--astryx-color-text-secondary, #525252);\n  font-family: var(--astryx-font-family-code, ui-monospace, monospace);\n  font-size: 0.75rem;\n}\n</style>"
+        },
+        {
+          "title": {
+            "en": "useCollapsible — Side Panel Trigger",
+            "zh": "useCollapsible — Side Panel Trigger"
+          },
+          "description": {
+            "en": "A separate button opens a side panel: useCollapsible gives the button its click and disclosure state, and the drawer the id the button points at.",
+            "zh": "页面别处的按钮打开侧边面板：useCollapsible 给按钮提供点击和开合状态，给抽屉提供按钮指向的 id。"
+          },
+          "code": "<script setup lang=\"ts\">\nimport { Button } from '@astryx-vue/core/Button'\nimport { Card } from '@astryx-vue/core/Card'\nimport { useCollapsible } from '@astryx-vue/core/Collapsible'\nimport { Drawer, DrawerHeader } from '@astryx-vue/core/Drawer'\nimport { Layout, LayoutContent } from '@astryx-vue/core/Layout'\nimport { VStack } from '@astryx-vue/core/Stack'\nimport { Switch } from '@astryx-vue/core/Switch'\nimport { Text } from '@astryx-vue/core/Text'\nimport { shallowRef } from 'vue'\n\nconst { isOpen, setIsOpen, triggerProps, regionProps } = useCollapsible({\n  isCollapsible: { defaultIsOpen: false },\n})\nconst isLateOnly = shallowRef(false)\nconst isMineOnly = shallowRef(true)\n</script>\n\n<template>\n  <Card :width=\"360\" max-width=\"100%\" :padding=\"4\">\n    <VStack :gap=\"3\">\n      <Text type=\"body\" weight=\"bold\">\n        Open orders\n      </Text>\n      <!-- triggerProps 带上点击、aria-expanded 和 aria-controls -->\n      <Button label=\"Filters\" variant=\"secondary\" v-bind=\"triggerProps\" />\n      <!-- regionProps 把按钮指向的 id 交给抽屉 -->\n      <Drawer v-bind=\"regionProps\" label=\"Filters\" :is-open=\"isOpen\" @open-change=\"setIsOpen\">\n        <Layout>\n          <template #header>\n            <DrawerHeader title=\"Filters\" @open-change=\"setIsOpen\" />\n          </template>\n          <LayoutContent>\n            <VStack :gap=\"3\">\n              <Switch v-model=\"isLateOnly\" label=\"Only late orders\" />\n              <Switch v-model=\"isMineOnly\" label=\"Only my orders\" />\n            </VStack>\n          </LayoutContent>\n        </Layout>\n      </Drawer>\n    </VStack>\n  </Card>\n</template>"
         }
       ],
       "anatomy": {
@@ -87395,8 +87444,8 @@
         "zh": "`useAnimator` 用组件库自己的弹簧和惯性来驱动一个元素。把模板 ref 交给它，拿回一个 animator："
       },
       "usage": {
-        "en": "`useAnimator` drives one element with the springs and momentum the components use. Pass it a template ref and it returns an animator:\n\n- `animate(target, options?)` springs channels to a target on the state-change spring. Without a velocity it carries on from the velocity on screen, so interrupting another animation stays smooth. Pass `velocity`, such as a drag's release velocity, to start from it.\n- `decay(velocity)` coasts from a release velocity, slowing as a scroll view's momentum does. There are no bounds; opacity stops at 0 or 1.\n- `set(values)` puts channels in place at once: the per-frame write of a drag.\n- `get()` and `getVelocity()` read every channel's value and velocity on screen.\n- `stop()` halts every channel where it is.\n\nThe channels are `x` and `y` (px), `scale` (1 is its size), `rotate` (degrees, clockwise) and `opacity` (0 to 1). Each method acts on the channels it is given and leaves the others where they are. The promises from `animate` and `decay` resolve when the channels arrive, or as soon as a later call takes any of them over.\n\n```ts\nimport { useAnimator } from '@astryx-vue/core'\n```\n\n```vue\n<script setup lang=\"ts\">\nimport { useAnimator } from '@astryx-vue/core'\nimport { useTemplateRef } from 'vue'\n\nconst card = useTemplateRef<HTMLElement>('card')\nconst animator = useAnimator(card)\n</script>\n\n<template>\n  <div ref=\"card\">\n    Card\n  </div>\n  <button type=\"button\" @click=\"animator.animate({ scale: 1.2 })\">\n    Pop\n  </button>\n</template>\n```\n\nThe animator is made once, and animating never re-renders the component. It follows the element behind the ref: a node that replaces it starts at rest, and an unmount stops running motion and drops the values. While no element is attached, every call does nothing, and `animate` and `decay` resolve at once. It touches no DOM during server rendering. `target` may also be a getter or an element.\n\nWith reduced motion, every call is planned: a move becomes a short cross-fade on a touch screen, and lands at once with a mouse. A release coast keeps its momentum. The springs follow the theme's `motion.tempo`.\n\nOutside a component, use `createAnimator(element)`. It returns the same methods plus `destroy()`, which stops every motion and lets the element go; the animator does nothing after it.\n\n```ts\nimport { createAnimator } from '@astryx-vue/core'\n\nconst animator = createAnimator(element)\nawait animator.animate({ x: 0, rotate: 0 }, { velocity: { x: -900 } })\nanimator.destroy()\n```",
-        "zh": "`useAnimator` 用组件库自己的弹簧和惯性来驱动一个元素。把模板 ref 交给它，拿回一个 animator：\n\n- `animate(target, options?)`：用「状态切换」弹簧把通道带到目标值。不传速度时，从元素此刻的速度接着走，所以打断上一次动画也很顺滑。传 `velocity`（比如拖拽松手时的速度）就从这个速度起步。\n- `decay(velocity)`：从松手速度开始惯性滑行，像滚动视图的惯性一样慢慢停下。没有边界，透明度停在 0 或 1。\n- `set(values)`：直接跳到这些值，适合拖拽时每一帧的写入。\n- `get()`、`getVelocity()`：读每个通道此刻的值和速度。\n- `stop()`：让所有通道停在当前位置。\n\n通道有五个：`x`、`y`（像素位移）、`scale`（1 是原大小）、`rotate`（角度，顺时针）、`opacity`（0 到 1）。每个方法只动传进去的通道，其余的保持原样。`animate` 和 `decay` 返回的 Promise 在到达终点时 resolve；后面的调用接管了其中任一通道时，也会立刻 resolve。\n\n```ts\nimport { useAnimator } from '@astryx-vue/core'\n```\n\n```vue\n<script setup lang=\"ts\">\nimport { useAnimator } from '@astryx-vue/core'\nimport { useTemplateRef } from 'vue'\n\nconst card = useTemplateRef<HTMLElement>('card')\nconst animator = useAnimator(card)\n</script>\n\n<template>\n  <div ref=\"card\">\n    卡片\n  </div>\n  <button type=\"button\" @click=\"animator.animate({ scale: 1.2 })\">\n    弹一下\n  </button>\n</template>\n```\n\nanimator 只创建一次，动画不会让组件重新渲染。它跟着 ref 当前指向的元素走：换成新元素时，新元素从静止状态开始；元素卸载时，正在跑的动画停下、数值清空。没有元素时每个调用都不做事，`animate` 和 `decay` 立刻 resolve。服务端渲染时不碰 DOM。`target` 也可以是 getter 或元素本身。\n\n系统开启「减弱动态效果」时，每次调用都会换成替代方案：触屏上位移变成短暂的淡出淡入，鼠标环境下直接落到终点。松手后的惯性滑行保留。弹簧的快慢跟着主题 `motion.tempo` 走。\n\n不在组件里时（比如普通脚本），用 `createAnimator(element)`。它返回同样的方法，外加 `destroy()`：停下所有动画、放开元素，之后调用都不做事。\n\n```ts\nimport { createAnimator } from '@astryx-vue/core'\n\nconst animator = createAnimator(element)\nawait animator.animate({ x: 0, rotate: 0 }, { velocity: { x: -900 } })\nanimator.destroy()\n```"
+        "en": "`useAnimator` drives one element with the springs and momentum the components use. Pass it a template ref and it returns an animator:\n\n- `animate(target, options?)` springs channels to a target on the state-change spring. Without a velocity it carries on from the velocity on screen, so interrupting another animation stays smooth. Pass `velocity`, such as a drag's release velocity, to start from it.\n- `decay(velocity)` coasts from a release velocity, slowing as a scroll view's momentum does. There are no bounds; opacity stops at 0 or 1.\n- `set(values)` puts channels in place at once: the per-frame write of a drag.\n- `shift(offsets)` moves channels by these amounts at once, as a layout change moves the element under them, and keeps their motion. A channel on a spring keeps its spring, velocity and target and goes on from the shifted value. A coast shifts whole, except opacity, which coasts on from the shifted value and still stops at 0 or 1. A channel at rest takes the amount and stays. No promise resolves.\n- `get()` and `getVelocity()` read every channel's value and velocity on screen.\n- `stop()` halts every channel where it is.\n\nThe channels are `x` and `y` (px), `scale` (1 is its size), `rotate` (degrees, clockwise) and `opacity` (0 to 1). Each method acts on the channels it is given and leaves the others where they are. The promises from `animate` and `decay` resolve when the channels arrive, or as soon as a later call takes any of them over.\n\n```ts\nimport { useAnimator } from '@astryx-vue/core'\n```\n\n```vue\n<script setup lang=\"ts\">\nimport { useAnimator } from '@astryx-vue/core'\nimport { useTemplateRef } from 'vue'\n\nconst card = useTemplateRef<HTMLElement>('card')\nconst animator = useAnimator(card)\n</script>\n\n<template>\n  <div ref=\"card\">\n    Card\n  </div>\n  <button type=\"button\" @click=\"animator.animate({ scale: 1.2 })\">\n    Pop\n  </button>\n</template>\n```\n\nThe animator is made once, and animating never re-renders the component. It follows the element behind the ref: a node that replaces it starts at rest, and an unmount stops running motion and drops the values. While no element is attached, every call does nothing, and `animate` and `decay` resolve at once. It touches no DOM during server rendering. `target` may also be a getter or an element.\n\nWith reduced motion, every call is planned: a move becomes a short cross-fade on a touch screen, and lands at once with a mouse. A release coast keeps its momentum. The springs follow the theme's `motion.tempo`.\n\nOutside a component, use `createAnimator(element)`. It returns the same methods plus `destroy()`, which stops every motion and lets the element go; the animator does nothing after it.\n\n```ts\nimport { createAnimator } from '@astryx-vue/core'\n\nconst animator = createAnimator(element)\nawait animator.animate({ x: 0, rotate: 0 }, { velocity: { x: -900 } })\nanimator.destroy()\n```",
+        "zh": "`useAnimator` 用组件库自己的弹簧和惯性来驱动一个元素。把模板 ref 交给它，拿回一个 animator：\n\n- `animate(target, options?)`：用「状态切换」弹簧把通道带到目标值。不传速度时，从元素此刻的速度接着走，所以打断上一次动画也很顺滑。传 `velocity`（比如拖拽松手时的速度）就从这个速度起步。\n- `decay(velocity)`：从松手速度开始惯性滑行，像滚动视图的惯性一样慢慢停下。没有边界，透明度停在 0 或 1。\n- `set(values)`：直接跳到这些值，适合拖拽时每一帧的写入。\n- `shift(offsets)`：把通道平移一段距离，就像布局变化把元素挪动了一下，原来的运动照常继续。正在弹簧上的通道保留弹簧、速度和目标，从平移后的位置接着走；惯性滑行整段平移（透明度例外：从平移后的值接着滑，仍停在 0 或 1）；静止的通道直接挪过去并停在那里。它不会让任何 Promise resolve。\n- `get()`、`getVelocity()`：读每个通道此刻的值和速度。\n- `stop()`：让所有通道停在当前位置。\n\n通道有五个：`x`、`y`（像素位移）、`scale`（1 是原大小）、`rotate`（角度，顺时针）、`opacity`（0 到 1）。每个方法只动传进去的通道，其余的保持原样。`animate` 和 `decay` 返回的 Promise 在到达终点时 resolve；后面的调用接管了其中任一通道时，也会立刻 resolve。\n\n```ts\nimport { useAnimator } from '@astryx-vue/core'\n```\n\n```vue\n<script setup lang=\"ts\">\nimport { useAnimator } from '@astryx-vue/core'\nimport { useTemplateRef } from 'vue'\n\nconst card = useTemplateRef<HTMLElement>('card')\nconst animator = useAnimator(card)\n</script>\n\n<template>\n  <div ref=\"card\">\n    卡片\n  </div>\n  <button type=\"button\" @click=\"animator.animate({ scale: 1.2 })\">\n    弹一下\n  </button>\n</template>\n```\n\nanimator 只创建一次，动画不会让组件重新渲染。它跟着 ref 当前指向的元素走：换成新元素时，新元素从静止状态开始；元素卸载时，正在跑的动画停下、数值清空。没有元素时每个调用都不做事，`animate` 和 `decay` 立刻 resolve。服务端渲染时不碰 DOM。`target` 也可以是 getter 或元素本身。\n\n系统开启「减弱动态效果」时，每次调用都会换成替代方案：触屏上位移变成短暂的淡出淡入，鼠标环境下直接落到终点。松手后的惯性滑行保留。弹簧的快慢跟着主题 `motion.tempo` 走。\n\n不在组件里时（比如普通脚本），用 `createAnimator(element)`。它返回同样的方法，外加 `destroy()`：停下所有动画、放开元素，之后调用都不做事。\n\n```ts\nimport { createAnimator } from '@astryx-vue/core'\n\nconst animator = createAnimator(element)\nawait animator.animate({ x: 0, rotate: 0 }, { velocity: { x: -900 } })\nanimator.destroy()\n```"
       },
       "practices": {
         "en": [
@@ -87449,6 +87498,11 @@
                 "name": "`set`",
                 "type": "`(values: AnimatorValues) => void`",
                 "description": "Puts the given channels at these values at once, ending their motion."
+              },
+              {
+                "name": "`shift`",
+                "type": "`(offsets: AnimatorValues) => void`",
+                "description": "Moves the given channels by these amounts while their motion goes on: a spring keeps its velocity and target, a coast shifts whole, and a channel at rest takes the amount."
               },
               {
                 "name": "`get`",
@@ -87517,6 +87571,11 @@
                 "name": "`set`",
                 "type": "`(values: AnimatorValues) => void`",
                 "description": "直接把给定通道放到这些值，并结束它们的动画。"
+              },
+              {
+                "name": "`shift`",
+                "type": "`(offsets: AnimatorValues) => void`",
+                "description": "把给定通道平移这些量，原有运动照常继续：弹簧保留速度和目标，惯性滑行整段平移，静止通道直接挪过去。"
               },
               {
                 "name": "`get`",

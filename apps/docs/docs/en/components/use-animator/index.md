@@ -17,6 +17,7 @@ import { useAnimatorDragCard } from '../../../../components/demos/use-animator'
 - `animate(target, options?)` springs channels to a target on the state-change spring. Without a velocity it carries on from the velocity on screen, so interrupting another animation stays smooth. Pass `velocity`, such as a drag's release velocity, to start from it.
 - `decay(velocity)` coasts from a release velocity, slowing as a scroll view's momentum does. There are no bounds; opacity stops at 0 or 1.
 - `set(values)` puts channels in place at once: the per-frame write of a drag.
+- `shift(offsets)` moves channels by these amounts at once, as a layout change moves the element under them, and keeps their motion. A channel on a spring keeps its spring, velocity and target and goes on from the shifted value. A coast shifts whole, except opacity, which coasts on from the shifted value and still stops at 0 or 1. A channel at rest takes the amount and stays. No promise resolves.
 - `get()` and `getVelocity()` read every channel's value and velocity on screen.
 - `stop()` halts every channel where it is.
 

@@ -6,7 +6,7 @@ import { createAttachableAnimator } from './internal/attachableAnimator.js'
 /**
  * 用组件库自己的动效驱动 `target` 指向的元素。`target` 可以是模板 ref、
  * getter 或元素本身。在事件处理和侦听器里调用返回值的 `animate`、`decay`、
- * `set`、`get`、`getVelocity`、`stop`。
+ * `set`、`shift`、`get`、`getVelocity`、`stop`。
  *
  * 返回值只创建一次，动画不触发组件重新渲染。animator 跟着 `target`
  * 当前指向的元素走，换成新元素时新元素从静止状态开始。作用域销毁时停下
