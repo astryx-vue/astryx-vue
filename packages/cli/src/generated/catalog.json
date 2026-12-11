@@ -54180,7 +54180,7 @@
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "禁用这一项。它仍可聚焦（`aria-disabled=\"true\"`，保留 Tab 停靠点），但会挡掉默认行为、不触发事件，除了聚焦和失焦，你写的处理函数也都不会运行。"
+                "description": "禁用这一项。它仍可聚焦（`aria-disabled=\"true\"`，保留 Tab 停靠点），但会挡掉默认行为、不触发事件，除了聚焦和失焦，你写的处理函数也都不会运行。带下级时只禁用这一行自己的链接或动作：旁边的展开按钮、收起侧栏里的浮出菜单照常能用；没有自己链接或动作的整行父项照样能点、按 Enter 或 Space 展开，读屏也不报「不可用」，下级始终能到达。"
               },
               {
                 "name": "`size`",
@@ -54192,7 +54192,7 @@
                 "name": "`collapsible`",
                 "type": "`boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean, onCollapsedChange?: (isCollapsed: boolean) => void }`",
                 "default": "—",
-                "description": "下级能不能折叠。不传时，有下级就能折；传 `false` 则一直展开。写成对象可以设初始折叠（`defaultIsCollapsed`），或者受控（`isCollapsed` 配 `onCollapsedChange`，回调参数是想要的新状态）。侧栏展开时，有 `href` 或 `click` 监听的行，点文字跳转或触发 `click`，旁边单独的箭头按钮负责展开和折叠；两者都没有时，点整行切换。"
+                "description": "下级能不能折叠。不传时，有下级就能折；传 `false` 则一直展开，之前折叠过的下级也会重新显示。写成对象可以设初始折叠（`defaultIsCollapsed`），或者受控（`isCollapsed` 配 `onCollapsedChange`，回调参数是想要的新状态）。侧栏展开时，有 `href` 或 `click` 监听的行，点文字跳转或触发 `click`，旁边单独的箭头按钮负责展开和折叠；两者都没有时，点整行切换。"
               }
             ]
           }
@@ -64201,7 +64201,7 @@
         "en": [
           {
             "heading": "Without a scrim",
-            "text": "Pass `:has-scrim=\"false\"` for a non-modal drawer: no scrim, no scroll lock, and focus is not trapped, so the page beside it stays clickable and scrolls under a finger. Focus still moves into the panel on open, and a keyboard-opened first control shows its tooltip. Escape still closes it, unless `purpose` is `required`. With no scrim to click, include a visible close button.\n\n```vue\n<Drawer :is-open=\"isOpen\" label=\"Details\" :has-scrim=\"false\" @open-change=\"isOpen = $event\">\n  <DrawerHeader title=\"Details\" has-close-button @open-change=\"isOpen = $event\" />\n  <p>The page beside it stays usable.</p>\n</Drawer>\n```\n\n<drawerNonModal />\n\nWith or without a scrim, a drawer that unmounts while open (a route change, say) returns focus to its opener, unless focus has already moved elsewhere on the page."
+            "text": "Pass `:has-scrim=\"false\"` for a non-modal drawer: no scrim, no scroll lock, and focus is not trapped, so the page beside it stays clickable and scrolls under a finger. Focus still moves into the panel on open, and a keyboard-opened first control shows its tooltip. Escape still closes it, unless `purpose` is `required`. With no scrim to click, include a visible close button.\n\n```vue\n<Drawer :is-open=\"isOpen\" label=\"Details\" :has-scrim=\"false\" @open-change=\"isOpen = $event\">\n  <DrawerHeader title=\"Details\" has-close-button @open-change=\"isOpen = $event\" />\n  <p>The page beside it stays usable.</p>\n</Drawer>\n```\n\n<drawerNonModal />\n\nWith or without a scrim, when the slide-out ends, or when a drawer unmounts while open (a route change, say), focus returns to the opener only if it is still inside the drawer or has nowhere to be. If a person or the page moved focus elsewhere during the slide-out, it stays there. A drawer inside a shadow root or a same-origin iframe reads the outer pages too: a field focused on the outer page keeps its focus when the drawer closes."
           },
           {
             "heading": "Title row",
@@ -64223,7 +64223,7 @@
         "zh": [
           {
             "heading": "不带遮罩",
-            "text": "传 `:has-scrim=\"false\"` 就是非模态抽屉：没有遮罩，不锁页面滚动，焦点也不关在面板里，旁边的页面照常能点、能用手指滚。打开时焦点照样进到面板里，键盘打开时第一个控件的提示能正常显示；Escape 照样能关（`purpose` 为 `required` 时除外）。没有遮罩可点，记得放一个看得见的关闭按钮。\n\n```vue\n<Drawer :is-open=\"isOpen\" label=\"详情\" :has-scrim=\"false\" @open-change=\"isOpen = $event\">\n  <DrawerHeader title=\"详情\" has-close-button @open-change=\"isOpen = $event\" />\n  <p>旁边的页面还能用。</p>\n</Drawer>\n```\n\n<drawerNonModal />\n\n不管带不带遮罩，抽屉开着时被卸载（比如切走路由），焦点都会还给打开它的元素；焦点已经被挪到页面别处时就不去动它。"
+            "text": "传 `:has-scrim=\"false\"` 就是非模态抽屉：没有遮罩，不锁页面滚动，焦点也不关在面板里，旁边的页面照常能点、能用手指滚。打开时焦点照样进到面板里，键盘打开时第一个控件的提示能正常显示；Escape 照样能关（`purpose` 为 `required` 时除外）。没有遮罩可点，记得放一个看得见的关闭按钮。\n\n```vue\n<Drawer :is-open=\"isOpen\" label=\"详情\" :has-scrim=\"false\" @open-change=\"isOpen = $event\">\n  <DrawerHeader title=\"详情\" has-close-button @open-change=\"isOpen = $event\" />\n  <p>旁边的页面还能用。</p>\n</Drawer>\n```\n\n<drawerNonModal />\n\n不管带不带遮罩，抽屉滑出结束、或开着时被卸载（比如切走路由），只有焦点还在抽屉里、或者已经无处可去时，才还给打开它的元素；滑出途中用户或页面把焦点挪到了别处，焦点就留在那里。抽屉放在 shadow root 或同源 iframe 里时，外层页面的焦点也一起算：在外层页面点了输入框，关上抽屉不会把焦点拉回来。"
           },
           {
             "heading": "标题行",

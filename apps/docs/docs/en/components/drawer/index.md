@@ -50,7 +50,7 @@ Pass `:has-scrim="false"` for a non-modal drawer: no scrim, no scroll lock, and 
 
 <drawerNonModal />
 
-With or without a scrim, a drawer that unmounts while open (a route change, say) returns focus to its opener, unless focus has already moved elsewhere on the page.
+With or without a scrim, when the slide-out ends, or when a drawer unmounts while open (a route change, say), focus returns to the opener only if it is still inside the drawer or has nowhere to be. If a person or the page moved focus elsewhere during the slide-out, it stays there. A drawer inside a shadow root or a same-origin iframe reads the outer pages too: a field focused on the outer page keeps its focus when the drawer closes.
 
 ## Title row
 
