@@ -11,6 +11,7 @@ import type { InputHoldEnd, InputHoldScope, OutsideScope } from './inputHoldStat
 import { registerTouchHold } from '../gestures/touchHold'
 import { parentAcrossShadow, shadowRootsOutward } from '../utils/flatTree'
 import { isDocument, isElement, isNode } from '../utils/nodeType'
+import { trackPresentation } from './inputHoldEntrance'
 import { isInNestedLayer, makeContentInert, restoreContent } from './inputHoldInert'
 import { pressHoldFor } from './inputHoldPress'
 import { addShield, openToEarlierPresses, openToMouse, removeShield } from './inputHoldShield'
@@ -25,6 +26,12 @@ export interface InputHoldOptions {
   until: InputHoldEnd
   /** 模态浮层进场用 `'viewport'`，非模态浮层进场用 `'surface'`，浮层退场用 `'layer'`。 */
   scope: InputHoldScope
+  /**
+   * 呈现时进场是谁，不是浮层自己的动画时传：进场的动画，或者播它的元素（浮层里菜单的表面）。
+   * 点名的动画播完离开元素的动画列表后，仍给得出终点。内容里的动画不算进场。
+   * @default 浮层自己
+   */
+  entrance?: Element | ReadonlyArray<Animation> | null
 }
 
 /**
@@ -116,7 +123,7 @@ function stopHolding(layer: Element): void {
 export function holdInput(layer: Element, options: InputHoldOptions | OutsideInputHoldOptions): () => void {
   if (options.scope === 'outside')
     return holdOutside(layer, options)
-  const { until, scope } = options
+  const { until, scope, entrance } = options
   let state = held.get(layer)
   if (state == null) {
     state = { viewport: 0, layer: 0, surface: 0, shield: null, isShieldFull: false, pressOpenings: new Set(), inertContent: null }
@@ -158,14 +165,15 @@ export function holdInput(layer: Element, options: InputHoldOptions | OutsideInp
   const from = clock?.now() ?? 0
 
   let isReleased = false
-  const release = (): void => {
+  const endHold = (endedAt?: number): void => {
     if (isReleased)
       return
     isReleased = true
     const current = held.get(layer)
     if (current == null)
       return
-    pressHolds.get(layer.ownerDocument)?.ended({ layer, scope, from, to: clock?.now() ?? from })
+    current.presentations?.delete(endHold)
+    pressHolds.get(layer.ownerDocument)?.ended({ layer, scope, from, to: endedAt ?? clock?.now() ?? from })
     if (scope === 'viewport')
       current.viewport -= 1
     else if (scope === 'layer')
@@ -183,6 +191,11 @@ export function holdInput(layer: Element, options: InputHoldOptions | OutsideInp
       stopHolding(layer)
     }
     pressHolds.get(layer.ownerDocument)?.sync()
+  }
+  if (scope !== 'layer')
+    trackPresentation(layer, endHold, until, entrance)
+  const release = (): void => {
+    endHold()
   }
   const end = 'finished' in until ? until.finished : until
   void Promise.resolve(end).then(release, release)

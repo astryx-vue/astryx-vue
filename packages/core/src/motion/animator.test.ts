@@ -24,6 +24,7 @@ import {
   PROMOTION_LINGER_MS,
 } from './animator'
 import { cubicBezier } from './bezier'
+import { curveEnds } from './curveEnds'
 import { coast } from './coast'
 import { solveDecay } from './decay'
 import {
@@ -685,6 +686,19 @@ describe('a call from rest starts at the commit, as Core Animation does', () => 
       curve.value(0.1),
       1,
     )
+  })
+
+  it('records where the call\'s curves end, from the start the browser gives, for the input hold', async () => {
+    const { animator } = setup()
+    const handle = animator.animate({ x: 300 }, { spring: springs.settle })
+    const [animation] = live('translate')
+    clock = 1300
+    await commitFrame(1300)
+    await handle.started
+    await Promise.resolve()
+    const end = curveEnds.get(handle)!
+    expect(end).toBeGreaterThan(1300)
+    expect(curveEnds.get(animation)).toBeCloseTo(end, 6)
   })
 
   it('a call on a settle tail starts at the commit too, so a late first frame skips none of its curve', async () => {

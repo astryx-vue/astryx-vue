@@ -7,6 +7,7 @@
 import type { MotionHandle, MotionProperty } from '../types'
 import type { MotionEngine } from './context'
 import type { HandleState, Segment, StartGroup } from './engineTypes'
+import { curveEnds } from '../curveEnds'
 import { CHANNELS, END_RECHECK_MS, PROPERTIES, RETIRE_RECHECK_MS } from './constants'
 
 export function installHandles(engine: MotionEngine): void {
@@ -165,6 +166,15 @@ export function installHandles(engine: MotionEngine): void {
                 )),
           ),
         ),
+    }
+    if (!settlesWithLanding && end > time) {
+      // 从浏览器给的起点算：第一帧之前的阻塞会把起点往后推。
+      void handle.started.then(
+        (start) => {
+          curveEnds.set(handle, start + (end - time))
+        },
+        () => {},
+      )
     }
     return handle
   }

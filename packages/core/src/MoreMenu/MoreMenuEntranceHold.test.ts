@@ -27,6 +27,7 @@ beforeEach(() => {
       return []
     return [{
       playState: 'running',
+      timeline: document.timeline,
       finished,
       effect: { getComputedTiming: () => ({ endTime: 165 }) },
     }] as unknown as Animation[]

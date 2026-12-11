@@ -11,6 +11,7 @@ import { timeOn } from '../utils/inputAge'
 import { subscribeInput } from '../utils/inputStream'
 import { isNode } from '../utils/nodeType'
 import { createHoldFrames, LATE_RELEASE_FRAMES } from './inputHoldFrames'
+import { endEnteredPresentations } from './inputHoldEntrance'
 import { isInNestedLayer } from './inputHoldInert'
 import { createOutsidePress } from './inputHoldOutside'
 import { openToMouse } from './inputHoldShield'
@@ -256,6 +257,9 @@ function createPressHold(doc: Document): PressHold | null {
   const onPointer = (event: PointerEvent): boolean => {
     const { pointerId, pointerType, type } = event
     const time = timeOfInput(event)
+    // 进场已经播完的呈现暂挡先结束，再判断这一下：放开迟到时它不再算进场的。
+    if (type === 'pointerdown')
+      endEnteredPresentations(doc, time)
     noteInputAt(time)
     if (HELD_POINTERS.has(pointerType) && type !== 'pointerdown' && !pointers.has(pointerId))
       followEarlierPress(event)
@@ -319,6 +323,8 @@ function createPressHold(doc: Document): PressHold | null {
     // 脚本发的触摸事件可能不带触点列表。
     const { changedTouches, touches: down, type } = event as Partial<TouchEvent>
     const time = timeOfInput(event)
+    if (type === 'touchstart')
+      endEnteredPresentations(doc, time)
     noteInputAt(time)
     const changed = Array.from(changedTouches ?? [])
     if (type === 'touchstart') {

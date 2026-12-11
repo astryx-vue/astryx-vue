@@ -35,6 +35,7 @@ afterEach(() => {
 
 interface FakeAnimation {
   playState: string
+  timeline: AnimationTimeline | null
   effect: { getComputedTiming: () => { endTime: number } }
   finished: Promise<void>
 }
@@ -45,7 +46,7 @@ function stubEntrance(selector: string, endTime = 400): () => void {
   const finished = new Promise<void>((resolve) => {
     finish = resolve
   })
-  const animation: FakeAnimation = { playState: 'running', effect: { getComputedTiming: () => ({ endTime }) }, finished }
+  const animation: FakeAnimation = { playState: 'running', timeline: document.timeline, effect: { getComputedTiming: () => ({ endTime }) }, finished }
   const proto = Element.prototype as unknown as { getAnimations?: (this: Element) => FakeAnimation[] }
   const original = proto.getAnimations
   proto.getAnimations = function (this: Element) {
