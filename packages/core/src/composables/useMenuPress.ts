@@ -16,6 +16,7 @@ import {
   resolvePoint,
 } from './internal/menuPressDom.js'
 import { IDLE_MENU_PRESS, menuPressStep } from './internal/menuPressGesture.js'
+import { registerMenuPressTake } from './internal/menuPressTake.js'
 import { useLongPress } from './useLongPress.js'
 
 export { isMenuPressActivation, resetMenuPress } from './internal/menuPressActivation.js'
@@ -89,12 +90,6 @@ export interface MenuPress {
   }
   /** 触发器收到的这次 click 是不是刚才那次按压的。那次按压已经开或关过菜单，click 不能再切换。 */
   isTriggerClickFromPress: () => boolean
-  /**
-   * 菜单在一次它没看见开始的鼠标按压下显示出来时，按触发器的规则接管这次按压：之后松开在哪一行
-   * 就执行哪一行，打开后很快在外面松开菜单保持打开。会调一次 `onTriggerPress`。返回接管了没有。
-   * @internal
-   */
-  takePress: (down: PointerEvent) => boolean
   /** 什么都不执行，结束正在进行的手势（菜单关了）。 */
   cancel: () => void
 }
@@ -404,12 +399,13 @@ export function useMenuPress(options: MenuPressOptions): MenuPress {
   if (getCurrentScope() != null)
     onScopeDispose(endGesture)
 
-  return {
+  const press: MenuPress = {
     cancel,
     isTriggerClickFromPress,
-    takePress,
     menuProps: { 'data-astryx-menu-press': '', 'onPointerdown': onPointerDown },
     onPointerDown,
     triggerProps: { onContextmenu: onTriggerContextMenu, onPointerdown: onTriggerPointerDown },
   }
+  registerMenuPressTake(press, takePress)
+  return press
 }

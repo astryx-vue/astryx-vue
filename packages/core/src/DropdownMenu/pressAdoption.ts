@@ -1,5 +1,6 @@
 import type { MenuPress } from '../composables/useMenuPress.js'
 import { unclaimedMousePressInFlight } from '../composables/internal/gestureCounter.js'
+import { takeMenuPress } from '../composables/internal/menuPressTake.js'
 
 /** 菜单接管一次显示前就按下的鼠标按压。 */
 export interface PressAdoption {
@@ -23,7 +24,7 @@ export function createPressAdoption(): PressAdoption {
         return
       isTaking = true
       try {
-        press.takePress(down)
+        takeMenuPress(press, down)
       }
       finally {
         isTaking = false
