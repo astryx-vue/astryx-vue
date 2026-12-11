@@ -19,9 +19,6 @@ export interface ToastFocusHandoff {
   enter: () => boolean
 }
 
-// 展开摘要（`<details>` 的第一个 `<summary>`）浏览器会放进 Tab 顺序。
-const TOAST_FOCUSABLE_SELECTOR = `${FOCUSABLE_SELECTOR}, details > summary:first-child`
-
 /**
  * `container` 里第一个能接住焦点的控件。只认控件（按钮、链接、表单项、展开摘要和控件角色），
  * 挂在不可聚焦元素上的控件角色、`tabindex="-1"` 和禁用的都跳过。
@@ -29,7 +26,7 @@ const TOAST_FOCUSABLE_SELECTOR = `${FOCUSABLE_SELECTOR}, details > summary:first
 export function firstToastControl(container: HTMLElement): HTMLElement | null {
   for (const candidate of container.querySelectorAll<HTMLElement>(INTERACTIVE_SELECTORS)) {
     if (
-      !candidate.matches(TOAST_FOCUSABLE_SELECTOR)
+      !candidate.matches(FOCUSABLE_SELECTOR)
       || candidate.getAttribute('tabindex') === '-1'
       || candidate.hasAttribute('disabled')
       || candidate.getAttribute('aria-disabled') === 'true'
