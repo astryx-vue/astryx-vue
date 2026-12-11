@@ -108,16 +108,29 @@ function onKeyDown(event: KeyboardEvent): void {
   requestChange()
 }
 
+/**
+ * 浏览器勾上一个单选框时，会顺手取消同名的另一个。组的值没变时 Vue 不会重写那一个的 `checked`，
+ * 所以把同组每个单选框的勾选都按组的值放回去。
+ */
+function restoreRadioSiblings(input: HTMLInputElement): void {
+  const owner = group.value
+  if (owner == null || !isRadio.value)
+    return
+  const root = input.getRootNode() as Document | ShadowRoot
+  for (const radio of root.querySelectorAll<HTMLInputElement>('input[type="radio"]')) {
+    if (radio.name === owner.inputName)
+      radio.checked = owner.isSelected(radio.value)
+  }
+}
+
 function onInputChange(event: Event): void {
   const input = event.target as HTMLInputElement
   // 受控：浏览器先改了勾选，这里按当前状态放回去，等调用方或组给出新值。
   const wanted = isSelected.value
-  if (isDisabled.value) {
-    input.checked = wanted
-    return
-  }
-  requestChange()
+  if (!isDisabled.value)
+    requestChange()
   input.checked = wanted
+  restoreRadioSiblings(input)
 }
 
 /**

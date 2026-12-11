@@ -96,6 +96,42 @@ describe('selectableCardGroup', () => {
     expect(radio(wrapper, 'Basic').element.checked).toBe(true)
   })
 
+  /** 浏览器勾上一个单选框（方向键或读屏激活）时，会一并取消同名的已选单选框，再发出 change。 */
+  async function checkNatively(wrapper: ReturnType<typeof single>, name: string) {
+    for (const input of wrapper.findAll<HTMLInputElement>('input[type="radio"]'))
+      input.element.checked = false
+    radio(wrapper, name).element.checked = true
+    await radio(wrapper, name).trigger('change')
+  }
+
+  function checkedRadios(wrapper: ReturnType<typeof single>) {
+    return wrapper.findAll<HTMLInputElement>('input[type="radio"]').filter(input => input.element.checked).map(input => input.attributes('aria-label'))
+  }
+
+  it('a disabled group keeps its chosen radio checked, and so its Tab stop, when another radio is checked natively', async () => {
+    const onChange = vi.fn()
+    const wrapper = single({ initial: 'Basic', isDisabled: true, onChange })
+    await checkNatively(wrapper, 'Pro')
+    expect(onChange).not.toHaveBeenCalled()
+    expect(checkedRadios(wrapper)).toEqual(['Basic'])
+  })
+
+  it('a card disabled on its own refuses a native check, and the chosen radio stays checked', async () => {
+    const onChange = vi.fn()
+    const wrapper = single({ initial: 'Basic', disabledCard: 'Team', onChange })
+    await checkNatively(wrapper, 'Team')
+    expect(onChange).not.toHaveBeenCalled()
+    expect(checkedRadios(wrapper)).toEqual(['Basic'])
+  })
+
+  it('a native check the group takes moves the checked radio', async () => {
+    const onChange = vi.fn()
+    const wrapper = single({ initial: 'Basic', onChange })
+    await checkNatively(wrapper, 'Pro')
+    expect(onChange).toHaveBeenCalledWith('Pro')
+    expect(checkedRadios(wrapper)).toEqual(['Pro'])
+  })
+
   it('a disabled group selects nothing and keeps its cards focusable', async () => {
     const onChange = vi.fn()
     const wrapper = single({ isDisabled: true, onChange })
