@@ -74,6 +74,38 @@ describe('dropdownMenu 抽屉视图', () => {
     expect(root().getAttribute('aria-label')).toBe('Actions')
   })
 
+  it('在抽屉视图里关掉菜单，重新打开回到顶层', async () => {
+    mount(defineComponent({
+      components: { DropdownMenu, DropdownMenuItem, DropdownMenuSubMenu },
+      template: `
+        <DropdownMenu :button="{ label: 'Actions' }">
+          <DropdownMenuItem label="Rename" />
+          <DropdownMenuSubMenu label="Move to" presentation="drill-in">
+            <DropdownMenuItem label="Folder A" />
+          </DropdownMenuSubMenu>
+        </DropdownMenu>
+      `,
+    }), { attachTo: document.body })
+    openTrigger()
+    await flushPromises()
+    drillInto()
+    await flushPromises()
+    expect(root().getAttribute('role')).toBe('none')
+
+    // 抽屉视图还开着时，再按一次触发器把菜单关掉。
+    openTrigger()
+    await flushPromises()
+    expect(root().style.display).toBe('none')
+
+    openTrigger()
+    await flushPromises()
+    expect(root().style.display).not.toBe('none')
+    expect(root().getAttribute('role')).toBe('menu')
+    expect(root().getAttribute('aria-label')).toBe('Actions')
+    const shownMenus = [...document.querySelectorAll<HTMLElement>('[role="menu"]')].filter(menu => !menu.closest('[hidden]'))
+    expect(shownMenus).toEqual([root()])
+  })
+
   it('返回行里上一级的名字单独隔离，从右往左的标题保持自己的方向', async () => {
     mount(defineComponent({
       components: { DropdownMenu, DropdownMenuItem, DropdownMenuSubMenu },

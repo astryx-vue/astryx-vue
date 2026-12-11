@@ -163,10 +163,15 @@ describe('sortable header', () => {
     }))
   }
 
-  it('renders each column title once, inside its sort button, with a single sort', () => {
+  it('renders each column title once, beside its Sort button, and names the button and the cell by it', () => {
     const headers = mountSorted([{ sortKey: 'name', direction: 'ascending' }]).findAll('th')
     expect(headers.map(th => th.findAll('.astryx-table__header-label').length)).toEqual([1, 1])
-    expect(headers.every(th => th.find('.astryx-table__sort .astryx-table__header-label').exists())).toBe(true)
+    for (const th of headers) {
+      const label = th.get('.astryx-table__header-label')
+      expect(th.find('.astryx-table__sort .astryx-table__header-label').exists()).toBe(false)
+      expect(th.get('.astryx-table__sort').attributes('aria-labelledby')).toBe(label.attributes('id'))
+      expect(th.attributes('aria-labelledby')).toBe(label.attributes('id'))
+    }
   })
 
   it('renders each column title once when the buttons carry a priority description', () => {

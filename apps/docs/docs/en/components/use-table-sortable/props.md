@@ -69,12 +69,17 @@ The config is a `MaybeRefOrGetter`, so pass a getter or a ref to keep the plugin
       <tr>
         <td><code>sortFor().description</code></td>
         <td><code>string | null</code></td>
-        <td>The localized description of the header button while several columns are sorted, such as "Priority 2 of 3"; <code>null</code> otherwise. The button is named by its column's text, and the header's <code>aria-sort</code> carries the direction.</td>
+        <td>The localized priority of this column while several columns are sorted, such as "Priority 2 of 3"; <code>null</code> otherwise. The Sort button is named by its column label, and the header's <code>aria-sort</code> carries the direction.</td>
+      </tr>
+      <tr>
+        <td><code>sortFor().nextAction</code></td>
+        <td><code>string | undefined</code></td>
+        <td>The localized action the next press on the Sort button takes: "Sort ascending", "Sort descending", or "Clear sort". It leads the Sort button's description, ahead of the multi-sort priority.</td>
       </tr>
       <tr>
         <td><code>sortFor().onClick</code></td>
         <td><code>(event: MouseEvent) =&gt; void</code></td>
-        <td>The click handler. A plain click replaces the whole sort state; Shift+click adds, retargets, or removes this column. Read Shift from the event.</td>
+        <td>The click handler, called on a press on the Sort button, a click on the column label, or a tap elsewhere in the header cell on a touch screen. A plain click replaces the whole sort state; Shift+click adds, retargets, or removes this column, and a column already in the sort keeps its place. Read Shift from the event.</td>
       </tr>
     </tbody>
   </table>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { FieldLabelProps, FieldLabelSlots } from './types.js'
 import { computed, toRaw, useTemplateRef } from 'vue'
+import { hasInteractiveAncestor } from '../composables/useClickableContainer.js'
 import { showsOptionalIndicator, showsRequiredIndicator, useFormLayout } from '../FormLayout/context.js'
 import Icon from '../Icon/Icon.vue'
 import InfoTip from '../InfoTip/InfoTip.vue'
@@ -32,7 +33,7 @@ function focusFromDescription(event: MouseEvent): void {
   if (props.isGroupLabel || props.isDisabled)
     return
   const target = event.target
-  if (target instanceof Element && target.closest('a,button,input,select,textarea,[role="button"]'))
+  if (target instanceof Element && event.currentTarget instanceof Element && hasInteractiveAncestor(target, event.currentTarget))
     return
   if (element.value?.ownerDocument.getSelection()?.toString())
     return

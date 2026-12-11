@@ -30,7 +30,7 @@ function remove(name: string): void {
     <template #drawer>
       <ChatComposerDrawer>
         <VStack :gap="2" width="100%">
-          <Carousel :gap="1">
+          <Carousel :gap="1" label="Attachments">
             <Thumbnail
               v-for="image in images"
               :key="image.id"

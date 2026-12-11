@@ -17,9 +17,9 @@ footer: false
 <tr><td><code>iconClass</code></td><td><code>string</code></td><td>—</td><td>文字前面的图标，传 CSS icon 的类名，例如 <code>i-carbon-home</code>。侧栏收起后，没有图标的项会被省略。</td></tr>
 <tr><td><code>selectedIconClass</code></td><td><code>string</code></td><td>—</td><td>选中时换成这个图标，不写就用 <code>iconClass</code>。</td></tr>
 <tr><td><code>isSelected</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是不是当前这一页。会写上 <code>aria-current="page"</code>，并套上选中样式。</td></tr>
-<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用这一项。它仍可聚焦（<code>aria-disabled="true"</code>，保留 Tab 停靠点），但会挡掉默认行为、不触发事件，除了聚焦和失焦，你写的处理函数也都不会运行。</td></tr>
+<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用这一项。它仍可聚焦（<code>aria-disabled="true"</code>，保留 Tab 停靠点），但会挡掉默认行为、不触发事件，除了聚焦和失焦，你写的处理函数也都不会运行。带下级时只禁用这一行自己的链接或动作：旁边的展开按钮、收起侧栏里的浮出菜单照常能用；没有自己链接或动作的整行父项照样能点、按 Enter 或 Space 展开，读屏也不报「不可用」，下级始终能到达。</td></tr>
 <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>这一项的高和左右内边距。</td></tr>
-<tr><td><code>collapsible</code></td><td><code>boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean, onCollapsedChange?: (isCollapsed: boolean) =&gt; void }</code></td><td>—</td><td>下级能不能折叠。不传时，有下级就能折；传 <code>false</code> 则一直展开。写成对象可以设初始折叠（<code>defaultIsCollapsed</code>），或者受控（<code>isCollapsed</code> 配 <code>onCollapsedChange</code>，回调参数是想要的新状态）。侧栏展开时，有 <code>href</code> 或 <code>click</code> 监听的行，点文字跳转或触发 <code>click</code>，旁边单独的箭头按钮负责展开和折叠；两者都没有时，点整行切换。</td></tr>
+<tr><td><code>collapsible</code></td><td><code>boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean, onCollapsedChange?: (isCollapsed: boolean) =&gt; void }</code></td><td>—</td><td>下级能不能折叠。不传时，有下级就能折；传 <code>false</code> 则一直展开，之前折叠过的下级也会重新显示。写成对象可以设初始折叠（<code>defaultIsCollapsed</code>），或者受控（<code>isCollapsed</code> 配 <code>onCollapsedChange</code>，回调参数是想要的新状态）。侧栏展开时，有 <code>href</code> 或 <code>click</code> 监听的行，点文字跳转或触发 <code>click</code>，旁边单独的箭头按钮负责展开和折叠；两者都没有时，点整行切换。</td></tr>
 </tbody></table>
 </div>
 

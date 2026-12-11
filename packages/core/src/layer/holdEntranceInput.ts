@@ -36,16 +36,19 @@ export function holdEntranceInput(
     return null
   // getAnimations() 会刷新样式，刚打开就开始的进场也列得出来。主题时长、减少动效
   // 下更短的进场、被取消的进场，结束时都放开。
-  const entrance = animated.getAnimations().filter(isEntrance)
+  const timeline = animated.ownerDocument.timeline
+  const entrance = animated.getAnimations().filter(animation => isEntrance(animation, timeline))
   if (entrance.length === 0)
     return null
   // 只看打开那一刻的触屏呈现：主指针精细的设备（比如带触屏的笔记本）上的手指不挡。
   if (!isCoarsePointer(layer.ownerDocument.defaultView))
     return null
   const ended = Promise.all(entrance.map(async animation => animation.finished))
+  // 暂挡从这些动画读进场的终点：向后填充的 CSS 进场播完就离开元素的动画列表。
   return holdInput(layer, {
     until: capMs == null ? ended : Promise.race([ended, after(capMs)]),
     scope: isModal ? 'viewport' : 'surface',
+    entrance,
   })
 }
 
@@ -55,9 +58,9 @@ async function after(ms: number): Promise<void> {
   })
 }
 
-/** 会自己结束的、正在播的动画：进场，而不是转圈。 */
-function isEntrance(animation: Animation): boolean {
-  if (animation.playState !== 'running')
+/** 页面时间线上会自己结束的、正在播的动画：进场，而不是转圈；滚动驱动的动画只在滚动停下处结束，也不是进场。 */
+function isEntrance(animation: Animation, timeline: AnimationTimeline | null | undefined): boolean {
+  if (animation.playState !== 'running' || animation.timeline !== timeline)
     return false
   const end = animation.effect?.getComputedTiming().endTime
   return typeof end === 'number' && Number.isFinite(end)

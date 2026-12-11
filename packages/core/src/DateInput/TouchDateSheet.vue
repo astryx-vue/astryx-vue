@@ -23,6 +23,7 @@ import {
   calendarYearMonthOf,
 } from '../utils/calendarSystem.js'
 import { plainDateAddDays, plainDateFromDate, plainDateToDate, plainDateToISO } from '../utils/plainDate.js'
+import MonthPager from './MonthPager.vue'
 import { createMonthRows } from './monthRows.js'
 import PickerWheel from './PickerWheel.vue'
 import { clampMonth, isMonthAfter, isMonthBefore, isMonthOutside, reachableMonths } from './sheetMonths.js'
@@ -61,7 +62,9 @@ const coarse = useMediaQuery('(pointer: coarse)')
 const titleRef = useTemplateRef<HTMLButtonElement>('title')
 const prevRef = useTemplateRef<HTMLButtonElement>('prev')
 const nextRef = useTemplateRef<HTMLButtonElement>('next')
-const monthsRef = useTemplateRef<InstanceType<typeof TouchMonthScroller>>('months')
+const monthsRef = useTemplateRef<InstanceType<typeof TouchMonthScroller> | InstanceType<typeof MonthPager>>('months')
+/** 手指下日历像 UIDatePicker 一样按月翻页；鼠标或触控板为主指针时留着浏览器的原生滚动。 */
+const monthGrid = computed(() => coarse.value ? MonthPager : TouchMonthScroller)
 // 今天在服务端和浏览器上可能不是同一天，所以挂载之后才读；在那之前面板什么都不画，
 // 服务端渲染出来的标记和水合时一致。
 const today = shallowRef<Date | null>(null)
@@ -125,8 +128,8 @@ const yearOptions = computed<PickerWheelOption[]>(() => {
 
 /**
  * 翻到 `target` 月，`scroll` 时让月份滚动器平滑滚过去（滚动器自己滚到的月份不用再滚）。
- * 到了可选范围的头，那一头的箭头会消失，消失的元素会丢掉焦点：
- * 焦点在它上面时，先等另一个箭头画出来，再把焦点交给它；两个箭头都消失就交给月份标题。
+ * 到了可选范围的头，那一头的箭头会藏起来，藏起来的元素会丢掉焦点：
+ * 焦点在它上面时，先等另一个箭头显示出来，再把焦点交给它；两个箭头都藏起来就交给月份标题。
  */
 function showMonth(target: CalendarMonth, scroll = true): void {
   const prevHides = !isMonthAfter(target, range.value.min)
@@ -232,10 +235,30 @@ function onVisible(row: number): void {
         {{ monthLabel }}
       </button>
       <div v-if="!wheelsOpen" class="astryx-date-touch-nav">
-        <button v-if="canPrev" ref="prev" type="button" class="astryx-date-touch-arrow" :aria-label="messages.calendar.previousMonth" @click="move(-1)">
+        <!--
+          到了可选范围的头，那一头的箭头藏起来但留着位置（visibility: hidden），另一个箭头不会横着挪；
+          藏起来的箭头不在无障碍树里，也点不到、Tab 不到。
+        -->
+        <button
+          ref="prev"
+          type="button"
+          class="astryx-date-touch-arrow"
+          :data-unavailable="!canPrev || undefined"
+          :aria-disabled="!canPrev || undefined"
+          :aria-label="messages.calendar.previousMonth"
+          @click="canPrev && move(-1)"
+        >
           <Icon :icon="prevIcon" size="sm" />
         </button>
-        <button v-if="canNext" ref="next" type="button" class="astryx-date-touch-arrow" :aria-label="messages.calendar.nextMonth" @click="move(1)">
+        <button
+          ref="next"
+          type="button"
+          class="astryx-date-touch-arrow"
+          :data-unavailable="!canNext || undefined"
+          :aria-disabled="!canNext || undefined"
+          :aria-label="messages.calendar.nextMonth"
+          @click="canNext && move(1)"
+        >
           <Icon :icon="nextIcon" size="sm" />
         </button>
         <button type="button" class="astryx-date-touch-reset" @click="onReset">
@@ -257,7 +280,8 @@ function onVisible(row: number): void {
         @update:model-value="setYear"
       />
     </div>
-    <TouchMonthScroller
+    <component
+      :is="monthGrid"
       v-else
       ref="months"
       :key="rowsKey"

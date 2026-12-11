@@ -36,6 +36,11 @@ export interface HeldLayer {
    * 位置留个口子，直到这一下抬起。
    */
   pressOpenings: Set<number>
+  /**
+   * 浮层的呈现暂挡（`'viewport'`、`'surface'`）：每一次的结束函数（带上进场播完的时刻）和它等的东西。
+   * 没有这一项的另一份 core 不写它。
+   */
+  presentations?: Map<(endedAt?: number) => void, InputHoldEnd>
 }
 
 /** 一个文档的按压暂挡，窗口上的订阅开着时才有。 */

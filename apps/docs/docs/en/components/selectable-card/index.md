@@ -43,7 +43,9 @@ function toggle(id: string, isSelected: boolean) {
 </template>
 ```
 
-Use `SelectableCard` for multi-select choices, such as filter chips, feature add-ons, or option grids where several can be on, and track the selected IDs in a `Set`. Do not use it for a single-select group: each card is a checkbox, so assistive technology announces a multi-select group with one tab stop per card. For one choice among several, use `RadioList`, or `SelectableCardGroup` from `@astryx-vue/lab` when the choices should look like cards: it renders the cards as one radio group.
+Use `SelectableCard` for multi-select choices, such as filter chips, feature add-ons, or option grids where several can be on, and track the selected IDs in a `Set`. Do not use it for a single-select group: each card is a checkbox, so assistive technology announces a multi-select group with one tab stop per card. For one choice among several, use `RadioList`, or [`SelectableCardGroup`](/en/components/selectable-card-group) when the choices should look like cards: it renders the cards as one radio group.
+
+In a `SelectableCardGroup`, give each card a `value` instead of `isSelected`. The group selects it, names its input, and disables it when the group is disabled. A card with a `value` outside a group stays unselected and inert. A card that binds `isSelected` stays standalone even inside a group.
 
 
 <ComponentAnatomy />

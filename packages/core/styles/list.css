@@ -160,14 +160,14 @@
    * 有标题时列表的根是容器的子元素，头部在首行上面，所以只有末行取角。其余的角保持直角。
    */
   :is(.astryx-card, .astryx-dialog__inner) > .astryx-list[data-edge='bleed']:first-child > .astryx-list-item:first-child {
-    border-start-start-radius: max(0px, var(--_container-corner-block-start, 0px) - var(--container-padding-block-start, 0px));
-    border-start-end-radius: max(0px, var(--_container-corner-block-start, 0px) - var(--container-padding-block-start, 0px));
+    border-start-start-radius: max(0px, var(--_container-corner-start-start, 0px) - var(--container-padding-block-start, 0px));
+    border-start-end-radius: max(0px, var(--_container-corner-start-end, 0px) - var(--container-padding-block-start, 0px));
   }
 
   :is(.astryx-card, .astryx-dialog__inner) > .astryx-list[data-edge='bleed']:last-child > .astryx-list-item:last-child,
   :is(.astryx-card, .astryx-dialog__inner) > .astryx-list-root:last-child > .astryx-list[data-edge='bleed'] > .astryx-list-item:last-child {
-    border-end-start-radius: max(0px, var(--_container-corner-block-end, 0px) - var(--container-padding-block-end, 0px));
-    border-end-end-radius: max(0px, var(--_container-corner-block-end, 0px) - var(--container-padding-block-end, 0px));
+    border-end-start-radius: max(0px, var(--_container-corner-end-start, 0px) - var(--container-padding-block-end, 0px));
+    border-end-end-radius: max(0px, var(--_container-corner-end-end, 0px) - var(--container-padding-block-end, 0px));
   }
 
   .astryx-list-marker {

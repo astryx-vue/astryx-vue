@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
-import { computed, defineComponent, ref } from 'vue'
+import { describe, expect, it, vi } from 'vitest'
+import { computed, defineComponent, h, ref } from 'vue'
+import CheckboxInput from '../CheckboxInput/CheckboxInput.vue'
+import SelectableCardGroup from '../SelectableCardGroup/SelectableCardGroup.vue'
 import SelectableCard from './SelectableCard.vue'
 import { selectableCardInputKey } from './selectableCardInput.js'
 
@@ -71,48 +73,89 @@ describe('selectable card', () => {
 
 describe('selectable card as a group radio', () => {
   function radioCard(isSelected: boolean, extra: { isDisabled?: boolean } = {}) {
-    return mount(SelectableCard, {
+    const onMemberChange = vi.fn()
+    const wrapper = mount(SelectableCard, {
       attachTo: document.body,
-      props: { label: 'Pro', isSelected, ...extra },
+      props: { label: 'Pro', value: 'pro', ...extra },
       slots: { default: 'Pro' },
       global: {
-        provide: { [selectableCardInputKey as symbol]: computed(() => ({ type: 'radio' as const, name: 'plan', value: 'pro' })) },
+        provide: {
+          [selectableCardInputKey as symbol]: computed(() => ({
+            inputType: 'radio' as const,
+            inputName: 'plan',
+            submitName: 'plan-submit',
+            isDisabled: false,
+            isSelected: (value: string) => isSelected && value === 'pro',
+            onMemberChange,
+          })),
+        },
       },
     })
+    return { wrapper, onMemberChange }
   }
 
   it('renders a native radio carrying the group name and value', () => {
-    const wrapper = radioCard(true)
+    const { wrapper } = radioCard(true)
     const input = wrapper.get('input')
     expect(input.attributes('type')).toBe('radio')
     expect(input.attributes('name')).toBe('plan')
     expect(input.attributes('value')).toBe('pro')
     expect(input.attributes('form')).toBe('')
     expect((input.element as HTMLInputElement).checked).toBe(true)
+    const hidden = wrapper.get('input[type="hidden"]')
+    expect(hidden.attributes('name')).toBe('plan-submit')
+    expect(hidden.attributes('value')).toBe('pro')
     wrapper.unmount()
   })
 
   it('selects on click or Enter and never deselects itself', async () => {
     const selected = radioCard(true)
-    await selected.get('.astryx-card').trigger('click')
-    await selected.get('input').trigger('keydown', { key: 'Enter' })
-    expect(selected.emitted('change')).toBeUndefined()
-    selected.unmount()
+    await selected.wrapper.get('.astryx-card').trigger('click')
+    await selected.wrapper.get('input').trigger('keydown', { key: 'Enter' })
+    expect(selected.onMemberChange).not.toHaveBeenCalled()
+    selected.wrapper.unmount()
 
     const idle = radioCard(false)
-    await idle.get('input').trigger('keydown', { key: 'Enter' })
-    expect(idle.emitted('change')).toEqual([[true]])
-    idle.unmount()
+    await idle.wrapper.get('input').trigger('keydown', { key: 'Enter' })
+    expect(idle.onMemberChange).toHaveBeenCalledWith('pro', true)
+    expect(idle.wrapper.emitted('change')).toBeUndefined()
+    idle.wrapper.unmount()
   })
 
   it('keeps a disabled radio card focusable and unselectable', async () => {
-    const wrapper = radioCard(false, { isDisabled: true })
+    const { wrapper, onMemberChange } = radioCard(false, { isDisabled: true })
     const input = wrapper.get('input')
     expect(input.attributes('aria-disabled')).toBe('true')
     expect(input.attributes('disabled')).toBeUndefined()
     await wrapper.get('.astryx-card').trigger('click')
     await input.trigger('keydown', { key: 'Enter' })
-    expect(wrapper.emitted('change')).toBeUndefined()
+    expect(onMemberChange).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('a card that binds isSelected stays standalone in a group, and its value reaches no root', async () => {
+    const onMemberChange = vi.fn()
+    const wrapper = mount(SelectableCard, {
+      attachTo: document.body,
+      props: { label: 'Pro', value: 'pro', isSelected: false },
+      global: {
+        provide: {
+          [selectableCardInputKey as symbol]: computed(() => ({
+            inputType: 'radio' as const,
+            inputName: 'plan',
+            submitName: 'plan',
+            isDisabled: false,
+            isSelected: () => true,
+            onMemberChange,
+          })),
+        },
+      },
+    })
+    expect(wrapper.get('input').attributes('type')).toBe('checkbox')
+    expect(wrapper.get('.astryx-card').attributes('value')).toBeUndefined()
+    await wrapper.get('.astryx-card').trigger('click')
+    expect(onMemberChange).not.toHaveBeenCalled()
+    expect(wrapper.emitted('change')).toEqual([[true]])
     wrapper.unmount()
   })
 
@@ -145,5 +188,47 @@ describe('selectable card as a group radio', () => {
     expect(forced).toMatch(/\.astryx-selectable-card\[data-selected='true'\]::after \{\s*border: 2px solid Highlight;/)
     // 禁用的卡片也保留这一层：它的 ::after 不随禁用去掉。
     expect(css).toMatch(/\.astryx-clickable-card::after \{[^}]*content: '';[^}]*position: absolute;[^}]*inset: 0;/)
+  })
+})
+
+describe('selectable card: a read-only control inside', () => {
+  const Nested = {
+    template: `
+      <CheckboxInput label="Pinned" :model-value="true" is-read-only />
+      <input aria-label="Plan code" aria-readonly="true" readonly value="PRO">
+    `,
+    components: { CheckboxInput },
+  }
+
+  function targets(wrapper: ReturnType<typeof mount>) {
+    return [
+      wrapper.get('input[aria-label="Plan code"]'),
+      wrapper.findAll('input[type="checkbox"]').find(node => node.attributes('aria-label') !== 'Plan')!,
+    ]
+  }
+
+  it('a click on it changes no selection on a standalone card', async () => {
+    const wrapper = mount(SelectableCard, {
+      attachTo: document.body,
+      props: { label: 'Plan', isSelected: false },
+      slots: { default: Nested },
+    })
+    for (const target of targets(wrapper))
+      await target.trigger('click')
+    expect(wrapper.emitted('change')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('a click on it picks no member in a group', async () => {
+    const onChange = vi.fn()
+    const wrapper = mount(SelectableCardGroup, {
+      attachTo: document.body,
+      props: { 'label': 'Plans', 'modelValue': null, 'onUpdate:modelValue': onChange },
+      slots: { default: () => h(SelectableCard, { value: 'pro', label: 'Pro' }, { default: () => h(Nested) }) },
+    })
+    for (const target of targets(wrapper))
+      await target.trigger('click')
+    expect(onChange).not.toHaveBeenCalled()
+    wrapper.unmount()
   })
 })

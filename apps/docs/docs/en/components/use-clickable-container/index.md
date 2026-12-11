@@ -12,7 +12,7 @@ import { useClickableContainerProjectCard } from '../../../../components/demos/u
 
 ## Usage
 
-Makes a container element clickable while preserving nested interactive element behavior. Solves the "nested interactive elements" problem: when a card is clickable but contains buttons/links, clicking those should NOT trigger the card's action. Detects interactive ancestors between the click target and the container, and ignores text selections. Supports href navigation (including middle-click and Ctrl/Cmd+click for new tabs).
+Makes a container element clickable while preserving nested interactive element behavior. Solves the "nested interactive elements" problem: when a card is clickable but contains buttons/links, clicking those should NOT trigger the card's action. Detects interactive ancestors between the click target and the container, and ignores text selections. Interactive ancestors are buttons, links, form controls, a disclosure `<summary>`, editable text (`contenteditable`), elements with a control role (such as `menuitem`, `menuitemcheckbox`, `menuitemradio`, `checkbox` or `tab`) and another clickable container; the full list is the exported `INTERACTIVE_SELECTORS`. A control marked `aria-readonly="true"` does not count. Supports href navigation (including middle-click and Ctrl/Cmd+click for new tabs).
 
 ```ts
 import { useClickableContainer } from '@astryx-vue/core'

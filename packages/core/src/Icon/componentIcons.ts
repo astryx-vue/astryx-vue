@@ -13,6 +13,8 @@ import { defaultSemanticIcons } from './semantic.js'
  * augmenting this interface.
  */
 export interface ComponentIconSlotMap {
+  /** ChatSendButton's send glyph. A `sendIcon` slot overrides it; `null` hides the glyph. */
+  'chat-send-button-send': true
   /** CodeBlock's copy button. `copied` is true while the copied feedback shows. */
   'code-block-copy': { readonly copied: boolean }
   /** A Timestamp hover card row's copy button. */

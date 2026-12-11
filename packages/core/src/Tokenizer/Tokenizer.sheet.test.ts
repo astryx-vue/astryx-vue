@@ -353,6 +353,22 @@ describe('tokenizer sheet', () => {
     expect(document.activeElement).toBe(trigger())
   })
 
+  it.each([
+    ['a disclosure summary', (label: string) => h('details', [h('summary', { class: 'nested' }, `${label} details`), label])],
+    ['a menu checkbox with no tabindex', (label: string) => h('span', { 'class': 'nested', 'role': 'menuitemcheckbox', 'aria-checked': 'false' }, label)],
+    ['editable text', (label: string) => h('span', { class: 'nested', contenteditable: '' }, label)],
+  ])('does not open the sheet for a click on %s inside a custom token', async (_name, renderToken) => {
+    phone()
+    render({
+      initial: [people[0]!],
+      slots: { token: ({ item }: { item: SearchableItem }) => renderToken(item.label) },
+    })
+    document.querySelector<HTMLElement>('.nested')!.click()
+    await settle()
+    expect(trigger().getAttribute('aria-expanded')).toBe('false')
+    expect(sheetDialog()).toBeNull()
+  })
+
   it('reports focus entering and leaving the whole field, not moves into the sheet', async () => {
     phone()
     const focus = vi.fn()

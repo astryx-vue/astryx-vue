@@ -131,6 +131,42 @@ describe('sideNavHeading menu trigger area', () => {
   })
 })
 
+describe('sideNavHeading icon with a nested control', () => {
+  function mountWithIconControl() {
+    return mount(SideNavHeading, {
+      attachTo: document.body,
+      props: { heading: 'Acme', subheading: 'Account' },
+      slots: { menu, icon: () => h('details', [h('summary', { class: 'org' }, 'Org'), 'Plan']) },
+    })
+  }
+
+  it('does not open the menu on a click on a disclosure summary in the icon', async () => {
+    const wrapper = mountWithIconControl()
+    const summaries = wrapper.findAll('.org')
+    expect(summaries.length).toBeGreaterThan(0)
+    for (const summary of summaries) {
+      await summary.trigger('click')
+      await settle()
+      expect(panel()).toBeNull()
+    }
+    wrapper.unmount()
+  })
+
+  it('does not open the menu on a hover over a disclosure summary in the icon', async () => {
+    vi.useFakeTimers()
+    const wrapper = mountWithIconControl()
+    await wrapper.get('.astryx-nav-disclosure').trigger('pointerenter')
+    const summaries = wrapper.findAll('.org')
+    expect(summaries.length).toBeGreaterThan(0)
+    for (const summary of summaries) {
+      await summary.trigger('pointerover')
+      await vi.advanceTimersByTimeAsync(400)
+      expect(panel()).toBeNull()
+    }
+    wrapper.unmount()
+  })
+})
+
 describe('sideNavHeading overlap inset', () => {
   it('shifts the covering panel by its own padding plus its heading row\'s margin', async () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {

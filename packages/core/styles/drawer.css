@@ -128,8 +128,10 @@
     --layout-padding-outer-y: var(--_drawer-pad);
     --layout-padding-inner-x: var(--_drawer-pad);
     --layout-padding-inner-y: var(--_drawer-pad);
-    --_container-corner-block-start: 0px;
-    --_container-corner-block-end: 0px;
+    --_container-corner-start-start: 0px;
+    --_container-corner-start-end: 0px;
+    --_container-corner-end-start: 0px;
+    --_container-corner-end-end: 0px;
 
     box-sizing: border-box;
     display: flex;

@@ -106,6 +106,12 @@ describe('forced-colors edges', () => {
     expect(declarationsFor(forcedColorsRules(file), selector)).toContain('border: 1px solid CanvasText')
   })
 
+  it('keeps every StatusDot variant, accent and neutral included, outlined in CanvasText', () => {
+    const declarations = declarationsFor(forcedColorsRules('status-dot.css'), '.astryx-status-dot {')
+    expect(declarations).toContain('outline: 1px solid CanvasText')
+    expect(declarations).toContain('outline-offset: -1px')
+  })
+
   it.each(['popover.css', 'context-menu.css', 'dropdown-menu.css'])('sets no border on the %s surface outside forced colors', (file) => {
     expect(withoutForcedColors(file)).not.toContain('CanvasText')
   })

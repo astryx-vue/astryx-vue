@@ -1,5 +1,13 @@
 # @astryx-vue/richtext
 
+## 0.52.0
+
+### Patch Changes
+
+- [#761](https://github.com/astryx-vue/astryx-vue/pull/761) [`0076b72`](https://github.com/astryx-vue/astryx-vue/commit/0076b723db5d40c24979d4756c459ffae0c37c42) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - RichTextEditorAutoLinkPlugin 只把匹配器给出的相对地址，或 http、https、mailto、tel 协议的网址变成链接，和手动输入链接允许的协议一致；其他协议（包括 `sms:`、`javascript:`）保持为文本。
+- Updated dependencies [[`58a5692`](https://github.com/astryx-vue/astryx-vue/commit/58a56928596c5caae49e231fd424d6065b47f432), [`0ce92f2`](https://github.com/astryx-vue/astryx-vue/commit/0ce92f20829ddec768427213c7c3e75cf05190d3), [`c368779`](https://github.com/astryx-vue/astryx-vue/commit/c36877915b5456ed4d9b5696831bf2e5c2a5f189), [`c368779`](https://github.com/astryx-vue/astryx-vue/commit/c36877915b5456ed4d9b5696831bf2e5c2a5f189), [`71ce32d`](https://github.com/astryx-vue/astryx-vue/commit/71ce32db49ad61e49846ec96c2d762bb9db6a878), [`58a5692`](https://github.com/astryx-vue/astryx-vue/commit/58a56928596c5caae49e231fd424d6065b47f432), [`0076b72`](https://github.com/astryx-vue/astryx-vue/commit/0076b723db5d40c24979d4756c459ffae0c37c42), [`76eeb6c`](https://github.com/astryx-vue/astryx-vue/commit/76eeb6cdf0a98ab80e79dc1a237f65374bcd6c0b)]:
+  - @astryx-vue/core@0.52.0
+
 ## 0.51.5
 
 ### Patch Changes

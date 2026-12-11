@@ -3,7 +3,7 @@ import type { TrackedTouch } from './internal/menuPressActivation.js'
 import type { MenuPressEffect, MenuPressEvent, MenuPressGesture, MenuPressPointerType } from './internal/menuPressGesture.js'
 import { getCurrentScope, onScopeDispose, toValue } from 'vue'
 import { armClickGuard } from '../utils/clickGuard'
-import { currentGesture } from './internal/gestureCounter.js'
+import { claimCurrentPress, currentGesture } from './internal/gestureCounter.js'
 import { runAsMenuPressActivation, trackTouchOfPointer } from './internal/menuPressActivation.js'
 import { createMenuAutoscroll, overflowingMenu } from './internal/menuPressAutoscroll.js'
 import {
@@ -16,6 +16,7 @@ import {
   resolvePoint,
 } from './internal/menuPressDom.js'
 import { IDLE_MENU_PRESS, menuPressStep } from './internal/menuPressGesture.js'
+import { registerMenuPressTake } from './internal/menuPressTake.js'
 import { useLongPress } from './useLongPress.js'
 
 export { isMenuPressActivation, resetMenuPress } from './internal/menuPressActivation.js'
@@ -291,6 +292,7 @@ export function useMenuPress(options: MenuPressOptions): MenuPress {
     const doc = getDocument()
     const view = doc.defaultView
     pointerId = id
+    claimCurrentPress()
     touchTracker?.stop()
     touchTracker = pointerType === 'touch' && view != null ? trackTouchOfPointer(view, id) : null
     doc.addEventListener('pointermove', onDocumentMove, true)
@@ -351,20 +353,29 @@ export function useMenuPress(options: MenuPressOptions): MenuPress {
     step({ type: 'down', target: 'menu', pointerType, row: point.row, time: Date.now() }, event)
   }
 
-  function onTriggerPointerDown(event: PointerEvent): void {
+  /** 按触发器的规则开始一次按压：模型空闲、主键、不是 Control+点击（macOS 上是右键菜单）。返回指针类型，没开始时是 null。 */
+  function startTriggerPress(event: PointerEvent): MenuPressPointerType | null {
     if (consumeIgnored(event) || !isEnabled() || gesture.phase !== 'idle' || options.onTriggerPress == null)
-      return
+      return null
     const pointerType = normalizePointerType(event.pointerType)
     if (pointerType == null || (event.button ?? 0) !== 0)
-      return
-    // macOS 上 Control+点击是右键菜单。
+      return null
     if (pointerType === 'mouse' && event.ctrlKey)
-      return
+      return null
     attach(event.pointerId, pointerType)
     lastPointerEvent = event
     if (pointerType !== 'mouse')
       longPress.start({ x: event.clientX, y: event.clientY })
     step({ type: 'down', target: 'trigger', pointerType, row: null, time: Date.now() }, event)
+    return pointerType
+  }
+
+  function onTriggerPointerDown(event: PointerEvent): void {
+    startTriggerPress(event)
+  }
+
+  function takePress(down: PointerEvent): boolean {
+    return down.pointerType === 'mouse' && startTriggerPress(down) != null
   }
 
   /** 手指按住触发器是在开菜单，不是要浏览器自己的长按菜单。鼠标右键不碰。 */
@@ -388,11 +399,13 @@ export function useMenuPress(options: MenuPressOptions): MenuPress {
   if (getCurrentScope() != null)
     onScopeDispose(endGesture)
 
-  return {
+  const press: MenuPress = {
     cancel,
     isTriggerClickFromPress,
     menuProps: { 'data-astryx-menu-press': '', 'onPointerdown': onPointerDown },
     onPointerDown,
     triggerProps: { onContextmenu: onTriggerContextMenu, onPointerdown: onTriggerPointerDown },
   }
+  registerMenuPressTake(press, takePress)
+  return press
 }

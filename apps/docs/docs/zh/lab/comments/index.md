@@ -6,7 +6,7 @@ title: Comments
 
 某一条目上的评论：带一级回复的评论线程、表情回应、编辑历史、行内引用和动态事件，以及用于发布新评论的输入框。宿主拥有数据和每一次变更；面板负责呈现、选中和焦点。
 
-这是 Meta Astryx 实验室 `Comments` 的 Vue 移植，对齐 v0.7.13。每个线程复用 `CommentThread` / `CommentRow`，新评论、回复和编辑复用 `CommentComposerBase`，其中的表情按钮复用独立的 `EmojiPicker`。`CommentPin` 还不在这一刀里。
+这是 Meta Astryx 实验室 `Comments` 的 Vue 移植，对齐 v0.7.13。每个线程复用 `CommentThread` / `CommentRow`，新评论、回复和编辑复用 `CommentComposerBase`，其中的表情按钮复用独立的 `EmojiPicker`。批注锚点用 core 的 `CommentPin`。
 
 <script setup lang="ts">
 import { labComments } from '../../../../components/lab-demos'

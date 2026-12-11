@@ -6,7 +6,7 @@ title: CommentThread
 
 One comment thread on its own: its first comment, one level of replies, reactions, edit history, and a reply composer. Use it for a margin comment beside a document, a popover under a highlight, or any surface that shows a single thread.
 
-This is the Vue port of the lab `CommentThread` in Meta Astryx, aligned to v0.7.13. It reuses `CommentComposerBase` for replies and edits, and the standalone `EmojiPicker` in those composers. `Comments` and `CommentPin` are not in this slice.
+This is the Vue port of the lab `CommentThread` in Meta Astryx, aligned to v0.7.13. It reuses `CommentComposerBase` for replies and edits, and the standalone `EmojiPicker` in those composers. `Comments` is not in this slice; for annotation markers, use `CommentPin` from core.
 
 <script setup lang="ts">
 import { labCommentThread } from '../../../../components/lab-demos'

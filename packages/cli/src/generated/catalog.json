@@ -5,7 +5,7 @@
     {
       "name": "@astryx-vue/core",
       "directory": "packages/core",
-      "version": "0.51.5",
+      "version": "0.52.0",
       "description": "Vue 3 components for the unofficial astryx-vue port of Astryx. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -13,7 +13,7 @@
     {
       "name": "@astryx-vue/charts",
       "directory": "packages/charts",
-      "version": "0.13.3",
+      "version": "0.13.4",
       "description": "Astryx charts for Vue — a config-model data visualization layer (d3-based).",
       "canary": false,
       "published": true
@@ -21,7 +21,7 @@
     {
       "name": "@astryx-vue/lab",
       "directory": "packages/lab",
-      "version": "0.23.1",
+      "version": "0.24.0",
       "description": "Astryx lab components for Vue 3 — experimental components that may change.",
       "canary": false,
       "published": true
@@ -29,7 +29,7 @@
     {
       "name": "@astryx-vue/richtext",
       "directory": "packages/richtext",
-      "version": "0.51.5",
+      "version": "0.52.0",
       "description": "Astryx rich text for Vue — Lexical nodes and lossless Markdown import/export. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -37,7 +37,7 @@
     {
       "name": "@astryx-vue/themes",
       "directory": "packages/themes",
-      "version": "0.51.5",
+      "version": "0.52.0",
       "description": "CSS themes for the unofficial astryx-vue port of Astryx. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -1796,8 +1796,8 @@
         "zh": "`DropdownMenu`（下拉菜单）把一个按钮变成一组操作的快捷入口。触发按钮平时不占地方，点击后才会在旁边弹出一列菜单项；用户点选其中一项后菜单就会自动收起，光标焦点也会自然地还给原按钮。它非常适合用来承载下一步要做的事情，比如表格行右侧的“更多操作”（重命名、复制、导出、删除等）。"
       },
       "usage": {
-        "en": "`DropdownMenu` turns a button into the entry point for a small set of actions. The button stays quiet; the menu appears next to it when opened, closes as soon as an action is picked, and gives focus back to the button. It is the right shape for \"what do I do next\" — rename, duplicate, archive, delete — when the actions are one flat level deep.\n\nThe shortest form is an `items` array, where each entry is one action:\n\n```vue\n<script setup lang=\"ts\">\nimport { DropdownMenu } from '@astryx-vue/core/DropdownMenu'\n</script>\n\n<template>\n  <DropdownMenu\n    :button=\"{ label: 'Actions' }\"\n    :items=\"[\n      { label: 'Edit project', icon: 'i-carbon-tools', onClick: () => edit() },\n      { label: 'Duplicate project', icon: 'i-carbon-copy', onClick: () => duplicate() },\n      { label: 'Delete project', icon: 'i-carbon-trash-can', variant: 'destructive', onClick: () => remove() },\n    ]\"\n  />\n</template>\n```\n\nAn entry can be an action, a divider, a titled group, a checkbox row, or a radio group. An action says what happens next. A checkbox row carries whether it is on. A radio group carries the selected value and lists its options. Those rows are also documented on their own pages: [Dropdown Menu Checkbox Item](/en/components/dropdown-menu-checkbox-item), [Dropdown Menu Radio Group](/en/components/dropdown-menu-radio-group), and [Dropdown Menu Radio Item](/en/components/dropdown-menu-radio-item). When the rows follow page state, or you want to lay them out yourself, use the default slot and the matching row components. Both forms draw the same structure. In a template, put the built-in icon in the icon slot and pass its name. In the data array, pass an icon component or a CSS icon class.\n\nThe trigger is the design system's `Button` by default. Pass its props through `button` (`variant`, `size`, `isIconOnly`, …); `size` also sets the height of the menu rows, so a `size=\"sm\"` button goes with a compact menu. When the trigger is not a plain button — an icon button, an avatar, a row in a list — use the `trigger` slot instead and `v-bind` everything the slot hands you onto your own control. The menu then hangs off that control and takes its name from it.\n\n```vue\n<template>\n  <DropdownMenu>\n    <template #trigger=\"triggerProps\">\n      <IconButton v-bind=\"triggerProps\" icon=\"i-carbon-overflow-menu-horizontal\" label=\"More actions\" />\n    </template>\n\n    <DropdownMenuItem icon=\"i-carbon-tools\" label=\"Edit project\" @click=\"edit\" />\n  </DropdownMenu>\n</template>\n```\n\nOnce open, the menu owns the keyboard. The arrow keys move between rows and wrap at both ends, `Home` and `End` jump to the first and last row, `PageUp` and `PageDown` page through a long menu, and typing a letter jumps to the next row that starts with it (pressing the same letter again cycles through the matches). `Enter` and Space run the highlighted row, `Escape` or a press outside closes the menu and returns focus to the trigger, and `Tab` closes the menu as well so the browser keeps its own tab order. Moving the pointer over a row moves focus to it, so keyboard and pointer share one highlight and two rows are never lit at once.\n\nWhere the menu opens differs by how it was opened. A keyboard open puts focus on the first row (or the last one for `ArrowUp`); a pointer open only focuses the menu itself, so no row reads as already selected.\n\nThe panel places itself: it opens below the trigger, aligned to its start, and flips to the other side when there is no room — `placement` and `alignment` select among above/below/start/end and start/center/end. The width matches the trigger up to a 320px cap, or follows `menuWidth` (a length, or an intrinsic keyword such as `max-content`). The height is capped at 300px and scrolls past that; `menuMaxHeight` raises the cap in pixels for a menu that must fit all of its rows.\n\nUse a two-way binding on the open state when something outside the menu drives it. A menu that is mounted already open does not move focus — nobody asked for that open, and pulling focus out of the page loses the user's place.\n\nA checkbox row toggles one view setting. Activating it flips the state and leaves the menu open, so several settings can change in one visit. Radio rows belong in a radio group, and only one of them can be selected. Choosing one closes the menu, because the choice is made. Arrow keys still move across these rows, and Space or Enter toggles the highlighted one. A disabled row stays in the menu, but the arrows skip it and a click does not change it. The check mark and the radio dot are decorative; the whole row is the control. On a coarse pointer the mark moves to the end of the row.\n\nContent that is not an option can sit above or below the rows: a filter field, or a button that creates something. The popover is then a modal dialog, and the trigger's `aria-haspopup` is `dialog`. Tab cycles the header, the menu as one stop, and the footer, wrapping at both ends, and the menu stays open. Typing in the header does not jump to a row by its first letter. Shift+Tab from a row lands on the last focusable control in the header. Without a header or a footer, Tab still closes the menu. A pointer open does not paint a focus ring on the menu; the ring appears once keyboard focus later returns to the trigger.\n\nA submenu flies out beside its row on a wide screen. On a compact touch surface the next level replaces the current rows and adds a Back row at the top, named after the parent. That choice is made when the menu opens and does not change while it stays open. A submenu can also be forced to always fly out, or always replace the rows. While its children are still loading, the caret can become a spinner, and the submenu can still be opened. A flyout is at least about 160 pixels wide unless a width is set, and it never grows past the viewport.\n\nThe anchored menu slides in from the side of its trigger and grows from the point where the two meet, on the theme's `--duration-fast-max` and `--ease-standard`; closing runs the same way back. Opened with a finger or a pen, by a tap or a hold, the menu grows out of its trigger as a Popover does, on the Popover's path and timing, and shrinks back into it as it closes; a mouse, the keyboard and `presentation=\"popover\"` keep the slide-in above. With Reduce Motion it fades in and out where it stands on a phone or a tablet, and appears at once otherwise. On a phone or a tablet, a tap or a drag that lands while the menu is still entering is ignored, as on iOS: the menu finishes opening, stays open and keeps focus, and nothing under the tap reacts. The finger that opened the menu still picks a row. Keys and assistive technology stay live, and a mouse is never held. Once the menu has entered, a finger's or a pen's press outside it closes it, as a native menu does: a tap at its lift, a drag as it starts to pan, and the page still scrolls and pinch-zooms. No control beneath that acts on a click gets that press, though a native control that acts on the touch itself, such as a range input or a select, still can. A press on the trigger still toggles the menu. A mouse and `presentation=\"popover\"` keep the usual behavior: a click outside closes the menu and still reaches the control beneath.",
-        "zh": "`DropdownMenu`（下拉菜单）把一个按钮变成一组操作的快捷入口。触发按钮平时不占地方，点击后才会在旁边弹出一列菜单项；用户点选其中一项后菜单就会自动收起，光标焦点也会自然地还给原按钮。它非常适合用来承载下一步要做的事情，比如表格行右侧的“更多操作”（重命名、复制、导出、删除等）。\n\n**什么时候用：**\n- 需要在一个轻巧的按钮下折叠收起多个操作项，避免界面被过多按钮挤满时。\n\n**什么时候不要用：**\n- 如果是用于在网站的不同页面之间切换跳转，请使用专门的导航组件，不要用操作菜单来做网页导航。\n- 如果需要用户在里面填写复杂表单或输入文字，请改用模态对话框 [Dialog](/components/dialog)。\n- 如果核心操作只有一两个且非常高频，直接平铺摆放按钮比把它们藏进下拉菜单里更高效。\n\n最基础的用法只需要传一个 `items` 数组，每一项代表一个可执行动作：\n\n```vue\n<script setup lang=\"ts\">\nimport { DropdownMenu } from '@astryx-vue/core/DropdownMenu'\n</script>\n\n<template>\n  <DropdownMenu\n    :button=\"{ label: '操作' }\"\n    :items=\"[\n      { label: '编辑项目', icon: 'i-carbon-tools', onClick: () => edit() },\n      { label: '复制项目', icon: 'i-carbon-copy', onClick: () => duplicate() },\n      { label: '删除项目', icon: 'i-carbon-trash-can', variant: 'destructive', onClick: () => remove() },\n    ]\"\n  />\n</template>\n```\n\n数组里可以放动作、分隔线、带标题的分组，也可以放勾选行和单选组。动作行写出要做的事；勾选行带着当前是否选中；单选组带着当前选中的值，里面再列各个选项。这几类行也有各自的页面：[下拉菜单勾选项](/components/dropdown-menu-checkbox-item)、[下拉菜单单选组](/components/dropdown-menu-radio-group)、[下拉菜单单选项](/components/dropdown-menu-radio-item)。菜单要跟着页面状态变，或者想自己排版时，改用默认插槽写对应的行组件，两种写法画出来的结构一致。自己写行时，把内置图标放进图标插槽并传入图标名；数据数组里则传入一个图标组件，或一个 CSS 图标类。\n\n触发按钮默认由设计系统的 `Button` 渲染，通过 `button` 传入它的属性（`variant`、`size`、`isIconOnly` 等）；`size` 会同时决定菜单行的高度，所以 `size=\"sm\"` 的按钮配一组紧凑的菜单行。当触发按钮不是普通按钮时——比如一个纯图标按钮、一个头像、列表里的一行——改用 `trigger` 插槽，并把插槽给出的属性整个 `v-bind` 到自己的控件上，菜单就会挂在这个控件旁边，并用它的名字作为无障碍名称。\n\n```vue\n<template>\n  <DropdownMenu>\n    <template #trigger=\"triggerProps\">\n      <IconButton v-bind=\"triggerProps\" icon=\"i-carbon-overflow-menu-horizontal\" label=\"更多操作\" />\n    </template>\n\n    <DropdownMenuItem icon=\"i-carbon-tools\" label=\"编辑项目\" @click=\"edit\" />\n  </DropdownMenu>\n</template>\n```\n\n打开之后，菜单接管键盘：上下方向键在动作之间移动并循环，`Home` 和 `End` 跳到首尾，`PageUp`/`PageDown` 翻一屏，直接键入字母会跳到以该字母开头的下一行（连续按同一个字母会在多个匹配项之间轮换），`Enter` 和空格执行当前这一行，`Escape` 或点击菜单外部收起菜单并把焦点还给触发按钮，`Tab` 也会收起菜单，然后按浏览器的顺序继续往后走。鼠标划过某一行时焦点会跟到那一行，所以键盘高亮和鼠标高亮永远是同一个，不会同时亮两行。\n\n用键盘打开和用鼠标打开有一个区别：键盘打开会把焦点放在第一行（按 `ArrowUp` 打开则放在最后一行），鼠标打开只把焦点放在菜单本身，不预选任何一行——否则用户会以为那一行已经被选中了。\n\n弹层会自己找位置：默认开在触发按钮下方左对齐，空间不够时翻到上方；`placement` 和 `alignment` 可以改成上/下/左/右和起点/居中/终点。菜单宽度默认与触发按钮齐平并封顶在 320px，`menuWidth` 可以给定宽度或 `max-content` 之类的关键字宽度；高度默认封顶 300px，超出就滚动，`menuMaxHeight` 可以按像素把上限抬高到刚好放下所有行。\n\n需要外部控制开关时用双向绑定菜单的展开状态。菜单在挂载时就处于打开状态的话，不会抢走焦点——这不是用户要求的打开动作，把焦点从页面里拽走会让人丢失位置。\n\n勾选行用来开关一项视图设置。点一下只翻转状态，菜单保持打开，方便连续改好几项。单选行必须放在单选组里，一组里一次只能选中一个；选完菜单收起，因为这次选择已经确定。方向键仍然在这些行之间移动，空格和回车会切换当前这一行。禁用的行留在菜单里，方向键会跳过它，点击也不会改变状态。勾选标记和单选圆点只是装饰，整行才是可操作的控件。粗指针设备上，标记会挪到行的末尾。\n\n菜单上方和下方可以放不属于选项的内容，比如一个筛选框，或一个新建按钮。这时整块弹出层是一个模态对话框：触发器的 `aria-haspopup` 是 `dialog`。页眉、菜单（算一个停靠点）和页脚里的控件用 Tab 循环，到头之后回到另一头，菜单保持打开。在页眉里打字不会按字母跳到某一行。从某一行按 Shift+Tab，会落到页眉里最后一个可聚焦控件。没有页眉和页脚时，Tab 仍然收起菜单。用指针打开时，菜单上不会先画出焦点环；之后用键盘把焦点移回触发器，焦点环才出现。\n\n子菜单在宽屏上向旁边展开。在紧凑的触控界面上，同一级内容会换掉当前菜单里的行，并在顶部给出返回，返回文案会带上父级的名字。这个选择在菜单打开时定下来，打开期间不会再变。也可以强制始终旁边展开，或强制始终在原处替换。子菜单的行还在加载时，行尾的箭头可以换成转圈，菜单仍然能打开。飞出的面板默认至少大约 160 像素宽，也可以单独指定宽度，并且不会超出视口。\n\n锚定在按钮旁的菜单从触发器那一侧滑进来，以菜单和触发器相接的那一点为原点放大，用主题的 `--duration-fast-max` 和 `--ease-standard`；关闭时原路退回。用手指或笔打开时（轻点和长按都算），菜单像 Popover 一样从触发器里长出来，路径和时长与 Popover 的触屏长出相同，关闭时缩回触发器；鼠标、键盘和 `presentation=\"popover\"` 保留上面说的滑入。开了「减少动态效果」时，手机和平板上只在原位淡入淡出，其他情况直接出现。在手机和平板上，菜单还在进场时落下的点按和拖动会被忽略，和 iOS 一样：菜单照常打开、保持打开、焦点不动，下面的东西也不会有反应。打开菜单的那根手指照样能选中一行。键盘和辅助技术不受影响，鼠标也不会被挡。菜单进场之后，手指或笔在菜单外面的一下会关掉菜单，和 iOS 的菜单一样：轻点在抬起时关，拖动在开始平移时关，页面照样滚动、双指照样缩放；这一下不会点到下面响应 click 的控件，但滑块、下拉选择这类在触摸本身上起作用的原生控件仍然会响应。按在触发器上仍由触发器开关菜单。鼠标和 `presentation=\"popover\"` 照旧：点在外面关掉菜单，下面的控件照常收到这次点击。"
+        "en": "`DropdownMenu` turns a button into the entry point for a small set of actions. The button stays quiet; the menu appears next to it when opened, closes as soon as an action is picked, and gives focus back to the button. It is the right shape for \"what do I do next\" — rename, duplicate, archive, delete — when the actions are one flat level deep.\n\nThe shortest form is an `items` array, where each entry is one action:\n\n```vue\n<script setup lang=\"ts\">\nimport { DropdownMenu } from '@astryx-vue/core/DropdownMenu'\n</script>\n\n<template>\n  <DropdownMenu\n    :button=\"{ label: 'Actions' }\"\n    :items=\"[\n      { label: 'Edit project', icon: 'i-carbon-tools', onClick: () => edit() },\n      { label: 'Duplicate project', icon: 'i-carbon-copy', onClick: () => duplicate() },\n      { label: 'Delete project', icon: 'i-carbon-trash-can', variant: 'destructive', onClick: () => remove() },\n    ]\"\n  />\n</template>\n```\n\nAn entry can be an action, a divider, a titled group, a checkbox row, or a radio group. An action says what happens next. A checkbox row carries whether it is on. A radio group carries the selected value and lists its options. Those rows are also documented on their own pages: [Dropdown Menu Checkbox Item](/en/components/dropdown-menu-checkbox-item), [Dropdown Menu Radio Group](/en/components/dropdown-menu-radio-group), and [Dropdown Menu Radio Item](/en/components/dropdown-menu-radio-item). When the rows follow page state, or you want to lay them out yourself, use the default slot and the matching row components. Both forms draw the same structure. In a template, put the built-in icon in the icon slot and pass its name. In the data array, pass an icon component or a CSS icon class.\n\nThe trigger is the design system's `Button` by default. Pass its props through `button` (`variant`, `size`, `isIconOnly`, …); `size` also sets the height of the menu rows, so a `size=\"sm\"` button goes with a compact menu. When the trigger is not a plain button — an icon button, an avatar, a row in a list — use the `trigger` slot instead and `v-bind` everything the slot hands you onto your own control. The menu then hangs off that control and takes its name from it.\n\n```vue\n<template>\n  <DropdownMenu>\n    <template #trigger=\"triggerProps\">\n      <IconButton v-bind=\"triggerProps\" icon=\"i-carbon-overflow-menu-horizontal\" label=\"More actions\" />\n    </template>\n\n    <DropdownMenuItem icon=\"i-carbon-tools\" label=\"Edit project\" @click=\"edit\" />\n  </DropdownMenu>\n</template>\n```\n\nOnce open, the menu owns the keyboard. The arrow keys move between rows and wrap at both ends, `Home` and `End` jump to the first and last row, `PageUp` and `PageDown` page through a long menu, and typing a letter jumps to the next row that starts with it (pressing the same letter again cycles through the matches). `Enter` and Space run the highlighted row, `Escape` or a press outside closes the menu and returns focus to the trigger, and `Tab` closes the menu as well so the browser keeps its own tab order. Moving the pointer over a row moves focus to it, so keyboard and pointer share one highlight and two rows are never lit at once.\n\nWhere the menu opens differs by how it was opened. A keyboard open puts focus on the first row (or the last one for `ArrowUp`); a pointer open only focuses the menu itself, so no row reads as already selected.\n\nThe panel places itself: it opens below the trigger, aligned to its start, and flips to the other side when there is no room — `placement` and `alignment` select among above/below/start/end and start/center/end. The width matches the trigger up to a 320px cap, or follows `menuWidth` (a length, or an intrinsic keyword such as `max-content`). The height is capped at 300px and scrolls past that; `menuMaxHeight` raises the cap in pixels for a menu that must fit all of its rows.\n\nUse a two-way binding on the open state when something outside the menu drives it. A menu that is mounted already open does not move focus — nobody asked for that open, and pulling focus out of the page loses the user's place. A menu that opens while a mouse button is still down — a parent opens it during the press, or it mounts open under the press — takes that press as a press on its trigger: releasing over a row picks that row, and a quick release outside leaves the menu open. It takes only the primary button's press, and not one that another menu already took, one that began before the page's first Astryx component was ready, or one during which a key went down. A finger's press is never taken.\n\nA checkbox row toggles one view setting. Activating it flips the state and leaves the menu open, so several settings can change in one visit. Radio rows belong in a radio group, and only one of them can be selected. Choosing one closes the menu, because the choice is made. Arrow keys still move across these rows, and Space or Enter toggles the highlighted one. A disabled row stays in the menu, but the arrows skip it and a click does not change it. The check mark and the radio dot are decorative; the whole row is the control. On a coarse pointer the mark moves to the end of the row.\n\nContent that is not an option can sit above or below the rows: a filter field, or a button that creates something. The popover is then a modal dialog, and the trigger's `aria-haspopup` is `dialog`. Tab cycles the header, the menu as one stop, and the footer, wrapping at both ends, and the menu stays open. Typing in the header does not jump to a row by its first letter. Shift+Tab from a row lands on the last focusable control in the header. Without a header or a footer, Tab still closes the menu. A pointer open does not paint a focus ring on the menu; the ring appears once keyboard focus later returns to the trigger.\n\nA submenu flies out beside its row on a wide screen. On a compact touch surface the next level replaces the current rows and adds a Back row at the top, named after the parent. That choice is made when the menu opens and does not change while it stays open. A submenu can also be forced to always fly out, or always replace the rows. While its children are still loading, the caret can become a spinner, and the submenu can still be opened. A flyout is at least about 160 pixels wide unless a width is set, and it never grows past the viewport.\n\nThe anchored menu slides in from the side of its trigger and grows from the point where the two meet, on the theme's `--duration-fast-max` and `--ease-standard`; closing runs the same way back. Opened with a finger or a pen, by a tap or a hold, the menu grows out of its trigger as a Popover does, on the Popover's path and timing, and shrinks back into it as it closes; a mouse, the keyboard and `presentation=\"popover\"` keep the slide-in above. With Reduce Motion it fades in and out where it stands on a phone or a tablet, and appears at once otherwise. On a phone or a tablet, a tap or a drag that lands while the menu is still entering is ignored, as on iOS: the menu finishes opening, stays open and keeps focus, and nothing under the tap reacts. The finger that opened the menu still picks a row. Keys and assistive technology stay live, and a mouse is never held. Once the menu has entered, a finger's or a pen's press outside it closes it, as a native menu does: a tap at its lift, a drag as it starts to pan, and the page still scrolls and pinch-zooms. No control beneath that acts on a click gets that press, though a native control that acts on the touch itself, such as a range input or a select, still can. A press on the trigger still toggles the menu. A mouse and `presentation=\"popover\"` keep the usual behavior: a click outside closes the menu and still reaches the control beneath.",
+        "zh": "`DropdownMenu`（下拉菜单）把一个按钮变成一组操作的快捷入口。触发按钮平时不占地方，点击后才会在旁边弹出一列菜单项；用户点选其中一项后菜单就会自动收起，光标焦点也会自然地还给原按钮。它非常适合用来承载下一步要做的事情，比如表格行右侧的“更多操作”（重命名、复制、导出、删除等）。\n\n**什么时候用：**\n- 需要在一个轻巧的按钮下折叠收起多个操作项，避免界面被过多按钮挤满时。\n\n**什么时候不要用：**\n- 如果是用于在网站的不同页面之间切换跳转，请使用专门的导航组件，不要用操作菜单来做网页导航。\n- 如果需要用户在里面填写复杂表单或输入文字，请改用模态对话框 [Dialog](/components/dialog)。\n- 如果核心操作只有一两个且非常高频，直接平铺摆放按钮比把它们藏进下拉菜单里更高效。\n\n最基础的用法只需要传一个 `items` 数组，每一项代表一个可执行动作：\n\n```vue\n<script setup lang=\"ts\">\nimport { DropdownMenu } from '@astryx-vue/core/DropdownMenu'\n</script>\n\n<template>\n  <DropdownMenu\n    :button=\"{ label: '操作' }\"\n    :items=\"[\n      { label: '编辑项目', icon: 'i-carbon-tools', onClick: () => edit() },\n      { label: '复制项目', icon: 'i-carbon-copy', onClick: () => duplicate() },\n      { label: '删除项目', icon: 'i-carbon-trash-can', variant: 'destructive', onClick: () => remove() },\n    ]\"\n  />\n</template>\n```\n\n数组里可以放动作、分隔线、带标题的分组，也可以放勾选行和单选组。动作行写出要做的事；勾选行带着当前是否选中；单选组带着当前选中的值，里面再列各个选项。这几类行也有各自的页面：[下拉菜单勾选项](/components/dropdown-menu-checkbox-item)、[下拉菜单单选组](/components/dropdown-menu-radio-group)、[下拉菜单单选项](/components/dropdown-menu-radio-item)。菜单要跟着页面状态变，或者想自己排版时，改用默认插槽写对应的行组件，两种写法画出来的结构一致。自己写行时，把内置图标放进图标插槽并传入图标名；数据数组里则传入一个图标组件，或一个 CSS 图标类。\n\n触发按钮默认由设计系统的 `Button` 渲染，通过 `button` 传入它的属性（`variant`、`size`、`isIconOnly` 等）；`size` 会同时决定菜单行的高度，所以 `size=\"sm\"` 的按钮配一组紧凑的菜单行。当触发按钮不是普通按钮时——比如一个纯图标按钮、一个头像、列表里的一行——改用 `trigger` 插槽，并把插槽给出的属性整个 `v-bind` 到自己的控件上，菜单就会挂在这个控件旁边，并用它的名字作为无障碍名称。\n\n```vue\n<template>\n  <DropdownMenu>\n    <template #trigger=\"triggerProps\">\n      <IconButton v-bind=\"triggerProps\" icon=\"i-carbon-overflow-menu-horizontal\" label=\"更多操作\" />\n    </template>\n\n    <DropdownMenuItem icon=\"i-carbon-tools\" label=\"编辑项目\" @click=\"edit\" />\n  </DropdownMenu>\n</template>\n```\n\n打开之后，菜单接管键盘：上下方向键在动作之间移动并循环，`Home` 和 `End` 跳到首尾，`PageUp`/`PageDown` 翻一屏，直接键入字母会跳到以该字母开头的下一行（连续按同一个字母会在多个匹配项之间轮换），`Enter` 和空格执行当前这一行，`Escape` 或点击菜单外部收起菜单并把焦点还给触发按钮，`Tab` 也会收起菜单，然后按浏览器的顺序继续往后走。鼠标划过某一行时焦点会跟到那一行，所以键盘高亮和鼠标高亮永远是同一个，不会同时亮两行。\n\n用键盘打开和用鼠标打开有一个区别：键盘打开会把焦点放在第一行（按 `ArrowUp` 打开则放在最后一行），鼠标打开只把焦点放在菜单本身，不预选任何一行——否则用户会以为那一行已经被选中了。\n\n弹层会自己找位置：默认开在触发按钮下方左对齐，空间不够时翻到上方；`placement` 和 `alignment` 可以改成上/下/左/右和起点/居中/终点。菜单宽度默认与触发按钮齐平并封顶在 320px，`menuWidth` 可以给定宽度或 `max-content` 之类的关键字宽度；高度默认封顶 300px，超出就滚动，`menuMaxHeight` 可以按像素把上限抬高到刚好放下所有行。\n\n需要外部控制开关时用双向绑定菜单的展开状态。菜单在挂载时就处于打开状态的话，不会抢走焦点——这不是用户要求的打开动作，把焦点从页面里拽走会让人丢失位置。鼠标还按着的时候菜单打开了（父级在这次按压中把它打开，或者它在按压下直接挂载为打开），菜单会把这次按压当成按在自己触发器上的那一下：在某一行上松开就选中那一行，很快在外面松开菜单保持打开。只接主键的按压；别的菜单已经接管的、页面上第一个 Astryx 组件就绪之前开始的、按压期间按过键的都不接，手指的按压也不接。\n\n勾选行用来开关一项视图设置。点一下只翻转状态，菜单保持打开，方便连续改好几项。单选行必须放在单选组里，一组里一次只能选中一个；选完菜单收起，因为这次选择已经确定。方向键仍然在这些行之间移动，空格和回车会切换当前这一行。禁用的行留在菜单里，方向键会跳过它，点击也不会改变状态。勾选标记和单选圆点只是装饰，整行才是可操作的控件。粗指针设备上，标记会挪到行的末尾。\n\n菜单上方和下方可以放不属于选项的内容，比如一个筛选框，或一个新建按钮。这时整块弹出层是一个模态对话框：触发器的 `aria-haspopup` 是 `dialog`。页眉、菜单（算一个停靠点）和页脚里的控件用 Tab 循环，到头之后回到另一头，菜单保持打开。在页眉里打字不会按字母跳到某一行。从某一行按 Shift+Tab，会落到页眉里最后一个可聚焦控件。没有页眉和页脚时，Tab 仍然收起菜单。用指针打开时，菜单上不会先画出焦点环；之后用键盘把焦点移回触发器，焦点环才出现。\n\n子菜单在宽屏上向旁边展开。在紧凑的触控界面上，同一级内容会换掉当前菜单里的行，并在顶部给出返回，返回文案会带上父级的名字。这个选择在菜单打开时定下来，打开期间不会再变。也可以强制始终旁边展开，或强制始终在原处替换。子菜单的行还在加载时，行尾的箭头可以换成转圈，菜单仍然能打开。飞出的面板默认至少大约 160 像素宽，也可以单独指定宽度，并且不会超出视口。\n\n锚定在按钮旁的菜单从触发器那一侧滑进来，以菜单和触发器相接的那一点为原点放大，用主题的 `--duration-fast-max` 和 `--ease-standard`；关闭时原路退回。用手指或笔打开时（轻点和长按都算），菜单像 Popover 一样从触发器里长出来，路径和时长与 Popover 的触屏长出相同，关闭时缩回触发器；鼠标、键盘和 `presentation=\"popover\"` 保留上面说的滑入。开了「减少动态效果」时，手机和平板上只在原位淡入淡出，其他情况直接出现。在手机和平板上，菜单还在进场时落下的点按和拖动会被忽略，和 iOS 一样：菜单照常打开、保持打开、焦点不动，下面的东西也不会有反应。打开菜单的那根手指照样能选中一行。键盘和辅助技术不受影响，鼠标也不会被挡。菜单进场之后，手指或笔在菜单外面的一下会关掉菜单，和 iOS 的菜单一样：轻点在抬起时关，拖动在开始平移时关，页面照样滚动、双指照样缩放；这一下不会点到下面响应 click 的控件，但滑块、下拉选择这类在触摸本身上起作用的原生控件仍然会响应。按在触发器上仍由触发器开关菜单。鼠标和 `presentation=\"popover\"` 照旧：点在外面关掉菜单，下面的控件照常收到这次点击。"
       },
       "practices": {
         "en": [
@@ -11344,11 +11344,20 @@
         ]
       },
       "notes": {
-        "en": [],
+        "en": [
+          {
+            "heading": "Theming",
+            "text": "The theme target is `chat-send-button`, on the button itself, with no states or visual props. The send glyph is the component icon slot `chat-send-button-send`: without a `sendIcon` slot, a theme can map it to another shared icon, or to `null` to hide the glyph, without changing `arrowUp` anywhere else. A mapped glyph takes the button's icon size, like the default arrow. The stop glyph is not affected by this slot.\n\n```ts\ndefineTheme({\n  name: 'brand',\n  componentIcons: { 'chat-send-button-send': 'check' },\n  components: { 'chat-send-button': { base: { boxShadow: 'none' } } },\n})\n```"
+          }
+        ],
         "zh": [
           {
             "heading": "建议",
             "text": "- 推荐: 希望发送和停止的行为跟着输入区走，就把它放进 `ChatComposer`。\n- 推荐: 单独用时，把状态和对应的 `send` 或 `stop` 监听都显式给全。\n- 推荐: 换成自己的图标时，别把本地化的「发送」「停止」无障碍名字弄丢。图标只是装饰，不能成为唯一的名字来源。\n- 避免: 停止状态下没有可用的停止处理函数，属性里也没给、上下文里也没有。\n- 避免: 以为 `isDisabled` 会禁用停止。它只管发送那一边。"
+          },
+          {
+            "heading": "主题",
+            "text": "换肤挂点是 `chat-send-button`，落在按钮本身，没有状态和视觉属性。发送图标是组件图标槽位 `chat-send-button-send`：没传 `sendIcon` 插槽时，主题可以把它换成别的共享图标，写 `null` 隐藏图标，不影响别处的 `arrowUp`。主题换上的图标和默认箭头一样，取按钮给图标的尺寸。停止图标不受这个槽位影响。\n\n```ts\ndefineTheme({\n  name: 'brand',\n  componentIcons: { 'chat-send-button-send': 'check' },\n  components: { 'chat-send-button': { base: { boxShadow: 'none' } } },\n})\n```"
           }
         ]
       },
@@ -12032,7 +12041,7 @@
             "en": "Drawer with two rows: a scrollable carousel of image thumbnails and a row of removable file tokens. Omit count to keep the drawer always expanded.",
             "zh": "抽屉里有两行：一行是可以横向滚动的图片缩略图，一行是可以逐个删掉的文件标签。不传 count，抽屉就一直展开。"
           },
-          "code": "<script setup lang=\"ts\">\nimport { Carousel } from '@astryx-vue/core/Carousel'\nimport { ChatComposer, ChatComposerDrawer } from '@astryx-vue/core/Chat'\nimport { HStack, VStack } from '@astryx-vue/core/Stack'\nimport { Thumbnail } from '@astryx-vue/core/Thumbnail'\nimport { Token } from '@astryx-vue/core/Token'\nimport { ref } from 'vue'\n\nconst images = ref([\n  { id: '1', src: '/template-assets/illustrative-vertical-1.png', alt: 'River through a valley', label: 'valley.jpg' },\n  { id: '2', src: '/template-assets/light-working-vertical-1.png', alt: 'Foggy mountain peak', label: 'mountain.jpg' },\n  { id: '3', src: '/template-assets/light-working-vertical-2.png', alt: 'Golden retriever puppy', label: 'puppy.jpg' },\n  { id: '4', src: '/template-assets/illustrative-horizontal-1.png', alt: 'Bridge at sunset', label: 'bridge.jpg' },\n  { id: '5', src: '/template-assets/light-scene-horizontal-1.png', alt: 'Lakeside at dusk', label: 'lakeside.jpg' },\n])\n\nconst files = ref(['quarterly-report.pdf', 'budget-forecast.xlsx'])\n\nfunction removeImage(id: string): void {\n  images.value = images.value.filter(item => item.id !== id)\n}\n\nfunction remove(name: string): void {\n  files.value = files.value.filter(item => item !== name)\n}\n</script>\n\n<template>\n  <ChatComposer>\n    <template #drawer>\n      <ChatComposerDrawer>\n        <VStack :gap=\"2\" width=\"100%\">\n          <Carousel :gap=\"1\">\n            <Thumbnail\n              v-for=\"image in images\"\n              :key=\"image.id\"\n              :src=\"image.src\"\n              :alt=\"image.alt\"\n              :label=\"image.label\"\n              @remove=\"removeImage(image.id)\"\n            />\n          </Carousel>\n          <HStack :gap=\"1\" wrap=\"wrap\">\n            <Token\n              v-for=\"name in files\"\n              :key=\"name\"\n              removable\n              :label=\"name\"\n              @remove=\"remove(name)\"\n            />\n          </HStack>\n        </VStack>\n      </ChatComposerDrawer>\n    </template>\n  </ChatComposer>\n</template>"
+          "code": "<script setup lang=\"ts\">\nimport { Carousel } from '@astryx-vue/core/Carousel'\nimport { ChatComposer, ChatComposerDrawer } from '@astryx-vue/core/Chat'\nimport { HStack, VStack } from '@astryx-vue/core/Stack'\nimport { Thumbnail } from '@astryx-vue/core/Thumbnail'\nimport { Token } from '@astryx-vue/core/Token'\nimport { ref } from 'vue'\n\nconst images = ref([\n  { id: '1', src: '/template-assets/illustrative-vertical-1.png', alt: 'River through a valley', label: 'valley.jpg' },\n  { id: '2', src: '/template-assets/light-working-vertical-1.png', alt: 'Foggy mountain peak', label: 'mountain.jpg' },\n  { id: '3', src: '/template-assets/light-working-vertical-2.png', alt: 'Golden retriever puppy', label: 'puppy.jpg' },\n  { id: '4', src: '/template-assets/illustrative-horizontal-1.png', alt: 'Bridge at sunset', label: 'bridge.jpg' },\n  { id: '5', src: '/template-assets/light-scene-horizontal-1.png', alt: 'Lakeside at dusk', label: 'lakeside.jpg' },\n])\n\nconst files = ref(['quarterly-report.pdf', 'budget-forecast.xlsx'])\n\nfunction removeImage(id: string): void {\n  images.value = images.value.filter(item => item.id !== id)\n}\n\nfunction remove(name: string): void {\n  files.value = files.value.filter(item => item !== name)\n}\n</script>\n\n<template>\n  <ChatComposer>\n    <template #drawer>\n      <ChatComposerDrawer>\n        <VStack :gap=\"2\" width=\"100%\">\n          <Carousel :gap=\"1\" label=\"Attachments\">\n            <Thumbnail\n              v-for=\"image in images\"\n              :key=\"image.id\"\n              :src=\"image.src\"\n              :alt=\"image.alt\"\n              :label=\"image.label\"\n              @remove=\"removeImage(image.id)\"\n            />\n          </Carousel>\n          <HStack :gap=\"1\" wrap=\"wrap\">\n            <Token\n              v-for=\"name in files\"\n              :key=\"name\"\n              removable\n              :label=\"name\"\n              @remove=\"remove(name)\"\n            />\n          </HStack>\n        </VStack>\n      </ChatComposerDrawer>\n    </template>\n  </ChatComposer>\n</template>"
         },
         {
           "title": {
@@ -12419,6 +12428,356 @@
       "docsUrl": {
         "en": "https://astryx-vue.pages.dev/en/components/chat-composer-token-element",
         "zh": "https://astryx-vue.pages.dev/components/chat-composer-token-element"
+      }
+    },
+    {
+      "slug": "comment-pin",
+      "name": "CommentPin",
+      "package": "@astryx-vue/core",
+      "kind": "component",
+      "title": {
+        "en": "Comment Pin",
+        "zh": "批注锚点"
+      },
+      "group": "Chat",
+      "groupTitle": {
+        "en": "Chat",
+        "zh": "对话"
+      },
+      "importPath": "@astryx-vue/core/CommentPin",
+      "exportName": "CommentPin",
+      "summary": {
+        "en": "`CommentPin` is an avatar-first button that opens one anchored annotation thread, or a group of threads the host put together. A single pin shows its lead participant. A grouped pin shows up to three participant circles, two plus an ellipsis when more than three people take part, and the exact thread total. While any thread it stands for is unread, an accent dot follows the total.",
+        "zh": "`CommentPin` 是一个以头像为主的按钮，用来打开一条锚定的批注线程，或者宿主归到一起的一组线程。单线程的图钉显示领头的参与者；分组图钉最多显示三个头像圆（超过三人时显示两个加一个省略号），再显示线程总数。只要其中有未读线程，总数后面就会跟一个强调色圆点。"
+      },
+      "usage": {
+        "en": "`CommentPin` is an avatar-first button that opens one anchored annotation thread, or a group of threads the host put together. A single pin shows its lead participant. A grouped pin shows up to three participant circles, two plus an ellipsis when more than three people take part, and the exact thread total. While any thread it stands for is unread, an accent dot follows the total.\n\nThe pin owns no comments, no open state, and no coordinates. Open the area it annotates in `@click`, and pass that area's open state to `isHighlighted`. With a popover thread, also bind the popover trigger's `aria-expanded` to the pin.\n\n```vue\n<script setup lang=\"ts\">\nimport { CommentPin } from '@astryx-vue/core/CommentPin'\nimport { ref } from 'vue'\n\nconst isOpen = ref(false)\n</script>\n\n<template>\n  <CommentPin\n    label=\"Open comment from Ada Lovelace\"\n    :participants=\"[{ id: 'ada', name: 'Ada Lovelace', src: '/ada.jpg' }]\"\n    :is-highlighted=\"isOpen\"\n    :aria-expanded=\"isOpen\"\n    @click=\"isOpen = !isOpen\"\n  />\n</template>\n```\n\nMap an anchor to the pin's logical bottom-start corner, not its center. In a margin, put the pin's inline-start edge on the anchor and translate it up by its full height. Over media, which does not mirror, use physical `left` and `top`, and in right-to-left also translate the pin back by its own width.\n\nThe pin never removes itself. Render a pin only for discussion that should show; to hide resolved threads, stop rendering their pins. Before removing a pin that has focus, move focus to the thread's entry in your comments list, the next pin, or the annotated content.",
+        "zh": "`CommentPin` 是一个以头像为主的按钮，用来打开一条锚定的批注线程，或者宿主归到一起的一组线程。单线程的图钉显示领头的参与者；分组图钉最多显示三个头像圆（超过三人时显示两个加一个省略号），再显示线程总数。只要其中有未读线程，总数后面就会跟一个强调色圆点。\n\n图钉自己不保存评论、不保存打开状态，也不算坐标。在 `@click` 里打开它批注的区域，再把这个区域的打开状态传给 `isHighlighted`。线程放在弹层里时，再把弹层触发器的 `aria-expanded` 绑到图钉上。\n\n```vue\n<script setup lang=\"ts\">\nimport { CommentPin } from '@astryx-vue/core/CommentPin'\nimport { ref } from 'vue'\n\nconst isOpen = ref(false)\n</script>\n\n<template>\n  <CommentPin\n    label=\"打开 Ada Lovelace 的批注\"\n    :participants=\"[{ id: 'ada', name: 'Ada Lovelace', src: '/ada.jpg' }]\"\n    :is-highlighted=\"isOpen\"\n    :aria-expanded=\"isOpen\"\n    @click=\"isOpen = !isOpen\"\n  />\n</template>\n```\n\n把锚点对准图钉逻辑上的「下-起始」角，不要对准中心。放在页边时，让图钉的起始边贴着锚点，再往上移一整个图钉的高度。叠在图片这类不跟着镜像的媒体上时，用物理方向的 `left` 和 `top` 定位；从右到左的排版里，还要再往回移一个图钉的宽度。\n\n图钉不会自己消失。哪些讨论要显示，就只渲染哪些图钉；想藏起已解决的线程，就别再渲染它们的图钉。要移除一个正拿着焦点的图钉时，先把焦点移到评论列表里这条线程的位置、下一个图钉，或者被批注的内容上。"
+      },
+      "practices": {
+        "en": [
+          {
+            "guidance": "Recommended",
+            "text": "Pass the lead commenter first. For a group, pass every distinct participant; the pin shows up to three circles and summarizes the rest with an ellipsis."
+          },
+          {
+            "guidance": "Recommended",
+            "text": "Write a complete `label`, such as “Open 4 grouped annotations from Ada and Lin, 2 unread”. Avatars, the total, and the unread dot are decorative."
+          },
+          {
+            "guidance": "Recommended",
+            "text": "Keep coordinates, collision handling, grouping, and which thread is open in the host."
+          },
+          {
+            "guidance": "Avoid",
+            "text": "Using an ordinal number as the marker identity. Numbers shift as annotations are added, removed, or grouped."
+          },
+          {
+            "guidance": "Avoid",
+            "text": "Putting links or buttons inside the pin. The pin is the one action."
+          },
+          {
+            "guidance": "Avoid",
+            "text": "Slicing `participants` yourself to control the overflow."
+          }
+        ],
+        "zh": [
+          {
+            "guidance": "推荐",
+            "text": "领头的评论者放第一个。分组时把所有不重复的参与者都传进来；图钉最多显示三个圆，其余的用省略号概括。"
+          },
+          {
+            "guidance": "推荐",
+            "text": "`label` 写完整，比如「打开 Ada 和 Lin 的 4 条分组批注，其中 2 条未读」。头像、总数和未读点都只是装饰。"
+          },
+          {
+            "guidance": "推荐",
+            "text": "坐标、碰撞处理、分组，以及哪条线程打开着，都由宿主管。"
+          },
+          {
+            "guidance": "避免",
+            "text": "用序号当图钉的身份。批注一增删、一分组，序号就会变。"
+          },
+          {
+            "guidance": "避免",
+            "text": "在图钉里放链接或按钮。图钉本身就是唯一的操作。"
+          },
+          {
+            "guidance": "避免",
+            "text": "自己截短 `participants` 来控制省略号。"
+          }
+        ]
+      },
+      "props": {
+        "en": [
+          {
+            "heading": "CommentPin Props",
+            "rows": [
+              {
+                "name": "`label`",
+                "type": "`string`",
+                "default": "-",
+                "description": "Required accessible action name and hover or focus tooltip. Include grouped or unread context when it changes the action's meaning."
+              },
+              {
+                "name": "`participants`",
+                "type": "`readonly [CommentUser, ...CommentUser[]]`",
+                "default": "-",
+                "description": "Non-empty participants, lead first. A single pin renders the first. A grouped pin renders distinct IDs as at most three circles: all of them when three or fewer, otherwise the first two plus an ellipsis. The pin reads each person's `id`, `name`, and optional `src`."
+              },
+              {
+                "name": "`size`",
+                "type": "`'sm' | 'md' | 'lg'`",
+                "default": "`'sm'`",
+                "description": "Pin height on the element-size scale: 28, 32, or 36px, with 20, 24, or 28px participant circles. Padding is equal on every side."
+              },
+              {
+                "name": "`threadCount`",
+                "type": "`number`",
+                "default": "`1`",
+                "description": "Total threads the pin stands for. Above one, the pin is grouped and shows the exact total. Invalid values fall back to 1."
+              },
+              {
+                "name": "`unreadCount`",
+                "type": "`number`",
+                "default": "`0`",
+                "description": "Threads with unread activity, capped to `threadCount`. Above zero, an accent dot ends the pin; the number is not shown. Invalid values are ignored."
+              },
+              {
+                "name": "`isHighlighted`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Draws the pin as the current annotation target with a 2px accent outline. Visual only: pass the open state of the area the pin opens."
+              },
+              {
+                "name": "`isDisabled`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Blocks activation. The pin keeps its tab stop and exposes `aria-disabled`; only your focus and blur listeners still run."
+              }
+            ]
+          },
+          {
+            "heading": "CommentUser",
+            "rows": [
+              {
+                "name": "`id`",
+                "description": "`id`",
+                "type": "`string`"
+              },
+              {
+                "name": "`name`",
+                "description": "`name`",
+                "type": "`string`"
+              },
+              {
+                "name": "`src`",
+                "description": "`src`",
+                "type": "`string`"
+              },
+              {
+                "name": "`kind`",
+                "description": "`kind`",
+                "type": "`'person' | 'agent'`"
+              },
+              {
+                "name": "`href`",
+                "description": "`href`",
+                "type": "`string`"
+              }
+            ]
+          }
+        ],
+        "zh": [
+          {
+            "heading": "CommentPin Props",
+            "rows": [
+              {
+                "name": "`label`",
+                "type": "`string`",
+                "default": "-",
+                "description": "必填的无障碍操作名，也是悬停或聚焦时的提示。分组或未读会改变操作含义时，要写进去。"
+              },
+              {
+                "name": "`participants`",
+                "type": "`readonly [CommentUser, ...CommentUser[]]`",
+                "default": "-",
+                "description": "非空的参与者列表，领头的放第一个。单线程图钉显示第一个；分组图钉按不重复的 ID 最多显示三个圆：不超过三人时全部显示，否则显示前两个加一个省略号。图钉读取每个人的 `id`、`name` 和可选的 `src`。"
+              },
+              {
+                "name": "`size`",
+                "type": "`'sm' | 'md' | 'lg'`",
+                "default": "`'sm'`",
+                "description": "按元素尺寸档的图钉高度：28、32、36px，对应 20、24、28px 的头像圆。四边内边距相等。"
+              },
+              {
+                "name": "`threadCount`",
+                "type": "`number`",
+                "default": "`1`",
+                "description": "图钉代表的线程总数。大于 1 时按分组显示，并显示准确的总数。非法值按 1 处理。"
+              },
+              {
+                "name": "`unreadCount`",
+                "type": "`number`",
+                "default": "`0`",
+                "description": "有未读动态的线程数，最多到 `threadCount`。大于 0 时图钉末尾出现一个强调色圆点，不显示数字。非法值会被忽略。"
+              },
+              {
+                "name": "`isHighlighted`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "用 2px 强调色描边把图钉画成当前批注目标。只是视觉状态：传入图钉所打开区域的打开状态。"
+              },
+              {
+                "name": "`isDisabled`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "不能激活。图钉仍占一个 Tab 停靠点，并带上 `aria-disabled`；你的监听只有 focus 和 blur 还会运行。"
+              }
+            ]
+          },
+          {
+            "heading": "CommentUser",
+            "rows": [
+              {
+                "name": "`id`",
+                "description": "`id`",
+                "type": "`string`"
+              },
+              {
+                "name": "`name`",
+                "description": "`name`",
+                "type": "`string`"
+              },
+              {
+                "name": "`src`",
+                "description": "`src`",
+                "type": "`string`"
+              },
+              {
+                "name": "`kind`",
+                "description": "`kind`",
+                "type": "`'person' | 'agent'`"
+              },
+              {
+                "name": "`href`",
+                "description": "`href`",
+                "type": "`string`"
+              }
+            ]
+          }
+        ]
+      },
+      "slots": {
+        "en": [],
+        "zh": []
+      },
+      "events": {
+        "en": [
+          {
+            "heading": "CommentPin Events",
+            "rows": [
+              {
+                "name": "`click`",
+                "payload": "`MouseEvent`",
+                "description": "The pin was activated by a click, Enter, or Space. Open or close the area it annotates here. Not emitted while disabled."
+              }
+            ]
+          }
+        ],
+        "zh": [
+          {
+            "heading": "CommentPin Events",
+            "rows": [
+              {
+                "name": "`click`",
+                "payload": "`MouseEvent`",
+                "description": "图钉被点击、按 Enter 或空格激活。在这里打开或关闭它批注的区域。禁用时不触发。"
+              }
+            ]
+          }
+        ]
+      },
+      "notes": {
+        "en": [
+          {
+            "heading": "Props",
+            "text": "`aria-expanded`, `aria-controls`, and other attributes land on the button."
+          }
+        ],
+        "zh": [
+          {
+            "heading": "属性",
+            "text": "`aria-expanded`、`aria-controls` 等属性落在按钮上。"
+          }
+        ]
+      },
+      "examples": [
+        {
+          "title": {
+            "en": "Host-owned placement",
+            "zh": "宿主负责放置"
+          },
+          "description": {
+            "en": "One grouped pin over an image and one pin in the margin. Clicking a pin highlights it; clicking it again clears the highlight.",
+            "zh": "一个分组图钉叠在图片上，一个图钉在页边。点一下图钉就高亮，再点一下取消高亮。"
+          },
+          "code": "<script setup lang=\"ts\">\nimport type { CommentUser } from '@astryx-vue/core'\nimport { CommentPin } from '@astryx-vue/core'\nimport { ref } from 'vue'\n\nconst PEOPLE = {\n  ada: {\n    id: 'ada',\n    name: 'Ada Lovelace',\n    src: 'https://i.pravatar.cc/80?img=47',\n  },\n  lin: {\n    id: 'lin',\n    name: 'Lin Chen',\n    src: 'https://i.pravatar.cc/80?img=32',\n  },\n  mira: {\n    id: 'mira',\n    name: 'Mira Patel',\n    src: 'https://i.pravatar.cc/80?img=5',\n  },\n} as const satisfies Record<string, CommentUser>\n\nconst selected = ref<'content' | 'margin' | null>('content')\n\nfunction toggle(id: 'content' | 'margin'): void {\n  selected.value = selected.value === id ? null : id\n}\n</script>\n\n<template>\n  <div class=\"comment-pin-canvas\">\n    <img\n      src=\"https://images.unsplash.com/photo-1558655146-d09347e92766?w=1040&h=600&fit=crop&auto=format\"\n      alt=\"Design materials arranged on a desk\"\n    >\n    <div class=\"comment-pin-canvas__over\">\n      <CommentPin\n        label=\"Open 4 grouped annotations over the image\"\n        :participants=\"[PEOPLE.ada, PEOPLE.lin]\"\n        :thread-count=\"4\"\n        :is-highlighted=\"selected === 'content'\"\n        @click=\"toggle('content')\"\n      />\n    </div>\n    <div class=\"comment-pin-canvas__margin\">\n      <div class=\"comment-pin-canvas__margin-marker\">\n        <CommentPin\n          label=\"Open margin annotation from Mira\"\n          :participants=\"[PEOPLE.mira]\"\n          :is-highlighted=\"selected === 'margin'\"\n          @click=\"toggle('margin')\"\n        />\n      </div>\n    </div>\n  </div>\n</template>\n\n<style scoped>\n.comment-pin-canvas {\n  position: relative;\n  width: 100%;\n  max-width: 520px;\n  height: 300px;\n  overflow: hidden;\n  border-radius: var(--astryx-radius-container);\n  background-color: var(--astryx-color-background-surface);\n  box-shadow: var(--astryx-shadow-med);\n}\n\n.comment-pin-canvas img {\n  display: block;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n.comment-pin-canvas__over {\n  position: absolute;\n  inset-inline-start: 38%;\n  inset-block-start: 34%;\n  transform: translateY(-100%);\n}\n\n.comment-pin-canvas__margin {\n  position: absolute;\n  inset-block: 0;\n  inset-inline-end: 0;\n  width: 72px;\n  background-color: var(--astryx-color-background-muted);\n  border-inline-start: 1px solid var(--astryx-color-border);\n}\n\n.comment-pin-canvas__margin-marker {\n  position: absolute;\n  inset-inline-start: 50%;\n  inset-block-start: 66%;\n  transform: translateY(-100%);\n}\n</style>"
+        }
+      ],
+      "anatomy": {
+        "en": [
+          {
+            "name": "Marker surface",
+            "description": "The speech-bubble button with a fixed 2px logical bottom-start corner, 28, 32, or 36px tall by size and padded equally on every side. It owns the highlighted, disabled, hover, press, focus, and grouped looks, but no coordinates and no open state."
+          },
+          {
+            "name": "Representative avatars",
+            "description": "One Avatar for a single thread. A group shows its distinct participants as an AvatarGroup of at most three circles: up to three Avatars, or two plus the overflow circle when more than three people take part. Decorative: the button label names the pin."
+          },
+          {
+            "name": "Overflow indicator",
+            "description": "An ellipsis circle in the third place when a group has more than three distinct participants. It shows no number, so the thread total stays the pin's only number."
+          },
+          {
+            "name": "Group count",
+            "description": "The exact total of threads the pin stands for. Shown when threadCount is above one, before the unread dot. A quantity, not an ordinal identity."
+          },
+          {
+            "name": "Unread dot",
+            "description": "An accent StatusDot at the end of the pin while unreadCount is above zero: after the total, or after the participant on a single pin. It adds no second number."
+          }
+        ],
+        "zh": [
+          {
+            "name": "图钉外壳",
+            "description": "气泡形状的按钮，逻辑上的「下-起始」角固定为 2px 圆角；按尺寸高 28、32 或 36px，四边内边距相等。高亮、禁用、悬停、按下、焦点和分组的样子都由它负责，但不管坐标，也不管打开状态。"
+          },
+          {
+            "name": "代表头像",
+            "description": "单线程显示一个 Avatar。分组用 AvatarGroup 显示不重复的参与者，最多三个圆：三个以内全部显示，超过三人时显示两个加一个省略号圆。只是装饰，图钉的名称来自按钮的 label。"
+          },
+          {
+            "name": "省略号",
+            "description": "分组里不重复的参与者超过三人时，占第三个位置的省略号圆。它不显示数字，所以线程总数是图钉上唯一的数字。"
+          },
+          {
+            "name": "分组总数",
+            "description": "图钉代表的线程的准确总数。threadCount 大于 1 时出现，排在未读点前面。它只表示数量，不是序号。"
+          },
+          {
+            "name": "未读点",
+            "description": "unreadCount 大于 0 时，图钉末尾的强调色 StatusDot：在总数后面，单线程时在头像后面。不会再多出第二个数字。"
+          }
+        ]
+      },
+      "accessibility": {
+        "en": [],
+        "zh": []
+      },
+      "docsUrl": {
+        "en": "https://astryx-vue.pages.dev/en/components/comment-pin",
+        "zh": "https://astryx-vue.pages.dev/components/comment-pin"
       }
     },
     {
@@ -13549,8 +13908,8 @@
         "zh": "`SelectableCard` 是带选中状态的卡片。键盘焦点落在一个视觉上隐藏的复选框上。单张卡片用 `v-model:is-selected`。几张卡片共用一个值时，传入 `:is-selected`，再处理 `update:isSelected`。"
       },
       "usage": {
-        "en": "`SelectableCard` is a card with a selected state. The keyboard stop is a visually hidden checkbox. Bind the state with `v-model:is-selected`, or pass `:is-selected` and handle `update:isSelected` when several cards share one value.\n\nThe selected card draws an accent border and an inset ring. `elevation` stays in the shadow, and the ring is composed on top of it. `variant` recolors that accent.\n\n```vue\n<script setup lang=\"ts\">\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { ref } from 'vue'\n\nconst selected = ref(new Set(['pro']))\n\nfunction toggle(id: string, isSelected: boolean) {\n  const next = new Set(selected.value)\n  if (isSelected)\n    next.add(id)\n  else\n    next.delete(id)\n  selected.value = next\n}\n</script>\n\n<template>\n  <SelectableCard\n    :is-selected=\"selected.has('pro')\"\n    label=\"Pro\"\n    @update:is-selected=\"(next) => toggle('pro', next)\"\n  >\n    Pro\n  </SelectableCard>\n</template>\n```\n\nUse `SelectableCard` for multi-select choices, such as filter chips, feature add-ons, or option grids where several can be on, and track the selected IDs in a `Set`. Do not use it for a single-select group: each card is a checkbox, so assistive technology announces a multi-select group with one tab stop per card. For one choice among several, use `RadioList`, or `SelectableCardGroup` from `@astryx-vue/lab` when the choices should look like cards: it renders the cards as one radio group.",
-        "zh": "`SelectableCard` 是带选中状态的卡片。键盘焦点落在一个视觉上隐藏的复选框上。单张卡片用 `v-model:is-selected`。几张卡片共用一个值时，传入 `:is-selected`，再处理 `update:isSelected`。\n\n选中后画出强调色边框和一条内描边。`elevation` 仍是阴影，描边叠在阴影上面。`variant` 会换这道强调色。\n\n```vue\n<script setup lang=\"ts\">\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { ref } from 'vue'\n\nconst selected = ref(new Set(['pro']))\n\nfunction toggle(id: string, isSelected: boolean) {\n  const next = new Set(selected.value)\n  if (isSelected)\n    next.add(id)\n  else\n    next.delete(id)\n  selected.value = next\n}\n</script>\n\n<template>\n  <SelectableCard\n    :is-selected=\"selected.has('pro')\"\n    label=\"Pro\"\n    @update:is-selected=\"(next) => toggle('pro', next)\"\n  >\n    Pro\n  </SelectableCard>\n</template>\n```\n\n`SelectableCard` 适合多选：筛选标签、功能附加项、可以同时选几个的选项网格，选中的 ID 用 `Set` 记录。不要拿它做单选组：每张卡片都是一个复选框，辅助技术会把它读成多选组，而且每张卡片各占一个 Tab 停靠点。几个里选一个，用 `RadioList`；想让选项长成卡片，用 `@astryx-vue/lab` 的 `SelectableCardGroup`，它把这些卡片渲染成一个单选组。"
+        "en": "`SelectableCard` is a card with a selected state. The keyboard stop is a visually hidden checkbox. Bind the state with `v-model:is-selected`, or pass `:is-selected` and handle `update:isSelected` when several cards share one value.\n\nThe selected card draws an accent border and an inset ring. `elevation` stays in the shadow, and the ring is composed on top of it. `variant` recolors that accent.\n\n```vue\n<script setup lang=\"ts\">\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { ref } from 'vue'\n\nconst selected = ref(new Set(['pro']))\n\nfunction toggle(id: string, isSelected: boolean) {\n  const next = new Set(selected.value)\n  if (isSelected)\n    next.add(id)\n  else\n    next.delete(id)\n  selected.value = next\n}\n</script>\n\n<template>\n  <SelectableCard\n    :is-selected=\"selected.has('pro')\"\n    label=\"Pro\"\n    @update:is-selected=\"(next) => toggle('pro', next)\"\n  >\n    Pro\n  </SelectableCard>\n</template>\n```\n\nUse `SelectableCard` for multi-select choices, such as filter chips, feature add-ons, or option grids where several can be on, and track the selected IDs in a `Set`. Do not use it for a single-select group: each card is a checkbox, so assistive technology announces a multi-select group with one tab stop per card. For one choice among several, use `RadioList`, or [`SelectableCardGroup`](/en/components/selectable-card-group) when the choices should look like cards: it renders the cards as one radio group.\n\nIn a `SelectableCardGroup`, give each card a `value` instead of `isSelected`. The group selects it, names its input, and disables it when the group is disabled. A card with a `value` outside a group stays unselected and inert. A card that binds `isSelected` stays standalone even inside a group.",
+        "zh": "`SelectableCard` 是带选中状态的卡片。键盘焦点落在一个视觉上隐藏的复选框上。单张卡片用 `v-model:is-selected`。几张卡片共用一个值时，传入 `:is-selected`，再处理 `update:isSelected`。\n\n选中后画出强调色边框和一条内描边。`elevation` 仍是阴影，描边叠在阴影上面。`variant` 会换这道强调色。\n\n```vue\n<script setup lang=\"ts\">\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { ref } from 'vue'\n\nconst selected = ref(new Set(['pro']))\n\nfunction toggle(id: string, isSelected: boolean) {\n  const next = new Set(selected.value)\n  if (isSelected)\n    next.add(id)\n  else\n    next.delete(id)\n  selected.value = next\n}\n</script>\n\n<template>\n  <SelectableCard\n    :is-selected=\"selected.has('pro')\"\n    label=\"Pro\"\n    @update:is-selected=\"(next) => toggle('pro', next)\"\n  >\n    Pro\n  </SelectableCard>\n</template>\n```\n\n`SelectableCard` 适合多选：筛选标签、功能附加项、可以同时选几个的选项网格，选中的 ID 用 `Set` 记录。不要拿它做单选组：每张卡片都是一个复选框，辅助技术会把它读成多选组，而且每张卡片各占一个 Tab 停靠点。几个里选一个，用 `RadioList`；想让选项长成卡片，用 [`SelectableCardGroup`](/components/selectable-card-group)，它把这些卡片渲染成一个单选组。\n\n放进 `SelectableCardGroup` 的卡片，传 `value`，不传 `isSelected`。由组来决定它选没选中、给它的输入框起名，组禁用时它也跟着禁用。带 `value` 的卡片放在组外面，会一直不选中、也点不动。绑了 `isSelected` 的卡片，就算放在组里也还是独立的。"
       },
       "practices": {
         "en": [],
@@ -13571,13 +13930,19 @@
                 "name": "`isSelected`",
                 "type": "`boolean`",
                 "default": "-",
-                "description": "Whether the card is selected. Bind with `v-model:isSelected`."
+                "description": "Whether the card is selected. Bind with `v-model:isSelected`. Leave it out on a card with a `value`."
+              },
+              {
+                "name": "`value`",
+                "type": "`string`",
+                "default": "-",
+                "description": "The value this card stands for in the `SelectableCardGroup` around it. Without `isSelected`, the card is a member of that group: the group gives it its selection, its input, and its disabled default."
               },
               {
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "The card ignores activation."
+                "description": "The card ignores activation. A disabled group disables every member card; an enabled group does not enable a card that disables itself."
               },
               {
                 "name": "`variant`",
@@ -13632,13 +13997,19 @@
                 "name": "`isSelected`",
                 "type": "`boolean`",
                 "default": "-",
-                "description": "是否选中。用 `v-model:isSelected` 绑定。"
+                "description": "是否选中。用 `v-model:isSelected` 绑定。带 `value` 的卡片不要传它。"
+              },
+              {
+                "name": "`value`",
+                "type": "`string`",
+                "default": "-",
+                "description": "这张卡片在外层 `SelectableCardGroup` 的值里代表什么。不传 `isSelected` 时，卡片就是这个组的成员：选没选中、输入框和默认的禁用状态都由组给。"
               },
               {
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "卡片不再响应激活。"
+                "description": "卡片不再响应激活。组禁用时，组里每张卡片都禁用；组没禁用，也不会把自己禁用的卡片重新打开。"
               },
               {
                 "name": "`variant`",
@@ -13692,7 +14063,7 @@
               {
                 "name": "`update:isSelected`",
                 "payload": "`boolean`",
-                "description": "The next selected state."
+                "description": "The next selected state of a standalone card. A member card reports through its group."
               },
               {
                 "name": "`change`",
@@ -13709,7 +14080,7 @@
               {
                 "name": "`update:isSelected`",
                 "payload": "`boolean`",
-                "description": "下一次的选中状态。"
+                "description": "独立卡片下一次的选中状态。组里的成员卡片通过组来报告。"
               },
               {
                 "name": "`change`",
@@ -13724,13 +14095,13 @@
         "en": [
           {
             "heading": "Slots",
-            "text": "The default slot is the card body. Nested buttons and links keep their own activation."
+            "text": "The default slot is the card body. Nested buttons and links keep their own activation. Clicking a read-only control inside the card, or pressing Space on it, does not select the card."
           }
         ],
         "zh": [
           {
             "heading": "插槽",
-            "text": "默认插槽是卡片内容。里面的按钮和链接仍走自己的点击。"
+            "text": "默认插槽是卡片内容。里面的按钮和链接仍走自己的点击。点卡片里的只读控件、或在它上面按空格，不会选中卡片。"
           }
         ]
       },
@@ -14570,7 +14941,7 @@
           },
           {
             "heading": "Numeric sizes",
-            "text": "A numeric `size` must be one of the pixel values the `AvatarSize` type lists:\n\n`16 | 20 | 24 | 32 | 36 | 40 | 48 | 60 | 64 | 72 | 96 | 128 | 144 | 180`\n\nAny other number is a type error."
+            "text": "A numeric `size` must be one of the pixel values the `AvatarSize` type lists:\n\n`16 | 20 | 24 | 28 | 32 | 36 | 40 | 48 | 60 | 64 | 72 | 96 | 128 | 144 | 180`\n\nAny other number is a type error."
           },
           {
             "heading": "Native attributes",
@@ -14584,7 +14955,7 @@
           },
           {
             "heading": "像素尺寸",
-            "text": "数字形式的 `size` 只能取 `AvatarSize` 类型列出的这些像素值：\n\n`16 | 20 | 24 | 32 | 36 | 40 | 48 | 60 | 64 | 72 | 96 | 128 | 144 | 180`\n\n传入列表外的数字会报类型错误。"
+            "text": "数字形式的 `size` 只能取 `AvatarSize` 类型列出的这些像素值：\n\n`16 | 20 | 24 | 28 | 32 | 36 | 40 | 48 | 60 | 64 | 72 | 96 | 128 | 144 | 180`\n\n传入列表外的数字会报类型错误。"
           },
           {
             "heading": "原生属性",
@@ -18640,8 +19011,8 @@
         "zh": "`Token` 是可交互的标签（chip），可移除、可点击、可作链接，用于已选值和筛选条件。`Badge` 是静态的状态或计数标记。"
       },
       "usage": {
-        "en": "`Token` is an interactive chip. It can be removed, clicked, or used as a link, for a selected value or a filter. `Badge` is a static status or count marker.\n\nTypeahead, Multi Selector, and Tokenizer use `Token` internally, and a chat composer can use it for an attachment or a mention.\n\n`removable` shows a focusable remove button. Click, `Backspace`, and `Delete` all emit `remove`. `disabled` ignores that action. `#icon` sits before the text and is the place for a type icon.\n\n`href` renders a link. When a remove button is also present, the link and the button are siblings, so the button is not nested inside the link. A `@click` listener still runs when the link is clicked. A disabled link token stays a focusable link that is announced as disabled and goes nowhere.\n\nOn a clickable token, `aria-labelledby`, `aria-describedby`, `aria-haspopup`, `aria-expanded`, and `aria-pressed` land on its inner button, the element that owns the action. A filter chip can pass `aria-pressed` to read as a toggle.\n\n```vue\n<script setup lang=\"ts\">\nimport { Token } from '@astryx-vue/core/Token'\n</script>\n\n<template>\n  <Token label=\"Design review\" color=\"blue\" removable>\n    <template #icon>\n      <span aria-hidden=\"true\">#</span>\n    </template>\n  </Token>\n</template>\n```\n\nThe remove button’s accessible name defaults to `Remove Design review`. `provideAstryxLocale('zh-CN')` switches it to Chinese.",
-        "zh": "`Token` 是可交互的标签（chip），可移除、可点击、可作链接，用于已选值和筛选条件。`Badge` 是静态的状态或计数标记。\n\n自动补全、多选器和标签输入框内部都会用到 `Token`，对话输入区也可以直接拿来表示附件或提及。\n\n`removable` 会显示一个可聚焦的删除按钮。点击、`Backspace` 和 `Delete` 都会发出 `remove`。`disabled` 时删除按钮不再响应。`#icon` 放在文字前面，适合类型图标。\n\n有 `href` 时渲染成链接。删除按钮和链接同时存在时，两者是兄弟节点，按钮不会套在链接里面。点链接时 `@click` 监听照样会调用。禁用的链接型标签仍是可聚焦的链接，读屏会读出「已禁用」，点了也不跳转。\n\n可点击的标签上，`aria-labelledby`、`aria-describedby`、`aria-haspopup`、`aria-expanded` 和 `aria-pressed` 会落到里面那个真正承担动作的按钮上。筛选标签可以传 `aria-pressed`，读屏就会把它当成开关。\n\n```vue\n<script setup lang=\"ts\">\nimport { Token } from '@astryx-vue/core/Token'\n</script>\n\n<template>\n  <Token label=\"设计评审\" color=\"blue\" removable>\n    <template #icon>\n      <span aria-hidden=\"true\">#</span>\n    </template>\n  </Token>\n</template>\n```\n\n删除按钮的无障碍名称默认是英文 `Remove 设计评审`。调用 `provideAstryxLocale('zh-CN')` 后改为「移除设计评审」。"
+        "en": "`Token` is an interactive chip. It can be removed, clicked, or used as a link, for a selected value or a filter. `Badge` is a static status or count marker.\n\nTypeahead, Multi Selector, and Tokenizer use `Token` internally, and a chat composer can use it for an attachment or a mention.\n\n`removable` shows a focusable remove button. Click, `Backspace`, and `Delete` all emit `remove`. `disabled` ignores that action. `#icon` sits before the text and is the place for a type icon.\n\n`href` renders a link. When a remove button is also present, the link and the button are siblings, so the button is not nested inside the link. A `@click` listener still runs when the link is clicked. A disabled link token stays a focusable link that is announced as disabled and goes nowhere.\n\nOn a clickable token, and on a token that is both a link and removable, a click anywhere on the token (its icon, padding, or a non-control part of `#endContent`) acts like a click on its button or link. A click on a button, link, form control (or the `label` naming it), disclosure summary, menu checkbox or radio, or editable text in `#endContent` belongs to that control, and the token does not respond. A control marked `aria-readonly=\"true\"` still counts as part of the token.\n\nOn a clickable token, `aria-labelledby`, `aria-describedby`, `aria-haspopup`, `aria-expanded`, and `aria-pressed` land on its inner button, the element that owns the action. A filter chip can pass `aria-pressed` to read as a toggle.\n\n```vue\n<script setup lang=\"ts\">\nimport { Token } from '@astryx-vue/core/Token'\n</script>\n\n<template>\n  <Token label=\"Design review\" color=\"blue\" removable>\n    <template #icon>\n      <span aria-hidden=\"true\">#</span>\n    </template>\n  </Token>\n</template>\n```\n\nThe remove button’s accessible name defaults to `Remove Design review`. `provideAstryxLocale('zh-CN')` switches it to Chinese.",
+        "zh": "`Token` 是可交互的标签（chip），可移除、可点击、可作链接，用于已选值和筛选条件。`Badge` 是静态的状态或计数标记。\n\n自动补全、多选器和标签输入框内部都会用到 `Token`，对话输入区也可以直接拿来表示附件或提及。\n\n`removable` 会显示一个可聚焦的删除按钮。点击、`Backspace` 和 `Delete` 都会发出 `remove`。`disabled` 时删除按钮不再响应。`#icon` 放在文字前面，适合类型图标。\n\n有 `href` 时渲染成链接。删除按钮和链接同时存在时，两者是兄弟节点，按钮不会套在链接里面。点链接时 `@click` 监听照样会调用。禁用的链接型标签仍是可聚焦的链接，读屏会读出「已禁用」，点了也不跳转。\n\n可点击的标签，以及既是链接又可移除的标签，点整颗标签（图标、空白、`#endContent` 里不是控件的地方）都等于点它的按钮或链接。点 `#endContent` 里的按钮、链接、表单控件（及给它命名的 `label`）、展开摘要、菜单勾选项或可编辑文字时，归那个控件自己，标签不响应；标了 `aria-readonly=\"true\"` 的控件仍算标签的一部分。\n\n可点击的标签上，`aria-labelledby`、`aria-describedby`、`aria-haspopup`、`aria-expanded` 和 `aria-pressed` 会落到里面那个真正承担动作的按钮上。筛选标签可以传 `aria-pressed`，读屏就会把它当成开关。\n\n```vue\n<script setup lang=\"ts\">\nimport { Token } from '@astryx-vue/core/Token'\n</script>\n\n<template>\n  <Token label=\"设计评审\" color=\"blue\" removable>\n    <template #icon>\n      <span aria-hidden=\"true\">#</span>\n    </template>\n  </Token>\n</template>\n```\n\n删除按钮的无障碍名称默认是英文 `Remove 设计评审`。调用 `provideAstryxLocale('zh-CN')` 后改为「移除设计评审」。"
       },
       "practices": {
         "en": [
@@ -19903,6 +20274,11 @@
             "heading": "组件图标槽位",
             "rows": [
               {
+                "name": "`chat-send-button-send`",
+                "description": "`chat-send-button-send`",
+                "default": "`arrowUp`，取按钮给图标的尺寸"
+              },
+              {
                 "name": "`code-block-copy`",
                 "description": "`code-block-copy`",
                 "default": "`copy`，复制后显示 `check`"
@@ -19915,7 +20291,7 @@
               {
                 "name": "`table-sort-indicator`",
                 "description": "`table-sort-indicator`",
-                "default": "降序 `arrowDown`，其余 `arrowUp`"
+                "default": "升序 `arrowUp`，降序 `arrowDown`，未排序 `arrowsUpDown`"
               },
               {
                 "name": "`table-row-expand`",
@@ -19936,6 +20312,10 @@
           {
             "heading": "Component icon slots",
             "rows": [
+              {
+                "name": "`chat-send-button-send`",
+                "description": "`chat-send-button-send`"
+              },
               {
                 "name": "`code-block-copy`",
                 "description": "`code-block-copy`"
@@ -26869,8 +27249,8 @@
         "zh": "`DateInput` 是一个日期输入组件，结合了文本输入框和日历弹出层。用户可以手动输入日期文本，也可以点击打开日历选择。"
       },
       "usage": {
-        "en": "`DateInput` is a text field with a calendar button. People can type a date or open the calendar and pick a day.\n\nBind a date:\n\n```vue\n<script setup lang=\"ts\">\nimport { DateInput } from '@astryx-vue/core/DateInput'\nimport { ref } from 'vue'\n\nconst date = ref(null)\n</script>\n\n<template>\n  <DateInput v-model=\"date\" />\n</template>\n```\n\nThe value is a local date. The field writes it back as a long date, such as March 21, 2026. It can also show a short date, a weekday, the system date, or custom text. A description can sit under the label, and validation can change the border or add a message under the field.\n\nThe calendar can open in a popover or a bottom sheet. The sheet shows one month at a time. A sideways swipe slides to the neighbouring months and rests on a whole month. The arrows slide one month, and the title always names the month on screen. Under Reduce Motion the arrows switch months without sliding. Picking a day writes it immediately, and Save closes the sheet. The month title opens month and year wheels. Under a finger those wheels move like the time wheels: they follow the drag, coast, and spring onto a row. With a mouse, the time and month columns are scrollable lists whose rows tip toward the ends of the column as they scroll away. The depth cue fades the row colour from the primary text colour to halfway to the secondary one, not the opacity, so every row keeps AA contrast; the selected row and disabled rows keep their own colours, and with Reduce Motion the rows stay flat and keep the colour fade. The system date control can be used all the time, or only on a touch device. When nothing is specified, a mouse gets the popover and a coarse pointer gets the system control. While a change is saving, the field cannot be edited. The save runs after the new value is written. The label can carry a hint and mark the field optional or required. The popover can show two months, and the week can start on a chosen day.\n\nWith a mouse the field follows the WAI-ARIA combobox pattern with a dialog popup: a click in the field, the calendar button, ArrowDown, or Alt+ArrowDown opens the calendar, and Escape closes it and returns focus to the field. A press in the field's own input, clear button, or label keeps the calendar open; a press elsewhere, or focus moving out of the field and the calendar, closes it. Enter submits the form as in any text field, unless half-typed text is still waiting to become the value or the field is disabled or saving. A disabled or saving field stays in the tab order.",
-        "zh": "`DateInput` 是一个日期输入组件，结合了文本输入框和日历弹出层。用户可以手动输入日期文本，也可以点击打开日历选择。\n\n基本用法只需要绑定一个日期值：\n\n```vue\n<script setup lang=\"ts\">\nimport { DateInput } from '@astryx-vue/core/DateInput'\nimport { ref } from 'vue'\n\nconst date = ref(null)\n</script>\n\n<template>\n  <DateInput v-model=\"date\" placeholder=\"选择日期\" />\n</template>\n```\n\n绑定值是本地日期。写回字段时默认排成完整日期，例如 March 21, 2026。也可以改成短日期、带星期、系统日期，或自己排版。标签下面可以放说明。校验可以只改边框，也可以在字段下面写出原因。\n\n日历可以从弹出层或底部面板打开。底部面板一次显示一个月，左右划动连续滑到前后的月份，松手总停在整月上；箭头一次滑一个月，标题总是写着屏幕上那个月；打开减少动效时，箭头直接换月不滑动。点一天就写入，保存才收起；点月份标题可以改月份和年份，月份和年份滚轮在手指下和时间滚轮一样跟手、惯性滑行、弹性停在某一行上。用鼠标时，时间和月份的列是可以滚动的列表，行滚向列的两端时往里倾倒。这条深度提示淡的是文字颜色而不是不透明度：从主文字色渐变到主、次文字色的正中，所以每一行都保持 AA 对比度；选中的行和禁用的行保留自己的颜色，开了「减少动态效果」时行不再倾倒、仍保留颜色渐变。系统日期控件可以一直用，也可以只在触摸设备上用。不指定时，鼠标走弹出层，触摸走系统控件。字段正在保存时不能改，保存会在新值写进去之后进行。标签可以带一条提示，并标明选填或必填。弹出的月历可以一次看两个月，一周从哪一天开始也能指定。\n\n用鼠标时，字段按 WAI-ARIA 的组合框加对话框弹层来：点字段、点日历按钮、按 ArrowDown 或 Alt+ArrowDown 打开日历，按 Escape 关上并把焦点还给字段。按在字段自己的输入框、清除按钮或标签上，日历保持打开；按在别处，或者焦点离开字段和日历，日历就关上。Enter 和普通文本框一样会提交表单，还有没变成值的半截文字、或者字段禁用或正在保存时不提交。禁用或正在保存的字段仍留在 Tab 顺序里。"
+        "en": "`DateInput` is a text field with a calendar button. People can type a date or open the calendar and pick a day.\n\nBind a date:\n\n```vue\n<script setup lang=\"ts\">\nimport { DateInput } from '@astryx-vue/core/DateInput'\nimport { ref } from 'vue'\n\nconst date = ref(null)\n</script>\n\n<template>\n  <DateInput v-model=\"date\" />\n</template>\n```\n\nThe value is a local date. The field writes it back as a long date, such as March 21, 2026. It can also show a short date, a weekday, the system date, or custom text. A description can sit under the label, and validation can change the border or add a message under the field.\n\nThe calendar can open in a popover or a bottom sheet. The sheet shows one month at a time. Under a finger it pages like the iOS calendar: a swipe moves one month at most, either a quick flick or a drag past half the month, and settles on the iOS paging curve. The title changes as the drag crosses half a month. A drag in the sheet becomes the calendar's once it has moved 10px sideways; otherwise it moves the sheet. A trackpad swipe pages the same way when it ends. With a mouse or trackpad as the main pointer the calendar scrolls natively and rests on a whole month. The arrows move one month, and a tap during the slide goes on to the next month. The title always names the month the calendar is heading to. In the first or last month of the range, the arrow pointing outward hides but keeps its place, so the other arrow does not move; if it had focus, focus moves to the other arrow. Under Reduce Motion the month changes with a 200ms fade instead of a slide. PageUp and PageDown move the keyboard focus by a month, and by a year with Shift. Only the month on screen holds a Tab stop. Picking a day writes it immediately, and Save closes the sheet. The month title opens month and year wheels. Under a finger those wheels move like the time wheels: they follow the drag, coast, and spring onto a row. With a mouse, the time and month columns are scrollable lists whose rows tip toward the ends of the column as they scroll away. The depth cue fades the row colour from the primary text colour to halfway to the secondary one, not the opacity, so every row keeps AA contrast; the selected row and disabled rows keep their own colours, and with Reduce Motion the rows stay flat and keep the colour fade. The system date control can be used all the time, or only on a touch device. When nothing is specified, a mouse gets the popover and a coarse pointer gets the system control. While a change is saving, the field cannot be edited. The save runs after the new value is written. The label can carry a hint and mark the field optional or required. The popover can show two months, and the week can start on a chosen day.\n\nWith a mouse the field follows the WAI-ARIA combobox pattern with a dialog popup: a click in the field, the calendar button, ArrowDown, or Alt+ArrowDown opens the calendar, and Escape closes it and returns focus to the field. A press in the field's own input, clear button, or label keeps the calendar open; a press elsewhere, or focus moving out of the field and the calendar, closes it. Enter submits the form as in any text field, unless half-typed text is still waiting to become the value or the field is disabled or saving. A disabled or saving field stays in the tab order.",
+        "zh": "`DateInput` 是一个日期输入组件，结合了文本输入框和日历弹出层。用户可以手动输入日期文本，也可以点击打开日历选择。\n\n基本用法只需要绑定一个日期值：\n\n```vue\n<script setup lang=\"ts\">\nimport { DateInput } from '@astryx-vue/core/DateInput'\nimport { ref } from 'vue'\n\nconst date = ref(null)\n</script>\n\n<template>\n  <DateInput v-model=\"date\" placeholder=\"选择日期\" />\n</template>\n```\n\n绑定值是本地日期。写回字段时默认排成完整日期，例如 March 21, 2026。也可以改成短日期、带星期、系统日期，或自己排版。标签下面可以放说明。校验可以只改边框，也可以在字段下面写出原因。\n\n日历可以从弹出层或底部面板打开。底部面板一次显示一个月。手指下它像 iOS 日历一样按月翻页：一次滑动最多翻一个月（快速轻扫，或拖过半个月），按 iOS 的翻页曲线落定；拖动过半，标题就换成下一个月。在面板里拖动，横向先走够 10px 才归日历，否则拖动的是面板。触控板横扫也在松手时这样翻页。以鼠标或触控板为主指针时，日历用浏览器的原生滚动，松手总停在整月上。箭头一次翻一个月，滑动途中再点会接着翻到下一个月，标题总是写着日历要去的那个月。到了可选范围的第一个或最后一个月，朝外的箭头藏起来但保留位置，另一个箭头不会挪动；焦点正在它上面时交给另一个箭头。打开减少动效时，换月改成 200ms 的淡入淡出，不再滑动。PageUp、PageDown 按月移动键盘焦点，加 Shift 按年移动；只有屏幕上那个月能用 Tab 键进入。点一天就写入，保存才收起；点月份标题可以改月份和年份，月份和年份滚轮在手指下和时间滚轮一样跟手、惯性滑行、弹性停在某一行上。用鼠标时，时间和月份的列是可以滚动的列表，行滚向列的两端时往里倾倒。这条深度提示淡的是文字颜色而不是不透明度：从主文字色渐变到主、次文字色的正中，所以每一行都保持 AA 对比度；选中的行和禁用的行保留自己的颜色，开了「减少动态效果」时行不再倾倒、仍保留颜色渐变。系统日期控件可以一直用，也可以只在触摸设备上用。不指定时，鼠标走弹出层，触摸走系统控件。字段正在保存时不能改，保存会在新值写进去之后进行。标签可以带一条提示，并标明选填或必填。弹出的月历可以一次看两个月，一周从哪一天开始也能指定。\n\n用鼠标时，字段按 WAI-ARIA 的组合框加对话框弹层来：点字段、点日历按钮、按 ArrowDown 或 Alt+ArrowDown 打开日历，按 Escape 关上并把焦点还给字段。按在字段自己的输入框、清除按钮或标签上，日历保持打开；按在别处，或者焦点离开字段和日历，日历就关上。Enter 和普通文本框一样会提交表单，还有没变成值的半截文字、或者字段禁用或正在保存时不提交。禁用或正在保存的字段仍留在 Tab 顺序里。"
       },
       "practices": {
         "en": [
@@ -42778,6 +43158,865 @@
       }
     },
     {
+      "slug": "selectable-card-group",
+      "name": "SelectableCardGroup",
+      "package": "@astryx-vue/core",
+      "kind": "component",
+      "title": {
+        "en": "Selectable Card Group",
+        "zh": "可选卡片组"
+      },
+      "group": "Form Controls",
+      "groupTitle": {
+        "en": "Form Controls",
+        "zh": "表单控件"
+      },
+      "importPath": "@astryx-vue/core/SelectableCardGroup",
+      "exportName": "SelectableCardGroup",
+      "summary": {
+        "en": "`SelectableCardGroup` is a set of selectable cards that speaks like the choice it makes. One choice, the default, is a radio group: the cards are native radios that share a name, the set is one tab stop, the arrow keys move and select, and a screen reader says “2 of 3”. With `type=\"multiple\"`, the cards are a named group of checkboxes.",
+        "zh": "`SelectableCardGroup` 是一组可选卡片，读出来的语义和它做的选择一致。默认是单选：卡片是共用一个 name 的原生单选框，整组只占一个 Tab 停靠点，方向键移动并选中，读屏会说「第 2 项，共 3 项」。`type=\"multiple\"` 时，卡片是一个带名称的复选框组。"
+      },
+      "usage": {
+        "en": "`SelectableCardGroup` is a set of selectable cards that speaks like the choice it makes. One choice, the default, is a radio group: the cards are native radios that share a name, the set is one tab stop, the arrow keys move and select, and a screen reader says “2 of 3”. With `type=\"multiple\"`, the cards are a named group of checkboxes.\n\nEach card is a `SelectableCard` with a `value`. The group gives it its input, its name, and its selection. A card in a single-choice group only selects; choosing the chosen card again changes nothing.\n\n```vue\n<script setup lang=\"ts\">\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { SelectableCardGroup } from '@astryx-vue/core/SelectableCardGroup'\nimport { ref } from 'vue'\n\nconst plan = ref<string | null>('pro')\n</script>\n\n<template>\n  <SelectableCardGroup v-model=\"plan\" label=\"Plan\">\n    <SelectableCard value=\"basic\" label=\"Basic\">\n      Basic\n    </SelectableCard>\n    <SelectableCard value=\"pro\" label=\"Pro\">\n      Pro\n    </SelectableCard>\n  </SelectableCardGroup>\n</template>\n```\n\nThe group is built on `Field`. `containerClass` and `containerStyle` style the field box around the label, description, and cards; `controlClass` and `controlStyle` style the group element that lays out the cards.",
+        "zh": "`SelectableCardGroup` 是一组可选卡片，读出来的语义和它做的选择一致。默认是单选：卡片是共用一个 name 的原生单选框，整组只占一个 Tab 停靠点，方向键移动并选中，读屏会说「第 2 项，共 3 项」。`type=\"multiple\"` 时，卡片是一个带名称的复选框组。\n\n每张卡片都是带 `value` 的 `SelectableCard`。它的输入框、name 和选中状态都由组提供。单选组里的卡片只会选中；再点一次已经选中的卡片，什么也不变。\n\n```vue\n<script setup lang=\"ts\">\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { SelectableCardGroup } from '@astryx-vue/core/SelectableCardGroup'\nimport { ref } from 'vue'\n\nconst plan = ref<string | null>('pro')\n</script>\n\n<template>\n  <SelectableCardGroup v-model=\"plan\" label=\"套餐\">\n    <SelectableCard value=\"basic\" label=\"基础版\">\n      基础版\n    </SelectableCard>\n    <SelectableCard value=\"pro\" label=\"专业版\">\n      专业版\n    </SelectableCard>\n  </SelectableCardGroup>\n</template>\n```\n\n组是用 `Field` 搭出来的。`containerClass` 和 `containerStyle` 作用在包住标签、说明和卡片的字段外壳上；`controlClass` 和 `controlStyle` 作用在排列卡片的组元素上。"
+      },
+      "practices": {
+        "en": [
+          {
+            "guidance": "Recommended",
+            "text": "Give every card a `label` that names its option; screen readers speak it as the radio or checkbox name."
+          },
+          {
+            "guidance": "Recommended",
+            "text": "Start a single choice with a value when there is a sensible default, so the tab stop lands on it."
+          },
+          {
+            "guidance": "Avoid",
+            "text": "Putting buttons or links inside the cards. The whole card is the radio or checkbox target."
+          },
+          {
+            "guidance": "Avoid",
+            "text": "Using it for navigation or actions. Use `ClickableCard` for those."
+          }
+        ],
+        "zh": [
+          {
+            "guidance": "推荐",
+            "text": "给每张卡片一个说明选项的 `label`，读屏会把它当作单选框或复选框的名称读出来。"
+          },
+          {
+            "guidance": "推荐",
+            "text": "单选有合理的默认值时，就从这个值开始，Tab 停靠点会落在它上面。"
+          },
+          {
+            "guidance": "避免",
+            "text": "在卡片里放按钮或链接。整张卡片就是单选框或复选框的点击目标。"
+          },
+          {
+            "guidance": "避免",
+            "text": "拿它做导航或操作。这些场景用 `ClickableCard`。"
+          }
+        ]
+      },
+      "props": {
+        "en": [
+          {
+            "heading": "SelectableCardGroup Props",
+            "rows": [
+              {
+                "name": "`label`",
+                "type": "`string`",
+                "default": "-",
+                "description": "The group's visible label and accessible name."
+              },
+              {
+                "name": "`modelValue`",
+                "type": "`string | null | readonly string[]`",
+                "default": "-",
+                "description": "The chosen value, `null` while none is chosen, or with `type=\"multiple\"` the chosen values. Bind with `v-model`."
+              },
+              {
+                "name": "`type`",
+                "type": "`'single' | 'multiple'`",
+                "default": "`'single'`",
+                "description": "`single` is a radio group with one value; `multiple` is a group of checkboxes with any number of values."
+              },
+              {
+                "name": "`isLabelHidden`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Hides the label visually; it still names the group."
+              },
+              {
+                "name": "`description`",
+                "type": "`string`",
+                "default": "-",
+                "description": "Helper text under the label, linked to the group."
+              },
+              {
+                "name": "`htmlName`",
+                "type": "`string`",
+                "default": "Generated",
+                "description": "The name the group's value is submitted under with a form."
+              },
+              {
+                "name": "`isDisabled`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Disables every card. They stay focusable and announce as disabled."
+              },
+              {
+                "name": "`orientation`",
+                "type": "`'horizontal' | 'vertical'`",
+                "default": "`'horizontal'`",
+                "description": "`horizontal` wraps the cards in rows; `vertical` stacks them."
+              },
+              {
+                "name": "`containerClass` / `containerStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "Class and style for the field box around the label, description, and cards. `class` and `style` land there too."
+              },
+              {
+                "name": "`controlClass` / `controlStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "Class and style for the group element (`role=\"radiogroup\"` or `role=\"group\"`) that lays out the cards. Never a card or its input."
+              }
+            ]
+          }
+        ],
+        "zh": [
+          {
+            "heading": "SelectableCardGroup Props",
+            "rows": [
+              {
+                "name": "`label`",
+                "type": "`string`",
+                "default": "-",
+                "description": "组的可见标签，也是它的无障碍名称。"
+              },
+              {
+                "name": "`modelValue`",
+                "type": "`string | null | readonly string[]`",
+                "default": "-",
+                "description": "选中的值，没选时为 `null`；`type=\"multiple\"` 时是选中值的列表。用 `v-model` 绑定。"
+              },
+              {
+                "name": "`type`",
+                "type": "`'single' | 'multiple'`",
+                "default": "`'single'`",
+                "description": "`single` 是单选组，只有一个值；`multiple` 是复选框组，可以有任意多个值。"
+              },
+              {
+                "name": "`isLabelHidden`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "视觉上藏起标签；它仍然给组命名。"
+              },
+              {
+                "name": "`description`",
+                "type": "`string`",
+                "default": "-",
+                "description": "标签下方的辅助文字，会关联到组上。"
+              },
+              {
+                "name": "`htmlName`",
+                "type": "`string`",
+                "default": "自动生成",
+                "description": "随表单提交时，组的值用的名称。"
+              },
+              {
+                "name": "`isDisabled`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "禁用所有卡片。它们仍可聚焦，并读出禁用状态。"
+              },
+              {
+                "name": "`orientation`",
+                "type": "`'horizontal' | 'vertical'`",
+                "default": "`'horizontal'`",
+                "description": "`horizontal` 让卡片按行排、放不下就换行；`vertical` 纵向堆叠。"
+              },
+              {
+                "name": "`containerClass` / `containerStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "包住标签、说明和卡片的字段外壳的类名和样式。`class` 和 `style` 也落在这里。"
+              },
+              {
+                "name": "`controlClass` / `controlStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "排列卡片的组元素（`role=\"radiogroup\"` 或 `role=\"group\"`）的类名和样式。不会落到卡片或它的输入框上。"
+              }
+            ]
+          }
+        ]
+      },
+      "slots": {
+        "en": [],
+        "zh": []
+      },
+      "events": {
+        "en": [
+          {
+            "heading": "SelectableCardGroup Events",
+            "rows": [
+              {
+                "name": "`update:modelValue`",
+                "payload": "`string | string[]`",
+                "description": "The chosen value, or with `type=\"multiple\"` the new list of values, newest last."
+              },
+              {
+                "name": "`change`",
+                "payload": "`string | string[]`",
+                "description": "Emitted with `update:modelValue`."
+              }
+            ]
+          }
+        ],
+        "zh": [
+          {
+            "heading": "SelectableCardGroup Events",
+            "rows": [
+              {
+                "name": "`update:modelValue`",
+                "payload": "`string | string[]`",
+                "description": "选中的值；`type=\"multiple\"` 时是新的值列表，最新选的排在最后。"
+              },
+              {
+                "name": "`change`",
+                "payload": "`string | string[]`",
+                "description": "和 `update:modelValue` 一起发出。"
+              }
+            ]
+          }
+        ]
+      },
+      "notes": {
+        "en": [
+          {
+            "heading": "Props",
+            "text": "Other attributes, including `aria-labelledby` and `aria-describedby` (added beside the label and description), land on the group element."
+          },
+          {
+            "heading": "Slots",
+            "text": "The default slot holds the cards: `SelectableCard`s, each with a `value` in place of `isSelected`."
+          }
+        ],
+        "zh": [
+          {
+            "heading": "属性",
+            "text": "其他属性，包括 `aria-labelledby` 和 `aria-describedby`（会和标签、说明并列），都落在组元素上。"
+          },
+          {
+            "heading": "插槽",
+            "text": "默认插槽放卡片：带 `value`、不传 `isSelected` 的 `SelectableCard`。"
+          }
+        ]
+      },
+      "examples": [
+        {
+          "title": {
+            "en": "Shipping speed",
+            "zh": "配送速度"
+          },
+          "description": {
+            "en": "Three shipping speeds stacked vertically. Each card names the speed, its delivery time, and its price.",
+            "zh": "三种配送速度纵向排列，每张卡片写着速度、送达时间和价格。"
+          },
+          "code": "<script setup lang=\"ts\">\nimport { HStack, SelectableCard, SelectableCardGroup, StackItem, Text, VStack } from '@astryx-vue/core'\nimport { ref } from 'vue'\n\nconst SPEEDS = [\n  { value: 'standard', name: 'Standard', detail: 'Arrives in 5 to 7 business days', price: 'Free' },\n  { value: 'express', name: 'Express', detail: 'Arrives in 2 to 3 business days', price: '$8' },\n  { value: 'overnight', name: 'Overnight', detail: 'Arrives the next business day', price: '$24' },\n]\n\nconst speed = ref<string | null>('standard')\n</script>\n\n<template>\n  <SelectableCardGroup v-model=\"speed\" label=\"Shipping speed\" orientation=\"vertical\">\n    <SelectableCard v-for=\"item in SPEEDS\" :key=\"item.value\" :value=\"item.value\" :label=\"item.name\" :max-width=\"420\">\n      <HStack align=\"center\" :gap=\"3\">\n        <StackItem size=\"fill\">\n          <VStack :gap=\"1\">\n            <Text type=\"body\" weight=\"bold\">\n              {{ item.name }}\n            </Text>\n            <Text type=\"supporting\" color=\"secondary\">\n              {{ item.detail }}\n            </Text>\n          </VStack>\n        </StackItem>\n        <Text type=\"body\">\n          {{ item.price }}\n        </Text>\n      </HStack>\n    </SelectableCard>\n  </SelectableCardGroup>\n</template>"
+        }
+      ],
+      "anatomy": {
+        "en": [],
+        "zh": []
+      },
+      "accessibility": {
+        "en": [],
+        "zh": []
+      },
+      "docsUrl": {
+        "en": "https://astryx-vue.pages.dev/en/components/selectable-card-group",
+        "zh": "https://astryx-vue.pages.dev/components/selectable-card-group"
+      }
+    },
+    {
+      "slug": "transfer-list",
+      "name": "TransferList",
+      "package": "@astryx-vue/core",
+      "kind": "component",
+      "title": {
+        "en": "Transfer List",
+        "zh": "穿梭列表"
+      },
+      "group": "Form Controls",
+      "groupTitle": {
+        "en": "Form Controls",
+        "zh": "表单控件"
+      },
+      "importPath": "@astryx-vue/core/TransferList",
+      "exportName": "TransferList",
+      "summary": {
+        "en": "`TransferList` moves options between an available panel and a selected panel, with search, grouping, and reordering. Selected options reorder on the same engine as `List`: drag the handle at the row end with a mouse, press and hold then drag on touch, or click the handle to enter reorder mode and move with the arrow keys. Reordering pauses while searching.",
+        "zh": "`TransferList` 在「可选」和「已选」两个面板之间移动选项，支持搜索、分组和重排。已选项的重排和 `List` 用同一套引擎：行尾的手柄可以用鼠标拖，触屏上按住再拖，也可以点一下手柄进入重排模式，再用方向键挪。搜索时暂停重排。"
+      },
+      "usage": {
+        "en": "`TransferList` moves options between an available panel and a selected panel, with search, grouping, and reordering. Selected options reorder on the same engine as `List`: drag the handle at the row end with a mouse, press and hold then drag on touch, or click the handle to enter reorder mode and move with the arrow keys. Reordering pauses while searching.\n\n`TransferListSelector` puts a `TransferList` in a selector field's popover. Changes commit immediately by default. With `commit-behavior=\"staged\"`, changes go to a draft first, and the footer's Apply commits them; Cancel, Escape, or closing the popover discards the draft.\n\n```vue\n<script setup lang=\"ts\">\nimport type { TransferListOption } from '@astryx-vue/core/TransferList'\nimport { TransferList } from '@astryx-vue/core/TransferList'\nimport { ref } from 'vue'\n\nconst columns = ref(['name'])\nconst options: readonly TransferListOption[] = [\n  { value: 'name', label: 'Name' },\n  { value: 'owner', label: 'Owner' },\n  { value: 'status', label: 'Status' },\n]\n</script>\n\n<template>\n  <TransferList\n    v-model=\"columns\"\n    :options=\"options\"\n    label=\"Visible columns\"\n  />\n</template>\n```\n\nThe list follows your `v-model`. It announces a transfer once your value shows it, and says nothing while you have not taken the new value. When a transfer removes the button that had focus, focus moves to the button in the same place in that panel, then to the search field, then to the panel. Options without a `group` sit under “Other”, before the named groups.\n\nEach panel is between `12rem` and `20rem` tall. Set `--astryx-transfer-list-panel-min-block-size` and `--astryx-transfer-list-panel-max-block-size` on the list to change that.",
+        "zh": "`TransferList` 在「可选」和「已选」两个面板之间移动选项，支持搜索、分组和重排。已选项的重排和 `List` 用同一套引擎：行尾的手柄可以用鼠标拖，触屏上按住再拖，也可以点一下手柄进入重排模式，再用方向键挪。搜索时暂停重排。\n\n`TransferListSelector` 把一个 `TransferList` 放进选择器字段的弹层里。默认每次改动立刻提交。`commit-behavior=\"staged\"` 时，改动先记在草稿里，按底部的 Apply 才提交；按 Cancel、Escape 或关掉弹层，草稿就作废。\n\n```vue\n<script setup lang=\"ts\">\nimport type { TransferListOption } from '@astryx-vue/core/TransferList'\nimport { TransferList } from '@astryx-vue/core/TransferList'\nimport { ref } from 'vue'\n\nconst columns = ref(['name'])\nconst options: readonly TransferListOption[] = [\n  { value: 'name', label: '名称' },\n  { value: 'owner', label: '负责人' },\n  { value: 'status', label: '状态' },\n]\n</script>\n\n<template>\n  <TransferList\n    v-model=\"columns\"\n    :options=\"options\"\n    label=\"显示的列\"\n  />\n</template>\n```\n\n列表跟着你的 `v-model` 走：你的值里体现出这次转移，它才播报；你没接收新值，它就不出声。一次转移拿走了带焦点的按钮时，焦点移到同一栏同一位置的按钮；没有就移到搜索框，再没有就移到面板本身。没有 `group` 的选项归在「Other」下，排在具名分组前面。\n\n每个面板高 `12rem` 到 `20rem`。要改的话，在列表上设置 `--astryx-transfer-list-panel-min-block-size` 和 `--astryx-transfer-list-panel-max-block-size`。"
+      },
+      "practices": {
+        "en": [
+          {
+            "guidance": "Recommended",
+            "text": "Use it to pick and order a handful of options, such as the visible columns of a table."
+          },
+          {
+            "guidance": "Recommended",
+            "text": "Use `commit-behavior=\"staged\"` when each commit is expensive, such as a saved view that reloads data."
+          },
+          {
+            "guidance": "Avoid",
+            "text": "Using it for a plain multi-select without order. Use `MultiSelector` or `CheckboxList`."
+          }
+        ],
+        "zh": [
+          {
+            "guidance": "推荐",
+            "text": "用来挑选并排列少量选项，比如表格要显示哪些列。"
+          },
+          {
+            "guidance": "推荐",
+            "text": "每次提交代价大时（比如保存视图会重新加载数据），用 `commit-behavior=\"staged\"`。"
+          },
+          {
+            "guidance": "避免",
+            "text": "拿它做不讲顺序的普通多选。那种场景用 `MultiSelector` 或 `CheckboxList`。"
+          }
+        ]
+      },
+      "props": {
+        "en": [
+          {
+            "heading": "TransferList Props",
+            "rows": [
+              {
+                "name": "`label`",
+                "type": "`string`",
+                "default": "-",
+                "description": "Accessible name of the list. Your own `aria-labelledby` is added beside it."
+              },
+              {
+                "name": "`options`",
+                "type": "`readonly TransferListOption<T>[]`",
+                "default": "-",
+                "description": "Every option, each with a unique `value`."
+              },
+              {
+                "name": "`modelValue`",
+                "type": "`readonly T[]`",
+                "default": "`[]`",
+                "description": "Selected values in order. Bind with `v-model`."
+              },
+              {
+                "name": "`selectedLabel` / `availableLabel`",
+                "type": "`string`",
+                "default": "Built-in text",
+                "description": "Panel headings."
+              },
+              {
+                "name": "`description`",
+                "type": "`string`",
+                "default": "-",
+                "description": "Supporting text below the label. An empty string links nothing."
+              },
+              {
+                "name": "`isLabelHidden`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Hides the label visually."
+              },
+              {
+                "name": "`isDisabled`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Disables every transfer, reorder, Clear, Add all, and search control. Row controls and the search field stay focusable."
+              },
+              {
+                "name": "`hasSearch`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Shows one search field for both panels."
+              },
+              {
+                "name": "`searchLabel` / `searchPlaceholder`",
+                "type": "`string`",
+                "default": "Built-in text",
+                "description": "Search field name and placeholder."
+              },
+              {
+                "name": "`reorderable`",
+                "type": "`Reorderable<T>`",
+                "default": "-",
+                "description": "Takes over selected-option reordering: an object from `useReorderable` or `createReorderable` gets each move through its `onReorder`, and its `isReorderable` decides which values move. Its `handle` option places the handles. When passed, `isReorderable` is ignored."
+              },
+              {
+                "name": "`isReorderable`",
+                "type": "`boolean`",
+                "default": "`true`",
+                "description": "Without `reorderable`, whether the built-in reordering runs, committing through `v-model`."
+              },
+              {
+                "name": "`hasSelectAll` / `hasClear`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Shows Add all and Clear. Clear stays unavailable while no selected value has an option."
+              },
+              {
+                "name": "`selectedEmptyText` / `availableEmptyText`",
+                "type": "`string`",
+                "default": "Built-in text",
+                "description": "Empty-panel text."
+              },
+              {
+                "name": "`emptySearchText`",
+                "type": "`string`",
+                "default": "Built-in text",
+                "description": "Shown, and announced, in a panel while the search matches none of its options. For a link or an action, use the `#emptySearch` slot."
+              }
+            ]
+          },
+          {
+            "heading": "TransferListSelector Props",
+            "rows": [
+              {
+                "name": "`commitBehavior`",
+                "type": "`'immediate' | 'staged'`",
+                "default": "`'immediate'`",
+                "description": "`immediate` commits every change. `staged` keeps a draft and adds an Apply and Cancel footer; Cancel, Escape, or closing discards the draft."
+              },
+              {
+                "name": "`changeAction`",
+                "type": "`(value: T[]) => void | Promise<void>`",
+                "default": "-",
+                "description": "Runs after each commit. While its promise is pending, the trigger shows a spinner and the list takes no transfers."
+              },
+              {
+                "name": "`applyLabel` / `cancelLabel`",
+                "type": "`string`",
+                "default": "Built-in text",
+                "description": "Footer button text with `staged`."
+              },
+              {
+                "name": "`triggerLabel`",
+                "type": "`string`",
+                "default": "Selected count",
+                "description": "Text in the trigger."
+              },
+              {
+                "name": "`width`",
+                "type": "`number | string`",
+                "default": "`min(41rem, calc(100vw - 32px))`",
+                "description": "Width of the field and its popover. Numbers are pixels."
+              },
+              {
+                "name": "`placement`",
+                "type": "`PopoverPlacement`",
+                "default": "-",
+                "description": "Where the popover opens."
+              },
+              {
+                "name": "`size`",
+                "type": "`'sm' | 'md' | 'lg'`",
+                "default": "-",
+                "description": "Trigger size."
+              },
+              {
+                "name": "`isOptional` / `isRequired`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Field markers."
+              },
+              {
+                "name": "`isLoading`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Shows the field as loading."
+              },
+              {
+                "name": "`labelTooltip`",
+                "type": "`string`",
+                "default": "-",
+                "description": "Tooltip beside the label."
+              },
+              {
+                "name": "`status` / `statusVariant`",
+                "type": "`FieldStatusInput` / `'attached' | 'detached' | 'tooltip'`",
+                "default": "-",
+                "description": "Validation status and how it shows."
+              },
+              {
+                "name": "`containerClass` / `containerStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "Class and style for the field box."
+              },
+              {
+                "name": "`controlClass` / `controlStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "Class and style for the trigger box."
+              }
+            ]
+          }
+        ],
+        "zh": [
+          {
+            "heading": "TransferList Props",
+            "rows": [
+              {
+                "name": "`label`",
+                "type": "`string`",
+                "default": "-",
+                "description": "列表的无障碍名称。你自己传的 `aria-labelledby` 会和它并列。"
+              },
+              {
+                "name": "`options`",
+                "type": "`readonly TransferListOption<T>[]`",
+                "default": "-",
+                "description": "全部选项，`value` 不能重复。"
+              },
+              {
+                "name": "`modelValue`",
+                "type": "`readonly T[]`",
+                "default": "`[]`",
+                "description": "已选的值和它们的顺序。用 `v-model` 绑定。"
+              },
+              {
+                "name": "`selectedLabel` / `availableLabel`",
+                "type": "`string`",
+                "default": "内置文案",
+                "description": "两个面板的标题。"
+              },
+              {
+                "name": "`description`",
+                "type": "`string`",
+                "default": "-",
+                "description": "标签下方的说明。空字符串不会关联任何说明。"
+              },
+              {
+                "name": "`isLabelHidden`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "视觉上藏起标签。"
+              },
+              {
+                "name": "`isDisabled`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "禁用所有转移、重排、清空、全部添加和搜索。行上的按钮和搜索框仍可聚焦。"
+              },
+              {
+                "name": "`hasSearch`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "显示两栏共用的搜索框。"
+              },
+              {
+                "name": "`searchLabel` / `searchPlaceholder`",
+                "type": "`string`",
+                "default": "内置文案",
+                "description": "搜索框的名称和占位文字。"
+              },
+              {
+                "name": "`reorderable`",
+                "type": "`Reorderable<T>`",
+                "default": "-",
+                "description": "自己接管已选项的重排：传 `useReorderable` 或 `createReorderable` 做的对象，每次挪动交给它的 `onReorder`，它的 `isReorderable` 决定哪些值能挪，它的 `handle` 选项决定手柄怎么摆。传了就不看 `isReorderable`。"
+              },
+              {
+                "name": "`isReorderable`",
+                "type": "`boolean`",
+                "default": "`true`",
+                "description": "没传 `reorderable` 时，是否用内置重排，挪动走 `v-model` 提交。"
+              },
+              {
+                "name": "`hasSelectAll` / `hasClear`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "显示「全部添加」和「清空」。已选的值都没有对应选项时，「清空」不可用。"
+              },
+              {
+                "name": "`selectedEmptyText` / `availableEmptyText`",
+                "type": "`string`",
+                "default": "内置文案",
+                "description": "面板为空时的文案。"
+              },
+              {
+                "name": "`emptySearchText`",
+                "type": "`string`",
+                "default": "内置文案",
+                "description": "搜索在某一栏里一个都没匹配到时显示并播报的文案。要放链接或按钮，改用 `#emptySearch` 插槽。"
+              }
+            ]
+          },
+          {
+            "heading": "TransferListSelector Props",
+            "rows": [
+              {
+                "name": "`commitBehavior`",
+                "type": "`'immediate' | 'staged'`",
+                "default": "`'immediate'`",
+                "description": "`immediate` 每次改动立刻提交。`staged` 先改草稿，并在底部加上 Apply 和 Cancel；按 Cancel、Escape 或关掉弹层，草稿作废。"
+              },
+              {
+                "name": "`changeAction`",
+                "type": "`(value: T[]) => void | Promise<void>`",
+                "default": "-",
+                "description": "每次提交之后运行。返回的 Promise 没落定之前，触发器转圈，列表也不再接收转移。"
+              },
+              {
+                "name": "`applyLabel` / `cancelLabel`",
+                "type": "`string`",
+                "default": "内置文案",
+                "description": "`staged` 时底部按钮的文字。"
+              },
+              {
+                "name": "`triggerLabel`",
+                "type": "`string`",
+                "default": "已选数量",
+                "description": "触发器里的文字。"
+              },
+              {
+                "name": "`width`",
+                "type": "`number | string`",
+                "default": "`min(41rem, calc(100vw - 32px))`",
+                "description": "字段和弹层的宽度。数字按像素。"
+              },
+              {
+                "name": "`placement`",
+                "type": "`PopoverPlacement`",
+                "default": "-",
+                "description": "弹层在哪一侧打开。"
+              },
+              {
+                "name": "`size`",
+                "type": "`'sm' | 'md' | 'lg'`",
+                "default": "-",
+                "description": "触发器尺寸。"
+              },
+              {
+                "name": "`isOptional` / `isRequired`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "字段的可选、必填标记。"
+              },
+              {
+                "name": "`isLoading`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "字段显示为加载中。"
+              },
+              {
+                "name": "`labelTooltip`",
+                "type": "`string`",
+                "default": "-",
+                "description": "标签旁边的提示。"
+              },
+              {
+                "name": "`status` / `statusVariant`",
+                "type": "`FieldStatusInput` / `'attached' | 'detached' | 'tooltip'`",
+                "default": "-",
+                "description": "校验状态，以及它怎么显示。"
+              },
+              {
+                "name": "`containerClass` / `containerStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "字段外壳的类名和样式。"
+              },
+              {
+                "name": "`controlClass` / `controlStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "触发框的类名和样式。"
+              }
+            ]
+          }
+        ]
+      },
+      "slots": {
+        "en": [
+          {
+            "heading": "TransferList Slots",
+            "rows": [
+              {
+                "name": "`option`",
+                "description": "`{ option }`"
+              },
+              {
+                "name": "`emptySearch`",
+                "description": "-"
+              }
+            ]
+          }
+        ],
+        "zh": [
+          {
+            "heading": "TransferList Slots",
+            "rows": [
+              {
+                "name": "`option`",
+                "payload": "`{ option }`",
+                "description": "一行的内容。"
+              },
+              {
+                "name": "`emptySearch`",
+                "payload": "-",
+                "description": "搜索什么都没匹配到时，面板里显示的内容。"
+              }
+            ]
+          }
+        ]
+      },
+      "events": {
+        "en": [
+          {
+            "heading": "TransferList Events",
+            "rows": [
+              {
+                "name": "`update:modelValue`",
+                "payload": "`T[]`",
+                "description": "The next selected values, always a new array."
+              },
+              {
+                "name": "`change`",
+                "payload": "`T[]`",
+                "description": "Emitted with `update:modelValue`."
+              }
+            ]
+          },
+          {
+            "heading": "TransferListSelector Events",
+            "rows": [
+              {
+                "name": "`update:modelValue`",
+                "payload": "`T[]`",
+                "description": "The committed values, always a new array."
+              },
+              {
+                "name": "`change`",
+                "payload": "`T[]`",
+                "description": "Emitted with `update:modelValue`."
+              },
+              {
+                "name": "`openChange`",
+                "payload": "`boolean`",
+                "description": "The popover opened or closed."
+              }
+            ]
+          }
+        ],
+        "zh": [
+          {
+            "heading": "TransferList Events",
+            "rows": [
+              {
+                "name": "`update:modelValue`",
+                "payload": "`T[]`",
+                "description": "下一次的已选值，每次都是一份新数组。"
+              },
+              {
+                "name": "`change`",
+                "payload": "`T[]`",
+                "description": "和 `update:modelValue` 一起发出。"
+              }
+            ]
+          },
+          {
+            "heading": "TransferListSelector Events",
+            "rows": [
+              {
+                "name": "`update:modelValue`",
+                "payload": "`T[]`",
+                "description": "提交的值，每次都是一份新数组。"
+              },
+              {
+                "name": "`change`",
+                "payload": "`T[]`",
+                "description": "和 `update:modelValue` 一起发出。"
+              },
+              {
+                "name": "`openChange`",
+                "payload": "`boolean`",
+                "description": "弹层打开或关闭。"
+              }
+            ]
+          }
+        ]
+      },
+      "notes": {
+        "en": [
+          {
+            "heading": "TransferList Props",
+            "text": "`TransferListOption` takes `value`, `label`, and optional `group`, `description`, `isTransferDisabled`, `isReorderDisabled`, and `disabledMessage`. An `isReorderDisabled` option has no handle and stays in place."
+          },
+          {
+            "heading": "TransferListSelector Props",
+            "text": "It takes the `TransferList` props above, with `label`, `description`, and `isLabelHidden` naming the field, plus these.\n\n`id`, `data-*`, and `aria-*` attributes land on the trigger."
+          }
+        ],
+        "zh": [
+          {
+            "heading": "TransferList 属性",
+            "text": "`TransferListOption` 有 `value`、`label`，以及可选的 `group`、`description`、`isTransferDisabled`、`isReorderDisabled` 和 `disabledMessage`。`isReorderDisabled` 的选项没有手柄，留在原位。"
+          },
+          {
+            "heading": "TransferListSelector 属性",
+            "text": "它接受上面 `TransferList` 的属性，其中 `label`、`description` 和 `isLabelHidden` 用来给字段命名；另外还有这些。\n\n`id`、`data-*` 和 `aria-*` 属性落在触发器上。"
+          }
+        ]
+      },
+      "examples": [
+        {
+          "title": {
+            "en": "Reorderable selected rows",
+            "zh": "可重排的已选行"
+          },
+          "description": {
+            "en": "Both panels share search; selected options can be reordered, added in bulk, or cleared.",
+            "zh": "两栏共用搜索框；已选项可以重排、全部添加或清空。"
+          },
+          "code": "<script setup lang=\"ts\">\nimport type { TransferListOption } from '@astryx-vue/core'\nimport { TransferList } from '@astryx-vue/core'\nimport { ref } from 'vue'\n\nconst selected = ref(['name', 'status'])\nconst options: readonly TransferListOption[] = [\n  { value: 'name', label: 'Name', group: 'Identity' },\n  { value: 'owner', label: 'Owner', group: 'Identity' },\n  { value: 'status', label: 'Status', group: 'Details' },\n  { value: 'updated', label: 'Last updated', group: 'Details' },\n  { value: 'priority', label: 'Priority', group: 'Details' },\n]\n</script>\n\n<template>\n  <TransferList\n    v-model=\"selected\"\n    :options=\"options\"\n    label=\"Visible columns\"\n    selected-label=\"Selected\"\n    available-label=\"Available\"\n    has-search\n    has-select-all\n    has-clear\n    style=\"width: 100%\"\n  />\n</template>"
+        },
+        {
+          "title": {
+            "en": "Staged commit",
+            "zh": "分段提交"
+          },
+          "description": {
+            "en": "A selector field that stages its changes until Apply.",
+            "zh": "一个选择器字段，改动先暂存，按 Apply 才提交。"
+          },
+          "code": "<script setup lang=\"ts\">\nimport type { TransferListOption } from '@astryx-vue/core'\nimport { TransferListSelector } from '@astryx-vue/core'\nimport { ref } from 'vue'\n\nconst columns = ref(['name', 'status'])\nconst options: readonly TransferListOption[] = [\n  { value: 'name', label: 'Name' },\n  { value: 'status', label: 'Status' },\n  { value: 'owner', label: 'Owner' },\n  { value: 'updated', label: 'Last updated' },\n]\n</script>\n\n<template>\n  <TransferListSelector\n    v-model=\"columns\"\n    :options=\"options\"\n    label=\"Visible columns\"\n    commit-behavior=\"staged\"\n    has-search\n  />\n</template>"
+        }
+      ],
+      "anatomy": {
+        "en": [],
+        "zh": []
+      },
+      "accessibility": {
+        "en": [],
+        "zh": []
+      },
+      "docsUrl": {
+        "en": "https://astryx-vue.pages.dev/en/components/transfer-list",
+        "zh": "https://astryx-vue.pages.dev/components/transfer-list"
+      }
+    },
+    {
       "slug": "checkbox-indicator",
       "name": "CheckboxIndicator",
       "package": "@astryx-vue/core",
@@ -54162,7 +55401,7 @@
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "禁用这一项。它仍可聚焦（`aria-disabled=\"true\"`，保留 Tab 停靠点），但会挡掉默认行为、不触发事件，除了聚焦和失焦，你写的处理函数也都不会运行。"
+                "description": "禁用这一项。它仍可聚焦（`aria-disabled=\"true\"`，保留 Tab 停靠点），但会挡掉默认行为、不触发事件，除了聚焦和失焦，你写的处理函数也都不会运行。带下级时只禁用这一行自己的链接或动作：旁边的展开按钮、收起侧栏里的浮出菜单照常能用；没有自己链接或动作的整行父项照样能点、按 Enter 或 Space 展开，读屏也不报「不可用」，下级始终能到达。"
               },
               {
                 "name": "`size`",
@@ -54174,7 +55413,7 @@
                 "name": "`collapsible`",
                 "type": "`boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean, onCollapsedChange?: (isCollapsed: boolean) => void }`",
                 "default": "—",
-                "description": "下级能不能折叠。不传时，有下级就能折；传 `false` 则一直展开。写成对象可以设初始折叠（`defaultIsCollapsed`），或者受控（`isCollapsed` 配 `onCollapsedChange`，回调参数是想要的新状态）。侧栏展开时，有 `href` 或 `click` 监听的行，点文字跳转或触发 `click`，旁边单独的箭头按钮负责展开和折叠；两者都没有时，点整行切换。"
+                "description": "下级能不能折叠。不传时，有下级就能折；传 `false` 则一直展开，之前折叠过的下级也会重新显示。写成对象可以设初始折叠（`defaultIsCollapsed`），或者受控（`isCollapsed` 配 `onCollapsedChange`，回调参数是想要的新状态）。侧栏展开时，有 `href` 或 `click` 监听的行，点文字跳转或触发 `click`，旁边单独的箭头按钮负责展开和折叠；两者都没有时，点整行切换。"
               }
             ]
           }
@@ -64183,7 +65422,7 @@
         "en": [
           {
             "heading": "Without a scrim",
-            "text": "Pass `:has-scrim=\"false\"` for a non-modal drawer: no scrim, no scroll lock, and focus is not trapped, so the page beside it stays clickable and scrolls under a finger. Focus still moves into the panel on open, and a keyboard-opened first control shows its tooltip. Escape still closes it, unless `purpose` is `required`. With no scrim to click, include a visible close button.\n\n```vue\n<Drawer :is-open=\"isOpen\" label=\"Details\" :has-scrim=\"false\" @open-change=\"isOpen = $event\">\n  <DrawerHeader title=\"Details\" has-close-button @open-change=\"isOpen = $event\" />\n  <p>The page beside it stays usable.</p>\n</Drawer>\n```\n\n<drawerNonModal />\n\nWith or without a scrim, a drawer that unmounts while open (a route change, say) returns focus to its opener, unless focus has already moved elsewhere on the page."
+            "text": "Pass `:has-scrim=\"false\"` for a non-modal drawer: no scrim, no scroll lock, and focus is not trapped, so the page beside it stays clickable and scrolls under a finger. Focus still moves into the panel on open, and a keyboard-opened first control shows its tooltip. Escape still closes it, unless `purpose` is `required`. With no scrim to click, include a visible close button.\n\n```vue\n<Drawer :is-open=\"isOpen\" label=\"Details\" :has-scrim=\"false\" @open-change=\"isOpen = $event\">\n  <DrawerHeader title=\"Details\" has-close-button @open-change=\"isOpen = $event\" />\n  <p>The page beside it stays usable.</p>\n</Drawer>\n```\n\n<drawerNonModal />\n\nWith or without a scrim, when the slide-out ends, or when a drawer unmounts while open (a route change, say), focus returns to the opener only if it is still inside the drawer or has nowhere to be. If a person or the page moved focus elsewhere during the slide-out, it stays there. A drawer inside a shadow root or a same-origin iframe reads the outer pages too: a field focused on the outer page keeps its focus when the drawer closes."
           },
           {
             "heading": "Title row",
@@ -64205,7 +65444,7 @@
         "zh": [
           {
             "heading": "不带遮罩",
-            "text": "传 `:has-scrim=\"false\"` 就是非模态抽屉：没有遮罩，不锁页面滚动，焦点也不关在面板里，旁边的页面照常能点、能用手指滚。打开时焦点照样进到面板里，键盘打开时第一个控件的提示能正常显示；Escape 照样能关（`purpose` 为 `required` 时除外）。没有遮罩可点，记得放一个看得见的关闭按钮。\n\n```vue\n<Drawer :is-open=\"isOpen\" label=\"详情\" :has-scrim=\"false\" @open-change=\"isOpen = $event\">\n  <DrawerHeader title=\"详情\" has-close-button @open-change=\"isOpen = $event\" />\n  <p>旁边的页面还能用。</p>\n</Drawer>\n```\n\n<drawerNonModal />\n\n不管带不带遮罩，抽屉开着时被卸载（比如切走路由），焦点都会还给打开它的元素；焦点已经被挪到页面别处时就不去动它。"
+            "text": "传 `:has-scrim=\"false\"` 就是非模态抽屉：没有遮罩，不锁页面滚动，焦点也不关在面板里，旁边的页面照常能点、能用手指滚。打开时焦点照样进到面板里，键盘打开时第一个控件的提示能正常显示；Escape 照样能关（`purpose` 为 `required` 时除外）。没有遮罩可点，记得放一个看得见的关闭按钮。\n\n```vue\n<Drawer :is-open=\"isOpen\" label=\"详情\" :has-scrim=\"false\" @open-change=\"isOpen = $event\">\n  <DrawerHeader title=\"详情\" has-close-button @open-change=\"isOpen = $event\" />\n  <p>旁边的页面还能用。</p>\n</Drawer>\n```\n\n<drawerNonModal />\n\n不管带不带遮罩，抽屉滑出结束、或开着时被卸载（比如切走路由），只有焦点还在抽屉里、或者已经无处可去时，才还给打开它的元素；滑出途中用户或页面把焦点挪到了别处，焦点就留在那里。抽屉放在 shadow root 或同源 iframe 里时，外层页面的焦点也一起算：在外层页面点了输入框，关上抽屉不会把焦点拉回来。"
           },
           {
             "heading": "标题行",
@@ -65977,8 +67216,8 @@
         "zh": "`Table`（数据表格）用来以行和列的方式整整齐齐地展示结构化数据。只要传入行数据 `data` 和列配置 `columns` 就能快速渲染出表格。每一列都要有唯一标识 `key`、表头文字 `header`，也可以用 `proportional()` 或 `pixel()` 来分配宽度。单元格默认直接显示数据字段的值，需要自定义内容时可以通过 `renderCell` 渲染徽标、链接或按钮。`idKey` 用来区分每一行的唯一身份，默认取数据里的 `id`。"
       },
       "usage": {
-        "en": "`Table` renders from `data` and `columns`. Each column has a `key`, a `header`, and an optional `width` from `proportional()` or `pixel()`. A cell shows `row[key]` unless `renderCell` returns something else. `idKey` identifies a row. The default is `id`.\n\nBehavior is added with plugins, composed in the `plugins` object:\n\n- `useTableSortable` cycles a header through ascending, descending, and unsorted. Shift-click adds a column when `isMultiSortEnabled` is set. `useTableSortableState` holds the sort and returns the sorted rows.\n- `useTableSelection` adds a checkbox column and highlights selected rows. `useTableSelectionState` holds the selected ids. Pass its `selectionState` to `TableSelectionToolbar` to run bulk actions on the selection; the bar stays hidden until something is selected. Set `hasRowHighlight` to `false` when the row background already means something else. Checked rows stay `aria-selected`.\n- `useTablePagination` renders a pager under the table. Slice the rows with `paginateData` before passing `data`.\n- `useTableColumnSettings` shows only the active column keys, and keeps `isAlwaysVisible` columns on.\n- `useTableColumnResize` lets a header edge be dragged. The smallest width is 60px.\n- `useTableFiltering` puts a string or enum filter on any column whose `filter` names a field. `applyTableFilters` returns the matching rows. String fields match a substring. Enum fields match exactly. This filtering stays separate from Power Search.\n- `useTableGroupedRows` turns the rows you already filtered, sorted, and sliced into sections. Pass its data, plugin, and row identity back to the table together. A collapsed section keeps its header. Replace the collapsed set instead of mutating it.\n- `useTableTreeState` decides which nodes are open. `useTableTreeData` draws the indent and the buttons. Child rows reuse the parent columns. The header button expands or collapses every branch, and a cycle is skipped.\n- `useTableRowExpansion` places a detail panel under a row. The same action is on the row’s context menu. `hasRowClickExpansion` also toggles from a click on the row, and leaves buttons, links, editable text, and an existing text selection alone. The panel lines up with the first column and is not counted as a striped row. Use the tree plugins when the children should reuse the columns.\n- `useTableStickyColumns` pins the contiguous run from the first column through a listed key, or from a listed key through the last column. The shadow appears only while the table overflows. An empty config pins nothing.\n- `useTableRowStatus` puts a success, warning, or error mark at the start of a row. A custom color can be a named color or a plain dot.\n- `useTableRowIndex` numbers real rows. Group headers do not take a number.\n- `useTableRowsVirtualization` and `useTableColumnsVirtualization` render only the rows or columns in view when there are many of them, with the same scroll feel. Cells default to a single truncated line; the rows plugin makes the table fill its parent's height and scroll inside it.\n\nA column with no width stays at least 60px wide. A `style.minWidth` smaller than the sum of those floors is raised so the columns stay readable; a larger value is kept. A table that fits does not trap the scroll chain. Horizontal overscroll is contained only while the table actually overflows.\n\nTable has no row-click prop. There are two supported ways to open a row's details. To open a dialog, a side panel or a detail page, put a `Link` or a `Button` that opens it in the row's main cell with `renderCell`. To show a row's details inline on a click anywhere on the row, use `useTableRowExpansion` with `hasRowClickExpansion`. A click handler on the `<tr>` cannot be reached with the keyboard or a screen reader, so do not make it the only way to open a row.\n\n```ts\nconst columns: TableColumn<User>[] = [\n  { key: 'name', header: 'Name', renderCell: user => h(Link, { href: `/users/${user.id}`, label: user.name }) },\n  { key: 'role', header: 'Role' },\n]\n```\n\nA custom plugin is a plain `TablePlugin` object of optional hooks: `transformColumns` adds, removes or reorders columns; `rowPatch` and `cellPatch` add classes, attributes and handlers to rows and cells; `headerPatch` puts content before a header label; `above` and `below` render content around the table; `bindScrollRoot` receives the scroll region. Plugins run in the order of the `plugins` object.\n\nWhen you pass `columns`, a data-driven table sizes them from their definitions, not their content, so under `textOverflow=\"wrap\"` a token longer than its column, such as a code identifier or a URL, breaks inside the token. To keep such tokens whole, give that column a floor that fits them with `proportional(1, { minWidth })` or `pixel()`, or compose the table in children mode, whose columns follow their content.\n\nWhen you pass `columns`, the floors set with `minWidth` or `pixel()` are minimums, and cell content never widens a column (only children mode sizes columns to content). When the floors add up to more than the screen, the table scrolls sideways on a phone: the columns past the edge stay out of sight until the reader swipes. For a page read mostly on phones, show the data below a breakpoint as one `List` with `hasDividers` (not a `Card` per item) instead of a wide table. Render both the `List` and the `Table`, and switch them with a CSS `display` rule below the theme's `md` breakpoint (768px by default, or your theme's own `md`). CSS picks the layout in the first paint and without script; `useMediaQuery` picks it only after the page's script runs.\n\n```css\n.people-list { display: none; }\n@media (not (min-width: 768px)) {\n  .people-list { display: block; }\n  .people-table { display: none; }\n}\n```\n\n`density` is `compact`, `balanced`, or `spacious`. `dividers` is `rows`, `columns`, `grid`, or `none`. `isStriped` and `hasHover` are independent. An empty `data` array renders the localized empty message, or the `empty` slot.\n\nWithout `data`, the table is composed from `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHeaderCell`, and `TableCell`.\n\n```vue\n<script setup lang=\"ts\">\nimport { proportional, Table } from '@astryx-vue/core/Table'\n\nconst rows = [\n  { id: '1', name: 'Alice Johnson', email: 'alice@example.com' },\n]\nconst columns = [\n  { key: 'name', header: 'Name', width: proportional(1) },\n  { key: 'email', header: 'Email', width: proportional(2) },\n]\n</script>\n\n<template>\n  <Table :data=\"rows\" :columns=\"columns\" has-hover />\n</template>\n```\n\nPass the column filter state through a getter so the table reads the latest value:\n\n```ts\nconst { filters, onFilterChange } = useTableFilterState()\nconst filterPlugin = useTableFiltering(() => ({\n  filters: filters.value,\n  onFilterChange,\n  fields,\n}))\n```\n\n`rowCount` and `rowIndexStart` report where the visible window sits in the full result. Setting either one numbers the data rows. When only the start is set, the total count is unknown. Group headers and detail panels are not numbered.",
-        "zh": "`Table`（数据表格）用来以行和列的方式整整齐齐地展示结构化数据。只要传入行数据 `data` 和列配置 `columns` 就能快速渲染出表格。每一列都要有唯一标识 `key`、表头文字 `header`，也可以用 `proportional()` 或 `pixel()` 来分配宽度。单元格默认直接显示数据字段的值，需要自定义内容时可以通过 `renderCell` 渲染徽标、链接或按钮。`idKey` 用来区分每一行的唯一身份，默认取数据里的 `id`。\n\n**什么时候用：**\n- 需要对比多条结构相似的数据（例如订单列表、用户清单、财务账目），或者需要对数据进行排序、筛选、分页和多选时。\n\n**什么时候不要用：**\n- 数据结构不规则，或者更适合用卡片呈现视觉封面时，请改用网格或卡片列表。\n- 在屏幕极窄的手机端，普通大表格容易被挤压，可以考虑使用精简列表或折叠详情面板。\n\n常用的高级功能可以通过配套的函数插件（`plugins`）按需开启：\n\n- `useTableSortable`：让用户点击表头在升序、降序和恢复默认之间切换。开启 `isMultiSortEnabled` 后，按住 Shift 键再点表头可以同时按多个列排序。搭配 `useTableSortableState` 保存排序规则并返回排好序的数据。\n- `useTableSelection`：在每行最左侧添加复选框，点击可以选中或高亮当前行。搭配 `useTableSelectionState` 保存选中的行 ID。选中之后把返回的 `selectionState` 交给 `TableSelectionToolbar`，就可以对选中项做批量操作；一个都没选中时这条不出现。周围已经用行底色表示别的含义时，把 `hasRowHighlight` 设为 `false`，选中行不再铺底色，读屏仍能读到已选中。\n- `useTablePagination`：在表格底部添加分页器。在传给表格前，用 `paginateData` 把总数据切出当前页的内容。\n- `useTableColumnSettings`：让用户自己勾选显示或隐藏哪些列，带有 `isAlwaysVisible` 的列会固定保留。\n- `useTableColumnResize`：允许用户拖动表头边缘自由调整列宽，最小宽度为 60px。\n- `useTableFiltering`：为指定列开启文字模糊搜索或选项精确匹配。搭配 `applyTableFilters` 过滤出符合条件的行。\n- `useTableGroupedRows`：把已经排好序的数据按某个分类整理成分组折叠行。\n- `useTableTreeState` 与 `useTableTreeData`：支持像文件夹树一样展开或折叠带有层级关系的子行。\n- `useTableRowExpansion`：允许点击行首箭头在某一行下方展开一整块详情面板。打开 `hasRowClickExpansion` 后点整行也能展开；点到按钮、链接、可编辑文字或已经选中的文字时不会切换。详情和第一列对齐，不把面板算进斑马纹。\n- `useTableStickyColumns`：当表格很宽需要横向滚动时，把左侧或右侧的指定列钉住固定不动。\n- `useTableRowStatus`：在行首显示成功、警告或错误等状态标记圆点，鼠标悬停时还可以看到文字解释。\n- `useTableRowIndex`：自动为真正的数据行生成连续的序号。\n- `useTableRowsVirtualization` 与 `useTableColumnsVirtualization`：行或列特别多时，只渲染视口里看得见的那部分，滚动手感不变。开启后单元格默认单行截断，行版本会让表格填满父元素给的高度并在里面上下滚动。\n\n没写宽度的列至少留 60px。写在表格上的 `style.minWidth` 如果比各列下限的总和还小，表格会抬到这个下限，避免列被压到读不清；写得更大时保留你给的值。表格放得下时，滚轮继续交给外面的页面；横向溢出之后才拦住回弹。\n\nTable 没有行点击属性。打开一行的详情有两种受支持的做法：要打开对话框、侧边面板或详情页，用 `renderCell` 在这一行的主单元格里放一个打开它的 `Link` 或 `Button`；要在点行上任意位置时就地展开详情，用 `useTableRowExpansion` 并打开 `hasRowClickExpansion`。`<tr>` 上的点击处理用键盘和读屏都够不着，别把它当成打开一行的唯一方式。\n\n```ts\nconst columns: TableColumn<User>[] = [\n  { key: 'name', header: 'Name', renderCell: user => h(Link, { href: `/users/${user.id}`, label: user.name }) },\n  { key: 'role', header: 'Role' },\n]\n```\n\n自定义插件就是一个由可选钩子组成的 `TablePlugin` 对象：`transformColumns` 增删、重排列；`rowPatch`、`cellPatch` 给行和格子加类名、属性和事件；`headerPatch` 在表头文字前面放东西；`above`、`below` 在表格上下方渲染内容；`bindScrollRoot` 拿到滚动区。插件按 `plugins` 对象里的顺序执行。\n\n传了 `columns` 的数据模式表格按列定义定宽，不按内容，所以 `textOverflow=\"wrap\"` 下，比列还宽的长单词（代码标识符、URL）会在单词中间断开。想让它们保持完整，给那一列一个装得下的下限，用 `proportional(1, { minWidth })` 或 `pixel()`；或者改用手写行列的模式，列宽跟着内容走。\n\n传入 `columns` 时，用 `minWidth` 或 `pixel()` 设置的列宽是最小值，单元格内容不会加宽列（只有手写行列的模式按内容确定列宽）。这些最小宽度加起来超过屏幕宽度时，表格在手机上会横向滚动：超出边缘的列在读者滑动之前一直看不到。主要在手机上阅读的页面，在断点以下改用一个带 `hasDividers` 的 `List` 展示数据（不要每一项一张 `Card`），而不是一张宽表格。同时渲染 `List` 和 `Table`，在主题的 `md` 断点（默认 768px；主题改了 `md` 就用主题的值）以下用 CSS 的 `display` 规则切换。CSS 在首次绘制时、无需脚本就能选对布局；`useMediaQuery` 要等页面脚本运行后才会切换。\n\n```css\n.people-list { display: none; }\n@media (not (min-width: 768px)) {\n  .people-list { display: block; }\n  .people-table { display: none; }\n}\n```\n\n表格的显示风格也很灵活：`density` 可以调节行高间距（紧凑 `compact`、适中 `balanced` 或宽松 `spacious`）；`dividers` 控制网格线的样式（仅行线 `rows`、仅列线 `columns`、全网格 `grid` 或无边框 `none`）；`isStriped` 开启隔行换色的斑马纹，`hasHover` 开启鼠标悬停高亮。当 `data` 为空时，表格会自动显示贴心的缺省提示，也可以通过 `empty` 插槽换成自己的图文。\n\n如果不需要配置式的驱动，也可以直接使用 `TableHeader`、`TableBody`、`TableFooter`、`TableRow`、`TableHeaderCell` 和 `TableCell` 这些原子组件像写普通 HTML 表格一样自由拼接。\n\n```vue\n<script setup lang=\"ts\">\nimport { proportional, Table } from '@astryx-vue/core/Table'\n\nconst rows = [\n  { id: '1', name: 'Alice Johnson', email: 'alice@example.com' },\n]\nconst columns = [\n  { key: 'name', header: 'Name', width: proportional(1) },\n  { key: 'email', header: 'Email', width: proportional(2) },\n]\n</script>\n\n<template>\n  <Table :data=\"rows\" :columns=\"columns\" has-hover />\n</template>\n```\n\n如果开启了列过滤，状态要用函数（getter）的形式传进去，表格才能敏锐察觉到过滤词的变化：\n\n```ts\nconst { filters, onFilterChange } = useTableFilterState()\nconst filterPlugin = useTableFiltering(() => ({\n  filters: filters.value,\n  onFilterChange,\n  fields,\n}))\n```\n\n`rowCount` 和 `rowIndexStart` 用来告诉读屏软件当前这一页数据在全表里的位置。两者只要填了一个，读屏就能准确播报当前行号。分组的表头和展开的详情面板不会占用行号。"
+        "en": "`Table` renders from `data` and `columns`. Each column has a `key`, a `header`, and an optional `width` from `proportional()` or `pixel()`. A cell shows `row[key]` unless `renderCell` returns something else. `idKey` identifies a row. The default is `id`.\n\nBehavior is added with plugins, composed in the `plugins` object:\n\n- `useTableSortable` puts a Sort button beside a column label that cycles the column through ascending, descending, and unsorted. A click on the label sorts too, and on a touch screen so does a tap elsewhere in the header cell. Shift-click adds a column when `isMultiSortEnabled` is set. `useTableSortableState` holds the sort and returns the sorted rows.\n- `useTableSelection` adds a checkbox column and highlights selected rows. `useTableSelectionState` holds the selected ids. Pass its `selectionState` to `TableSelectionToolbar` to run bulk actions on the selection; the bar stays hidden until something is selected. Set `hasRowHighlight` to `false` when the row background already means something else. Checked rows stay `aria-selected`.\n- `useTablePagination` renders a pager under the table. Slice the rows with `paginateData` before passing `data`.\n- `useTableColumnSettings` shows only the active column keys, and keeps `isAlwaysVisible` columns on.\n- `useTableColumnResize` lets a header edge be dragged. The smallest width is 60px.\n- `useTableFiltering` puts a string or enum filter on any column whose `filter` names a field. `applyTableFilters` returns the matching rows. String fields match a substring. Enum fields match exactly. This filtering stays separate from Power Search.\n- `useTableGroupedRows` turns the rows you already filtered, sorted, and sliced into sections. Pass its data, plugin, and row identity back to the table together. A collapsed section keeps its header. Replace the collapsed set instead of mutating it.\n- `useTableTreeState` decides which nodes are open. `useTableTreeData` draws the indent and the buttons. Child rows reuse the parent columns. The header button expands or collapses every branch, and a cycle is skipped.\n- `useTableRowExpansion` places a detail panel under a row. The same action is on the row’s context menu. `hasRowClickExpansion` also toggles from a click on the row, and leaves buttons, links, editable text, and an existing text selection alone. The panel lines up with the first column and is not counted as a striped row. Use the tree plugins when the children should reuse the columns.\n- `useTableStickyColumns` pins the contiguous run from the first column through a listed key, or from a listed key through the last column. The shadow appears only while the table overflows. An empty config pins nothing.\n- `useTableRowStatus` puts a success, warning, or error mark at the start of a row. A custom color can be a named color or a plain dot.\n- `useTableRowIndex` numbers real rows. Group headers do not take a number.\n- `useTableRowsVirtualization` and `useTableColumnsVirtualization` render only the rows or columns in view when there are many of them, with the same scroll feel. Cells default to a single truncated line; the rows plugin makes the table fill its parent's height and scroll inside it.\n\nA column with no width stays at least 60px wide. A `style.minWidth` smaller than the sum of those floors is raised so the columns stay readable; a larger value is kept. A table that fits does not trap the scroll chain. Horizontal overscroll is contained only while the table actually overflows.\n\nTable has no row-click prop. There are two supported ways to open a row's details. To open a dialog, a side panel or a detail page, put a `Link` or a `Button` that opens it in the row's main cell with `renderCell`. To show a row's details inline on a click anywhere on the row, use `useTableRowExpansion` with `hasRowClickExpansion`. A click handler on the `<tr>` cannot be reached with the keyboard or a screen reader, so do not make it the only way to open a row.\n\n```ts\nconst columns: TableColumn<User>[] = [\n  { key: 'name', header: 'Name', renderCell: user => h(Link, { href: `/users/${user.id}`, label: user.name }) },\n  { key: 'role', header: 'Role' },\n]\n```\n\nA custom plugin is a plain `TablePlugin` object of optional hooks: `transformColumns` adds, removes or reorders columns; `rowPatch` and `cellPatch` add classes, attributes and handlers to rows and cells; `headerPatch` puts content before a header label; `above` and `below` render content around the table; `bindScrollRoot` receives the scroll region. Plugins run in the order of the `plugins` object.\n\nWhen you pass `columns`, a data-driven table sizes them from their definitions, not their content, so under `textOverflow=\"wrap\"` a token longer than its column, such as a code identifier or a URL, breaks inside the token. To keep such tokens whole, give that column a floor that fits them with `proportional(1, { minWidth })` or `pixel()`, or compose the table in children mode, whose columns follow their content.\n\nWhen you pass `columns`, the floors set with `minWidth` or `pixel()` are minimums, and cell content never widens a column (only children mode sizes columns to content). When the floors add up to more than the screen, the table scrolls sideways on a phone: the columns past the edge stay out of sight until the reader swipes. For a page read mostly on phones, show the data below a breakpoint as one `List` with `hasDividers` (not a `Card` per item) instead of a wide table. Render both the `List` and the `Table`, and switch them with a CSS `display` rule below the theme's `md` breakpoint (768px by default, or your theme's own `md`). CSS picks the layout in the first paint and without script; `useMediaQuery` picks it only after the page's script runs.\n\n```css\n.people-list { display: none; }\n@media (not (min-width: 768px)) {\n  .people-list { display: block; }\n  .people-table { display: none; }\n}\n```\n\n`density` is `compact`, `balanced`, or `spacious`. `dividers` is `rows`, `columns`, `grid`, or `none`. `isStriped` and `hasHover` are independent. An empty `data` array renders the localized empty message, or the `empty` slot.\n\nWithout `data`, the table is composed from `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHeaderCell`, and `TableCell`.\n\n```vue\n<script setup lang=\"ts\">\nimport { proportional, Table } from '@astryx-vue/core/Table'\n\nconst rows = [\n  { id: '1', name: 'Alice Johnson', email: 'alice@example.com' },\n]\nconst columns = [\n  { key: 'name', header: 'Name', width: proportional(1) },\n  { key: 'email', header: 'Email', width: proportional(2) },\n]\n</script>\n\n<template>\n  <Table :data=\"rows\" :columns=\"columns\" has-hover />\n</template>\n```\n\nPass the column filter state through a getter so the table reads the latest value:\n\n```ts\nconst { filters, onFilterChange } = useTableFilterState()\nconst filterPlugin = useTableFiltering(() => ({\n  filters: filters.value,\n  onFilterChange,\n  fields,\n}))\n```\n\n`rowCount` and `rowIndexStart` report where the visible window sits in the full result. Setting either one numbers the data rows. When only the start is set, the total count is unknown. Group headers and detail panels are not numbered.",
+        "zh": "`Table`（数据表格）用来以行和列的方式整整齐齐地展示结构化数据。只要传入行数据 `data` 和列配置 `columns` 就能快速渲染出表格。每一列都要有唯一标识 `key`、表头文字 `header`，也可以用 `proportional()` 或 `pixel()` 来分配宽度。单元格默认直接显示数据字段的值，需要自定义内容时可以通过 `renderCell` 渲染徽标、链接或按钮。`idKey` 用来区分每一行的唯一身份，默认取数据里的 `id`。\n\n**什么时候用：**\n- 需要对比多条结构相似的数据（例如订单列表、用户清单、财务账目），或者需要对数据进行排序、筛选、分页和多选时。\n\n**什么时候不要用：**\n- 数据结构不规则，或者更适合用卡片呈现视觉封面时，请改用网格或卡片列表。\n- 在屏幕极窄的手机端，普通大表格容易被挤压，可以考虑使用精简列表或折叠详情面板。\n\n常用的高级功能可以通过配套的函数插件（`plugins`）按需开启：\n\n- `useTableSortable`：在列标签旁边放一个排序按钮，让用户在升序、降序和恢复默认之间切换。点标签也会排序；触屏上点表头格的其他空白处同样会排序。开启 `isMultiSortEnabled` 后，按住 Shift 键再点表头可以同时按多个列排序。搭配 `useTableSortableState` 保存排序规则并返回排好序的数据。\n- `useTableSelection`：在每行最左侧添加复选框，点击可以选中或高亮当前行。搭配 `useTableSelectionState` 保存选中的行 ID。选中之后把返回的 `selectionState` 交给 `TableSelectionToolbar`，就可以对选中项做批量操作；一个都没选中时这条不出现。周围已经用行底色表示别的含义时，把 `hasRowHighlight` 设为 `false`，选中行不再铺底色，读屏仍能读到已选中。\n- `useTablePagination`：在表格底部添加分页器。在传给表格前，用 `paginateData` 把总数据切出当前页的内容。\n- `useTableColumnSettings`：让用户自己勾选显示或隐藏哪些列，带有 `isAlwaysVisible` 的列会固定保留。\n- `useTableColumnResize`：允许用户拖动表头边缘自由调整列宽，最小宽度为 60px。\n- `useTableFiltering`：为指定列开启文字模糊搜索或选项精确匹配。搭配 `applyTableFilters` 过滤出符合条件的行。\n- `useTableGroupedRows`：把已经排好序的数据按某个分类整理成分组折叠行。\n- `useTableTreeState` 与 `useTableTreeData`：支持像文件夹树一样展开或折叠带有层级关系的子行。\n- `useTableRowExpansion`：允许点击行首箭头在某一行下方展开一整块详情面板。打开 `hasRowClickExpansion` 后点整行也能展开；点到按钮、链接、可编辑文字或已经选中的文字时不会切换。详情和第一列对齐，不把面板算进斑马纹。\n- `useTableStickyColumns`：当表格很宽需要横向滚动时，把左侧或右侧的指定列钉住固定不动。\n- `useTableRowStatus`：在行首显示成功、警告或错误等状态标记圆点，鼠标悬停时还可以看到文字解释。\n- `useTableRowIndex`：自动为真正的数据行生成连续的序号。\n- `useTableRowsVirtualization` 与 `useTableColumnsVirtualization`：行或列特别多时，只渲染视口里看得见的那部分，滚动手感不变。开启后单元格默认单行截断，行版本会让表格填满父元素给的高度并在里面上下滚动。\n\n没写宽度的列至少留 60px。写在表格上的 `style.minWidth` 如果比各列下限的总和还小，表格会抬到这个下限，避免列被压到读不清；写得更大时保留你给的值。表格放得下时，滚轮继续交给外面的页面；横向溢出之后才拦住回弹。\n\nTable 没有行点击属性。打开一行的详情有两种受支持的做法：要打开对话框、侧边面板或详情页，用 `renderCell` 在这一行的主单元格里放一个打开它的 `Link` 或 `Button`；要在点行上任意位置时就地展开详情，用 `useTableRowExpansion` 并打开 `hasRowClickExpansion`。`<tr>` 上的点击处理用键盘和读屏都够不着，别把它当成打开一行的唯一方式。\n\n```ts\nconst columns: TableColumn<User>[] = [\n  { key: 'name', header: 'Name', renderCell: user => h(Link, { href: `/users/${user.id}`, label: user.name }) },\n  { key: 'role', header: 'Role' },\n]\n```\n\n自定义插件就是一个由可选钩子组成的 `TablePlugin` 对象：`transformColumns` 增删、重排列；`rowPatch`、`cellPatch` 给行和格子加类名、属性和事件；`headerPatch` 在表头文字前面放东西；`above`、`below` 在表格上下方渲染内容；`bindScrollRoot` 拿到滚动区。插件按 `plugins` 对象里的顺序执行。\n\n传了 `columns` 的数据模式表格按列定义定宽，不按内容，所以 `textOverflow=\"wrap\"` 下，比列还宽的长单词（代码标识符、URL）会在单词中间断开。想让它们保持完整，给那一列一个装得下的下限，用 `proportional(1, { minWidth })` 或 `pixel()`；或者改用手写行列的模式，列宽跟着内容走。\n\n传入 `columns` 时，用 `minWidth` 或 `pixel()` 设置的列宽是最小值，单元格内容不会加宽列（只有手写行列的模式按内容确定列宽）。这些最小宽度加起来超过屏幕宽度时，表格在手机上会横向滚动：超出边缘的列在读者滑动之前一直看不到。主要在手机上阅读的页面，在断点以下改用一个带 `hasDividers` 的 `List` 展示数据（不要每一项一张 `Card`），而不是一张宽表格。同时渲染 `List` 和 `Table`，在主题的 `md` 断点（默认 768px；主题改了 `md` 就用主题的值）以下用 CSS 的 `display` 规则切换。CSS 在首次绘制时、无需脚本就能选对布局；`useMediaQuery` 要等页面脚本运行后才会切换。\n\n```css\n.people-list { display: none; }\n@media (not (min-width: 768px)) {\n  .people-list { display: block; }\n  .people-table { display: none; }\n}\n```\n\n表格的显示风格也很灵活：`density` 可以调节行高间距（紧凑 `compact`、适中 `balanced` 或宽松 `spacious`）；`dividers` 控制网格线的样式（仅行线 `rows`、仅列线 `columns`、全网格 `grid` 或无边框 `none`）；`isStriped` 开启隔行换色的斑马纹，`hasHover` 开启鼠标悬停高亮。当 `data` 为空时，表格会自动显示贴心的缺省提示，也可以通过 `empty` 插槽换成自己的图文。\n\n如果不需要配置式的驱动，也可以直接使用 `TableHeader`、`TableBody`、`TableFooter`、`TableRow`、`TableHeaderCell` 和 `TableCell` 这些原子组件像写普通 HTML 表格一样自由拼接。\n\n```vue\n<script setup lang=\"ts\">\nimport { proportional, Table } from '@astryx-vue/core/Table'\n\nconst rows = [\n  { id: '1', name: 'Alice Johnson', email: 'alice@example.com' },\n]\nconst columns = [\n  { key: 'name', header: 'Name', width: proportional(1) },\n  { key: 'email', header: 'Email', width: proportional(2) },\n]\n</script>\n\n<template>\n  <Table :data=\"rows\" :columns=\"columns\" has-hover />\n</template>\n```\n\n如果开启了列过滤，状态要用函数（getter）的形式传进去，表格才能敏锐察觉到过滤词的变化：\n\n```ts\nconst { filters, onFilterChange } = useTableFilterState()\nconst filterPlugin = useTableFiltering(() => ({\n  filters: filters.value,\n  onFilterChange,\n  fields,\n}))\n```\n\n`rowCount` 和 `rowIndexStart` 用来告诉读屏软件当前这一页数据在全表里的位置。两者只要填了一个，读屏就能准确播报当前行号。分组的表头和展开的详情面板不会占用行号。"
       },
       "practices": {
         "en": [
@@ -66007,6 +67246,10 @@
             "text": "Compose rich cells with `Text`, `StatusDot` and `Avatar` in `renderCell`. Pair a `StatusDot` with `Text`, and keep a solid `Badge` for the rare cell that needs attention."
           },
           {
+            "guidance": "Do",
+            "text": "Put a control of your own, such as a button or link, in a sortable column header when it needs one. It sits beside the Sort button, not inside it, so assistive technology can operate it, and a press on it does not sort."
+          },
+          {
             "guidance": "Don't",
             "text": "Sort or paginate inside `renderCell`. The cell only paints the row it is given."
           },
@@ -66017,10 +67260,6 @@
           {
             "guidance": "Don't",
             "text": "Put a solid `Badge` (success, warning, error, info) in every cell of a column. The repeated fills compete with the data; pair a `StatusDot` with `Text` instead."
-          },
-          {
-            "guidance": "Don't",
-            "text": "Put a control (a button, link or input) in the header of a sortable column. The Sort control wraps the whole header, so the control nests inside it and assistive technology cannot operate it; the column warns in development. Keep header controls on columns that are not sortable."
           },
           {
             "guidance": "Don't",
@@ -66607,7 +67846,7 @@
         "zh": [
           {
             "heading": "建议",
-            "text": "- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 避免: 避免\n- 避免: 避免\n- 避免: 避免\n- 避免: 避免\n- 避免: 避免"
+            "text": "- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 推荐: 推荐\n- 避免: 避免\n- 避免: 避免\n- 避免: 避免\n- 避免: 避免"
           },
           {
             "heading": "useTableRowStatus",
@@ -66836,7 +68075,7 @@
           },
           {
             "name": "Sort control",
-            "description": "Button that wraps a sortable column label and changes that column's sort direction."
+            "description": "Ghost icon-only Button, 1.25rem tall, beside a sortable column label that changes that column's sort direction. It is the header's one sort tab stop; a click on its label, or a tap elsewhere in the header cell outside its controls, presses it too."
           },
           {
             "name": "Sort indicator glyph",
@@ -66902,7 +68141,7 @@
           },
           {
             "name": "排序控件",
-            "description": "包住可排序列的标签，并改变该列排序方向的按钮。"
+            "description": "可排序列标签旁边的 ghost 纯图标按钮，1.25rem 高，用来改变该列的排序方向。它是表头唯一的排序 Tab 停靠点；点标签，或触屏上点表头格里控件以外的地方，也等于按它。"
           },
           {
             "name": "排序指示符号",
@@ -70876,12 +72115,12 @@
       "importPath": null,
       "exportName": null,
       "summary": {
-        "en": "Makes a container element clickable while preserving nested interactive element behavior. Solves the \"nested interactive elements\" problem: when a card is clickable but contains buttons/links, clicking those should NOT trigger the card's action. Detects interactive ancestors between the click target and the container, and ignores text selections. Supports href navigation (including middle-click and Ctrl/Cmd+click for new tabs).",
-        "zh": "让整块容器可以点，同时不改变里面嵌套控件的原有行为。它解决的是「嵌套可交互元素」这个老问题：卡片整体可点，但卡片里还有按钮和链接，点这些控件不应该顺带触发卡片的动作。做法是看点击目标到容器之间有没有可交互的祖先，同时忽略文字选择。支持带 `href` 的跳转，包括中键和 Ctrl/Cmd 点击开新标签页。"
+        "en": "Makes a container element clickable while preserving nested interactive element behavior. Solves the \"nested interactive elements\" problem: when a card is clickable but contains buttons/links, clicking those should NOT trigger the card's action. Detects interactive ancestors between the click target and the container, and ignores text selections. Interactive ancestors are buttons, links, form controls, a disclosure `<summary>`, editable text (`contenteditable`), elements with a control role (such as `menuitem`, `menuitemcheckbox`, `menuitemradio`, `checkbox` or `tab`) and another clickable container; the full list is the exported `INTERACTIVE_SELECTORS`. A control marked `aria-readonly=\"true\"` does not count. Supports href navigation (including middle-click and Ctrl/Cmd+click for new tabs).",
+        "zh": "让整块容器可以点，同时不改变里面嵌套控件的原有行为。它解决的是「嵌套可交互元素」这个老问题：卡片整体可点，但卡片里还有按钮和链接，点这些控件不应该顺带触发卡片的动作。做法是看点击目标到容器之间有没有可交互的祖先，同时忽略文字选择。可交互的祖先包括按钮、链接、表单控件、展开摘要 `<summary>`、可编辑文字（`contenteditable`）、带控件角色的元素（如 `menuitem`、`menuitemcheckbox`、`menuitemradio`、`checkbox`、`tab`）和另一个可点容器，完整清单就是导出的 `INTERACTIVE_SELECTORS`；标了 `aria-readonly=\"true\"` 的控件不算。支持带 `href` 的跳转，包括中键和 Ctrl/Cmd 点击开新标签页。"
       },
       "usage": {
-        "en": "Makes a container element clickable while preserving nested interactive element behavior. Solves the \"nested interactive elements\" problem: when a card is clickable but contains buttons/links, clicking those should NOT trigger the card's action. Detects interactive ancestors between the click target and the container, and ignores text selections. Supports href navigation (including middle-click and Ctrl/Cmd+click for new tabs).\n\n```ts\nimport { useClickableContainer } from '@astryx-vue/core'\n```\n\n```vue\n<script setup lang=\"ts\">\nimport { useClickableContainer } from '@astryx-vue/core'\nimport { useTemplateRef } from 'vue'\n\nconst cardRef = useTemplateRef<HTMLElement>('card')\nconst { onClick, onMouseUp } = useClickableContainer({\n  containerRef: cardRef,\n  href: '/reports/quarterly',\n})\n</script>\n\n<template>\n  <div ref=\"card\" v-bind=\"{ onClick, onMouseUp }\">\n    <button type=\"button\">\n      Download\n    </button>\n  </div>\n</template>\n```",
-        "zh": "让整块容器可以点，同时不改变里面嵌套控件的原有行为。它解决的是「嵌套可交互元素」这个老问题：卡片整体可点，但卡片里还有按钮和链接，点这些控件不应该顺带触发卡片的动作。做法是看点击目标到容器之间有没有可交互的祖先，同时忽略文字选择。支持带 `href` 的跳转，包括中键和 Ctrl/Cmd 点击开新标签页。\n\n```ts\nimport { useClickableContainer } from '@astryx-vue/core'\n```\n\n```vue\n<script setup lang=\"ts\">\nimport { useClickableContainer } from '@astryx-vue/core'\nimport { useTemplateRef } from 'vue'\n\nconst cardRef = useTemplateRef<HTMLElement>('card')\nconst { onClick, onMouseUp } = useClickableContainer({\n  containerRef: cardRef,\n  href: '/reports/quarterly',\n})\n</script>\n\n<template>\n  <div ref=\"card\" v-bind=\"{ onClick, onMouseUp }\">\n    <button type=\"button\">\n      下载\n    </button>\n  </div>\n</template>\n```"
+        "en": "Makes a container element clickable while preserving nested interactive element behavior. Solves the \"nested interactive elements\" problem: when a card is clickable but contains buttons/links, clicking those should NOT trigger the card's action. Detects interactive ancestors between the click target and the container, and ignores text selections. Interactive ancestors are buttons, links, form controls, a disclosure `<summary>`, editable text (`contenteditable`), elements with a control role (such as `menuitem`, `menuitemcheckbox`, `menuitemradio`, `checkbox` or `tab`) and another clickable container; the full list is the exported `INTERACTIVE_SELECTORS`. A control marked `aria-readonly=\"true\"` does not count. Supports href navigation (including middle-click and Ctrl/Cmd+click for new tabs).\n\n```ts\nimport { useClickableContainer } from '@astryx-vue/core'\n```\n\n```vue\n<script setup lang=\"ts\">\nimport { useClickableContainer } from '@astryx-vue/core'\nimport { useTemplateRef } from 'vue'\n\nconst cardRef = useTemplateRef<HTMLElement>('card')\nconst { onClick, onMouseUp } = useClickableContainer({\n  containerRef: cardRef,\n  href: '/reports/quarterly',\n})\n</script>\n\n<template>\n  <div ref=\"card\" v-bind=\"{ onClick, onMouseUp }\">\n    <button type=\"button\">\n      Download\n    </button>\n  </div>\n</template>\n```",
+        "zh": "让整块容器可以点，同时不改变里面嵌套控件的原有行为。它解决的是「嵌套可交互元素」这个老问题：卡片整体可点，但卡片里还有按钮和链接，点这些控件不应该顺带触发卡片的动作。做法是看点击目标到容器之间有没有可交互的祖先，同时忽略文字选择。可交互的祖先包括按钮、链接、表单控件、展开摘要 `<summary>`、可编辑文字（`contenteditable`）、带控件角色的元素（如 `menuitem`、`menuitemcheckbox`、`menuitemradio`、`checkbox`、`tab`）和另一个可点容器，完整清单就是导出的 `INTERACTIVE_SELECTORS`；标了 `aria-readonly=\"true\"` 的控件不算。支持带 `href` 的跳转，包括中键和 Ctrl/Cmd 点击开新标签页。\n\n```ts\nimport { useClickableContainer } from '@astryx-vue/core'\n```\n\n```vue\n<script setup lang=\"ts\">\nimport { useClickableContainer } from '@astryx-vue/core'\nimport { useTemplateRef } from 'vue'\n\nconst cardRef = useTemplateRef<HTMLElement>('card')\nconst { onClick, onMouseUp } = useClickableContainer({\n  containerRef: cardRef,\n  href: '/reports/quarterly',\n})\n</script>\n\n<template>\n  <div ref=\"card\" v-bind=\"{ onClick, onMouseUp }\">\n    <button type=\"button\">\n      下载\n    </button>\n  </div>\n</template>\n```"
       },
       "practices": {
         "en": [
@@ -81618,6 +82857,11 @@
                 "type": "`string | null`"
               },
               {
+                "name": "`sortFor().nextAction`",
+                "description": "`sortFor().nextAction`",
+                "type": "`string | undefined`"
+              },
+              {
                 "name": "`sortFor().onClick`",
                 "description": "`sortFor().onClick`",
                 "type": "`(event: MouseEvent) => void`"
@@ -81724,6 +82968,11 @@
                 "name": "`sortFor().description`",
                 "description": "`sortFor().description`",
                 "type": "`string | null`"
+              },
+              {
+                "name": "`sortFor().nextAction`",
+                "description": "`sortFor().nextAction`",
+                "type": "`string | undefined`"
               },
               {
                 "name": "`sortFor().onClick`",
@@ -90058,8 +91307,8 @@
         ]
       },
       "body": {
-        "en": "# Extending a theme\n\n`@astryx-vue/themes` ships Neutral, Butter, Chocolate, Gothic, Matcha, Stone, and Y2K. Each one is a CSS entry such as `butter.css` plus the stylesheets in that theme's directory. There is no runtime theme registry.\n\n## Override variables\n\nChange the look by overriding CSS variables. Put the override in the `astryx.overrides` layer so it beats the token layer without rewriting structural styles:\n\n```css\n@layer astryx.overrides {\n  :root {\n    --astryx-color-text-primary: light-dark(#1a1a1a, #f5f5f5);\n    --astryx-radius-element: 0.5rem;\n  }\n}\n```\n\nLoad that sheet after the theme CSS, for example `@astryx-vue/themes/neutral.css`.\n\nEvery theme selects `[data-astryx-theme='…']`. Neutral also selects `:root`, so importing `neutral.css` applies it globally. The other themes stay on the attribute.\n\nWhen one component has to diverge, override the variable from that theme's component file, for example `--astryx-button-primary-background` in `packages/themes/neutral/button.css`. Use the names in that file.\n\nDo not keep a separate dark palette. Colors are already `light-dark()`. Switching is described in [Dark mode](/en/guide/dark-mode).\n\n## Build a theme in Vue\n\nTo change one subtree, wrap it in [`Theme`](/en/components/theme) and pass a `defineTheme()` object. `color`, `typography`, `radius`, and `motion` generate a token set from a few numbers. The seven shipped themes stay handwritten CSS.\n\n```ts\nimport { defineTheme } from '@astryx-vue/core/Theme'\n\nconst brand = defineTheme({\n  name: 'brand',\n  // One hex, or a light seed and a dark seed.\n  color: { accent: ['#0064E0', '#48CAE4'] },\n  typography: { scale: { base: 14, ratio: 1.2 } },\n  // Values only this theme family uses. Names stay as written.\n  localTokens: { '--brand-ink': ['#0A2540', '#E6F0FF'] },\n  components: {\n    'button': { 'variant:primary': { borderRadius: '999px' } },\n    'card-header': { base: { color: 'var(--brand-ink)' } },\n  },\n  // Larger body text on touch screens narrower than the lg breakpoint.\n  adaptations: {\n    rules: [{\n      when: { pointer: 'coarse', width: { below: 'lg' } },\n      value: { typography: { scale: { base: 16, ratio: 1.1736 } } },\n    }],\n  },\n})\n```\n\n### Overriding theme tokens\n\n`Theme` writes its tokens into a `<style>` that sits inside the wrapper element. The rule selector is `:scope.astryx-theme`, which weighs as much as two classes, and that `<style>` comes later in the document than your stylesheets. So a plain rule on the wrapper loses when it sits inside `@layer astryx.overrides` and names fewer than three classes. Pick one of these:\n\n- Put the override in CSS that is not inside any `@layer`. Unlayered styles beat every layered style, so this always wins. It is the simplest choice.\n- Inside `@layer astryx.overrides`, stack at least three classes on the wrapper (`.wrapper.wrapper.wrapper`), or wrap the `Theme` in your own element with an id and select through it (`#brand .wrapper`). `Theme` does not put an `id` on its wrapper, so `#id` alone does not match it.\n\nThe same holds for adapted tokens, with or without a matching condition. A value passed in the wrapper's own `style` attribute also wins.\n\nTheme names must be unique. Two `Theme` components with the same `name` share one set of rules. If their values differ, the one that renders later wins for both. Give different themes different names.\n\n### Theme targets\n\nKeys under `components` are theme targets, named `<component-kebab>-<part>`: `button`, `card-header`, `radio-indicator`, `progress-bar-fill`. Each target is a stable `astryx-*` class on one element. Style keys under a target match the attributes that element reflects: `variant:primary` matches `[data-variant=\"primary\"]`, a state such as `checked` matches `[data-checked=\"checked\"]`, and `+` joins two keys.\n\nRun-together and camelCase names are not targets. `defineTheme()` throws for `buttonIcon` or `Card`, and a run-together name such as `progressbar` matches nothing. Upstream removed these spellings in 0.7.0; this package follows. The old names and their replacements:\n\n| Removed | Use |\n| --- | --- |\n| `base-table` | `table` |\n| `checkbox` | `checkbox-indicator` |\n| `codeblock`, `codeblock-copy-button`, `codeblock-header`, `codeblock-title` | `code-block`, `code-block-copy-button`, `code-block-header`, `code-block-title` |\n| `date-input-clear-icon`, `date-range-input-clear-icon`, `multi-selector-clear-icon`, `selector-clear-icon` | `input-clear-icon` |\n| `hovercard` | `hover-card` |\n| `navicon` | `nav-icon` |\n| `popover-surface` | `popover` |\n| `progressbar`, `progressbar-fill`, `progressbar-mark`, `progressbar-track` | `progress-bar`, `progress-bar-fill`, `progress-bar-mark`, `progress-bar-track` |\n| `radio`, `radio-dot` | `radio-indicator`, `radio-indicator-dot` |\n| `statusdot` | `status-dot` |\n| `textarea` | `text-area` |\n\nComponents also do not render bare value classes such as `.primary` or `.sm`. A selector like `.astryx-button.primary` in your own CSS becomes `.astryx-button[data-variant=\"primary\"]`.\n\nA `:hover` style applies to the enabled control only. Disabled and `aria-disabled` elements skip it. An `:active` style follows the touch press model: it applies to a mouse press, and under a coarse primary pointer it applies while Astryx believes the press, not on the touch or through a scroll. For `card`, `dialog`, `drawer`, `bottom-sheet`, `dropdown-menu`, `context-menu`, and `segmented-control`, a themed `borderRadius` or `padding` also reaches the inner parts that follow it, such as a card's header corners. On `chat-composer` a themed `borderRadius` and `padding` land on the composer, and on `progress-bar-mark` a themed `width` and `height` land on the tick itself. On `checkbox-input` and `switch` a themed `gap` sets the room between the control and its label, and leaves the room above the status message alone.\n\nSome parts that paint inside a component have targets of their own: `kbd-key` on each key badge in Kbd, `typeahead-popup` on Typeahead's result popup, `calendar-range` and `calendar-range-preview` on Calendar's range band and its hover preview (with `start` and `end` on the band's first and last day), `bottom-sheet-handle` on BottomSheet's grab bar, `mobile-nav-drawer` on MobileNav's drawer panel (reflecting `side`: `start` or `end`, so a theme can paint the panel without the overlay behind it), and `alert-dialog-title` and `alert-dialog-description` on AlertDialog's title and description. A row's swipe panel is `item-swipe-panel` (reflecting `side`: `leading` or `trailing`), and each entry in it is `item-swipe-action` (reflecting `variant`). Pagination exposes `pagination-list` on its control row (reflecting `variant` and `size`), `pagination-item` on every button cell (the current page's cell reflects `selected`), and `pagination-ellipsis` on the gap marker. The selected tab's underline is the `tab-indicator` target, so a nested theme can run it edge to edge with `insetInline: '0'`. `top-nav` reflects `mode` (`mobile-bar` on the phone bar) and `top-nav-item` reflects `mode` (`drawer` inside the phone menu). `layout-header` and `layout-footer` reflect `container` (`card`, `dialog`, or `bottom-sheet`), so `'container:dialog'` styles a dialog's header without a card's. `toggle-button` reflects `grouped` inside a ToggleButtonGroup. An accent Link takes `--link-hover-color` on hover when a container or theme sets it.\n\n#### Color-mode blocks\n\nA style key can hold `@light` and `@dark` blocks. Each takes the same properties and pseudo-class overrides as the key itself, and applies only where the element's color mode is that mode: the mode a `Theme` sets with `light` or `dark`, the reader's preference under a `system` Theme, or the nearest `MediaTheme` surface (up to five surfaces of alternating modes nested one in another; deeper, the block writes nothing). Where no mode matches, the block writes nothing, so every other rule applies as it would without it.\n\n```ts\ndefineTheme({\n  name: 'glass',\n  components: {\n    card: {\n      base: {\n        'borderRadius': '16px',\n        '@dark': { 'backgroundImage': 'linear-gradient(#141821, #1d2533)', ':hover': { borderColor: '#5b6b8c' } },\n      },\n    },\n  },\n})\n```\n\nUse a block for a value that is not a color, or to leave the other mode untouched. A color that differs per mode can also be one `light-dark()` value. A block weighs the same as the rule it refines and follows it, so in its mode it wins over the key's own values. A `MediaTheme` surface decides inside it: a light surface inside a dark one takes only the light block. Restating one property of a block in a theme that extends yours keeps the block's other properties. A value left `undefined` in a block, a style key, or a target is not set and does not hide an inherited one.\n\n### Status colors\n\nA theme can set only a status fill and still get readable content and text. When a theme sets `--color-<status>`, `--color-<status>-muted`, a surface (`--color-background-surface` or `--color-background-card`), or its content colors (`--color-on-dark`, `--color-on-light`), `defineTheme` works out the roles measured against those colors that the theme leaves unset:\n\n- `--color-on-<status>`: `--color-on-dark` or `--color-on-light`, whichever contrasts more with the fill; pure white or black when neither reaches 4.5:1.\n- `--color-text-<status>`: the fill's hue, made lighter or darker until it reaches 4.5:1 on the surface and on cards.\n- `--color-on-<status>-muted`: the fill's hue at 4.5:1 on the pale fill.\n- `--color-icon-<status>` and `--color-border-<status>` follow the text role.\n\n```ts\nconst brand = defineTheme({\n  name: 'brand',\n  tokens: { '--color-success': '#16a34a' },\n})\n// brand.tokens['--astryx-color-on-success'], ['--astryx-color-text-success'],\n// and ['--astryx-color-on-success-muted'] are filled in for both modes.\n```\n\nA role you set is never replaced, and fills are never worked out: a fill you leave unset keeps the default. A color you leave unset is read from `STATUS_COLOR_DEFAULTS`. A status whose measured colors are not plain hex or `rgb()`, such as `oklch()`, is left as it is. The worked-out names are listed in `theme.derivedTokens`; a theme that `extends` this one works them out again from its own colors. Adaptation rules do not work them out. To keep a component's previous color, set the matching role yourself, for example `--color-icon-success`.\n\n### Local tokens\n\n`localTokens` holds values only one theme family uses, keyed by their full custom-property name. The name is kept exactly as written; no prefix is added. A shared token name such as `--color-accent` is refused here, because components already read it. A theme that extends this one inherits the local tokens and may change their values. A reference loop among them is an error.\n\n### Adaptations\n\n`adaptations.rules` is an ordered list of `{ when, value }`. `when` can hold a width range by named breakpoint (`sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536 CSS px; change them with `widthBreakpoints`), a `pointer` of `coarse` or `fine`, a `contrast` preference, and a reduced-`motion` preference. Every field in one `when` must match. `value` can set the same things a theme does. A partial type scale, radius, or motion is completed from the theme's own config. Rules apply after the theme, in order, so a later matching rule wins. They apply through CSS only: `useTheme().token()` keeps returning the theme's root values. An adapted token sits after the root tokens with the same selector, so while its condition matches it wins by cascade order; no `!important` is involved. To override an adapted token, follow the rules in [Overriding theme tokens](#overriding-theme-tokens).\n\n### `extends`\n\n`extends` starts from everything another theme resolved to: tokens, local tokens, component styles, `onDark` and `onLight`, adaptations, icons, and indicators. The new theme's own values win. Inherited adaptation rules are worked out again against the new theme's scale.\n\n### Bad values\n\nA token or style value that would end its CSS declaration early, such as `red; } body { display: none`, is dropped with a console warning. The rest of the theme still applies. Valid CSS that only looks unusual, such as a `;` inside a quoted string or a data URL, is kept.\n\n## Tailwind\n\nThis package does not ship a Tailwind bridge. Styles are plain CSS variables and `@layer`, so a Tailwind or UnoCSS project can read them directly, for example `bg-[var(--astryx-color-background-surface)]`, or map them in its own theme config.",
-        "zh": "# 扩展与自定义主题\n\n`@astryx-vue/themes` 开箱自带了 7 套主题：Neutral（中性默认）、Butter（黄油暖金）、Chocolate（巧克力暖棕）、Gothic（哥特深邃）、Matcha（抹茶淡绿）、Stone（石石板岩）与 Y2K（复古千禧）。\n\n每一套主题本质上都是一个已经写好的 CSS 文件（例如 `butter.css`）。包内不包含复杂的运行时主题注册或状态管理逻辑，因此运行性能极高、对打包工具完全透明。\n\n## 场景一：只修改个别变量（最常用的做法）\n\n如果你只想微调某个颜色或把所有圆角稍微改大一点，只需要在你的项目样式里覆盖对应的 CSS 变量即可。\n\n**推荐做法：** 将覆盖代码写在 `@layer astryx.overrides` 里面，这样既能稳定覆盖默认主题，又绝对不会破坏组件原有的布局骨架：\n\n```css\n/* 确保这段样式在引入 @astryx-vue/themes/neutral.css 之后加载 */\n@layer astryx.overrides {\n  :root {\n    /* 把主文本色调深一点 */\n    --astryx-color-text-primary: light-dark(#1a1a1a, #f5f5f5);\n    /* 把全站组件的基础圆角改成 8px */\n    --astryx-radius-element: 0.5rem;\n  }\n}\n```\n\n## 场景二：在页面局部区域套用计算主题\n\n如果不是全站修改，而是希望某个特定的弹窗、侧边栏或卡片拥有一套独立生成的品牌色，可以使用 Vue 组件 [`Theme`](/components/theme)，搭配 `defineTheme()` 工具函数。`color`、`typography`、`radius`、`motion` 这几项只要给几个数，就能算出一整套变量：\n\n```vue\n<script setup lang=\"ts\">\nimport { Button } from '@astryx-vue/core/Button'\nimport { defineTheme, Theme } from '@astryx-vue/core/Theme'\n\nconst brand = defineTheme({\n  name: 'brand',\n  // 一个颜色；也可以写 [浅色种子, 深色种子]，深浅两套各自从自己的种子算\n  color: { accent: ['#0064E0', '#48CAE4'] },\n  typography: { scale: { base: 14, ratio: 1.2 } },\n  radius: { base: 4, multiplier: 1.5 },\n})\n</script>\n\n<template>\n  <!-- 外部维持默认主题 -->\n  <Button label=\"默认风格按钮\" />\n\n  <!-- 局部子树应用新主题 -->\n  <Theme :theme=\"brand\">\n    <Button variant=\"primary\" label=\"品牌风格按钮\" />\n  </Theme>\n</template>\n```\n\n`Theme` 会把这组 CSS 变量写到子树的根节点上，并且会重新绑定文字、按钮等别名，防止它们停留在外层已经算好的颜色上。\n\n### 覆盖主题的变量\n\n`Theme` 会把变量写进外层元素里面的一个 `<style>` 里。这条规则的选择器是 `:scope.astryx-theme`，权重相当于两个 class，而且这个 `<style>` 在文档里排在你的样式表后面。所以，如果你的覆盖写在 `@layer astryx.overrides` 里，只用一个或两个 class 去选外层元素，是压不过它的。可以这样选：\n\n- 把覆盖写在没放进任何 `@layer` 的普通样式里。不分层的样式总是赢过分层里的，所以一定能赢。这是最省事的办法。\n- 如果一定要写在 `@layer astryx.overrides` 里，可以在外层元素上叠至少 3 个 class（`.wrapper.wrapper.wrapper`）；也可以在 `Theme` 外面自己再包一个带 id 的元素，用 `#brand .wrapper` 这样的写法去选。`Theme` 不会把 `id` 写到它的外层元素上，所以单写 `#id` 是选不中的。\n\n适配出来的变量也一样，不管条件有没有成立。直接写在外层元素 `style` 属性里的值同样会赢。\n\n主题名要唯一。两个 `name` 相同的 `Theme` 共用一份样式。如果它们的值不一样，后渲染的那个会对两边都生效。不同的主题请起不同的名字。\n\n## 场景三：只让某个组件与众不同\n\n### 用 `components` 给组件的某个部位换样式\n\n`components` 里的每个键叫「换肤挂点」（theme target），写法是 `组件名-部位`，全部小写、用短横线连起来，例如 `button`、`card-header`、`radio-indicator`、`progress-bar-fill`。每个挂点就是元素上一个固定的 `astryx-*` 类名。\n\n挂点下面的键用来挑选状态：\n\n- `base`：这个部位本身。\n- `variant:primary`：`variant` 等于 `primary` 的时候，对应元素上的 `[data-variant=\"primary\"]`。\n- `checked` 这种单个词：对应 `[data-checked=\"checked\"]`。\n- 用 `+` 把两个条件连起来，两个都满足才生效。\n\n```ts\nconst brand = defineTheme({\n  name: 'brand',\n  components: {\n    'button': { 'variant:primary': { borderRadius: '999px' } },\n    'card-header': { base: { color: 'var(--brand-ink)' } },\n  },\n})\n```\n\n几点细节：\n\n- `:hover` 只对能点的控件生效，禁用的按钮不会因为鼠标悬停而变色。`:active` 跟随触屏按压模型：鼠标按下时照旧生效，粗指针（手指）下只在 Astryx 认定这是一次按压时才生效，手指刚落下或在滚动时不会亮。\n- `card`、`dialog`、`drawer`、`bottom-sheet`、`dropdown-menu`、`context-menu`、`segmented-control` 这几个组件，主题里改了 `borderRadius` 或 `padding`，里面跟着它走的部位也会一起变，比如卡片头部的圆角。`chat-composer` 的 `borderRadius` 和 `padding` 会写到输入区的圆角和内边距上，`progress-bar-mark` 的 `width` 和 `height` 会写到那根刻度线上。`checkbox-input` 和 `switch` 的 `gap` 只改控件和标签之间的距离，不动状态消息上方的间距。\n- 有些画在组件内部的部位有自己的挂点：Kbd 每个按键徽章是 `kbd-key`，Typeahead 的结果弹层是 `typeahead-popup`，Calendar 的区间色带和悬停预览色带是 `calendar-range` 和 `calendar-range-preview`（色带第一天和最后一天带 `start`、`end`），BottomSheet 的拖拽条是 `bottom-sheet-handle`，MobileNav 的抽屉面板是 `mobile-nav-drawer`（带 `side`：`start` 或 `end`，主题可以只给面板上色而不碰后面的遮罩），AlertDialog 的标题和说明是 `alert-dialog-title`、`alert-dialog-description`，行横滑露出的面板是 `item-swipe-panel`（反映 `side`：`leading` 或 `trailing`），面板里的每个操作是 `item-swipe-action`（反映 `variant`），分页的控制行是 `pagination-list`（反映 `variant` 和 `size`），每个按钮单元格是 `pagination-item`（当前页的单元格反映 `selected`），省略号是 `pagination-ellipsis`，选中标签的下划线是 `tab-indicator`（嵌套主题可以用 `insetInline: '0'` 把它拉满整个标签宽度）。`top-nav` 反映 `mode`（手机条上是 `mobile-bar`），`top-nav-item` 反映 `mode`（手机菜单里是 `drawer`）。\n- `layout-header` 和 `layout-footer` 会标出 `container`（`card`、`dialog` 或 `bottom-sheet`），用 `'container:dialog'` 就能只改对话框的头部、不动卡片的。`toggle-button` 在 ToggleButtonGroup 里会带上 `grouped`。容器或主题设置了 `--link-hover-color` 时，accent 颜色的 Link 悬停时用这个颜色。\n\n#### 深浅色块\n\n样式键里可以写 `@light` 和 `@dark` 两个块。块里能写的属性和伪类覆盖与样式键本身一样，只在元素处于对应颜色模式时生效：`Theme` 用 `light` 或 `dark` 指定的模式；`system` 主题下读者的系统偏好；或者最近一层 `MediaTheme` 表面（最多识别五层深浅交替嵌套的表面，更深时这个块什么也不写）。没有任何模式匹配时块不写任何规则，其余规则照旧生效。\n\n```ts\ndefineTheme({\n  name: 'glass',\n  components: {\n    card: {\n      base: {\n        'borderRadius': '16px',\n        '@dark': { 'backgroundImage': 'linear-gradient(#141821, #1d2533)', ':hover': { borderColor: '#5b6b8c' } },\n      },\n    },\n  },\n})\n```\n\n不是颜色的值，或者想让另一种模式保持不动时，用块最合适；随模式变化的颜色也可以直接写成一个 `light-dark()`。块和它所细化的规则一样重，并且写在它后面，所以在自己的模式里会盖过样式键本身的值。深色表面里再嵌一块浅色表面时，里面只取浅色块；两个块同时写了同一个属性时，浅色块赢。继承别的主题时，只重写块里的一个属性，块里其余属性保留。块、样式键或挂点里值为 `undefined` 的属性视为没写，不会盖掉继承来的值。\n\n### 旧写法已经不再支持\n\n上游在 0.7.0 删掉了一批旧名字，我们也跟着删了。驼峰写法（比如 `buttonIcon`）或者大写开头（比如 `Card`）会直接报错；连在一起的旧名（比如 `progressbar`）不会报错，但什么都匹配不到。请改成右边的新名字：\n\n| 已删除 | 请改用 |\n| --- | --- |\n| `base-table` | `table` |\n| `checkbox` | `checkbox-indicator` |\n| `codeblock`、`codeblock-copy-button`、`codeblock-header`、`codeblock-title` | `code-block`、`code-block-copy-button`、`code-block-header`、`code-block-title` |\n| `date-input-clear-icon`、`date-range-input-clear-icon`、`multi-selector-clear-icon`、`selector-clear-icon` | `input-clear-icon` |\n| `hovercard` | `hover-card` |\n| `navicon` | `nav-icon` |\n| `popover-surface` | `popover` |\n| `progressbar`、`progressbar-fill`、`progressbar-mark`、`progressbar-track` | `progress-bar`、`progress-bar-fill`、`progress-bar-mark`、`progress-bar-track` |\n| `radio`、`radio-dot` | `radio-indicator`、`radio-indicator-dot` |\n| `statusdot` | `status-dot` |\n| `textarea` | `text-area` |\n\n组件也不再输出 `.primary`、`.sm` 这种光秃秃的类名。你自己的 CSS 里如果写了 `.astryx-button.primary`，请改成 `.astryx-button[data-variant=\"primary\"]`。\n\n### 直接覆盖组件变量\n\n如果你只想覆盖单个组件的颜色，也可以直接改它的专属变量。例如 `packages/themes/neutral/button.css` 里，按钮背景对应的是 `--astryx-button-primary-background`：\n\n```css\n@layer astryx.overrides {\n  .special-container {\n    --astryx-button-primary-background: light-dark(#4338ca, #6366f1);\n  }\n}\n```\n\n## 进阶：主题自己的变量、环境适配和继承\n\n### 状态色 {#status-colors}\n\n自定义主题可以只给一个状态的底色，剩下的字色交给 `defineTheme` 去算。只要主题写了 `--color-<状态>`（实心底色）、`--color-<状态>-muted`（浅色底）、表面色（`--color-background-surface` 或 `--color-background-card`），或者两种内容色（`--color-on-dark`、`--color-on-light`）里的任何一个，跟这些颜色有关、而主题自己没写的角色，就会按主题自己的颜色算出来：\n\n- `--color-on-<状态>`：实心底上的字。从 `--color-on-dark` 和 `--color-on-light` 里挑和底色反差更大的那个；两个都不到 4.5:1 时，换成纯白或纯黑。\n- `--color-text-<状态>`：页面上的状态文字。保持底色的色相，调深或调浅，直到在表面和卡片上都够 4.5:1。\n- `--color-on-<状态>-muted`：浅色底上的字。同样保持色相，在浅色底上够 4.5:1。\n- `--color-icon-<状态>` 和 `--color-border-<状态>` 跟着状态文字色走。\n\n```ts\nconst brand = defineTheme({\n  name: 'brand',\n  tokens: { '--color-success': '#16a34a' },\n})\n// brand.tokens 里会补上 --astryx-color-on-success、--astryx-color-text-success、\n// --astryx-color-on-success-muted，浅色和深色各一份。\n```\n\n几条规矩：\n\n- 主题自己写了的角色，一律不改。\n- 底色本身不会被算出来：没写的底色就用默认值。\n- 主题没写的颜色，从 `STATUS_COLOR_DEFAULTS` 里读默认值，这份表和 `@astryx-vue/themes/neutral/base.css` 保持一致。\n- 要量的颜色里只要有一个不是普通的十六进制或 `rgb()`（比如 `oklch()`），这个状态就不算，保持原样。\n- 算出来的变量名记在 `theme.derivedTokens` 里。用 `extends` 继承这套主题的子主题，会按自己的颜色重新算一遍。环境规则 `adaptations` 里不会算。\n- 想让某个组件保持原来的颜色，自己写上对应的角色就行，比如 `--color-icon-success`。\n\n### 主题局部变量 `localTokens`\n\n有些值只有你这一套主题用得上，比如品牌的墨水色。把它放进 `localTokens`，键就是完整的 CSS 变量名，原样保存，不会加前缀：\n\n```ts\ndefineTheme({\n  name: 'brand',\n  localTokens: { '--brand-ink': ['#0A2540', '#E6F0FF'] },\n  components: { 'card-header': { base: { color: 'var(--brand-ink)' } } },\n})\n```\n\n不能拿共享的名字（比如 `--color-accent`）来当局部变量，因为组件已经在读它了。继承这套主题的子主题会一起继承局部变量，也可以改它们的值。局部变量之间不能互相引用成一个圈，否则会报错。\n\n### 按环境调整 `adaptations`\n\n有时候只想在某些环境下换一组值，比如「手机这类触屏、而且屏幕比较窄的时候，正文字号放大一点」。`adaptations.rules` 是一串按顺序排好的规则，每条写成 `{ when, value }`：\n\n```ts\ndefineTheme({\n  name: 'brand',\n  typography: { scale: { base: 14, ratio: 1.2 } },\n  adaptations: {\n    rules: [{\n      when: { pointer: 'coarse', width: { below: 'lg' } },\n      value: { typography: { scale: { base: 16, ratio: 1.1736 } } },\n    }],\n  },\n})\n```\n\n- `when` 可以写屏幕宽度范围（用断点名：`sm` 640、`md` 768、`lg` 1024、`xl` 1280、`2xl` 1536，单位都是 CSS 像素，可以用 `widthBreakpoints` 改）、`pointer`（`coarse` 粗指针，也就是手指；`fine` 细指针，也就是鼠标）、`contrast`（对比度偏好）、`motion`（是否减弱动效）。同一条 `when` 里写的条件要全部满足。\n- `value` 能写的东西和主题本身一样。只写了一半的字号阶梯、圆角或动效，缺的部分会从主题自己的设置里补上。\n- 规则按顺序在主题之后生效，同时满足好几条时，后面的赢。\n- 这些规则只通过 CSS 生效，`useTheme().token()` 读到的始终是主题本身的值。\n- 规则里的变量排在根 token 后面，选择器和根 token 一样，所以条件成立时按层叠顺序盖过根值，没有用 `!important`。想覆盖它，请看下面的「覆盖主题的变量」。\n\n### 继承 `extends`\n\n`extends` 会把另一套主题算好的东西全部带过来：变量、局部变量、组件样式、`onDark` 和 `onLight`、环境规则、图标和指示器。新主题自己写的值优先。继承来的环境规则会按新主题的字号阶梯重新算一遍。\n\n### 写错的值会被丢掉\n\n如果某个值会提前结束这条 CSS 声明，比如 `red; } body { display: none`，它会被丢掉，控制台里会有一条警告，主题里其他的值照常生效。看起来奇怪但其实合法的 CSS，比如引号里的分号、data URL，会原样保留。\n\n## 注意事项\n\n1. **不需要另外准备深浅两套样式表：** 因为变量本身采用 `light-dark()` 机制，覆盖时也推荐同时写下浅色和深色两个取值。\n2. **多主题隔离：** 预设主题除了 Neutral 会同时挂在 `:root` 上，其他 6 套都是通过属性选择器 `[data-astryx-theme='...']` 局部隔离的，多主题并存时互不干扰。关于明暗切换的完整细节，请参阅 [深色模式配置](/guide/dark-mode)。\n3. **Tailwind：** 本包不提供 Tailwind 桥接文件。样式本身就是普通的 CSS 变量和 `@layer`，Tailwind 或 UnoCSS 项目可以直接写 `bg-[var(--astryx-color-background-surface)]`，或者在自己的主题配置里做映射。"
+        "en": "# Extending a theme\n\n`@astryx-vue/themes` ships Neutral, Butter, Chocolate, Gothic, Matcha, Stone, and Y2K. Each one is a CSS entry such as `butter.css` plus the stylesheets in that theme's directory. There is no runtime theme registry.\n\n## Override variables\n\nChange the look by overriding CSS variables. Put the override in the `astryx.overrides` layer so it beats the token layer without rewriting structural styles:\n\n```css\n@layer astryx.overrides {\n  :root {\n    --astryx-color-text-primary: light-dark(#1a1a1a, #f5f5f5);\n    --astryx-radius-element: 0.5rem;\n  }\n}\n```\n\nLoad that sheet after the theme CSS, for example `@astryx-vue/themes/neutral.css`.\n\nEvery theme selects `[data-astryx-theme='…']`. Neutral also selects `:root`, so importing `neutral.css` applies it globally. The other themes stay on the attribute.\n\nWhen one component has to diverge, override the variable from that theme's component file, for example `--astryx-button-primary-background` in `packages/themes/neutral/button.css`. Use the names in that file.\n\nDo not keep a separate dark palette. Colors are already `light-dark()`. Switching is described in [Dark mode](/en/guide/dark-mode).\n\n## Build a theme in Vue\n\nTo change one subtree, wrap it in [`Theme`](/en/components/theme) and pass a `defineTheme()` object. `color`, `typography`, `radius`, and `motion` generate a token set from a few numbers. The seven shipped themes stay handwritten CSS.\n\n```ts\nimport { defineTheme } from '@astryx-vue/core/Theme'\n\nconst brand = defineTheme({\n  name: 'brand',\n  // One hex, or a light seed and a dark seed.\n  color: { accent: ['#0064E0', '#48CAE4'] },\n  typography: { scale: { base: 14, ratio: 1.2 } },\n  // Values only this theme family uses. Names stay as written.\n  localTokens: { '--brand-ink': ['#0A2540', '#E6F0FF'] },\n  components: {\n    'button': { 'variant:primary': { borderRadius: '999px' } },\n    'card-header': { base: { color: 'var(--brand-ink)' } },\n  },\n  // Larger body text on touch screens narrower than the lg breakpoint.\n  adaptations: {\n    rules: [{\n      when: { pointer: 'coarse', width: { below: 'lg' } },\n      value: { typography: { scale: { base: 16, ratio: 1.1736 } } },\n    }],\n  },\n})\n```\n\n### Overriding theme tokens\n\n`Theme` writes its tokens into a `<style>` that sits inside the wrapper element. The rule selector is `:scope.astryx-theme`, which weighs as much as two classes, and that `<style>` comes later in the document than your stylesheets. So a plain rule on the wrapper loses when it sits inside `@layer astryx.overrides` and names fewer than three classes. Pick one of these:\n\n- Put the override in CSS that is not inside any `@layer`. Unlayered styles beat every layered style, so this always wins. It is the simplest choice.\n- Inside `@layer astryx.overrides`, stack at least three classes on the wrapper (`.wrapper.wrapper.wrapper`), or wrap the `Theme` in your own element with an id and select through it (`#brand .wrapper`). `Theme` does not put an `id` on its wrapper, so `#id` alone does not match it.\n\nThe same holds for adapted tokens, with or without a matching condition. A value passed in the wrapper's own `style` attribute also wins.\n\nTheme names must be unique. Two `Theme` components with the same `name` share one set of rules. If their values differ, the one that renders later wins for both. Give different themes different names.\n\n### Theme targets\n\nKeys under `components` are theme targets, named `<component-kebab>-<part>`: `button`, `card-header`, `radio-indicator`, `progress-bar-fill`. Each target is a stable `astryx-*` class on one element. Style keys under a target match the attributes that element reflects: `variant:primary` matches `[data-variant=\"primary\"]`, a state such as `checked` matches `[data-checked=\"checked\"]`, and `+` joins two keys.\n\nRun-together and camelCase names are not targets. `defineTheme()` throws for `buttonIcon` or `Card`, and a run-together name such as `progressbar` matches nothing. Upstream removed these spellings in 0.7.0; this package follows. The old names and their replacements:\n\n| Removed | Use |\n| --- | --- |\n| `base-table` | `table` |\n| `checkbox` | `checkbox-indicator` |\n| `codeblock`, `codeblock-copy-button`, `codeblock-header`, `codeblock-title` | `code-block`, `code-block-copy-button`, `code-block-header`, `code-block-title` |\n| `date-input-clear-icon`, `date-range-input-clear-icon`, `multi-selector-clear-icon`, `selector-clear-icon` | `input-clear-icon` |\n| `hovercard` | `hover-card` |\n| `navicon` | `nav-icon` |\n| `popover-surface` | `popover` |\n| `progressbar`, `progressbar-fill`, `progressbar-mark`, `progressbar-track` | `progress-bar`, `progress-bar-fill`, `progress-bar-mark`, `progress-bar-track` |\n| `radio`, `radio-dot` | `radio-indicator`, `radio-indicator-dot` |\n| `statusdot` | `status-dot` |\n| `textarea` | `text-area` |\n\nComponents also do not render bare value classes such as `.primary` or `.sm`. A selector like `.astryx-button.primary` in your own CSS becomes `.astryx-button[data-variant=\"primary\"]`.\n\nA `:hover` style applies to the enabled control only. Disabled and `aria-disabled` elements skip it. An `:active` style follows the touch press model: it applies to a mouse press, and under a coarse primary pointer it applies while Astryx believes the press, not on the touch or through a scroll. For `card`, `dialog`, `drawer`, `bottom-sheet`, `dropdown-menu`, `context-menu`, and `segmented-control`, a themed `borderRadius` or `padding` also reaches the inner parts that follow it, such as a card's header corners. A `card` or `dialog` radius with different corners reaches a full-bleed child corner by corner: a table or a bleeding list against the container's edge takes each corner as the container draws it, in either writing direction. Menu rows on `dropdown-menu` and `context-menu` follow a `borderRadius` of one length as the menu's radius less its padding; a `borderRadius` of more than one value draws every row square, and a corner longhand such as `borderStartStartRadius` on its own leaves the rows at the default radius. On `chat-composer` a themed `borderRadius` and `padding` land on the composer, and on `progress-bar-mark` a themed `width` and `height` land on the tick itself. On `checkbox-input` and `switch` a themed `gap` sets the room between the control and its label, and leaves the room above the status message alone.\n\nSome parts that paint inside a component have targets of their own: `kbd-key` on each key badge in Kbd, `typeahead-popup` on Typeahead's result popup, `calendar-range` and `calendar-range-preview` on Calendar's range band and its hover preview (with `start` and `end` on the band's first and last day), `bottom-sheet-handle` on BottomSheet's grab bar, `mobile-nav-drawer` on MobileNav's drawer panel (reflecting `side`: `start` or `end`, so a theme can paint the panel without the overlay behind it), and `alert-dialog-title` and `alert-dialog-description` on AlertDialog's title and description. A row's swipe panel is `item-swipe-panel` (reflecting `side`: `leading` or `trailing`), and each entry in it is `item-swipe-action` (reflecting `variant`). Pagination exposes `pagination-list` on its control row (reflecting `variant` and `size`), `pagination-item` on every button cell (the current page's cell reflects `selected`), and `pagination-ellipsis` on the gap marker. The selected tab's underline is the `tab-indicator` target, so a nested theme can run it edge to edge with `insetInline: '0'`. `top-nav` reflects `mode` (`mobile-bar` on the phone bar) and `top-nav-item` reflects `mode` (`drawer` inside the phone menu). `layout-header` and `layout-footer` reflect `container` (`card`, `dialog`, or `bottom-sheet`), so `'container:dialog'` styles a dialog's header without a card's. `toggle-button` reflects `grouped` inside a ToggleButtonGroup. An accent Link takes `--link-hover-color` on hover when a container or theme sets it.\n\n#### Color-mode blocks\n\nA style key can hold `@light` and `@dark` blocks. Each takes the same properties and pseudo-class overrides as the key itself, and applies only where the element's color mode is that mode: the mode a `Theme` sets with `light` or `dark`, the reader's preference under a `system` Theme, or the nearest `MediaTheme` surface (up to five surfaces of alternating modes nested one in another; deeper, the block writes nothing). Where no mode matches, the block writes nothing, so every other rule applies as it would without it.\n\n```ts\ndefineTheme({\n  name: 'glass',\n  components: {\n    card: {\n      base: {\n        'borderRadius': '16px',\n        '@dark': { 'backgroundImage': 'linear-gradient(#141821, #1d2533)', ':hover': { borderColor: '#5b6b8c' } },\n      },\n    },\n  },\n})\n```\n\nUse a block for a value that is not a color, or to leave the other mode untouched. A color that differs per mode can also be one `light-dark()` value. A block weighs the same as the rule it refines and follows it, so in its mode it wins over the key's own values. A `MediaTheme` surface decides inside it: a light surface inside a dark one takes only the light block. Restating one property of a block in a theme that extends yours keeps the block's other properties. A value left `undefined` in a block, a style key, or a target is not set and does not hide an inherited one.\n\n### Status colors\n\nA theme can set only a status fill and still get readable content and text. When a theme sets `--color-<status>`, `--color-<status>-muted`, a surface (`--color-background-surface` or `--color-background-card`), or its content colors (`--color-on-dark`, `--color-on-light`), `defineTheme` works out the roles measured against those colors that the theme leaves unset:\n\n- `--color-on-<status>`: `--color-on-dark` or `--color-on-light`, whichever contrasts more with the fill; pure white or black when neither reaches 4.5:1.\n- `--color-text-<status>`: the fill's hue, made lighter or darker until it reaches 4.5:1 on the surface and on cards.\n- `--color-on-<status>-muted`: the fill's hue at 4.5:1 on the pale fill.\n- `--color-icon-<status>` and `--color-border-<status>` follow the text role.\n\n```ts\nconst brand = defineTheme({\n  name: 'brand',\n  tokens: { '--color-success': '#16a34a' },\n})\n// brand.tokens['--astryx-color-on-success'], ['--astryx-color-text-success'],\n// and ['--astryx-color-on-success-muted'] are filled in for both modes.\n```\n\nA role you set is never replaced, and fills are never worked out: a fill you leave unset keeps the default. A color you leave unset is read from `STATUS_COLOR_DEFAULTS`. A status whose measured colors are not plain hex or `rgb()`, such as `oklch()`, is left as it is. The worked-out names are listed in `theme.derivedTokens`; a theme that `extends` this one works them out again from its own colors. Adaptation rules do not work them out. To keep a component's previous color, set the matching role yourself, for example `--color-icon-success`.\n\n### Local tokens\n\n`localTokens` holds values only one theme family uses, keyed by their full custom-property name. The name is kept exactly as written; no prefix is added. A shared token name such as `--color-accent` is refused here, because components already read it. A theme that extends this one inherits the local tokens and may change their values. A reference loop among them is an error.\n\n### Adaptations\n\n`adaptations.rules` is an ordered list of `{ when, value }`. `when` can hold a width range by named breakpoint (`sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536 CSS px; change them with `widthBreakpoints`), a `pointer` of `coarse` or `fine`, a `contrast` preference, and a reduced-`motion` preference. Every field in one `when` must match. `value` can set the same things a theme does. A partial type scale, radius, or motion is completed from the theme's own config. Rules apply after the theme, in order, so a later matching rule wins. They apply through CSS only: `useTheme().token()` keeps returning the theme's root values. An adapted token sits after the root tokens with the same selector, so while its condition matches it wins by cascade order; no `!important` is involved. To override an adapted token, follow the rules in [Overriding theme tokens](#overriding-theme-tokens).\n\n### `extends`\n\n`extends` starts from everything another theme resolved to: tokens, local tokens, component styles, `onDark` and `onLight`, adaptations, icons, and indicators. The new theme's own values win. Inherited adaptation rules are worked out again against the new theme's scale.\n\n### Bad values\n\nA token or style value that would end its CSS declaration early, such as `red; } body { display: none`, is dropped with a console warning. The rest of the theme still applies. Valid CSS that only looks unusual, such as a `;` inside a quoted string or a data URL, is kept.\n\n## Tailwind\n\nThis package does not ship a Tailwind bridge. Styles are plain CSS variables and `@layer`, so a Tailwind or UnoCSS project can read them directly, for example `bg-[var(--astryx-color-background-surface)]`, or map them in its own theme config.",
+        "zh": "# 扩展与自定义主题\n\n`@astryx-vue/themes` 开箱自带了 7 套主题：Neutral（中性默认）、Butter（黄油暖金）、Chocolate（巧克力暖棕）、Gothic（哥特深邃）、Matcha（抹茶淡绿）、Stone（石石板岩）与 Y2K（复古千禧）。\n\n每一套主题本质上都是一个已经写好的 CSS 文件（例如 `butter.css`）。包内不包含复杂的运行时主题注册或状态管理逻辑，因此运行性能极高、对打包工具完全透明。\n\n## 场景一：只修改个别变量（最常用的做法）\n\n如果你只想微调某个颜色或把所有圆角稍微改大一点，只需要在你的项目样式里覆盖对应的 CSS 变量即可。\n\n**推荐做法：** 将覆盖代码写在 `@layer astryx.overrides` 里面，这样既能稳定覆盖默认主题，又绝对不会破坏组件原有的布局骨架：\n\n```css\n/* 确保这段样式在引入 @astryx-vue/themes/neutral.css 之后加载 */\n@layer astryx.overrides {\n  :root {\n    /* 把主文本色调深一点 */\n    --astryx-color-text-primary: light-dark(#1a1a1a, #f5f5f5);\n    /* 把全站组件的基础圆角改成 8px */\n    --astryx-radius-element: 0.5rem;\n  }\n}\n```\n\n## 场景二：在页面局部区域套用计算主题\n\n如果不是全站修改，而是希望某个特定的弹窗、侧边栏或卡片拥有一套独立生成的品牌色，可以使用 Vue 组件 [`Theme`](/components/theme)，搭配 `defineTheme()` 工具函数。`color`、`typography`、`radius`、`motion` 这几项只要给几个数，就能算出一整套变量：\n\n```vue\n<script setup lang=\"ts\">\nimport { Button } from '@astryx-vue/core/Button'\nimport { defineTheme, Theme } from '@astryx-vue/core/Theme'\n\nconst brand = defineTheme({\n  name: 'brand',\n  // 一个颜色；也可以写 [浅色种子, 深色种子]，深浅两套各自从自己的种子算\n  color: { accent: ['#0064E0', '#48CAE4'] },\n  typography: { scale: { base: 14, ratio: 1.2 } },\n  radius: { base: 4, multiplier: 1.5 },\n})\n</script>\n\n<template>\n  <!-- 外部维持默认主题 -->\n  <Button label=\"默认风格按钮\" />\n\n  <!-- 局部子树应用新主题 -->\n  <Theme :theme=\"brand\">\n    <Button variant=\"primary\" label=\"品牌风格按钮\" />\n  </Theme>\n</template>\n```\n\n`Theme` 会把这组 CSS 变量写到子树的根节点上，并且会重新绑定文字、按钮等别名，防止它们停留在外层已经算好的颜色上。\n\n### 覆盖主题的变量\n\n`Theme` 会把变量写进外层元素里面的一个 `<style>` 里。这条规则的选择器是 `:scope.astryx-theme`，权重相当于两个 class，而且这个 `<style>` 在文档里排在你的样式表后面。所以，如果你的覆盖写在 `@layer astryx.overrides` 里，只用一个或两个 class 去选外层元素，是压不过它的。可以这样选：\n\n- 把覆盖写在没放进任何 `@layer` 的普通样式里。不分层的样式总是赢过分层里的，所以一定能赢。这是最省事的办法。\n- 如果一定要写在 `@layer astryx.overrides` 里，可以在外层元素上叠至少 3 个 class（`.wrapper.wrapper.wrapper`）；也可以在 `Theme` 外面自己再包一个带 id 的元素，用 `#brand .wrapper` 这样的写法去选。`Theme` 不会把 `id` 写到它的外层元素上，所以单写 `#id` 是选不中的。\n\n适配出来的变量也一样，不管条件有没有成立。直接写在外层元素 `style` 属性里的值同样会赢。\n\n主题名要唯一。两个 `name` 相同的 `Theme` 共用一份样式。如果它们的值不一样，后渲染的那个会对两边都生效。不同的主题请起不同的名字。\n\n## 场景三：只让某个组件与众不同\n\n### 用 `components` 给组件的某个部位换样式\n\n`components` 里的每个键叫「换肤挂点」（theme target），写法是 `组件名-部位`，全部小写、用短横线连起来，例如 `button`、`card-header`、`radio-indicator`、`progress-bar-fill`。每个挂点就是元素上一个固定的 `astryx-*` 类名。\n\n挂点下面的键用来挑选状态：\n\n- `base`：这个部位本身。\n- `variant:primary`：`variant` 等于 `primary` 的时候，对应元素上的 `[data-variant=\"primary\"]`。\n- `checked` 这种单个词：对应 `[data-checked=\"checked\"]`。\n- 用 `+` 把两个条件连起来，两个都满足才生效。\n\n```ts\nconst brand = defineTheme({\n  name: 'brand',\n  components: {\n    'button': { 'variant:primary': { borderRadius: '999px' } },\n    'card-header': { base: { color: 'var(--brand-ink)' } },\n  },\n})\n```\n\n几点细节：\n\n- `:hover` 只对能点的控件生效，禁用的按钮不会因为鼠标悬停而变色。`:active` 跟随触屏按压模型：鼠标按下时照旧生效，粗指针（手指）下只在 Astryx 认定这是一次按压时才生效，手指刚落下或在滚动时不会亮。\n- `card`、`dialog`、`drawer`、`bottom-sheet`、`dropdown-menu`、`context-menu`、`segmented-control` 这几个组件，主题里改了 `borderRadius` 或 `padding`，里面跟着它走的部位也会一起变，比如卡片头部的圆角。`card`、`dialog` 的圆角四个角写得不一样时，贴着容器边缘的表格、出血列表逐角跟上容器画出来的样子，从右往左的页面也一样。`dropdown-menu`、`context-menu` 的 `borderRadius` 只写一个长度时，菜单行取「菜单圆角减内边距」；写成多个值时每一行都画成直角；只写某个角的长属性（比如 `borderStartStartRadius`）、不写 `borderRadius` 时，菜单行保持默认圆角。`chat-composer` 的 `borderRadius` 和 `padding` 会写到输入区的圆角和内边距上，`progress-bar-mark` 的 `width` 和 `height` 会写到那根刻度线上。`checkbox-input` 和 `switch` 的 `gap` 只改控件和标签之间的距离，不动状态消息上方的间距。\n- 有些画在组件内部的部位有自己的挂点：Kbd 每个按键徽章是 `kbd-key`，Typeahead 的结果弹层是 `typeahead-popup`，Calendar 的区间色带和悬停预览色带是 `calendar-range` 和 `calendar-range-preview`（色带第一天和最后一天带 `start`、`end`），BottomSheet 的拖拽条是 `bottom-sheet-handle`，MobileNav 的抽屉面板是 `mobile-nav-drawer`（带 `side`：`start` 或 `end`，主题可以只给面板上色而不碰后面的遮罩），AlertDialog 的标题和说明是 `alert-dialog-title`、`alert-dialog-description`，行横滑露出的面板是 `item-swipe-panel`（反映 `side`：`leading` 或 `trailing`），面板里的每个操作是 `item-swipe-action`（反映 `variant`），分页的控制行是 `pagination-list`（反映 `variant` 和 `size`），每个按钮单元格是 `pagination-item`（当前页的单元格反映 `selected`），省略号是 `pagination-ellipsis`，选中标签的下划线是 `tab-indicator`（嵌套主题可以用 `insetInline: '0'` 把它拉满整个标签宽度）。`top-nav` 反映 `mode`（手机条上是 `mobile-bar`），`top-nav-item` 反映 `mode`（手机菜单里是 `drawer`）。\n- `layout-header` 和 `layout-footer` 会标出 `container`（`card`、`dialog` 或 `bottom-sheet`），用 `'container:dialog'` 就能只改对话框的头部、不动卡片的。`toggle-button` 在 ToggleButtonGroup 里会带上 `grouped`。容器或主题设置了 `--link-hover-color` 时，accent 颜色的 Link 悬停时用这个颜色。\n\n#### 深浅色块\n\n样式键里可以写 `@light` 和 `@dark` 两个块。块里能写的属性和伪类覆盖与样式键本身一样，只在元素处于对应颜色模式时生效：`Theme` 用 `light` 或 `dark` 指定的模式；`system` 主题下读者的系统偏好；或者最近一层 `MediaTheme` 表面（最多识别五层深浅交替嵌套的表面，更深时这个块什么也不写）。没有任何模式匹配时块不写任何规则，其余规则照旧生效。\n\n```ts\ndefineTheme({\n  name: 'glass',\n  components: {\n    card: {\n      base: {\n        'borderRadius': '16px',\n        '@dark': { 'backgroundImage': 'linear-gradient(#141821, #1d2533)', ':hover': { borderColor: '#5b6b8c' } },\n      },\n    },\n  },\n})\n```\n\n不是颜色的值，或者想让另一种模式保持不动时，用块最合适；随模式变化的颜色也可以直接写成一个 `light-dark()`。块和它所细化的规则一样重，并且写在它后面，所以在自己的模式里会盖过样式键本身的值。深色表面里再嵌一块浅色表面时，里面只取浅色块；两个块同时写了同一个属性时，浅色块赢。继承别的主题时，只重写块里的一个属性，块里其余属性保留。块、样式键或挂点里值为 `undefined` 的属性视为没写，不会盖掉继承来的值。\n\n### 旧写法已经不再支持\n\n上游在 0.7.0 删掉了一批旧名字，我们也跟着删了。驼峰写法（比如 `buttonIcon`）或者大写开头（比如 `Card`）会直接报错；连在一起的旧名（比如 `progressbar`）不会报错，但什么都匹配不到。请改成右边的新名字：\n\n| 已删除 | 请改用 |\n| --- | --- |\n| `base-table` | `table` |\n| `checkbox` | `checkbox-indicator` |\n| `codeblock`、`codeblock-copy-button`、`codeblock-header`、`codeblock-title` | `code-block`、`code-block-copy-button`、`code-block-header`、`code-block-title` |\n| `date-input-clear-icon`、`date-range-input-clear-icon`、`multi-selector-clear-icon`、`selector-clear-icon` | `input-clear-icon` |\n| `hovercard` | `hover-card` |\n| `navicon` | `nav-icon` |\n| `popover-surface` | `popover` |\n| `progressbar`、`progressbar-fill`、`progressbar-mark`、`progressbar-track` | `progress-bar`、`progress-bar-fill`、`progress-bar-mark`、`progress-bar-track` |\n| `radio`、`radio-dot` | `radio-indicator`、`radio-indicator-dot` |\n| `statusdot` | `status-dot` |\n| `textarea` | `text-area` |\n\n组件也不再输出 `.primary`、`.sm` 这种光秃秃的类名。你自己的 CSS 里如果写了 `.astryx-button.primary`，请改成 `.astryx-button[data-variant=\"primary\"]`。\n\n### 直接覆盖组件变量\n\n如果你只想覆盖单个组件的颜色，也可以直接改它的专属变量。例如 `packages/themes/neutral/button.css` 里，按钮背景对应的是 `--astryx-button-primary-background`：\n\n```css\n@layer astryx.overrides {\n  .special-container {\n    --astryx-button-primary-background: light-dark(#4338ca, #6366f1);\n  }\n}\n```\n\n## 进阶：主题自己的变量、环境适配和继承\n\n### 状态色 {#status-colors}\n\n自定义主题可以只给一个状态的底色，剩下的字色交给 `defineTheme` 去算。只要主题写了 `--color-<状态>`（实心底色）、`--color-<状态>-muted`（浅色底）、表面色（`--color-background-surface` 或 `--color-background-card`），或者两种内容色（`--color-on-dark`、`--color-on-light`）里的任何一个，跟这些颜色有关、而主题自己没写的角色，就会按主题自己的颜色算出来：\n\n- `--color-on-<状态>`：实心底上的字。从 `--color-on-dark` 和 `--color-on-light` 里挑和底色反差更大的那个；两个都不到 4.5:1 时，换成纯白或纯黑。\n- `--color-text-<状态>`：页面上的状态文字。保持底色的色相，调深或调浅，直到在表面和卡片上都够 4.5:1。\n- `--color-on-<状态>-muted`：浅色底上的字。同样保持色相，在浅色底上够 4.5:1。\n- `--color-icon-<状态>` 和 `--color-border-<状态>` 跟着状态文字色走。\n\n```ts\nconst brand = defineTheme({\n  name: 'brand',\n  tokens: { '--color-success': '#16a34a' },\n})\n// brand.tokens 里会补上 --astryx-color-on-success、--astryx-color-text-success、\n// --astryx-color-on-success-muted，浅色和深色各一份。\n```\n\n几条规矩：\n\n- 主题自己写了的角色，一律不改。\n- 底色本身不会被算出来：没写的底色就用默认值。\n- 主题没写的颜色，从 `STATUS_COLOR_DEFAULTS` 里读默认值，这份表和 `@astryx-vue/themes/neutral/base.css` 保持一致。\n- 要量的颜色里只要有一个不是普通的十六进制或 `rgb()`（比如 `oklch()`），这个状态就不算，保持原样。\n- 算出来的变量名记在 `theme.derivedTokens` 里。用 `extends` 继承这套主题的子主题，会按自己的颜色重新算一遍。环境规则 `adaptations` 里不会算。\n- 想让某个组件保持原来的颜色，自己写上对应的角色就行，比如 `--color-icon-success`。\n\n### 主题局部变量 `localTokens`\n\n有些值只有你这一套主题用得上，比如品牌的墨水色。把它放进 `localTokens`，键就是完整的 CSS 变量名，原样保存，不会加前缀：\n\n```ts\ndefineTheme({\n  name: 'brand',\n  localTokens: { '--brand-ink': ['#0A2540', '#E6F0FF'] },\n  components: { 'card-header': { base: { color: 'var(--brand-ink)' } } },\n})\n```\n\n不能拿共享的名字（比如 `--color-accent`）来当局部变量，因为组件已经在读它了。继承这套主题的子主题会一起继承局部变量，也可以改它们的值。局部变量之间不能互相引用成一个圈，否则会报错。\n\n### 按环境调整 `adaptations`\n\n有时候只想在某些环境下换一组值，比如「手机这类触屏、而且屏幕比较窄的时候，正文字号放大一点」。`adaptations.rules` 是一串按顺序排好的规则，每条写成 `{ when, value }`：\n\n```ts\ndefineTheme({\n  name: 'brand',\n  typography: { scale: { base: 14, ratio: 1.2 } },\n  adaptations: {\n    rules: [{\n      when: { pointer: 'coarse', width: { below: 'lg' } },\n      value: { typography: { scale: { base: 16, ratio: 1.1736 } } },\n    }],\n  },\n})\n```\n\n- `when` 可以写屏幕宽度范围（用断点名：`sm` 640、`md` 768、`lg` 1024、`xl` 1280、`2xl` 1536，单位都是 CSS 像素，可以用 `widthBreakpoints` 改）、`pointer`（`coarse` 粗指针，也就是手指；`fine` 细指针，也就是鼠标）、`contrast`（对比度偏好）、`motion`（是否减弱动效）。同一条 `when` 里写的条件要全部满足。\n- `value` 能写的东西和主题本身一样。只写了一半的字号阶梯、圆角或动效，缺的部分会从主题自己的设置里补上。\n- 规则按顺序在主题之后生效，同时满足好几条时，后面的赢。\n- 这些规则只通过 CSS 生效，`useTheme().token()` 读到的始终是主题本身的值。\n- 规则里的变量排在根 token 后面，选择器和根 token 一样，所以条件成立时按层叠顺序盖过根值，没有用 `!important`。想覆盖它，请看下面的「覆盖主题的变量」。\n\n### 继承 `extends`\n\n`extends` 会把另一套主题算好的东西全部带过来：变量、局部变量、组件样式、`onDark` 和 `onLight`、环境规则、图标和指示器。新主题自己写的值优先。继承来的环境规则会按新主题的字号阶梯重新算一遍。\n\n### 写错的值会被丢掉\n\n如果某个值会提前结束这条 CSS 声明，比如 `red; } body { display: none`，它会被丢掉，控制台里会有一条警告，主题里其他的值照常生效。看起来奇怪但其实合法的 CSS，比如引号里的分号、data URL，会原样保留。\n\n## 注意事项\n\n1. **不需要另外准备深浅两套样式表：** 因为变量本身采用 `light-dark()` 机制，覆盖时也推荐同时写下浅色和深色两个取值。\n2. **多主题隔离：** 预设主题除了 Neutral 会同时挂在 `:root` 上，其他 6 套都是通过属性选择器 `[data-astryx-theme='...']` 局部隔离的，多主题并存时互不干扰。关于明暗切换的完整细节，请参阅 [深色模式配置](/guide/dark-mode)。\n3. **Tailwind：** 本包不提供 Tailwind 桥接文件。样式本身就是普通的 CSS 变量和 `@layer`，Tailwind 或 UnoCSS 项目可以直接写 `bg-[var(--astryx-color-background-surface)]`，或者在自己的主题配置里做映射。"
       },
       "docsUrl": {
         "en": "https://astryx-vue.pages.dev/en/guide/extending-themes",

@@ -26,9 +26,10 @@
     --astryx-toast-motion-duration: var(--astryx-duration-fast-max, 165ms);
   }
 
-  /* 触屏上下沿至少让开 34px：Face ID iPhone 竖屏的底部安全区，Safari 只在页面设了
-     viewport-fit=cover 时才报告它。 */
-  @media (pointer: coarse) {
+  /* iOS 和 iPadOS 上底部至少让开 34px（不论指针类型）：Face ID iPhone 竖屏的 Home 指示条，
+     Safari 只在页面设了 viewport-fit=cover 时才报告这块安全区。-webkit-touch-callout
+     只有 iOS WebKit 实现；安卓等其他触屏设备和鼠标一样只留 16px 加安全区。 */
+  @supports (-webkit-touch-callout: none) {
     .astryx-toast-viewport {
       --_toast-bottom-floor: 34px;
     }

@@ -6,7 +6,7 @@ title: CommentComposer
 
 评论输入框：上方是可长到五行的输入（支持 typeahead 触发符，以及粘贴或拖入图片），下方是添加图片、表情和 Post。它是受控的：草稿由宿主持有，评论发出后再由宿主清空。空草稿不会发出。
 
-这是 Meta Astryx 实验室 `CommentComposer` 的 Vue 移植，对齐 v0.7.13（含后续焦点行为：禁用控件仍留在 Tab 顺序里，忙碌编辑器的 Cancel 链接保持 Tab 落脚点）。表情按钮复用独立的 `EmojiPicker`。`CommentThread`、`Comments` 和 `CommentPin` 不在这一刀里。
+这是 Meta Astryx 实验室 `CommentComposer` 的 Vue 移植，对齐 v0.7.13（含后续焦点行为：禁用控件仍留在 Tab 顺序里，忙碌编辑器的 Cancel 链接保持 Tab 落脚点）。表情按钮复用独立的 `EmojiPicker`。`CommentThread` 和 `Comments` 不在这一刀里；批注锚点用 core 的 `CommentPin`。
 
 <script setup lang="ts">
 import { labCommentComposer, labCommentComposerEdit } from '../../../../components/lab-demos'
