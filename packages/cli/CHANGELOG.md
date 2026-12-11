@@ -1,5 +1,11 @@
 # @astryx-vue/cli
 
+## 0.9.47
+
+### Patch Changes
+
+- [#765](https://github.com/astryx-vue/astryx-vue/pull/765) [`e336699`](https://github.com/astryx-vue/astryx-vue/commit/e3366996dee6cf98a088375cc356880c24e4408f) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 内置组件目录同步文档更新：useCollapsible 的示例标题不再重复组件名。
+
 ## 0.9.46
 
 ### Patch Changes
