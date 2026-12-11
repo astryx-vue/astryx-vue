@@ -17,10 +17,6 @@ import commentComposerEditDemo from './comment-composer-edit.vue'
 import commentComposerEditSource from './comment-composer-edit.vue?raw&highlighted'
 import commentComposerDemo from './comment-composer.vue'
 import commentComposerSource from './comment-composer.vue?raw&highlighted'
-import commentPinSizesDemo from './comment-pin-sizes.vue'
-import commentPinSizesSource from './comment-pin-sizes.vue?raw&highlighted'
-import commentPinDemo from './comment-pin.vue'
-import commentPinSource from './comment-pin.vue?raw&highlighted'
 import commentThreadDemo from './comment-thread.vue'
 import commentThreadSource from './comment-thread.vue?raw&highlighted'
 import commentsDemo from './comments.vue'
@@ -59,10 +55,6 @@ import refreshControlDemo from './refresh-control.vue'
 import refreshControlSource from './refresh-control.vue?raw&highlighted'
 import scheduleDemo from './schedule.vue'
 import scheduleSource from './schedule.vue?raw&highlighted'
-import selectableCardGroupShippingDemo from './selectable-card-group-shipping.vue'
-import selectableCardGroupShippingSource from './selectable-card-group-shipping.vue?raw&highlighted'
-import selectableCardGroupDemo from './selectable-card-group.vue'
-import selectableCardGroupSource from './selectable-card-group.vue?raw&highlighted'
 import statDemo from './stat.vue'
 import statSource from './stat.vue?raw&highlighted'
 import svgIconDemo from './svg-icon.vue'
@@ -81,10 +73,6 @@ import tourOverviewDemo from './tour-overview.vue'
 import tourOverviewSource from './tour-overview.vue?raw&highlighted'
 import tourDemo from './tour.vue'
 import tourSource from './tour.vue?raw&highlighted'
-import transferListOverviewDemo from './transfer-list-overview.vue'
-import transferListOverviewSource from './transfer-list-overview.vue?raw&highlighted'
-import transferListDemo from './transfer-list.vue'
-import transferListSource from './transfer-list.vue?raw&highlighted'
 import videoPlayerDemo from './video-player.vue'
 import videoPlayerSource from './video-player.vue?raw&highlighted'
 import weightedSvgIconDemo from './weighted-svg-icon.vue'
@@ -95,8 +83,6 @@ const options = { className: 'lab-demo' }
 export const labChatEmojiPicker = defineDemo(chatEmojiPickerDemo, chatEmojiPickerSource, options)
 export const labChatReactionBar = defineDemo(chatReactionBarDemo, chatReactionBarSource, options)
 export const labChatVirtualizer = defineDemo(chatVirtualizerDemo, chatVirtualizerSource, options)
-export const labSelectableCardGroup = defineDemo(selectableCardGroupDemo, selectableCardGroupSource, options)
-export const labSelectableCardGroupShipping = defineDemo(selectableCardGroupShippingDemo, selectableCardGroupShippingSource, options)
 export const labCircleCheckIndicator = defineDemo(circleCheckIndicatorDemo, circleCheckIndicatorSource, options)
 export const labDialogHeroHeader = defineDemo(dialogHeroHeaderDemo, dialogHeroHeaderSource, options)
 export const labCircularProgress = defineDemo(circularProgressDemo, circularProgressSource, options)
@@ -105,8 +91,6 @@ export const labCommentComposer = defineDemo(commentComposerDemo, commentCompose
 export const labCommentComposerEdit = defineDemo(commentComposerEditDemo, commentComposerEditSource, options)
 export const labCommentThread = defineDemo(commentThreadDemo, commentThreadSource, options)
 export const labComments = defineDemo(commentsDemo, commentsSource, options)
-export const labCommentPin = defineDemo(commentPinDemo, commentPinSource, options)
-export const labCommentPinSizes = defineDemo(commentPinSizesDemo, commentPinSizesSource, options)
 export const labDiffViewer = defineDemo(diffViewerDemo, diffViewerSource, options)
 export const labEmojiPicker = defineDemo(emojiPickerDemo, emojiPickerSource, options)
 export const labEmojiPickerPopover = defineDemo(emojiPickerPopoverDemo, emojiPickerPopoverSource, options)
@@ -133,7 +117,5 @@ export const labTableInfinity = defineDemo(tableInfinityDemo, tableInfinitySourc
 export const labTableServerPagination = defineDemo(tableServerPaginationDemo, tableServerPaginationSource, options)
 export const labTableTreeDataSource = defineDemo(tableTreeDataSourceDemo, tableTreeDataSourceSource, options)
 export const labWeightedSvgIcon = defineDemo(weightedSvgIconDemo, weightedSvgIconSource, options)
-export const labTransferList = defineDemo(transferListDemo, transferListSource, options)
-export const labTransferListOverview = defineDemo(transferListOverviewDemo, transferListOverviewSource, options)
 export const labTour = defineDemo(tourDemo, tourSource, options)
 export const labTourOverview = defineDemo(tourOverviewDemo, tourOverviewSource, options)

@@ -1,0 +1,248 @@
+@layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
+
+@layer astryx.components {
+  /*
+   * 两栏之间靠容器查询决定是并排还是上下堆叠：宽的时候左右分栏，
+   * 窄的时候改成上下两段，分隔线也跟着从竖的变横的。
+   */
+  /*
+   * 面板高度区间的变量声明在列表自己身上：祖先元素上设的值不会漏进来，
+   * 要改就设在列表上（`class` / `style`，或主题的 transfer-list 部位）。
+   */
+  .astryx-transfer-list {
+    --astryx-transfer-list-panel-min-block-size: 12rem;
+    --astryx-transfer-list-panel-max-block-size: 20rem;
+
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+    container-type: inline-size;
+  }
+
+  .astryx-transfer-list__heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--astryx-spacing-1, 4px);
+    padding-inline: var(--astryx-spacing-3, 12px);
+  }
+
+  .astryx-transfer-list__controls {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--astryx-spacing-2, 8px);
+    min-width: 0;
+    padding: var(--astryx-spacing-3, 12px);
+  }
+
+  /* core 的 TextInput 外壳会缩到内容宽，这里让它撑满这一行。 */
+  .astryx-transfer-list__search {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .astryx-transfer-list__panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0;
+    min-width: 0;
+  }
+
+  .astryx-transfer-list-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    /* 焦点环画在面板自己的边上，所以往里收，不能超出组件边界。 */
+    outline-offset: 0;
+  }
+
+  .astryx-transfer-list-panel:focus-visible {
+    outline: var(--astryx-focus-outline-width, 2px) var(--astryx-focus-outline-style, solid) var(--astryx-focus-outline-color, currentcolor);
+    outline-offset: calc(-1 * var(--astryx-focus-outline-width, 2px));
+  }
+
+  /* 可选栏和已选栏之间那条分隔线。窄屏时改成上边线。 */
+  .astryx-transfer-list-panel[data-side='available'] {
+    border-inline-start: var(--astryx-border-width, 1px) solid var(--astryx-color-border, #00000014);
+  }
+
+  .astryx-transfer-list-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--astryx-spacing-2, 8px);
+    padding-block: var(--astryx-spacing-2, 8px);
+    padding-inline: var(--astryx-spacing-3, 12px);
+    border-block-end: var(--astryx-border-width, 1px) solid var(--astryx-color-border, #00000014);
+  }
+
+  /*
+   * 表头的批量操作看起来像文字链接，但点击区域仍然要够 24px，
+   * 所以只把上下内边距压平、给一个最小高度，文字位置不变。
+   */
+  .astryx-transfer-list-header-action {
+    height: auto;
+    min-block-size: var(--astryx-size-element-sm, 28px);
+    padding-block: 0;
+    padding-inline: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--astryx-color-text-accent, light-dark(#0a66ff, #7cb8ff));
+    font-size: var(--astryx-text-body-size, 0.875rem);
+    font-weight: var(--astryx-text-body-weight, 400);
+    line-height: var(--astryx-text-body-leading, 1.4);
+    cursor: pointer;
+  }
+
+  .astryx-transfer-list-header-action:hover:where(:not(:disabled, [aria-disabled='true'])) {
+    text-decoration: underline;
+  }
+
+  /* 禁用时指针样式和普通文字一致，不做「不可点」的暗示。 */
+  .astryx-transfer-list-header-action:is(:disabled, [aria-disabled='true']) {
+    color: var(--astryx-color-text-secondary, light-dark(#6a6a6a, #9e9e9e));
+    cursor: default;
+  }
+
+  .astryx-transfer-list-header-action:focus-visible {
+    outline: var(--astryx-focus-outline-width, 2px) var(--astryx-focus-outline-style, solid) var(--astryx-focus-outline-color, currentcolor);
+    outline-offset: var(--astryx-focus-outline-offset, 2px);
+  }
+
+  /* 面板主体：给一个高度区间，条目多了自己滚，不让整页跟着变长。 */
+  .astryx-transfer-list-panel__body {
+    min-block-size: var(--astryx-transfer-list-panel-min-block-size, 12rem);
+    max-block-size: var(--astryx-transfer-list-panel-max-block-size, 20rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding: 0;
+  }
+
+  .astryx-transfer-list-panel__group-heading {
+    padding-block: var(--astryx-spacing-1, 4px);
+    padding-inline: var(--astryx-spacing-3, 12px);
+  }
+
+  .astryx-transfer-list-panel__group-heading:first-child {
+    margin-block-start: 0;
+  }
+
+  /* 连写 .astryx-item 压过条目自带的内边距，不受样式表引入顺序影响。 */
+  .astryx-item.astryx-transfer-list-item {
+    min-width: 0;
+    padding-inline: var(--astryx-spacing-3, 12px);
+  }
+
+  .astryx-transfer-list-panel__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--astryx-transfer-list-panel-min-block-size, 12rem);
+    padding: var(--astryx-spacing-4, 16px);
+    text-align: center;
+  }
+
+  /*
+   * 已选栏的重排手柄是 core List 的手柄，只有一个 1rem 的握把，在行尾或行首（对象的 `handle.placement`）。
+   * 它离行边留出点按范围减去行内边距的距离，粗指针下手指的范围伸得更远。紧凑行的内边距是 --spacing-2，
+   * 表头不是行，也按它算。挂着的手柄（`revealBehavior: 'adaptive'`）在行内容外面占握把加两倍点按范围，
+   * 行自己的内边距占去一部分；core List 重排时留着这块位置，表头和搜索暂停重排时的每一行也留出同样的位置，
+   * 查询变化时什么都不挪。粗指针下手柄留在行里。没有手柄的行让标签或删除按钮避开手柄的位置，
+   * 每个标签、每个删除按钮都留在自己那一列。
+   */
+  .astryx-transfer-list-panel {
+    --_transfer-reach: max(4px, (24px - 1rem) / 2);
+    --_transfer-inset: var(--astryx-item-inset-inline, var(--astryx-spacing-2, 8px));
+    --_transfer-guard: max(0px, calc(var(--_transfer-reach) - var(--_transfer-inset)));
+    --_transfer-hang-room: calc(1rem + 2 * var(--_transfer-reach) - var(--astryx-spacing-2, 8px));
+    --_transfer-start-room: calc(var(--_transfer-guard) + 1rem + var(--astryx-spacing-2, 8px));
+  }
+
+  @media (pointer: coarse) {
+    .astryx-transfer-list-panel {
+      --_transfer-guard: max(0px, calc((44px - 1rem) / 2 - var(--_transfer-inset)));
+    }
+  }
+
+  /* 连写到列表和行，压过 core 给不动的行留的行首位置，不受样式表引入顺序影响。 */
+  .astryx-transfer-list-panel__header[data-handle-room='hang-start'],
+  .astryx-transfer-list-panel .astryx-list > .astryx-item.astryx-transfer-list-item[data-handle-room='hang-start'] {
+    padding-inline-start: calc(var(--astryx-spacing-3, 12px) + var(--_transfer-hang-room));
+  }
+
+  .astryx-transfer-list-panel__header[data-handle-room='hang-end'],
+  .astryx-transfer-list-panel .astryx-list > .astryx-item.astryx-transfer-list-item[data-handle-room='hang-end'] {
+    padding-inline-end: calc(var(--astryx-spacing-3, 12px) + var(--_transfer-hang-room));
+  }
+
+  .astryx-transfer-list-panel .astryx-list > .astryx-item.astryx-transfer-list-item[data-handle-room='clears-start'] {
+    padding-inline-start: var(--astryx-spacing-3, 12px);
+  }
+
+  .astryx-transfer-list-panel__header[data-handle-room='shown-start'],
+  .astryx-transfer-list-panel .astryx-list > .astryx-item.astryx-transfer-list-item[data-handle-room='shown-start'] {
+    padding-inline-start: calc(var(--astryx-spacing-3, 12px) + var(--_transfer-start-room));
+  }
+
+  /* 行尾：一直显示的手柄挨着删除按钮，在行尾插槽里；挂着的手柄在插槽之后、隔着行的间距，只在粗指针下占位置。 */
+  .astryx-transfer-list-row-action[data-handle-room='shown-end'] {
+    margin-inline-end: calc(1rem + var(--_transfer-guard));
+  }
+
+  @media (pointer: coarse) {
+    .astryx-transfer-list-panel__header[data-handle-room='hang-start'],
+    .astryx-transfer-list-panel .astryx-list > .astryx-item.astryx-transfer-list-item:is([data-handle-room='hang-start'], [data-handle-room='clears-start']) {
+      padding-inline-start: calc(var(--astryx-spacing-3, 12px) + var(--_transfer-start-room));
+    }
+
+    .astryx-transfer-list-panel__header[data-handle-room='hang-end'],
+    .astryx-transfer-list-panel .astryx-list > .astryx-item.astryx-transfer-list-item[data-handle-room='hang-end'] {
+      padding-inline-end: var(--astryx-spacing-3, 12px);
+    }
+
+    .astryx-transfer-list-row-action[data-handle-room='end'] {
+      margin-inline-end: calc(var(--astryx-spacing-2, 8px) + 1rem + var(--_transfer-guard));
+    }
+  }
+
+  /* 禁用的行仍接收指针，这样灰掉的按钮和手柄还能显示说明。 */
+  .astryx-transfer-list-item.astryx-item[data-disabled='true'] {
+    pointer-events: auto;
+  }
+
+  /* 禁用的行已经把行尾内容整体调淡，删除按钮不再叠一层自己的禁用透明度。 */
+  .astryx-transfer-list-item[data-disabled='true'] .astryx-transfer-list-row-action {
+    opacity: 1;
+  }
+
+  /* 窄的时候改成上下两栏，分隔线也从竖的换成横的。 */
+  @container (max-width: 40rem) {
+    .astryx-transfer-list__panels {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .astryx-transfer-list-panel[data-side='available'] {
+      border-inline-start: 0;
+      border-block-start: var(--astryx-border-width, 1px) solid var(--astryx-color-border, #00000014);
+    }
+
+    .astryx-transfer-list-panel__header {
+      background-color: var(--astryx-color-background-body, #fff);
+    }
+
+    .astryx-transfer-list-panel__body {
+      min-block-size: 0;
+      max-block-size: none;
+      overflow-y: visible;
+      overscroll-behavior: auto;
+      scrollbar-gutter: auto;
+    }
+
+    .astryx-transfer-list-panel__empty {
+      min-block-size: 0;
+    }
+  }
+}

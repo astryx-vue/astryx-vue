@@ -14,8 +14,9 @@ footer: false
     </thead>
     <tbody>
       <tr><td><code>label</code></td><td><code>string</code></td><td>-</td><td>Accessible name of the card's checkbox. Name the option the card stands for: a screen reader announces it with the checked state.</td></tr>
-      <tr><td><code>isSelected</code></td><td><code>boolean</code></td><td>-</td><td>Whether the card is selected. Bind with <code>v-model:isSelected</code>.</td></tr>
-      <tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>The card ignores activation.</td></tr>
+      <tr><td><code>isSelected</code></td><td><code>boolean</code></td><td>-</td><td>Whether the card is selected. Bind with <code>v-model:isSelected</code>. Leave it out on a card with a <code>value</code>.</td></tr>
+      <tr><td><code>value</code></td><td><code>string</code></td><td>-</td><td>The value this card stands for in the <code>SelectableCardGroup</code> around it. Without <code>isSelected</code>, the card is a member of that group: the group gives it its selection, its input, and its disabled default.</td></tr>
+      <tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>The card ignores activation. A disabled group disables every member card; an enabled group does not enable a card that disables itself.</td></tr>
       <tr><td><code>variant</code></td><td><code>CardVariant</code></td><td><code>'default'</code></td><td>Background variant. A selected card uses that hue for the ring.</td></tr>
       <tr><td><code>elevation</code></td><td><code>CardElevation</code></td><td><code>'none'</code></td><td>Resting shadow. The selection ring is composed with it.</td></tr>
       <tr><td><code>padding</code></td><td><code>SpacingStep</code></td><td>-</td><td>Padding forwarded to <code>Card</code>.</td></tr>
@@ -34,7 +35,7 @@ footer: false
       <tr><th>Name</th><th>Payload</th><th>Description</th></tr>
     </thead>
     <tbody>
-      <tr><td><code>update:isSelected</code></td><td><code>boolean</code></td><td>The next selected state.</td></tr>
+      <tr><td><code>update:isSelected</code></td><td><code>boolean</code></td><td>The next selected state of a standalone card. A member card reports through its group.</td></tr>
       <tr><td><code>change</code></td><td><code>boolean</code></td><td>Emitted with <code>update:isSelected</code>.</td></tr>
     </tbody>
   </table>
@@ -42,4 +43,4 @@ footer: false
 
 ## Slots
 
-The default slot is the card body. Nested buttons and links keep their own activation.
+The default slot is the card body. Nested buttons and links keep their own activation. Clicking a read-only control inside the card, or pressing Space on it, does not select the card.

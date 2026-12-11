@@ -43,7 +43,9 @@ function toggle(id: string, isSelected: boolean) {
 </template>
 ```
 
-`SelectableCard` 适合多选：筛选标签、功能附加项、可以同时选几个的选项网格，选中的 ID 用 `Set` 记录。不要拿它做单选组：每张卡片都是一个复选框，辅助技术会把它读成多选组，而且每张卡片各占一个 Tab 停靠点。几个里选一个，用 `RadioList`；想让选项长成卡片，用 `@astryx-vue/lab` 的 `SelectableCardGroup`，它把这些卡片渲染成一个单选组。
+`SelectableCard` 适合多选：筛选标签、功能附加项、可以同时选几个的选项网格，选中的 ID 用 `Set` 记录。不要拿它做单选组：每张卡片都是一个复选框，辅助技术会把它读成多选组，而且每张卡片各占一个 Tab 停靠点。几个里选一个，用 `RadioList`；想让选项长成卡片，用 [`SelectableCardGroup`](/components/selectable-card-group)，它把这些卡片渲染成一个单选组。
+
+放进 `SelectableCardGroup` 的卡片，传 `value`，不传 `isSelected`。由组来决定它选没选中、给它的输入框起名，组禁用时它也跟着禁用。带 `value` 的卡片放在组外面，会一直不选中、也点不动。绑了 `isSelected` 的卡片，就算放在组里也还是独立的。
 
 
 <ComponentAnatomy />

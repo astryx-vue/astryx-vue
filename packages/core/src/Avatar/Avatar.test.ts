@@ -1,3 +1,4 @@
+import type { AvatarSize } from './types.js'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
@@ -160,6 +161,15 @@ describe('avatar', () => {
     const style = wrapper.find('.astryx-avatar').attributes('style')
     expect(style).toContain('width: 64px')
     expect(style).toContain('height: 64px')
+  })
+
+  it('takes 28 on its numeric size scale, the large CommentPin face', () => {
+    const size: AvatarSize = 28
+    const wrapper = mount(Avatar, { props: { name: 'John Doe', size } })
+
+    const style = wrapper.find('.astryx-avatar').attributes('style')
+    expect(style).toContain('width: 28px')
+    expect(style).toContain('height: 28px')
   })
 
   it('renders status slot content', () => {
