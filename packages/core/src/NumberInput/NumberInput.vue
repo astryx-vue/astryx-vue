@@ -5,6 +5,7 @@ import type { NumberInputEmits, NumberInputProps, NumberInputSlots, NumberInputS
 import { computed, getCurrentInstance, nextTick, onMounted, shallowRef, toRaw, useAttrs, useId, useTemplateRef } from 'vue'
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
 import { useButtonTooltip } from '../Button/useButtonTooltip.js'
+import { hasInteractiveAncestor } from '../composables/useClickableContainer.js'
 import { computeSteppedValue, useNumberField } from '../composables/useNumberField.js'
 import Field from '../Field/Field.vue'
 import FieldIcon from '../Field/FieldIcon.vue'
@@ -340,7 +341,8 @@ function focusFromContainer(event: MouseEvent): void {
   if (isDisabled.value)
     return
   const target = event.target
-  if (target instanceof Element && target.closest('input,button,a,select,textarea,[role="button"]'))
+  const container = event.currentTarget
+  if (target instanceof Element && container instanceof Element && target !== container && hasInteractiveAncestor(target, container))
     return
   if (inputElement.value?.ownerDocument.getSelection()?.toString())
     return

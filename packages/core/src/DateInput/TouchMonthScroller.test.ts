@@ -94,6 +94,13 @@ async function clickNext(): Promise<void> {
 }
 
 describe('touchMonthScroller 横向翻月', () => {
+  it('鼠标或触控板为主指针时，日历是原生滚动的月份滚动器，不是翻页月历', async () => {
+    mockMedia(false, false)
+    await mountSheet()
+    expect(scroller().getAttribute('data-scroller')).toBe('months')
+    expect(document.querySelector('.astryx-date-touch-pager')).toBeNull()
+  })
+
   it('量到宽度后摆到选中的月份，只挂它两边几个月', async () => {
     await mountSheet()
     const panes = document.querySelectorAll('.astryx-date-touch-pane')
@@ -173,34 +180,25 @@ describe('touchMonthScroller 横向翻月', () => {
     expect(scrollCalls.at(-1)).toEqual({ left: (row + 1) * PANE, behavior: 'auto' })
   })
 
-  it('减少动效、粗指针：箭头翻月在一次透明度下沉里换', async () => {
-    mockMedia(true, true)
-    const animations: Keyframe[][] = []
-    HTMLElement.prototype.animate = function (keyframes: Keyframe[] | PropertyIndexedKeyframes | null) {
-      animations.push(keyframes as Keyframe[])
-      return { finished: Promise.resolve(), cancel: () => {}, startTime: 0 } as unknown as Animation
-    } as typeof HTMLElement.prototype.animate
+  it('鼠标下 PageUp/PageDown 按月、加 Shift 按年移焦点，标题和箭头跟着焦点走', async () => {
     const row = await mountSheet()
-    await clickNext()
-    expect(animations[0]?.at(-1)).toEqual({ opacity: 0 })
-    await Promise.resolve()
-    await nextTick()
-    await nextTick()
-    expect(scrollCalls.some(call => call.behavior === 'smooth')).toBe(false)
-    expect(scrollCalls.at(-1)).toEqual({ left: (row + 1) * PANE, behavior: 'auto' })
-    expect(animations[1]?.at(-1)).toEqual({ opacity: 1 })
-  })
-
-  it('键盘把焦点挪出这个月：滚到下个月并聚焦那一天', async () => {
-    const row = await mountSheet()
+    // 每个月都有一个 Tab 停靠点；已选日期所在的月停在已选日期上。
     const day = document.querySelector<HTMLButtonElement>('[aria-label="March 2026"] button[tabindex="0"]')!
-    expect(day.dataset.date).toBe('2026-03-01')
+    expect(day.dataset.date).toBe('2026-03-10')
+    expect(document.querySelector('[aria-label="April 2026"] button[tabindex="0"]')).not.toBeNull()
     day.focus()
     day.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true }))
     await nextTick()
     await nextTick()
     expect(scrollCalls.at(-1)).toEqual({ left: (row + 1) * PANE, behavior: 'smooth' })
-    expect(document.activeElement?.getAttribute('data-date')).toBe('2026-04-01')
+    expect(document.activeElement?.getAttribute('data-date')).toBe('2026-04-10')
+    expect(title()).toBe('April 2026')
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageUp', shiftKey: true, bubbles: true }))
+    await nextTick()
+    await nextTick()
+    await nextTick()
+    // 2026 年 1 月是可选范围的头，往回一年出了范围，焦点不动。
+    expect(document.activeElement?.getAttribute('data-date')).toBe('2026-04-10')
   })
 })
 

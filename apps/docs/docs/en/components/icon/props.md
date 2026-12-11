@@ -110,9 +110,10 @@ A slot names why an icon appears in one component. `defineTheme({ componentIcons
 
 <div class="component-api-table" role="region" aria-label="Component icon slots" tabindex="0">
 <table><thead><tr><th>Slot</th><th>State</th><th>Fallback</th><th>With <code>null</code></th></tr></thead><tbody>
+<tr><td><code>chat-send-button-send</code></td><td>none</td><td><code>arrowUp</code>, at the button's icon size</td><td>The send button keeps its size, name, and action. A <code>sendIcon</code> slot wins over the slot.</td></tr>
 <tr><td><code>code-block-copy</code></td><td><code>{ copied }</code></td><td><code>copy</code>, then <code>check</code> while copied</td><td>The copy button keeps its name, tooltip, and action.</td></tr>
 <tr><td><code>timestamp-copy</code></td><td><code>{ copied }</code></td><td><code>copy</code>, then <code>check</code> while copied</td><td>The hover card's copy button keeps its name and action.</td></tr>
-<tr><td><code>table-sort-indicator</code></td><td><code>{ direction }</code>: <code>ascending</code>, <code>descending</code>, or <code>none</code></td><td><code>arrowDown</code> descending, otherwise <code>arrowUp</code></td><td>The sort control keeps its label and sorting, the header keeps <code>aria-sort</code>, and no gap is left beside the label.</td></tr>
+<tr><td><code>table-sort-indicator</code></td><td><code>{ direction }</code>: <code>ascending</code>, <code>descending</code>, or <code>none</code></td><td><code>arrowUp</code> ascending, <code>arrowDown</code> descending, <code>arrowsUpDown</code> unsorted</td><td>The Sort button keeps its size, its name, and its click and keyboard sorting; the header keeps <code>aria-sort</code>.</td></tr>
 <tr><td><code>table-row-expand</code></td><td><code>{ expanded }</code></td><td><code>chevronRight</code>, turned while expanded</td><td>The toggle keeps its size, name, and <code>aria-expanded</code>. A larger glyph keeps the row height.</td></tr>
 <tr><td><code>list-reorder-handle</code></td><td>none</td><td><code>drag</code>, small</td><td>The handle keeps its 1rem box, its target of at least 24px, its name, and <code>aria-pressed</code>. A larger glyph overflows the box evenly and keeps the row height.</td></tr>
 </tbody></table>

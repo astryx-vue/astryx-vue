@@ -2,12 +2,12 @@
  * @file pagerRelease.ts
  * @input 松手时内容的位置和速度、页距、页数、起拖那一页
  * @output pageForRelease（UIKit 分页滚动视图实测的选页规则）、dragTrackPosition（拖动中轨道显示在哪）
- * @position 纯函数，不碰 DOM；灯箱的翻页器（lightboxPager.ts）用它。常量在 motion/uikit/paging.ts。
+ * @position 纯函数，不碰 DOM；共用翻页器（usePager.ts）用它。常量在 motion/uikit/paging.ts。
  */
 
-import { resolveSnapPoint } from '../motion/resolveSnapPoint'
-import { rubberBandClamp } from '../motion/rubberBand'
-import { paging } from '../motion/uikit/paging'
+import { resolveSnapPoint } from '../../motion/resolveSnapPoint'
+import { rubberBandClamp } from '../../motion/rubberBand'
+import { paging } from '../../motion/uikit/paging'
 
 /** 一次松手：内容在哪、多快、从哪一页起拖。 */
 export interface PageRelease {

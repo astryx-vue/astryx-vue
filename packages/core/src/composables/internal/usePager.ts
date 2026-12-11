@@ -1,9 +1,10 @@
 /**
- * @file lightboxPager.ts
+ * @file usePager.ts
  * @input 视口（手势表面）和页面轨道、页数、页距、受控的当前页、是否能拖、各种回调
- * @output useLightboxPager：照片 App 那样的图集左右滑动翻页，照着 UIKit 分页滚动视图还原
- * @position 灯箱内部的翻页器。选页规则和拖动位置在 pagerRelease.ts，松手后的落位曲线在
- *   motion/paging.ts，「接住」识别器复用 composables/internal/snapPagingCatcher.ts。
+ * @output usePager：照着 UIKit 分页滚动视图还原的左右滑动翻页（上游 hooks/usePager.ts）
+ * @position core 内部的共用翻页器：灯箱的图集（Lightbox/useLightboxStage.ts）和日期面板手指下的
+ *   月历（DateInput/MonthPager.vue）都用它。选页规则和拖动位置在 pagerRelease.ts，松手后的落位曲线在
+ *   motion/paging.ts，「接住」识别器复用 snapPagingCatcher.ts。
  *
  * - 横向拖动 1:1 带着轨道走，每一步只写一次 `translate`，不读布局。越过第一页或最后一页按 UIKit
  *   的橡皮筋让步（d = 页宽）。
@@ -17,25 +18,27 @@
  *   在粗指针上淡入淡出、精细指针上直接到位（动画器的默认处理）。
  */
 
-import type { GestureEventContext, GestureTouch, Point, PointerKind } from '../gestures/types'
-import type { MotionCurve, MotionHandle } from '../motion/animator'
+import type { GestureEventContext, GestureTouch, Point, PointerKind } from '../../gestures/types'
+import type { MotionCurve, MotionHandle } from '../../motion/animator'
 import { nextTick, watch } from 'vue'
-import { SettleCatcher } from '../composables/internal/snapPagingCatcher'
-import { PanGestureRecognizer } from '../gestures/PanGestureRecognizer'
-import { useAttachment } from '../gestures/useAttachment'
-import { useGestureRecognizer } from '../gestures/useGestureRecognizer'
-import { createMotionEngine } from '../motion/animator'
-import { pagingSettleVelocity, solveAnimatedPageScroll, solvePaging } from '../motion/paging'
-import { resolveMotion } from '../motion/resolveMotion'
-import { rubberBandUnclamp } from '../motion/rubberBand'
-import { themeTempo } from '../motion/themeTempo'
-import { paging, registerPagingTable } from '../motion/uikit/paging'
-import { isRtlElement } from '../utils/isRtlElement'
-import { lockSelection, locksSelectionFor } from '../utils/selectionLock'
-import { observeResize } from '../utils/sharedResizeObserver'
+import { PanGestureRecognizer } from '../../gestures/PanGestureRecognizer'
+import { useAttachment } from '../../gestures/useAttachment'
+import { useGestureRecognizer } from '../../gestures/useGestureRecognizer'
+import { createMotionEngine } from '../../motion/animator'
+import { pagingSettleVelocity, solveAnimatedPageScroll, solvePaging } from '../../motion/paging'
+import { resolveMotion } from '../../motion/resolveMotion'
+import { rubberBandUnclamp } from '../../motion/rubberBand'
+import { themeTempo } from '../../motion/themeTempo'
+import { paging, registerPagingTable } from '../../motion/uikit/paging'
+import { isRtlElement } from '../../utils/isRtlElement'
+import { lockSelection, locksSelectionFor } from '../../utils/selectionLock'
+import { observeResize } from '../../utils/sharedResizeObserver'
 import { dragTrackPosition, pageForRelease } from './pagerRelease'
+import { SettleCatcher } from './snapPagingCatcher'
 
-export interface LightboxPagerOptions {
+export interface PagerOptions {
+  /** 拖动识别器的名字，调试和手势仲裁里看得到。 */
+  readonly name: string
   /** 手势表面：页面透过它显示、被裁切的盒子。 */
   readonly viewport: () => HTMLElement | null
   /** 被平移的那一排页面。 */
@@ -53,14 +56,23 @@ export interface LightboxPagerOptions {
   readonly shouldBeginPan?: (direction: 'left' | 'right') => boolean
   /** 拖动识别器的额外条件（比如从视频控件上起的拖动不翻页）。 */
   readonly panShouldBegin?: (pan: PanGestureRecognizer) => boolean
+  /**
+   * 横向位移要超过竖向的几倍才算翻页的拖动，默认 `paging.panAxisRatio`。
+   * 0 表示只要有横向位移就交给 `panShouldBegin` 决定。
+   */
+  readonly panAxisRatio?: number
   /** 松手选中了另一页（落位已经在走）。 */
   readonly onIndexChange: (index: number) => void
   /** 轨道停在了 `index` 上。 */
   readonly onSettle?: (index: number) => void
 }
 
-export interface LightboxPager {
+export interface Pager {
   readonly pan: PanGestureRecognizer
+  /** 离内容偏移 `position`（px）最近的那一页。 */
+  nearestPage: (position: number) => number
+  /** 轨道要去（或停着）的那一页：松手选中的页在报出去之前就已经是它。 */
+  target: () => number
   /** 轨道自己在动（落位或 goTo）。 */
   isSettling: () => boolean
   /** 屏幕上的内容偏移（px）。 */
@@ -98,7 +110,7 @@ function isScrollContact(recognizer: PanGestureRecognizer): boolean {
   return recognizer.trackedTouches[0]?.scrollType != null
 }
 
-export function useLightboxPager(options: LightboxPagerOptions): LightboxPager {
+export function usePager(options: PagerOptions): Pager {
   registerPagingTable()
   const animator = createMotionEngine(null)
   let pageWidth = 0
@@ -244,9 +256,9 @@ export function useLightboxPager(options: LightboxPagerOptions): LightboxPager {
   }
 
   const pan = new PagerPan({
-    name: 'Lightbox.pager',
+    name: options.name,
     direction: 'horizontal',
-    axisRatio: paging.panAxisRatio,
+    axisRatio: options.panAxisRatio ?? paging.panAxisRatio,
     maximumNumberOfTouches: 1,
     allowedPointerTypes: ['touch', 'pen', 'mouse'],
     allowedScrollTypes: ['continuous'],
@@ -429,6 +441,8 @@ export function useLightboxPager(options: LightboxPagerOptions): LightboxPager {
 
   return {
     pan,
+    nearestPage,
+    target: () => target,
     isSettling: () => settleHandle != null,
     presentation,
     goTo,

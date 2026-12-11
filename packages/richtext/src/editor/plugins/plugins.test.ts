@@ -239,6 +239,29 @@ describe('auto link', () => {
     expect(hrefs).toEqual(['https://tickets.example.com/T42', 'https://example.com/'])
   })
 
+  it('links a caller matcher only to a relative or http, https, mailto, tel target, and leaves other text as text', async () => {
+    const otherScheme = createLinkMatcherWithRegExp(/\bnote-\d+\b/, note => `notes-app:${note}`)
+    // 浏览器读网址时会丢掉协议里的制表符，这个仍然是 notes-app: 协议。
+    const encodedScheme = createLinkMatcherWithRegExp(/\bblob-\d+\b/, blob => `notes\t-app:${blob}`)
+    const script = createLinkMatcherWithRegExp(/\bjs-\d+\b/, () => 'javascript:alert(1)')
+    const sms = createLinkMatcherWithRegExp(/\bsms-\d+\b/, text => `sms:${text}`)
+    const relative = createLinkMatcherWithRegExp(/\bpage-\d+\b/, page => `/pages/${page}`)
+    const ticket = createLinkMatcherWithRegExp(/T\d+/, text => `https://tickets.example.com/${text}`)
+    const seen: Array<string | null> = []
+    const wrapper = mountEditor('', {}, {
+      default: () => h(RichTextEditorAutoLinkPlugin, {
+        matchers: [otherScheme, encodedScheme, script, sms, relative, ticket],
+        onChange: (url: string | null) => seen.push(url),
+      }),
+    })
+    await settle()
+    await typeInto(wrapper, 'see note-1, blob-2, js-3, sms-4, page-5 and T6 today')
+    const hrefs = wrapper.findAll('[role="textbox"] a').map(anchor => anchor.attributes('href'))
+    expect(hrefs).toEqual(['/pages/page-5', 'https://tickets.example.com/T6'])
+    expect(seen).toEqual(['/pages/page-5', 'https://tickets.example.com/T6'])
+    expect(wrapper.get('[role="textbox"]').text()).toContain('note-1, blob-2, js-3, sms-4')
+  })
+
   it('reports a created link through the change event', async () => {
     const seen: Array<[string | null, string | null]> = []
     const wrapper = mountEditor('', {}, { default: () => h(RichTextEditorAutoLinkPlugin, { onChange: (url: string | null, prev: string | null) => seen.push([url, prev]) }) })

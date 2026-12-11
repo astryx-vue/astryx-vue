@@ -29,7 +29,19 @@ footer: false
 
 <div class="component-api-table" role="region" aria-label="ChatSendButton slots" tabindex="0">
 <table><thead><tr><th>Slot</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>sendIcon</code></td><td>Replaces the up arrow.</td></tr>
+<tr><td><code>sendIcon</code></td><td>Replaces the send glyph. When passed, it wins over the theme's <code>chat-send-button-send</code> icon slot; an empty slot hides the glyph. The glyph is the button's only visible content and screen readers still announce Send, so leave it empty only when the button's own styling paints the send affordance, with a property other than <code>background-image</code> (which carries the hover and pressed overlay), and only in the send state.</td></tr>
 <tr><td><code>stopIcon</code></td><td>Replaces the stop square.</td></tr>
 </tbody></table>
 </div>
+
+## Theming
+
+The theme target is `chat-send-button`, on the button itself, with no states or visual props. The send glyph is the component icon slot `chat-send-button-send`: without a `sendIcon` slot, a theme can map it to another shared icon, or to `null` to hide the glyph, without changing `arrowUp` anywhere else. A mapped glyph takes the button's icon size, like the default arrow. The stop glyph is not affected by this slot.
+
+```ts
+defineTheme({
+  name: 'brand',
+  componentIcons: { 'chat-send-button-send': 'check' },
+  components: { 'chat-send-button': { base: { boxShadow: 'none' } } },
+})
+```

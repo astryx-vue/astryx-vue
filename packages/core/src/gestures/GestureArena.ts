@@ -34,7 +34,10 @@
  * timestamp runs first, at its own deadline. A long press therefore begins at
  * exactly touch-down + 500 ms even when the main thread was blocked and the
  * timer callback came late, and a test drives the whole machine with explicit
- * timestamps and no real time at all.
+ * timestamps and no real time at all. A deadline whose timer runs late waits
+ * while input from before it still reaches the page late. That holds only
+ * while the latest contact is a finger or a pen. A deadline among a coalesced
+ * move's samples runs between them.
  *
  * SYNC: When modified, update GestureRecognizer.ts and
  * __tests__/arena.test.ts.
@@ -44,6 +47,7 @@ import type { ArenaBeganInput, ClickDisposition, TouchRecord } from './arenaType
 import type { GestureRecognizer } from './GestureRecognizer'
 import type { GestureTouch, TouchBeganInput, TouchConsumer, TouchInput, TouchSample } from './types'
 import { ArenaResolution } from './arenaResolution'
+import { isFingerOrPen, samplesBefore, samplesFrom } from './arenaScheduler'
 import { internals } from './recognizerInternals'
 
 export { browserClock } from './arenaTypes'
@@ -99,6 +103,8 @@ export class GestureArena extends ArenaResolution {
     if (inputs.length === 0) {
       return
     }
+    this.isLatestContactFingerOrPen = isFingerOrPen(inputs[inputs.length - 1].pointerType)
+    this.noteArrival(inputs[0].time, inputs.some(input => isFingerOrPen(input.pointerType)))
     this.run(inputs[0].time, () => {
       const newTouches = new Map<GestureRecognizer, GestureTouch[]>()
       const created: TouchRecord[] = []
@@ -194,6 +200,8 @@ export class GestureArena extends ArenaResolution {
    * gesture hear of it, as of any touch off their hit path.
    */
   untrackedBegan(input: TouchBeganInput): void {
+    this.isLatestContactFingerOrPen = isFingerOrPen(input.pointerType)
+    this.noteArrival(input.time, this.isLatestContactFingerOrPen)
     if (!this.active.some(recognizer => recognizer.numberOfTouches > 0)) {
       return
     }
@@ -228,6 +236,26 @@ export class GestureArena extends ArenaResolution {
     if (inputs.length === 0) {
       return
     }
+    this.noteArrival(inputs[0].time, inputs.some(input => this.isFingerOrPenContact(input.id)))
+    // A coalesced move carries the samples since the previous one. A deadline
+    // among them runs between them: the samples stamped before it come first.
+    // Durations are deadlines on the event clock for every pointer.
+    // So the split has no pointer gate.
+    let rest = inputs
+    for (let deadline = this.deadlineAmong(rest); deadline != null; deadline = this.deadlineAmong(rest)) {
+      const before = samplesBefore(rest, deadline)
+      if (before.length > 0) {
+        this.deliverMoved(before)
+      }
+      this.advanceTime(deadline)
+      rest = samplesFrom(rest, deadline)
+    }
+    if (rest.length > 0) {
+      this.deliverMoved(rest)
+    }
+  }
+
+  private deliverMoved(inputs: ReadonlyArray<TouchInput>): void {
     this.run(inputs[0].time, () => {
       const changed = this.update(inputs, 'moved')
       if (changed.length === 0) {
@@ -262,6 +290,7 @@ export class GestureArena extends ArenaResolution {
     if (inputs.length === 0) {
       return dispositions
     }
+    this.noteArrival(inputs[0].time, inputs.some(input => this.isFingerOrPenContact(input.id)))
     this.run(inputs[0].time, () => {
       const changed = this.update(inputs, 'ended')
       const context = this.context()
@@ -286,6 +315,7 @@ export class GestureArena extends ArenaResolution {
 
   /** The system took these contacts (`touchcancel`, a mouse `pointercancel`). */
   cancelled(ids: ReadonlyArray<number>, time: number): void {
+    this.noteArrival(time, ids.some(id => this.isFingerOrPenContact(id)))
     this.run(time, () => {
       const touches = this.liveTouches(ids)
       for (const touch of touches) {
@@ -316,6 +346,7 @@ export class GestureArena extends ArenaResolution {
    * browser took stays the browser's (FR14).
    */
   browserTookOver(ids: ReadonlyArray<number>, time: number): void {
+    this.noteArrival(time, ids.some(id => this.isFingerOrPenContact(id)))
     this.run(time, () => {
       const touches = this.liveTouches(ids).filter(
         touch => !touch.takenByBrowser,

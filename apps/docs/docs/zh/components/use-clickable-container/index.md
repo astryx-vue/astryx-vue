@@ -12,7 +12,7 @@ import { useClickableContainerProjectCard } from '../../../../components/demos/u
 
 ## 使用方法
 
-让整块容器可以点，同时不改变里面嵌套控件的原有行为。它解决的是「嵌套可交互元素」这个老问题：卡片整体可点，但卡片里还有按钮和链接，点这些控件不应该顺带触发卡片的动作。做法是看点击目标到容器之间有没有可交互的祖先，同时忽略文字选择。支持带 `href` 的跳转，包括中键和 Ctrl/Cmd 点击开新标签页。
+让整块容器可以点，同时不改变里面嵌套控件的原有行为。它解决的是「嵌套可交互元素」这个老问题：卡片整体可点，但卡片里还有按钮和链接，点这些控件不应该顺带触发卡片的动作。做法是看点击目标到容器之间有没有可交互的祖先，同时忽略文字选择。可交互的祖先包括按钮、链接、表单控件、展开摘要 `<summary>`、可编辑文字（`contenteditable`）、带控件角色的元素（如 `menuitem`、`menuitemcheckbox`、`menuitemradio`、`checkbox`、`tab`）和另一个可点容器，完整清单就是导出的 `INTERACTIVE_SELECTORS`；标了 `aria-readonly="true"` 的控件不算。支持带 `href` 的跳转，包括中键和 Ctrl/Cmd 点击开新标签页。
 
 ```ts
 import { useClickableContainer } from '@astryx-vue/core'

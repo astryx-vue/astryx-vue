@@ -295,6 +295,7 @@ function mountHost(options: () => UseOverlayOptions) {
         [
           h('div', { class: 'base' }),
           h('button', { class: 'nested', type: 'button' }, 'nested'),
+          h('details', [h('summary', { class: 'summary' }, 'Credits'), 'Photo by Ada']),
           h(OverlayScrim, { ...overlay.scrimProps.value }, {
             default: () => h('span', { class: 'action' }, 'overlay'),
           }),
@@ -368,6 +369,16 @@ describe('useOverlay', () => {
 
       await wrapper.find('.base').trigger('click')
       expect(scrimOf(wrapper).attributes('data-visibility')).toBe('visible')
+    })
+
+    it('ignores a tap on a disclosure summary in its media', async () => {
+      const media = mockHoverNone(true)
+      restoreMatchMedia = media.restore
+
+      const wrapper = mountHost(() => ({ showOn: 'hover' }))
+
+      await wrapper.find('.summary').trigger('click')
+      expect(scrimOf(wrapper).attributes('data-visibility')).toBe('hidden')
     })
 
     it('keeps a tap from changing showOn states that need no toggle', async () => {

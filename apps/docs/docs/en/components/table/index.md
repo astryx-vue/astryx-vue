@@ -34,7 +34,7 @@ import {
 
 Behavior is added with plugins, composed in the `plugins` object:
 
-- `useTableSortable` cycles a header through ascending, descending, and unsorted. Shift-click adds a column when `isMultiSortEnabled` is set. `useTableSortableState` holds the sort and returns the sorted rows.
+- `useTableSortable` puts a Sort button beside a column label that cycles the column through ascending, descending, and unsorted. A click on the label sorts too, and on a touch screen so does a tap elsewhere in the header cell. Shift-click adds a column when `isMultiSortEnabled` is set. `useTableSortableState` holds the sort and returns the sorted rows.
 - `useTableSelection` adds a checkbox column and highlights selected rows. `useTableSelectionState` holds the selected ids. Pass its `selectionState` to `TableSelectionToolbar` to run bulk actions on the selection; the bar stays hidden until something is selected. Set `hasRowHighlight` to `false` when the row background already means something else. Checked rows stay `aria-selected`.
 - `useTablePagination` renders a pager under the table. Slice the rows with `paginateData` before passing `data`.
 - `useTableColumnSettings` shows only the active column keys, and keeps `isAlwaysVisible` columns on.
@@ -121,10 +121,10 @@ const filterPlugin = useTableFiltering(() => ({
 | <Badge variant="success">Do</Badge> | When filters or a search can leave no rows, fill the `empty` slot with what happened and a way out, such as a "Clear filters" button. |
 | <Badge variant="success">Do</Badge> | Open a row from a link or button in its main cell. |
 | <Badge variant="success">Do</Badge> | Compose rich cells with `Text`, `StatusDot` and `Avatar` in `renderCell`. Pair a `StatusDot` with `Text`, and keep a solid `Badge` for the rare cell that needs attention. |
+| <Badge variant="success">Do</Badge> | Put a control of your own, such as a button or link, in a sortable column header when it needs one. It sits beside the Sort button, not inside it, so assistive technology can operate it, and a press on it does not sort. |
 | <Badge variant="error">Don't</Badge> | Sort or paginate inside `renderCell`. The cell only paints the row it is given. |
 | <Badge variant="error">Don't</Badge> | Rely on a click handler on the `<tr>` as the only way to open a row. |
 | <Badge variant="error">Don't</Badge> | Put a solid `Badge` (success, warning, error, info) in every cell of a column. The repeated fills compete with the data; pair a `StatusDot` with `Text` instead. |
-| <Badge variant="error">Don't</Badge> | Put a control (a button, link or input) in the header of a sortable column. The Sort control wraps the whole header, so the control nests inside it and assistive technology cannot operate it; the column warns in development. Keep header controls on columns that are not sortable. |
 | <Badge variant="error">Don't</Badge> | Turn on every plugin in one table. A dense grid rarely also needs filters, resize, and selection at once. |
 
 ## Examples

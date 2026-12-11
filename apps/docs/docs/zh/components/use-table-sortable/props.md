@@ -69,12 +69,17 @@ footer: false
       <tr>
         <td><code>sortFor().description</code></td>
         <td><code>string | null</code></td>
-        <td>多列排序时表头按钮的本地化描述，例如「排序优先级 2/3」；其余时候是 <code>null</code>。按钮的名字就是列标题，方向由表头的 <code>aria-sort</code> 表达。</td>
+        <td>多列排序时这一列排第几的本地化说明，例如「排序优先级 2/3」；其余时候是 <code>null</code>。排序按钮由列标签命名，方向由表头的 <code>aria-sort</code> 表达。</td>
+      </tr>
+      <tr>
+        <td><code>sortFor().nextAction</code></td>
+        <td><code>string | undefined</code></td>
+        <td>下一次按排序按钮会做什么的本地化说明：「升序排序」「降序排序」或「清除排序」。它排在排序按钮描述的最前面，后面才是多列排序的优先级。</td>
       </tr>
       <tr>
         <td><code>sortFor().onClick</code></td>
         <td><code>(event: MouseEvent) =&gt; void</code></td>
-        <td>点击处理函数。普通点击整体替换排序状态；按住 Shift 点击会加上、改向或去掉这一列。Shift 从事件上读。</td>
+        <td>点击处理函数，按排序按钮、点列标签，或在触屏上点表头格的其他空白处时调用。普通点击整体替换排序状态；按住 Shift 点击会加上、改向或去掉这一列，已在排序里的列留在原位。Shift 从事件上读。</td>
       </tr>
     </tbody>
   </table>

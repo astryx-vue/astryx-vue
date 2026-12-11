@@ -52,6 +52,30 @@ function nextDirection(current: TableSortDirection | null, allowUnsorted: boolea
   return allowUnsorted ? null : 'ascending'
 }
 
+/**
+ * 一次排序按压落到排序状态上：开了多列排序时按住 Shift，这一列在原位切换方向或追加到末尾；
+ * 其余按压只按这一列排。
+ */
+function applySortPress(config: UseTableSortableConfig, key: string, isShiftKey: boolean): void {
+  const allowUnsorted = config.allowUnsortedState ?? true
+  const existing = config.sort.findIndex(entry => entry.sortKey === key)
+  const direction = nextDirection(existing >= 0 ? config.sort[existing]!.direction : null, allowUnsorted)
+  if (!(isShiftKey && (config.isMultiSortEnabled ?? false))) {
+    config.onSortChange(direction == null ? [] : [{ sortKey: key, direction }])
+    return
+  }
+  if (existing < 0) {
+    config.onSortChange([...config.sort, { sortKey: key, direction: 'ascending' }])
+    return
+  }
+  const next = [...config.sort]
+  if (direction == null)
+    next.splice(existing, 1)
+  else
+    next[existing] = { ...next[existing]!, direction }
+  config.onSortChange(next)
+}
+
 export function useTableSortable<T extends Record<string, unknown>>(
   config: MaybeRefOrGetter<UseTableSortableConfig>,
 ): TablePlugin<T> {
@@ -65,25 +89,17 @@ export function useTableSortable<T extends Record<string, unknown>>(
       const index = current.sort.findIndex(entry => entry.sortKey === key)
       const direction = index >= 0 ? current.sort[index]!.direction : null
       const rank = current.sort.length > 1 && index >= 0 ? index + 1 : null
+      const allowUnsorted = current.allowUnsortedState ?? true
+      const next = nextDirection(direction, allowUnsorted)
       return {
         direction,
         rank,
         description: rank == null ? null : messages.value.table.sortPriority(rank, current.sort.length),
+        nextAction: next === 'ascending'
+          ? messages.value.table.sortAscending
+          : next === 'descending' ? messages.value.table.sortDescending : messages.value.table.clearSort,
         onClick(event) {
-          const latest = toValue(config)
-          const allowUnsorted = latest.allowUnsortedState ?? true
-          const multi = (latest.isMultiSortEnabled ?? false) && event.shiftKey
-          const existing = latest.sort.findIndex(entry => entry.sortKey === key)
-          const currentDirection = existing >= 0 ? latest.sort[existing]!.direction : null
-          const direction = nextDirection(currentDirection, allowUnsorted)
-          if (!multi) {
-            latest.onSortChange(direction == null ? [] : [{ sortKey: key, direction }])
-            return
-          }
-          const next = latest.sort.filter(entry => entry.sortKey !== key)
-          if (direction != null)
-            next.push({ sortKey: key, direction })
-          latest.onSortChange(next)
+          applySortPress(toValue(config), key, event.shiftKey)
         },
       }
     },

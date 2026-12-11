@@ -274,6 +274,23 @@ describe('toast', () => {
     expect(wrapper.emitted('dismiss')).toBeUndefined()
   })
 
+  it.each([
+    ['a disclosure summary', () => h('details', [h('summary', { class: 'nested' }, 'Details'), '3 files'])],
+    ['a menu checkbox with no tabindex', () => h('span', { 'class': 'nested', 'role': 'menuitemcheckbox', 'aria-checked': 'false' }, 'Pin')],
+    ['a menu radio with no tabindex', () => h('span', { 'class': 'nested', 'role': 'menuitemradio', 'aria-checked': 'false' }, 'Pin')],
+  ])('does not start a swipe on %s in the toast', async (_name, end) => {
+    const wrapper = mount(Toast, { props: { body: 'Saved', isAutoHide: false }, slots: { end } })
+    const nested = wrapper.get('.nested').element as HTMLElement
+    const root = wrapper.get('.astryx-toast').element as HTMLElement
+
+    nested.dispatchEvent(touchEvent('touchstart', 0, 0, 1))
+    nested.dispatchEvent(touchEvent('touchmove', 0, 80, 1))
+    nested.dispatchEvent(touchEvent('touchend', 0, 80, 1))
+    await nextTick()
+    expect(wrapper.emitted('dismiss')).toBeUndefined()
+    expect(root.style.getPropertyValue('--_toast-swipe-y')).toBe('')
+  })
+
   it('stops the timer once the toast starts leaving', async () => {
     vi.useFakeTimers()
     const wrapper = mount(Toast, {

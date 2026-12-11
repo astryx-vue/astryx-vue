@@ -1,14 +1,14 @@
 import type { TemplateKind, TemplateRecord } from './catalog-types.ts'
 import type { Suggestion } from './error.ts'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { basename, dirname, isAbsolute, join, relative } from 'node:path'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { basename, dirname, isAbsolute, relative } from 'node:path'
 import { catalog, text } from './catalog.ts'
 import { CliError } from './error.ts'
 import { assertWithinProject, toPosix } from './paths.ts'
 import { otherCommandHints } from './query-hints.ts'
 import { suggestByNames } from './query.ts'
 import { BINARY } from './spec.ts'
-import { importedSpecifiers } from './template-imports.ts'
+import { analyzeTemplateNeeds } from './template-needs.ts'
 import { homeRelativePath, outsideProjectRefusal, scratchFolderFor, targetFileFor } from './template-paths.ts'
 
 /**
@@ -73,79 +73,6 @@ export function templateSource(template: TemplateRecord): { source: string, demo
     return MEDIA_PLACEHOLDER
   })
   return { source, demoMediaReplaced: replaced }
-}
-
-/**
- * What a project needs before the copied file compiles: the packages its imports
- * name, minus the ones the project already lists. Reads `package.json` from the
- * project root and nowhere else; a missing manifest means the check did not run.
- */
-export function analyzeTemplateNeeds(source: string, cwd: string): {
-  missingPackages: string[]
-  installCommand: string | null
-  notes: string[]
-  notesZh: string[]
-} {
-  const packages = importedPackages(source)
-  const manifest = readProjectManifest(cwd)
-  if (!manifest) {
-    return {
-      missingPackages: [],
-      installCommand: null,
-      notes: ['No package.json in this directory, so the package check did not run.'],
-      notesZh: ['当前目录没有 package.json，所以没有检查依赖。'],
-    }
-  }
-  const missing = packages.filter(name => !manifest.has(name))
-  return {
-    missingPackages: missing,
-    installCommand: missing.length > 0 ? `${packageManager(cwd)} add ${missing.join(' ')}` : null,
-    notes: [],
-    notesZh: [],
-  }
-}
-
-export function importedPackages(source: string): string[] {
-  const names = new Set<string>()
-  for (const specifier of importedSpecifiers(source)) {
-    if (specifier.startsWith('.') || specifier.startsWith('node:'))
-      continue
-    names.add(packageRoot(specifier))
-  }
-  return [...names].sort()
-}
-
-function packageRoot(specifier: string): string {
-  const parts = specifier.split('/')
-  return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : (parts[0] ?? specifier)
-}
-
-function readProjectManifest(cwd: string): Set<string> | null {
-  const path = join(cwd, 'package.json')
-  if (!existsSync(path))
-    return null
-  let parsed: { dependencies?: Record<string, string>, devDependencies?: Record<string, string>, peerDependencies?: Record<string, string> }
-  try {
-    parsed = JSON.parse(readFileSync(path, 'utf8')) as typeof parsed
-  }
-  catch {
-    return null
-  }
-  return new Set([
-    ...Object.keys(parsed.dependencies ?? {}),
-    ...Object.keys(parsed.devDependencies ?? {}),
-    ...Object.keys(parsed.peerDependencies ?? {}),
-  ])
-}
-
-function packageManager(cwd: string): string {
-  if (existsSync(join(cwd, 'pnpm-lock.yaml')))
-    return 'pnpm'
-  if (existsSync(join(cwd, 'yarn.lock')))
-    return 'yarn'
-  if (existsSync(join(cwd, 'bun.lockb')) || existsSync(join(cwd, 'bun.lock')))
-    return 'bun'
-  return 'npm'
 }
 
 export interface CopyReceipt {
@@ -227,7 +154,7 @@ export function copyTemplate(template: TemplateRecord, options: { cwd: string, t
       1,
     )
   }
-  const needs = analyzeTemplateNeeds(source, options.cwd)
+  const needs = analyzeTemplateNeeds(source, options.cwd, scratch ? options.cwd : dirname(outputFile))
   const locale = options.locale
   return {
     template: template.slug,
