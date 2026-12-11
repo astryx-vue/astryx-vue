@@ -167,6 +167,12 @@ catalogs:
     '@vitejs/plugin-vue':
       specifier: 6.0.9
       version: 6.0.9
+    lightningcss:
+      specifier: 1.33.0
+      version: 1.33.0
+    postcss:
+      specifier: 8.5.29
+      version: 8.5.29
     tsdown:
       specifier: 0.23.0
       version: 0.23.0
@@ -224,9 +230,6 @@ catalogs:
     monaco-editor:
       specifier: 0.55.1
       version: 0.55.1
-    postcss:
-      specifier: 8.5.29
-      version: 8.5.29
     sucrase:
       specifier: 3.35.1
       version: 3.35.1
@@ -478,6 +481,9 @@ importers:
       happy-dom:
         specifier: catalog:testing
         version: 21.0.4
+      lightningcss:
+        specifier: catalog:build
+        version: 1.33.0
       pixelmatch:
         specifier: catalog:visual
         version: 8.0.0
@@ -487,6 +493,9 @@ importers:
       pngjs:
         specifier: catalog:visual
         version: 7.0.0
+      postcss:
+        specifier: catalog:build
+        version: 8.5.29
       publint:
         specifier: catalog:release
         version: 0.3.25
@@ -603,7 +612,7 @@ importers:
         specifier: catalog:language
         version: 26.6.4
       postcss:
-        specifier: catalog:docs
+        specifier: catalog:build
         version: 8.5.29
       typescript:
         specifier: catalog:language

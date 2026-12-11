@@ -43,7 +43,7 @@
     "@kawapress/plugin-shiki": "catalog:docs",
     "@shikijs/langs": "catalog:docs",
     "@types/node": "catalog:language",
-    "postcss": "catalog:docs",
+    "postcss": "catalog:build",
     "typescript": "catalog:language",
     "unocss": "catalog:docs",
     "vite": "catalog:build",
