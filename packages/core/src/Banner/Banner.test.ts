@@ -140,6 +140,9 @@ describe('banner', () => {
     document.body.append(opener)
     opener.focus()
     const wrapper = mount(Banner, { attachTo: document.body, props: { status: 'info', title: 'Update', isDismissable: true } })
+    // Vue 会跳过挂载同一毫秒内的事件（invoker.attached 检查），focusin 被跳过就记不住焦点从哪来。
+    // 真实的聚焦不会和挂载同一毫秒，这里先等过这一毫秒。
+    await new Promise(resolve => setTimeout(resolve, 2))
     wrapper.get('button').element.focus()
     await nextTick()
     expect(document.activeElement).toBe(wrapper.get('button').element)
