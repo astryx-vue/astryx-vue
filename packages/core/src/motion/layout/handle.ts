@@ -4,8 +4,8 @@
  */
 
 import type { ListLayoutCalls } from '../listLayoutKey'
-import type { ChangeStart } from './play'
 import type { LayoutEdge } from './edge'
+import type { ChangeStart } from './play'
 import type { GlideProgress } from './timing'
 import { sharedKey } from '../../utils/sharedRealm'
 import { LIST_LAYOUT } from '../listLayoutKey'

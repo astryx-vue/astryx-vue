@@ -37,9 +37,9 @@ describe('drawer', () => {
           h('button', { type: 'button', ...filters.triggerProps.value }, 'Filters'),
           h(Drawer, {
             ...filters.regionProps,
-            'label': 'Filters',
-            'isOpen': filters.isOpen.value,
-            'onOpenChange': filters.setIsOpen,
+            label: 'Filters',
+            isOpen: filters.isOpen.value,
+            onOpenChange: filters.setIsOpen,
           }, () => 'Filter form'),
         ]
       },

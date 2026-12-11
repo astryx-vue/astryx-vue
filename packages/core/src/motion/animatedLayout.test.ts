@@ -9,9 +9,9 @@
  *   __tests__/animatedLayout.interaction.browser.spec.ts
  */
 
+import type { AreaExit } from './layout'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cubicBezier } from './bezier'
-import type { AreaExit } from './layout'
 import {
   applyLayoutChangeTransition,
   createAnimatedLayout,
