@@ -101,7 +101,7 @@ describe('又是链接又能删的 token 的表面', () => {
 })
 
 describe('放在可点容器里的链接 token', () => {
-  it('点表面时外层容器只收到一次点击', () => {
+  it('点表面时外层容器只收到一次点击', async () => {
     const outer = vi.fn()
     const wrapper = mount({
       render: () => h('div', { onClick: outer }, h(Token, { label: 'Tag', href: '#tag', removable: true }, {
@@ -110,6 +110,9 @@ describe('放在可点容器里的链接 token', () => {
     }, { attachTo: document.body })
     const link = wrapper.get('a.astryx-token-action').element
     link.addEventListener('click', event => event.preventDefault())
+    // Vue 会跳过挂载同一毫秒内冒泡上来的事件（invoker.attached 检查）。真实点击不会和挂载同一毫秒，
+    // 这里先等过这一毫秒，否则转给链接的那一下点击有时到不了外层。
+    await new Promise(resolve => setTimeout(resolve, 2))
     click(wrapper.get('.icon').element)
     expect(outer).toHaveBeenCalledTimes(1)
   })
