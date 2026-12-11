@@ -1,5 +1,30 @@
 # @astryx-vue/cli
 
+## 0.9.44
+
+### Patch Changes
+
+- [#758](https://github.com/astryx-vue/astryx-vue/pull/758) [`58a5692`](https://github.com/astryx-vue/astryx-vue/commit/58a56928596c5caae49e231fd424d6065b47f432) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - `ChatSendButton` 新增主题挂点 `chat-send-button` 和组件图标槽位 `chat-send-button-send`：主题可以通过 `componentIcons['chat-send-button-send']` 单独换掉发送图标（写 `null` 隐藏），不影响别处的 `arrowUp`；传了 `sendIcon` 插槽时以插槽为准，空的 `sendIcon` 插槽现在会隐藏图标，不再退回默认箭头。停止图标不变。
+
+- [#759](https://github.com/astryx-vue/astryx-vue/pull/759) [`da534d7`](https://github.com/astryx-vue/astryx-vue/commit/da534d709781b7557d68ab0dcf7007b38f2c5054) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - `template` 复制页面到工作区（monorepo）里的某个包时，缺失依赖的检查把工作区根目录已声明的依赖也算进去；包管理器按工作区根的锁文件判断，安装命令只装到接收模板的那个包（如 `pnpm --filter <包名> add ...`），不再装进根目录或误用 npm。
+
+- [#755](https://github.com/astryx-vue/astryx-vue/pull/755) [`0ce92f2`](https://github.com/astryx-vue/astryx-vue/commit/0ce92f20829ddec768427213c7c3e75cf05190d3) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - DateInput、DateTimeInput 的底部面板在手指下像 iOS 日历一样按月翻页：一次最多翻一个月，按 iOS 翻页曲线落定，标题随拖动过半就换，箭头滑动途中再点接着翻；面板里拖动横向先走够 10px 才归日历；触控板横扫松手时同样翻页；减少动态效果时改为 200ms 淡入淡出。鼠标或触控板为主指针时仍是原生滚动。任何指针下 PageUp/PageDown 按月移动键盘焦点、加 Shift 按年移动，标题跟着焦点走；日历里能 Tab 到的那一天优先是已选日期，翻页月历只有屏幕上那个月能 Tab 进入。到了可选范围的头，朝外的翻月箭头藏起来但保留位置，另一个箭头不再横着挪。
+
+- [#756](https://github.com/astryx-vue/astryx-vue/pull/756) [`c368779`](https://github.com/astryx-vue/astryx-vue/commit/c36877915b5456ed4d9b5696831bf2e5c2a5f189) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 展开摘要 `<summary>`、`role="menuitemcheckbox"` / `menuitemradio` 的元素和可编辑文字（`contenteditable`）现在都算嵌套控件：在可点卡片、列表行、TreeList 行、可点 Token 里点它们不再触发外层的动作，按下时只有它们自己显示按下态；TextInput、TextArea、NumberInput 起始图标里点它们不再把焦点移到输入框；Tokenizer 底部弹层字段里自定义标签上的它们不再打开弹层；Overlay 触屏时点它们不再切换遮罩；Toast 从它们开始的滑动不再移动提示；SideNavHeading 图标里的它们悬停或点击都不再打开标题菜单；Table 行展开和树形行点它们不再展开或折叠，整张表放在可编辑区域里时点行恢复正常展开。导出的 `INTERACTIVE_SELECTORS`、`hasInteractiveAncestor`、`useClickableContainer`、`useInputContainer` 同步包含它们。可点 Token 和既是链接又可移除的 Token 点整颗标签（图标、空白处）也会触发它的动作，点尾部插槽里的控件则归控件自己。
+
+- [#760](https://github.com/astryx-vue/astryx-vue/pull/760) [`71ce32d`](https://github.com/astryx-vue/astryx-vue/commit/71ce32db49ad61e49846ec96c2d762bb9db6a878) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - `CommentPin`、`SelectableCardGroup`、`TransferList` 和 `TransferListSelector` 升入 `@astryx-vue/core`，`@astryx-vue/lab` 不再导出它们（`SelectableCardGroupItem` 一并移除），改从 core 引入：
+  
+  - `CommentPin` 和 `CommentUser` 一起从 core 导出。选中状态交还给你：`isSelected`、`defaultIsSelected` 和 `selectedChange` 换成只管外观的 `isHighlighted` 加 `click` 事件，按钮不再带 `aria-pressed`；`sm` 尺寸的头像改为 20px，禁用时只有 focus 和 blur 监听还会运行。
+  - `SelectableCardGroup` 的成员直接用带 `value` 的 `SelectableCard`（`SelectableCard` 新增 `value`），并新增 `containerClass`/`containerStyle`、`controlClass`/`controlStyle`。单选组没有选中项时，卡片重渲染后仍只有一个 Tab 停靠点；组或卡片拒绝了一次原生勾选（方向键、读屏激活）时，原来选中的卡片保持勾选，Tab 仍停在它上面。卡片里的只读控件被点击或按空格，不再选中卡片。
+  - 不兼容变化：core 仍导出 `selectableCardInputKey` 和 `SelectableCardInput` 类型，但形状变了：原来是普通的 `InjectionKey`、注入 `{ type, name, value }`，现在是按浮层分层的注入键（没有提供者时为 `null`），`SelectableCardInput` 改为 `{ inputType, inputName, submitName, isDisabled, isSelected(value), onMemberChange(value, isSelected) }`。它们是卡片组和成员卡片之间的内部约定，自己提供这个注入的代码要按新形状改写；要做卡片组，请直接用 `SelectableCardGroup`。
+  - `TransferList` 等你的 `v-model` 体现出转移后才播报；被按的按钮因转移消失时，焦点留在同一栏；搜索无结果时播报无结果文案；没有分组的选项排在具名分组前面；只有无对应选项的值时「清空」不可用；面板高度上下限可用 CSS 变量调整。
+  - `TransferListSelector` 新增 `container*`/`control*` 样式入口；`changeAction` 改为函数属性，每次提交后运行，返回的 Promise 落定之前触发器转圈。
+  - `Avatar` 的数字尺寸新增 28。
+
+- [#761](https://github.com/astryx-vue/astryx-vue/pull/761) [`0076b72`](https://github.com/astryx-vue/astryx-vue/commit/0076b723db5d40c24979d4756c459ffae0c37c42) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 几处无障碍与细节修复：禁用的 SideNavItem 父项只禁用自己的链接或动作，整行父项照样能展开，下级保持可达；`collapsible` 变为 `false` 时重新显示之前折叠的下级。Tab 和 TabMenu 触发器的焦点环画在标签内部，不再被按内边距裁剪的容器切掉，和选中下划线留 1px 缝，不受主题 `--astryx-focus-outline-offset` 影响。Drawer 退场结束时只在焦点还在抽屉里或无处可去时才还给打开者，退场途中被挪走的焦点留在原处，抽屉在 shadow root 或同源 iframe 里时也一样。强制颜色模式下 accent、neutral 的 StatusDot 保留描边。底部 ToastViewport 的 34px Home 指示条留白只在 iOS、iPadOS 上保留，安卓等其他触屏设备和鼠标一样离边缘 16px（加安全区）。
+
+- [#754](https://github.com/astryx-vue/astryx-vue/pull/754) [`76eeb6c`](https://github.com/astryx-vue/astryx-vue/commit/76eeb6cdf0a98ab80e79dc1a237f65374bcd6c0b) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Table 可排序列的表头改为「标签 + 旁边独立的排序按钮」：排序按钮和列筛选的漏斗按钮都换成 core 的 ghost `IconButton`（1.25rem 高，默认字号下 20px，图标 16px），悬停底色、焦点环、按下态和触控扩展区都跟 Button 一致，触屏下漏斗按钮不再撑成 44px 方框。排序按钮是表头唯一的排序 Tab 停靠点，由列标签命名，描述里先说下一次按下会做什么（`sortFor().nextAction`）；点标签照样排序，触屏上点表头格的其他地方（含内边距）也会排序。表头现在可以放自己的按钮或链接，点它们不会排序，相关的开发警告已去掉；主题隐藏排序图标时按钮保持原尺寸。按住 Shift 再点已在多列排序里的列时，这一列留在原来的位置。
+
 ## 0.9.43
 
 ### Patch Changes
