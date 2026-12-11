@@ -100,6 +100,9 @@ export interface TableSortContribution {
    * 按钮的名字就是列标题，方向由表头的 `aria-sort` 表达。
    */
   description: string | null
+  /** 下一次按排序按钮会做什么（例如「Sort descending」），挂在按钮描述的最前面。 */
+  nextAction?: string
+  /** 按排序按钮、点标签或触屏点表头格其他位置时调用。 */
   onClick: (event: MouseEvent) => void
 }
 
