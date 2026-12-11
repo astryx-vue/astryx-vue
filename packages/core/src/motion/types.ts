@@ -136,6 +136,12 @@ export interface MotionCurve {
    * cross-fades like `animate` (`design:reduced-motion` DR2).
    */
   readonly isTransition?: boolean
+  /**
+   * The curve to play when `rebase` moves this one by an amount: it starts
+   * from the moved value at the velocity this curve has then. A curve
+   * without one moves whole, its end included.
+   */
+  rebased?: (from: number, velocity: number) => MotionCurve
 }
 
 /** How `set` puts values in place. */
@@ -315,11 +321,22 @@ export interface Animator {
   ) => MotionHandle
   /**
    * Moves properties by the given amounts at once, as when a layout shift
-   * moves the element under them: a property moving on a spring keeps its
-   * spring, velocity and target (the curve restarts from the shifted value);
-   * any other moving curve shifts whole, its end included; a resting
-   * property takes the offset and stays. `towards` moves some springs whole
-   * instead (RebaseOptions).
+   * moves the element under them. The amount adds to the value as drawn. For
+   * opacity, that is the animator's, a running animation's or the stylesheet's
+   * value. For x, y, scale and rotate, it is the animator's own `translate`,
+   * `scale` and `rotate`. They replace the stylesheet's and compose with any
+   * stylesheet `transform`. A property moving on a spring keeps its
+   * spring, velocity and target: the curve restarts from the shifted value. A
+   * curve that gives `rebased` is planned again from the shifted value at its
+   * velocity. A Reduce Motion fade plays the rest of its stops from the
+   * shifted value to its own end. Any other moving curve shifts whole, its end
+   * included, and so does a curve's Reduce Motion move still waiting to land.
+   * A spring's Reduce Motion move still waiting to land keeps its target. A
+   * Reduce Motion dip comes back to the opacity the element rests at, moved by
+   * an opacity shift, unless a call names that opacity. An opacity shifted at
+   * rest, in a Reduce Motion fade or in a dip still waiting to land stays
+   * between 0 and 1. A resting property takes the offset and stays. `towards`
+   * moves some springs whole instead (RebaseOptions).
    */
   rebase: (deltas: MotionValues, options?: RebaseOptions) => void
   /** Freezes properties (all by default) at their presentation values. */

@@ -47,6 +47,11 @@ footer: false
         <td>Puts the given channels at these values at once, ending their motion.</td>
       </tr>
       <tr>
+        <td><code>shift</code></td>
+        <td><code>(offsets: AnimatorValues) =&gt; void</code></td>
+        <td>Moves the given channels by these amounts while their motion goes on: a spring keeps its velocity and target, a coast shifts whole, and a channel at rest takes the amount.</td>
+      </tr>
+      <tr>
         <td><code>get</code></td>
         <td><code>() =&gt; AnimatorSnapshot</code></td>
         <td>Every channel's value on screen now.</td>

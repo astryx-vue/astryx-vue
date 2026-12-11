@@ -35,6 +35,13 @@ export interface Segment {
   readonly source?: MotionCurve
   /** A Reduce Motion fade: an interruption finishes it instead of freezing it. */
   readonly isFade?: true
+  /** A fade's stops, ms after its start: a shift plays the rest of them. */
+  readonly fadeStops?: ReadonlyArray<{ at: number, value: number }>
+  /**
+   * A dip's fade back in to the opacity the element rests at, which a shift
+   * moves, as it moves a resting channel.
+   */
+  readonly returnsToRest?: boolean
   readonly owner: HandleState
   /** The call's start group while its start waits for the commit. */
   group?: StartGroup
@@ -106,6 +113,12 @@ export interface HandleState {
   resolve: (finished: boolean) => void
   settled: boolean
   timer: ReturnType<typeof setTimeout> | null
+  /**
+   * A curve's call (`play`): a `rebase` moves its Reduce Motion move still
+   * waiting to land, as it shifts a curve whole. A spring's call keeps its
+   * target.
+   */
+  shiftsWhole?: true
 }
 
 /**
@@ -126,11 +139,13 @@ export interface Landing {
   /**
    * The fade back in that follows the landing (a dip); `isBorrowed` when it
    * returns to the stylesheet's opacity, which owns it again once it ends.
+   * `named` when it returns to a call's own opacity target.
    */
   fadeIn: {
     readonly to: number
     readonly ms: number
     readonly isBorrowed?: boolean
+    readonly named?: boolean
   } | null
   /** The opacity written with the landing (an exit by role). */
   restore: number | null
