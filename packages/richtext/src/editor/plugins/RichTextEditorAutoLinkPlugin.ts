@@ -16,7 +16,7 @@ import { registerRichTextAutoLink } from './autoLink.js'
 export const RichTextEditorAutoLinkPlugin = defineComponent({
   name: 'AstryxRichTextEditorAutoLinkPlugin',
   props: {
-    /** 要识别哪些写法，默认网址和邮箱。用 `createLinkMatcherWithRegExp` 可以加自己的，比如工单号。 */
+    /** 要识别哪些写法，默认网址和邮箱。用 `createLinkMatcherWithRegExp` 可以加自己的，比如工单号。给出的网址须是相对地址或 http、https、mailto、tel 协议，否则保持为文本。 */
     matchers: { type: Array as PropType<LinkMatcher[]>, default: undefined },
   },
   emits: {

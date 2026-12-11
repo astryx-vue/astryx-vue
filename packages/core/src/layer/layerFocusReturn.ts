@@ -40,6 +40,11 @@ export interface TrackLayerFocusOptions {
   getLayer: () => HTMLElement | null
   /** 打开者。不传就读打开这一刻聚焦的元素。 */
   opener?: HTMLElement | null
+  /**
+   * 按事件的组合路径判断焦点在不在这一层，并且在装着这一层的 shadow root 上也听一份：
+   * 文档上的监听只看得到 shadow 宿主，这样 open、closed shadow root 里的抽屉和层里 Web 组件内的控件都算进过。
+   */
+  readsComposedPath?: boolean
 }
 
 export interface RestoreLayerFocusOptions {
@@ -91,6 +96,11 @@ export function trackLayerFocus(options: TrackLayerFocusOptions): LayerFocusReco
       ancestors.push(node)
   }
 
+  const targets: (Document | ShadowRoot)[] = doc == null ? [] : [doc]
+  const root = layer?.getRootNode()
+  if (options.readsComposedPath === true && root != null && 'host' in root)
+    targets.push(root as ShadowRoot)
+
   const record: MutableRecord = {
     opener,
     hasEntered: layer != null && active != null && layer.contains(active),
@@ -99,15 +109,24 @@ export function trackLayerFocus(options: TrackLayerFocusOptions): LayerFocusReco
     ancestors,
     focusMovingTo: null,
     stop: () => {
-      doc?.removeEventListener('focusin', onFocusIn, true)
-      doc?.removeEventListener('blur', onBlur, true)
+      for (const target of targets) {
+        target.removeEventListener('focusin', onFocusIn as EventListener, true)
+        target.removeEventListener('blur', onBlur as EventListener, true)
+      }
     },
+  }
+
+  function isInLayer(event: FocusEvent, current: HTMLElement | null): boolean {
+    if (current == null)
+      return false
+    if (options.readsComposedPath === true)
+      return event.composedPath().includes(current)
+    return event.target instanceof Node && current.contains(event.target)
   }
 
   function onFocusIn(event: FocusEvent): void {
     record.focusMovingTo = null
-    const current = options.getLayer()
-    if (current != null && event.target instanceof Node && current.contains(event.target))
+    if (isInLayer(event, options.getLayer()))
       record.hasEntered = true
   }
 
@@ -118,9 +137,8 @@ export function trackLayerFocus(options: TrackLayerFocusOptions): LayerFocusReco
     const current = options.getLayer()
     if (
       next instanceof Element
-      && event.target instanceof Node
       && current != null
-      && current.contains(event.target)
+      && isInLayer(event, current)
       && !current.contains(next)
     ) {
       record.focusMovingTo = next
@@ -132,19 +150,30 @@ export function trackLayerFocus(options: TrackLayerFocusOptions): LayerFocusReco
     }
   }
 
-  doc?.addEventListener('focusin', onFocusIn, true)
-  doc?.addEventListener('blur', onBlur, true)
+  for (const target of targets) {
+    target.addEventListener('focusin', onFocusIn as EventListener, true)
+    target.addEventListener('blur', onBlur as EventListener, true)
+  }
   return record
 }
 
-/** 焦点是不是被困在这一层：进过这一层，并且现在在这一层里或者掉到了 body 上。 */
-export function isLayerFocusStranded(record: LayerFocusRecord, layer: HTMLElement | null): boolean {
+/**
+ * 焦点是不是被困在这一层：进过这一层，并且现在在这一层里或者掉到了 body 上。
+ * 传了 `isStranded` 时，进过这一层之后由它判断；抽屉用它沿着装自己的 iframe 一层层往上读。
+ */
+export function isLayerFocusStranded(
+  record: LayerFocusRecord,
+  layer: HTMLElement | null,
+  isStranded?: (layer: HTMLElement) => boolean,
+): boolean {
   const { doc } = record as MutableRecord
   if (!record.hasEntered || doc == null)
     return false
   const movingTo = (record as MutableRecord).focusMovingTo
   if (movingTo instanceof HTMLElement && movingTo.isConnected && qualifies(movingTo, layer))
     return false
+  if (isStranded != null)
+    return layer != null && isStranded(layer)
   const active = doc.activeElement
   return isDetached(doc) || (layer != null && active != null && layer.contains(active))
 }

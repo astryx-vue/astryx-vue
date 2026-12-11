@@ -103,3 +103,20 @@ export function validateUrl(url: string): boolean {
     return false
   }
 }
+
+// 相对地址按这个基址解析，读出来就是 https。
+const RELATIVE_TARGET_BASE = 'https://relative.invalid/'
+
+/**
+ * `url` 原样作为链接目标时协议是否被允许：协议在 {@link SAFE_PROTOCOLS} 里的绝对地址，
+ * 或相对地址（`/path`、`#anchor`）。用 URL 解析器按浏览器的读法读协议，协议里夹着空白、控制字符也读得对。
+ */
+export function isAllowedLinkTarget(url: string): boolean {
+  try {
+    const parsed = new URL(url, RELATIVE_TARGET_BASE)
+    return SAFE_PROTOCOLS.has(parsed.protocol.toLowerCase())
+  }
+  catch {
+    return false
+  }
+}
