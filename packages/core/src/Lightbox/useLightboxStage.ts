@@ -2,19 +2,19 @@
  * @file useLightboxStage.ts
  * @input 灯箱的各个元素（dialog、容器、视口、轨道、当前页的照片盒子和图注区域）、灯箱状态、关闭和翻页回调
  * @output useLightboxStage：把缩放舞台、下拉关闭、图集翻页和手指点空白关闭接到灯箱上
- * @position Lightbox.vue 的手势层。缩放在 zoomCore.ts / useZoomStage.ts，翻页在 lightboxPager.ts，
+ * @position Lightbox.vue 的手势层。缩放在 zoomCore.ts / useZoomStage.ts，翻页在 composables/internal/usePager.ts，
  *   下拉时的变淡在 lightboxDismissFades.ts。
  */
 
+import type { Pager } from '../composables/internal/usePager'
 import type { GestureTouch, Point } from '../gestures/types'
-import type { LightboxPager } from './lightboxPager'
 import type { ZoomStageWithTouch } from './useZoomStage'
 import { nextTick, watch } from 'vue'
+import { usePager } from '../composables/internal/usePager'
 import { TapGestureRecognizer } from '../gestures/TapGestureRecognizer'
 import { useGestureRecognizer } from '../gestures/useGestureRecognizer'
 import { zoomMedia } from '../motion/uikit/zoomMedia'
 import { createDismissFades } from './lightboxDismissFades'
-import { useLightboxPager } from './lightboxPager'
 import { useZoomStage } from './useZoomStage'
 import { createZoomCore } from './zoomCore'
 
@@ -55,7 +55,7 @@ export interface LightboxStageOptions extends LightboxStageElements {
 
 export interface LightboxStage {
   readonly zoom: ZoomStageWithTouch
-  readonly pager: LightboxPager
+  readonly pager: Pager
 }
 
 function within(rect: DOMRect | undefined, { x, y }: Point): boolean {
@@ -138,7 +138,8 @@ export function useLightboxStage(options: LightboxStageOptions): LightboxStage {
 
   // 图集像照片 App 一样翻页：一次拖动或轻扫最多一页，页距 40pt。放大的照片拖到边之后，下一下交给翻页器。
   // 翻页器停稳后，留在身后的照片回到适应大小。
-  const pager = useLightboxPager({
+  const pager = usePager({
+    name: 'Lightbox.pager',
     viewport: options.viewport,
     // 单张照片没有可翻的页，不挂翻页器。
     track: () => (options.isGallery() ? options.track() : null),

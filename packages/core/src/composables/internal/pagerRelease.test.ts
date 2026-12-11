@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { rubberBand } from '../motion/rubberBand'
+import { rubberBand } from '../../motion/rubberBand'
 import { dragTrackPosition, pageForRelease } from './pagerRelease'
 
 describe('pageForRelease: UIKit\'s measured page choices (402 pt pages)', () => {

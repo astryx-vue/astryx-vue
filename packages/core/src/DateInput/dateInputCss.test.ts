@@ -14,6 +14,17 @@ function block(selector: string, from = 0): string {
 }
 
 describe('date-input.css', () => {
+  it('到了可选范围头的翻月箭头用 visibility 藏起来、保留占位，不卸载也不置灰', () => {
+    expect(block('.astryx-date-touch-arrow[data-unavailable]')).toContain('visibility: hidden')
+  })
+
+  it('手指下的翻页月历：脚本平移轨道，不用滚动吸附，每个月一个图层', () => {
+    const viewport = block('.astryx-date-touch-pager')
+    expect(viewport).toContain('overflow: hidden')
+    expect(viewport).not.toContain('scroll-snap')
+    expect(block('.astryx-date-touch-pager-pane')).toContain('will-change: transform')
+  })
+
   it('仍可聚焦的禁用字段聚焦时保留焦点环', () => {
     expect(block('.astryx-date-input-wrapper[data-disabled=\'true\']:focus-within')).toContain('box-shadow: inset 0 0 0 2px')
   })
