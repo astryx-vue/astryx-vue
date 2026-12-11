@@ -25,6 +25,7 @@
 @import './styles/code.css';
 @import './styles/collapsible.css';
 @import './styles/command-palette.css';
+@import './styles/comment-pin.css';
 @import './styles/complex-selector.css';
 @import './styles/container-reveal.css';
 @import './styles/context-menu.css';
@@ -77,6 +78,7 @@
 @import './styles/scrollable-area.css';
 @import './styles/section.css';
 @import './styles/segmented-control.css';
+@import './styles/selectable-card-group.css';
 @import './styles/sheet-confirmation.css';
 @import './styles/side-nav.css';
 @import './styles/skeleton.css';
@@ -107,6 +109,8 @@
 @import './styles/tooltip.css';
 @import './styles/top-nav.css';
 @import './styles/touch-hit-area.css';
+@import './styles/transfer-list.css';
+@import './styles/transfer-list-selector.css';
 @import './styles/tree-list.css';
 @import './styles/typeahead.css';
 @import './styles/visually-hidden.css';

@@ -8,7 +8,6 @@ import {
   labCircularProgress,
   labCodeEditor,
   labCommentComposer,
-  labCommentPin,
   labComments,
   labCommentThread,
   labDialogHeroHeader,
@@ -21,7 +20,6 @@ import {
   labNavigationStack,
   labPageControl,
   labRefreshControl,
-  labSelectableCardGroup,
   labStat,
   labSvgIcon,
   labTabBar,
@@ -30,7 +28,6 @@ import {
   labTableServerPagination,
   labTableTreeDataSource,
   labTourOverview,
-  labTransferListOverview,
   labVideoPlayer,
 } from '../lab-demos'
 
@@ -51,9 +48,7 @@ export const LAB_COMPONENTS: readonly LabCatalogEntry[] = [
   { slug: 'comment-composer', name: 'CommentComposer', demo: labCommentComposer },
   { slug: 'comment-thread', name: 'CommentThread', demo: labCommentThread },
   { slug: 'comments', name: 'Comments', demo: labComments },
-  { slug: 'comment-pin', name: 'CommentPin', demo: labCommentPin },
   { slug: 'circle-check-indicator', name: 'CircleCheckIndicator', demo: labCircleCheckIndicator },
-  { slug: 'selectable-card-group', name: 'SelectableCardGroup', demo: labSelectableCardGroup },
   { slug: 'dialog-hero-header', name: 'DialogHeroHeader', demo: labDialogHeroHeader },
   { slug: 'diff-viewer', name: 'DiffViewer', demo: labDiffViewerOverview },
   { slug: 'emoji-picker', name: 'EmojiPicker', demo: labEmojiPicker },
@@ -72,6 +67,5 @@ export const LAB_COMPONENTS: readonly LabCatalogEntry[] = [
   { slug: 'use-table-row-expansion-data-source', name: 'useTableRowExpansionDataSource', demo: labTableRowExpansionDataSource },
   { slug: 'use-table-tree-data-source', name: 'useTableTreeDataSource', demo: labTableTreeDataSource },
   { slug: 'tour', name: 'Tour', demo: labTourOverview },
-  { slug: 'transfer-list', name: 'TransferList', demo: labTransferListOverview },
   { slug: 'video-player', name: 'VideoPlayer', demo: labVideoPlayer },
 ]

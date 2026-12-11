@@ -12422,6 +12422,356 @@
       }
     },
     {
+      "slug": "comment-pin",
+      "name": "CommentPin",
+      "package": "@astryx-vue/core",
+      "kind": "component",
+      "title": {
+        "en": "Comment Pin",
+        "zh": "批注锚点"
+      },
+      "group": "Chat",
+      "groupTitle": {
+        "en": "Chat",
+        "zh": "对话"
+      },
+      "importPath": "@astryx-vue/core/CommentPin",
+      "exportName": "CommentPin",
+      "summary": {
+        "en": "`CommentPin` is an avatar-first button that opens one anchored annotation thread, or a group of threads the host put together. A single pin shows its lead participant. A grouped pin shows up to three participant circles, two plus an ellipsis when more than three people take part, and the exact thread total. While any thread it stands for is unread, an accent dot follows the total.",
+        "zh": "`CommentPin` 是一个以头像为主的按钮，用来打开一条锚定的批注线程，或者宿主归到一起的一组线程。单线程的图钉显示领头的参与者；分组图钉最多显示三个头像圆（超过三人时显示两个加一个省略号），再显示线程总数。只要其中有未读线程，总数后面就会跟一个强调色圆点。"
+      },
+      "usage": {
+        "en": "`CommentPin` is an avatar-first button that opens one anchored annotation thread, or a group of threads the host put together. A single pin shows its lead participant. A grouped pin shows up to three participant circles, two plus an ellipsis when more than three people take part, and the exact thread total. While any thread it stands for is unread, an accent dot follows the total.\n\nThe pin owns no comments, no open state, and no coordinates. Open the area it annotates in `@click`, and pass that area's open state to `isHighlighted`. With a popover thread, also bind the popover trigger's `aria-expanded` to the pin.\n\n```vue\n<script setup lang=\"ts\">\nimport { CommentPin } from '@astryx-vue/core/CommentPin'\nimport { ref } from 'vue'\n\nconst isOpen = ref(false)\n</script>\n\n<template>\n  <CommentPin\n    label=\"Open comment from Ada Lovelace\"\n    :participants=\"[{ id: 'ada', name: 'Ada Lovelace', src: '/ada.jpg' }]\"\n    :is-highlighted=\"isOpen\"\n    :aria-expanded=\"isOpen\"\n    @click=\"isOpen = !isOpen\"\n  />\n</template>\n```\n\nMap an anchor to the pin's logical bottom-start corner, not its center. In a margin, put the pin's inline-start edge on the anchor and translate it up by its full height. Over media, which does not mirror, use physical `left` and `top`, and in right-to-left also translate the pin back by its own width.\n\nThe pin never removes itself. Render a pin only for discussion that should show; to hide resolved threads, stop rendering their pins. Before removing a pin that has focus, move focus to the thread's entry in your comments list, the next pin, or the annotated content.",
+        "zh": "`CommentPin` 是一个以头像为主的按钮，用来打开一条锚定的批注线程，或者宿主归到一起的一组线程。单线程的图钉显示领头的参与者；分组图钉最多显示三个头像圆（超过三人时显示两个加一个省略号），再显示线程总数。只要其中有未读线程，总数后面就会跟一个强调色圆点。\n\n图钉自己不保存评论、不保存打开状态，也不算坐标。在 `@click` 里打开它批注的区域，再把这个区域的打开状态传给 `isHighlighted`。线程放在弹层里时，再把弹层触发器的 `aria-expanded` 绑到图钉上。\n\n```vue\n<script setup lang=\"ts\">\nimport { CommentPin } from '@astryx-vue/core/CommentPin'\nimport { ref } from 'vue'\n\nconst isOpen = ref(false)\n</script>\n\n<template>\n  <CommentPin\n    label=\"打开 Ada Lovelace 的批注\"\n    :participants=\"[{ id: 'ada', name: 'Ada Lovelace', src: '/ada.jpg' }]\"\n    :is-highlighted=\"isOpen\"\n    :aria-expanded=\"isOpen\"\n    @click=\"isOpen = !isOpen\"\n  />\n</template>\n```\n\n把锚点对准图钉逻辑上的「下-起始」角，不要对准中心。放在页边时，让图钉的起始边贴着锚点，再往上移一整个图钉的高度。叠在图片这类不跟着镜像的媒体上时，用物理方向的 `left` 和 `top` 定位；从右到左的排版里，还要再往回移一个图钉的宽度。\n\n图钉不会自己消失。哪些讨论要显示，就只渲染哪些图钉；想藏起已解决的线程，就别再渲染它们的图钉。要移除一个正拿着焦点的图钉时，先把焦点移到评论列表里这条线程的位置、下一个图钉，或者被批注的内容上。"
+      },
+      "practices": {
+        "en": [
+          {
+            "guidance": "Recommended",
+            "text": "Pass the lead commenter first. For a group, pass every distinct participant; the pin shows up to three circles and summarizes the rest with an ellipsis."
+          },
+          {
+            "guidance": "Recommended",
+            "text": "Write a complete `label`, such as “Open 4 grouped annotations from Ada and Lin, 2 unread”. Avatars, the total, and the unread dot are decorative."
+          },
+          {
+            "guidance": "Recommended",
+            "text": "Keep coordinates, collision handling, grouping, and which thread is open in the host."
+          },
+          {
+            "guidance": "Avoid",
+            "text": "Using an ordinal number as the marker identity. Numbers shift as annotations are added, removed, or grouped."
+          },
+          {
+            "guidance": "Avoid",
+            "text": "Putting links or buttons inside the pin. The pin is the one action."
+          },
+          {
+            "guidance": "Avoid",
+            "text": "Slicing `participants` yourself to control the overflow."
+          }
+        ],
+        "zh": [
+          {
+            "guidance": "推荐",
+            "text": "领头的评论者放第一个。分组时把所有不重复的参与者都传进来；图钉最多显示三个圆，其余的用省略号概括。"
+          },
+          {
+            "guidance": "推荐",
+            "text": "`label` 写完整，比如「打开 Ada 和 Lin 的 4 条分组批注，其中 2 条未读」。头像、总数和未读点都只是装饰。"
+          },
+          {
+            "guidance": "推荐",
+            "text": "坐标、碰撞处理、分组，以及哪条线程打开着，都由宿主管。"
+          },
+          {
+            "guidance": "避免",
+            "text": "用序号当图钉的身份。批注一增删、一分组，序号就会变。"
+          },
+          {
+            "guidance": "避免",
+            "text": "在图钉里放链接或按钮。图钉本身就是唯一的操作。"
+          },
+          {
+            "guidance": "避免",
+            "text": "自己截短 `participants` 来控制省略号。"
+          }
+        ]
+      },
+      "props": {
+        "en": [
+          {
+            "heading": "CommentPin Props",
+            "rows": [
+              {
+                "name": "`label`",
+                "type": "`string`",
+                "default": "-",
+                "description": "Required accessible action name and hover or focus tooltip. Include grouped or unread context when it changes the action's meaning."
+              },
+              {
+                "name": "`participants`",
+                "type": "`readonly [CommentUser, ...CommentUser[]]`",
+                "default": "-",
+                "description": "Non-empty participants, lead first. A single pin renders the first. A grouped pin renders distinct IDs as at most three circles: all of them when three or fewer, otherwise the first two plus an ellipsis. The pin reads each person's `id`, `name`, and optional `src`."
+              },
+              {
+                "name": "`size`",
+                "type": "`'sm' | 'md' | 'lg'`",
+                "default": "`'sm'`",
+                "description": "Pin height on the element-size scale: 28, 32, or 36px, with 20, 24, or 28px participant circles. Padding is equal on every side."
+              },
+              {
+                "name": "`threadCount`",
+                "type": "`number`",
+                "default": "`1`",
+                "description": "Total threads the pin stands for. Above one, the pin is grouped and shows the exact total. Invalid values fall back to 1."
+              },
+              {
+                "name": "`unreadCount`",
+                "type": "`number`",
+                "default": "`0`",
+                "description": "Threads with unread activity, capped to `threadCount`. Above zero, an accent dot ends the pin; the number is not shown. Invalid values are ignored."
+              },
+              {
+                "name": "`isHighlighted`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Draws the pin as the current annotation target with a 2px accent outline. Visual only: pass the open state of the area the pin opens."
+              },
+              {
+                "name": "`isDisabled`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Blocks activation. The pin keeps its tab stop and exposes `aria-disabled`; only your focus and blur listeners still run."
+              }
+            ]
+          },
+          {
+            "heading": "CommentUser",
+            "rows": [
+              {
+                "name": "`id`",
+                "description": "`id`",
+                "type": "`string`"
+              },
+              {
+                "name": "`name`",
+                "description": "`name`",
+                "type": "`string`"
+              },
+              {
+                "name": "`src`",
+                "description": "`src`",
+                "type": "`string`"
+              },
+              {
+                "name": "`kind`",
+                "description": "`kind`",
+                "type": "`'person' | 'agent'`"
+              },
+              {
+                "name": "`href`",
+                "description": "`href`",
+                "type": "`string`"
+              }
+            ]
+          }
+        ],
+        "zh": [
+          {
+            "heading": "CommentPin Props",
+            "rows": [
+              {
+                "name": "`label`",
+                "type": "`string`",
+                "default": "-",
+                "description": "必填的无障碍操作名，也是悬停或聚焦时的提示。分组或未读会改变操作含义时，要写进去。"
+              },
+              {
+                "name": "`participants`",
+                "type": "`readonly [CommentUser, ...CommentUser[]]`",
+                "default": "-",
+                "description": "非空的参与者列表，领头的放第一个。单线程图钉显示第一个；分组图钉按不重复的 ID 最多显示三个圆：不超过三人时全部显示，否则显示前两个加一个省略号。图钉读取每个人的 `id`、`name` 和可选的 `src`。"
+              },
+              {
+                "name": "`size`",
+                "type": "`'sm' | 'md' | 'lg'`",
+                "default": "`'sm'`",
+                "description": "按元素尺寸档的图钉高度：28、32、36px，对应 20、24、28px 的头像圆。四边内边距相等。"
+              },
+              {
+                "name": "`threadCount`",
+                "type": "`number`",
+                "default": "`1`",
+                "description": "图钉代表的线程总数。大于 1 时按分组显示，并显示准确的总数。非法值按 1 处理。"
+              },
+              {
+                "name": "`unreadCount`",
+                "type": "`number`",
+                "default": "`0`",
+                "description": "有未读动态的线程数，最多到 `threadCount`。大于 0 时图钉末尾出现一个强调色圆点，不显示数字。非法值会被忽略。"
+              },
+              {
+                "name": "`isHighlighted`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "用 2px 强调色描边把图钉画成当前批注目标。只是视觉状态：传入图钉所打开区域的打开状态。"
+              },
+              {
+                "name": "`isDisabled`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "不能激活。图钉仍占一个 Tab 停靠点，并带上 `aria-disabled`；你的监听只有 focus 和 blur 还会运行。"
+              }
+            ]
+          },
+          {
+            "heading": "CommentUser",
+            "rows": [
+              {
+                "name": "`id`",
+                "description": "`id`",
+                "type": "`string`"
+              },
+              {
+                "name": "`name`",
+                "description": "`name`",
+                "type": "`string`"
+              },
+              {
+                "name": "`src`",
+                "description": "`src`",
+                "type": "`string`"
+              },
+              {
+                "name": "`kind`",
+                "description": "`kind`",
+                "type": "`'person' | 'agent'`"
+              },
+              {
+                "name": "`href`",
+                "description": "`href`",
+                "type": "`string`"
+              }
+            ]
+          }
+        ]
+      },
+      "slots": {
+        "en": [],
+        "zh": []
+      },
+      "events": {
+        "en": [
+          {
+            "heading": "CommentPin Events",
+            "rows": [
+              {
+                "name": "`click`",
+                "payload": "`MouseEvent`",
+                "description": "The pin was activated by a click, Enter, or Space. Open or close the area it annotates here. Not emitted while disabled."
+              }
+            ]
+          }
+        ],
+        "zh": [
+          {
+            "heading": "CommentPin Events",
+            "rows": [
+              {
+                "name": "`click`",
+                "payload": "`MouseEvent`",
+                "description": "图钉被点击、按 Enter 或空格激活。在这里打开或关闭它批注的区域。禁用时不触发。"
+              }
+            ]
+          }
+        ]
+      },
+      "notes": {
+        "en": [
+          {
+            "heading": "Props",
+            "text": "`aria-expanded`, `aria-controls`, and other attributes land on the button."
+          }
+        ],
+        "zh": [
+          {
+            "heading": "属性",
+            "text": "`aria-expanded`、`aria-controls` 等属性落在按钮上。"
+          }
+        ]
+      },
+      "examples": [
+        {
+          "title": {
+            "en": "Host-owned placement",
+            "zh": "宿主负责放置"
+          },
+          "description": {
+            "en": "One grouped pin over an image and one pin in the margin. Clicking a pin highlights it; clicking it again clears the highlight.",
+            "zh": "一个分组图钉叠在图片上，一个图钉在页边。点一下图钉就高亮，再点一下取消高亮。"
+          },
+          "code": "<script setup lang=\"ts\">\nimport type { CommentUser } from '@astryx-vue/core'\nimport { CommentPin } from '@astryx-vue/core'\nimport { ref } from 'vue'\n\nconst PEOPLE = {\n  ada: {\n    id: 'ada',\n    name: 'Ada Lovelace',\n    src: 'https://i.pravatar.cc/80?img=47',\n  },\n  lin: {\n    id: 'lin',\n    name: 'Lin Chen',\n    src: 'https://i.pravatar.cc/80?img=32',\n  },\n  mira: {\n    id: 'mira',\n    name: 'Mira Patel',\n    src: 'https://i.pravatar.cc/80?img=5',\n  },\n} as const satisfies Record<string, CommentUser>\n\nconst selected = ref<'content' | 'margin' | null>('content')\n\nfunction toggle(id: 'content' | 'margin'): void {\n  selected.value = selected.value === id ? null : id\n}\n</script>\n\n<template>\n  <div class=\"comment-pin-canvas\">\n    <img\n      src=\"https://images.unsplash.com/photo-1558655146-d09347e92766?w=1040&h=600&fit=crop&auto=format\"\n      alt=\"Design materials arranged on a desk\"\n    >\n    <div class=\"comment-pin-canvas__over\">\n      <CommentPin\n        label=\"Open 4 grouped annotations over the image\"\n        :participants=\"[PEOPLE.ada, PEOPLE.lin]\"\n        :thread-count=\"4\"\n        :is-highlighted=\"selected === 'content'\"\n        @click=\"toggle('content')\"\n      />\n    </div>\n    <div class=\"comment-pin-canvas__margin\">\n      <div class=\"comment-pin-canvas__margin-marker\">\n        <CommentPin\n          label=\"Open margin annotation from Mira\"\n          :participants=\"[PEOPLE.mira]\"\n          :is-highlighted=\"selected === 'margin'\"\n          @click=\"toggle('margin')\"\n        />\n      </div>\n    </div>\n  </div>\n</template>\n\n<style scoped>\n.comment-pin-canvas {\n  position: relative;\n  width: 100%;\n  max-width: 520px;\n  height: 300px;\n  overflow: hidden;\n  border-radius: var(--astryx-radius-container);\n  background-color: var(--astryx-color-background-surface);\n  box-shadow: var(--astryx-shadow-med);\n}\n\n.comment-pin-canvas img {\n  display: block;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n.comment-pin-canvas__over {\n  position: absolute;\n  inset-inline-start: 38%;\n  inset-block-start: 34%;\n  transform: translateY(-100%);\n}\n\n.comment-pin-canvas__margin {\n  position: absolute;\n  inset-block: 0;\n  inset-inline-end: 0;\n  width: 72px;\n  background-color: var(--astryx-color-background-muted);\n  border-inline-start: 1px solid var(--astryx-color-border);\n}\n\n.comment-pin-canvas__margin-marker {\n  position: absolute;\n  inset-inline-start: 50%;\n  inset-block-start: 66%;\n  transform: translateY(-100%);\n}\n</style>"
+        }
+      ],
+      "anatomy": {
+        "en": [
+          {
+            "name": "Marker surface",
+            "description": "The speech-bubble button with a fixed 2px logical bottom-start corner, 28, 32, or 36px tall by size and padded equally on every side. It owns the highlighted, disabled, hover, press, focus, and grouped looks, but no coordinates and no open state."
+          },
+          {
+            "name": "Representative avatars",
+            "description": "One Avatar for a single thread. A group shows its distinct participants as an AvatarGroup of at most three circles: up to three Avatars, or two plus the overflow circle when more than three people take part. Decorative: the button label names the pin."
+          },
+          {
+            "name": "Overflow indicator",
+            "description": "An ellipsis circle in the third place when a group has more than three distinct participants. It shows no number, so the thread total stays the pin's only number."
+          },
+          {
+            "name": "Group count",
+            "description": "The exact total of threads the pin stands for. Shown when threadCount is above one, before the unread dot. A quantity, not an ordinal identity."
+          },
+          {
+            "name": "Unread dot",
+            "description": "An accent StatusDot at the end of the pin while unreadCount is above zero: after the total, or after the participant on a single pin. It adds no second number."
+          }
+        ],
+        "zh": [
+          {
+            "name": "图钉外壳",
+            "description": "气泡形状的按钮，逻辑上的「下-起始」角固定为 2px 圆角；按尺寸高 28、32 或 36px，四边内边距相等。高亮、禁用、悬停、按下、焦点和分组的样子都由它负责，但不管坐标，也不管打开状态。"
+          },
+          {
+            "name": "代表头像",
+            "description": "单线程显示一个 Avatar。分组用 AvatarGroup 显示不重复的参与者，最多三个圆：三个以内全部显示，超过三人时显示两个加一个省略号圆。只是装饰，图钉的名称来自按钮的 label。"
+          },
+          {
+            "name": "省略号",
+            "description": "分组里不重复的参与者超过三人时，占第三个位置的省略号圆。它不显示数字，所以线程总数是图钉上唯一的数字。"
+          },
+          {
+            "name": "分组总数",
+            "description": "图钉代表的线程的准确总数。threadCount 大于 1 时出现，排在未读点前面。它只表示数量，不是序号。"
+          },
+          {
+            "name": "未读点",
+            "description": "unreadCount 大于 0 时，图钉末尾的强调色 StatusDot：在总数后面，单线程时在头像后面。不会再多出第二个数字。"
+          }
+        ]
+      },
+      "accessibility": {
+        "en": [],
+        "zh": []
+      },
+      "docsUrl": {
+        "en": "https://astryx-vue.pages.dev/en/components/comment-pin",
+        "zh": "https://astryx-vue.pages.dev/components/comment-pin"
+      }
+    },
+    {
       "slug": "card",
       "name": "Card",
       "package": "@astryx-vue/core",
@@ -13549,8 +13899,8 @@
         "zh": "`SelectableCard` 是带选中状态的卡片。键盘焦点落在一个视觉上隐藏的复选框上。单张卡片用 `v-model:is-selected`。几张卡片共用一个值时，传入 `:is-selected`，再处理 `update:isSelected`。"
       },
       "usage": {
-        "en": "`SelectableCard` is a card with a selected state. The keyboard stop is a visually hidden checkbox. Bind the state with `v-model:is-selected`, or pass `:is-selected` and handle `update:isSelected` when several cards share one value.\n\nThe selected card draws an accent border and an inset ring. `elevation` stays in the shadow, and the ring is composed on top of it. `variant` recolors that accent.\n\n```vue\n<script setup lang=\"ts\">\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { ref } from 'vue'\n\nconst selected = ref(new Set(['pro']))\n\nfunction toggle(id: string, isSelected: boolean) {\n  const next = new Set(selected.value)\n  if (isSelected)\n    next.add(id)\n  else\n    next.delete(id)\n  selected.value = next\n}\n</script>\n\n<template>\n  <SelectableCard\n    :is-selected=\"selected.has('pro')\"\n    label=\"Pro\"\n    @update:is-selected=\"(next) => toggle('pro', next)\"\n  >\n    Pro\n  </SelectableCard>\n</template>\n```\n\nUse `SelectableCard` for multi-select choices, such as filter chips, feature add-ons, or option grids where several can be on, and track the selected IDs in a `Set`. Do not use it for a single-select group: each card is a checkbox, so assistive technology announces a multi-select group with one tab stop per card. For one choice among several, use `RadioList`, or `SelectableCardGroup` from `@astryx-vue/lab` when the choices should look like cards: it renders the cards as one radio group.",
-        "zh": "`SelectableCard` 是带选中状态的卡片。键盘焦点落在一个视觉上隐藏的复选框上。单张卡片用 `v-model:is-selected`。几张卡片共用一个值时，传入 `:is-selected`，再处理 `update:isSelected`。\n\n选中后画出强调色边框和一条内描边。`elevation` 仍是阴影，描边叠在阴影上面。`variant` 会换这道强调色。\n\n```vue\n<script setup lang=\"ts\">\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { ref } from 'vue'\n\nconst selected = ref(new Set(['pro']))\n\nfunction toggle(id: string, isSelected: boolean) {\n  const next = new Set(selected.value)\n  if (isSelected)\n    next.add(id)\n  else\n    next.delete(id)\n  selected.value = next\n}\n</script>\n\n<template>\n  <SelectableCard\n    :is-selected=\"selected.has('pro')\"\n    label=\"Pro\"\n    @update:is-selected=\"(next) => toggle('pro', next)\"\n  >\n    Pro\n  </SelectableCard>\n</template>\n```\n\n`SelectableCard` 适合多选：筛选标签、功能附加项、可以同时选几个的选项网格，选中的 ID 用 `Set` 记录。不要拿它做单选组：每张卡片都是一个复选框，辅助技术会把它读成多选组，而且每张卡片各占一个 Tab 停靠点。几个里选一个，用 `RadioList`；想让选项长成卡片，用 `@astryx-vue/lab` 的 `SelectableCardGroup`，它把这些卡片渲染成一个单选组。"
+        "en": "`SelectableCard` is a card with a selected state. The keyboard stop is a visually hidden checkbox. Bind the state with `v-model:is-selected`, or pass `:is-selected` and handle `update:isSelected` when several cards share one value.\n\nThe selected card draws an accent border and an inset ring. `elevation` stays in the shadow, and the ring is composed on top of it. `variant` recolors that accent.\n\n```vue\n<script setup lang=\"ts\">\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { ref } from 'vue'\n\nconst selected = ref(new Set(['pro']))\n\nfunction toggle(id: string, isSelected: boolean) {\n  const next = new Set(selected.value)\n  if (isSelected)\n    next.add(id)\n  else\n    next.delete(id)\n  selected.value = next\n}\n</script>\n\n<template>\n  <SelectableCard\n    :is-selected=\"selected.has('pro')\"\n    label=\"Pro\"\n    @update:is-selected=\"(next) => toggle('pro', next)\"\n  >\n    Pro\n  </SelectableCard>\n</template>\n```\n\nUse `SelectableCard` for multi-select choices, such as filter chips, feature add-ons, or option grids where several can be on, and track the selected IDs in a `Set`. Do not use it for a single-select group: each card is a checkbox, so assistive technology announces a multi-select group with one tab stop per card. For one choice among several, use `RadioList`, or [`SelectableCardGroup`](/en/components/selectable-card-group) when the choices should look like cards: it renders the cards as one radio group.\n\nIn a `SelectableCardGroup`, give each card a `value` instead of `isSelected`. The group selects it, names its input, and disables it when the group is disabled. A card with a `value` outside a group stays unselected and inert. A card that binds `isSelected` stays standalone even inside a group.",
+        "zh": "`SelectableCard` 是带选中状态的卡片。键盘焦点落在一个视觉上隐藏的复选框上。单张卡片用 `v-model:is-selected`。几张卡片共用一个值时，传入 `:is-selected`，再处理 `update:isSelected`。\n\n选中后画出强调色边框和一条内描边。`elevation` 仍是阴影，描边叠在阴影上面。`variant` 会换这道强调色。\n\n```vue\n<script setup lang=\"ts\">\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { ref } from 'vue'\n\nconst selected = ref(new Set(['pro']))\n\nfunction toggle(id: string, isSelected: boolean) {\n  const next = new Set(selected.value)\n  if (isSelected)\n    next.add(id)\n  else\n    next.delete(id)\n  selected.value = next\n}\n</script>\n\n<template>\n  <SelectableCard\n    :is-selected=\"selected.has('pro')\"\n    label=\"Pro\"\n    @update:is-selected=\"(next) => toggle('pro', next)\"\n  >\n    Pro\n  </SelectableCard>\n</template>\n```\n\n`SelectableCard` 适合多选：筛选标签、功能附加项、可以同时选几个的选项网格，选中的 ID 用 `Set` 记录。不要拿它做单选组：每张卡片都是一个复选框，辅助技术会把它读成多选组，而且每张卡片各占一个 Tab 停靠点。几个里选一个，用 `RadioList`；想让选项长成卡片，用 [`SelectableCardGroup`](/components/selectable-card-group)，它把这些卡片渲染成一个单选组。\n\n放进 `SelectableCardGroup` 的卡片，传 `value`，不传 `isSelected`。由组来决定它选没选中、给它的输入框起名，组禁用时它也跟着禁用。带 `value` 的卡片放在组外面，会一直不选中、也点不动。绑了 `isSelected` 的卡片，就算放在组里也还是独立的。"
       },
       "practices": {
         "en": [],
@@ -13571,13 +13921,19 @@
                 "name": "`isSelected`",
                 "type": "`boolean`",
                 "default": "-",
-                "description": "Whether the card is selected. Bind with `v-model:isSelected`."
+                "description": "Whether the card is selected. Bind with `v-model:isSelected`. Leave it out on a card with a `value`."
+              },
+              {
+                "name": "`value`",
+                "type": "`string`",
+                "default": "-",
+                "description": "The value this card stands for in the `SelectableCardGroup` around it. Without `isSelected`, the card is a member of that group: the group gives it its selection, its input, and its disabled default."
               },
               {
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "The card ignores activation."
+                "description": "The card ignores activation. A disabled group disables every member card; an enabled group does not enable a card that disables itself."
               },
               {
                 "name": "`variant`",
@@ -13632,13 +13988,19 @@
                 "name": "`isSelected`",
                 "type": "`boolean`",
                 "default": "-",
-                "description": "是否选中。用 `v-model:isSelected` 绑定。"
+                "description": "是否选中。用 `v-model:isSelected` 绑定。带 `value` 的卡片不要传它。"
+              },
+              {
+                "name": "`value`",
+                "type": "`string`",
+                "default": "-",
+                "description": "这张卡片在外层 `SelectableCardGroup` 的值里代表什么。不传 `isSelected` 时，卡片就是这个组的成员：选没选中、输入框和默认的禁用状态都由组给。"
               },
               {
                 "name": "`isDisabled`",
                 "type": "`boolean`",
                 "default": "`false`",
-                "description": "卡片不再响应激活。"
+                "description": "卡片不再响应激活。组禁用时，组里每张卡片都禁用；组没禁用，也不会把自己禁用的卡片重新打开。"
               },
               {
                 "name": "`variant`",
@@ -13692,7 +14054,7 @@
               {
                 "name": "`update:isSelected`",
                 "payload": "`boolean`",
-                "description": "The next selected state."
+                "description": "The next selected state of a standalone card. A member card reports through its group."
               },
               {
                 "name": "`change`",
@@ -13709,7 +14071,7 @@
               {
                 "name": "`update:isSelected`",
                 "payload": "`boolean`",
-                "description": "下一次的选中状态。"
+                "description": "独立卡片下一次的选中状态。组里的成员卡片通过组来报告。"
               },
               {
                 "name": "`change`",
@@ -13724,13 +14086,13 @@
         "en": [
           {
             "heading": "Slots",
-            "text": "The default slot is the card body. Nested buttons and links keep their own activation."
+            "text": "The default slot is the card body. Nested buttons and links keep their own activation. Clicking a read-only control inside the card, or pressing Space on it, does not select the card."
           }
         ],
         "zh": [
           {
             "heading": "插槽",
-            "text": "默认插槽是卡片内容。里面的按钮和链接仍走自己的点击。"
+            "text": "默认插槽是卡片内容。里面的按钮和链接仍走自己的点击。点卡片里的只读控件、或在它上面按空格，不会选中卡片。"
           }
         ]
       },
@@ -14570,7 +14932,7 @@
           },
           {
             "heading": "Numeric sizes",
-            "text": "A numeric `size` must be one of the pixel values the `AvatarSize` type lists:\n\n`16 | 20 | 24 | 32 | 36 | 40 | 48 | 60 | 64 | 72 | 96 | 128 | 144 | 180`\n\nAny other number is a type error."
+            "text": "A numeric `size` must be one of the pixel values the `AvatarSize` type lists:\n\n`16 | 20 | 24 | 28 | 32 | 36 | 40 | 48 | 60 | 64 | 72 | 96 | 128 | 144 | 180`\n\nAny other number is a type error."
           },
           {
             "heading": "Native attributes",
@@ -14584,7 +14946,7 @@
           },
           {
             "heading": "像素尺寸",
-            "text": "数字形式的 `size` 只能取 `AvatarSize` 类型列出的这些像素值：\n\n`16 | 20 | 24 | 32 | 36 | 40 | 48 | 60 | 64 | 72 | 96 | 128 | 144 | 180`\n\n传入列表外的数字会报类型错误。"
+            "text": "数字形式的 `size` 只能取 `AvatarSize` 类型列出的这些像素值：\n\n`16 | 20 | 24 | 28 | 32 | 36 | 40 | 48 | 60 | 64 | 72 | 96 | 128 | 144 | 180`\n\n传入列表外的数字会报类型错误。"
           },
           {
             "heading": "原生属性",
@@ -42775,6 +43137,865 @@
       "docsUrl": {
         "en": "https://astryx-vue.pages.dev/en/components/rich-text-editor",
         "zh": "https://astryx-vue.pages.dev/components/rich-text-editor"
+      }
+    },
+    {
+      "slug": "selectable-card-group",
+      "name": "SelectableCardGroup",
+      "package": "@astryx-vue/core",
+      "kind": "component",
+      "title": {
+        "en": "Selectable Card Group",
+        "zh": "可选卡片组"
+      },
+      "group": "Form Controls",
+      "groupTitle": {
+        "en": "Form Controls",
+        "zh": "表单控件"
+      },
+      "importPath": "@astryx-vue/core/SelectableCardGroup",
+      "exportName": "SelectableCardGroup",
+      "summary": {
+        "en": "`SelectableCardGroup` is a set of selectable cards that speaks like the choice it makes. One choice, the default, is a radio group: the cards are native radios that share a name, the set is one tab stop, the arrow keys move and select, and a screen reader says “2 of 3”. With `type=\"multiple\"`, the cards are a named group of checkboxes.",
+        "zh": "`SelectableCardGroup` 是一组可选卡片，读出来的语义和它做的选择一致。默认是单选：卡片是共用一个 name 的原生单选框，整组只占一个 Tab 停靠点，方向键移动并选中，读屏会说「第 2 项，共 3 项」。`type=\"multiple\"` 时，卡片是一个带名称的复选框组。"
+      },
+      "usage": {
+        "en": "`SelectableCardGroup` is a set of selectable cards that speaks like the choice it makes. One choice, the default, is a radio group: the cards are native radios that share a name, the set is one tab stop, the arrow keys move and select, and a screen reader says “2 of 3”. With `type=\"multiple\"`, the cards are a named group of checkboxes.\n\nEach card is a `SelectableCard` with a `value`. The group gives it its input, its name, and its selection. A card in a single-choice group only selects; choosing the chosen card again changes nothing.\n\n```vue\n<script setup lang=\"ts\">\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { SelectableCardGroup } from '@astryx-vue/core/SelectableCardGroup'\nimport { ref } from 'vue'\n\nconst plan = ref<string | null>('pro')\n</script>\n\n<template>\n  <SelectableCardGroup v-model=\"plan\" label=\"Plan\">\n    <SelectableCard value=\"basic\" label=\"Basic\">\n      Basic\n    </SelectableCard>\n    <SelectableCard value=\"pro\" label=\"Pro\">\n      Pro\n    </SelectableCard>\n  </SelectableCardGroup>\n</template>\n```\n\nThe group is built on `Field`. `containerClass` and `containerStyle` style the field box around the label, description, and cards; `controlClass` and `controlStyle` style the group element that lays out the cards.",
+        "zh": "`SelectableCardGroup` 是一组可选卡片，读出来的语义和它做的选择一致。默认是单选：卡片是共用一个 name 的原生单选框，整组只占一个 Tab 停靠点，方向键移动并选中，读屏会说「第 2 项，共 3 项」。`type=\"multiple\"` 时，卡片是一个带名称的复选框组。\n\n每张卡片都是带 `value` 的 `SelectableCard`。它的输入框、name 和选中状态都由组提供。单选组里的卡片只会选中；再点一次已经选中的卡片，什么也不变。\n\n```vue\n<script setup lang=\"ts\">\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { SelectableCardGroup } from '@astryx-vue/core/SelectableCardGroup'\nimport { ref } from 'vue'\n\nconst plan = ref<string | null>('pro')\n</script>\n\n<template>\n  <SelectableCardGroup v-model=\"plan\" label=\"套餐\">\n    <SelectableCard value=\"basic\" label=\"基础版\">\n      基础版\n    </SelectableCard>\n    <SelectableCard value=\"pro\" label=\"专业版\">\n      专业版\n    </SelectableCard>\n  </SelectableCardGroup>\n</template>\n```\n\n组是用 `Field` 搭出来的。`containerClass` 和 `containerStyle` 作用在包住标签、说明和卡片的字段外壳上；`controlClass` 和 `controlStyle` 作用在排列卡片的组元素上。"
+      },
+      "practices": {
+        "en": [
+          {
+            "guidance": "Recommended",
+            "text": "Give every card a `label` that names its option; screen readers speak it as the radio or checkbox name."
+          },
+          {
+            "guidance": "Recommended",
+            "text": "Start a single choice with a value when there is a sensible default, so the tab stop lands on it."
+          },
+          {
+            "guidance": "Avoid",
+            "text": "Putting buttons or links inside the cards. The whole card is the radio or checkbox target."
+          },
+          {
+            "guidance": "Avoid",
+            "text": "Using it for navigation or actions. Use `ClickableCard` for those."
+          }
+        ],
+        "zh": [
+          {
+            "guidance": "推荐",
+            "text": "给每张卡片一个说明选项的 `label`，读屏会把它当作单选框或复选框的名称读出来。"
+          },
+          {
+            "guidance": "推荐",
+            "text": "单选有合理的默认值时，就从这个值开始，Tab 停靠点会落在它上面。"
+          },
+          {
+            "guidance": "避免",
+            "text": "在卡片里放按钮或链接。整张卡片就是单选框或复选框的点击目标。"
+          },
+          {
+            "guidance": "避免",
+            "text": "拿它做导航或操作。这些场景用 `ClickableCard`。"
+          }
+        ]
+      },
+      "props": {
+        "en": [
+          {
+            "heading": "SelectableCardGroup Props",
+            "rows": [
+              {
+                "name": "`label`",
+                "type": "`string`",
+                "default": "-",
+                "description": "The group's visible label and accessible name."
+              },
+              {
+                "name": "`modelValue`",
+                "type": "`string | null | readonly string[]`",
+                "default": "-",
+                "description": "The chosen value, `null` while none is chosen, or with `type=\"multiple\"` the chosen values. Bind with `v-model`."
+              },
+              {
+                "name": "`type`",
+                "type": "`'single' | 'multiple'`",
+                "default": "`'single'`",
+                "description": "`single` is a radio group with one value; `multiple` is a group of checkboxes with any number of values."
+              },
+              {
+                "name": "`isLabelHidden`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Hides the label visually; it still names the group."
+              },
+              {
+                "name": "`description`",
+                "type": "`string`",
+                "default": "-",
+                "description": "Helper text under the label, linked to the group."
+              },
+              {
+                "name": "`htmlName`",
+                "type": "`string`",
+                "default": "Generated",
+                "description": "The name the group's value is submitted under with a form."
+              },
+              {
+                "name": "`isDisabled`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Disables every card. They stay focusable and announce as disabled."
+              },
+              {
+                "name": "`orientation`",
+                "type": "`'horizontal' | 'vertical'`",
+                "default": "`'horizontal'`",
+                "description": "`horizontal` wraps the cards in rows; `vertical` stacks them."
+              },
+              {
+                "name": "`containerClass` / `containerStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "Class and style for the field box around the label, description, and cards. `class` and `style` land there too."
+              },
+              {
+                "name": "`controlClass` / `controlStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "Class and style for the group element (`role=\"radiogroup\"` or `role=\"group\"`) that lays out the cards. Never a card or its input."
+              }
+            ]
+          }
+        ],
+        "zh": [
+          {
+            "heading": "SelectableCardGroup Props",
+            "rows": [
+              {
+                "name": "`label`",
+                "type": "`string`",
+                "default": "-",
+                "description": "组的可见标签，也是它的无障碍名称。"
+              },
+              {
+                "name": "`modelValue`",
+                "type": "`string | null | readonly string[]`",
+                "default": "-",
+                "description": "选中的值，没选时为 `null`；`type=\"multiple\"` 时是选中值的列表。用 `v-model` 绑定。"
+              },
+              {
+                "name": "`type`",
+                "type": "`'single' | 'multiple'`",
+                "default": "`'single'`",
+                "description": "`single` 是单选组，只有一个值；`multiple` 是复选框组，可以有任意多个值。"
+              },
+              {
+                "name": "`isLabelHidden`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "视觉上藏起标签；它仍然给组命名。"
+              },
+              {
+                "name": "`description`",
+                "type": "`string`",
+                "default": "-",
+                "description": "标签下方的辅助文字，会关联到组上。"
+              },
+              {
+                "name": "`htmlName`",
+                "type": "`string`",
+                "default": "自动生成",
+                "description": "随表单提交时，组的值用的名称。"
+              },
+              {
+                "name": "`isDisabled`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "禁用所有卡片。它们仍可聚焦，并读出禁用状态。"
+              },
+              {
+                "name": "`orientation`",
+                "type": "`'horizontal' | 'vertical'`",
+                "default": "`'horizontal'`",
+                "description": "`horizontal` 让卡片按行排、放不下就换行；`vertical` 纵向堆叠。"
+              },
+              {
+                "name": "`containerClass` / `containerStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "包住标签、说明和卡片的字段外壳的类名和样式。`class` 和 `style` 也落在这里。"
+              },
+              {
+                "name": "`controlClass` / `controlStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "排列卡片的组元素（`role=\"radiogroup\"` 或 `role=\"group\"`）的类名和样式。不会落到卡片或它的输入框上。"
+              }
+            ]
+          }
+        ]
+      },
+      "slots": {
+        "en": [],
+        "zh": []
+      },
+      "events": {
+        "en": [
+          {
+            "heading": "SelectableCardGroup Events",
+            "rows": [
+              {
+                "name": "`update:modelValue`",
+                "payload": "`string | string[]`",
+                "description": "The chosen value, or with `type=\"multiple\"` the new list of values, newest last."
+              },
+              {
+                "name": "`change`",
+                "payload": "`string | string[]`",
+                "description": "Emitted with `update:modelValue`."
+              }
+            ]
+          }
+        ],
+        "zh": [
+          {
+            "heading": "SelectableCardGroup Events",
+            "rows": [
+              {
+                "name": "`update:modelValue`",
+                "payload": "`string | string[]`",
+                "description": "选中的值；`type=\"multiple\"` 时是新的值列表，最新选的排在最后。"
+              },
+              {
+                "name": "`change`",
+                "payload": "`string | string[]`",
+                "description": "和 `update:modelValue` 一起发出。"
+              }
+            ]
+          }
+        ]
+      },
+      "notes": {
+        "en": [
+          {
+            "heading": "Props",
+            "text": "Other attributes, including `aria-labelledby` and `aria-describedby` (added beside the label and description), land on the group element."
+          },
+          {
+            "heading": "Slots",
+            "text": "The default slot holds the cards: `SelectableCard`s, each with a `value` in place of `isSelected`."
+          }
+        ],
+        "zh": [
+          {
+            "heading": "属性",
+            "text": "其他属性，包括 `aria-labelledby` 和 `aria-describedby`（会和标签、说明并列），都落在组元素上。"
+          },
+          {
+            "heading": "插槽",
+            "text": "默认插槽放卡片：带 `value`、不传 `isSelected` 的 `SelectableCard`。"
+          }
+        ]
+      },
+      "examples": [
+        {
+          "title": {
+            "en": "Shipping speed",
+            "zh": "配送速度"
+          },
+          "description": {
+            "en": "Three shipping speeds stacked vertically. Each card names the speed, its delivery time, and its price.",
+            "zh": "三种配送速度纵向排列，每张卡片写着速度、送达时间和价格。"
+          },
+          "code": "<script setup lang=\"ts\">\nimport { HStack, SelectableCard, SelectableCardGroup, StackItem, Text, VStack } from '@astryx-vue/core'\nimport { ref } from 'vue'\n\nconst SPEEDS = [\n  { value: 'standard', name: 'Standard', detail: 'Arrives in 5 to 7 business days', price: 'Free' },\n  { value: 'express', name: 'Express', detail: 'Arrives in 2 to 3 business days', price: '$8' },\n  { value: 'overnight', name: 'Overnight', detail: 'Arrives the next business day', price: '$24' },\n]\n\nconst speed = ref<string | null>('standard')\n</script>\n\n<template>\n  <SelectableCardGroup v-model=\"speed\" label=\"Shipping speed\" orientation=\"vertical\">\n    <SelectableCard v-for=\"item in SPEEDS\" :key=\"item.value\" :value=\"item.value\" :label=\"item.name\" :max-width=\"420\">\n      <HStack align=\"center\" :gap=\"3\">\n        <StackItem size=\"fill\">\n          <VStack :gap=\"1\">\n            <Text type=\"body\" weight=\"bold\">\n              {{ item.name }}\n            </Text>\n            <Text type=\"supporting\" color=\"secondary\">\n              {{ item.detail }}\n            </Text>\n          </VStack>\n        </StackItem>\n        <Text type=\"body\">\n          {{ item.price }}\n        </Text>\n      </HStack>\n    </SelectableCard>\n  </SelectableCardGroup>\n</template>"
+        }
+      ],
+      "anatomy": {
+        "en": [],
+        "zh": []
+      },
+      "accessibility": {
+        "en": [],
+        "zh": []
+      },
+      "docsUrl": {
+        "en": "https://astryx-vue.pages.dev/en/components/selectable-card-group",
+        "zh": "https://astryx-vue.pages.dev/components/selectable-card-group"
+      }
+    },
+    {
+      "slug": "transfer-list",
+      "name": "TransferList",
+      "package": "@astryx-vue/core",
+      "kind": "component",
+      "title": {
+        "en": "Transfer List",
+        "zh": "穿梭列表"
+      },
+      "group": "Form Controls",
+      "groupTitle": {
+        "en": "Form Controls",
+        "zh": "表单控件"
+      },
+      "importPath": "@astryx-vue/core/TransferList",
+      "exportName": "TransferList",
+      "summary": {
+        "en": "`TransferList` moves options between an available panel and a selected panel, with search, grouping, and reordering. Selected options reorder on the same engine as `List`: drag the handle at the row end with a mouse, press and hold then drag on touch, or click the handle to enter reorder mode and move with the arrow keys. Reordering pauses while searching.",
+        "zh": "`TransferList` 在「可选」和「已选」两个面板之间移动选项，支持搜索、分组和重排。已选项的重排和 `List` 用同一套引擎：行尾的手柄可以用鼠标拖，触屏上按住再拖，也可以点一下手柄进入重排模式，再用方向键挪。搜索时暂停重排。"
+      },
+      "usage": {
+        "en": "`TransferList` moves options between an available panel and a selected panel, with search, grouping, and reordering. Selected options reorder on the same engine as `List`: drag the handle at the row end with a mouse, press and hold then drag on touch, or click the handle to enter reorder mode and move with the arrow keys. Reordering pauses while searching.\n\n`TransferListSelector` puts a `TransferList` in a selector field's popover. Changes commit immediately by default. With `commit-behavior=\"staged\"`, changes go to a draft first, and the footer's Apply commits them; Cancel, Escape, or closing the popover discards the draft.\n\n```vue\n<script setup lang=\"ts\">\nimport type { TransferListOption } from '@astryx-vue/core/TransferList'\nimport { TransferList } from '@astryx-vue/core/TransferList'\nimport { ref } from 'vue'\n\nconst columns = ref(['name'])\nconst options: readonly TransferListOption[] = [\n  { value: 'name', label: 'Name' },\n  { value: 'owner', label: 'Owner' },\n  { value: 'status', label: 'Status' },\n]\n</script>\n\n<template>\n  <TransferList\n    v-model=\"columns\"\n    :options=\"options\"\n    label=\"Visible columns\"\n  />\n</template>\n```\n\nThe list follows your `v-model`. It announces a transfer once your value shows it, and says nothing while you have not taken the new value. When a transfer removes the button that had focus, focus moves to the button in the same place in that panel, then to the search field, then to the panel. Options without a `group` sit under “Other”, before the named groups.\n\nEach panel is between `12rem` and `20rem` tall. Set `--astryx-transfer-list-panel-min-block-size` and `--astryx-transfer-list-panel-max-block-size` on the list to change that.",
+        "zh": "`TransferList` 在「可选」和「已选」两个面板之间移动选项，支持搜索、分组和重排。已选项的重排和 `List` 用同一套引擎：行尾的手柄可以用鼠标拖，触屏上按住再拖，也可以点一下手柄进入重排模式，再用方向键挪。搜索时暂停重排。\n\n`TransferListSelector` 把一个 `TransferList` 放进选择器字段的弹层里。默认每次改动立刻提交。`commit-behavior=\"staged\"` 时，改动先记在草稿里，按底部的 Apply 才提交；按 Cancel、Escape 或关掉弹层，草稿就作废。\n\n```vue\n<script setup lang=\"ts\">\nimport type { TransferListOption } from '@astryx-vue/core/TransferList'\nimport { TransferList } from '@astryx-vue/core/TransferList'\nimport { ref } from 'vue'\n\nconst columns = ref(['name'])\nconst options: readonly TransferListOption[] = [\n  { value: 'name', label: '名称' },\n  { value: 'owner', label: '负责人' },\n  { value: 'status', label: '状态' },\n]\n</script>\n\n<template>\n  <TransferList\n    v-model=\"columns\"\n    :options=\"options\"\n    label=\"显示的列\"\n  />\n</template>\n```\n\n列表跟着你的 `v-model` 走：你的值里体现出这次转移，它才播报；你没接收新值，它就不出声。一次转移拿走了带焦点的按钮时，焦点移到同一栏同一位置的按钮；没有就移到搜索框，再没有就移到面板本身。没有 `group` 的选项归在「Other」下，排在具名分组前面。\n\n每个面板高 `12rem` 到 `20rem`。要改的话，在列表上设置 `--astryx-transfer-list-panel-min-block-size` 和 `--astryx-transfer-list-panel-max-block-size`。"
+      },
+      "practices": {
+        "en": [
+          {
+            "guidance": "Recommended",
+            "text": "Use it to pick and order a handful of options, such as the visible columns of a table."
+          },
+          {
+            "guidance": "Recommended",
+            "text": "Use `commit-behavior=\"staged\"` when each commit is expensive, such as a saved view that reloads data."
+          },
+          {
+            "guidance": "Avoid",
+            "text": "Using it for a plain multi-select without order. Use `MultiSelector` or `CheckboxList`."
+          }
+        ],
+        "zh": [
+          {
+            "guidance": "推荐",
+            "text": "用来挑选并排列少量选项，比如表格要显示哪些列。"
+          },
+          {
+            "guidance": "推荐",
+            "text": "每次提交代价大时（比如保存视图会重新加载数据），用 `commit-behavior=\"staged\"`。"
+          },
+          {
+            "guidance": "避免",
+            "text": "拿它做不讲顺序的普通多选。那种场景用 `MultiSelector` 或 `CheckboxList`。"
+          }
+        ]
+      },
+      "props": {
+        "en": [
+          {
+            "heading": "TransferList Props",
+            "rows": [
+              {
+                "name": "`label`",
+                "type": "`string`",
+                "default": "-",
+                "description": "Accessible name of the list. Your own `aria-labelledby` is added beside it."
+              },
+              {
+                "name": "`options`",
+                "type": "`readonly TransferListOption<T>[]`",
+                "default": "-",
+                "description": "Every option, each with a unique `value`."
+              },
+              {
+                "name": "`modelValue`",
+                "type": "`readonly T[]`",
+                "default": "`[]`",
+                "description": "Selected values in order. Bind with `v-model`."
+              },
+              {
+                "name": "`selectedLabel` / `availableLabel`",
+                "type": "`string`",
+                "default": "Built-in text",
+                "description": "Panel headings."
+              },
+              {
+                "name": "`description`",
+                "type": "`string`",
+                "default": "-",
+                "description": "Supporting text below the label. An empty string links nothing."
+              },
+              {
+                "name": "`isLabelHidden`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Hides the label visually."
+              },
+              {
+                "name": "`isDisabled`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Disables every transfer, reorder, Clear, Add all, and search control. Row controls and the search field stay focusable."
+              },
+              {
+                "name": "`hasSearch`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Shows one search field for both panels."
+              },
+              {
+                "name": "`searchLabel` / `searchPlaceholder`",
+                "type": "`string`",
+                "default": "Built-in text",
+                "description": "Search field name and placeholder."
+              },
+              {
+                "name": "`reorderable`",
+                "type": "`Reorderable<T>`",
+                "default": "-",
+                "description": "Takes over selected-option reordering: an object from `useReorderable` or `createReorderable` gets each move through its `onReorder`, and its `isReorderable` decides which values move. Its `handle` option places the handles. When passed, `isReorderable` is ignored."
+              },
+              {
+                "name": "`isReorderable`",
+                "type": "`boolean`",
+                "default": "`true`",
+                "description": "Without `reorderable`, whether the built-in reordering runs, committing through `v-model`."
+              },
+              {
+                "name": "`hasSelectAll` / `hasClear`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Shows Add all and Clear. Clear stays unavailable while no selected value has an option."
+              },
+              {
+                "name": "`selectedEmptyText` / `availableEmptyText`",
+                "type": "`string`",
+                "default": "Built-in text",
+                "description": "Empty-panel text."
+              },
+              {
+                "name": "`emptySearchText`",
+                "type": "`string`",
+                "default": "Built-in text",
+                "description": "Shown, and announced, in a panel while the search matches none of its options. For a link or an action, use the `#emptySearch` slot."
+              }
+            ]
+          },
+          {
+            "heading": "TransferListSelector Props",
+            "rows": [
+              {
+                "name": "`commitBehavior`",
+                "type": "`'immediate' | 'staged'`",
+                "default": "`'immediate'`",
+                "description": "`immediate` commits every change. `staged` keeps a draft and adds an Apply and Cancel footer; Cancel, Escape, or closing discards the draft."
+              },
+              {
+                "name": "`changeAction`",
+                "type": "`(value: T[]) => void | Promise<void>`",
+                "default": "-",
+                "description": "Runs after each commit. While its promise is pending, the trigger shows a spinner and the list takes no transfers."
+              },
+              {
+                "name": "`applyLabel` / `cancelLabel`",
+                "type": "`string`",
+                "default": "Built-in text",
+                "description": "Footer button text with `staged`."
+              },
+              {
+                "name": "`triggerLabel`",
+                "type": "`string`",
+                "default": "Selected count",
+                "description": "Text in the trigger."
+              },
+              {
+                "name": "`width`",
+                "type": "`number | string`",
+                "default": "`min(41rem, calc(100vw - 32px))`",
+                "description": "Width of the field and its popover. Numbers are pixels."
+              },
+              {
+                "name": "`placement`",
+                "type": "`PopoverPlacement`",
+                "default": "-",
+                "description": "Where the popover opens."
+              },
+              {
+                "name": "`size`",
+                "type": "`'sm' | 'md' | 'lg'`",
+                "default": "-",
+                "description": "Trigger size."
+              },
+              {
+                "name": "`isOptional` / `isRequired`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Field markers."
+              },
+              {
+                "name": "`isLoading`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Shows the field as loading."
+              },
+              {
+                "name": "`labelTooltip`",
+                "type": "`string`",
+                "default": "-",
+                "description": "Tooltip beside the label."
+              },
+              {
+                "name": "`status` / `statusVariant`",
+                "type": "`FieldStatusInput` / `'attached' | 'detached' | 'tooltip'`",
+                "default": "-",
+                "description": "Validation status and how it shows."
+              },
+              {
+                "name": "`containerClass` / `containerStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "Class and style for the field box."
+              },
+              {
+                "name": "`controlClass` / `controlStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "Class and style for the trigger box."
+              }
+            ]
+          }
+        ],
+        "zh": [
+          {
+            "heading": "TransferList Props",
+            "rows": [
+              {
+                "name": "`label`",
+                "type": "`string`",
+                "default": "-",
+                "description": "列表的无障碍名称。你自己传的 `aria-labelledby` 会和它并列。"
+              },
+              {
+                "name": "`options`",
+                "type": "`readonly TransferListOption<T>[]`",
+                "default": "-",
+                "description": "全部选项，`value` 不能重复。"
+              },
+              {
+                "name": "`modelValue`",
+                "type": "`readonly T[]`",
+                "default": "`[]`",
+                "description": "已选的值和它们的顺序。用 `v-model` 绑定。"
+              },
+              {
+                "name": "`selectedLabel` / `availableLabel`",
+                "type": "`string`",
+                "default": "内置文案",
+                "description": "两个面板的标题。"
+              },
+              {
+                "name": "`description`",
+                "type": "`string`",
+                "default": "-",
+                "description": "标签下方的说明。空字符串不会关联任何说明。"
+              },
+              {
+                "name": "`isLabelHidden`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "视觉上藏起标签。"
+              },
+              {
+                "name": "`isDisabled`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "禁用所有转移、重排、清空、全部添加和搜索。行上的按钮和搜索框仍可聚焦。"
+              },
+              {
+                "name": "`hasSearch`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "显示两栏共用的搜索框。"
+              },
+              {
+                "name": "`searchLabel` / `searchPlaceholder`",
+                "type": "`string`",
+                "default": "内置文案",
+                "description": "搜索框的名称和占位文字。"
+              },
+              {
+                "name": "`reorderable`",
+                "type": "`Reorderable<T>`",
+                "default": "-",
+                "description": "自己接管已选项的重排：传 `useReorderable` 或 `createReorderable` 做的对象，每次挪动交给它的 `onReorder`，它的 `isReorderable` 决定哪些值能挪，它的 `handle` 选项决定手柄怎么摆。传了就不看 `isReorderable`。"
+              },
+              {
+                "name": "`isReorderable`",
+                "type": "`boolean`",
+                "default": "`true`",
+                "description": "没传 `reorderable` 时，是否用内置重排，挪动走 `v-model` 提交。"
+              },
+              {
+                "name": "`hasSelectAll` / `hasClear`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "显示「全部添加」和「清空」。已选的值都没有对应选项时，「清空」不可用。"
+              },
+              {
+                "name": "`selectedEmptyText` / `availableEmptyText`",
+                "type": "`string`",
+                "default": "内置文案",
+                "description": "面板为空时的文案。"
+              },
+              {
+                "name": "`emptySearchText`",
+                "type": "`string`",
+                "default": "内置文案",
+                "description": "搜索在某一栏里一个都没匹配到时显示并播报的文案。要放链接或按钮，改用 `#emptySearch` 插槽。"
+              }
+            ]
+          },
+          {
+            "heading": "TransferListSelector Props",
+            "rows": [
+              {
+                "name": "`commitBehavior`",
+                "type": "`'immediate' | 'staged'`",
+                "default": "`'immediate'`",
+                "description": "`immediate` 每次改动立刻提交。`staged` 先改草稿，并在底部加上 Apply 和 Cancel；按 Cancel、Escape 或关掉弹层，草稿作废。"
+              },
+              {
+                "name": "`changeAction`",
+                "type": "`(value: T[]) => void | Promise<void>`",
+                "default": "-",
+                "description": "每次提交之后运行。返回的 Promise 没落定之前，触发器转圈，列表也不再接收转移。"
+              },
+              {
+                "name": "`applyLabel` / `cancelLabel`",
+                "type": "`string`",
+                "default": "内置文案",
+                "description": "`staged` 时底部按钮的文字。"
+              },
+              {
+                "name": "`triggerLabel`",
+                "type": "`string`",
+                "default": "已选数量",
+                "description": "触发器里的文字。"
+              },
+              {
+                "name": "`width`",
+                "type": "`number | string`",
+                "default": "`min(41rem, calc(100vw - 32px))`",
+                "description": "字段和弹层的宽度。数字按像素。"
+              },
+              {
+                "name": "`placement`",
+                "type": "`PopoverPlacement`",
+                "default": "-",
+                "description": "弹层在哪一侧打开。"
+              },
+              {
+                "name": "`size`",
+                "type": "`'sm' | 'md' | 'lg'`",
+                "default": "-",
+                "description": "触发器尺寸。"
+              },
+              {
+                "name": "`isOptional` / `isRequired`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "字段的可选、必填标记。"
+              },
+              {
+                "name": "`isLoading`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "字段显示为加载中。"
+              },
+              {
+                "name": "`labelTooltip`",
+                "type": "`string`",
+                "default": "-",
+                "description": "标签旁边的提示。"
+              },
+              {
+                "name": "`status` / `statusVariant`",
+                "type": "`FieldStatusInput` / `'attached' | 'detached' | 'tooltip'`",
+                "default": "-",
+                "description": "校验状态，以及它怎么显示。"
+              },
+              {
+                "name": "`containerClass` / `containerStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "字段外壳的类名和样式。"
+              },
+              {
+                "name": "`controlClass` / `controlStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "触发框的类名和样式。"
+              }
+            ]
+          }
+        ]
+      },
+      "slots": {
+        "en": [
+          {
+            "heading": "TransferList Slots",
+            "rows": [
+              {
+                "name": "`option`",
+                "description": "`{ option }`"
+              },
+              {
+                "name": "`emptySearch`",
+                "description": "-"
+              }
+            ]
+          }
+        ],
+        "zh": [
+          {
+            "heading": "TransferList Slots",
+            "rows": [
+              {
+                "name": "`option`",
+                "payload": "`{ option }`",
+                "description": "一行的内容。"
+              },
+              {
+                "name": "`emptySearch`",
+                "payload": "-",
+                "description": "搜索什么都没匹配到时，面板里显示的内容。"
+              }
+            ]
+          }
+        ]
+      },
+      "events": {
+        "en": [
+          {
+            "heading": "TransferList Events",
+            "rows": [
+              {
+                "name": "`update:modelValue`",
+                "payload": "`T[]`",
+                "description": "The next selected values, always a new array."
+              },
+              {
+                "name": "`change`",
+                "payload": "`T[]`",
+                "description": "Emitted with `update:modelValue`."
+              }
+            ]
+          },
+          {
+            "heading": "TransferListSelector Events",
+            "rows": [
+              {
+                "name": "`update:modelValue`",
+                "payload": "`T[]`",
+                "description": "The committed values, always a new array."
+              },
+              {
+                "name": "`change`",
+                "payload": "`T[]`",
+                "description": "Emitted with `update:modelValue`."
+              },
+              {
+                "name": "`openChange`",
+                "payload": "`boolean`",
+                "description": "The popover opened or closed."
+              }
+            ]
+          }
+        ],
+        "zh": [
+          {
+            "heading": "TransferList Events",
+            "rows": [
+              {
+                "name": "`update:modelValue`",
+                "payload": "`T[]`",
+                "description": "下一次的已选值，每次都是一份新数组。"
+              },
+              {
+                "name": "`change`",
+                "payload": "`T[]`",
+                "description": "和 `update:modelValue` 一起发出。"
+              }
+            ]
+          },
+          {
+            "heading": "TransferListSelector Events",
+            "rows": [
+              {
+                "name": "`update:modelValue`",
+                "payload": "`T[]`",
+                "description": "提交的值，每次都是一份新数组。"
+              },
+              {
+                "name": "`change`",
+                "payload": "`T[]`",
+                "description": "和 `update:modelValue` 一起发出。"
+              },
+              {
+                "name": "`openChange`",
+                "payload": "`boolean`",
+                "description": "弹层打开或关闭。"
+              }
+            ]
+          }
+        ]
+      },
+      "notes": {
+        "en": [
+          {
+            "heading": "TransferList Props",
+            "text": "`TransferListOption` takes `value`, `label`, and optional `group`, `description`, `isTransferDisabled`, `isReorderDisabled`, and `disabledMessage`. An `isReorderDisabled` option has no handle and stays in place."
+          },
+          {
+            "heading": "TransferListSelector Props",
+            "text": "It takes the `TransferList` props above, with `label`, `description`, and `isLabelHidden` naming the field, plus these.\n\n`id`, `data-*`, and `aria-*` attributes land on the trigger."
+          }
+        ],
+        "zh": [
+          {
+            "heading": "TransferList 属性",
+            "text": "`TransferListOption` 有 `value`、`label`，以及可选的 `group`、`description`、`isTransferDisabled`、`isReorderDisabled` 和 `disabledMessage`。`isReorderDisabled` 的选项没有手柄，留在原位。"
+          },
+          {
+            "heading": "TransferListSelector 属性",
+            "text": "它接受上面 `TransferList` 的属性，其中 `label`、`description` 和 `isLabelHidden` 用来给字段命名；另外还有这些。\n\n`id`、`data-*` 和 `aria-*` 属性落在触发器上。"
+          }
+        ]
+      },
+      "examples": [
+        {
+          "title": {
+            "en": "Reorderable selected rows",
+            "zh": "可重排的已选行"
+          },
+          "description": {
+            "en": "Both panels share search; selected options can be reordered, added in bulk, or cleared.",
+            "zh": "两栏共用搜索框；已选项可以重排、全部添加或清空。"
+          },
+          "code": "<script setup lang=\"ts\">\nimport type { TransferListOption } from '@astryx-vue/core'\nimport { TransferList } from '@astryx-vue/core'\nimport { ref } from 'vue'\n\nconst selected = ref(['name', 'status'])\nconst options: readonly TransferListOption[] = [\n  { value: 'name', label: 'Name', group: 'Identity' },\n  { value: 'owner', label: 'Owner', group: 'Identity' },\n  { value: 'status', label: 'Status', group: 'Details' },\n  { value: 'updated', label: 'Last updated', group: 'Details' },\n  { value: 'priority', label: 'Priority', group: 'Details' },\n]\n</script>\n\n<template>\n  <TransferList\n    v-model=\"selected\"\n    :options=\"options\"\n    label=\"Visible columns\"\n    selected-label=\"Selected\"\n    available-label=\"Available\"\n    has-search\n    has-select-all\n    has-clear\n    style=\"width: 100%\"\n  />\n</template>"
+        },
+        {
+          "title": {
+            "en": "Staged commit",
+            "zh": "分段提交"
+          },
+          "description": {
+            "en": "A selector field that stages its changes until Apply.",
+            "zh": "一个选择器字段，改动先暂存，按 Apply 才提交。"
+          },
+          "code": "<script setup lang=\"ts\">\nimport type { TransferListOption } from '@astryx-vue/core'\nimport { TransferListSelector } from '@astryx-vue/core'\nimport { ref } from 'vue'\n\nconst columns = ref(['name', 'status'])\nconst options: readonly TransferListOption[] = [\n  { value: 'name', label: 'Name' },\n  { value: 'status', label: 'Status' },\n  { value: 'owner', label: 'Owner' },\n  { value: 'updated', label: 'Last updated' },\n]\n</script>\n\n<template>\n  <TransferListSelector\n    v-model=\"columns\"\n    :options=\"options\"\n    label=\"Visible columns\"\n    commit-behavior=\"staged\"\n    has-search\n  />\n</template>"
+        }
+      ],
+      "anatomy": {
+        "en": [],
+        "zh": []
+      },
+      "accessibility": {
+        "en": [],
+        "zh": []
+      },
+      "docsUrl": {
+        "en": "https://astryx-vue.pages.dev/en/components/transfer-list",
+        "zh": "https://astryx-vue.pages.dev/components/transfer-list"
       }
     },
     {

@@ -37,16 +37,13 @@ import '@astryx-vue/lab/lab.css'
 | Component | Purpose |
 | --- | --- |
 | [ListInput](/en/lab/list-input) | Edit, validate, and reorder structured records. |
-| [TransferList](/en/lab/transfer-list) | Move and reorder options between two panels. |
 | [Tour](/en/lab/tour) | Guide users with target highlights and step callouts. |
 | [CodeEditor](/en/lab/code-editor) | Edit code with syntax highlighting and line numbers. |
 | [CommentComposer](/en/lab/comment-composer) | Write a comment with a quoted passage, image attach, and an emoji picker. |
 | [CommentThread](/en/lab/comment-thread) | One comment thread: first comment, replies, reactions, and a reply composer. |
 | [Comments](/en/lab/comments) | A comments panel: threads, activity events, and a composer for new comments. |
-| [CommentPin](/en/lab/comment-pin) | Avatar-first annotation marker for one thread or a grouped set of threads. |
 | [CircularProgress](/en/lab/circular-progress) | Determinate and indeterminate ring progress. |
 | [CircleCheckIndicator](/en/lab/circle-check-indicator) | The iOS multiple-selection circle, mapped to checkbox in a theme. |
-| [SelectableCardGroup](/en/lab/selectable-card-group) | A set of selectable cards with radio-group or checkbox-group semantics. |
 | [DialogHeroHeader](/en/lab/dialog-hero-header) | A Dialog header with full-bleed media above the title. |
 | [DiffViewer](/en/lab/diff-viewer) | Unified or split diff for one file. |
 | [LineClamp](/en/lab/line-clamp) | Clamps any content to a set number of lines, with the full text in a tooltip. |

@@ -2578,5 +2578,27 @@
       "name": "Content",
       "description": "Caller-supplied content rendered by a Stack or StackItem."
     }
+  ],
+  "comment-pin": [
+    {
+      "name": "Marker surface",
+      "description": "The speech-bubble button with a fixed 2px logical bottom-start corner, 28, 32, or 36px tall by size and padded equally on every side. It owns the highlighted, disabled, hover, press, focus, and grouped looks, but no coordinates and no open state."
+    },
+    {
+      "name": "Representative avatars",
+      "description": "One Avatar for a single thread. A group shows its distinct participants as an AvatarGroup of at most three circles: up to three Avatars, or two plus the overflow circle when more than three people take part. Decorative: the button label names the pin."
+    },
+    {
+      "name": "Overflow indicator",
+      "description": "An ellipsis circle in the third place when a group has more than three distinct participants. It shows no number, so the thread total stays the pin's only number."
+    },
+    {
+      "name": "Group count",
+      "description": "The exact total of threads the pin stands for. Shown when threadCount is above one, before the unread dot. A quantity, not an ordinal identity."
+    },
+    {
+      "name": "Unread dot",
+      "description": "An accent StatusDot at the end of the pin while unreadCount is above zero: after the total, or after the participant on a single pin. It adds no second number."
+    }
   ]
 }

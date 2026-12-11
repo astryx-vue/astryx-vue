@@ -1,14 +1,25 @@
-import type { ComputedRef, InjectionKey } from 'vue'
+import type { ComputedRef } from 'vue'
+import { defineLayerScopedKey } from '../layer/scopedProvide.js'
 
-/** 卡片组交给一张卡片的原生输入：类型、分组名和提交值。 */
+/** 卡片组交给每张带 `value` 的成员卡片的东西：输入、选中状态和默认禁用。 */
 export interface SelectableCardInput {
-  /** `radio` 让卡片成为单选集合里的一项：只会选中，不会自己取消。 */
-  readonly type: 'checkbox' | 'radio'
-  /** 输入的 `name`。同名的单选框组成一个原生分组。 */
-  readonly name: string
-  /** 输入的 `value`。 */
-  readonly value: string
+  /** `radio` 让每张成员卡片成为单选集合里的一项：只会选中，不会自己取消。 */
+  readonly inputType: 'checkbox' | 'radio'
+  /** 成员卡片输入的 `name`。同名的单选框组成一个原生分组。 */
+  readonly inputName: string
+  /** 选中的单选卡片提交自己的值时用的名字。 */
+  readonly submitName: string
+  /** 禁用所有成员。成员卡片也可以自己禁用。 */
+  readonly isDisabled: boolean
+  readonly isSelected: (value: string) => boolean
+  readonly onMemberChange: (value: string, isSelected: boolean) => void
 }
 
-/** 不在卡片组里时没有提供者，卡片自己渲染复选框。实验包的 SelectableCardGroup 通过它给每张卡片配输入。 */
-export const selectableCardInputKey: InjectionKey<ComputedRef<SelectableCardInput>> = Symbol('astryx-selectable-card-input')
+/**
+ * SelectableCardGroup 提供给成员卡片，不是公开 API。没有提供者时，带 `value` 的卡片不属于任何组。
+ * 成员关系止于浮层边界：组里打开的浮层中的卡片不是组的成员。
+ */
+export const selectableCardInputKey = defineLayerScopedKey<ComputedRef<SelectableCardInput> | null>(
+  'SelectableCardInput',
+  null,
+)

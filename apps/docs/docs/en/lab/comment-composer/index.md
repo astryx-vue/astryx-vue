@@ -6,7 +6,7 @@ title: CommentComposer
 
 A comment composer: a growing input with typeahead triggers and image paste, above attach and emoji buttons and Post. It is controlled: the host owns the draft and clears it once the comment posts. Empty drafts never post.
 
-This is the Vue port of the lab `CommentComposer` in Meta Astryx, aligned to v0.7.13 (including later focus behavior: disabled controls stay in the tab order, and a busy editor's Cancel link remains a tab stop). The emoji button reuses the standalone `EmojiPicker`. `CommentThread`, `Comments`, and `CommentPin` are not in this slice.
+This is the Vue port of the lab `CommentComposer` in Meta Astryx, aligned to v0.7.13 (including later focus behavior: disabled controls stay in the tab order, and a busy editor's Cancel link remains a tab stop). The emoji button reuses the standalone `EmojiPicker`. `CommentThread` and `Comments` are not in this slice; for annotation markers, use `CommentPin` from core.
 
 <script setup lang="ts">
 import { labCommentComposer, labCommentComposerEdit } from '../../../../components/lab-demos'

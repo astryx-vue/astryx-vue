@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { SelectableCardEmits, SelectableCardProps, SelectableCardSlots } from './types.js'
-import { computed, inject, useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import Card from '../Card/Card.vue'
-import { useClickableContainer } from '../composables/useClickableContainer.js'
+import { INTERACTIVE_SELECTORS, useClickableContainer } from '../composables/useClickableContainer.js'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
+import { readLayerScoped } from '../layer/scopedProvide.js'
 import { isImeKeyEvent } from '../utils/ime.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
 import { selectableCardInputKey } from './selectableCardInput.js'
@@ -13,6 +14,7 @@ defineOptions({ name: 'AstryxSelectableCard' })
 
 const props = withDefaults(defineProps<SelectableCardProps>(), {
   elevation: 'none',
+  isSelected: undefined,
   isDisabled: false,
   variant: 'default',
 })
@@ -20,42 +22,71 @@ const props = withDefaults(defineProps<SelectableCardProps>(), {
 const emit = defineEmits<SelectableCardEmits>()
 defineSlots<SelectableCardSlots>()
 
-const isSelected = defineModel<boolean>('isSelected', { required: true })
-
 const cardRef = useTemplateRef<{ element: HTMLElement | null }>('card')
 const interactiveRef = useTemplateRef<{ element: HTMLElement | null }>('interactive')
 const containerRef = computed(() => cardRef.value?.element ?? null)
 const controlRef = computed(() => interactiveRef.value?.element ?? null)
 
-function commit(next: boolean): void {
-  isSelected.value = next
-  emit('change', next)
-}
-
-/** 卡片组可以把输入换成单选框：单选框只会选中，再点已选的那张什么都不发生。 */
-const groupInput = inject(selectableCardInputKey, null)
-const isRadio = computed(() => groupInput?.value.type === 'radio')
-const groupName = computed(() => groupInput?.value.name)
-const groupValue = computed(() => groupInput?.value.value)
+/**
+ * 带 `value`、没绑 `isSelected` 的卡片是外面卡片组的成员。绑了 `isSelected` 的卡片始终独立，
+ * 哪怕 `value` 是从属性展开里带进来的。组外的成员没有选中状态可显示或修改，所以按禁用处理。
+ */
+const groupContext = readLayerScoped(selectableCardInputKey)
+const memberValue = computed(() => props.value != null && props.isSelected === undefined ? props.value : undefined)
+const group = computed(() => memberValue.value == null ? null : groupContext?.value ?? null)
+const isStray = computed(() => memberValue.value != null && groupContext == null)
+const isSelected = computed(() => {
+  const value = memberValue.value
+  if (value == null)
+    return props.isSelected === true
+  return group.value?.isSelected(value) ?? false
+})
+/** 组禁用或卡片自己禁用，任一即可：组不能启用一张自己禁用的卡片。 */
+const isDisabled = computed(() => isStray.value || (group.value?.isDisabled ?? false) || props.isDisabled)
+/** 单选框只会选中：原生单选框再点一次仍然选中。 */
+const isRadio = computed(() => group.value?.inputType === 'radio')
 
 function requestChange(): void {
+  const value = memberValue.value
+  if (value == null) {
+    const next = !isSelected.value
+    emit('update:isSelected', next)
+    emit('change', next)
+    return
+  }
+  const owner = group.value
+  if (owner == null)
+    return
   if (!isRadio.value)
-    commit(!isSelected.value)
+    owner.onMemberChange(value, !isSelected.value)
   else if (!isSelected.value)
-    commit(true)
+    owner.onMemberChange(value, true)
 }
 
 const handlers = useClickableContainer({
   containerRef,
   interactiveRef: controlRef,
   get disabled() {
-    return props.isDisabled
+    return isDisabled.value
   },
   onClick: requestChange,
 })
 
+/** 共用的「点到谁算谁」会跳过只读控件；但在卡片里，只读控件仍然自己接走点击和按键。 */
+function belongsToReadOnlyControl(target: Element, card: Element): boolean {
+  for (let current: Element | null = target; current != null && current !== card; current = current.parentElement) {
+    if (current.matches(INTERACTIVE_SELECTORS))
+      return true
+  }
+  return false
+}
+
 function onSurfaceClick(event: MouseEvent): void {
-  if (props.isDisabled)
+  if (isDisabled.value)
+    return
+  const card = containerRef.value
+  const target = event.target
+  if (card != null && target instanceof Element && target !== event.currentTarget && belongsToReadOnlyControl(target, card))
     return
   handlers.onClick(event)
 }
@@ -66,7 +97,7 @@ const { pressableProps, pressActionProps } = usePressFeedback({ hasOverlay: fals
 function onKeyDown(event: KeyboardEvent): void {
   if (isImeKeyEvent(event))
     return
-  if (props.isDisabled) {
+  if (isDisabled.value) {
     if (event.key === ' ' || event.key === 'Enter')
       event.preventDefault()
     return
@@ -78,22 +109,27 @@ function onKeyDown(event: KeyboardEvent): void {
 }
 
 function onInputChange(event: Event): void {
-  if (!isRadio.value) {
-    commit((event.target as HTMLInputElement).checked)
+  const input = event.target as HTMLInputElement
+  // 受控：浏览器先改了勾选，这里按当前状态放回去，等调用方或组给出新值。
+  const wanted = isSelected.value
+  if (isDisabled.value) {
+    input.checked = wanted
     return
   }
   requestChange()
+  input.checked = wanted
 }
 
 /**
- * 同组的单选框都不进表单：每张卡都离开表单，这一组才只占一个 Tab 停靠点；
+ * 同组的单选框都不进表单：每张卡都离开表单，这一组才只占一个 Tab 停靠点；选中的单选卡片靠下面的隐藏输入提交。
  * 被禁用的复选框卡片也不提交任何东西。
  */
 const formOwner = computed(() => {
-  if (groupInput == null)
+  if (group.value == null)
     return undefined
-  return groupInput.value.type === 'radio' || props.isDisabled ? '' : undefined
+  return isRadio.value || isDisabled.value ? '' : undefined
 })
+const submitsHiddenValue = computed(() => group.value != null && isRadio.value && isSelected.value && !isDisabled.value)
 </script>
 
 <template>
@@ -118,14 +154,15 @@ const formOwner = computed(() => {
       :aria-label="label"
       :checked="isSelected"
       :type="isRadio ? 'radio' : 'checkbox'"
-      :name="groupName"
-      :value="groupValue"
+      :name="group?.inputName"
+      :value="group == null ? undefined : memberValue"
       :form="formOwner"
       data-astryx-focus-owner=""
       v-bind="pressActionProps"
       @change="onInputChange"
       @keydown="onKeyDown"
     />
+    <input v-if="submitsHiddenValue" type="hidden" :name="group!.submitName" :value="memberValue">
     <slot />
   </Card>
 </template>
