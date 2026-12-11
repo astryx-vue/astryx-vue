@@ -8,6 +8,7 @@
 import type { MotionProperty } from '../types'
 import type { MotionEngine } from './context'
 import type { Channel } from './engineTypes'
+import { curveEnds } from '../curveEnds'
 import { END_HOLD_MS, END_RECHECK_MS, IDENTITY, RETIRE_RECHECK_MS } from './constants'
 import { isIdentityText } from './cssValues'
 
@@ -134,6 +135,7 @@ export function installRetire(engine: MotionEngine): void {
       engine.releaseIdentity(channel)
       engine.flushReleases()
     }
+    curveEnds.set(animation, end)
     retireTimers.set(channel, setTimeout(retire, Math.max(0, end - now())))
     if (requestFrame != null) {
       // Frames start looking a frame before the end, so the frame that

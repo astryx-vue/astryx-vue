@@ -49,8 +49,8 @@ function holdUntilNextFrame(surface: HTMLElement): () => void {
     else
       resolve()
   })
-  // 和进场保持、长出的保持挂在同一层上，打开不会在顶层多加一层遮挡。
-  return holdInput(holdLayerOf(surface), { until: nextFrame, scope: 'viewport' })
+  // 和进场保持、长出的保持挂在同一层上，打开不会在顶层多加一层遮挡。进场在表面上播。
+  return holdInput(holdLayerOf(surface), { until: nextFrame, scope: 'viewport', entrance: surface })
 }
 
 export function usePopoverSurfaceMotion({ holdUntilFirstFrame = false }: PopoverSurfaceMotionOptions = {}): PopoverSurfaceMotionCalls {

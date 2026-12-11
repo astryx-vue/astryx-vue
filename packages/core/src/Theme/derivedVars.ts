@@ -1,3 +1,4 @@
+import { containerRadiusCorners } from './radiusCorners.js'
 import { splitTopLevelWhitespace } from './tokenReferences.js'
 
 /**
@@ -29,12 +30,20 @@ export interface DerivedVarEntry {
    * something else, such as the room above a status message.
    */
   replaces?: true
+  /**
+   * A `borderRadius` entry of a rounded container host (Card, Dialog). Each
+   * corner of the radius, from the shorthand or a corner longhand, is also
+   * written to the container's corner variables (`--_container-radius-<corner>`),
+   * so a radius of different corners reaches the host's full-bleed child corner
+   * by corner.
+   */
+  corners?: true
 }
 
 export const DERIVED_VARS: Readonly<Record<string, readonly DerivedVarEntry[]>> = {
   'bottom-sheet': [{ property: 'padding', expand: 'container' }],
   'card': [
-    { property: 'borderRadius', vars: ['--_card-radius'] },
+    { property: 'borderRadius', vars: ['--_card-radius'], corners: true },
     { property: 'padding', expand: 'container' },
   ],
   // The room between the box and its label. The target is the outer field,
@@ -49,7 +58,7 @@ export const DERIVED_VARS: Readonly<Record<string, readonly DerivedVarEntry[]>> 
     { property: 'padding', vars: ['--_context-menu-padding'] },
   ],
   'dialog': [
-    { property: 'borderRadius', vars: ['--_dialog-radius'] },
+    { property: 'borderRadius', vars: ['--_dialog-radius'], corners: true },
     { property: 'padding', expand: 'container' },
   ],
   'drawer': [{ property: 'padding', expand: 'container' }],
@@ -212,6 +221,9 @@ export function applyDerivedVars(
   const kept = declarations
     .filter(([property]) => !replaced.has(property))
     .map(([p, v]) => [p, v] as [string, string])
+  const writesCorners = (DERIVED_VARS[component] ?? []).some(entry => entry.property === 'borderRadius' && entry.corners)
+  if (writesCorners)
+    derived.push(...containerRadiusCorners(declarations))
   if (padding.length === 0)
     return [...kept, ...derived]
   return [...kept, ...containerPadding(component, parsePadding(padding)), ...derived]

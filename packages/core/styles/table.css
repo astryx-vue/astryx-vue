@@ -99,13 +99,13 @@
    * 不在角上被卡片裁掉。其余的角保持直角。
    */
   .astryx-card > .astryx-table-scroll:first-child {
-    border-start-start-radius: var(--_container-corner-block-start, 0px);
-    border-start-end-radius: var(--_container-corner-block-start, 0px);
+    border-start-start-radius: var(--_container-corner-start-start, 0px);
+    border-start-end-radius: var(--_container-corner-start-end, 0px);
   }
 
   .astryx-card > .astryx-table-scroll:last-child {
-    border-end-start-radius: var(--_container-corner-block-end, 0px);
-    border-end-end-radius: var(--_container-corner-block-end, 0px);
+    border-end-start-radius: var(--_container-corner-end-start, 0px);
+    border-end-end-radius: var(--_container-corner-end-end, 0px);
   }
 
   .astryx-table {
