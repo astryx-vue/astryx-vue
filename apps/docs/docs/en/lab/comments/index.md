@@ -6,7 +6,7 @@ title: Comments
 
 The comments on one item: comment threads with one level of replies, reactions, edit history, inline-comment quotes, and activity events, with a composer for new comments. The host owns the data and every mutation; the panel owns presentation, selection, and focus.
 
-This is the Vue port of the lab `Comments` in Meta Astryx, aligned to v0.7.13. It reuses `CommentThread` / `CommentRow` for each thread, `CommentComposerBase` for new comments, replies, and edits, and the standalone `EmojiPicker` in those composers. `CommentPin` is not in this slice.
+This is the Vue port of the lab `Comments` in Meta Astryx, aligned to v0.7.13. It reuses `CommentThread` / `CommentRow` for each thread, `CommentComposerBase` for new comments, replies, and edits, and the standalone `EmojiPicker` in those composers. For annotation markers, use `CommentPin` from core.
 
 <script setup lang="ts">
 import { labComments } from '../../../../components/lab-demos'

@@ -91,7 +91,7 @@ footer: false
 
 A numeric `size` must be one of the pixel values the `AvatarSize` type lists:
 
-`16 | 20 | 24 | 32 | 36 | 40 | 48 | 60 | 64 | 72 | 96 | 128 | 144 | 180`
+`16 | 20 | 24 | 28 | 32 | 36 | 40 | 48 | 60 | 64 | 72 | 96 | 128 | 144 | 180`
 
 Any other number is a type error.
 

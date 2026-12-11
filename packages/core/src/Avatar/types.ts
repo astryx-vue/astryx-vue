@@ -1,7 +1,7 @@
 import type { LinkRoot } from '../Link/types.js'
 
 export type AvatarNamedSize = 'xsm' | 'sm' | 'md' | 'lg' | 'xl'
-export type AvatarNumericSize = 16 | 20 | 24 | 32 | 36 | 40 | 48 | 60 | 64 | 72 | 96 | 128 | 144 | 180
+export type AvatarNumericSize = 16 | 20 | 24 | 28 | 32 | 36 | 40 | 48 | 60 | 64 | 72 | 96 | 128 | 144 | 180
 export type AvatarSize = AvatarNamedSize | AvatarNumericSize
 
 export type AvatarShape = 'circle' | 'rounded' | 'square'

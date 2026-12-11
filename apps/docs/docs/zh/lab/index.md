@@ -37,16 +37,13 @@ import '@astryx-vue/lab/lab.css'
 | 组件 | 用途 |
 | --- | --- |
 | [ListInput](/lab/list-input) | 编辑、校验和排序一组记录。 |
-| [TransferList](/lab/transfer-list) | 在可选与已选面板之间移动并排序。 |
 | [Tour](/lab/tour) | 用目标高亮和步骤弹层引导用户。 |
 | [CodeEditor](/lab/code-editor) | 编辑带语法高亮和行号的代码。 |
 | [CommentComposer](/lab/comment-composer) | 写一条评论：可带引用段落、添加图片和表情。 |
 | [CommentThread](/lab/comment-thread) | 单独的评论线程：首条评论、回复、表情回应和回复输入框。 |
 | [Comments](/lab/comments) | 评论面板：线程、动态事件，以及新评论输入框。 |
-| [CommentPin](/lab/comment-pin) | 头像优先的批注锚点：打开一条线程，或一组线程。 |
 | [CircularProgress](/lab/circular-progress) | 显示确定或不确定的圆环进度。 |
 | [CircleCheckIndicator](/lab/circle-check-indicator) | iOS 的多选圆圈，在主题里映射到 checkbox。 |
-| [SelectableCardGroup](/lab/selectable-card-group) | 一组可选卡片，按单选组或复选框组的语义读出。 |
 | [DialogHeroHeader](/lab/dialog-hero-header) | 标题上方铺满媒体的对话框页头。 |
 | [DiffViewer](/lab/diff-viewer) | 展示单个文件的统一或分栏 diff。 |
 | [LineClamp](/lab/line-clamp) | 把任意内容截成固定行数，截断时用提示显示全文。 |

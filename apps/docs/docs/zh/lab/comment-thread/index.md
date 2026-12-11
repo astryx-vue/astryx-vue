@@ -6,7 +6,7 @@ title: CommentThread
 
 单独呈现的一个评论线程：首条评论、一级回复、表情回应、编辑历史，以及回复输入框。适用于文档旁的边注、高亮下方的弹出层，或任何只显示单个线程的界面。
 
-这是 Meta Astryx 实验室 `CommentThread` 的 Vue 移植，对齐 v0.7.13。回复和编辑复用 `CommentComposerBase`，其中的表情按钮复用独立的 `EmojiPicker`。`Comments` 和 `CommentPin` 还不在这一刀里。
+这是 Meta Astryx 实验室 `CommentThread` 的 Vue 移植，对齐 v0.7.13。回复和编辑复用 `CommentComposerBase`，其中的表情按钮复用独立的 `EmojiPicker`。`Comments` 还不在这一刀里；批注锚点用 core 的 `CommentPin`。
 
 <script setup lang="ts">
 import { labCommentThread } from '../../../../components/lab-demos'
