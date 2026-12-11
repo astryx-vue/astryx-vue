@@ -86,9 +86,9 @@ describe('numbered list columns', () => {
 })
 
 describe('bleed list corners', () => {
-  it('takes the rounded container corner on the first and last row, less the block padding', () => {
-    expect(listCss).toMatch(/\.astryx-card, \.astryx-dialog__inner\) > \.astryx-list\[data-edge='bleed'\]:first-child > \.astryx-list-item:first-child \{\s*border-start-start-radius: max\(0px, var\(--_container-corner-block-start, 0px\) - var\(--container-padding-block-start, 0px\)\)/)
-    expect(listCss).toMatch(/border-end-end-radius: max\(0px, var\(--_container-corner-block-end, 0px\) - var\(--container-padding-block-end, 0px\)\)/)
+  it('takes each rounded container corner on the first and last row, less the block padding', () => {
+    expect(listCss).toMatch(/\.astryx-card, \.astryx-dialog__inner\) > \.astryx-list\[data-edge='bleed'\]:first-child > \.astryx-list-item:first-child \{\s*border-start-start-radius: max\(0px, var\(--_container-corner-start-start, 0px\) - var\(--container-padding-block-start, 0px\)\)/)
+    expect(listCss).toMatch(/border-end-end-radius: max\(0px, var\(--_container-corner-end-end, 0px\) - var\(--container-padding-block-end, 0px\)\)/)
   })
 })
 

@@ -25,6 +25,15 @@
 @layer astryx.components {
   .astryx-dialog {
     --_dialog-radius: var(--astryx-radius-container, 0.75rem);
+    /* 主题把每个角写进容器的角变量，它们会继承：每个容器先清掉，主题没写到的嵌套容器交出自己的圆角。 */
+    --_container-radius-top-left: initial;
+    --_container-radius-top-right: initial;
+    --_container-radius-bottom-right: initial;
+    --_container-radius-bottom-left: initial;
+    --_container-radius-start-start: initial;
+    --_container-radius-start-end: initial;
+    --_container-radius-end-start: initial;
+    --_container-radius-end-end: initial;
 
     box-sizing: border-box;
     position: fixed;
@@ -104,11 +113,24 @@
     min-height: 0;
     overflow: hidden;
     border-radius: inherit;
-    /* 贴边的表格、列表行取对话框的圆角，免得方角戳出圆角之外。 */
-    --_container-corner-block-start: var(--_dialog-radius);
-    --_container-corner-block-end: var(--_dialog-radius);
+    --_container-radius: var(--_dialog-radius);
+    /*
+     * 贴边子元素伸到边框底下，所以每个角取容器画出来的外圈圆角：先读逻辑角，再读这个方向上
+     * 对应的物理角，最后读整体圆角。简写会清掉逻辑角，所以主题最后写的逻辑角才胜出。
+     */
+    --_container-corner-start-start: var(--_container-radius-start-start, var(--_container-radius-top-left, var(--_container-radius)));
+    --_container-corner-start-end: var(--_container-radius-start-end, var(--_container-radius-top-right, var(--_container-radius)));
+    --_container-corner-end-start: var(--_container-radius-end-start, var(--_container-radius-bottom-left, var(--_container-radius)));
+    --_container-corner-end-end: var(--_container-radius-end-end, var(--_container-radius-bottom-right, var(--_container-radius)));
     padding-block: var(--_dialog-pad-block-start) var(--_dialog-pad-block-end);
     padding-inline: var(--_dialog-pad-inline-start) var(--_dialog-pad-inline-end);
+  }
+
+  .astryx-dialog__inner:dir(rtl) {
+    --_container-corner-start-start: var(--_container-radius-start-start, var(--_container-radius-top-right, var(--_container-radius)));
+    --_container-corner-start-end: var(--_container-radius-start-end, var(--_container-radius-top-left, var(--_container-radius)));
+    --_container-corner-end-start: var(--_container-radius-end-start, var(--_container-radius-bottom-right, var(--_container-radius)));
+    --_container-corner-end-end: var(--_container-radius-end-end, var(--_container-radius-bottom-left, var(--_container-radius)));
   }
 
   .astryx-dialog--fullscreen:not([data-padded]) > .astryx-dialog__inner {
