@@ -2,19 +2,31 @@ import type * as LabEntry from './index.js'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import * as lab from './index.js'
 
-// Lab 入口要是还导出这两个类型，类型检查会在这里报错。
+// Lab 入口要是还导出这些类型，类型检查会在这里报错。
 // @ts-expect-error Lab 不导出 InfoTipProps，它归 Core。
 type LabInfoTipProps = LabEntry.InfoTipProps
 // @ts-expect-error Lab 不导出 InfoTipSize，它归 Core。
 type LabInfoTipSize = LabEntry.InfoTipSize
+// @ts-expect-error Lab 不导出 CommentPinProps，它归 Core。
+type LabCommentPinProps = LabEntry.CommentPinProps
+// @ts-expect-error Lab 不导出 SelectableCardGroupProps，它归 Core。
+type LabSelectableCardGroupProps = LabEntry.SelectableCardGroupProps
+// @ts-expect-error Lab 不导出 TransferListOption，它归 Core。
+type LabTransferListOption = LabEntry.TransferListOption
 
 describe('lab entry', () => {
-  it('exports no InfoTip, which Core owns', () => {
-    expect(Object.keys(lab)).not.toContain('InfoTip')
-  })
+  it.each(['InfoTip', 'CommentPin', 'SelectableCardGroup', 'SelectableCardGroupItem', 'TransferList', 'TransferListSelector'])(
+    'exports no %s, which Core owns',
+    (name) => {
+      expect(Object.keys(lab)).not.toContain(name)
+    },
+  )
 
-  it('exports no InfoTip types', () => {
+  it('exports no promoted component types', () => {
     expectTypeOf<LabInfoTipProps>().toBeAny()
     expectTypeOf<LabInfoTipSize>().toBeAny()
+    expectTypeOf<LabCommentPinProps>().toBeAny()
+    expectTypeOf<LabSelectableCardGroupProps>().toBeAny()
+    expectTypeOf<LabTransferListOption>().toBeAny()
   })
 })

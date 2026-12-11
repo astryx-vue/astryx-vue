@@ -346,6 +346,8 @@ export type {
   CommandPaletteProps,
   CommandPaletteSlots,
 } from './CommandPalette/index.js'
+export { CommentPin } from './CommentPin/index.js'
+export type { CommentPinEmits, CommentPinProps, CommentUser } from './CommentPin/index.js'
 export { ComplexSelector } from './ComplexSelector/index.js'
 export type {
   ComplexSelectorEmits,
@@ -1186,9 +1188,18 @@ export { SelectableCard } from './SelectableCard/index.js'
 export type {
   SelectableCardEmits,
   SelectableCardInput,
+  SelectableCardMemberProps,
   SelectableCardProps,
   SelectableCardSlots,
 } from './SelectableCard/index.js'
+export { SelectableCardGroup } from './SelectableCardGroup/index.js'
+export type {
+  SelectableCardGroupEmits,
+  SelectableCardGroupOrientation,
+  SelectableCardGroupProps,
+  SelectableCardGroupSlots,
+  SelectableCardGroupType,
+} from './SelectableCardGroup/index.js'
 export { Selector } from './Selector/index.js'
 export type {
   SelectorEmits,
@@ -1621,6 +1632,16 @@ export type {
   TopNavMenuProps,
   TopNavProps,
 } from './TopNav/index.js'
+export { TransferList, TransferListSelector } from './TransferList/index.js'
+export type {
+  TransferListEmits,
+  TransferListOption,
+  TransferListProps,
+  TransferListSelectorCommitBehavior,
+  TransferListSelectorEmits,
+  TransferListSelectorProps,
+  TransferListSlots,
+} from './TransferList/index.js'
 export { TreeList, useTreeFocus } from './TreeList/index.js'
 export type {
   TreeListDensity,

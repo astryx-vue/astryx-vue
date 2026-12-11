@@ -28,12 +28,6 @@ export type {
 export { CodeEditor } from './CodeEditor/index.js'
 export type { CodeEditorEmits, CodeEditorProps } from './CodeEditor/index.js'
 
-export { CommentPin } from './CommentPin/index.js'
-export type {
-  CommentPinEmits,
-  CommentPinProps,
-} from './CommentPin/index.js'
-
 export {
   COMMENT_ICON_KEYS,
   CommentComposer,
@@ -226,17 +220,6 @@ export type {
   ZonedDateTimeRange,
 } from './Schedule/index.js'
 
-export { SelectableCardGroup, SelectableCardGroupItem } from './SelectableCardGroup/index.js'
-export type {
-  SelectableCardGroupEmits,
-  SelectableCardGroupItemProps,
-  SelectableCardGroupItemSlots,
-  SelectableCardGroupOrientation,
-  SelectableCardGroupProps,
-  SelectableCardGroupSlots,
-  SelectableCardGroupType,
-} from './SelectableCardGroup/index.js'
-
 export { Stat } from './Stat/index.js'
 export type { StatDelta, StatDeltaDirection, StatDeltaSentiment, StatProps, StatSize } from './Stat/index.js'
 
@@ -357,13 +340,3 @@ export type {
   TourProps,
   TourStep,
 } from './Tour/index.js'
-
-export { TransferList, TransferListSelector } from './TransferList/index.js'
-export type {
-  PanelGroup,
-  PanelRow,
-  TransferListEmits,
-  TransferListOption,
-  TransferListProps,
-  TransferListSlots,
-} from './TransferList/index.js'

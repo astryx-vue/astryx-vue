@@ -110,6 +110,9 @@
       "@astryx-vue/core/CommandPalette": [
         "../../packages/core/src/CommandPalette/index.ts"
       ],
+      "@astryx-vue/core/CommentPin": [
+        "../../packages/core/src/CommentPin/index.ts"
+      ],
       "@astryx-vue/core/ComplexSelector": [
         "../../packages/core/src/ComplexSelector/index.ts"
       ],
@@ -290,6 +293,9 @@
       "@astryx-vue/core/SelectableCard": [
         "../../packages/core/src/SelectableCard/index.ts"
       ],
+      "@astryx-vue/core/SelectableCardGroup": [
+        "../../packages/core/src/SelectableCardGroup/index.ts"
+      ],
       "@astryx-vue/core/Selector": [
         "../../packages/core/src/Selector/index.ts"
       ],
@@ -373,6 +379,9 @@
       ],
       "@astryx-vue/core/TopNav": [
         "../../packages/core/src/TopNav/index.ts"
+      ],
+      "@astryx-vue/core/TransferList": [
+        "../../packages/core/src/TransferList/index.ts"
       ],
       "@astryx-vue/core/TreeList": [
         "../../packages/core/src/TreeList/index.ts"
