@@ -1,5 +1,11 @@
 # @astryx-vue/core
 
+## 0.55.1
+
+### Patch Changes
+
+- [#771](https://github.com/astryx-vue/astryx-vue/pull/771) [`7457976`](https://github.com/astryx-vue/astryx-vue/commit/7457976c6f007d216e032324f4bfdf80262f6d43) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 展开摘要（`<details>` 的第一个 `<summary>`）算作可聚焦控件：弹窗等焦点区域按 Tab 循环时会经过它，不会让焦点逃出去；弹出层挑初始焦点、焦点归还时也会把它算进去。和上游一致。
+
 ## 0.55.0
 
 ### Minor Changes
