@@ -17,7 +17,7 @@ const isMineOnly = shallowRef(true)
 </script>
 
 <template>
-  <Card :width="360" :padding="4">
+  <Card :width="360" max-width="100%" :padding="4">
     <VStack :gap="3">
       <Text type="body" weight="bold">
         Open orders

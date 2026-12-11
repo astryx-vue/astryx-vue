@@ -37,6 +37,8 @@ const { isOpen, triggerProps, regionProps } = useCollapsible({ isCollapsible: tr
 </template>
 ```
 
+请在组件的 `setup` 里调用：`regionProps.id` 由 Vue 的 `useId()` 生成，服务端渲染和客户端对得上；在 `setup` 之外调用拿到的 id 在服务端渲染时对不上。
+
 `triggerProps` 带上点击、`aria-expanded` 和 `aria-controls`，`regionProps` 带上按钮指向的 `id`。按钮可以放在页面任何地方，被开合的区域可以是页内一块内容，也可以是 `Drawer`：把 `setIsOpen` 交给抽屉的 `openChange`，抽屉自带的关闭控件就能把它关上。
 
 要做受控，就给 `isCollapsible` 传一个对象。`isOpen` 就是那个 model ref，平时是 `v-model:isOpen`：

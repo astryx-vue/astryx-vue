@@ -37,6 +37,8 @@ const { isOpen, triggerProps, regionProps } = useCollapsible({ isCollapsible: tr
 </template>
 ```
 
+Call it inside a component's `setup`: `regionProps.id` comes from Vue's `useId()`, so server rendering and the client agree. An id made outside `setup` does not match between server and client.
+
 `triggerProps` carries the click, `aria-expanded` and `aria-controls`; `regionProps` carries the `id` the button points at. The button can sit anywhere on the page, and the region can be an inline area or a `Drawer`: pass `setIsOpen` to the drawer's `openChange` so its own close control closes it.
 
 Pass an object to `isCollapsible` for controlled state. `isOpen` is the model ref, usually `v-model:isOpen`:

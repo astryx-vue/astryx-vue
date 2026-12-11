@@ -87,7 +87,10 @@ export interface UseCollapsibleReturn {
   regionProps: CollapsibleRegionProps
 }
 
-/** 不在组件 setup 里调用时（没有 `useId` 可用）的 id 序号。 */
+/**
+ * 不在组件 setup 里调用时（没有 `useId` 可用）的 id 序号。它是模块级计数，
+ * 服务端渲染多个请求时与客户端对不上，所以需要稳定 id 时请在 setup 里调用。
+ */
 let detachedId = 0
 
 function resolveConfig(value: boolean | CollapsibleConfig | undefined): CollapsibleConfig | null {
@@ -102,6 +105,7 @@ function resolveConfig(value: boolean | CollapsibleConfig | undefined): Collapsi
  * 对应原版 Astryx 的 `hooks/useCollapsible`：折叠面板的状态机。
  * 支持三种模式——组管理（在 `CollapsibleGroup` 里带 `value`）、受控（`isOpen`）、不受控。
  * `Collapsible` 组件内部也用它，所以自定义折叠 UI 和组件本身的行为一致。
+ * 请在组件 `setup` 里调用：区域 id 由 `useId()` 生成，服务端渲染与客户端一致。
  *
  * ```ts
  * const { isOpen, toggle } = useCollapsible({ isCollapsible: true })
