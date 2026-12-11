@@ -99,3 +99,18 @@ describe('又是链接又能删的 token 的表面', () => {
     expect(onClick).not.toHaveBeenCalled()
   })
 })
+
+describe('放在可点容器里的链接 token', () => {
+  it('点表面时外层容器只收到一次点击', () => {
+    const outer = vi.fn()
+    const wrapper = mount({
+      render: () => h('div', { onClick: outer }, h(Token, { label: 'Tag', href: '#tag', removable: true }, {
+        icon: () => h('span', { class: 'icon' }, '*'),
+      })),
+    }, { attachTo: document.body })
+    const link = wrapper.get('a.astryx-token-action').element
+    link.addEventListener('click', event => event.preventDefault())
+    click(wrapper.get('.icon').element)
+    expect(outer).toHaveBeenCalledTimes(1)
+  })
+})

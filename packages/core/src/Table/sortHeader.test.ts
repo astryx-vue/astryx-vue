@@ -312,3 +312,33 @@ describe('the column filter trigger in a header cell', () => {
     expect(tableCss).toMatch(/th:has\(\.astryx-table__header-control\) \{\s*overflow: visible;/)
   })
 })
+
+describe('a sortable header named by its cell patch', () => {
+  function namingPlugin(attrs: Record<string, string>) {
+    return () => ({ naming: { cellPatch: ({ kind }: { kind: string }) => kind === 'header' ? { attrs } : null } })
+  }
+
+  it('keeps the aria-labelledby a cell patch gives the header cell', () => {
+    const wrapper = mountSortable({ extraPlugins: namingPlugin({ 'aria-labelledby': 'outside-title' }) })
+    expect(headerCell(wrapper, 'name').attributes('aria-labelledby')).toBe('outside-title')
+  })
+
+  it('leaves the header named by the aria-label a cell patch gives it', () => {
+    const wrapper = mountSortable({ extraPlugins: namingPlugin({ 'aria-label': 'Full name' }) })
+    const cell = headerCell(wrapper, 'name')
+    expect(cell.attributes('aria-label')).toBe('Full name')
+    expect(cell.attributes('aria-labelledby')).toBeUndefined()
+  })
+})
+
+describe('the sort row width', () => {
+  it('grows into the header cell\'s end padding before the label cuts', () => {
+    expect(tableCss).toMatch(/\.astryx-table__sort-row \{[^}]*width: max-content;\s*min-width: 100%;\s*max-width: calc\(100% \+ var\(--_table-header-end-room, 0px\)\);/)
+    expect(tableCss).toMatch(/\.astryx-table th \{[^}]*--_table-header-end-room: var\(--_cell-inline/)
+    expect(tableCss).toMatch(/th:where\([^)]*\)\):last-child \{\s*--_table-header-end-room: max\(var\(--container-padding-inline-end/)
+  })
+
+  it('keeps out of the end padding when another control shares the line', () => {
+    expect(tableCss).toMatch(/\.astryx-table__sort-row:not\(:only-child\) \{\s*--_table-header-end-room: 0px;\s*flex: 0 1 auto;\s*min-width: 0;/)
+  })
+})

@@ -162,8 +162,14 @@ function sortLabelId(index: number): string {
   return `${sortIdBase}-label-${index}`
 }
 
-/** 可排序列由标签命名，不带上排序按钮和筛选按钮；有拖动把手的列由标题那一块命名。 */
+/**
+ * 可排序列由标签命名，不带上排序按钮和筛选按钮；有拖动把手的列由标题那一块命名。
+ * 插件补丁已经给表头格起了名字（`aria-label` 或 `aria-labelledby`）时，以使用方的为准。
+ */
 function headerLabelledBy(column: TableColumn, index: number): string | undefined {
+  const attrs = mergeCell(column, null, 'header').attrs ?? {}
+  if (attrs['aria-labelledby'] != null || attrs['aria-label'] != null)
+    return attrs['aria-labelledby']
   if (sortFor(column) != null)
     return sortLabelId(index)
   return resizeContributions.value.get(column.key)?.hasHandle ? headerContentId(index) : undefined

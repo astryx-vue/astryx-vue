@@ -200,6 +200,12 @@
     border-bottom: var(--astryx-border-width, 1px) solid var(--astryx-color-border, light-dark(#ebebeb, #ffffff1a));
     overflow: hidden;
     text-overflow: ellipsis;
+    /* 结束侧内边距也是表头内容在折行或截断之前可以伸进去的地方；最后一列用容器边距。 */
+    --_table-header-end-room: var(--_cell-inline, var(--astryx-spacing-3, 12px));
+  }
+
+  .astryx-table th:where(:not(.astryx-table__group, .astryx-table__panel)):last-child {
+    --_table-header-end-room: max(var(--container-padding-inline-end, var(--_cell-inline, var(--astryx-spacing-3, 12px))), var(--astryx-spacing-2, 8px));
   }
 
   /*
@@ -349,7 +355,9 @@
     display: flex;
     align-items: center;
     gap: var(--astryx-spacing-1, 4px);
-    min-width: 0;
+    width: max-content;
+    min-width: 100%;
+    max-width: calc(100% + var(--_table-header-end-room, 0px));
     text-align: inherit;
     cursor: pointer;
   }
@@ -419,11 +427,14 @@
    * 整行再按列的对齐方向放。没有筛选按钮时这一块铺满整格。
    */
   .astryx-table__header-line > .astryx-table__sort-row {
-    flex: 1;
+    flex: none;
   }
 
-  .astryx-table__header-line:has(> .astryx-table__filter) > .astryx-table__sort-row {
+  /* 同一行还有别的控件（漏斗、全部展开）时，排序行只占自己的宽度，也不伸进结束侧内边距。 */
+  .astryx-table__header-line > .astryx-table__sort-row:not(:only-child) {
+    --_table-header-end-room: 0px;
     flex: 0 1 auto;
+    min-width: 0;
   }
 
   /* 列对齐也要管到这一行：没有排序按钮的列，靠 justify-content 把标题和筛选按钮推到位。 */

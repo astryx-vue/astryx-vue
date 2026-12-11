@@ -132,7 +132,11 @@ export function trackLayerFocus(options: TrackLayerFocusOptions): LayerFocusReco
 
   // 焦点正在移动时关掉这一层，读到的是「哪儿都没聚焦」。层外的控件在移动结束时会拿到焦点，焦点并没有被困住。
   // 捕获阶段的 `blur` 先于元素自己的 `blur`、`focusout` 监听到达文档，所以从那两处触发的关闭也看得到这条记录。
+  // 层在 shadow root 里时只认 shadow root 上那份：文档那份读到的 relatedTarget 已换成 shadow 宿主，
+  // 焦点在层里两个控件之间移动也会被当成移到外面。上游 `markFocusMoving` 没有这一步。
   function onBlur(event: FocusEvent): void {
+    if (targets.length > 1 && event.currentTarget !== targets.at(-1))
+      return
     const next = event.relatedTarget
     const current = options.getLayer()
     if (

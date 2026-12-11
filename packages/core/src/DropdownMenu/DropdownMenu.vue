@@ -11,7 +11,6 @@ import { useFocusReturnVisibility } from '../composables/internal/useFocusReturn
 import { useDismiss } from '../composables/useDismiss.js'
 import { useMenuPress } from '../composables/useMenuPress.js'
 import { useOverflow } from '../composables/useOverflow.js'
-import { useTypeahead } from '../composables/useTypeahead.js'
 import Icon from '../Icon/Icon.vue'
 import { useHeldPresentation } from '../layer/useHeldPresentation.js'
 import { useMenuEntranceHold } from '../layer/useMenuEntranceHold.js'
@@ -20,7 +19,6 @@ import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import DropdownMenuFrame from './DropdownMenuFrame.vue'
 import { dropdownMenuFrameKey } from './frame.js'
 import { readMenuDirection } from './menuDirection.js'
-import { activateFocusedMenuItem } from './menuItemRoles.js'
 import { menuSurfaceStyle } from './menuSurfaceStyle.js'
 import { createPressAdoption } from './pressAdoption.js'
 import { useDropdownMenuMessages } from './useDropdownMenuMessages.js'
@@ -28,6 +26,7 @@ import { useMenuDrillIn } from './useMenuDrillIn.js'
 import { useMenuFocus } from './useMenuFocus.js'
 import { useMenuNaming } from './useMenuNaming.js'
 import { useMenuRegions } from './useMenuRegions.js'
+import { useMenuSurfaceKeys } from './useMenuSurfaceKeys.js'
 import { useMenuTouchGrow } from './useMenuTouchGrow.js'
 import '../../styles/dropdown-menu.css'
 
@@ -146,18 +145,6 @@ const surfaceStyle = computed<CSSProperties>(() => (isSheet.value
 
 const focusNav = useMenuFocus({ list: surfaceRef })
 
-const typeahead = useTypeahead({
-  getItemLabels: () => focusNav.getItems().map((row) => {
-    const label = row.querySelector('.astryx-item__label')
-    return label?.textContent ?? row.textContent ?? ''
-  }),
-  getCurrentIndex: () => {
-    const active = typeof document !== 'undefined' ? document.activeElement : null
-    return focusNav.getItems().findIndex(row => row === active || row.contains(active as Node))
-  },
-  onMatch: index => focusNav.focusItem(index),
-})
-
 useDismiss({
   container: positionedEl,
   trigger: anchorRef,
@@ -271,6 +258,21 @@ async function focusMenuOnOpen(): Promise<void> {
   openModality = 'keyboard'
 }
 
+const regions = useMenuRegions({
+  closeMenu,
+  footer: footerRef,
+  hasRegions,
+  header: headerRef,
+  menu: surfaceRef,
+})
+
+const { onKeydown: onSurfaceKeydown, resetTypeahead } = useMenuSurfaceKeys({
+  focusNav,
+  regions,
+  hasRegions: () => hasRegions.value,
+  closeMenu,
+})
+
 watch(isOpen, async (nowOpen) => {
   layerIsOpen.value = nowOpen && !isSheet.value
   if (nowOpen) {
@@ -282,7 +284,7 @@ watch(isOpen, async (nowOpen) => {
     return
   }
 
-  typeahead.reset()
+  resetTypeahead()
   const active = typeof document !== 'undefined' ? document.activeElement : null
   const surface = surfaceRef.value
   const focusWasLost = active == null || active === (typeof document !== 'undefined' ? document.body : null)
@@ -292,40 +294,6 @@ watch(isOpen, async (nowOpen) => {
   }
 })
 watch(surfaceRef, () => void focusMenuOnOpen())
-const regions = useMenuRegions({
-  closeMenu,
-  footer: footerRef,
-  hasRegions,
-  header: headerRef,
-  menu: surfaceRef,
-})
-
-function onSurfaceKeydown(event: KeyboardEvent): void {
-  if (!focusNav.ownsEvent(event)) {
-    if (event.key === 'Tab' && hasRegions.value)
-      regions.moveDialogTab(event, true)
-    return
-  }
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault()
-    if (event.repeat)
-      return
-    activateFocusedMenuItem(event)
-    return
-  }
-  if (event.key === 'Tab') {
-    if (hasRegions.value)
-      regions.moveDialogTab(event)
-    else
-      closeMenu()
-    return
-  }
-  if (typeahead.onKeyDown(event)) {
-    event.preventDefault()
-    return
-  }
-  focusNav.handleKeyDown(event)
-}
 
 function onTriggerClick(event: MouseEvent): void {
   // Enter, Space, and a press that already opened the menu spend their click.

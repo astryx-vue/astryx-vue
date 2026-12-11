@@ -14,8 +14,8 @@ import { endEnteredPresentations } from './inputHoldEntrance'
 import { createHoldFrames, LATE_RELEASE_FRAMES } from './inputHoldFrames'
 import { isInNestedLayer } from './inputHoldInert'
 import { createOutsidePress } from './inputHoldOutside'
-import { openToMouse } from './inputHoldShield'
-import { held, holdsPresentation, isInputShield, liveLayers, pressHolds } from './inputHoldState'
+import { captureToShield, followEarlierPress, followPointer } from './inputHoldShieldPointer'
+import { held, holdsPresentation, liveLayers, pressHolds } from './inputHoldState'
 
 const HELD_POINTERS: ReadonlySet<string> = new Set(['touch', 'pen'])
 
@@ -208,52 +208,6 @@ function createPressHold(doc: Document): PressHold | null {
     settle()
   }
 
-  /** 手指或笔来了，挡板接点击；移动的鼠标来了，挡板让开。 */
-  const followPointer = (pointerType: string): void => {
-    for (const layer of liveLayers(doc)) {
-      const state = held.get(layer)
-      // 退场暂挡挡住每一种指针，挡板不给鼠标让开。
-      if (state?.shield == null || state.layer > 0)
-        continue
-      const value = pointerType === 'mouse' ? 'none' : 'auto'
-      if (state.shield.style.pointerEvents !== value)
-        state.shield.style.pointerEvents = value
-      openToMouse(state, doc)
-    }
-  }
-
-  /**
-   * 挡板给鼠标让开时，被挡的一下落到了挡板后面：把它抓到挡板上，抬起也算暂挡的，
-   * 会被轻触关闭的浮层不会关掉。合成的按压没有活动指针可抓，照样吞掉。
-   */
-  const captureToShield = (event: PointerEvent): void => {
-    if (!event.isTrusted)
-      return
-    const top = liveLayers(doc).at(-1)
-    const shield = top == null ? null : held.get(top)?.shield
-    if (shield == null || isInputShield(event.target as Node | null))
-      return
-    try {
-      shield.setPointerCapture(event.pointerId)
-    }
-    catch {
-      // 指针已经不在了。
-    }
-  }
-
-  /** 更早按下那一下的口子跟着它走，抬起时合上。输入流已经先记下了这次的位置。 */
-  const followEarlierPress = (event: PointerEvent): void => {
-    const { pointerId, type } = event
-    for (const layer of liveLayers(doc)) {
-      const state = held.get(layer)
-      if (state == null || !state.pressOpenings.has(pointerId))
-        continue
-      if (type === 'pointerup' || type === 'pointercancel')
-        state.pressOpenings.delete(pointerId)
-      openToMouse(state, doc)
-    }
-  }
-
   const onPointer = (event: PointerEvent): boolean => {
     const { pointerId, pointerType, type } = event
     const time = timeOfInput(event)
@@ -262,14 +216,14 @@ function createPressHold(doc: Document): PressHold | null {
       endEnteredPresentations(doc, time)
     noteInputAt(time)
     if (HELD_POINTERS.has(pointerType) && type !== 'pointerdown' && !pointers.has(pointerId))
-      followEarlierPress(event)
+      followEarlierPress(doc, event)
     // 手指或笔让挡板接点击；只有不按键移动的鼠标让它让开。这样从挡板上开始的
     // 鼠标按压一直归挡板，否则它的 click 会落到两个目标的共同祖先上——对话框会当成点遮罩。
     const isFollowed = HELD_POINTERS.has(pointerType)
       ? type === 'pointerdown' || type === 'pointermove'
       : pointerType === 'mouse' && type === 'pointermove' && event.buttons === 0
     if (isFollowed && holdsNewPress())
-      followPointer(pointerType)
+      followPointer(doc, pointerType)
     if (type === 'pointerdown') {
       const isFingerOrPen = HELD_POINTERS.has(pointerType)
       // 外面那一下的另一根手指（比如双指缩放的第二根），在它还有指针按着时加入它。
@@ -299,7 +253,7 @@ function createPressHold(doc: Document): PressHold | null {
       // 迟到的一下也跟到它结束：按着的时候不退订。
       settle()
       if (isPresented)
-        captureToShield(event)
+        captureToShield(doc, event)
       // 取消这一下，浏览器就不发鼠标兼容事件，也就不会因此挪焦点。
       swallow(event)
       return true

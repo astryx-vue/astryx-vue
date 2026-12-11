@@ -69,7 +69,7 @@ Custom disclosure UI built directly with `useCollapsible` for headless open/clos
   :demo="useCollapsibleCustom"
   description="Custom disclosure UI built directly with useCollapsible for headless open/close state."
   locale="en"
-  title="useCollapsible — Custom Disclosure"
+  title="Custom Disclosure"
 />
 
 A separate button opens a side panel: `useCollapsible` gives the button its click and disclosure state, and the drawer the id the button points at.
@@ -78,5 +78,5 @@ A separate button opens a side panel: `useCollapsible` gives the button its clic
   :demo="useCollapsibleSidePanelTrigger"
   description="A separate button opens a side panel: useCollapsible gives the button its click and disclosure state, and the drawer the id the button points at."
   locale="en"
-  title="useCollapsible — Side Panel Trigger"
+  title="Side Panel Trigger"
 />

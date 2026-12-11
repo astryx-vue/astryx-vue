@@ -25,18 +25,17 @@ import { multiSelectorMessages } from '../locale/messages/multi-selector.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import { bindListboxEscape } from '../Selector/selectorEscape.js'
 import { useSelectorSheet } from '../Selector/useSelectorSheet.js'
-import { holdKeysWhileListLoads } from '../selectors/heldOpenKeys.js'
 import { normalizeTriggerVariant } from '../selectors/triggerVariant.js'
 import { useSize } from '../SizeContext/SizeContext.js'
 import Spinner from '../Spinner/Spinner.vue'
 import Token from '../Token/Token.vue'
 import { useAnchoredListbox } from '../Typeahead/useAnchoredListbox.js'
-import { consumeWhileDisabled } from '../utils/disabledInteraction.js'
 import { TEXT_ISOLATE_CLASS } from '../utils/textDirection.js'
 import MultiSelectorPanel from './MultiSelectorPanel.vue'
 import { useMultiSelectorCustomTrigger } from './useMultiSelectorCustomTrigger.js'
 import { useMultiSelectorDisplay } from './useMultiSelectorDisplay.js'
 import { useMultiSelectorMenu } from './useMultiSelectorMenu.js'
+import { useMultiSelectorTriggerEvents } from './useMultiSelectorTriggerEvents.js'
 import '../../styles/button.css'
 import '../../styles/cut-text.css'
 import '../../styles/multi-selector.css'
@@ -213,32 +212,21 @@ useDevWarning(
   () => hasCustomTrigger.value && (props.controlClass != null || props.controlStyle != null),
 )
 
-/**
- * 禁用态用 `aria-disabled` 表达，触发器仍留在 Tab 序列里（spec:AST-085 FR1）。
- * 原生 `disabled` 不会派发事件，换成 aria 之后要自己挡住指针和按键（FR2）。
- */
-function onTriggerClick(event: MouseEvent): void {
-  if (consumeWhileDisabled(event, control.isDisabled.value))
-    return
-  if (control.canActivate.value)
-    combobox.toggle()
-  emit('click', event)
-}
-
-function onTriggerFocus(event: FocusEvent): void {
-  emit('focus', event)
-  disabledTooltip.onFocus(event)
-}
-
-const onHeldMenuKeyDown = holdKeysWhileListLoads(() => ({ isOpen: combobox.isOpen.value, isListShown: isListShown.value, isGrid: menu.gridMode.value }), menu.onKeyDown)
-
-function onTriggerKeyDown(event: KeyboardEvent): void {
-  if (consumeWhileDisabled(event, control.isDisabled.value))
-    return
-  onHeldMenuKeyDown(event)
-  if (!event.defaultPrevented)
-    emit('keydown', event)
-}
+const { onClick: onTriggerClick, onFocus: onTriggerFocus, onKeyDown: onTriggerKeyDown } = useMultiSelectorTriggerEvents({
+  isDisabled: () => control.isDisabled.value,
+  canActivate: () => control.canActivate.value,
+  isOpen: () => combobox.isOpen.value,
+  isListShown: () => isListShown.value,
+  isGrid: () => menu.gridMode.value,
+  toggle: () => combobox.toggle(),
+  onMenuKeyDown: menu.onKeyDown,
+  onFocus: (event) => {
+    emit('focus', event)
+    disabledTooltip.onFocus(event)
+  },
+  emitClick: event => emit('click', event),
+  emitKeydown: event => emit('keydown', event),
+})
 
 /** 选项和操作按钮上的 Escape 不会经过搜索框，在列表根上接住并回到触发器。 */
 bindListboxEscape(listboxRef, (event) => {

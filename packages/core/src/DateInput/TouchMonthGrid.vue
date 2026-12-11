@@ -85,6 +85,12 @@ watch(() => props.month, (month) => {
   focused.value = toCalendarDay(month.start).add({ days: day - 1 })
 }, { immediate: true })
 
+// 已选日期从外面换了（输入框、滚轮），这个月的 Tab 停靠点跟着落到新选的那天。
+watch(selectedDate, (date, previous) => {
+  if (date != null && isInCalendarMonth(date, props.month) && !(previous != null && sameCalendarDay(date, previous)))
+    focused.value = date
+})
+
 watch(() => props.focusDate, (date) => {
   if (date != null && isInCalendarMonth(date, props.month))
     focused.value = toCalendarDay(date)
