@@ -38,6 +38,17 @@ toast({ body: 'Saved successfully', type: 'success' })
 
 <ComponentAnatomy />
 
+## Keyboard
+
+| Key | Action |
+| --- | --- |
+| <kbd>F6</kbd> | Moves focus to the first control in the newest toast, such as its action or close button. Disabled controls and controls that cannot take focus are skipped. When the newest toast has no control, focus lands on the notifications region itself. Does nothing when focus is already inside a toast, and is left to the browser when no toast is showing. |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Moves between the controls in the toasts, or out of them back to the page. |
+
+Dismissing a toast reached with <kbd>F6</kbd> hands focus to a remaining toast. When none is left, focus returns to the element that had it before <kbd>F6</kbd>.
+
+Screen readers announce a new toast's text but not its buttons. While toasts show, they sit in a page region (landmark) named "Notifications". Press <kbd>F6</kbd> to reach their buttons.
+
 ## Best practices
 
 | Guidance | Practice |

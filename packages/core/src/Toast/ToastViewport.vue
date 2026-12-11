@@ -6,11 +6,14 @@ import { computed, onMounted, provide, reactive, ref, watch } from 'vue'
 import { useActiveModalOutlet, useTopLayerEntries, whenModalSettled } from '../layer/modalOutlet.js'
 import { resetLayerScopedContext } from '../layer/scopedProvide.js'
 import { useLayerConfig } from '../LayerProvider/context.js'
+import { useComponentMessages } from '../locale/context.js'
+import { toastMessages } from '../locale/messages/toast.js'
 import { TOAST_VIEWPORT_KEY } from './context.js'
 import { readToastMotionDurationMs } from './motionDuration.js'
 import { toastStore } from './store.js'
 import Toast from './Toast.vue'
 import { createToastFocusHandoff } from './toastFocus.js'
+import { useToastHotkey } from './toastHotkey.js'
 
 const props = defineProps<{
   placement?: ToastPlacement
@@ -30,6 +33,11 @@ const mountTarget = ref<string | HTMLElement>('body')
 
 const viewportRef = ref<HTMLElement | null>(null)
 const focusHandoff = createToastFocusHandoff(() => viewportRef.value)
+const messages = useComponentMessages({ toast: toastMessages })
+
+// 有提示时视口是一块叫「通知」的区域，F6 能把焦点送进来；没有提示时不留空区域。
+const hasToasts = computed(() => toastStore.toasts.length > 0)
+useToastHotkey(() => hasToasts.value, focusHandoff.enter)
 
 /** 等两帧，让浏览器把上一步的样式算完。没有 `requestAnimationFrame` 时立刻返回。 */
 function afterTwoFrames(): Promise<void> {
@@ -141,7 +149,7 @@ const classes = computed(() => [
   `astryx-toast-viewport--placement-${placement.value}`,
   { 'astryx-toast-viewport--rehosting': isRehosting.value },
   // 没有提示时不占盒子：iOS Safari 会按贴底的固定元素给工具栏取色。
-  { 'astryx-toast-viewport--empty': toastStore.toasts.length === 0 },
+  { 'astryx-toast-viewport--empty': !hasToasts.value },
 ])
 
 /** 超出可见上限时只渲染最新的几条。 */
@@ -260,6 +268,9 @@ watch(
       :class="classes"
       :style="viewportStyle"
       popover="manual"
+      :role="hasToasts ? 'region' : undefined"
+      :aria-label="hasToasts ? messages.toast.viewport : undefined"
+      :tabindex="hasToasts ? -1 : undefined"
       aria-live="polite"
       aria-atomic="false"
       @focusin="focusHandoff.onFocusIn"
