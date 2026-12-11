@@ -12,13 +12,21 @@ const options: readonly TransferListOption[] = [
 </script>
 
 <template>
-  <TransferList
-    v-model="selected"
-    :options="options"
-    label="Visible columns"
-    is-label-hidden
-    selected-label="Selected"
-    available-label="Available"
-    style="width: 100%"
-  />
+  <div class="transfer-list-overview">
+    <TransferList
+      v-model="selected"
+      :options="options"
+      label="Visible columns"
+      is-label-hidden
+      selected-label="Selected"
+      available-label="Available"
+    />
+  </div>
 </template>
+
+<style scoped>
+.transfer-list-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 480px);
+}
+</style>
