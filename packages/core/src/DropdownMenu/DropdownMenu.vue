@@ -438,6 +438,7 @@ provide(dropdownMenuFrameKey, reactive({
 }) as unknown as DropdownMenuFrameState)
 
 onMounted(() => {
+  adoption.listen(anchorRef.value)
   if (!isOpen.value)
     return
   layerIsOpen.value = true

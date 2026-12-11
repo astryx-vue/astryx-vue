@@ -5,12 +5,12 @@
  * 比时间窗口只能猜，数手势不用猜：「属于关闭那次手势的 click」就是
  * 「计数还停在关闭那一刻的 click」，不管主线程中间卡了多久。
  *
- * 监听挂在 document 的捕获阶段，在任何处理函数读它之前先加一。第一次读的时候才装，服务端不装。
+ * 监听挂在 document 的捕获阶段，在任何处理函数读它之前先加一。第一次读的时候、或菜单触发器挂上时
+ * （`listenForGestures`）按它的文档装，服务端不装。
  */
 
 let gesture = 0
 let clickedGesture: number | null = null
-let isListening = false
 /** 最后一下读到的输入：一次按下或一次按键。 */
 let lastInput: Event | null = null
 /** 还按着的那一下的 pointerdown；抬起或取消时清掉。 */
@@ -34,16 +34,23 @@ function markClicked(): void {
   clickedGesture = gesture
 }
 
-function listen(): void {
-  if (isListening || typeof document === 'undefined')
+const listened = new WeakSet<Document>()
+
+function listen(doc: Document | undefined = typeof document === 'undefined' ? undefined : document): void {
+  if (doc == null || listened.has(doc))
     return
-  isListening = true
-  document.addEventListener('pointerdown', advance, true)
-  document.addEventListener('keydown', advance, true)
-  document.addEventListener('pointerup', endPress, true)
-  document.addEventListener('pointercancel', endPress, true)
+  listened.add(doc)
+  doc.addEventListener('pointerdown', advance, true)
+  doc.addEventListener('keydown', advance, true)
+  doc.addEventListener('pointerup', endPress, true)
+  doc.addEventListener('pointercancel', endPress, true)
   // 捕获阶段，就算有人 stopPropagation 也看得见这次 click。
-  document.addEventListener('click', markClicked, true)
+  doc.addEventListener('click', markClicked, true)
+}
+
+/** 菜单的触发器挂上时调：在 `doc` 上装好监听，页面上的第一次按压也记得下。 */
+export function listenForGestures(doc: Document): void {
+  listen(doc)
 }
 
 /** 当前这次手势的编号。两次读到同一个数，说明它们在同一次按压（或同一次按键）里。 */
