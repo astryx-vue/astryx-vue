@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import type { SelectorEmits, SelectorOption, SelectorProps, SelectorSlots } from './types.js'
-import { computed, nextTick, useAttrs, useId, useSlots, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, useAttrs, useId, useSlots, useTemplateRef } from 'vue'
 import { LazyBottomSheet } from '../BottomSheet/lazyBottomSheet.js'
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
 import { useButtonTooltip } from '../Button/useButtonTooltip.js'
-import { useBusyAnnouncement } from '../composables/internal/busyAnnouncement.js'
 import { useKeyboardHighlight } from '../composables/internal/useKeyboardHighlight.js'
-import { useAnnounce } from '../composables/useAnnounce.js'
 import { useCombobox } from '../composables/useCombobox.js'
 import { useDismiss } from '../composables/useDismiss.js'
 import { useFieldControlState } from '../composables/useFieldControlState.js'
@@ -27,7 +25,6 @@ import { normalizeTriggerVariant } from '../selectors/triggerVariant.js'
 import { useSize } from '../SizeContext/SizeContext.js'
 import Spinner from '../Spinner/Spinner.vue'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
-import { searchResultMessage } from './searchResultMessage.js'
 import { bindListboxEscape, dismissSelectorEscape, focusSelectorTrigger, onSelectorListboxEscape } from './selectorEscape.js'
 import SelectorIcon from './SelectorIcon.js'
 import { buildSelectorRows, flattenSelectorOptions, normalizeSelectorEntries } from './selectorOptions.js'
@@ -37,6 +34,7 @@ import { createTriggerActivation } from './triggerActivation.js'
 import { selectorTriggerLabelledBy } from './triggerName.js'
 import { useListboxOverlay } from './useListboxOverlay.js'
 import { useListboxStyle } from './useListboxStyle.js'
+import { useSelectorAnnouncements } from './useSelectorAnnouncements.js'
 import { useSelectorPopup } from './useSelectorPopup.js'
 import { useSelectorSheet } from './useSelectorSheet.js'
 import { useSelectorTexts } from './useSelectorTexts.js'
@@ -94,8 +92,6 @@ const control = useFieldControlState({
   readOnly: () => props.isReadOnly,
   loading: () => props.isLoading,
 })
-const announce = useAnnounce()
-const settleBusy = useBusyAnnouncement(() => control.isLoading.value, () => messages.value.selector.loading)
 const readOnlyId = computed(() => `${selectorId.value}-readonly`)
 const disabledMessageId = computed(() => `${selectorId.value}-disabled-message`)
 const disabledTooltipId = computed(() => `${selectorId.value}-disabled-tooltip`)
@@ -236,21 +232,15 @@ const describedBy = computed(() => {
     showsDisabledMessage.value ? disabledMessageId.value : undefined,
   ].filter(Boolean).join(' ') || undefined
 })
-const announcement = computed(() => searchResultMessage({
-  isOpen: combobox.isOpen.value,
-  isLoading: control.isLoading.value,
-  query: combobox.searchQuery.value,
-  matchCount: combobox.filteredOptions.value.length,
-  emptyText: resolvedEmptyText.value,
-  emptySearchText: resolvedEmptySearchText.value,
-  resultCount: messages.value.selector.resultCount,
-}))
-
-watch(announcement, (message) => {
-  if (!message)
-    return
-  settleBusy() // 结果要播报了：还没念出去的「加载中」随即收回
-  announce(message)
+useSelectorAnnouncements({
+  isOpen: () => combobox.isOpen.value,
+  isLoading: () => control.isLoading.value,
+  query: () => combobox.searchQuery.value,
+  matchCount: () => combobox.filteredOptions.value.length,
+  emptyText: () => resolvedEmptyText.value,
+  emptySearchText: () => resolvedEmptySearchText.value,
+  loadingText: () => messages.value.selector.loading,
+  resultCount: count => messages.value.selector.resultCount(count),
 })
 
 function onTriggerFocus(event: FocusEvent): void {

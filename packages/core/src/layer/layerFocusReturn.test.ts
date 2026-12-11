@@ -71,3 +71,46 @@ describe('layer focus return', () => {
     record.stop()
   })
 })
+
+describe('shadow root 里的层', () => {
+  function setupShadow() {
+    const opener = document.createElement('button')
+    const host = document.createElement('div')
+    document.body.append(opener, host)
+    const shadow = host.attachShadow({ mode: 'open' })
+    const layer = document.createElement('div')
+    const first = document.createElement('input')
+    const second = document.createElement('input')
+    layer.append(first, second)
+    shadow.append(layer)
+    opener.focus()
+    const record = trackLayerFocus({ getLayer: () => layer, readsComposedPath: true })
+    first.focus()
+    return { layer, first, second, record }
+  }
+
+  /** 浏览器把 relatedTarget 交给文档那一层时换成 shadow 宿主；happy-dom 不做这一步，这里照浏览器的样子给。 */
+  function blurWithin(from: HTMLElement, to: HTMLElement): void {
+    const host = (from.getRootNode() as ShadowRoot).host
+    const event = new FocusEvent('blur', { composed: true })
+    Object.defineProperty(event, 'relatedTarget', {
+      get(this: FocusEvent) {
+        return this.currentTarget === document ? host : to
+      },
+    })
+    from.dispatchEvent(event)
+  }
+
+  it('焦点在层里两个控件之间移动时关闭，仍算被困住，焦点要归还', () => {
+    const { layer, first, second, record } = setupShadow()
+    let stranded: boolean | null = null
+    // 抽屉的判断读装着它的 shadow root 的焦点（drawerFrameFocus.ts），这里照着写。
+    const focusInLayer = (current: HTMLElement) => current.contains((current.getRootNode() as ShadowRoot).activeElement)
+    first.addEventListener('blur', () => {
+      stranded = isLayerFocusStranded(record, layer, focusInLayer)
+    })
+    blurWithin(first, second)
+    expect(stranded).toBe(true)
+    record.stop()
+  })
+})

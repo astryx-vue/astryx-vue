@@ -69,7 +69,7 @@ const collapsible = useCollapsible({
   :demo="useCollapsibleCustom"
   description="用 useCollapsible 直接搭自定义折叠界面，开关状态完全由 hook 提供。"
   locale="zh"
-  title="useCollapsible — Custom Disclosure"
+  title="Custom Disclosure"
 />
 
 页面别处的按钮打开一个侧边面板：`useCollapsible` 给按钮提供点击和开合状态，给抽屉提供按钮指向的 id。
@@ -78,5 +78,5 @@ const collapsible = useCollapsible({
   :demo="useCollapsibleSidePanelTrigger"
   description="页面别处的按钮打开侧边面板：useCollapsible 给按钮提供点击和开合状态，给抽屉提供按钮指向的 id。"
   locale="zh"
-  title="useCollapsible — Side Panel Trigger"
+  title="Side Panel Trigger"
 />

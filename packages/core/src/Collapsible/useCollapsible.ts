@@ -30,7 +30,7 @@ export interface UseCollapsibleOptions {
   /**
    * 是否启用折叠能力。
    * - `true`：自己管状态，初始展开。
-   * - `false`：关闭折叠，`isOpen` 恒为 false，`toggle` 不做任何事。
+   * - `false`：关闭折叠，区域始终显示：`isOpen` 恒为 true，`toggle` 不做任何事。
    * - 传配置对象：做受控，或自定义默认值。
    * @default true
    */
@@ -134,8 +134,9 @@ export function useCollapsible(options: UseCollapsibleOptions = {}): UseCollapsi
   }
 
   const isOpen = computed(() => {
+    // 不能折叠的区域始终显示。
     if (!isEnabled.value)
-      return false
+      return true
     const key = groupKey()
     if (group != null && key != null)
       return group.isOpen(key)

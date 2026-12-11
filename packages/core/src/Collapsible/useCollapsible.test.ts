@@ -66,13 +66,15 @@ describe('useCollapsible', () => {
     expect(result.isOpen.value).toBe(true)
   })
 
-  it('isCollapsible 为 false 时恒为关闭且不能切换', () => {
+  it('isCollapsible 为 false 时区域始终显示，不能切换', () => {
     const { result } = setup({ isCollapsible: false })
 
     expect(result.isEnabled.value).toBe(false)
-    expect(result.isOpen.value).toBe(false)
+    expect(result.isOpen.value).toBe(true)
     result.toggle()
-    expect(result.isOpen.value).toBe(false)
+    expect(result.isOpen.value).toBe(true)
+    result.setIsOpen(false)
+    expect(result.isOpen.value).toBe(true)
   })
 
   it('在组里时状态由组管理，点击交给组处理', () => {

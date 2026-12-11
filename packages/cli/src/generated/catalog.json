@@ -72764,8 +72764,8 @@
       "examples": [
         {
           "title": {
-            "en": "useCollapsible — Custom Disclosure",
-            "zh": "useCollapsible — Custom Disclosure"
+            "en": "Custom Disclosure",
+            "zh": "Custom Disclosure"
           },
           "description": {
             "en": "Custom disclosure UI built directly with useCollapsible for headless open/close state.",
@@ -72775,8 +72775,8 @@
         },
         {
           "title": {
-            "en": "useCollapsible — Side Panel Trigger",
-            "zh": "useCollapsible — Side Panel Trigger"
+            "en": "Side Panel Trigger",
+            "zh": "Side Panel Trigger"
           },
           "description": {
             "en": "A separate button opens a side panel: useCollapsible gives the button its click and disclosure state, and the drawer the id the button points at.",

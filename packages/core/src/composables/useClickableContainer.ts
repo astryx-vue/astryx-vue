@@ -88,7 +88,9 @@ export function useClickableContainer(options: UseClickableContainerOptions): Cl
       }
       const interactive = options.interactiveRef?.value
       if (interactive != null) {
+        // 转给链接的那一下点击自己会冒泡到外层，原来这一下就不再往上传，外层只收到一次。
         interactive.click()
+        event.stopPropagation()
         return
       }
       window.location.assign(href)
