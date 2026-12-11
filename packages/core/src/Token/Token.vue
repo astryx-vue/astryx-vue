@@ -3,6 +3,7 @@ import type { ComponentPublicInstance } from 'vue'
 import type { TokenEmits, TokenProps, TokenSlots } from './types.js'
 import { computed, inject, toRaw, useAttrs, useTemplateRef } from 'vue'
 import { hasSlotContent } from '../composables/internal/slotContent.js'
+import { hasInteractiveAncestor, useClickableContainer } from '../composables/useClickableContainer.js'
 import { useInteractiveRole } from '../composables/useInteractiveRole.js'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
 import { useResolvedLabelHidden } from '../composables/useResolvedLabelHidden.js'
@@ -108,6 +109,41 @@ function runLinkClick(event: MouseEvent): void {
   callListener(attrs.onClick, event)
 }
 
+function rootElement(): HTMLElement | null {
+  const root = rootRef.value
+  const element = root instanceof Element ? root : root?.$el
+  return element instanceof HTMLElement ? element : null
+}
+
+const actionLinkRef = useTemplateRef<Element | ComponentPublicInstance>('actionLink')
+
+/** 又是链接又能删的 token：点表面（图标、空白、尾部插槽里不是控件的地方）等于点里面的链接，中键和 Cmd/Ctrl 点击照样新开标签页。 */
+const linkSurface = useClickableContainer({
+  containerRef: computed(rootElement),
+  interactiveRef: computed(() => {
+    const link = actionLinkRef.value
+    const element = link instanceof Element ? link : link?.$el
+    return element instanceof HTMLElement ? element : null
+  }),
+  get href() {
+    return safeHref.value
+  },
+  get disabled() {
+    return props.disabled
+  },
+})
+
+/** 可点的 token：点表面也调用 click；点在 token 自己的按钮或尾部插槽里的控件上，归那个控件，和按压的判断一致。 */
+function runSurfaceClick(event: MouseEvent): void {
+  const target = event.target
+  const root = event.currentTarget
+  if (props.disabled || !(target instanceof Element) || !(root instanceof Element))
+    return
+  if (target !== root && hasInteractiveAncestor(target, root))
+    return
+  callListener(attrs.onClick, event)
+}
+
 const rootAttrs = computed(() => {
   const own: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(attrs)) {
@@ -125,6 +161,16 @@ const rootAttrs = computed(() => {
       Object.assign(own, disabledInteractionProps(event => callListener(attrs.onKeydown, event)))
     else
       own.onClick = runLinkClick
+  }
+  else if (actionIsButton.value) {
+    own.onClick = runSurfaceClick
+  }
+  else if (actionIsLink.value) {
+    own.onClick = linkSurface.onClick
+    own.onMouseup = (event: MouseEvent) => {
+      callListener(attrs.onMouseup, event)
+      linkSurface.onMouseUp(event)
+    }
   }
   return own
 })
@@ -182,6 +228,7 @@ function onKeydown(event: KeyboardEvent): void {
     <component
       :is="props.disabled ? 'a' : linkRoot"
       v-if="actionIsLink"
+      ref="actionLink"
       class="astryx-token-action"
       :href="props.disabled ? undefined : safeHref"
       :to="props.disabled || linkRoot === 'a' ? undefined : safeHref"

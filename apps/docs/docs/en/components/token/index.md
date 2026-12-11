@@ -20,6 +20,8 @@ Typeahead, Multi Selector, and Tokenizer use `Token` internally, and a chat comp
 
 `href` renders a link. When a remove button is also present, the link and the button are siblings, so the button is not nested inside the link. A `@click` listener still runs when the link is clicked. A disabled link token stays a focusable link that is announced as disabled and goes nowhere.
 
+On a clickable token, and on a token that is both a link and removable, a click anywhere on the token (its icon, padding, or a non-control part of `#endContent`) acts like a click on its button or link. A click on a button, link, form control (or the `label` naming it), disclosure summary, menu checkbox or radio, or editable text in `#endContent` belongs to that control, and the token does not respond. A control marked `aria-readonly="true"` still counts as part of the token.
+
 On a clickable token, `aria-labelledby`, `aria-describedby`, `aria-haspopup`, `aria-expanded`, and `aria-pressed` land on its inner button, the element that owns the action. A filter chip can pass `aria-pressed` to read as a toggle.
 
 ```vue

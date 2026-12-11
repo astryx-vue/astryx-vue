@@ -3,11 +3,11 @@ import type { TreeListDensity, TreeListItemData, TreeListVariant } from './types
 import { computed, toRaw, useId, useTemplateRef } from 'vue'
 import Badge from '../Badge/Badge.vue'
 import { useFocusAcrossSwap } from '../composables/internal/focusAcrossSwap.js'
+import { hasInteractiveAncestor } from '../composables/useClickableContainer.js'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
 import { isIconGlyph } from '../Icon/glyphs.js'
 import Icon from '../Icon/Icon.vue'
 import { useIndicator } from '../Indicator/useIndicator.js'
-import { isInLayerSurface } from '../layer/layerSurfacePress.js'
 import { useLinkComponent } from '../LinkProvider/context.js'
 import { useComponentMessages } from '../locale/context.js'
 import { treeListMessages } from '../locale/messages/tree-list.js'
@@ -72,11 +72,11 @@ function branchOffset(level: number) {
 function onRowClick(event: MouseEvent) {
   if (props.item.isDisabled)
     return
+  // 点在行里的控件（行自己的按钮或链接、尾部的按钮、展开摘要、可编辑文字……）上，
+  // 或者打开着的 Tooltip、HoverCard 里，点击归它们自己。
   const target = event.target
-  if (target instanceof Element && target.closest('button, a, input, select, textarea'))
-    return
-  // 打开着的 Tooltip、HoverCard 里的按下属于气泡自己。
-  if (target instanceof Element && isInLayerSurface(target, event.currentTarget as Element))
+  const row = event.currentTarget as Element
+  if (target instanceof Element && target !== row && hasInteractiveAncestor(target, row))
     return
   if (props.item.onClick)
     props.item.onClick(event)
