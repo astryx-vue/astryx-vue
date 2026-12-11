@@ -11344,11 +11344,20 @@
         ]
       },
       "notes": {
-        "en": [],
+        "en": [
+          {
+            "heading": "Theming",
+            "text": "The theme target is `chat-send-button`, on the button itself, with no states or visual props. The send glyph is the component icon slot `chat-send-button-send`: without a `sendIcon` slot, a theme can map it to another shared icon, or to `null` to hide the glyph, without changing `arrowUp` anywhere else. A mapped glyph takes the button's icon size, like the default arrow. The stop glyph is not affected by this slot.\n\n```ts\ndefineTheme({\n  name: 'brand',\n  componentIcons: { 'chat-send-button-send': 'check' },\n  components: { 'chat-send-button': { base: { boxShadow: 'none' } } },\n})\n```"
+          }
+        ],
         "zh": [
           {
             "heading": "建议",
             "text": "- 推荐: 希望发送和停止的行为跟着输入区走，就把它放进 `ChatComposer`。\n- 推荐: 单独用时，把状态和对应的 `send` 或 `stop` 监听都显式给全。\n- 推荐: 换成自己的图标时，别把本地化的「发送」「停止」无障碍名字弄丢。图标只是装饰，不能成为唯一的名字来源。\n- 避免: 停止状态下没有可用的停止处理函数，属性里也没给、上下文里也没有。\n- 避免: 以为 `isDisabled` 会禁用停止。它只管发送那一边。"
+          },
+          {
+            "heading": "主题",
+            "text": "换肤挂点是 `chat-send-button`，落在按钮本身，没有状态和视觉属性。发送图标是组件图标槽位 `chat-send-button-send`：没传 `sendIcon` 插槽时，主题可以把它换成别的共享图标，写 `null` 隐藏图标，不影响别处的 `arrowUp`。主题换上的图标和默认箭头一样，取按钮给图标的尺寸。停止图标不受这个槽位影响。\n\n```ts\ndefineTheme({\n  name: 'brand',\n  componentIcons: { 'chat-send-button-send': 'check' },\n  components: { 'chat-send-button': { base: { boxShadow: 'none' } } },\n})\n```"
           }
         ]
       },
@@ -19903,6 +19912,11 @@
             "heading": "组件图标槽位",
             "rows": [
               {
+                "name": "`chat-send-button-send`",
+                "description": "`chat-send-button-send`",
+                "default": "`arrowUp`，取按钮给图标的尺寸"
+              },
+              {
                 "name": "`code-block-copy`",
                 "description": "`code-block-copy`",
                 "default": "`copy`，复制后显示 `check`"
@@ -19936,6 +19950,10 @@
           {
             "heading": "Component icon slots",
             "rows": [
+              {
+                "name": "`chat-send-button-send`",
+                "description": "`chat-send-button-send`"
+              },
               {
                 "name": "`code-block-copy`",
                 "description": "`code-block-copy`"

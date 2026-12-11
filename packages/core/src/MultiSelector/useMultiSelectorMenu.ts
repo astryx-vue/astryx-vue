@@ -67,6 +67,8 @@ export interface MultiSelectorMenuApi {
   openFromMount: () => void
   open: () => void
   close: () => void
+  /** 把高亮项滚进列表的可见范围。 */
+  scrollActiveIntoView: () => void
 }
 
 /** 多选面板的列表、创建行和选项操作。触发器自己的展示留在组件里。 */
@@ -219,12 +221,15 @@ export function useMultiSelectorMenu(host: MultiSelectorMenuHost): MultiSelector
       console.warn('[MultiSelector] hasCreate 需要同时开启 searchable，否则不会出现创建行。')
   }, { immediate: true })
 
-  watch(() => combobox.activeIndex.value, (index) => {
+  function scrollActiveIntoView(): void {
+    const index = combobox.activeIndex.value
     if (!combobox.isOpen.value || index < 0)
       return
     const option = selectable.value[index]
     void nextTick(() => scrollOptionIntoView(host.listboxRef.value, option ? String(option.value) : undefined))
-  })
+  }
+
+  watch(() => combobox.activeIndex.value, scrollActiveIntoView)
 
   function commit(next: (string | number)[], change?: MultiSelectorCreateChange): void {
     host.emitUpdate(next)
@@ -353,5 +358,6 @@ export function useMultiSelectorMenu(host: MultiSelectorMenuHost): MultiSelector
         combobox.open()
     },
     close: () => combobox.close(),
+    scrollActiveIntoView,
   }
 }

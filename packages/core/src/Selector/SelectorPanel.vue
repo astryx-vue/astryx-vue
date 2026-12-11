@@ -29,6 +29,8 @@ const props = defineProps<{
   emptyText: string
   listboxId: string
   isOpen: boolean
+  /** 列表已经在页面上。底部弹层加载完才挂出列表，那时再把高亮项滚进视野。 */
+  listShown: boolean
   activeDescendant?: string
   mark: Component
 }>()
@@ -82,8 +84,8 @@ function clearQuery(event: Event): void {
   searchInput.value?.focus()
 }
 
-watch(() => [props.activeIndex, props.isOpen] as const, ([index, open]) => {
-  if (!open || index < 0)
+watch(() => [props.activeIndex, props.listShown] as const, ([index, shown]) => {
+  if (!shown || index < 0)
     return
   nextTick(() => {
     const listbox = root.value?.parentElement

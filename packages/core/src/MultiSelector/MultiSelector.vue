@@ -161,7 +161,7 @@ const hiddenCarrierValues = computed(() => control.isDisabled.value ? [] : selec
 trackInteractionModality()
 const searchKeyboardFocus = ref(false)
 const sheetSlot = useTemplateRef<HTMLElement>('sheetSlot')
-const { isSheet, sheetOpen, popoverOpen, isListShown, onSheetMotionComplete } = useSelectorSheet(() => props.presentation, combobox, sheetSlot)
+const { isSheet, sheetOpen, popoverOpen, isListShown, onSheetMotionComplete } = useSelectorSheet(() => props.presentation, combobox, sheetSlot, menu.scrollActiveIntoView)
 const listboxTarget = computed(() => isSheet.value && sheetSlot.value ? sheetSlot.value : 'body')
 
 function onSearchFocus(): void {
