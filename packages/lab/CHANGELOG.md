@@ -1,5 +1,12 @@
 # @astryx-vue/lab
 
+## 0.24.1
+
+### Patch Changes
+
+- Updated dependencies [[`402ac63`](https://github.com/astryx-vue/astryx-vue/commit/402ac633fc2d32d9ae4699e62caa5f472d702aec), [`402ac63`](https://github.com/astryx-vue/astryx-vue/commit/402ac633fc2d32d9ae4699e62caa5f472d702aec), [`402ac63`](https://github.com/astryx-vue/astryx-vue/commit/402ac633fc2d32d9ae4699e62caa5f472d702aec), [`402ac63`](https://github.com/astryx-vue/astryx-vue/commit/402ac633fc2d32d9ae4699e62caa5f472d702aec)]:
+  - @astryx-vue/core@0.53.0
+
 ## 0.24.0
 
 ### Minor Changes

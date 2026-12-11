@@ -1,5 +1,19 @@
 # @astryx-vue/core
 
+## 0.53.0
+
+### Minor Changes
+
+- [#762](https://github.com/astryx-vue/astryx-vue/pull/762) [`402ac63`](https://github.com/astryx-vue/astryx-vue/commit/402ac633fc2d32d9ae4699e62caa5f472d702aec) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - `createAnimator` 和 `useAnimator` 返回的 animator 新增 `shift(offsets)`：把通道平移一段距离、原有运动照常继续。布局把元素挪了 `dy` 之后，调用 `shift({ y: -dy })` 就能让它留在原来的屏幕位置。正在弹簧上的通道保留弹簧、速度和目标接着走；惯性滑行整段平移（透明度从平移后的值接着滑，仍停在 0 或 1）；静止的通道直接挪过去并停住。
+
+- [#762](https://github.com/astryx-vue/astryx-vue/pull/762) [`402ac63`](https://github.com/astryx-vue/astryx-vue/commit/402ac633fc2d32d9ae4699e62caa5f472d702aec) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - `useCollapsible` 可以把开合接线交给页面别处的按钮：新增返回 `triggerProps`（点击、`aria-expanded`、`aria-controls`）、`regionProps`（`{ id }`）和 `setIsOpen`。把 `triggerProps` 用 `v-bind` 绑到按钮上、`regionProps` 绑到页内区域或它打开的 `Drawer` 上，读屏软件就能听到区域是否展开，`aria-controls` 也指向它，不用自己写 `aria-*`。`Drawer` 会把调用方传的 `id` 放到根 dialog 上。`useCollapsible` 文档新增「Side Panel Trigger」示例，「Custom Disclosure」示例改用这些属性，CLI 的组件目录随之更新。
+
+### Patch Changes
+
+- [#762](https://github.com/astryx-vue/astryx-vue/pull/762) [`402ac63`](https://github.com/astryx-vue/astryx-vue/commit/402ac633fc2d32d9ae4699e62caa5f472d702aec) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 动画布局引擎新增两种退场，供组件内部使用：在组件自己的区域里，退场元素可以一直占着位置直到退场结束，后面的内容只在退场结束时挪动一次，不会在退场一开始就跳；画了底色或边框的区域会随着收起一起裁掉自己的结束边。自己播放淡出的元素可以在一次布局里让出位置，引擎不在它身上另画任何东西。`useAnimatedLayout` 返回的句柄保持原来的退场方式。
+
+- [#762](https://github.com/astryx-vue/astryx-vue/pull/762) [`402ac63`](https://github.com/astryx-vue/astryx-vue/commit/402ac633fc2d32d9ae4699e62caa5f472d702aec) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 只渲染 `MediaTheme`、`Lightbox` 这类会测量背景的组件、而没有调用 `useTheme` 的页面少加载一些代码：背景测量改为按主题和深浅模式决定何时重测，不再展开整套主题 token，也不再加载默认 token 表。重测的时机和以前一样。
+
 ## 0.52.1
 
 ### Patch Changes
