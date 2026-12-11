@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { importedSpecifiers } from './template-imports.ts'
+import { isValidPackageName, isWorkspaceMember } from './workspace-member.ts'
 
 type Manager = 'pnpm' | 'yarn' | 'bun' | 'npm'
 
@@ -16,18 +17,22 @@ interface Manifest {
 /**
  * What a project needs before the copied file compiles: the packages its imports
  * name, minus the ones the receiving package, or the workspace root above it,
- * already lists. A missing manifest means the check did not run. The install
- * command targets the receiving package, so a command run from the workspace
- * root does not add the dependency to the root.
+ * already lists. The receiving package is the nearest one at or above the folder
+ * the file is written to, so a template copied to `apps/web/src` from the
+ * workspace root is judged by `apps/web`. A missing manifest means the check
+ * did not run. The install command is filtered to the receiving package when it
+ * is a listed member of a workspace with a valid package name, so it does not
+ * add the dependency to the root.
  */
-export function analyzeTemplateNeeds(source: string, cwd: string): {
+export function analyzeTemplateNeeds(source: string, cwd: string, targetDir: string = cwd): {
   missingPackages: string[]
   installCommand: string | null
   notes: string[]
   notesZh: string[]
 } {
-  const own = readManifest(cwd)
-  if (!own) {
+  const receiver = findReceivingPackage(targetDir) ?? (readManifest(cwd) ? resolve(cwd) : null)
+  const own = receiver ? readManifest(receiver) : null
+  if (!receiver || !own) {
     return {
       missingPackages: [],
       installCommand: null,
@@ -35,14 +40,15 @@ export function analyzeTemplateNeeds(source: string, cwd: string): {
       notesZh: ['当前目录没有 package.json，所以没有检查依赖。'],
     }
   }
-  const workspaceRoot = findWorkspaceRoot(cwd)
-  const rootManifest = workspaceRoot && workspaceRoot !== resolve(cwd) ? readManifest(workspaceRoot) : null
-  const declared = new Set([...declaredNames(own), ...(rootManifest ? declaredNames(rootManifest) : [])])
+  const workspaceRoot = findWorkspaceRoot(receiver)
+  const rootManifest = workspaceRoot && workspaceRoot !== receiver ? readManifest(workspaceRoot) : null
+  const isMember = workspaceRoot !== null && rootManifest !== null && isWorkspaceMember(workspaceRoot, rootManifest.workspaces, receiver)
+  const declared = new Set([...declaredNames(own), ...(isMember && rootManifest ? declaredNames(rootManifest) : [])])
   const missing = importedPackages(source).filter(name => !declared.has(name))
-  const manager = packageManager(cwd, workspaceRoot)
+  const manager = packageManager(receiver, workspaceRoot)
   return {
     missingPackages: missing,
-    installCommand: missing.length > 0 ? installCommand(manager, missing, rootManifest ? own.name : undefined) : null,
+    installCommand: missing.length > 0 ? installCommand(manager, missing, isMember && isValidPackageName(own.name) ? own.name : undefined) : null,
     notes: [],
     notesZh: [],
   }
@@ -81,6 +87,18 @@ function declaredNames(manifest: Manifest): string[] {
     ...Object.keys(manifest.devDependencies ?? {}),
     ...Object.keys(manifest.peerDependencies ?? {}),
   ]
+}
+
+/** The nearest folder at or above `dir` that has a package.json; null when none does. */
+function findReceivingPackage(dir: string): string | null {
+  const home = resolve(homedir())
+  for (let current = resolve(dir); current !== home; current = dirname(current)) {
+    if (existsSync(join(current, 'package.json')))
+      return current
+    if (dirname(current) === current)
+      return null
+  }
+  return null
 }
 
 /** The nearest folder at or above `cwd` that declares workspaces; null for a standalone project. */

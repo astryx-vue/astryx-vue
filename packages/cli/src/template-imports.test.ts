@@ -87,6 +87,44 @@ describe('a template copied into a workspace member', () => {
     }
   })
 
+  it('judges a template written below the workspace root by the package that receives it', async () => {
+    const { root, member } = await workspace()
+    try {
+      await writeFile(join(member, 'package.json'), JSON.stringify({ name: '@acme/web', dependencies: { 'vue': '^3.5.0', '@astryx-vue/core': '^1.0.0' } }))
+      await mkdir(join(member, 'src'), { recursive: true })
+      const fromRoot = analyzeTemplateNeeds(sample, root, join(member, 'src'))
+      expect(fromRoot.missingPackages).toEqual([])
+      expect(fromRoot.installCommand).toBeNull()
+
+      await writeFile(join(member, 'package.json'), JSON.stringify({ name: '@acme/web', dependencies: { vue: '^3.5.0' } }))
+      const missing = analyzeTemplateNeeds(sample, root, join(member, 'src'))
+      expect(missing.installCommand).toBe('pnpm --filter @acme/web add @astryx-vue/core')
+
+      const result = await runCli(['template', 'login-card', 'apps/web/src/Page.vue', '--json'], { cwd: root })
+      const data = assertResponse(result.stdout, 'template.copy').data as { installCommand: string | null }
+      expect(data.installCommand).toBe('pnpm --filter @acme/web add @astryx-vue/core')
+    }
+    finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+
+  it('does not filter when the receiving package is not a listed member or its name is unsafe', async () => {
+    const { root, member } = await workspace()
+    try {
+      const other = join(root, 'tools', 'cli')
+      await mkdir(other, { recursive: true })
+      await writeFile(join(other, 'package.json'), JSON.stringify({ name: 'tools-cli' }))
+      expect(analyzeTemplateNeeds(sample, root, other).installCommand).toBe('pnpm add @astryx-vue/core vue-router')
+
+      await writeFile(join(member, 'package.json'), JSON.stringify({ name: 'web; rm -rf $(pwd)' }))
+      expect(analyzeTemplateNeeds(sample, root, member).installCommand).toBe('pnpm add @astryx-vue/core')
+    }
+    finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+
   it('keeps a plain command for a project that is not in a workspace', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'astryx-vue-solo-'))
     try {

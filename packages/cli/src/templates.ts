@@ -154,7 +154,7 @@ export function copyTemplate(template: TemplateRecord, options: { cwd: string, t
       1,
     )
   }
-  const needs = analyzeTemplateNeeds(source, options.cwd)
+  const needs = analyzeTemplateNeeds(source, options.cwd, scratch ? options.cwd : dirname(outputFile))
   const locale = options.locale
   return {
     template: template.slug,
