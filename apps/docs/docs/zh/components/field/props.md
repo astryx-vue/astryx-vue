@@ -86,6 +86,7 @@ interface FieldSlotProps {
 
 - `Field` 和 `FieldLabel` 提供 `labelIcon` 插槽。
 - `labelIcon` 插槽覆盖同名属性。
+- `Field` 和 `FieldLabel` 提供 `description` 插槽，用来放带链接、按钮的说明，优先于 `description` 属性。只写插槽时 `descriptionId` 和 `describedBy` 照样生成。点说明里的链接、按钮不会让控件聚焦或被激活。
 - 图标只作装饰用途。
 - `FieldStatus` 不提供插槽。文字通过 `message` 传入。
 

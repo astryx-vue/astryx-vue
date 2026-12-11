@@ -21,6 +21,7 @@ export interface FieldLabelProps {
   isDisabled?: boolean
   isOptional?: boolean
   isRequired?: boolean
+  /** 标签下面的说明文字。要放链接、按钮等富内容时改用 `description` 插槽。 */
   description?: string
   descriptionId?: string
   /** 语义图标名（如 `'search'`），或一个图标组件。 */
@@ -59,6 +60,11 @@ export interface FieldSlotProps {
 
 export interface FieldLabelSlots {
   labelIcon?: () => VNode[]
+  /**
+   * 富内容说明，比如带链接或按钮的说明，优先于 `description` 属性。
+   * 点在说明里的链接、按钮上不会让字段控件聚焦或被激活。
+   */
+  description?: () => VNode[]
 }
 
 export interface FieldSlots extends FieldLabelSlots {
