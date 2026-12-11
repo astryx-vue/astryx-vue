@@ -350,6 +350,13 @@ export interface UseZzProbeOptions { id: string }
       await writeFile(join(rootDir, 'packages/core/styles/calendar.css'), '.calendar {}\n')
       await writeFile(join(rootDir, 'packages/themes/neutral/zz-probe.css'), '.zz-probe {}\n')
       await writeFile(join(rootDir, 'packages/themes/butter/zz-probe.css'), '.zz-probe {}\n')
+      await writeFile(join(rootDir, 'packages/themes/fonts.css'), '')
+      await writeFile(join(rootDir, 'packages/themes/data.css'), '')
+      await writeFile(join(rootDir, 'packages/core/styles/media-theme.css'), '')
+      await writeFile(
+        join(rootDir, 'packages/themes/butter/base.css'),
+        '@layer astryx.tokens { [data-astryx-theme=\'butter\'] { --astryx-color-border: light-dark(#ddd, #333); } }\n',
+      )
       await writeFile(join(rootDir, 'packages/core/src/locale/messages/zz-probe.ts'), `export interface ZzProbeMessages { label: string }
 export const zzProbeMessages = { en: { label: 'Probe' }, 'zh-CN': { label: '探针' } }
 `)
@@ -378,6 +385,9 @@ export const zzProbeMessages = { en: { label: 'Probe' }, 'zh-CN': { label: '探�
       expect(butter).toContain('./butter/zz-probe.css')
       expect(butter).toContain('@import \'./fonts.css\';')
       expect(butter).not.toContain('@fontsource/jetbrains-mono')
+      expect(butter).toContain('@import \'./butter/media-scheme.css\';')
+      const butterMediaScheme = await readFile(join(rootDir, 'packages/themes/butter/media-scheme.css'), 'utf8')
+      expect(butterMediaScheme).toContain('--astryx-color-border: light-dark(#ddd, #333);')
       expect(messages).toContain('zzProbeMessages')
       expect(packageJson.exports['./ZzProbe']).toEqual({
         source: './src/ZzProbe/index.ts',

@@ -51,6 +51,8 @@ allowBuilds:
 catalogs:
   build:
     '@vitejs/plugin-vue': 6.0.9
+    lightningcss: 1.33.0
+    postcss: 8.5.29
     tsdown: 0.23.0
     unplugin-vue: 8.0.0
     unrun: 0.3.1
@@ -73,7 +75,6 @@ catalogs:
     '@shikijs/langs': 4.6.0
     kawapress: 0.10.4
     monaco-editor: 0.55.1
-    postcss: 8.5.29
     sucrase: 3.35.1
 
     unocss: 66.10.5

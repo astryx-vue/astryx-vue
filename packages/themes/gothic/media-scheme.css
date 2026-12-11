@@ -1,0 +1,28 @@
+/* 这个文件由 `pnpm sync` 生成，不要手改。 */
+/*
+ * 媒体表面重新声明主题根上依赖配色的 token。
+ *
+ * 面向旧浏览器的打包器（例如开了 lightningcss 的 Vite）会把 `light-dark()` 降级成 `var()` 开关，
+ * 而自定义属性在声明它的元素上解析 `var()`：主题根按页面的配色定死了这些 token，
+ * 深色页面里的浅色表面（或反过来）就会继承错的颜色。表面把它们原样再声明一遍，
+ * 开关就改在表面上解析。不降级时两种写法算出的颜色相同。
+ *
+ * 表面自己声明的 token（core 的 media-theme.css）不在这里；重新声明的值引用它们时，
+ * 换成主题根上的值，和不降级时表面继承到的一样。
+ */
+@layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
+
+@layer astryx.tokens {
+  [data-astryx-theme='gothic'] [data-astryx-media='dark']:not(:where([data-astryx-theme='gothic'] [data-astryx-theme]:not([data-astryx-theme='gothic']) *)),
+  [data-astryx-theme='gothic'] [data-astryx-media='light']:not(:where([data-astryx-theme='gothic'] [data-astryx-theme]:not([data-astryx-theme='gothic']) *)) {
+    --astryx-color-data-neutral: light-dark(#8494A3, #8C939B);
+    --astryx-color-data-gray-5: light-dark(#25363F, #333338);
+    --astryx-color-data-gray-4: light-dark(#5D6C7B, #666A72);
+    --astryx-color-data-gray-3: light-dark(#AFB9C4, #B2B8BE);
+    --astryx-color-data-gray-2: light-dark(#CCD3DB, #D0D3D6);
+    --astryx-color-data-gray-1: light-dark(#F1F4F7, #F2F4F6);
+    --astryx-color-track: light-dark(#ccd3db, #5a5e66);
+    --astryx-slider-track: var(--astryx-color-track);
+    --astryx-spinner-color-track: var(--astryx-color-track);
+  }
+}

@@ -1,0 +1,412 @@
+/* 这个文件由 `pnpm sync` 生成，不要手改。 */
+/*
+ * 媒体表面重新声明主题根上依赖配色的 token。
+ *
+ * 面向旧浏览器的打包器（例如开了 lightningcss 的 Vite）会把 `light-dark()` 降级成 `var()` 开关，
+ * 而自定义属性在声明它的元素上解析 `var()`：主题根按页面的配色定死了这些 token，
+ * 深色页面里的浅色表面（或反过来）就会继承错的颜色。表面把它们原样再声明一遍，
+ * 开关就改在表面上解析。不降级时两种写法算出的颜色相同。
+ *
+ * 表面自己声明的 token（core 的 media-theme.css）不在这里；重新声明的值引用它们时，
+ * 换成主题根上的值，和不降级时表面继承到的一样。
+ */
+@layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
+
+@layer astryx.tokens {
+  :where(:root) [data-astryx-media='dark']:not(:where([data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
+  :where(:root) [data-astryx-media='light']:not(:where([data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
+  [data-astryx-theme='neutral'] [data-astryx-media='dark']:not(:where([data-astryx-theme='neutral'] [data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
+  [data-astryx-theme='neutral'] [data-astryx-media='light']:not(:where([data-astryx-theme='neutral'] [data-astryx-theme]:not([data-astryx-theme='neutral']) *)) {
+    --astryx-color-data-neutral: light-dark(#8494A3, #8C939B);
+    --astryx-color-data-gray-5: light-dark(#25363F, #333338);
+    --astryx-color-data-gray-4: light-dark(#5D6C7B, #666A72);
+    --astryx-color-data-gray-3: light-dark(#AFB9C4, #B2B8BE);
+    --astryx-color-data-gray-2: light-dark(#CCD3DB, #D0D3D6);
+    --astryx-color-data-gray-1: light-dark(#F1F4F7, #F2F4F6);
+    --astryx-alert-dialog-title-foreground: light-dark(#000000, #ffffff);
+    --astryx-alert-dialog-description-foreground: light-dark(#474747, #a8a8a8);
+    --astryx-avatar-fallback-background: var(--astryx-color-neutral);
+    --astryx-avatar-fallback-foreground: light-dark(#000000, #ffffff);
+    --astryx-avatar-status-dot-border-color: var(--astryx-color-background-surface);
+    --astryx-avatar-status-dot-neutral-background: var(--astryx-color-background-surface);
+    --astryx-avatar-status-dot-neutral-foreground: var(--astryx-color-icon-secondary);
+    --astryx-avatar-status-dot-info-background: var(--astryx-color-info);
+    --astryx-avatar-status-dot-success-background: var(--astryx-color-success);
+    --astryx-avatar-status-dot-error-background: var(--astryx-color-error);
+    --astryx-avatar-group-border-color: var(--astryx-color-background-surface);
+    --astryx-avatar-group-overflow-background: var(--astryx-color-background-gray);
+    --astryx-avatar-group-overflow-foreground: var(--astryx-color-text-gray);
+    --astryx-badge-info-background: var(--astryx-color-info);
+    --astryx-badge-info-foreground: var(--astryx-color-on-info);
+    --astryx-badge-success-background: var(--astryx-color-success);
+    --astryx-badge-success-foreground: var(--astryx-color-on-success);
+    --astryx-badge-error-background: var(--astryx-color-error);
+    --astryx-badge-error-foreground: var(--astryx-color-on-error);
+    --astryx-badge-neutral-background: var(--astryx-color-background-gray);
+    --astryx-badge-neutral-foreground: var(--astryx-color-text-gray);
+    --astryx-badge-blue-background: var(--astryx-color-background-blue);
+    --astryx-badge-blue-foreground: var(--astryx-color-text-blue);
+    --astryx-badge-cyan-background: var(--astryx-color-background-cyan);
+    --astryx-badge-cyan-foreground: var(--astryx-color-text-cyan);
+    --astryx-badge-green-background: var(--astryx-color-background-green);
+    --astryx-badge-green-foreground: var(--astryx-color-text-green);
+    --astryx-badge-orange-background: var(--astryx-color-background-orange);
+    --astryx-badge-orange-foreground: var(--astryx-color-text-orange);
+    --astryx-badge-pink-background: var(--astryx-color-background-pink);
+    --astryx-badge-pink-foreground: var(--astryx-color-text-pink);
+    --astryx-badge-purple-background: var(--astryx-color-background-purple);
+    --astryx-badge-purple-foreground: var(--astryx-color-text-purple);
+    --astryx-badge-red-background: var(--astryx-color-background-red);
+    --astryx-badge-red-foreground: var(--astryx-color-text-red);
+    --astryx-badge-teal-background: var(--astryx-color-background-teal);
+    --astryx-badge-teal-foreground: var(--astryx-color-text-teal);
+    --astryx-badge-yellow-background: var(--astryx-color-background-yellow);
+    --astryx-badge-yellow-foreground: var(--astryx-color-text-yellow);
+    --astryx-color-background-surface: light-dark(#ffffff, #262626);
+    --astryx-color-background-body: light-dark(#f1f1f1, #1b1b1b);
+    --astryx-color-background-card: light-dark(#ffffff, #1b1b1b);
+    --astryx-color-background-popover: light-dark(#ffffff, #1b1b1b);
+    --astryx-color-background-muted: light-dark(#f1f1f1, #1b1b1b);
+    --astryx-color-accent-muted: light-dark(#d4d4d4, #474747);
+    --astryx-color-neutral: light-dark(#0000000f, #ffffff1a);
+    --astryx-color-overlay: light-dark(#00000080, #000000cc);
+    --astryx-color-overlay-hover: light-dark(#0000000d, #ffffff0d);
+    --astryx-color-overlay-pressed: light-dark(#0000001a, #ffffff1a);
+    --astryx-color-text-disabled: light-dark(#919191, #525252);
+    --astryx-color-text-accent: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-color-on-success: light-dark(#ffffff, #111111);
+    --astryx-color-on-error: light-dark(#ffffff, #111111);
+    --astryx-color-icon-accent: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-color-icon-secondary: light-dark(#6a6a6a, #9e9e9e);
+    --astryx-color-icon-disabled: light-dark(#919191, #525252);
+    --astryx-color-success: light-dark(#198100, #64af4c);
+    --astryx-color-error: light-dark(#c9303a, #ff705d);
+    --astryx-color-success-muted: light-dark(#bce0bb, #90ca903d);
+    --astryx-color-error-muted: light-dark(#ffc4be, #ff98903d);
+    --astryx-color-warning-muted: light-dark(#fae19e, #e2b6233d);
+    --astryx-color-info: light-dark(#0074e2, #6d9cfe);
+    --astryx-color-info-muted: light-dark(#b9d7ff, #88bcff3D);
+    --astryx-color-on-info: light-dark(#ffffff, #111111);
+    --astryx-color-text-info: light-dark(#0067ce, #a1caff);
+    --astryx-color-text-success: light-dark(#2f7d33, #90ca90);
+    --astryx-color-text-warning: light-dark(#836700, #eec448);
+    --astryx-color-text-error: light-dark(#c0262c, #ffaea7);
+    --astryx-color-icon-info: var(--astryx-color-text-info);
+    --astryx-color-icon-success: var(--astryx-color-text-success);
+    --astryx-color-icon-warning: var(--astryx-color-text-warning);
+    --astryx-color-icon-error: var(--astryx-color-text-error);
+    --astryx-color-border-info: var(--astryx-color-text-info);
+    --astryx-color-border-success: var(--astryx-color-text-success);
+    --astryx-color-border-warning: var(--astryx-color-text-warning);
+    --astryx-color-border-error: var(--astryx-color-text-error);
+    --astryx-color-on-info-muted: light-dark(#003978, #a1caff);
+    --astryx-color-on-success-muted: light-dark(#00490b, #90ca90);
+    --astryx-color-on-warning-muted: light-dark(#4b3900, #eec448);
+    --astryx-color-on-error-muted: light-dark(#76000c, #ffaea7);
+    --astryx-color-border: light-dark(#00000014, #ffffff1a);
+    --astryx-color-border-emphasized: light-dark(#d4d4d4, #525252);
+    --astryx-color-border-control: light-dark(#848484, #777777);
+    --astryx-color-skeleton: light-dark(#d4d4d4, #525252);
+    --astryx-color-shadow: light-dark(#0000001a, #0000004d);
+    --astryx-color-tint-hover: light-dark(#000000, #ffffff);
+    --astryx-color-background-red: light-dark(#ffc4be, #5b2b28);
+    --astryx-color-border-red: light-dark(#ffaea7, #fa6762);
+    --astryx-color-icon-red: light-dark(#76000c, #ff9890);
+    --astryx-color-text-red: light-dark(#76000c, #ffaea7);
+    --astryx-color-background-orange: light-dark(#ffc7a1, #503424);
+    --astryx-color-border-orange: light-dark(#ffc7a1, #df843f);
+    --astryx-color-icon-orange: light-dark(#622700, #ff9e55);
+    --astryx-color-text-orange: light-dark(#622700, #ffb37e);
+    --astryx-color-background-yellow: light-dark(#fae19e, #453a1c);
+    --astryx-color-border-yellow: light-dark(#e3c36c, #c29900);
+    --astryx-color-icon-yellow: light-dark(#4b3900, #e2b623);
+    --astryx-color-text-yellow: light-dark(#4b3900, #eec448);
+    --astryx-color-background-green: light-dark(#bce0bb, #2b422b);
+    --astryx-color-border-green: light-dark(#aad4a9, #6ab26b);
+    --astryx-color-icon-green: light-dark(#00490b, #90ca90);
+    --astryx-color-text-green: light-dark(#00490b, #90ca90);
+    --astryx-color-background-teal: light-dark(#a9e2d6, #28413c);
+    --astryx-color-border-teal: light-dark(#90d7c8, #4fb1a0);
+    --astryx-color-icon-teal: light-dark(#00463d, #81c9bb);
+    --astryx-color-text-teal: light-dark(#00463d, #90d7c8);
+    --astryx-color-background-cyan: light-dark(#9ae2f4, #274046);
+    --astryx-color-border-cyan: light-dark(#85d5e9, #49adc4);
+    --astryx-color-icon-cyan: light-dark(#004351, #71c7dd);
+    --astryx-color-text-cyan: light-dark(#004351, #85d5e9);
+    --astryx-color-background-blue: light-dark(#b9d7ff, #253c5a);
+    --astryx-color-border-blue: light-dark(#a1caff, #5aa0f8);
+    --astryx-color-icon-blue: light-dark(#003978, #88bcff);
+    --astryx-color-text-blue: light-dark(#003978, #a1caff);
+    --astryx-color-background-purple: light-dark(#f7d5ff, #4a2f51);
+    --astryx-color-border-purple: light-dark(#f3bfff, #d885eb);
+    --astryx-color-icon-purple: light-dark(#5c0e6c, #e496f6);
+    --astryx-color-text-purple: light-dark(#5c0e6c, #eaacf8);
+    --astryx-color-background-pink: light-dark(#ffc0d7, #572b3d);
+    --astryx-color-border-pink: light-dark(#ffc0d7, #fc78b1);
+    --astryx-color-icon-pink: light-dark(#70003f, #fd92bd);
+    --astryx-color-text-pink: light-dark(#70003f, #ffa9ca);
+    --astryx-color-background-gray: light-dark(#e2e2e2, #303030);
+    --astryx-color-border-gray: light-dark(#d4d4d4, #262626);
+    --astryx-color-icon-gray: light-dark(#474747, #9e9e9e);
+    --astryx-color-text-gray: light-dark(#1b1b1b, #d4d4d4);
+    --astryx-color-background-inverted: light-dark(#0a1317, #ffffff);
+    --astryx-color-background-error-inverted: light-dark(#aa071e, #e3193b);
+    --astryx-color-track: light-dark(#ccd3db, #5a5e66);
+    --astryx-focus-outline-color: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-shadow-low: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)), 0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%));
+    --astryx-shadow-med: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 35%)), 0 4px 12px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 12%));
+    --astryx-shadow-high: 0 4px 6px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)), 0 12px 24px light-dark(oklch(0 0 0 / 15%), oklch(0 0 0 / 70%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 15%));
+    --astryx-bottom-sheet-background: var(--astryx-color-background-surface);
+    --astryx-bottom-sheet-foreground: light-dark(#000000, #ffffff);
+    --astryx-bottom-sheet-border: var(--astryx-color-border-emphasized);
+    --astryx-bottom-sheet-scrim: var(--astryx-color-overlay);
+    --astryx-bottom-sheet-handle-background: var(--astryx-color-border-emphasized);
+    --astryx-bottom-sheet-focus: light-dark(#000000, #ffffff);
+    --astryx-bottom-sheet-shadow: 0 -4px 6px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)),
+      0 -12px 24px light-dark(oklch(0 0 0 / 15%), oklch(0 0 0 / 70%)),
+      inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 15%));
+    --astryx-button-destructive-background: var(--astryx-color-error-muted);
+    --astryx-button-destructive-foreground: var(--astryx-color-on-error-muted);
+    --astryx-button-hover-overlay: var(--astryx-color-overlay-hover);
+    --astryx-button-pressed-overlay: var(--astryx-color-overlay-pressed);
+    --astryx-button-focus: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-button-separator: var(--astryx-color-border);
+    --astryx-button-solid-separator: light-dark(#ffffff, #171717);
+    --astryx-button-tooltip-background: light-dark(#171717, #262626);
+    --astryx-button-tooltip-foreground: light-dark(#ffffff, #fafafa);
+    --astryx-button-shadow-low: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)),
+      0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)),
+      inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%));
+    --astryx-button-shadow-med: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 35%)),
+      0 4px 12px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)),
+      inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 12%));
+    --astryx-button-shadow-high: 0 4px 6px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)),
+      0 12px 24px light-dark(oklch(0 0 0 / 15%), oklch(0 0 0 / 70%)),
+      inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 15%));
+    --astryx-card-background: var(--astryx-color-background-card);
+    --astryx-card-muted-background: var(--astryx-color-background-muted);
+    --astryx-card-border: var(--astryx-color-border);
+    --astryx-card-shadow-low: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)),
+      0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)),
+      inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%));
+    --astryx-card-shadow-med: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 35%)),
+      0 4px 12px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)),
+      inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 12%));
+    --astryx-card-shadow-high: 0 4px 6px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)),
+      0 12px 24px light-dark(oklch(0 0 0 / 15%), oklch(0 0 0 / 70%)),
+      inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 15%));
+    --astryx-card-blue-background: var(--astryx-color-background-blue);
+    --astryx-card-cyan-background: var(--astryx-color-background-cyan);
+    --astryx-card-gray-background: var(--astryx-color-background-gray);
+    --astryx-card-green-background: var(--astryx-color-background-green);
+    --astryx-card-orange-background: var(--astryx-color-background-orange);
+    --astryx-card-pink-background: var(--astryx-color-background-pink);
+    --astryx-card-purple-background: var(--astryx-color-background-purple);
+    --astryx-card-red-background: var(--astryx-color-background-red);
+    --astryx-card-teal-background: var(--astryx-color-background-teal);
+    --astryx-card-yellow-background: var(--astryx-color-background-yellow);
+    --astryx-chat-foreground: light-dark(#000000, #ffffff);
+    --astryx-chat-foreground-secondary: light-dark(#474747, #a8a8a8);
+    --astryx-chat-foreground-muted: var(--astryx-color-text-disabled);
+    --astryx-chat-bubble-background: var(--astryx-color-neutral);
+    --astryx-chat-accent: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-chat-unread-color: var(--astryx-color-border-red);
+    --astryx-chat-scroll-background: var(--astryx-color-background-popover);
+    --astryx-chat-scroll-shadow: var(--astryx-shadow-med);
+    --astryx-chat-hover: var(--astryx-color-overlay-hover);
+    --astryx-chat-focus: var(--astryx-focus-outline-color);
+    --astryx-checkbox-background: var(--astryx-color-background-surface);
+    --astryx-checkbox-border: var(--astryx-color-border-control);
+    --astryx-checkbox-accent: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-checkbox-on-accent: light-dark(#ffffff, #111111);
+    --astryx-checkbox-focus: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-checkbox-disabled-background: light-dark(#f5f5f5, #171717);
+    --astryx-citation-foreground: light-dark(#474747, #a8a8a8);
+    --astryx-citation-foreground-hover: light-dark(#000000, #ffffff);
+    --astryx-citation-border: var(--astryx-color-border);
+    --astryx-citation-hover: var(--astryx-color-overlay-hover);
+    --astryx-citation-number-background: var(--astryx-color-accent-muted);
+    --astryx-citation-icon-background: var(--astryx-color-background-surface);
+    --astryx-citation-focus: var(--astryx-focus-outline-color);
+    --astryx-code-background: var(--astryx-color-background-muted);
+    --astryx-code-primary-foreground: light-dark(#000000, #ffffff);
+    --astryx-code-secondary-foreground: light-dark(#474747, #a8a8a8);
+    --astryx-code-block-background: light-dark(#ffffff, #111111);
+    --astryx-code-block-border: var(--astryx-color-border);
+    --astryx-code-block-focus: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-code-block-highlight-background: var(--astryx-color-accent-muted);
+    --astryx-code-syntax-keyword: light-dark(#6b187c, #efa8ff);
+    --astryx-code-syntax-string: light-dark(#0b5615, #a4d6a3);
+    --astryx-code-syntax-comment: light-dark(#525252, #b9b9b9);
+    --astryx-code-syntax-number: light-dark(#733100, #ffb37e);
+    --astryx-code-syntax-function: light-dark(#00458c, #a1caff);
+    --astryx-code-syntax-type: light-dark(#6b187c, #efa8ff);
+    --astryx-code-syntax-variable: light-dark(#111111, #e2e2e2);
+    --astryx-code-syntax-operator: light-dark(#525252, #b9b9b9);
+    --astryx-code-syntax-constant: light-dark(#733100, #ffb37e);
+    --astryx-code-syntax-tag: light-dark(#8a0011, #ffaea7);
+    --astryx-code-syntax-attribute: light-dark(#584400, #eec448);
+    --astryx-code-syntax-property: light-dark(#005348, #90d7c8);
+    --astryx-code-syntax-punctuation: light-dark(#525252, #b9b9b9);
+    --astryx-code-syntax-added: color-mix(in srgb, var(--astryx-color-success-muted) 25%, transparent);
+    --astryx-code-syntax-removed: color-mix(in srgb, var(--astryx-color-error-muted) 25%, transparent);
+    --astryx-code-syntax-added-marker: var(--astryx-code-syntax-punctuation);
+    --astryx-code-syntax-removed-marker: var(--astryx-code-syntax-punctuation);
+    --astryx-collapsible-trigger-foreground: light-dark(#000000, #ffffff);
+    --astryx-collapsible-content-foreground: light-dark(#000000, #ffffff);
+    --astryx-collapsible-pressed-overlay: var(--astryx-color-overlay-pressed);
+    --astryx-collapsible-focus: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-context-menu-background: var(--astryx-color-background-popover);
+    --astryx-context-menu-foreground: light-dark(#000000, #ffffff);
+    --astryx-context-menu-shadow: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)),
+      0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)),
+      inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%));
+    --astryx-context-menu-item-foreground: light-dark(#000000, #ffffff);
+    --astryx-context-menu-item-focus-background: var(--astryx-color-overlay-hover);
+    --astryx-context-menu-item-pressed-background: var(--astryx-color-overlay-pressed);
+    --astryx-context-menu-item-description-foreground: light-dark(#474747, #a8a8a8);
+    --astryx-context-menu-item-error-foreground: var(--astryx-color-text-red);
+    --astryx-context-menu-section-foreground: light-dark(#474747, #a8a8a8);
+    --astryx-dialog-background: var(--astryx-color-background-surface);
+    --astryx-dialog-foreground: light-dark(#000000, #ffffff);
+    --astryx-dialog-overlay: var(--astryx-color-overlay);
+    --astryx-dialog-shadow: 0 4px 6px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)),
+      0 12px 24px light-dark(oklch(0 0 0 / 15%), oklch(0 0 0 / 70%)),
+      inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 15%));
+    --astryx-divider-color-subtle: var(--astryx-color-border);
+    --astryx-divider-color-strong: var(--astryx-color-border-emphasized);
+    --astryx-divider-label-color: light-dark(#474747, #a8a8a8);
+    --astryx-dropdown-menu-background: var(--astryx-color-background-popover);
+    --astryx-dropdown-menu-foreground: light-dark(#000000, #ffffff);
+    --astryx-dropdown-menu-shadow: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)),
+      0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)),
+      inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%));
+    --astryx-dropdown-menu-hover-background: var(--astryx-color-overlay-hover);
+    --astryx-dropdown-menu-pressed-background: var(--astryx-color-overlay-pressed);
+    --astryx-dropdown-menu-trigger-open-overlay: var(--astryx-color-overlay-pressed);
+    --astryx-dropdown-menu-destructive-foreground: var(--astryx-color-text-error);
+    --astryx-dropdown-menu-section-heading-foreground: light-dark(#474747, #a8a8a8);
+    --astryx-empty-state-title-foreground: light-dark(#000000, #ffffff);
+    --astryx-empty-state-description-foreground: light-dark(#474747, #a8a8a8);
+    --astryx-hover-card-background: var(--astryx-color-background-popover);
+    --astryx-hover-card-foreground: light-dark(#000000, #ffffff);
+    --astryx-hover-card-shadow: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)),
+      0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)),
+      inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%));
+    --astryx-hover-card-indication-color: var(--astryx-color-border-emphasized);
+    --astryx-icon-secondary-foreground: light-dark(#6a6a6a, #9e9e9e);
+    --astryx-icon-disabled-foreground: var(--astryx-color-text-disabled);
+    --astryx-icon-accent-foreground: var(--astryx-color-icon-accent);
+    --astryx-icon-info-foreground: var(--astryx-color-icon-info);
+    --astryx-icon-success-foreground: var(--astryx-color-icon-success);
+    --astryx-icon-error-foreground: var(--astryx-color-icon-error);
+    --astryx-icon-warning-foreground: var(--astryx-color-icon-warning);
+    --astryx-icon-blue-foreground: light-dark(#003978, #88bcff);
+    --astryx-icon-cyan-foreground: light-dark(#004351, #71c7dd);
+    --astryx-icon-green-foreground: light-dark(#00490b, #a4d6a3);
+    --astryx-icon-gray-foreground: light-dark(#474747, #9e9e9e);
+    --astryx-icon-orange-foreground: light-dark(#622700, #ff9e55);
+    --astryx-icon-pink-foreground: light-dark(#70003f, #fd92bd);
+    --astryx-icon-purple-foreground: light-dark(#5c0e6c, #e496f6);
+    --astryx-icon-red-foreground: light-dark(#76000c, #ff9890);
+    --astryx-icon-teal-foreground: light-dark(#00463d, #81c9bb);
+    --astryx-icon-yellow-foreground: light-dark(#4b3900, #e2b623);
+    --astryx-input-background: var(--astryx-color-background-surface);
+    --astryx-input-border: var(--astryx-color-border-control);
+    --astryx-input-focus: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-input-error: var(--astryx-color-border-error);
+    --astryx-input-error-foreground: var(--astryx-color-on-error-muted);
+    --astryx-input-error-background: var(--astryx-color-error-muted);
+    --astryx-input-warning: var(--astryx-color-border-warning);
+    --astryx-input-warning-foreground: var(--astryx-color-on-warning-muted);
+    --astryx-input-warning-background: var(--astryx-color-warning-muted);
+    --astryx-input-success: var(--astryx-color-border-success);
+    --astryx-input-success-foreground: var(--astryx-color-on-success-muted);
+    --astryx-input-success-background: var(--astryx-color-success-muted);
+    --astryx-kbd-background: var(--astryx-color-neutral);
+    --astryx-kbd-foreground: light-dark(#000000, #ffffff);
+    --astryx-kbd-border-color: var(--astryx-color-border-emphasized);
+    --astryx-link-primary-foreground: light-dark(#000000, #ffffff);
+    --astryx-link-secondary-foreground: light-dark(#474747, #a8a8a8);
+    --astryx-link-accent-foreground: var(--astryx-color-text-accent);
+    --astryx-list-item-hover-background: var(--astryx-color-overlay-hover);
+    --astryx-list-item-pressed-background: var(--astryx-color-overlay-pressed);
+    --astryx-list-item-selected-background: var(--astryx-color-accent-muted);
+    --astryx-list-item-focus: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-list-divider-color: var(--astryx-color-border);
+    --astryx-list-marker-foreground: light-dark(#000000, #ffffff);
+    --astryx-theme-neutral-color-status-fill-accent: light-dark(#0074e2, #6d9cfe);
+    --astryx-more-menu-background: var(--astryx-color-background-popover);
+    --astryx-more-menu-foreground: light-dark(#000000, #ffffff);
+    --astryx-more-menu-description-foreground: light-dark(#474747, #a8a8a8);
+    --astryx-more-menu-heading-foreground: light-dark(#474747, #a8a8a8);
+    --astryx-more-menu-destructive-foreground: var(--astryx-color-text-error);
+    --astryx-more-menu-item-hover-background: var(--astryx-color-overlay-hover);
+    --astryx-more-menu-item-pressed-background: var(--astryx-color-overlay-pressed);
+    --astryx-more-menu-scrim: var(--astryx-color-overlay);
+    --astryx-more-menu-trigger-open-overlay: var(--astryx-color-overlay-pressed);
+    --astryx-more-menu-shadow: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)),
+      0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)),
+      inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%));
+    --astryx-overlay-scrim-background: var(--astryx-color-overlay);
+    --astryx-popover-background: var(--astryx-color-background-popover);
+    --astryx-popover-foreground: light-dark(#000000, #ffffff);
+    --astryx-popover-shadow: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)),
+      0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)),
+      inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%));
+    --astryx-progress-bar-track-background: var(--astryx-color-border-emphasized);
+    --astryx-progress-bar-fill-background: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-progress-bar-info-fill: var(--astryx-color-info);
+    --astryx-progress-bar-neutral-fill: light-dark(light-dark(#474747, #a8a8a8), #b9b9b9);
+    --astryx-segmented-control-background: var(--astryx-color-neutral);
+    --astryx-segmented-control-focus: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-segmented-control-item-foreground: light-dark(#474747, #a8a8a8);
+    --astryx-segmented-control-item-hover-background: var(--astryx-color-overlay-hover);
+    --astryx-segmented-control-item-pressed-background: var(--astryx-color-overlay-pressed);
+    --astryx-segmented-control-item-selected-foreground: light-dark(#000000, #ffffff);
+    --astryx-segmented-control-item-selected-background: var(--astryx-color-background-surface);
+    --astryx-segmented-control-item-disabled-foreground: var(--astryx-color-text-disabled);
+    --astryx-slider-track: var(--astryx-color-track);
+    --astryx-slider-accent: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-slider-focus: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-spinner-label-color: light-dark(#000000, #ffffff);
+    --astryx-spinner-color-accent: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-spinner-color-subtle: light-dark(#474747, #a8a8a8);
+    --astryx-spinner-color-track: var(--astryx-color-track);
+    --astryx-status-dot-neutral-background: var(--astryx-color-icon-secondary);
+    --astryx-status-dot-info-background: var(--astryx-color-info);
+    --astryx-status-dot-success-background: var(--astryx-color-success);
+    --astryx-status-dot-error-background: var(--astryx-color-error);
+    --astryx-switch-track-off: var(--astryx-color-border-emphasized);
+    --astryx-switch-track-on: light-dark(#1b1b1b, #f1f1f1);
+    --astryx-switch-thumb: var(--astryx-color-background-surface);
+    --astryx-toast-info-background: var(--astryx-color-background-inverted);
+    --astryx-toast-info-foreground: light-dark(#fafafa, #171717);
+    --astryx-toggle-button-pressed-background: var(--astryx-color-overlay-pressed);
+    --astryx-token-default-background: var(--astryx-badge-neutral-background);
+    --astryx-token-default-foreground: light-dark(#000000, #ffffff);
+    --astryx-token-gray-background: var(--astryx-badge-neutral-background);
+    --astryx-token-gray-foreground: var(--astryx-badge-neutral-foreground);
+    --astryx-token-blue-background: var(--astryx-badge-blue-background);
+    --astryx-token-blue-foreground: var(--astryx-badge-blue-foreground);
+    --astryx-token-cyan-background: var(--astryx-badge-cyan-background);
+    --astryx-token-cyan-foreground: var(--astryx-badge-cyan-foreground);
+    --astryx-token-green-background: var(--astryx-badge-green-background);
+    --astryx-token-green-foreground: var(--astryx-badge-green-foreground);
+    --astryx-token-orange-background: var(--astryx-badge-orange-background);
+    --astryx-token-orange-foreground: var(--astryx-badge-orange-foreground);
+    --astryx-token-pink-background: var(--astryx-badge-pink-background);
+    --astryx-token-pink-foreground: var(--astryx-badge-pink-foreground);
+    --astryx-token-purple-background: var(--astryx-badge-purple-background);
+    --astryx-token-purple-foreground: var(--astryx-badge-purple-foreground);
+    --astryx-token-red-background: var(--astryx-badge-red-background);
+    --astryx-token-red-foreground: var(--astryx-badge-red-foreground);
+    --astryx-token-teal-background: var(--astryx-badge-teal-background);
+    --astryx-token-teal-foreground: var(--astryx-badge-teal-foreground);
+    --astryx-token-yellow-background: var(--astryx-badge-yellow-background);
+    --astryx-token-yellow-foreground: var(--astryx-badge-yellow-foreground);
+    --astryx-tooltip-background: light-dark(#171717, #262626);
+    --astryx-tooltip-foreground: light-dark(#ffffff, #fafafa);
+    --astryx-tooltip-indication-color: var(--astryx-color-border-emphasized);
+  }
+}

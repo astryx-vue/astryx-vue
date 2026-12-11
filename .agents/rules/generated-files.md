@@ -9,7 +9,7 @@
 - `packages/core/src/index.ts`
 - `packages/core/package.json` 里的 `exports`
 - `packages/core/styles.css`
-- `packages/themes/neutral.css`
+- 每套主题的入口 `packages/themes/<name>.css`，以及媒体表面重新声明配色 token 的 `packages/themes/<name>/media-scheme.css`
 - `packages/core/src/composables/index.ts`
 - `packages/core/src/locale/messages.ts`
 - `apps/docs/components/demo-infra/componentCatalog.ts`
