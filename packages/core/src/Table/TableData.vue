@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import type { VNodeChild, VNodeRef } from 'vue'
 import type { TableColumn, TablePlugin, TableRowMenuItem, TableRowPatch } from './types.js'
-import { computed, h, onBeforeUnmount, ref, useAttrs, useId } from 'vue'
+import { computed, onBeforeUnmount, ref, useAttrs, useId } from 'vue'
 import CheckboxInput from '../CheckboxInput/CheckboxInput.vue'
-import ComponentIcon from '../Icon/ComponentIcon.vue'
 import { useComponentMessages } from '../locale/context.js'
 import { tableMessages } from '../locale/messages/table.js'
 import CutTextTooltip from '../Text/CutTextTooltip.vue'
@@ -13,12 +12,13 @@ import { resolveExternalWindow, TableExternalFrame, TableExternalViewport } from
 import { columnHeaderCutDirection, columnHeaderText } from './headerText.js'
 import { useTableWindowing } from './plugins/virtualization/useTableWindowing.js'
 import { mergeRowPatches } from './rowPatch.js'
-import { createSortHeaderControlCheck } from './sortHeaderControl.js'
-import { CellContent, HeaderAddon, PluginFooter, RenderFn } from './TableDataRenderers.js'
+import { createSortHeaderPress } from './sortHeaderPress.js'
+import { CellContent, HeaderAddon, HeaderContent, PluginFooter, RenderFn } from './TableDataRenderers.js'
 import TableFilterControl from './TableFilterControl.vue'
 import TableGroupHeader from './TableGroupHeader.vue'
 import TableRowMenu from './TableRowMenu.vue'
 import TableScroll from './TableScroll.vue'
+import TableSortHeader from './TableSortHeader.vue'
 import { useColumnResizeAria } from './useColumnResizeAria.js'
 import { useHeaderCutText } from './useHeaderCutText.js'
 import { useTableColumnResizeSession } from './useTableColumnResizeSession.js'
@@ -45,12 +45,12 @@ const props = defineProps<{
 defineSlots<{ empty?: () => VNodeChild }>()
 
 const headerCutText = useHeaderCutText()
-const checkSortHeaderControl = createSortHeaderControlCheck()
+const sortPress = createSortHeaderPress()
 
 const attrs = useAttrs()
 const messages = useComponentMessages({ table: tableMessages })
 const headerIdPrefix = useId()
-/** 排序按钮描述（多列排序时的优先级）的 id 前缀，后面接列的序号。 */
+/** 可排序列标签的 id 前缀，后面接列的序号：排序按钮和表头格都由标签命名。 */
 const sortIdBase = useId()
 const scrollRoot = ref<HTMLElement | null>(null)
 const tableEl = ref<HTMLTableElement | null>(null)
@@ -150,19 +150,29 @@ onBeforeUnmount(() => {
   bindScroll(null)
 })
 
-/** 列头内容：字符串直接显示，函数按函数式组件渲染。 */
-function HeaderContent(props: { column: TableColumn }) {
-  return typeof props.column.header === 'function'
-    ? props.column.header()
-    : h('span', null, columnHeaderText(props.column))
-}
-
 /**
  * 有拖动把手的列头不从内容取名字：把手是可聚焦的分隔条，会把它的宽度值拼进列头名里。
  * 这时列头用 `aria-labelledby` 指向标题那一块，名字只剩标题。
  */
 function headerContentId(index: number): string {
   return `${headerIdPrefix}-header-${index}`
+}
+
+function sortLabelId(index: number): string {
+  return `${sortIdBase}-label-${index}`
+}
+
+/** 可排序列由标签命名，不带上排序按钮和筛选按钮；有拖动把手的列由标题那一块命名。 */
+function headerLabelledBy(column: TableColumn, index: number): string | undefined {
+  if (sortFor(column) != null)
+    return sortLabelId(index)
+  return resizeContributions.value.get(column.key)?.hasHandle ? headerContentId(index) : undefined
+}
+
+function onHeaderClick(event: MouseEvent, column: TableColumn): void {
+  const sort = sortFor(column)
+  if (sort != null)
+    sortPress.onClick(event, sort)
 }
 
 function rowKey(row: Record<string, unknown>, index: number) {
@@ -287,34 +297,20 @@ function isEnabled(row: Record<string, unknown>): boolean {
                 :aria-colindex="colAriaIndex(slot.position)"
                 :style="[headerStyle(slot.column), widthStyle(slot.position)]"
                 :aria-sort="sortFor(slot.column)?.direction ?? undefined"
-                :aria-labelledby="resizeContributions.get(slot.column.key)?.hasHandle ? headerContentId(slot.position) : undefined"
+                :aria-labelledby="headerLabelledBy(slot.column, slot.position)"
+                @pointerdown.capture="sortPress.onPointerdownCapture"
+                @click="onHeaderClick($event, slot.column)"
               >
                 <div :id="headerContentId(slot.position)" class="astryx-table__header">
                   <div class="astryx-table__header-line">
                     <HeaderAddon :column="slot.column" :plugins="plugins" />
-                    <template v-if="sortFor(slot.column)">
-                      <button
-                        type="button"
-                        class="astryx-table__sort"
-                        :data-align="slot.column.align"
-                        :aria-describedby="sortFor(slot.column)?.description ? `${sortIdBase}-${slot.position}` : undefined"
-                        @click="sortFor(slot.column)?.onClick($event)"
-                      >
-                        <VisuallyHidden v-if="slot.column.headerHidden">
-                          {{ columnHeaderText(slot.column) }}
-                        </VisuallyHidden>
-                        <span v-else :ref="label => checkSortHeaderControl(label, slot.column.key)" class="astryx-table__header-label" :dir="columnHeaderCutDirection(slot.column, resolvedTextOverflow)"><HeaderContent :column="slot.column" /></span>
-                        <span class="astryx-table__sort-icon" :data-active="sortFor(slot.column)?.direction != null || undefined">
-                          <ComponentIcon
-                            icon-slot="table-sort-indicator"
-                            :state="{ direction: sortFor(slot.column)?.direction ?? 'none' }"
-                            :fallback="{ icon: sortFor(slot.column)?.direction === 'descending' ? 'arrowDown' : 'arrowUp', size: 'xsm' }"
-                          />
-                        </span>
-                        <span v-if="sortFor(slot.column)?.rank" class="astryx-table__sort-rank" aria-hidden="true">{{ sortFor(slot.column)?.rank }}</span>
-                      </button>
-                      <span v-if="sortFor(slot.column)?.description" :id="`${sortIdBase}-${slot.position}`" hidden>{{ sortFor(slot.column)?.description }}</span>
-                    </template>
+                    <TableSortHeader
+                      v-if="sortFor(slot.column)"
+                      :column="slot.column"
+                      :sort="sortFor(slot.column)!"
+                      :label-id="sortLabelId(slot.position)"
+                      :text-overflow="resolvedTextOverflow"
+                    />
                     <VisuallyHidden v-else-if="slot.column.headerHidden">
                       {{ columnHeaderText(slot.column) }}
                     </VisuallyHidden>
@@ -334,6 +330,7 @@ function isEnabled(row: Record<string, unknown>): boolean {
                   v-if="resizeContributions.get(slot.column.key)?.hasHandle"
                   :ref="element => resizeAria.observeHandle(slot.column.key, element)"
                   class="astryx-table__resize"
+                  data-resize-handle
                   role="separator"
                   aria-orientation="vertical"
                   :aria-label="resizeLabel(slot.column)"

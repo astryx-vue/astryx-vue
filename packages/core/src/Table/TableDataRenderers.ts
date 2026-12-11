@@ -1,7 +1,8 @@
 import type { VNodeChild } from 'vue'
 import type { TableColumn, TablePlugin } from './types.js'
-import { defineComponent } from 'vue'
+import { defineComponent, h } from 'vue'
 import { cellText } from './columnUtils.js'
+import { columnHeaderText } from './headerText.js'
 
 /**
  * 渲染单元格内容：优先走列自己的 renderCell，没给就回退成纯文本。
@@ -21,6 +22,24 @@ export const CellContent = defineComponent({
       if (rendered == null)
         return cellText(row[column.key])
       return rendered
+    }
+  },
+})
+
+/**
+ * 列头内容：字符串直接显示，函数按函数式组件渲染。
+ */
+export const HeaderContent = defineComponent({
+  name: 'AstryxTableHeaderContent',
+  props: {
+    column: { type: Object, required: true },
+  },
+  setup(headerProps) {
+    return () => {
+      const column = headerProps.column as TableColumn
+      return typeof column.header === 'function'
+        ? column.header()
+        : h('span', null, columnHeaderText(column))
     }
   },
 })
