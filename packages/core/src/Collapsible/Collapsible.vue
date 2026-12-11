@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CollapsibleEmits, CollapsibleProps, CollapsibleSlots } from './types.js'
-import { computed, useId, useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { moveFocusLeftBehind, noteFocusWithin, useFocusLeavingChange } from '../composables/internal/focusLeaving.js'
 import { useLayoutDisclosure } from '../composables/internal/layoutDisclosure.js'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
@@ -35,7 +35,7 @@ const hasDividers = computed(() => presentation?.hasDividers.value ?? false)
 const chevronPosition = computed(() => props.chevronPosition ?? presentation?.chevronPosition.value ?? 'end')
 const isChevronAtStart = computed(() => chevronPosition.value === 'start')
 const { pressableProps } = usePressFeedback({ hasOverlay: false })
-const contentId = `astryx-collapsible-${useId()}`
+const contentId = collapsible.regionProps.id
 const root = useTemplateRef<HTMLDivElement>('root')
 const element = computed(() => root.value ?? null)
 const triggerButton = useTemplateRef<HTMLButtonElement>('triggerButton')

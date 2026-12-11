@@ -146,3 +146,88 @@ describe('useCollapsible', () => {
     expect(result.isOpen.value).toBe(false)
   })
 })
+
+describe('useCollapsible：交给页面别处按钮的触发器与区域属性', () => {
+  it('给按钮开合状态和指向区域的 aria-controls，点击时切换', () => {
+    const { result } = setup({ isCollapsible: { defaultIsOpen: false } })
+
+    expect(result.triggerProps.value['aria-expanded']).toBe(false)
+    expect(result.regionProps.id).not.toBe('')
+    expect(result.triggerProps.value['aria-controls']).toBe(result.regionProps.id)
+
+    result.triggerProps.value.onClick?.()
+    expect(result.isOpen.value).toBe(true)
+    expect(result.triggerProps.value['aria-expanded']).toBe(true)
+  })
+
+  it('折叠能力关闭时按钮只指向区域，不报告开合也不响应点击', () => {
+    const { result } = setup({ isCollapsible: false })
+
+    expect(result.triggerProps.value).toEqual({ 'aria-controls': result.regionProps.id })
+    expect(result.regionProps.id).not.toBe('')
+  })
+
+  it('区域 id 在整个生命周期内不变，两个 hook 的 id 互不相同', () => {
+    let result: ReturnType<typeof useCollapsible> | undefined
+    let other: ReturnType<typeof useCollapsible> | undefined
+    mount(defineComponent({
+      setup() {
+        result = useCollapsible({ isCollapsible: { defaultIsOpen: false } })
+        other = useCollapsible()
+        return () => h('div')
+      },
+    }))
+    const firstId = result!.regionProps.id
+
+    result!.toggle()
+    expect(result!.regionProps.id).toBe(firstId)
+    expect(result!.triggerProps.value['aria-controls']).toBe(firstId)
+    expect(other!.regionProps.id).not.toBe(firstId)
+  })
+
+  it('不在组件里调用时也给出互不相同的 id', () => {
+    const first = useCollapsible({ group: null })
+    const second = useCollapsible({ group: null })
+    expect(first.regionProps.id).not.toBe('')
+    expect(first.regionProps.id).not.toBe(second.regionProps.id)
+  })
+
+  it('不受控时 setIsOpen 直接开合并上报', () => {
+    const onOpenChange = vi.fn()
+    const { result } = setup({ isCollapsible: { defaultIsOpen: false, onOpenChange } })
+
+    result.setIsOpen(true)
+    expect(result.isOpen.value).toBe(true)
+    expect(onOpenChange).toHaveBeenLastCalledWith(true)
+
+    result.setIsOpen(false)
+    expect(result.isOpen.value).toBe(false)
+    expect(onOpenChange).toHaveBeenLastCalledWith(false)
+  })
+
+  it('受控时 setIsOpen 和按钮点击把目标状态写成请求', () => {
+    const isOpen = ref<boolean | undefined>(false)
+    const onOpenChange = vi.fn()
+    const { result } = setup({ isCollapsible: { isOpen, onOpenChange } })
+
+    result.setIsOpen(true)
+    expect(isOpen.value).toBe(true)
+    expect(onOpenChange).toHaveBeenLastCalledWith(true)
+
+    result.triggerProps.value.onClick?.()
+    expect(isOpen.value).toBe(false)
+    expect(onOpenChange).toHaveBeenLastCalledWith(false)
+  })
+
+  it('在组里时只有目标状态与当前不同才请组切换', () => {
+    const group: CollapsibleGroupContextValue = { isOpen: vi.fn(() => true), toggle: vi.fn() }
+    const { result } = setup({ group, value: 'a' })
+
+    result.setIsOpen(true)
+    expect(group.toggle).not.toHaveBeenCalled()
+
+    result.setIsOpen(false)
+    expect(group.toggle).toHaveBeenCalledTimes(1)
+    expect(group.toggle).toHaveBeenCalledWith('a')
+  })
+})

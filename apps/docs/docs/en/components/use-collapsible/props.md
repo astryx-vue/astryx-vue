@@ -88,6 +88,21 @@ footer: false
         <td><code>() =&gt; void</code></td>
         <td>Toggle open/closed state. Dispatches to the group, the controlled ref, or internal state.</td>
       </tr>
+      <tr>
+        <td><code>setIsOpen</code></td>
+        <td><code>(next: boolean) =&gt; void</code></td>
+        <td>Set the open state, for a region whose own close control reports <code>false</code>, such as a Drawer's <code>openChange</code>. Dispatches like <code>toggle</code>.</td>
+      </tr>
+      <tr>
+        <td><code>triggerProps</code></td>
+        <td><code>ComputedRef&lt;{ onClick?: () =&gt; void, 'aria-expanded'?: boolean, 'aria-controls': string }&gt;</code></td>
+        <td>Bind with <code>v-bind</code> on a separate button that opens the region. The button then says whether the region is open and points at it, with no <code>aria-*</code> of your own. While the hook is not collapsible, it carries only <code>aria-controls</code>, with no open state and no click.</td>
+      </tr>
+      <tr>
+        <td><code>regionProps</code></td>
+        <td><code>{ readonly id: string }</code></td>
+        <td>Bind with <code>v-bind</code> on the element the trigger opens: an inline area or a <code>Drawer</code>. The id stays the same for the hook's life, so the pointer names the region whether or not it is rendered. The hook writes no hiding; that element decides how it hides.</td>
+      </tr>
     </tbody>
   </table>
 </div>

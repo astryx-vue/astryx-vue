@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { h, nextTick } from 'vue'
+import { defineComponent, h, nextTick } from 'vue'
+import { useCollapsible } from '../Collapsible/useCollapsible.js'
 import Drawer from './Drawer.vue'
 import DrawerHeader from './DrawerHeader.vue'
 
@@ -25,6 +26,38 @@ describe('drawer', () => {
     expect(dialog.className).toContain('astryx-drawer--end')
     expect(dialog.getAttribute('aria-label')).toBe('Filters')
     expect(dialog.open).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('puts a caller id on the dialog, so a separate button\'s useCollapsible pointer names it', async () => {
+    const FilterPanel = defineComponent({
+      setup() {
+        const filters = useCollapsible({ isCollapsible: { defaultIsOpen: false } })
+        return () => [
+          h('button', { type: 'button', ...filters.triggerProps.value }, 'Filters'),
+          h(Drawer, {
+            ...filters.regionProps,
+            'label': 'Filters',
+            'isOpen': filters.isOpen.value,
+            'onOpenChange': filters.setIsOpen,
+          }, () => 'Filter form'),
+        ]
+      },
+    })
+    const wrapper = mount(FilterPanel, { attachTo: document.body })
+    await nextTick()
+    const trigger = wrapper.get('button')
+    expect(trigger.attributes('aria-expanded')).toBe('false')
+    const controlled = trigger.attributes('aria-controls')
+    expect(controlled).toBeTruthy()
+    // The pointer names the Drawer's root <dialog> while it is closed too.
+    expect(dialogEl().id).toBe(controlled)
+
+    await trigger.trigger('click')
+    await nextTick()
+    expect(trigger.attributes('aria-expanded')).toBe('true')
+    expect(dialogEl().open).toBe(true)
+    expect(dialogEl().id).toBe(controlled)
     wrapper.unmount()
   })
 
