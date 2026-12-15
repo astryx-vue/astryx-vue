@@ -17,10 +17,14 @@ let lastInput: Event | null = null
 let pressDown: PointerEvent | null = null
 /** 已经有菜单接管了按压的那次手势。 */
 let claimedGesture: number | null = null
+/** 等着自己那次手势的 click 跑完的回调（见 `afterGestureClick`）。 */
+const clickWaiters = new Set<{ gesture: number, run: () => void, isCancelled: boolean }>()
 
 function advance(event: Event): void {
   gesture += 1
   lastInput = event
+  // 新的一下按压或按键开始了，等着前一次手势 click 的回调不再听后面的 click。
+  clickWaiters.clear()
   if (event.type === 'pointerdown')
     pressDown = event as PointerEvent
 }
@@ -30,8 +34,28 @@ function endPress(event: PointerEvent): void {
     pressDown = null
 }
 
-function markClicked(): void {
+function markClicked(event: MouseEvent): void {
   clickedGesture = gesture
+  // 脚本派发的 click 的 detail 是 0，它不结束任何一次按压。
+  if (event.detail > 0)
+    runAfterClick(gesture)
+}
+
+/** 下一个任务里再跑：那时这次 click 自己的处理函数都跑完了，它们移动的焦点已经落定。 */
+function runAfterClick(at: number): void {
+  const due = [...clickWaiters].filter(waiter => waiter.gesture === at)
+  if (due.length === 0)
+    return
+  for (const waiter of due)
+    clickWaiters.delete(waiter)
+  setTimeout(() => {
+    if (gesture !== at)
+      return
+    for (const waiter of due) {
+      if (!waiter.isCancelled)
+        waiter.run()
+    }
+  }, 0)
 }
 
 const listened = new WeakSet<Document>()
@@ -63,6 +87,24 @@ export function currentGesture(): number {
 export function currentGestureHasClicked(): boolean {
   listen()
   return clickedGesture === gesture
+}
+
+/**
+ * 在当前这次手势的 click 之后的下一个任务里调一次 `callback`。那时按下和 click 的处理函数都已经移动过焦点，
+ * 手指轻点也一样（它的 click 跟在抬起后面）。只认浏览器为一次按压发的 click，不认脚本派发的。
+ * 下一次按下或按键会把它丢掉：没有 click 的手势不会调它，之后的 click 也不会。
+ * 这次手势的 click 已经跑过时什么都不调。返回取消函数。
+ */
+export function afterGestureClick(callback: () => void): () => void {
+  listen()
+  if (clickedGesture === gesture)
+    return () => {}
+  const waiter = { gesture, run: callback, isCancelled: false }
+  clickWaiters.add(waiter)
+  return () => {
+    waiter.isCancelled = true
+    clickWaiters.delete(waiter)
+  }
 }
 
 /** 菜单的按压模型接管了当前这次按压：别的菜单不能再接。 */

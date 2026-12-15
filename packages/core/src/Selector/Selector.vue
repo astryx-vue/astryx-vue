@@ -21,6 +21,7 @@ import { selectorMessages } from '../locale/messages/selector.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import { assertOptionsArray } from '../selectors/assertOptions.js'
 import { holdKeysWhileListLoads } from '../selectors/heldOpenKeys.js'
+import { createOutsideDismissFocus } from '../selectors/outsideDismissFocus.js'
 import { normalizeTriggerVariant } from '../selectors/triggerVariant.js'
 import { useSize } from '../SizeContext/SizeContext.js'
 import Spinner from '../Spinner/Spinner.vue'
@@ -174,6 +175,11 @@ bindListboxEscape(listboxRef, (event) => {
   })
 })
 
+const outsideDismissFocus = createOutsideDismissFocus({
+  trigger: () => fieldRef.value?.querySelector<HTMLElement>('.astryx-selector-trigger') ?? null,
+  list: () => listboxRef.value,
+  isOpen: () => combobox.isOpen.value,
+})
 useDismiss({
   container: listboxRef,
   trigger: fieldRef,
@@ -182,7 +188,10 @@ useDismiss({
   dismissOnOutsidePan: false,
   dismissOnEscape: 'close',
   onEscape: () => dismissSelectorEscape(listboxRef.value, () => combobox.close(), focusTrigger),
-  onDismiss: () => combobox.close(),
+  onDismiss: () => {
+    combobox.close()
+    outsideDismissFocus.onOutsideDismiss()
+  },
 })
 
 const selectedOption = computed(() => {

@@ -28,7 +28,7 @@ import { multiSelectorColumns, multiSelectorCreate, multiSelectorForm, multiSele
 
 方向键移动高亮项，Enter 和空格切换选中。搜索框里的空格仍用于输入。没有高亮项时，Enter 会创建当前文字。Escape 关闭列表。关闭且没有在搜索时，Backspace 清空已选项。
 
-MultiSelector 按 WAI-ARIA APG 的 [combobox 模式](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) 实现，列表是可多选的 listbox，一旦有选项带操作就变成 grid：在触发器上按向下键打开列表，方向键移动高亮，Enter 切换选中且列表保持打开，Escape 关闭并把焦点还给触发器。即使用 `isLabelHidden` 隐藏标签，也要给出 `label`。没有可显示的选项时，弹出层是一个以标签命名的 group，空状态文字是它的内容，因为空的 listbox 不合法。
+MultiSelector 按 WAI-ARIA APG 的 [combobox 模式](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) 实现，列表是可多选的 listbox，一旦有选项带操作就变成 grid：在触发器上按向下键打开列表，方向键移动高亮，Enter 切换选中且列表保持打开，Escape 关闭并把焦点还给触发器。点列表外面关掉列表时，按到另一个控件（在 Tab 顺序里的元素）焦点就留在那里；按到空白处，或按到包着字段、却不在 Tab 顺序里的容器（比如对话框的内容区）时，焦点回到触发器；自己写的触发器每次都拿回焦点。即使用 `isLabelHidden` 隐藏标签，也要给出 `label`。没有可显示的选项时，弹出层是一个以标签命名的 group，空状态文字是它的内容，因为空的 listbox 不合法。
 
 
 <ComponentAnatomy />

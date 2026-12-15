@@ -27,7 +27,7 @@ const meeting = shallowRef<string | null>(null)
 </template>
 ```
 
-The date uses the date field. The time uses the same field as the time input. The two fields stay side by side and shrink with the row. They wrap only when the row is narrower than 16rem. `bottom-sheet` puts the date and the time in one bottom sheet, with tabs to move between them. Clear removes both parts. The date half can show two months and can start the week on a chosen day. While a change is saving, neither field can be edited.
+The date uses the date field. The time uses the same field as the time input. The two fields stay side by side and shrink with the row. They wrap only when the row is narrower than 16rem. `bottom-sheet` puts the date and the time in one bottom sheet, with tabs to move between them. Like the date field's sheet, the date page opens on the value's month every time. Clear removes both parts. The date half can show two months and can start the week on a chosen day. While a change is saving, neither field can be edited.
 
 
 <ComponentAnatomy />

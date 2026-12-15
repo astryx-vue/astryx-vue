@@ -25,6 +25,7 @@ import { multiSelectorMessages } from '../locale/messages/multi-selector.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import { bindListboxEscape } from '../Selector/selectorEscape.js'
 import { useSelectorSheet } from '../Selector/useSelectorSheet.js'
+import { createOutsideDismissFocus } from '../selectors/outsideDismissFocus.js'
 import { normalizeTriggerVariant } from '../selectors/triggerVariant.js'
 import { useSize } from '../SizeContext/SizeContext.js'
 import Spinner from '../Spinner/Spinner.vue'
@@ -171,12 +172,19 @@ function onSearchBlur(): void {
   searchKeyboardFocus.value = false
 }
 
+const outsideDismissFocus = createOutsideDismissFocus({
+  trigger: () => triggerRef.value ?? customAnchor.value,
+  list: () => listboxRef.value,
+  isOpen: () => combobox.isOpen.value,
+  isFocusReturnAlways: () => hasCustomTrigger.value,
+})
 const anchored = useAnchoredListbox({
   anchor,
   layer: listboxRef,
   isOpen: popoverOpen,
   onDismiss: () => {
     combobox.close()
+    outsideDismissFocus.onOutsideDismiss()
   },
 })
 
