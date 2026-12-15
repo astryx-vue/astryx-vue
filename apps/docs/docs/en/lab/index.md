@@ -46,6 +46,7 @@ import '@astryx-vue/lab/lab.css'
 | [CircleCheckIndicator](/en/lab/circle-check-indicator) | The iOS multiple-selection circle, mapped to checkbox in a theme. |
 | [DialogHeroHeader](/en/lab/dialog-hero-header) | A Dialog header with full-bleed media above the title. |
 | [DiffViewer](/en/lab/diff-viewer) | Unified or split diff for one file. |
+| [IconNext](/en/lab/icon-next) | Icon plus topoicon glyphs: one drawing that changes weight, variant and pixel grid. |
 | [LineClamp](/en/lab/line-clamp) | Clamps any content to a set number of lines, with the full text in a tooltip. |
 | [LogStream](/en/lab/log-stream) | Expandable logs with an optional live tail. |
 | [MediaPlayer](/en/lab/media-player) | Build your own video or audio player from play, timeline, volume, and other parts. |
@@ -55,7 +56,6 @@ import '@astryx-vue/lab/lab.css'
 | [VideoPlayer](/en/lab/video-player) | A ready-made video player whose controls float over the picture and hide when idle. |
 | [AudioPlayer](/en/lab/audio-player) | A ready-made audio player with artwork, title, timeline, skip buttons, and speed. |
 | [Stat](/en/lab/stat) | Key metrics and trends. |
-| [SVGIcon](/en/lab/svg-icon) | Multi-variant SVG icons with per-shape roles. |
 | [TabBar](/en/lab/tab-bar) | A phone app's bottom tab bar, with iOS 26's floating capsule and a selection lens that follows the finger. |
 | [useTableInfinityVirtualization](/en/lab/use-table-infinity-virtualization) | Scroll a read-only Table on both axes past browser layout limits, with fixed or per-item sizes. |
 | [useTableInfinityMeasuredRows](/en/lab/use-table-infinity-measured-rows) | Give each Table Infinity row the height its cell in one column renders at. |

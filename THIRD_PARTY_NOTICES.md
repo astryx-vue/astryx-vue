@@ -14,6 +14,8 @@ The TextInput, CheckboxInput, CheckboxIndicator, Slider, Banner and Field family
 
 The indicator family and semantic icon names added in October 2026 also reference the upstream implementation at commit `fdb53f3` (0.7.1), including CheckIndicator, RadioIndicator, the indicator registry, and the semantic icon name list. Their public behavior is adapted into Vue components and a name-to-Iconify map under the same MIT license. The Vue slots, composables, and built-in glyph fallback are local adaptations.
 
+The lab `IconNext` component and its topoicon runtime (`packages/lab/src/IconNext`, `packages/lab/src/topoicon`) are adapted from upstream `v0.7.25` (commit `bb6debd91abb0d9fad72d31d6401f70fb77ad2ad`) under the same MIT license; the adapted files keep the upstream copyright line. The starter glyphs and test models in those folders carry Lucide icon geometry under the ISC License; see `packages/lab/THIRD_PARTY_NOTICES.md` and `packages/lab/LICENSE-lucide`.
+
 When files or substantial portions are copied or adapted, their original copyright and license notices must be kept here or alongside the adapted files.
 
 No Meta trademarks, logos, or endorsement are granted by the Astryx software license.
