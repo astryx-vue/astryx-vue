@@ -1,4 +1,7 @@
 import type { CommentUser } from './types.js'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import process from 'node:process'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
@@ -453,5 +456,13 @@ describe('commentPin', () => {
     finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('commentPin forced colors', () => {
+  it('outlines a highlighted pin\'s keyboard focus in Highlight, whatever the system palette', () => {
+    const css = readFileSync(resolve(process.cwd(), 'packages/core/styles/comment-pin.css'), 'utf8')
+    const forced = css.slice(css.indexOf('@media (forced-colors: active)'))
+    expect(forced).toMatch(/\.astryx-comment-pin\[data-highlighted='highlighted'\]:focus-visible \{\n\s+outline-color: Highlight;/)
   })
 })

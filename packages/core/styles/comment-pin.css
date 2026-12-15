@@ -134,6 +134,11 @@
       color: HighlightText;
     }
 
+    /* 高亮的气泡退出了强制配色，焦点框会留着主题色，可能和强制的画布同色；和没高亮的气泡一样用 Highlight。 */
+    .astryx-comment-pin[data-highlighted='highlighted']:focus-visible {
+      outline-color: Highlight;
+    }
+
     .astryx-comment-pin[data-disabled='disabled'] {
       opacity: 1;
     }
