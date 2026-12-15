@@ -2,6 +2,7 @@
 import type { CSSProperties } from 'vue'
 import { computed, ref } from 'vue'
 import {
+  AspectRatio,
   Center,
   Grid,
   Heading,
@@ -29,23 +30,12 @@ const outer: CSSProperties = {
   paddingBlock: 'var(--astryx-spacing-8)',
 }
 
-const imageWrapper: CSSProperties = {
-  position: 'relative',
-  aspectRatio: '3/2',
+const imageFrame: CSSProperties = {
   borderRadius: 'var(--astryx-radius-container)',
-  overflow: 'clip',
 }
 
 const textCenter: CSSProperties = {
   textAlign: 'center',
-}
-
-const imgFill: CSSProperties = {
-  position: 'absolute',
-  inset: 0,
-  width: '100%',
-  height: '100%',
-  objectFit: 'cover',
 }
 
 const GALLERY_IMAGES: GalleryImage[] = [
@@ -96,13 +86,15 @@ const filteredImages = computed(() =>
             </Section>
           </Center>
           <Grid :columns="{ minWidth: 260, repeat: 'fit' }" :gap="4">
-            <div
+            <AspectRatio
               v-for="(image, i) in filteredImages"
               :key="i"
-              :style="imageWrapper"
+              :ratio="3 / 2"
+              fit="cover"
+              :style="imageFrame"
             >
-              <img :src="image.src" :alt="image.alt" :style="imgFill">
-            </div>
+              <img :src="image.src" :alt="image.alt">
+            </AspectRatio>
           </Grid>
         </VStack>
       </Center>
