@@ -3,7 +3,8 @@ import type { WeekStartsOn } from '../composables/useDateRange.js'
 import type { CalendarMonth, CalendarSystem } from '../utils/calendarSystem.js'
 import type { PlainDate } from '../utils/plainDate.js'
 import type { PickerWheelOption } from './PickerWheel.vue'
-import { computed, nextTick, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, inject, nextTick, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { bottomSheetHostKey } from '../BottomSheet/sheetHostContext.js'
 import { toCalendarDate } from '../Calendar/calendarDate.js'
 import { isCalendarDateDisabled } from '../Calendar/useCalendarConstraints.js'
 import { useMediaQuery } from '../composables/useMediaQuery.js'
@@ -79,10 +80,26 @@ function monthContaining(date: Date | PlainDate): CalendarMonth {
   return clampMonth(calendarMonthOf(calendar.value, date instanceof Date ? plainDateFromDate(date) : date), range.value)
 }
 
-onMounted(() => {
+const sheet = inject(bottomSheetHostKey, null)
+/** 每打开一次加一，月份网格随之在打开的那个月重新挂载，不留着上次滚到的位置。 */
+const openCount = ref(0)
+
+/** 从已选日期所在的月开始，没有值就从本月开始，收进 min～max 能翻到的范围。 */
+function anchor(): void {
   const now = new Date()
   today.value = now
   view.value = monthContaining(props.selected ?? now)
+}
+
+onMounted(anchor)
+
+// 面板每次打开都回到日历、停在值所在的月；打开着时改值不挪月份。
+watch(() => sheet?.isOpen.value, (open) => {
+  if (!open || today.value == null)
+    return
+  anchor()
+  wheelsOpen.value = false
+  openCount.value += 1
 })
 
 watch(calendar, () => {
@@ -284,7 +301,7 @@ function onVisible(row: number): void {
       :is="monthGrid"
       v-else
       ref="months"
-      :key="rowsKey"
+      :key="`${rowsKey}|${openCount}`"
       :calendar="calendar"
       :rows="rows"
       :initial-row="rows.rowOf(view)"
