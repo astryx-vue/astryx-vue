@@ -6,6 +6,7 @@ import { focusForLastInput } from '../composables/internal/focusReturn.js'
 import { isModifiedClick, keepDisabledRowUnfocused } from '../composables/internal/menuActivation.js'
 import { isMenuPressActivation } from '../composables/internal/menuPressActivation.js'
 import Icon from '../Icon/Icon.vue'
+import { linkRel } from '../Link/linkRel.js'
 import { useLinkComponent } from '../LinkProvider/context.js'
 import Item from '../List/Item.vue'
 import { useDropdownMenuContext } from './context.js'
@@ -40,14 +41,7 @@ const hasLabel = computed(() => slots.label != null || props.label != null)
 const hasDescription = computed(() => slots.description != null || props.description != null)
 const hasEnd = computed(() => slots.endContent != null)
 
-const resolvedRel = computed(() => {
-  const tokens = new Set((props.rel ?? '').split(/\s+/).filter(Boolean))
-  if (props.target === '_blank') {
-    tokens.add('noopener')
-    tokens.add('noreferrer')
-  }
-  return tokens.size > 0 ? [...tokens].join(' ') : undefined
-})
+const resolvedRel = computed(() => linkRel(props.target, props.rel))
 
 /** The anchor carries the row itself, so it is never given an unset address. */
 const linkHref = computed(() => (props.isDisabled ? undefined : props.href))

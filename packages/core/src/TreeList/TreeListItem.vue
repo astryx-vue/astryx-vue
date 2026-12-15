@@ -8,6 +8,7 @@ import { usePressFeedback } from '../composables/usePressFeedback.js'
 import { isIconGlyph } from '../Icon/glyphs.js'
 import Icon from '../Icon/Icon.vue'
 import { useIndicator } from '../Indicator/useIndicator.js'
+import { linkRel } from '../Link/linkRel.js'
 import { useLinkComponent } from '../LinkProvider/context.js'
 import { useComponentMessages } from '../locale/context.js'
 import { treeListMessages } from '../locale/messages/tree-list.js'
@@ -48,9 +49,7 @@ const safeHref = computed(() => {
   return href != null && href !== '' && isSafeUrl(href) ? href : undefined
 })
 /** 新窗口打开时补上和列表行相同的关系标记。 */
-const linkRel = computed(() => (
-  props.item.target === '_blank' ? 'noopener noreferrer' : undefined
-))
+const resolvedRel = computed(() => linkRel(props.item.target, undefined))
 
 const hasChildren = computed(() => (props.item.children?.length ?? 0) > 0)
 const isExpanded = computed(() => hasChildren.value && props.expanded[props.item.id] === true)
@@ -202,7 +201,7 @@ const rowPress = computed(() => {
             :href="item.isDisabled ? undefined : safeHref"
             :to="item.isDisabled || linkRoot === 'a' ? undefined : safeHref"
             :target="item.isDisabled ? undefined : item.target"
-            :rel="item.isDisabled ? undefined : linkRel"
+            :rel="item.isDisabled ? undefined : resolvedRel"
             :aria-labelledby="labelId"
             :aria-describedby="item.description ? descriptionId : undefined"
             :aria-disabled="item.isDisabled || undefined"
