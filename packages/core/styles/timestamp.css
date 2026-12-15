@@ -35,6 +35,23 @@
     line-height: inherit;
   }
 
+  /* 链接沿用时间戳的颜色，只在能悬停的指针下悬停时加下划线。 */
+  .astryx-timestamp__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .astryx-timestamp__link:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .astryx-timestamp__link:focus-visible {
+    outline: 2px solid var(--astryx-color-border-focus, #0074e2);
+    outline-offset: 2px;
+  }
+
   .astryx-timestamp__card {
     display: grid;
     align-items: center;

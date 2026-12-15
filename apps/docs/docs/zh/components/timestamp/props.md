@@ -85,13 +85,37 @@ footer: false
         <td>-</td>
         <td>可选的字重覆盖。</td>
       </tr>
+      <tr>
+        <td><code>href</code></td>
+        <td><code>string</code></td>
+        <td>-</td>
+        <td>让时间戳变成链接，比如评论的永久链接。链接走共用的链接组件（<code>as</code>，其次 <code>LinkProvider</code> 给的组件，最后 <code>&lt;a&gt;</code>），沿用时间戳的颜色，在能悬停的指针下悬停时加下划线。它拿 Tab 停靠点，也是悬停卡片的触发器：悬停和键盘聚焦打开卡片，触屏轻点跟随链接。导航规则拒绝的地址不渲染链接。</td>
+      </tr>
+      <tr>
+        <td><code>as</code></td>
+        <td><code>string | Component</code></td>
+        <td>-</td>
+        <td><code>href</code> 用的链接组件，比如路由的链接。会收到 <code>href</code> 和 <code>to</code>，优先于 <code>LinkProvider</code> 给的组件。只在有 <code>href</code> 时生效。</td>
+      </tr>
+      <tr>
+        <td><code>target</code></td>
+        <td><code>string</code></td>
+        <td>-</td>
+        <td>链接的 <code>target</code>。<code>'_blank'</code> 会给 <code>rel</code> 补上 <code>noopener noreferrer</code>，和 Link 一样。只在有 <code>href</code> 时生效。</td>
+      </tr>
+      <tr>
+        <td><code>rel</code></td>
+        <td><code>string</code></td>
+        <td>-</td>
+        <td>链接的 <code>rel</code>。只在有 <code>href</code> 时生效。</td>
+      </tr>
     </tbody>
   </table>
 </div>
 
 不认识的 <code>timezoneID</code>（属性上或某一项里）会在控制台警告，并回退到本地时区。
 
-写在 <code>Timestamp</code> 上的属性会落到 <code>&lt;time&gt;</code> 元素上。你自己写的 <code>aria-label</code> 和 <code>tabindex</code> 会替换组件原本要加的。
+写在 <code>Timestamp</code> 上的属性和事件监听（包括 <code>click</code>）会落到 <code>&lt;time&gt;</code> 元素上，有 <code>href</code> 变成链接时也一样。你自己写的 <code>aria-label</code> 和 <code>tabindex</code> 会替换组件原本要加的。
 
 ## 主题
 

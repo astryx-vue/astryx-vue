@@ -18,7 +18,9 @@ import { timestampAuto, timestampColors, timestampFormats, timestampRelative, ti
 
 A relative reading is named by the words it shows, a comma, then the full date with the long zone name, so a button or link named from its content keeps its visible words in its name. Your own `aria-label` replaces that name. While a live relative reading, or a control it names, has focus, the refresh waits and catches up when focus leaves.
 
-The hover card is a description list. A row without a label is named by its zone's long name in a visually hidden term, and each copy button sits inside its row's value. The card's `aria-controls` is on the focusable `<time>`.
+The hover card is a description list. A row without a label is named by its zone's long name in a visually hidden term, and each copy button sits inside its row's value. The card's `aria-controls` is on the focusable `<time>`, or on the link when `href` is set.
+
+`href` makes the timestamp a link, such as a comment's permalink. The link holds the `<time>`, takes its tab stop, and opens the hover card on hover and keyboard focus; a tap on touch follows the link.
 
 ```vue
 <script setup lang="ts">
