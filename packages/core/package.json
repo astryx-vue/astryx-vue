@@ -149,6 +149,11 @@
       "types": "./dist/LinkProvider/index.d.ts",
       "import": "./dist/LinkProvider/index.js"
     },
+    "./ListInput": {
+      "source": "./src/ListInput/index.ts",
+      "types": "./dist/ListInput/index.d.ts",
+      "import": "./dist/ListInput/index.js"
+    },
     "./MetadataList": {
       "source": "./src/MetadataList/index.ts",
       "types": "./dist/MetadataList/index.d.ts",
@@ -806,6 +811,10 @@
       "./LinkProvider": {
         "types": "./dist/LinkProvider/index.d.ts",
         "import": "./dist/LinkProvider/index.js"
+      },
+      "./ListInput": {
+        "types": "./dist/ListInput/index.d.ts",
+        "import": "./dist/ListInput/index.js"
       },
       "./MetadataList": {
         "types": "./dist/MetadataList/index.d.ts",

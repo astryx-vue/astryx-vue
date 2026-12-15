@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import type { ListInputColumn } from '@astryx-vue/lab'
-import { NumberInput, Selector } from '@astryx-vue/core'
-import { ListInput } from '@astryx-vue/lab'
+import type { ListInputColumn } from '@astryx-vue/core'
+import { ListInput, NumberInput, pixel, proportional, Selector } from '@astryx-vue/core'
 import { computed, h, ref } from 'vue'
 
 interface Allocation {
@@ -34,7 +33,7 @@ const columns: ListInputColumn<Allocation>[] = [
   {
     key: 'team',
     header: 'Team',
-    width: { type: 'proportional', value: 2, minWidth: 180 },
+    width: proportional(2, { minWidth: 180 }),
     renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, isLoading, updateItem }) => h(Selector, {
       label,
       isLabelHidden,
@@ -50,7 +49,7 @@ const columns: ListInputColumn<Allocation>[] = [
   {
     key: 'percent',
     header: 'Allocation',
-    width: { type: 'pixel', value: 132 },
+    width: pixel(132),
     renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, isLoading, updateItem }) => h(NumberInput, {
       label,
       isLabelHidden,
@@ -93,7 +92,7 @@ function getItemStatus(allocation: Allocation) {
 
 <style scoped>
 .list-input-example {
-  width: 100%;
-  max-width: 680px;
+  display: grid;
+  grid-template-columns: minmax(0, 680px);
 }
 </style>

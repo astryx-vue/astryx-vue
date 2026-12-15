@@ -13,9 +13,11 @@ type LabCommentPinProps = LabEntry.CommentPinProps
 type LabSelectableCardGroupProps = LabEntry.SelectableCardGroupProps
 // @ts-expect-error Lab 不导出 TransferListOption，它归 Core。
 type LabTransferListOption = LabEntry.TransferListOption
+// @ts-expect-error Lab 不导出 ListInputProps，它归 Core。
+type LabListInputProps = LabEntry.ListInputProps<unknown>
 
 describe('lab entry', () => {
-  it.each(['InfoTip', 'CommentPin', 'SelectableCardGroup', 'SelectableCardGroupItem', 'TransferList', 'TransferListSelector'])(
+  it.each(['InfoTip', 'CommentPin', 'SelectableCardGroup', 'SelectableCardGroupItem', 'TransferList', 'TransferListSelector', 'ListInput'])(
     'exports no %s, which Core owns',
     (name) => {
       expect(Object.keys(lab)).not.toContain(name)
@@ -28,5 +30,6 @@ describe('lab entry', () => {
     expectTypeOf<LabCommentPinProps>().toBeAny()
     expectTypeOf<LabSelectableCardGroupProps>().toBeAny()
     expectTypeOf<LabTransferListOption>().toBeAny()
+    expectTypeOf<LabListInputProps>().toBeAny()
   })
 })

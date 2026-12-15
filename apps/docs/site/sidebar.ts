@@ -97,7 +97,6 @@ export function labSidebar(english: boolean): Sidebar {
       text: english ? 'Canary components' : 'Canary 组件',
       items: [
         item(english ? 'Overview' : '概览', `${prefix}/lab/`),
-        item('ListInput', `${prefix}/lab/list-input`),
         item('Tour', `${prefix}/lab/tour`),
         item('CodeEditor', `${prefix}/lab/code-editor`),
         item('CommentComposer', `${prefix}/lab/comment-composer`),

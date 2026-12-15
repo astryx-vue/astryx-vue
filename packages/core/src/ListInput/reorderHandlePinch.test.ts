@@ -4,9 +4,8 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const labStyles = join(here, '../../styles')
-const coreReorderCss = join(here, '../../../core/styles/list-reorder.css')
-const coreStyles = join(here, '../../../core/styles')
+const coreReorderCss = join(here, '../../styles/list-reorder.css')
+const coreStyles = join(here, '../../styles')
 
 /** `selector { ... }` 里的 touch-action，在 `media` 块里找（不给就在整个文件里找）。 */
 function touchActionOf(css: string, selector: string, media?: string): string | undefined {
@@ -30,7 +29,7 @@ describe('reorder handles', () => {
     expect(touchActionOf(css, '.astryx-list-reorder-handle', '(pointer: coarse)')).toBe('manipulation')
   })
 
-  it.each([join(labStyles, 'list-input.css'), join(coreStyles, 'transfer-list.css')])('%s 不再给手柄另设 touch-action，交给 core', (file) => {
+  it.each([join(coreStyles, 'list-input.css'), join(coreStyles, 'transfer-list.css')])('%s 不再给手柄另设 touch-action，交给 core', (file) => {
     const css = readFileSync(file, 'utf8')
     expect(css).not.toMatch(/touch-action/)
   })

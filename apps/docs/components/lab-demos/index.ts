@@ -39,14 +39,6 @@ import iconNextDemo from './icon-next.vue'
 import iconNextSource from './icon-next.vue?raw&highlighted'
 import lineClampDemo from './line-clamp.vue'
 import lineClampSource from './line-clamp.vue?raw&highlighted'
-import listInputBudgetAllocationDemo from './list-input-budget-allocation.vue'
-import listInputBudgetAllocationSource from './list-input-budget-allocation.vue?raw&highlighted'
-import listInputFamilyMembersDemo from './list-input-family-members.vue'
-import listInputFamilyMembersSource from './list-input-family-members.vue?raw&highlighted'
-import listInputMailingListDemo from './list-input-mailing-list.vue'
-import listInputMailingListSource from './list-input-mailing-list.vue?raw&highlighted'
-import listInputDemo from './list-input.vue'
-import listInputSource from './list-input.vue?raw&highlighted'
 import logStreamOverviewDemo from './log-stream-overview.vue'
 import logStreamOverviewSource from './log-stream-overview.vue?raw&highlighted'
 import logStreamDemo from './log-stream.vue'
@@ -101,10 +93,6 @@ export const labIconNext = defineDemo(iconNextDemo, iconNextSource, options)
 export const labIconNextPixelGrid = defineDemo(iconNextPixelGridDemo, iconNextPixelGridSource, options)
 export const labIconNextVariants = defineDemo(iconNextVariantsDemo, iconNextVariantsSource, options)
 export const labLineClamp = defineDemo(lineClampDemo, lineClampSource, options)
-export const labListInput = defineDemo(listInputDemo, listInputSource, options)
-export const labListInputBudgetAllocation = defineDemo(listInputBudgetAllocationDemo, listInputBudgetAllocationSource, options)
-export const labListInputFamilyMembers = defineDemo(listInputFamilyMembersDemo, listInputFamilyMembersSource, options)
-export const labListInputMailingList = defineDemo(listInputMailingListDemo, listInputMailingListSource, options)
 export const labLogStream = defineDemo(logStreamDemo, logStreamSource, options)
 export const labLogStreamOverview = defineDemo(logStreamOverviewDemo, logStreamOverviewSource, options)
 export const labMediaPlayer = defineDemo(mediaPlayerDemo, mediaPlayerSource, options)

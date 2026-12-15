@@ -209,6 +209,9 @@
       "@astryx-vue/core/List": [
         "../../packages/core/src/List/index.ts"
       ],
+      "@astryx-vue/core/ListInput": [
+        "../../packages/core/src/ListInput/index.ts"
+      ],
       "@astryx-vue/core/locale": [
         "../../packages/core/src/locale/index.ts"
       ],

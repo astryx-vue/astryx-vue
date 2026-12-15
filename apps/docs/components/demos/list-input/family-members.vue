@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import type { ListInputColumn } from '@astryx-vue/lab'
-import { DateInput, Selector, TextInput } from '@astryx-vue/core'
-import { ListInput } from '@astryx-vue/lab'
+import type { ListInputColumn } from '@astryx-vue/core'
+import { DateInput, ListInput, pixel, proportional, Selector, TextInput } from '@astryx-vue/core'
 import { h, ref } from 'vue'
 
 interface FamilyMember {
@@ -36,7 +35,7 @@ const columns: ListInputColumn<FamilyMember>[] = [
   {
     key: 'fullName',
     header: 'Full legal name',
-    width: { type: 'proportional', value: 2, minWidth: 200 },
+    width: proportional(2, { minWidth: 200 }),
     renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, isLoading, updateItem }) => h(TextInput, {
       label,
       isLabelHidden,
@@ -51,7 +50,7 @@ const columns: ListInputColumn<FamilyMember>[] = [
   {
     key: 'relationship',
     header: 'Relationship',
-    width: { type: 'proportional', value: 1.25, minWidth: 160 },
+    width: proportional(1.25, { minWidth: 160 }),
     renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, isLoading, updateItem }) => h(Selector, {
       label,
       isLabelHidden,
@@ -67,7 +66,7 @@ const columns: ListInputColumn<FamilyMember>[] = [
   {
     key: 'dateOfBirth',
     header: 'Date of birth',
-    width: { type: 'pixel', value: 176 },
+    width: pixel(176),
     renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, isLoading, updateItem }) => h(DateInput, {
       label,
       isLabelHidden,
@@ -99,7 +98,7 @@ const columns: ListInputColumn<FamilyMember>[] = [
 
 <style scoped>
 .list-input-example {
-  width: 100%;
-  max-width: 680px;
+  display: grid;
+  grid-template-columns: minmax(0, 680px);
 }
 </style>

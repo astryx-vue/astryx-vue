@@ -1,10 +1,12 @@
 import type { Component, VNodeChild } from 'vue'
 import type { ListInputColumn } from './types.js'
-import { createReorderable, InternationalizationProvider, TextInput } from '@astryx-vue/core'
 import { renderToString } from '@vue/server-renderer'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp, defineComponent, h, nextTick, ref } from 'vue'
+import InternationalizationProvider from '../InternationalizationProvider/InternationalizationProvider.vue'
+import { createReorderable } from '../reorderable/createReorderable.js'
+import TextInput from '../TextInput/TextInput.vue'
 import ListInput from './ListInput.vue'
 
 interface Guest {
@@ -410,11 +412,9 @@ describe('listInput', () => {
     expect(warn.mock.calls.flat().join(' ')).toContain('ListInput: getItemKey returned duplicate key')
   })
 
-  it.todo('keeps Add under the pointer in the nearest newly scrollable container 依赖浏览器滚动几何与 rAF，测试环境量不到，滚动锚定按上游算法实现在 ListInput.vue 里')
+  it.todo('keeps Add under the pointer in the nearest newly scrollable container 「添加」的指针滚动锚定还没有移植')
   it.todo('anchors from pointer down before blur-driven validation changes layout 同上，属于滚动锚定的分支')
   it.todo('checks every clipping ancestor before preserving focused-field visibility 同上')
-  it.todo('animates live add and removal reflow after the controlled change 原版用 Web Animations 做列表重排动画，本实现没搬动效（见回报第 3 节）')
-  it.todo('uses instant add and remove changes when reduced motion is requested 同上，没有动效就没有降级路径')
 
   it('renders on the server', async () => {
     const app = createSSRApp({

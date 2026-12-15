@@ -44039,6 +44039,496 @@
       }
     },
     {
+      "slug": "list-input",
+      "name": "ListInput",
+      "package": "@astryx-vue/core",
+      "kind": "component",
+      "title": {
+        "en": "List Input",
+        "zh": "列表输入"
+      },
+      "group": "Form Controls",
+      "groupTitle": {
+        "en": "Form Controls",
+        "zh": "表单控件"
+      },
+      "importPath": "@astryx-vue/core/ListInput",
+      "exportName": "ListInput",
+      "summary": {
+        "en": "`ListInput` edits a short, ordered list of records that share the same simple fields, such as guests, travelers, or tag options. Each column draws its input through `renderInput`; ListInput adds the column labels, an Add button that appends a record from `createItem`, a Remove button on each record, and validation for a field, a record, or the whole list. Every change comes back through `v-model` and a `change` event that says what happened: `add`, `update`, or `remove`.",
+        "zh": "`ListInput` 用来编辑一小组有先后顺序、字段相同又简单的记录，比如访客、出行人或标签选项。每一列用 `renderInput` 画自己的输入控件；ListInput 负责列名、用 `createItem` 追加一条记录的「添加」按钮、每条记录上的「删除」按钮，以及单格、单条记录或整个列表三个层级的校验。每次改动都通过 `v-model` 和 `change` 事件交回来，`change` 会说明这次是 `add`（添加）、`update`（修改）还是 `remove`（删除）。"
+      },
+      "usage": {
+        "en": "`ListInput` edits a short, ordered list of records that share the same simple fields, such as guests, travelers, or tag options. Each column draws its input through `renderInput`; ListInput adds the column labels, an Add button that appends a record from `createItem`, a Remove button on each record, and validation for a field, a record, or the whole list. Every change comes back through `v-model` and a `change` event that says what happened: `add`, `update`, or `remove`.\n\n```vue\n<script setup lang=\"ts\">\nimport type { ListInputColumn } from '@astryx-vue/core/ListInput'\nimport { ListInput } from '@astryx-vue/core/ListInput'\nimport { TextInput } from '@astryx-vue/core/TextInput'\nimport { h, ref } from 'vue'\n\ninterface Guest { id: string, name: string }\n\nconst guests = ref<Guest[]>([{ id: 'ada', name: 'Ada Lovelace' }])\nlet nextId = 0\nfunction createGuest(): Guest {\n  nextId += 1\n  return { id: `guest-${nextId}`, name: '' }\n}\nconst columns: ListInputColumn<Guest>[] = [{\n  key: 'name',\n  header: 'Name',\n  renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, updateItem }) => h(TextInput, {\n    label,\n    isLabelHidden,\n    modelValue: item.name,\n    status,\n    statusVariant,\n    isDisabled,\n    onChange: (name: string) => updateItem({ ...item, name }, 'name'),\n  }),\n}]\n</script>\n\n<template>\n  <ListInput\n    v-model=\"guests\"\n    label=\"Guests\"\n    item-name=\"guest\"\n    :columns=\"columns\"\n    :get-item-key=\"guest => guest.id\"\n    :create-item=\"createGuest\"\n  />\n</template>\n```\n\nListInput follows your `v-model`. An add or a removal is announced, and focus moves to the new record's first field or to the next Remove button, only once the value you pass back applies it. A change you refuse or hold back is not announced, and if the person moves focus elsewhere in the page in the meantime, it stays there.\n\nPass the handle from `useAnimatedLayout({ containerRef })` as `animatedLayout` to animate adds and removals on the same layout motion as `List`: a new record enters, a removed record collapses in place, and the records and the content after them glide. Without a handle the list changes at once. Motion never delays `change`, focus, or the announcement.\n\nPass `reorderable` (from `useReorderable` or `createReorderable`) to give each record a reorder handle. A move goes to its `onReorder({ key, to })` alone, not to `v-model` or `change`; you update the array.\n\nListInput is built on `Field`. `containerClass` and `containerStyle` style the field box around the label, the records, and the status; `controlClass` and `controlStyle` style the `role=\"group\"` element that holds the records and Add.\n\nComing from `@astryx-vue/lab`: import `ListInput` from `@astryx-vue/core`. The deprecated `isReorderable` and its `reorder` change are gone; pass `reorderable`. A column `width` takes the `ColumnWidth` that Table's `proportional()` and `pixel()` return, in place of `ListInputColumnWidth`.",
+        "zh": "`ListInput` 用来编辑一小组有先后顺序、字段相同又简单的记录，比如访客、出行人或标签选项。每一列用 `renderInput` 画自己的输入控件；ListInput 负责列名、用 `createItem` 追加一条记录的「添加」按钮、每条记录上的「删除」按钮，以及单格、单条记录或整个列表三个层级的校验。每次改动都通过 `v-model` 和 `change` 事件交回来，`change` 会说明这次是 `add`（添加）、`update`（修改）还是 `remove`（删除）。\n\n```vue\n<script setup lang=\"ts\">\nimport type { ListInputColumn } from '@astryx-vue/core/ListInput'\nimport { ListInput } from '@astryx-vue/core/ListInput'\nimport { TextInput } from '@astryx-vue/core/TextInput'\nimport { h, ref } from 'vue'\n\ninterface Guest { id: string, name: string }\n\nconst guests = ref<Guest[]>([{ id: 'ada', name: 'Ada Lovelace' }])\nlet nextId = 0\nfunction createGuest(): Guest {\n  nextId += 1\n  return { id: `guest-${nextId}`, name: '' }\n}\nconst columns: ListInputColumn<Guest>[] = [{\n  key: 'name',\n  header: 'Name',\n  renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, updateItem }) => h(TextInput, {\n    label,\n    isLabelHidden,\n    modelValue: item.name,\n    status,\n    statusVariant,\n    isDisabled,\n    onChange: (name: string) => updateItem({ ...item, name }, 'name'),\n  }),\n}]\n</script>\n\n<template>\n  <ListInput\n    v-model=\"guests\"\n    label=\"Guests\"\n    item-name=\"guest\"\n    :columns=\"columns\"\n    :get-item-key=\"guest => guest.id\"\n    :create-item=\"createGuest\"\n  />\n</template>\n```\n\nListInput 跟着你的 `v-model` 走。添加或删除要等你传回来的值真的体现了这次改动，才会播报，焦点才移到新记录的第一个字段或下一个「删除」按钮上。你拒绝或暂时不接受的改动不会播报；这期间用户自己把焦点移到页面别处的，焦点就留在那里。\n\n把 `useAnimatedLayout({ containerRef })` 返回的句柄传给 `animatedLayout`，添加和删除就走和 `List` 一样的布局动效：新记录入场，删掉的记录原地收起，后面的记录和列表之后的内容滑到新位置。不传句柄时列表立即变化。动效不会推迟 `change`、焦点移动和播报。\n\n传 `reorderable`（用 `useReorderable` 或 `createReorderable` 做）后，每条记录有一个拖动排序手柄。挪动只交给它的 `onReorder({ key, to })`，不走 `v-model` 和 `change`，由你更新数组。\n\nListInput 建在 `Field` 上。`containerClass`、`containerStyle` 作用在包着标签、记录和状态的字段外框上；`controlClass`、`controlStyle` 作用在放记录和「添加」按钮的 `role=\"group\"` 元素上。\n\n从 `@astryx-vue/lab` 换过来：改从 `@astryx-vue/core` 导入 `ListInput`。已弃用的 `isReorderable` 和随它出现的 `reorder` 类型改动都去掉了，请传 `reorderable`。列的 `width` 改用 Table 的 `proportional()`、`pixel()` 返回的 `ColumnWidth`，不再有 `ListInputColumnWidth`。"
+      },
+      "practices": {
+        "en": [
+          {
+            "guidance": "Recommended",
+            "text": "Keep it to fewer than seven records and up to three simple fields per record."
+          },
+          {
+            "guidance": "Recommended",
+            "text": "Return a stable, unique key from `getItemKey`, so focus, validation, and announcements stay with the right record."
+          },
+          {
+            "guidance": "Recommended",
+            "text": "Put validation at the narrowest level: a field status for one value, a record status for a bad combination, and the list `status` for the collection."
+          },
+          {
+            "guidance": "Recommended",
+            "text": "Pass both `status` and `statusVariant` from each renderer to its Astryx input, so field messages use the input's own tooltip."
+          },
+          {
+            "guidance": "Avoid",
+            "text": "Using it for seven or more records or many complex fields. Use a `Table` or a dedicated editing flow."
+          },
+          {
+            "guidance": "Avoid",
+            "text": "Blocking Remove to keep a minimum count. Allow it and explain the requirement with the list `status`."
+          }
+        ],
+        "zh": [
+          {
+            "guidance": "推荐",
+            "text": "控制在七条以内，每条记录最多三个简单字段。"
+          },
+          {
+            "guidance": "推荐",
+            "text": "`getItemKey` 返回稳定、唯一的键，焦点、校验和播报才能跟住正确的记录。"
+          },
+          {
+            "guidance": "推荐",
+            "text": "校验放在最小的层级：一个值的问题用字段状态，组合不对用记录状态，整体要求用列表的 `status`。"
+          },
+          {
+            "guidance": "推荐",
+            "text": "每个渲染器把 `status` 和 `statusVariant` 一起交给它画的 Astryx 输入控件，字段消息就用控件自带的提示气泡。"
+          },
+          {
+            "guidance": "避免",
+            "text": "用它编辑七条以上的记录或很多复杂字段，这时改用 `Table` 或单独的编辑流程。"
+          },
+          {
+            "guidance": "避免",
+            "text": "为了保住最少条数而禁止删除。允许删除，再用列表的 `status` 说明要求。"
+          }
+        ]
+      },
+      "props": {
+        "en": [
+          {
+            "heading": "ListInput Props",
+            "rows": [
+              {
+                "name": "`label`",
+                "type": "`string`",
+                "default": "-",
+                "description": "Visible label that names the list. It is also the accessible name of the group."
+              },
+              {
+                "name": "`modelValue`",
+                "type": "`T[]`",
+                "default": "`[]`",
+                "description": "The ordered records. Bind with `v-model`. ListInput never changes this array or its records."
+              },
+              {
+                "name": "`getItemKey`",
+                "type": "`(item: T) => string | number`",
+                "default": "-",
+                "description": "Returns a stable, unique key for each record, so focus and announcements stay with it."
+              },
+              {
+                "name": "`createItem`",
+                "type": "`() => T`",
+                "default": "-",
+                "description": "Creates the record that Add appends, with its key already set."
+              },
+              {
+                "name": "`columns`",
+                "type": "`ListInputColumn<T>[]`",
+                "default": "-",
+                "description": "The fields of every record: `key`, `header`, an optional `width` made by Table's `proportional()` or `pixel()` (a proportional column with a 140px floor by default), and `renderInput`. The renderer receives the record, its accessible `label`, `isLabelHidden`, the field `status`, `statusVariant: 'tooltip'`, `isDisabled`, `isLoading`, and `updateItem(nextItem, columnKey?)`. At 640px or narrower, each record stacks its fields and repeats the labels."
+              },
+              {
+                "name": "`itemName`",
+                "type": "`string`",
+                "default": "Translated \"item\"",
+                "description": "Singular noun used in action names and announcements, such as \"guest\" in \"Add guest\"."
+              },
+              {
+                "name": "`description`",
+                "type": "`string`",
+                "default": "-",
+                "description": "Helper text between the label and the records."
+              },
+              {
+                "name": "`status`",
+                "type": "`{ type: 'error' | 'warning' | 'success', message?: string }`",
+                "default": "-",
+                "description": "Validation status of the whole list, linked to the group."
+              },
+              {
+                "name": "`getItemStatus`",
+                "type": "`(item: T, index: number) => status | undefined`",
+                "default": "-",
+                "description": "Validation status of one record, shown under it and linked to it."
+              },
+              {
+                "name": "`getFieldStatus`",
+                "type": "`(item: T, columnKey: string, index: number) => status | undefined`",
+                "default": "-",
+                "description": "Validation status of one field, passed to its renderer."
+              },
+              {
+                "name": "`reorderable`",
+                "type": "`Reorderable`",
+                "default": "-",
+                "description": "An object from `useReorderable` or `createReorderable`, keyed by `getItemKey`. Each record gets core `List`'s reorder handle, after Remove: a mouse drags it, a finger holds it a moment then drags, and activating it starts reorder mode, where the arrow keys move the record and Escape ends. Each move goes to the object's `onReorder({ key, to })`, not to `change`. Records its `isReorderable` rejects have no handle. Its `handle` option places the handles: by default each shows with Remove while its record is hovered or focused; `revealBehavior: 'always'` keeps it shown, and `placement: 'start'` puts it before the first field."
+              },
+              {
+                "name": "`animatedLayout`",
+                "type": "`AnimatedLayout`",
+                "default": "-",
+                "description": "The handle from `useAnimatedLayout({ containerRef })`. With it, an add or a removal animates on the same layout motion as `List`: an added record enters, a removed record collapses in place, and the records and the content after them, up to that container, glide. Without it the list changes at once."
+              },
+              {
+                "name": "`isDisabled`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Disables the list and its actions. Renderers receive it as `isDisabled`."
+              },
+              {
+                "name": "`isLoading`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Marks the list busy and blocks every change. Renderers receive it as `isLoading`."
+              },
+              {
+                "name": "`maxItems`",
+                "type": "`number`",
+                "default": "-",
+                "description": "Most records Add can reach. At the limit Add is unavailable; Remove still works."
+              },
+              {
+                "name": "`isLabelHidden`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Hides the label visually; it still names the group."
+              },
+              {
+                "name": "`isOptional` / `isRequired`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Shows an optional or required marker beside the label."
+              },
+              {
+                "name": "`containerClass` / `containerStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "Class and style for the field box around the label, the records, and the status. `class` and `style` land there too. No effect in a `horizontal-labels` FormLayout."
+              },
+              {
+                "name": "`controlClass` / `controlStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "Class and style for the `role=\"group\"` element that holds the records and Add."
+              }
+            ]
+          }
+        ],
+        "zh": [
+          {
+            "heading": "ListInput Props",
+            "rows": [
+              {
+                "name": "`label`",
+                "type": "`string`",
+                "default": "-",
+                "description": "列表的可见标签，也是整组的无障碍名。"
+              },
+              {
+                "name": "`modelValue`",
+                "type": "`T[]`",
+                "default": "`[]`",
+                "description": "按顺序排好的记录，用 `v-model` 绑定。ListInput 从不改动这个数组和里面的记录。"
+              },
+              {
+                "name": "`getItemKey`",
+                "type": "`(item: T) => string | number`",
+                "default": "-",
+                "description": "给每条记录返回稳定、唯一的键，焦点和播报靠它跟住记录。"
+              },
+              {
+                "name": "`createItem`",
+                "type": "`() => T`",
+                "default": "-",
+                "description": "造出「添加」要追加的那条记录，键要先设好。"
+              },
+              {
+                "name": "`columns`",
+                "type": "`ListInputColumn<T>[]`",
+                "default": "-",
+                "description": "每条记录的字段：`key`、`header`、可选的 `width`（用 Table 的 `proportional()` 或 `pixel()` 写，默认是最窄 140px 的比例列），以及 `renderInput`。渲染器拿到当前记录、无障碍名 `label`、`isLabelHidden`、这一格的 `status`、`statusVariant: 'tooltip'`、`isDisabled`、`isLoading` 和 `updateItem(nextItem, columnKey?)`。宽度 640px 以下时每条记录把字段叠起来，并重复显示列名。"
+              },
+              {
+                "name": "`itemName`",
+                "type": "`string`",
+                "default": "翻译好的「条目」",
+                "description": "一条记录的单数名词，用在操作名和播报里，比如「Add guest」里的 guest。"
+              },
+              {
+                "name": "`description`",
+                "type": "`string`",
+                "default": "-",
+                "description": "标签和记录之间的说明文字。"
+              },
+              {
+                "name": "`status`",
+                "type": "`{ type: 'error' | 'warning' | 'success', message?: string }`",
+                "default": "-",
+                "description": "整个列表的校验状态，关联到整组上。"
+              },
+              {
+                "name": "`getItemStatus`",
+                "type": "`(item: T, index: number) => status | undefined`",
+                "default": "-",
+                "description": "单条记录的校验状态，显示在这条下方并关联到它。"
+              },
+              {
+                "name": "`getFieldStatus`",
+                "type": "`(item: T, columnKey: string, index: number) => status | undefined`",
+                "default": "-",
+                "description": "单格的校验状态，交给这一格的渲染器。"
+              },
+              {
+                "name": "`reorderable`",
+                "type": "`Reorderable`",
+                "default": "-",
+                "description": "用 `useReorderable` 或 `createReorderable` 做的对象，键就是 `getItemKey` 的返回值。每条记录在「删除」后面多一个 core `List` 的重排手柄：鼠标直接拖，手指按住片刻再拖，点一下进入重排模式，用方向键挪、按 Escape 结束。每次挪动交给对象的 `onReorder({ key, to })`，不走 `change`。对象的 `isReorderable` 拒绝的记录没有手柄。它的 `handle` 选项决定手柄怎么摆：默认手柄随「删除」在记录悬停或含焦点时出现；`revealBehavior: 'always'` 让它一直显示，`placement: 'start'` 把它放到第一个字段前面。"
+              },
+              {
+                "name": "`animatedLayout`",
+                "type": "`AnimatedLayout`",
+                "default": "-",
+                "description": "`useAnimatedLayout({ containerRef })` 返回的句柄。传了它，添加和删除走和 `List` 一样的布局动效：新记录入场，删掉的记录原地收起，后面的记录和列表之后、那个容器以内的内容滑到新位置。不传时列表立即变化。"
+              },
+              {
+                "name": "`isDisabled`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "禁用列表和它的操作，渲染器以 `isDisabled` 收到。"
+              },
+              {
+                "name": "`isLoading`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "列表正忙，挡住所有改动，渲染器以 `isLoading` 收到。"
+              },
+              {
+                "name": "`maxItems`",
+                "type": "`number`",
+                "default": "-",
+                "description": "「添加」最多加到几条。到上限时「添加」不可用，删除照常可用。"
+              },
+              {
+                "name": "`isLabelHidden`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "视觉上隐藏标签，它仍然给整组命名。"
+              },
+              {
+                "name": "`isOptional` / `isRequired`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "在标签旁显示可选或必填标记。"
+              },
+              {
+                "name": "`containerClass` / `containerStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "字段外框（包着标签、记录和状态）的 class 和样式。`class`、`style` 也落在这里。在 `horizontal-labels` 的 FormLayout 里不生效。"
+              },
+              {
+                "name": "`controlClass` / `controlStyle`",
+                "type": "`string | object | array` / `StyleValue`",
+                "default": "-",
+                "description": "放记录和「添加」的 `role=\"group\"` 元素的 class 和样式。"
+              }
+            ]
+          }
+        ]
+      },
+      "slots": {
+        "en": [],
+        "zh": []
+      },
+      "events": {
+        "en": [
+          {
+            "heading": "ListInput Events",
+            "rows": [
+              {
+                "name": "`update:modelValue`",
+                "payload": "`T[]`",
+                "description": "The next records, always a new array."
+              },
+              {
+                "name": "`change`",
+                "payload": "`(value: T[], change: ListInputChange<T>)`",
+                "description": "Emitted with `update:modelValue`. `change` is `{ type: 'add', item, index }`, `{ type: 'update', item, previousItem, index, columnKey? }`, or `{ type: 'remove', item, index }`."
+              }
+            ]
+          }
+        ],
+        "zh": [
+          {
+            "heading": "ListInput Events",
+            "rows": [
+              {
+                "name": "`update:modelValue`",
+                "payload": "`T[]`",
+                "description": "新的记录数组，每次都是新数组。"
+              },
+              {
+                "name": "`change`",
+                "payload": "`(value: T[], change: ListInputChange<T>)`",
+                "description": "和 `update:modelValue` 一起发出。`change` 是 `{ type: 'add', item, index }`、`{ type: 'update', item, previousItem, index, columnKey? }` 或 `{ type: 'remove', item, index }`。"
+              }
+            ]
+          }
+        ]
+      },
+      "notes": {
+        "en": [
+          {
+            "heading": "Props",
+            "text": "Other attributes, including `id`, `data-*`, and event listeners, land on the `role=\"group\"` element; `aria-labelledby` and `aria-describedby` join its own label and description."
+          }
+        ],
+        "zh": [
+          {
+            "heading": "属性",
+            "text": "其余属性，包括 `id`、`data-*` 和事件监听，落在 `role=\"group\"` 元素上；`aria-labelledby` 和 `aria-describedby` 接在它自己的标签和说明后面。"
+          }
+        ]
+      },
+      "examples": [
+        {
+          "title": {
+            "en": "Mailing list",
+            "zh": "邮件列表"
+          },
+          "description": {
+            "en": "A one-column list that starts empty and stops adding at six addresses. A repeated address is a record error, a malformed address is a field error after blur, and removing the last address shows the required-list error.",
+            "zh": "一列、起初为空的列表，最多添加六个地址。重复的地址是记录错误，格式不对的地址在失焦后给出字段错误，删光后显示必填的列表错误。"
+          },
+          "code": "<script setup lang=\"ts\">\nimport type { ListInputColumn } from '@astryx-vue/core'\nimport { ListInput, TextInput } from '@astryx-vue/core'\nimport { h, ref } from 'vue'\n\ninterface Subscriber {\n  id: string\n  email: string\n}\n\nconst subscribers = ref<Subscriber[]>([])\nconst hasChanged = ref(false)\n// 字段错误等到这一格离开过一次再出现。\nconst touched = ref<ReadonlySet<string>>(new Set())\nlet nextId = 0\n\nfunction createItem(): Subscriber {\n  nextId += 1\n  return { id: `subscriber-${nextId}`, email: '' }\n}\n\nfunction isValidEmail(email: string): boolean {\n  return /^[^\\s@]+@[^\\s@][^\\s.@]*\\.[^\\s@]+$/.test(email.trim())\n}\n\nconst columns: ListInputColumn<Subscriber>[] = [{\n  key: 'email',\n  header: 'Email address',\n  renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, isLoading, updateItem }) => h(TextInput, {\n    type: 'email',\n    label,\n    isLabelHidden,\n    modelValue: item.email,\n    placeholder: 'name@example.com',\n    status,\n    statusVariant,\n    isDisabled,\n    isLoading,\n    onChange: (email: string) => updateItem({ ...item, email }, 'email'),\n    onBlur: () => {\n      if (!touched.value.has(item.id))\n        touched.value = new Set(touched.value).add(item.id)\n    },\n  }),\n}]\n\nfunction onChange(next: Subscriber[]): void {\n  subscribers.value = next\n  hasChanged.value = true\n}\n\nfunction getItemStatus(subscriber: Subscriber) {\n  const email = subscriber.email.trim().toLowerCase()\n  const isDuplicate = email !== '' && subscribers.value.some(candidate => candidate.id !== subscriber.id && candidate.email.trim().toLowerCase() === email)\n  return isDuplicate ? { type: 'error' as const, message: 'This address is already in the list.' } : undefined\n}\n\nfunction getFieldStatus(subscriber: Subscriber) {\n  if (!touched.value.has(subscriber.id))\n    return undefined\n  if (subscriber.email.trim() === '')\n    return { type: 'error' as const, message: 'Enter an email address.' }\n  return isValidEmail(subscriber.email) ? undefined : { type: 'error' as const, message: 'Enter a valid email address.' }\n}\n</script>\n\n<template>\n  <div class=\"list-input-example\">\n    <ListInput\n      :model-value=\"subscribers\"\n      label=\"Mailing list\"\n      description=\"Add up to six addresses.\"\n      item-name=\"subscriber\"\n      :columns=\"columns\"\n      :get-item-key=\"subscriber => subscriber.id\"\n      :create-item=\"createItem\"\n      is-required\n      :max-items=\"6\"\n      :status=\"hasChanged && subscribers.length === 0 ? { type: 'error', message: 'Add at least one subscriber.' } : undefined\"\n      :get-item-status=\"getItemStatus\"\n      :get-field-status=\"getFieldStatus\"\n      @update:model-value=\"onChange\"\n    />\n  </div>\n</template>\n\n<style scoped>\n.list-input-example {\n  display: grid;\n  grid-template-columns: minmax(0, 680px);\n}\n</style>"
+        },
+        {
+          "title": {
+            "en": "Budget allocation",
+            "zh": "预算分配"
+          },
+          "description": {
+            "en": "A team Selector beside a percentage NumberInput in a fixed 132px column. Each team can appear once (a record error), the rows must total 100% (a list error), and Add stops at four teams.",
+            "zh": "团队下拉框旁边是固定 132px 宽的百分比数字框。每个团队只能出现一次（记录错误），各行合计必须是 100%（列表错误），最多添加四个团队。"
+          },
+          "code": "<script setup lang=\"ts\">\nimport type { ListInputColumn } from '@astryx-vue/core'\nimport { ListInput, NumberInput, pixel, proportional, Selector } from '@astryx-vue/core'\nimport { computed, h, ref } from 'vue'\n\ninterface Allocation {\n  id: string\n  team: string\n  percent: number | null\n}\n\nconst TEAM_OPTIONS = [\n  { value: 'design', label: 'Design' },\n  { value: 'engineering', label: 'Engineering' },\n  { value: 'marketing', label: 'Marketing' },\n  { value: 'operations', label: 'Operations' },\n]\n\nconst allocations = ref<Allocation[]>([\n  { id: 'design', team: 'design', percent: 35 },\n  { id: 'engineering', team: 'engineering', percent: 40 },\n  { id: 'marketing', team: 'marketing', percent: 15 },\n])\nlet nextId = 0\n\nfunction createItem(): Allocation {\n  nextId += 1\n  return { id: `allocation-${nextId}`, team: '', percent: null }\n}\nconst total = computed(() => allocations.value.reduce((sum, allocation) => sum + (allocation.percent ?? 0), 0))\n\nconst columns: ListInputColumn<Allocation>[] = [\n  {\n    key: 'team',\n    header: 'Team',\n    width: proportional(2, { minWidth: 180 }),\n    renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, isLoading, updateItem }) => h(Selector, {\n      label,\n      isLabelHidden,\n      options: TEAM_OPTIONS,\n      modelValue: item.team,\n      placeholder: 'Choose a team',\n      status,\n      statusVariant,\n      isDisabled: isDisabled || isLoading,\n      onChange: (team: string | number | null) => updateItem({ ...item, team: String(team ?? '') }, 'team'),\n    }),\n  },\n  {\n    key: 'percent',\n    header: 'Allocation',\n    width: pixel(132),\n    renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, isLoading, updateItem }) => h(NumberInput, {\n      label,\n      isLabelHidden,\n      modelValue: item.percent,\n      min: 0,\n      max: 100,\n      units: '%',\n      isIntegerOnly: true,\n      status,\n      statusVariant,\n      isDisabled: isDisabled || isLoading,\n      onChange: (percent: number | null) => updateItem({ ...item, percent }, 'percent'),\n    }),\n  },\n]\n\nfunction getItemStatus(allocation: Allocation) {\n  const isDuplicate = allocation.team !== '' && allocations.value.some(candidate => candidate.id !== allocation.id && candidate.team === allocation.team)\n  return isDuplicate ? { type: 'error' as const, message: 'Each team can only appear once.' } : undefined\n}\n</script>\n\n<template>\n  <div class=\"list-input-example\">\n    <ListInput\n      v-model=\"allocations\"\n      label=\"Quarterly budget allocation\"\n      description=\"Assign each team once. The percentages must total 100%.\"\n      item-name=\"allocation\"\n      :columns=\"columns\"\n      :get-item-key=\"allocation => allocation.id\"\n      :create-item=\"createItem\"\n      is-required\n      :max-items=\"4\"\n      :status=\"total === 100 ? undefined : { type: 'error', message: `Allocations must total 100%. Current total: ${total}%.` }\"\n      :get-item-status=\"getItemStatus\"\n    />\n  </div>\n</template>\n\n<style scoped>\n.list-input-example {\n  display: grid;\n  grid-template-columns: minmax(0, 680px);\n}\n</style>"
+        },
+        {
+          "title": {
+            "en": "Family member declaration",
+            "zh": "家庭成员申报"
+          },
+          "description": {
+            "en": "Three simple fields per record, the recommended ceiling. Order is immaterial, so the list is not reorderable. At 640px or narrower each record stacks its fields with repeated labels.",
+            "zh": "每条记录三个简单字段，是建议的上限。顺序无关紧要，所以列表不开重排。宽度 640px 以下时，每条记录把字段叠起来，并重复显示列名。"
+          },
+          "code": "<script setup lang=\"ts\">\nimport type { ListInputColumn } from '@astryx-vue/core'\nimport { DateInput, ListInput, pixel, proportional, Selector, TextInput } from '@astryx-vue/core'\nimport { h, ref } from 'vue'\n\ninterface FamilyMember {\n  id: string\n  fullName: string\n  relationship: string\n  dateOfBirth: Date | null\n}\n\nconst RELATIONSHIP_OPTIONS = [\n  { value: 'spouse-or-partner', label: 'Spouse or partner' },\n  { value: 'child', label: 'Child' },\n  { value: 'parent', label: 'Parent' },\n  { value: 'sibling', label: 'Sibling' },\n  { value: 'other-dependent', label: 'Other dependent' },\n]\n\nconst members = ref<FamilyMember[]>([\n  { id: 'jordan', fullName: 'Jordan Lee', relationship: 'spouse-or-partner', dateOfBirth: new Date(1988, 10, 2) },\n  { id: 'alexandria', fullName: 'Alexandria María de la Cruz', relationship: 'child', dateOfBirth: new Date(2012, 5, 24) },\n  { id: 'grace', fullName: 'Grace Lee', relationship: 'parent', dateOfBirth: new Date(1958, 3, 17) },\n])\nlet nextId = 0\n\nfunction createItem(): FamilyMember {\n  nextId += 1\n  return { id: `member-${nextId}`, fullName: '', relationship: '', dateOfBirth: null }\n}\n\n// 顺序无关紧要，所以这个列表不开重排。\nconst columns: ListInputColumn<FamilyMember>[] = [\n  {\n    key: 'fullName',\n    header: 'Full legal name',\n    width: proportional(2, { minWidth: 200 }),\n    renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, isLoading, updateItem }) => h(TextInput, {\n      label,\n      isLabelHidden,\n      modelValue: item.fullName,\n      status,\n      statusVariant,\n      isDisabled,\n      isLoading,\n      onChange: (fullName: string) => updateItem({ ...item, fullName }, 'fullName'),\n    }),\n  },\n  {\n    key: 'relationship',\n    header: 'Relationship',\n    width: proportional(1.25, { minWidth: 160 }),\n    renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, isLoading, updateItem }) => h(Selector, {\n      label,\n      isLabelHidden,\n      options: RELATIONSHIP_OPTIONS,\n      modelValue: item.relationship,\n      placeholder: 'Choose relationship',\n      status,\n      statusVariant,\n      isDisabled: isDisabled || isLoading,\n      onChange: (relationship: string | number | null) => updateItem({ ...item, relationship: String(relationship ?? '') }, 'relationship'),\n    }),\n  },\n  {\n    key: 'dateOfBirth',\n    header: 'Date of birth',\n    width: pixel(176),\n    renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, isLoading, updateItem }) => h(DateInput, {\n      label,\n      isLabelHidden,\n      modelValue: item.dateOfBirth,\n      status,\n      statusVariant,\n      isDisabled,\n      isLoading,\n      onChange: (dateOfBirth: Date | null) => updateItem({ ...item, dateOfBirth }, 'dateOfBirth'),\n    }),\n  },\n]\n</script>\n\n<template>\n  <div class=\"list-input-example\">\n    <ListInput\n      v-model=\"members\"\n      label=\"Family member declaration\"\n      description=\"Declare each immediate family member, their relationship to you, and their date of birth.\"\n      item-name=\"family member\"\n      :columns=\"columns\"\n      :get-item-key=\"member => member.id\"\n      :create-item=\"createItem\"\n      is-required\n    />\n  </div>\n</template>\n\n<style scoped>\n.list-input-example {\n  display: grid;\n  grid-template-columns: minmax(0, 680px);\n}\n</style>"
+        }
+      ],
+      "anatomy": {
+        "en": [
+          {
+            "name": "Label and description",
+            "description": "Names the whole list and can explain which records to add."
+          },
+          {
+            "name": "Column labels",
+            "description": "ListInput draws the column labels on the first record. Each field keeps its own label for assistive technology but hides it visually. At 640px or narrower, fields stack and every record shows its labels."
+          },
+          {
+            "name": "Record fields",
+            "description": "Your inputs, drawn by each column's renderInput with the record, its status, the tooltip status variant, and updateItem. Stacked records sit 32px apart so each stays visually distinct."
+          },
+          {
+            "name": "Remove action",
+            "description": "Asks to remove its record; once your value drops it, focus moves to the next record's Remove, or to Add when the list empties. It shows while its record is hovered or holds keyboard focus and stays visible on touch screens; at rest it is transparent but keeps its place, so the fields never shift. With an animatedLayout handle, the record collapses in place and the records after it glide."
+          },
+          {
+            "name": "Reorder handle",
+            "description": "Core List's reorder handle, after Remove in the same cell, named after its record and position. It shows with Remove. A finger holds it a moment then drags, a mouse drags at once, and activating it starts reorder mode, where Arrow Up and Arrow Down move the record and Escape ends."
+          },
+          {
+            "name": "Empty state",
+            "description": "With no records, a centred compact EmptyState says nothing is added yet, above Add."
+          },
+          {
+            "name": "Add action",
+            "description": "Spans the fields' width and appends a record made by createItem until maxItems is reached. Focus moves to the new record's first field once your value holds it. With an animatedLayout handle the new record enters on the shared layout motion."
+          },
+          {
+            "name": "Validation messages",
+            "description": "Explain field, record, or list errors, warnings, and successes. Field messages use each input's own tooltip and never change the row height; record messages sit under the record's fields."
+          }
+        ],
+        "zh": [
+          {
+            "name": "标签和说明",
+            "description": "给整个列表命名，也可以说明要添加什么样的记录。"
+          },
+          {
+            "name": "列名",
+            "description": "ListInput 在第一条记录上画列名。每个字段保留自己的标签给辅助技术读，只是视觉上隐藏。宽度 640px 以下时字段叠起来，每条记录都显示列名。"
+          },
+          {
+            "name": "记录字段",
+            "description": "你的输入控件，由每列的 renderInput 画出来，拿到当前记录、它的状态、提示气泡状态变体和 updateItem。叠起来的记录之间留 32px，每条看得清。"
+          },
+          {
+            "name": "删除操作",
+            "description": "请求删掉这条记录；等你的值去掉它后，焦点移到下一条的「删除」，列表空了就移到「添加」。记录悬停或含键盘焦点时显示，触屏上一直显示；平时透明但占着位置，字段不会挪动。传了 animatedLayout 句柄时，这条原地收起，后面的记录滑上来。"
+          },
+          {
+            "name": "重排手柄",
+            "description": "core List 的重排手柄，在「删除」后面、同一格里，用记录和它的位置命名，和「删除」一起出现。手指按住片刻再拖，鼠标直接拖，点一下进入重排模式，用上下方向键挪、按 Escape 结束。"
+          },
+          {
+            "name": "空状态",
+            "description": "没有记录时，在「添加」上方居中显示一个紧凑的 EmptyState，说明还没有添加。"
+          },
+          {
+            "name": "添加操作",
+            "description": "和字段同宽，用 createItem 追加一条，到 maxItems 为止。等你的值里有了新记录，焦点就移到它的第一个字段。传了 animatedLayout 句柄时新记录按共用的布局动效入场。"
+          },
+          {
+            "name": "校验消息",
+            "description": "说明字段、记录或整个列表的错误、警告和成功。字段消息用输入控件自带的提示气泡，不改变行高；记录消息显示在这条记录的字段下面。"
+          }
+        ]
+      },
+      "accessibility": {
+        "en": [],
+        "zh": []
+      },
+      "docsUrl": {
+        "en": "https://astryx-vue.pages.dev/en/components/list-input",
+        "zh": "https://astryx-vue.pages.dev/components/list-input"
+      }
+    },
+    {
       "slug": "checkbox-indicator",
       "name": "CheckboxIndicator",
       "package": "@astryx-vue/core",

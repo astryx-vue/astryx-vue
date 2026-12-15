@@ -30,7 +30,6 @@ Or pick single files: `@astryx-vue/lab/styles/stat.css`, `.../log-stream.css`, a
 | `Comments` | A comments panel: threads with replies, activity events, and a composer for new comments. |
 | `IconNext` | Core `Icon` plus topoicon glyphs: one drawing that changes weight, variant and pixel grid. |
 | `LogStream` | Streaming log viewer with level accents, expandable detail rows, follow-scroll tailing, and a terminal variant. |
-| `ListInput` | Editable records with custom input columns, validation, and reordering. |
 | `EmojiPicker` | Standalone emoji panel: search every emoji by CLDR group, with frequent emoji first. Place it inline or in a Popover. |
 | `ChatEmojiPicker` | Popover emoji grid with shortname filtering and arrow-key navigation. |
 | `ChatReactionBar` | Emoji reaction pills under a message, with an optional add button. |
