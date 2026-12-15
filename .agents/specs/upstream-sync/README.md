@@ -1,144 +1,47 @@
-# 追上游流程规约
+# 追上游规约
 
-## 背景与目标
+## 目标
 
-上游 `meta/astryx` 迭代速度极快，从 `v0.7.1` 到 `v0.7.17` 五周内有 `5242` 个提交，高峰期一天超过 `200` 个。如果逐个提交去判断是否移植，工作量就会被上游的提交次数绑死，其中约 `57%` 的提交最终还会判为不适用；而且逐条审完只说明"每个提交有了结论"，并不代表 Vue 版整体已和上游一致，维护者还是无法判断做完没、做对没。
+上游 `meta/astryx` 是 React 组件库，提交非常多，其中很多和 Vue 版无关（React 渲染时机、StyleX、内部工具链、上游独有的包等）。追上游**不逐个看提交**，只看一个版本区间里上游最终改成了什么样，弄清每处改动想达到什么效果，再让 Vue 版在**语义、功能和交互方式**上跟上去。
 
-本规约改为**按组件列出两个版本之间的用户可见变化**，生成一份人能看懂的"待更新清单"。清单主干取自上游每次发版写好的 `CHANGELOG.md`：上游已经把几百个零碎提交合并成一条条用户能感知到的行为描述（`v0.7.17` 一版 core 约 230 条，对应 735 个提交）。这样一来，工作量只取决于变化有多少条，而不是提交次数。清单目前由 AI 按本规约手工整理；在试跑中确认属于纯机械、每个组件都重复的步骤后，再逐步沉淀成小脚本（见 `.agents/engineering/001-upstream-diff-generator/README.md`）。
+做法只有三步：按版本区间整理改动意图 → 判断 Vue 版要不要跟、怎么跟 → 移植并合入。不维护条目编号、结论分类或抽查台账。
 
-## 清单数据来源
+## 版本区间
 
-| 想知道的 | 上游仓库来源 | 用法 |
-|---|---|---|
-| 变化条目（主干） | 各包 `packages/*/CHANGELOG.md` 中起点到终点之间的版本段落 | 每条对应清单里的一条；按条目主语所属的组件归组 |
-| 属性、主题挂点 | 起点与终点标签下的 `*.doc.mjs` | 只对比 `props` 和 `theming` 的结构，忽略使用建议、示例和翻译文案 |
-| CHANGELOG 没写的行为变化 | 组件目录的净代码 diff（排除测试、文档、示例）与新增测试标题 | 仅关键组件需要看；发现漏写的行为时单独列一条 |
-| 行为细节参考 | `docs/specs/components/<组件>/*.spec.md` 的 diff | 只作参考，不单独成条 |
-| 文案 | `packages/core/locales/*.json` 的键 | 已由 `pnpm check:i18n-catalog` 管理 |
+- **起点**：根目录 `package.json` 的 `upstream.syncedTo`，表示 Vue 版已经对齐到的上游标签。
+- **终点**：选一个上游稳定标签，这一轮做完前不再换；期间上游的新版本留给下一轮。
+- **收尾**：该跟的都合入后，把 `upstream.syncedTo` 改成终点标签，删除本轮清单文件。
 
-## 组件分档
+## 看什么
 
-| 档位 | 包含范围 | 对齐频率 | 清单展示粒度 |
-|---|---|---|---|
-| 关键 | `Dialog`、`AlertDialog`、`Popover`、`Tooltip`、`DropdownMenu`、`BottomSheet`、`List`、`Table`、`DateInput`、`Lightbox`、`Chat`、`Toast`、`Selector`（维护者可增减） | 每一轮都对齐 | CHANGELOG 条目 + `doc.mjs` 对比 + 净代码 diff 和新增测试中发现的漏写行为 |
-| 普通 | 其余组件 | 只在上游次版本号变化时（如 `0.7` → `0.8`）对齐一次，补丁版本不跟进 | CHANGELOG 条目 + `doc.mjs` 对比 |
+| 想知道的 | 去哪看 |
+|---|---|
+| 改动意图（主干） | 上游各包 `packages/*/CHANGELOG.md` 中区间内的版本段落；上游已经把零碎提交合并成用户能感知到的描述 |
+| 更新日志没写的改动 | 区间净 diff：`git -C ../astryx-upstream diff --stat <起点> <终点> -- packages/<包>/src`，排除测试、文档、示例后看改动集中在哪；需要时看相关提交标题和新增测试标题 |
+| 新增或改名的属性、主题挂点 | 两个标签下组件的 `*.doc.mjs`，只看 `props` 和 `theming` |
+| 没有更新日志的包 | 上游 `lab` 通常不写更新日志，直接看 `packages/lab/src/index.ts` 的导出变化和净 diff |
+| 文案 | `packages/core/locales/*.json`，用 `node scripts/vendor-astryx-locales.mjs <终点提交号>` 拉取，`pnpm check:i18n-catalog` 核对 |
 
-在补丁轮中，普通组件的条目只统计数量，折叠放进清单末尾，不逐条核对。如果普通组件里出现影响无障碍或会导致用户出错的 bug 修复，可以单独提出来处理。
+上游代码用本地克隆 `../astryx-upstream`（`git clone --filter=blob:none`，按需拉取）。读终态文件用 `git -C ../astryx-upstream show <标签>:<路径>`。
 
-## 待更新清单格式
+## 清单
 
-每一轮同步对应一个清单文件，存放在仓库根目录的 `upstream-sync/<起点标签>..<终点标签>.md`。本轮全部完成并更新根目录 `package.json` 中的 `upstream.syncedTo` 后，删除该文件，结果体现在已合并的 PR 中。
+每一轮在仓库根目录写一份 `upstream-sync/<起点>..<终点>.md`，按组件或主题分节，每节用几句话写清：
 
-### 1. 文件头
+- **上游改了什么、为什么改**：合并同一件事的多条更新日志和提交，写最终效果，不照抄原文；
+- **Vue 版怎么跟**：要做的事、对应的 Vue 写法（prop、事件、插槽、`v-model`、组合式函数），或者为什么不用跟；
+- **进度**：用复选框标记，做完后在后面写上 PR 号。
 
-```markdown
----
-upstream: { from: v0.7.17 (0b48882d), to: v0.7.20 (xxxxxxxx) }
-ours: { base: main@c9b21d46, syncedTo: v0.7.17 }
-generated: 2026-12-06
----
-```
+清单开头写上区间、两端的提交号和整理日期。整理清单时先排除无关改动，无关的内容在末尾用一两行带过，说明为什么无关即可。
 
-- **起点默认来源**：取根目录 `package.json` 中的 `upstream.syncedTo`（表示"已完成代码对齐的上游标签"，而非仅仅"已看过的标签"）。
-- **我方基准**：`ours.base` 记录整理清单时 `main` 分支的提交号，整轮判断"Vue 版有没有"均以此版本为准。
-- **终点冻结**：终点标签一旦选定，本轮做完前不再更换；期间上游的新版本留给下一轮处理。
+## 判断准则
 
-### 2. 总览表
-
-```markdown
-| 组件 | 档位 | 条目 | 进度 |
-|---|---|---|---|
-| Table | 关键 | 31 | 0/31 |
-| 共享基础设施 | — | 6 | 0/6 |
-```
-
-### 3. 组件小节与条目写法
-
-每个组件占一个小节，每条对应一件需要核对的事：
-
-```markdown
-## Table
-
-- [ ] `Table.prop.emptyState` 新增 `emptyState: ReactNode | false`，默认紧凑的 "No data" → Vue：prop 或 #empty 插槽
-- [ ] `Table.cl:core@0.7.17#149` 没有 `renderCell` 的列（含树形列）遇到 Invalid Date 显示空格子，不再报错
-- [ ] `Table.code.header-end-room` 排序按钮可以伸进表头结束侧内边距，标签过了内边距才截断（CHANGELOG 未写，见新增测试）
-```
-
-#### 条目归属
-
-- **按主语归组**：条目归属于它实际描述的组件；只是拿来对照或举例时提到的组件不收录。例如一条讲 MultiSelector 的修复，结尾提到"和 Selector 一致"，这条只归入 MultiSelector。
-- **归错了就移走**：发现条目放错组件时，直接移到正确的组件小节下，不要在原处写结论。
-- **共享基础设施单独成节**：涉及主题、token、通用组合式函数，或一条改动同时牵涉多个组件（如"所有单元格的行高"）时，统一放进 `## 共享基础设施` 小节，并在条目中写明受影响的组件，不要在每个组件里重复列出。
-
-#### 固定条目编号
-
-保持编号固定，是为了在重新整理清单时能按编号保留已经写好的结论：
-
-| 来源 | 编号格式 | 例子 |
-|---|---|---|
-| CHANGELOG 条目 | `组件.cl:<包>@<版本>#<序号>`，序号指该条在这个版本段落中的顺序（从 1 开始，各分类连续计数） | `Table.cl:core@0.7.17#149` |
-| 一条讲了几件事，拆开后 | 在序号后加 `a`、`b` | `Table.cl:core@0.7.17#151a` |
-| `doc.mjs` 对比 | `组件.prop.名字`、`组件.theme.名字` | `Table.theme.table-row` |
-| CHANGELOG 没写、代码里发现的 | `组件.code.<英文短名>` | `Table.code.header-end-room` |
-| 文案 | `组件.locale.键名` | `Table.locale.empty` |
-
-当 `doc.mjs` 中的变化和某条 CHANGELOG 描述的是同一件事时，只保留 CHANGELOG 那条，不重复列出。
-
-#### 六种固定结论
-
-结论写在对应条目的下一行（缩进两个空格）；除 `待做` 和 `待补测试` 外，写入结论后复选框随之改为 `[x]`：
-
-| 结论 | 写法 | 什么时候用 |
-|---|---|---|
-| 已有 | `已有：<Vue 代码位置>；测试 <测试名>（<文件>）` | Vue 版已经实现该行为，且有测试真正测到了它 |
-| 待补测试 | `待补测试：<Vue 代码位置>` | 从代码看应该已有，但找不到测到这个行为的测试 |
-| 已做 | `已做 #<PR号>：<一句话>` | 本轮完成移植，且 PR 里带测试 |
-| 不适用 | `不适用：<具体理由>` | 只限下文"严控不适用范围"列出的情况 |
-| 暂缓 | `暂缓：<缺什么>` | 缺少设施或基础功能，本轮做不了 |
-| 待做 | `待做` | 尚未处理 |
-
-写法示例：
-
-- ❌ `已有：useHeaderCutText.ts:22；测试 shows only where headings truncate`，而这条测试把弹提示的逻辑换成了假的，只验证"截断时才启用"（测试没测到"键盘聚焦弹、鼠标悬停不弹"）
-- ✅ `待补测试：useHeaderCutText.ts:22、TableHeaderCell.vue:19`
-- ❌ `已做 #<PR号>：先改了日期解析，Table 组件还没接`（只做了一半不能判已做）
-- ✅ `暂缓：日期解析已支持，待 Table 排序空值逻辑接入`
-- ❌ `不适用：Vue 版没有这个行为`（"没有"不是不适用）
-- ✅ `已做 #<PR号>：Table 列宽改按内容计算并禁止单词内折行`
-
-## 一轮同步流程与验收标准
-
-1. **定终点并冻结**：选定目标标签后，一轮结束前不再更换。
-2. **整理清单**：按本规约的数据来源与格式要求整理清单，每个关键组件都可以交给一个代理单独处理。
-3. **按组件分工推进**：每个任务负责一个或几个同族组件，逐条核对 Vue 版实现，并补齐代码、测试与中英文文档，完成后在清单中写下结论。
-4. **验收与抽查**：检查结论依据是否充分、`已做` 条目是否都有对应的 PR 和测试；每轮由维护者随机抽查 10～20 条，**其中至少一半是 `已有`**，亲自核对或交给另一位不知晓原结论的代理重新判定，以出错率来评估可信度。
-5. **收尾**：确认全部条目都有结论、且不再有 `待做` 和 `待补测试` 后，将根目录 `package.json` 中的 `upstream.syncedTo` 更新为终点标签，汇总发版说明，最后删除本轮清单文件。
-
-**怎样算对**：
-
-- **做完没**：清单中的每一条都有结论，且没有 `待做` 和 `待补测试`。
-- **做对没**：所有 `已有` 条目都指向真正测到该行为的测试；所有 `已做` 条目均有已合入的 PR 和对应测试；抽查出错率低，用户看到的外观和交互手感与上游一致。
-
-## 核对判断准则
-
-- **重表现、不照抄代码**：目标是让用户看到的样子、用起来的手感与上游一致，实现时遵循 Vue 习惯，使用 props、事件、插槽、`v-model` 和组合式函数。排查前先读 Vue 组件的类型定义建立命名对照（如上游 `hasSearch` 对应 Vue `searchable`，`onChange` 对应 `update:modelValue`），再去搜索代码。
-- **测试要真的测到这条行为**：判定 `已有` 时，光看测试名字对得上还不够，还要确认测试里没有把被测逻辑替换成假实现，且测试场景确实覆盖了条目描述的情况。如果上游采用浏览器测试、Vue 版采用读取 CSS 文本来断言，只要语义对应即可。
-- **文档条目的依据**：只改文档的条目，判为 `已有` 时在依据中写明中英文两套 Vue 文档页的路径（`apps/docs/docs/zh/`、`apps/docs/docs/en/`），不要求测试；只找到其中一种语言的，判为 `待做`。
-- **基础功能缺失**：如果上游改进的是 Vue 版尚未提供的功能（例如上游改进了 `isDefaultOpen`，而 Vue 版 Selector 还没有这个属性），判为 `暂缓：Vue 版还没有 <基础功能>`；本轮汇总时将这类旧缺口列给维护者，由维护者决定是否补做。
-- **动效与手势不直接判不适用**："Vue 版没有这个动画"不能作为 `不适用` 的理由；如果是缺少动效或手势设施本身，判为 `暂缓` 并写清缺什么，不缺设施的则直接移植。动效还原要求见 `.agents/specs/porting-principles/README.md`。
-- **触屏呈现直接移植**：presentation、presentation hold 及进场输入遮挡设施已经就位（`packages/core/src/composables/internal/presentation.ts`、`packages/core/src/layer/presentationHold.ts`），这类改动直接移植即可；只有缺少其他具体设施时才判 `暂缓` 并写明缺什么。
-- **主题挂点与 token 行为要移植**：Vue 版已具备组件部位主题挂点机制（`defineTheme({ components })`、元素上的 `astryx-<target>` 类和 `data-*` 属性，见 `packages/core/src/Theme/componentStyles.ts`），上游新增 theme target 时要同步跟进；由主题 token 驱动的行为（如按反色底决定文字深浅），通过 `useTheme` 读取 tokens 并结合 `Theme/contrast.ts` 中的 `parseColor` 实现。
-- **做了一半不能判已做**：例如内核已改但组件尚未接入时，必须判为 `暂缓` 并写清剩余工作，避免遗漏。
-- **文案与改名**：上游的 `packages/core/locales/*.json` 对应 Vue 版的 `packages/core/locales/*.json` 与 `packages/core/src/locale/`（可用 `pnpm check:i18n-catalog` 核对）；上游改名或合并组件时，文档标题与示例归属随之调整，公开 API 不直接删除（破坏性变更单独决定）。
-- **`lab` 使用 `core` 内部工具**：不要把上游内部工具变成 `core` 的正式公开导出，以免扩大破坏性变更的影响面。触屏与动效内部设施放在 `@astryx-vue/core/internal/touch`（`packages/core/src/internal/touch.ts`）；其他零散内部工具按 `packages/core/src/List/index.ts` 的约定，以 `unstable_` 前缀导出、加一行说明注释且不写文档，`core` 的 changeset 记 patch。
-- **CLI 范围**：`@astryx-vue/cli`（`packages/cli`）面向代理提供组件、文档、模板、主题的查询与检查功能；对 Vue 用户有意义的能力按用户可见行为移植，上游模板对应移植为 Vue SFC 模板，仅服务 React 生态或源码拷贝（swizzle）的能力则判为 `不适用`。
-- **严控 `不适用` 范围**：只有以下情况才能判 `不适用`，并写出具体理由：
-  - 改动涉及 React 渲染时机、StyleX（CSS-in-JS 方案）写法、React Native、上游内部工具链与 CI（持续集成），或上游独有的包（`build`、`vega`）；
-  - 上游修复的问题在 Vue 版的 API 设计下根本不会出现，理由中写明 Vue 版对应的机制和文件（例如上游针对缺少 `selection` 的情况加了报错，而 Vue 版 `selection` 本来就是可选的，缺失时会回落到 `count`，见 `TableSelectionToolbar.vue`）。
-
-常见误判对比：
-
-- ❌ 把上游新增的进退场动效判为 `不适用：Vue 版目前没有动画`
-- ✅ 判为 `暂缓：缺少布局滑动插值设施`（若设施已存在则直接移植并标 `已做`）
-- ❌ 上游把 `core` 内部辅助函数暴露给 `lab`，直接从 `packages/core/src/index.ts` 正式导出
-- ✅ 按 `unstable_` 约定导出并加单行注释，不写用户文档，`core` 记 patch changeset
+- **重效果，不照抄代码**：目标是用户看到的样子和用起来的手感与上游一致，实现按 Vue 习惯来。先读 Vue 组件的类型定义，弄清命名对应关系（如上游 `onChange` 对应 Vue `update:modelValue`），再去核对。
+- **什么算无关**：React 渲染时机（Effect、`flushSync`、提交时机）、StyleX 写法与编译问题、React Native、上游内部工具链与 CI、上游独有的包（`build`、`vega`、`native`），以及只服务 React 生态或源码拷贝的 CLI 能力。上游修的问题在 Vue 版的设计下根本不会出现时，也算无关，要写出 Vue 版对应的机制。"Vue 版还没有这个效果"不算无关。
+- **缺设施先记下**：上游改进的是 Vue 版还没有的功能或设施时，在清单里写明缺什么，由维护者决定补不补，不要假装做完。
+- **动效、手势、触屏呈现照样移植**：presentation、进场遮挡等设施已就位（`packages/core/src/composables/internal/presentation.ts`、`packages/core/src/layer/presentationHold.ts`），动效还原要求见 `.agents/specs/porting-principles/README.md`。
+- **主题挂点跟进**：上游新增 theme target 要同步（`defineTheme({ components })`、`astryx-<target>` 类与 `data-*` 属性，见 `packages/core/src/Theme/componentStyles.ts`）；由 token 决定的行为通过 `useTheme` 与 `Theme/contrast.ts` 实现。
+- **公开 API 慎重**：上游改名时，Vue 版加上新名字，旧名字保留并标记弃用；破坏性变更单独决定。上游把组件从 lab 升进 core 时，Vue 版同样把组件挪到 core，lab 不再导出（按 `.agents/rules/generated-files.md` 的新增组件目录约定）。
+- **内部工具不扩大公开面**：上游把 core 内部工具给 lab 用时，触屏与动效设施放在 `@astryx-vue/core/internal/touch`；其他零散工具按 `packages/core/src/List/index.ts` 的约定以 `unstable_` 前缀导出、加一行说明注释、不写文档，core 的 changeset 记 patch。
+- **CLI 范围**：`@astryx-vue/cli` 面向代理提供组件、文档、模板、主题的查询与检查。对 Vue 用户有意义的能力按用户可见行为移植，模板对应写成 Vue SFC；Vue 版没有的命令不跟。
+- **做完要有测试**：移植的行为要有测试真正测到它，文档改动要同时改中英文两套页面。
