@@ -82,6 +82,28 @@ describe('carousel', () => {
     expect(end.attributes('inert')).toBeUndefined()
   })
 
+  it('stops a run-out edge button taking presses in the scroll event itself, not a frame later', async () => {
+    const wrapper = mount(Host, { attachTo: document.body })
+    const scroller = wrapper.get<HTMLElement>('.astryx-carousel__scroller').element
+    Object.defineProperties(scroller, {
+      scrollWidth: { configurable: true, value: 400 },
+      clientWidth: { configurable: true, value: 100 },
+      scrollLeft: { configurable: true, value: 100, writable: true },
+    })
+    scroller.dispatchEvent(new Event('scroll'))
+    await nextTick()
+    expect(wrapper.get('.astryx-carousel__pill--end').attributes('inert')).toBeUndefined()
+
+    scroller.scrollLeft = 300
+    scroller.dispatchEvent(new Event('scroll'))
+    // 下一个任务（例如一次按压）开始之前，Vue 的更新已经在微任务里落到页面上。
+    await nextTick()
+
+    const end = wrapper.get('.astryx-carousel__pill--end')
+    expect(end.attributes('data-hidden')).toBe('true')
+    expect(end.attributes('inert')).toBeDefined()
+  })
+
   it('moves focus from a run-out edge button to the scroll area without extra scrolling', async () => {
     const wrapper = mount(Host, { attachTo: document.body })
     const scroller = wrapper.get<HTMLElement>('.astryx-carousel__scroller').element
