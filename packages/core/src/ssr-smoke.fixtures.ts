@@ -154,6 +154,7 @@ export const ssrFixtures: Record<string, SsrFixture> = {
   TimeInput: { props: fieldLabel },
   Timestamp: { props: { value: '2024-01-01T00:00:00Z' } },
   Toast: { props: { body: 'Saved' } },
+  ToastViewport: { allowEmpty: '视口在浏览器里等第一条提示或页面空闲时才加载，服务端不输出内容' },
   ToggleButton: { props: { label: 'Bold' } },
   ToggleButtonGroup: { props: { label: 'Format' }, slots: { default: text('Buttons') } },
   Token: { props: { label: 'Tag' } },

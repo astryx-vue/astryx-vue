@@ -1,0 +1,27 @@
+@layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
+
+@layer astryx.components {
+  /* 视口没加载出来时的纯文字提示。只用系统颜色，不依赖主题和视口的样式。
+     popover 让它进顶层；浏览器给 popover 的默认盒子样式在这里清掉，只留提示本身占地方。 */
+  .astryx-toast-plain-fallback {
+    position: fixed;
+    inset: auto 0 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: center;
+  }
+
+  .astryx-toast-plain-fallback__toast {
+    margin: 8px;
+    padding: 8px;
+    border: 1px solid;
+    background-color: Canvas;
+    color: CanvasText;
+  }
+}

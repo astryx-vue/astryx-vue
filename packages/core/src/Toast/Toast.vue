@@ -29,9 +29,14 @@ const props = withDefaults(defineProps<Omit<ToastOptions, 'onDismiss' | 'onHide'
    * 同一个 `uniqueID` 的新提示原地覆盖这张卡片时会变，自动关闭的计时随之重新开始。
    */
   timerKey?: number
+  /**
+   * 视口在这张提示已经播报过时传入，卡片不再带 live 角色，免得念第二遍。
+   */
+  isAnnounced?: boolean
 }>(), {
   type: 'info',
   isExiting: false,
+  isAnnounced: false,
   swipeDirection: 1,
   // `undefined` keeps an absent boolean prop absent instead of casting it to
   // false, so the resolved default can still follow the toast type.
@@ -67,10 +72,11 @@ const timer = ref<ReturnType<typeof setTimeout> | null>(null)
 const startTime = ref<number | null>(null)
 
 const isAlert = computed(() => props.type === 'error')
-// 只有视口里的卡片是 live 区域；单独渲染的 Toast 不带 live 角色。
+// 只有视口里还没播报过的卡片是 live 区域；单独渲染的 Toast 不带 live 角色。
 const isInViewport = inject(TOAST_VIEWPORT_KEY, false)
-const role = computed(() => isInViewport ? (isAlert.value ? 'alert' : 'status') : undefined)
-const ariaLive = computed(() => isInViewport ? (isAlert.value ? 'assertive' : 'polite') : undefined)
+const isLive = computed(() => isInViewport && !props.isAnnounced)
+const role = computed(() => isLive.value ? (isAlert.value ? 'alert' : 'status') : undefined)
+const ariaLive = computed(() => isLive.value ? (isAlert.value ? 'assertive' : 'polite') : undefined)
 const messages = useComponentMessages({ toast: toastMessages })
 const theme = useTheme()
 // 量到真实底色之前，内容先取主题里这种提示底色上读得清的那一边；

@@ -27,7 +27,7 @@ describe('toast 运动时长', () => {
 
   it('样式和视口等待用的是同一个变量，源码里不再写死 250', () => {
     const css = readFileSync(resolve(HERE, '../../styles/toast.css'), 'utf8')
-    const vue = readFileSync(resolve(HERE, './ToastViewport.vue'), 'utf8')
+    const vue = readFileSync(resolve(HERE, './ToastViewportSurface.vue'), 'utf8')
     expect(css).toContain('--astryx-toast-motion-duration:')
     expect(css).toContain('transition-duration: var(--astryx-toast-motion-duration, 165ms)')
     expect(vue).not.toContain('250')
