@@ -117,6 +117,16 @@ describe('text', () => {
     expect(text.element.parentElement?.tagName).not.toBe('SPAN')
   })
 
+  it('breaks at word boundaries by default when truncating, and splits inside words only on request', () => {
+    const single = mount(Text, { props: { maxLines: 1 }, slots: { default: 'Long text' } })
+    const multi = mount(Text, { props: { maxLines: 2 }, slots: { default: 'Long text' } })
+    const all = mount(Text, { props: { maxLines: 1, wordBreak: 'break-all' }, slots: { default: 'Long text' } })
+    expect(single.classes()).toContain('astryx-text--word-break-word')
+    expect(single.classes()).not.toContain('astryx-text--word-break-all')
+    expect(multi.classes()).toContain('astryx-text--word-break-word')
+    expect(all.classes()).toContain('astryx-text--word-break-all')
+  })
+
   it('aligns a block of text without opening a tooltip until it is truncated', () => {
     const wrapper = mount(Text, {
       props: { as: 'p', justify: 'end', hasTruncateTooltip: false, maxLines: 1 },

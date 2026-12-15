@@ -46,8 +46,8 @@ footer: false
       <tr>
         <td><code>wordBreak</code></td>
         <td><code>TextWordBreak</code></td>
-        <td>-</td>
-        <td>截断时长词如何断开，可选 normal、break-word、break-all。没有截断时，比一行还长的串（URL、ID）会换行（<code>overflow-wrap: break-word</code>），普通文档流里不会撑出横向滚动。放在 flex 行里时，记得给 flex 子项设 <code>min-width: 0</code> 让它能收缩。你自己设了 <code>overflow-wrap: anywhere</code> 的容器管不到这里的文字；Astryx 自带的容器会把它们的换行方式传进来。</td>
+        <td>截断时为 <code>break-word</code></td>
+        <td>截断时长词如何断开，可选 normal、break-word、break-all；要在词中间断开就传 <code>break-all</code>。没有截断时，比一行还长的串（URL、ID）会换行（<code>overflow-wrap: break-word</code>），普通文档流里不会撑出横向滚动。放在 flex 行里时，记得给 flex 子项设 <code>min-width: 0</code> 让它能收缩。你自己设了 <code>overflow-wrap: anywhere</code> 的容器管不到这里的文字；Astryx 自带的容器会把它们的换行方式传进来。</td>
       </tr>
       <tr>
         <td><code>hasCapsize</code></td>

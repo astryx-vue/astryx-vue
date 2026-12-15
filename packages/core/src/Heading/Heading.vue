@@ -27,7 +27,8 @@ watch(() => props.level, (requested) => {
     devWarn('Heading', `level must be 1, 2, 3, 4, 5 or 6, but it is ${describeLevel(requested)}. The heading renders as level ${level.value}. Pass the outline level, for example <Heading :level="2">.`)
 }, { immediate: true })
 const tag = computed(() => `h${level.value}` as const)
-const wordBreak = computed(() => props.wordBreak ?? (props.maxLines === 1 ? 'break-all' : props.maxLines > 1 ? 'break-word' : undefined))
+/** 截断时默认按词断开；要在词中间断开写 `wordBreak="break-all"`。 */
+const wordBreak = computed(() => props.wordBreak ?? (props.maxLines > 0 ? 'break-word' : undefined))
 const tooltip = useTruncationTooltip(() => props.maxLines, () => props.hasTruncateTooltip)
 const { interest } = tooltip
 // 模板里 aria-level 写在 v-bind="attrs" 前面，调用方自己写的 aria-level 优先。

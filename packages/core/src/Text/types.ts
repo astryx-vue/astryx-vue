@@ -33,7 +33,8 @@ export interface TextProps {
    */
   textWrap?: TextWrap
   /**
-   * How long unbroken strings break inside a constrained width.
+   * How long unbroken strings break inside a constrained width. Truncation
+   * defaults to `break-word`; pass `break-all` to split inside words.
    */
   wordBreak?: TextWordBreak
   /**

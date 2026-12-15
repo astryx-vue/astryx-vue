@@ -41,8 +41,8 @@ export interface HeadingProps {
    */
   textWrap?: HeadingWrap
   /**
-   * How long unbroken strings break. Single-line truncation defaults to
-   * `break-all`; more than one line defaults to `break-word`.
+   * How long unbroken strings break when truncating. Defaults to
+   * `break-word`; pass `break-all` to split inside words.
    */
   wordBreak?: HeadingWordBreak
   /**
