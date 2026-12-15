@@ -60,6 +60,7 @@ import '@astryx-vue/lab/lab.css'
 | [useTableInfinityVirtualization](/en/lab/use-table-infinity-virtualization) | Scroll a read-only Table on both axes past browser layout limits, with fixed or per-item sizes. |
 | [useTableInfinityMeasuredRows](/en/lab/use-table-infinity-measured-rows) | Give each Table Infinity row the height its cell in one column renders at. |
 | [useTableServerPagination](/en/lab/use-table-server-pagination) | Page a Table through numbered server pages, with the controls and the loading state. |
+| [useTablePrefetch](/en/lab/use-table-prefetch) | Report when a person looks about to open a Table row, so the page can prefetch its data. |
 | [useTableRowExpansionDataSource](/en/lab/use-table-row-expansion-data-source) | Load a Table row's detail content when its panel opens. |
 | [useTableTreeDataSource](/en/lab/use-table-tree-data-source) | Load the children of a tree row when it expands. |
 | [EmojiPicker](/en/lab/emoji-picker) | Search every emoji by group and pick one, inline or in a popover. |

@@ -60,6 +60,7 @@ import '@astryx-vue/lab/lab.css'
 | [useTableInfinityVirtualization](/lab/use-table-infinity-virtualization) | 只读 Table 两个方向都能滚到浏览器布局上限之外，行高列宽可定长也可逐项不同。 |
 | [useTableInfinityMeasuredRows](/lab/use-table-infinity-measured-rows) | 让 Table Infinity 的每一行取某一列那一格渲染出来的高度。 |
 | [useTableServerPagination](/lab/use-table-server-pagination) | 按服务端的编号分页加载 Table，带分页控件和加载状态。 |
+| [useTablePrefetch](/lab/use-table-prefetch) | 用户看起来要打开 Table 的某一行时提前报告，方便页面预取这一行的数据。 |
 | [useTableRowExpansionDataSource](/lab/use-table-row-expansion-data-source) | 行详情面板打开时再加载它的内容。 |
 | [useTableTreeDataSource](/lab/use-table-tree-data-source) | 树形表格的一行展开时再加载它的子行。 |
 | [EmojiPicker](/lab/emoji-picker) | 按分组搜索全部表情并选中，可内嵌或放进弹出层。 |

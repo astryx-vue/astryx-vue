@@ -121,6 +121,7 @@ export function labSidebar(english: boolean): Sidebar {
         item('useTableInfinityVirtualization', `${prefix}/lab/use-table-infinity-virtualization`),
         item('useTableInfinityMeasuredRows', `${prefix}/lab/use-table-infinity-measured-rows`),
         item('useTableServerPagination', `${prefix}/lab/use-table-server-pagination`),
+        item('useTablePrefetch', `${prefix}/lab/use-table-prefetch`),
         item('useTableRowExpansionDataSource', `${prefix}/lab/use-table-row-expansion-data-source`),
         item('useTableTreeDataSource', `${prefix}/lab/use-table-tree-data-source`),
         item('EmojiPicker', `${prefix}/lab/emoji-picker`),
