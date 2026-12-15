@@ -15,7 +15,7 @@ footer: false
 <tr><td><code>hasLoop</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Wrap from the last item to the first. Buttons stay available at both ends while the row overflows.</td></tr>
 <tr><td><code>hasSnap</code></td><td><code>boolean | SnapPaging</code></td><td><code>false</code></td><td>Snap each item to the start edge. <code>true</code> uses native CSS scroll snap. A <code>useSnapPaging()</code> value adds iOS paging on the same stops, under a finger and on a trackpad swipe: a flick moves one view, or one item with <code>{ pages: 'item' }</code>. Only that value loads the paging code.</td></tr>
 <tr><td><code>padding</code></td><td><code>SpacingStep</code></td><td>—</td><td>Inline padding inside the scrollport, with matching scroll-padding.</td></tr>
-<tr><td><code>label</code></td><td><code>string</code></td><td><code>Carousel</code></td><td>Accessible name of the region. The default is localized.</td></tr>
+<tr><td><code>label</code></td><td><code>string</code></td><td><code>Carousel</code></td><td>Names the carousel region for assistive technology, such as “Featured products”. Without it, a caller <code>aria-label</code> names the region, else the localized default. A caller <code>aria-labelledby</code> names the region instead.</td></tr>
 </tbody></table>
 </div>
 

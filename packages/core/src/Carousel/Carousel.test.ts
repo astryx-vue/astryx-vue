@@ -34,6 +34,38 @@ describe('carousel', () => {
     expect(wrapper.get('.astryx-carousel__scroller').attributes('data-gap')).toBe('2')
   })
 
+  it('names the region from a caller aria-label when no label is given, and from the default otherwise', () => {
+    const named = mount(Carousel, {
+      attrs: { 'aria-label': 'Team members' },
+      slots: { default: () => [h('div', 'Only')] },
+    })
+    expect(named.get('[role="region"]').attributes('aria-label')).toBe('Team members')
+    expect(named.get('[role="group"]').attributes('aria-label')).toBe('Team members')
+
+    const labelled = mount(Carousel, {
+      props: { label: 'Featured products' },
+      attrs: { 'aria-label': 'Team members' },
+      slots: { default: () => [h('div', 'Only')] },
+    })
+    expect(labelled.get('[role="region"]').attributes('aria-label')).toBe('Featured products')
+
+    const unnamed = mount(Carousel, { slots: { default: () => [h('div', 'Only')] } })
+    expect(unnamed.get('[role="region"]').attributes('aria-label')).toBe('Carousel')
+  })
+
+  it('lets a caller aria-labelledby and other attributes reach the region', () => {
+    const wrapper = mount(Carousel, {
+      props: { label: 'Team members' },
+      attrs: { 'aria-labelledby': 'carousel-heading', 'id': 'work', 'data-testid': 'work-carousel', 'class': 'extra' },
+      slots: { default: () => [h('div', 'Only')] },
+    })
+    const region = wrapper.get('[role="region"]')
+    expect(region.attributes('aria-labelledby')).toBe('carousel-heading')
+    expect(region.attributes('id')).toBe('work')
+    expect(region.attributes('data-testid')).toBe('work-carousel')
+    expect(region.classes()).toEqual(expect.arrayContaining(['astryx-carousel', 'extra']))
+  })
+
   it('hides the navigation buttons when they are turned off', () => {
     const wrapper = mount(Carousel, {
       props: { hasButtons: false, label: 'Quiet' },

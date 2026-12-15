@@ -57,7 +57,9 @@ export interface CarouselProps {
    */
   padding?: SpacingStep
   /**
-   * Accessible name of the carousel region.
+   * Names the carousel region for assistive technology, such as "Featured products".
+   * Without it, a caller `aria-label` names the region, else the localized default.
+   * A caller `aria-labelledby` names the region instead.
    * @default 'Carousel' (localized)
    */
   label?: string
