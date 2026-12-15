@@ -15,6 +15,8 @@ import { tabMenuBasic } from '../../../../components/demos/tab-menu'
 
 `label` 是没有选项被选中时的触发器文字，也是菜单的无障碍名称。某个选项就是当前标签时，触发器改显示这个选项的文字，并带上选中标签的样式。`iconClass` 是选项上的 CSS 图标类，例如 `i-carbon-settings`。
 
+触发器的主题挂点是 `tab-menu`，主题写给 `tab` 的样式不会落到它上面；要让两者一致，在 `tab` 和 `tab-menu` 上各写一份。触发器的选中下划线和 `Tab` 一样是 `tab-indicator` 部位，默认用图标主色，和菜单里的勾选标记一致。
+
 ```vue
 <script setup lang="ts">
 import { Tab, TabList, TabMenu } from '@astryx-vue/core/TabList'

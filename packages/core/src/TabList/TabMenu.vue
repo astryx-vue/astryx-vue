@@ -50,7 +50,7 @@ const alignment = computed(() => 'start' as const)
 const selectedOption = computed(() => props.options.find(option => option.value === context.value.value))
 const triggerLabel = computed(() => selectedOption.value?.label ?? props.label)
 const hasSelectedOption = computed(() => selectedOption.value != null)
-const sizeClass = computed(() => `astryx-tab--size-${context.size.value}`)
+const sizeClass = computed(() => `astryx-tab-menu--size-${context.size.value}`)
 
 const { position, teleportTarget, detach } = usePositionedLayer({
   alignment,
@@ -187,8 +187,8 @@ onUnmounted(() => {
     :id="`astryx-tab-menu-trigger-${uid}`"
     ref="anchorRef"
     type="button"
-    class="astryx-tab astryx-tab-menu"
-    :class="[sizeClass, hasSelectedOption && 'astryx-tab--selected']"
+    class="astryx-tab-menu"
+    :class="[sizeClass, hasSelectedOption && 'astryx-tab-menu--selected']"
     data-tab-menu=""
     :aria-controls="menuId"
     :aria-current="!context.isTabsPattern.value && hasSelectedOption ? 'true' : undefined"

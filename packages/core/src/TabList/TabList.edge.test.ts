@@ -121,9 +121,9 @@ describe('tabList edge geometry', () => {
   })
 
   it('an edge tab steps back by the difference between the strip\'s inset and its own', () => {
-    expect(rule('.astryx-tab:first-child')).toContain('margin-inline-start: calc(min(var(--_tab-list-inset-start), var(--_tab-host-inset-start)) - min(var(--_tab-inset-inline-start), var(--_tab-host-inset-start)));')
+    expect(rule(':is(.astryx-tab, .astryx-tab-menu):first-child')).toContain('margin-inline-start: calc(min(var(--_tab-list-inset-start), var(--_tab-host-inset-start)) - min(var(--_tab-inset-inline-start), var(--_tab-host-inset-start)));')
     // TabMenu 的菜单模板跟在触发器后面，最后一个停靠点按 data 属性找。
-    expect(rule('.astryx-tab:nth-last-child(1 of [data-tab-value], [data-tab-menu])')).toContain('margin-inline-end: calc(min(var(--_tab-list-inset-end), var(--_tab-host-inset-end)) - min(var(--_tab-inset-inline-end), var(--_tab-host-inset-end)));')
+    expect(rule(':is(.astryx-tab, .astryx-tab-menu):nth-last-child(1 of [data-tab-value], [data-tab-menu])')).toContain('margin-inline-end: calc(min(var(--_tab-list-inset-end), var(--_tab-host-inset-end)) - min(var(--_tab-inset-inline-end), var(--_tab-host-inset-end)));')
   })
 
   it('the scroll arrows cap the strip\'s own edges', () => {
@@ -132,7 +132,7 @@ describe('tabList edge geometry', () => {
   })
 
   it('a tab pads and draws its selected line by the inset of each side, so a themed padding moves both', () => {
-    const tab = rule('.astryx-tab')
+    const tab = rule('.astryx-tab,\n  .astryx-tab-menu')
     expect(tab).toContain('--_tab-inset-inline-start: var(--astryx-spacing-3, 12px);')
     expect(tab).toContain('--_tab-inset-inline-end: var(--astryx-spacing-3, 12px);')
     expect(tab).toContain('padding-inline: var(--_tab-inset-inline-start) var(--_tab-inset-inline-end);')

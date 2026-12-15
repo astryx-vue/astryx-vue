@@ -15,6 +15,8 @@ import { tabMenuBasic } from '../../../../components/demos/tab-menu'
 
 `label` is the trigger text when none of the options is selected, and the menu's accessible name. When an option is the selected tab, the trigger shows that option's label and takes the selected tab style. `iconClass` is a CSS icon class on an option, for example `i-carbon-settings`.
 
+The trigger's theme target is `tab-menu`; styles a theme writes for `tab` do not reach it, so a theme that wants both alike writes them on `tab` and on `tab-menu`. Its selected underline is the same `tab-indicator` target a `Tab` has, drawn in the primary icon color by default, as the menu's checkmark is.
+
 ```vue
 <script setup lang="ts">
 import { Tab, TabList, TabMenu } from '@astryx-vue/core/TabList'

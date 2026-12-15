@@ -47,8 +47,8 @@ describe('tabMenu 减少动态效果', () => {
   it('触发器的文字色、悬停底色和选项的悬停底色立即切换', () => {
     expect(rule(tabMenu, '.astryx-tab-menu-item')).toContain('transition: background-color var(--astryx-duration-fast, 130ms)')
     const reduced = reducedBlock(tabMenu)
-    expect(rule(reduced, '.astryx-tab.astryx-tab-menu,\n    .astryx-tab-menu-item')).toContain('transition-duration: 0s;')
-    expect(rule(tabMenu, ':where([data-astryx-reduced-motion]) .astryx-tab.astryx-tab-menu,\n  :where([data-astryx-reduced-motion]) .astryx-tab-menu-item')).toContain('transition-duration: 0s;')
+    expect(rule(reduced, '.astryx-tab-menu[data-tab-menu],\n    .astryx-tab-menu-item')).toContain('transition-duration: 0s;')
+    expect(rule(tabMenu, ':where([data-astryx-reduced-motion]) .astryx-tab-menu[data-tab-menu],\n  :where([data-astryx-reduced-motion]) .astryx-tab-menu-item')).toContain('transition-duration: 0s;')
   })
 
   it('选中下划线仍然淡化，但不超过减弱动效的淡化时长', () => {

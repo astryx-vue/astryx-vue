@@ -62,7 +62,7 @@
   }
 
   /* 标签和 TabMenu 触发器的环画在自己里面，不用留；条里别的控件（如动作按钮）聚焦时才留。 */
-  .astryx-tab-list__strip--scroll:has(:focus-visible:not(.astryx-tab)) {
+  .astryx-tab-list__strip--scroll:has(:focus-visible:not([data-tab-value], [data-tab-menu])) {
     --_tab-strip-bleed: 4px;
   }
 
@@ -199,7 +199,9 @@
     --_tab-host-inset-end: 0px;
   }
 
-  .astryx-tab {
+  /* 标签和 TabMenu 触发器长得一样，但各是各的主题挂点（tab、tab-menu），主题写给一个的样式不落到另一个上。 */
+  .astryx-tab,
+  .astryx-tab-menu {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -231,40 +233,43 @@
    * 文字照样落在内容线上；bleed 下内缩更大的标签挪进补回的内边距里。
    * TabMenu 的菜单模板跟在触发器后面，所以最后一个停靠点按 data 属性找，不用 :last-child。
    */
-  .astryx-tab:first-child {
+  :is(.astryx-tab, .astryx-tab-menu):first-child {
     margin-inline-start: calc(min(var(--_tab-list-inset-start), var(--_tab-host-inset-start)) - min(var(--_tab-inset-inline-start), var(--_tab-host-inset-start)));
   }
 
-  .astryx-tab:nth-last-child(1 of [data-tab-value], [data-tab-menu]) {
+  :is(.astryx-tab, .astryx-tab-menu):nth-last-child(1 of [data-tab-value], [data-tab-menu]) {
     margin-inline-end: calc(min(var(--_tab-list-inset-end), var(--_tab-host-inset-end)) - min(var(--_tab-inset-inline-end), var(--_tab-host-inset-end)));
   }
 
   /* 原版三个尺寸都用 label 字号（14px），不随尺寸变化。 */
-  .astryx-tab--size-sm {
+  .astryx-tab--size-sm,
+  .astryx-tab-menu--size-sm {
     min-height: 28px;
     font-size: var(--astryx-text-label-size, 0.875rem);
     line-height: var(--astryx-text-label-leading, 1.4286);
   }
 
-  .astryx-tab--size-md {
+  .astryx-tab--size-md,
+  .astryx-tab-menu--size-md {
     min-height: 32px;
     font-size: var(--astryx-text-label-size, 0.875rem);
     line-height: var(--astryx-text-label-leading, 1.4286);
   }
 
-  .astryx-tab--size-lg {
+  .astryx-tab--size-lg,
+  .astryx-tab-menu--size-lg {
     min-height: 36px;
     font-size: var(--astryx-text-label-size, 0.875rem);
     line-height: var(--astryx-text-label-leading, 1.4286);
   }
 
-  .astryx-tab:hover:not(:disabled, [aria-disabled='true']) {
+  :is(.astryx-tab, .astryx-tab-menu):hover:not(:disabled, [aria-disabled='true']) {
     background-color: color-mix(in srgb, currentColor 6%, transparent);
   }
 
   /* 鼠标按下才用 :active。粗指针改看按压模型写的 data-astryx-press，滚动时不会误亮。 */
   @media not all and (pointer: coarse) {
-    .astryx-tab:active:not(:disabled, [aria-disabled='true']) {
+    :is(.astryx-tab, .astryx-tab-menu):active:not(:disabled, [aria-disabled='true']) {
       background-color: var(--astryx-color-overlay-pressed, color-mix(in srgb, currentColor 12%, transparent));
     }
   }
@@ -273,7 +278,8 @@
     background-image: var(--_press-paint-image);
   }
 
-  .astryx-tab--selected {
+  .astryx-tab--selected,
+  .astryx-tab-menu--selected {
     color: var(--astryx-color-text-primary, #171717);
     font-weight: var(--astryx-font-weight-semibold, 600);
   }
@@ -316,7 +322,8 @@
   /* 焦点环画在标签里面：按内边距裁切的 Card 等容器和滚动条都切不到首尾标签的环。
      选中下划线压进标签底边 1px，环再往里让 2px，和下划线留 1px 缝。
      往里缩的量只看环宽，主题的 --astryx-focus-outline-offset 挪不动标签的环。 */
-  .astryx-tab:focus-visible {
+  .astryx-tab:focus-visible,
+  .astryx-tab-menu:focus-visible {
     outline: var(--astryx-focus-outline-width, 2px) var(--astryx-focus-outline-style, solid) var(--astryx-focus-outline-color, var(--astryx-color-text-primary, #171717));
     outline-offset: calc(0px - var(--astryx-focus-outline-width, 2px) - 2px);
   }
