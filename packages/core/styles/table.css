@@ -160,17 +160,6 @@
     padding-inline: var(--_cell-inline, var(--astryx-spacing-3, 12px));
   }
 
-  /* 原版里带右键菜单的格子（可展开行的每一格）把内边距挪给了菜单触发层，
-     `<td>` 自己只剩浏览器默认的 1px，所以这些格子上下各比普通格多 1px。 */
-  .astryx-table td[data-row-menu] {
-    padding-block: calc(var(--_cell-block, var(--astryx-spacing-2, 8px)) + 1px);
-  }
-
-  /* 左右也一样：`<td>` 的 1px 加上触发层的内边距，每格两侧各多 1px。 */
-  .astryx-table td[data-row-menu]:not(.astryx-table__expansion) {
-    padding-inline: calc(var(--_cell-inline, var(--astryx-spacing-3, 12px)) + 1px);
-  }
-
   .astryx-table :is(th, td):where(:not(.astryx-table__group, .astryx-table__panel)):first-child {
     padding-inline-start: max(var(--container-padding-inline-start, var(--_cell-inline, var(--astryx-spacing-3, 12px))), var(--astryx-spacing-2, 8px));
   }
@@ -179,7 +168,10 @@
     padding-inline-end: max(var(--container-padding-inline-end, var(--_cell-inline, var(--astryx-spacing-3, 12px))), var(--astryx-spacing-2, 8px));
   }
 
-  /* 最后一格：`<td>` 自己带容器边距，触发层再带一份格子内边距，两份叠加。 */
+  /*
+   * 带右键菜单的格子（可展开行的每一格）和普通格子一样只带密度内边距，文字和表头对齐。
+   * 只有一行的最后一格不同：原版把格子内边距挪给了菜单触发层，`<td>` 自己还留着容器边距，两份叠加。
+   */
   .astryx-table td[data-row-menu]:not(.astryx-table__expansion):last-child {
     padding-inline-end: calc(max(var(--container-padding-inline-end, var(--_cell-inline, var(--astryx-spacing-3, 12px))), var(--astryx-spacing-2, 8px)) + var(--_cell-inline, var(--astryx-spacing-3, 12px)));
   }

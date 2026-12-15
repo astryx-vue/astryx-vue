@@ -109,7 +109,7 @@ describe('table: 整行格不吃密度内边距（D19）', () => {
 })
 
 describe('table: 行展开的菜单格（D19）', () => {
-  it('只有可展开行的数据格带 data-row-menu，对应原版"内边距挪给菜单触发层"', async () => {
+  it('带右键菜单的格子和普通格子一样只带密度内边距，只有最后一格叠加容器边距', async () => {
     const expanded = ref(new Set<string>())
     const wrapper = mount(defineComponent({
       components: { Table },
@@ -129,6 +129,10 @@ describe('table: 行展开的菜单格（D19）', () => {
     const rows = wrapper.findAll('tbody tr')
     expect(rows[0].findAll('td').every(cell => cell.attributes('data-row-menu') === '')).toBe(true)
     expect(rows[1].findAll('td').some(cell => cell.attributes('data-row-menu') != null)).toBe(false)
-    expect(rule('.astryx-table td[data-row-menu]')).toContain('+ 1px')
+    // 不再多出浏览器默认的 1px：文字和表头、没有菜单的行对齐。
+    expect(css).not.toMatch(/td\[data-row-menu\][^{]*\{[^}]*\+ 1px/)
+    expect(css).not.toMatch(/\.astryx-table td\[data-row-menu\](:not\(\.astryx-table__expansion\))? \{/)
+    expect(rule('.astryx-table td[data-row-menu]:not(.astryx-table__expansion):last-child'))
+      .toMatch(/padding-inline-end: calc\(max\(var\(--container-padding-inline-end[^;]*\+ var\(--_cell-inline/)
   })
 })
