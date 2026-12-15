@@ -13,7 +13,7 @@ export function searchCommand(args: CommandArgs): string {
   const query = args.positionals.join(' ').trim()
   const limit = args.options.limit === undefined ? DEFAULT_LIMIT : Number(args.options.limit)
   if (!Number.isInteger(limit) || limit < 1)
-    throw new CliError('--limit must be a positive integer.', 'ERR_INVALID_ARGUMENT', 2)
+    throw new CliError(`--limit must be a positive integer, not "${String(args.options.limit)}".`, 'ERR_INVALID_ARGUMENT', 2)
   const type = args.options.type as SearchType | undefined
   const { matchCount, results } = searchCatalog(query, args.locale, { limit, type })
   if (args.json) {
@@ -37,5 +37,5 @@ export function searchCommand(args: CommandArgs): string {
       })),
     }))
   }
-  return formatSearch(query, matchCount, results, args.locale, args.dense)
+  return formatSearch(query, matchCount, results, args.locale, args.dense, type)
 }

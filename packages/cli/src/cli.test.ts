@@ -311,7 +311,7 @@ describe('json envelopes', () => {
 
     // A second mistake in the same run is the one to fix.
     const other = await run(['component', 'Button', '--non-interactive', '--theme', '--json'])
-    expect(parseResponse(other.stdout)).toMatchObject({ code: 'ERR_INVALID_OPTION', error: 'Unknown option --theme.' })
+    expect(parseResponse(other.stdout)).toMatchObject({ code: 'ERR_INVALID_OPTION', error: expect.stringContaining('Unknown option --theme. component takes --list, --detail, --props; global options: astryx-vue --help') })
   })
 })
 
