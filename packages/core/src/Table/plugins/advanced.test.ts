@@ -90,6 +90,66 @@ describe('tree rows', () => {
     expect(open.meta.get('child')?.level).toBe(1)
   })
 
+  describe('sibling position', () => {
+    interface FileNode extends Record<string, unknown> {
+      id: string
+      children?: FileNode[]
+    }
+    const fileTree: FileNode[] = [
+      { id: 'src', children: [{ id: 'components', children: [{ id: 'button' }, { id: 'input' }] }, { id: 'utils' }] },
+      { id: 'readme' },
+    ]
+    const rowPositions = (data: FileNode[], expanded: string[], sortSiblings?: (siblings: FileNode[]) => FileNode[]) => {
+      const flat = flattenTree<FileNode>({ data, idKey: 'id', sortSiblings }, new Set(expanded))
+      return flat.rows.map(row => [row.id, flat.meta.get(row.id)?.posInSet, flat.meta.get(row.id)?.setSize])
+    }
+
+    it('reports each row\'s 1-based position and size within its own sibling group', () => {
+      expect(rowPositions(fileTree, ['src', 'components'])).toEqual([
+        ['src', 1, 2],
+        ['components', 1, 2],
+        ['button', 1, 2],
+        ['input', 2, 2],
+        ['utils', 2, 2],
+        ['readme', 2, 2],
+      ])
+    })
+
+    it('counts the whole sibling group while the rows are collapsed', () => {
+      expect(rowPositions(fileTree, [])).toEqual([
+        ['src', 1, 2],
+        ['readme', 2, 2],
+      ])
+    })
+
+    it('counts each row\'s position after its sibling group is sorted', () => {
+      const byIdDesc = (siblings: FileNode[]) => [...siblings].sort((a, b) => b.id.localeCompare(a.id))
+      expect(rowPositions(fileTree, ['src', 'components'], byIdDesc)).toEqual([
+        ['src', 1, 2],
+        ['utils', 1, 2],
+        ['components', 2, 2],
+        ['input', 1, 2],
+        ['button', 2, 2],
+        ['readme', 2, 2],
+      ])
+    })
+
+    it('leaves a skipped cyclic edge out of its sibling group\'s size', () => {
+      const a: FileNode = { id: 'a' }
+      const b: FileNode = { id: 'b' }
+      a.children = [a, b]
+      expect(rowPositions([a], ['a'])).toEqual([
+        ['a', 1, 1],
+        ['b', 1, 1],
+      ])
+    })
+
+    it('reports level, expansion and position together in a row\'s meta', () => {
+      const meta = flattenTree<FileNode>({ data: fileTree, idKey: 'id' }, new Set(['src'])).meta
+      expect(meta.get('utils')).toEqual({ id: 'utils', level: 1, hasChildren: false, isExpanded: false, posInSet: 2, setSize: 2 })
+    })
+  })
+
   it('reads data and expandedIds even when they arrive as refs inside the config', () => {
     const data = ref([{ id: 'root', name: 'Root', children: [{ id: 'child', name: 'Child' }] }])
     const expandedIds = ref<ReadonlySet<string>>(new Set(['root']))

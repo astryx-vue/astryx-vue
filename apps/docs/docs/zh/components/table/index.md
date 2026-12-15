@@ -66,7 +66,7 @@ const columns: TableColumn<User>[] = [
 ]
 ```
 
-自定义插件就是一个由可选钩子组成的 `TablePlugin` 对象：`transformColumns` 增删、重排列；`rowPatch`、`cellPatch` 给行和格子加类名、属性和事件；`headerPatch` 在表头文字前面放东西；`above`、`below` 在表格上下方渲染内容；`bindScrollRoot` 拿到滚动区。插件按 `plugins` 对象里的顺序执行。
+自定义插件就是一个由可选钩子组成的 `TablePlugin` 对象：`transformColumns` 增删、重排列；`rowPatch`、`cellPatch` 给行和格子加类名、属性和事件（`rowPatch` 的第四个参数带着行的键 `key`，以及行结构 `kind`：平铺数据是 `product`，分组、树这类插件改了行结构时是 `unknown`）；`headerPatch` 在表头文字前面放东西；`above`、`below` 在表格上下方渲染内容；`bindScrollRoot` 拿到滚动区。插件按 `plugins` 对象里的顺序执行。
 
 传了 `columns` 的数据模式表格按列定义定宽，不按内容，所以 `textOverflow="wrap"` 下，比列还宽的长单词（代码标识符、URL）会在单词中间断开。想让它们保持完整，给那一列一个装得下的下限，用 `proportional(1, { minWidth })` 或 `pixel()`；或者改用手写行列的模式，列宽跟着内容走。
 

@@ -36,8 +36,16 @@ describe('markGlidingRows', () => {
     const done = markGlidingRows(rows[1]!, edges, null, glideOf)
     expect(rows.map(row => row.hasAttribute(GLIDING_ATTRIBUTE))).toEqual([false, false, true, true, false])
     expect(rows[2]!.style.getPropertyValue('--_table-row-glide-width')).toBe('0px')
-    // 第一个跟着滚动的格子画线；固定列的格子不画；嵌套表格的格子不做标记。
-    expect(cellMarks(rows[2]!)).toEqual(['', 'line', ''])
+    // 每个跟着滚动的格子以自己为参照画自己那一段线；固定列的格子不画；嵌套表格的格子不做标记。
+    expect(cellMarks(rows[2]!)).toEqual(['', 'line', 'line'])
+    for (const cell of [...rows[2]!.children].slice(1) as HTMLElement[]) {
+      expect(cell.style.position).toBe('relative')
+      expect(cell.style.overflowX).toBe('clip')
+      expect(cell.style.overflowY).toBe('visible')
+    }
+    expect((rows[2]!.children[0] as HTMLElement).style.position).toBe('')
+    // 线从格子的内边距盒底边起画，和固定列格子的线落在同一个像素上。
+    expect(rows[2]!.style.getPropertyValue('--_table-row-glide-offset')).toBe('0px')
     expect(cellMarks(rows[4]!)).toEqual([null, null, null])
     expect(nested.querySelector('td')?.hasAttribute('data-astryx-cell-gliding')).toBe(false)
 
@@ -46,6 +54,42 @@ describe('markGlidingRows', () => {
     expect(rows.some(row => row.hasAttribute(GLIDING_ATTRIBUTE))).toBe(false)
     expect(rows[2]!.style.getPropertyValue('--_table-row-glide-width')).toBe('')
     expect(cellMarks(rows[2]!)).toEqual([null, null, null])
+    for (const cell of [...rows[2]!.children].slice(1) as HTMLElement[]) {
+      expect(cell.style.position).toBe('')
+      expect(cell.style.overflowX).toBe('')
+      expect(cell.style.overflowY).toBe('')
+    }
+    table.remove()
+  })
+
+  it('lets a panel playing in draw one line for its row against the row', async () => {
+    const body = document.createElement('tbody')
+    const panel = document.createElement('tr')
+    const pinned = document.createElement('td')
+    pinned.classList.add('astryx-table__sticky')
+    const kept = document.createElement('td')
+    kept.style.overflowX = 'hidden'
+    panel.append(pinned, kept, document.createElement('td'))
+    body.append(panel)
+    const table = document.createElement('table')
+    table.append(body)
+    document.body.append(table)
+    let finish = (): void => {}
+    const animation = {
+      finished: new Promise<void>((resolve) => {
+        finish = resolve
+      }),
+    } as unknown as Animation
+
+    const done = markGlidingRows(panel, new Map([[panel, rowEdge(panel)!]]), { row: panel, animation, offset: 3 }, () => null)
+    expect([...panel.children].map(cell => cell.getAttribute('data-astryx-cell-gliding'))).toEqual(['', 'line', ''])
+    expect(kept.style.position).toBe('')
+    expect(kept.style.overflowX).toBe('hidden')
+    expect(panel.style.getPropertyValue('--_table-row-glide-offset')).toBe('3px')
+
+    finish()
+    await done
+    expect(kept.style.overflowX).toBe('hidden')
     table.remove()
   })
 

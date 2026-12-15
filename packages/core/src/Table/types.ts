@@ -166,6 +166,17 @@ export interface TableRowListeners {
   onBlur?: (event: FocusEvent) => void
 }
 
+/** 一行数据在表格里的身份，表格交给 `rowPatch`。 */
+export interface TableRowContext {
+  /** 行的键：`idKey` 的值；行没有这个字段时是它在 `data` 里的序号。 */
+  key: string
+  /**
+   * 平铺数据里的一行是 `product`。插件合起来是别的行结构（分组、树、展开面板等，见 `TableRowModel`）时
+   * 是 `unknown`：表格分不清数据行和插件加的行。
+   */
+  kind: 'product' | 'unknown'
+}
+
 export interface TableRowPatch {
   attrs?: Record<string, string | undefined>
   class?: string
@@ -271,8 +282,8 @@ export interface TablePlugin<T extends Record<string, unknown> = Record<string, 
   /** 按批加载的插件报告加载状态；有插件在加载时，表格不显示默认的空状态。 */
   loadingState?: () => TableLoadingState
   below?: () => VNodeChild
-  /** 改一行的属性、点击、分组头或展开面板。多个插件的结果会合并。 */
-  rowPatch?: (row: T, index: number, columnCount: number) => TableRowPatch | null
+  /** 改一行的属性、点击、分组头或展开面板。多个插件的结果会合并。`context` 带着行的键和行结构。 */
+  rowPatch?: (row: T, index: number, columnCount: number, context: TableRowContext) => TableRowPatch | null
   /** 改表头或单元格的定位与类名。选择列的 key 是 `__select`。 */
   cellPatch?: (input: TableCellPatchInput<T>) => TableCellPatch | null
   /** 在列表头文字前面加控件，例如树的全部展开。 */

@@ -314,6 +314,9 @@ export type {
   UseTableInfinityVirtualizationResult,
 } from './TableInfinity/index.js'
 
+export { useTablePrefetch } from './TablePrefetch/index.js'
+export type { TablePrefetchRequest, TablePrefetchTrigger, UseTablePrefetchOptions } from './TablePrefetch/index.js'
+
 export { useTableRowExpansionDataSource } from './TableRowExpansionDataSource/index.js'
 export type {
   UseTableRowExpansionDataSourceConfig,

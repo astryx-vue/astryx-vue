@@ -6,7 +6,7 @@ provideTableSection('header')
 </script>
 
 <template>
-  <thead>
+  <thead class="astryx-table-header">
     <slot />
   </thead>
 </template>

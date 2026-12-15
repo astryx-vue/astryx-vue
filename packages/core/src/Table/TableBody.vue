@@ -6,7 +6,7 @@ provideTableSection('body')
 </script>
 
 <template>
-  <tbody>
+  <tbody class="astryx-table-body">
     <slot />
   </tbody>
 </template>

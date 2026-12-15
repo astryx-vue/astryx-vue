@@ -136,8 +136,8 @@ export class TableInfinityMeasuredRows {
         const isMeasured = input.kind === 'body' && columnStart + input.columns.indexOf(input.column) === this.columnIndex
         return isMeasured ? base : { ...base, attrs: { ...base.attrs, 'data-infinity-truncate': '' } }
       },
-      rowPatch: (row, index, columnCount) => {
-        const next = rowPatch?.(row, index, columnCount) ?? null
+      rowPatch: (row, index, columnCount, context) => {
+        const next = rowPatch?.(row, index, columnCount, context) ?? null
         return { ...next, attrs: { ...next?.attrs, [KEY_ATTRIBUTE]: `i:${rowStart + index}` } }
       },
     }

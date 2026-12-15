@@ -19,7 +19,7 @@ footer: false
         <td><code>getRowMeta</code></td>
         <td><code>(item: T) =&gt; TableTreeRowMeta | undefined</code></td>
         <td>—</td>
-        <td>某一可见行的结构信息：<code>{ id, level（从 0 开始）, hasChildren, isExpanded }</code>。不属于树的行返回 <code>undefined</code>。</td>
+        <td>某一可见行的结构信息：<code>{ id, level（从 0 开始）, hasChildren, isExpanded, posInSet?, setSize? }</code>。<code>posInSet</code> 是这一行在整组同级行里排第几（从 1 开始），<code>setSize</code> 是这组同级行一共几行，收起的行也算；<code>useTableTreeState</code> 会把两项都算好。不属于树的行返回 <code>undefined</code>。</td>
       </tr>
       <tr>
         <td><code>onToggleItem</code></td>
