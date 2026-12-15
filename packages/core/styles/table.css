@@ -942,9 +942,20 @@
     background: var(--astryx-color-overlay-hover, light-dark(#0000000d, #ffffff0d));
   }
 
+  /*
+   * 减少动态效果时，行的悬停底色、固定列格子里那份底色、行展开按钮的颜色和箭头转动都立即切换。
+   * 固定列边缘阴影不是悬停颜色：用鼠标、触控板时立即切换，触屏上保留短暂的淡入淡出。
+   */
   @media (prefers-reduced-motion: reduce) {
+    .astryx-table[data-hover='true'] tbody tr,
+    .astryx-table__expander--column,
     .astryx-table__chevron-icon,
-    .astryx-table__sticky::before,
+    .astryx-table__sticky::before {
+      transition: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) and (not (pointer: coarse)) {
     .astryx-table__sticky--start::after,
     .astryx-table__sticky--end::after {
       transition: none;
@@ -952,10 +963,17 @@
   }
 
   /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-table[data-hover='true'] tbody tr,
+  :where([data-astryx-reduced-motion]) .astryx-table__expander--column,
   :where([data-astryx-reduced-motion]) .astryx-table__chevron-icon,
-  :where([data-astryx-reduced-motion]) .astryx-table__sticky::before,
-  :where([data-astryx-reduced-motion]) .astryx-table__sticky--start::after,
-  :where([data-astryx-reduced-motion]) .astryx-table__sticky--end::after {
+  :where([data-astryx-reduced-motion]) .astryx-table__sticky::before {
     transition: none;
+  }
+
+  @media not (pointer: coarse) {
+    :where([data-astryx-reduced-motion]) .astryx-table__sticky--start::after,
+    :where([data-astryx-reduced-motion]) .astryx-table__sticky--end::after {
+      transition: none;
+    }
   }
 }
