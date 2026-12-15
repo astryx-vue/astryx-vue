@@ -37,6 +37,7 @@ export const toastStore = reactive<{
       endContent,
       onDismiss: options.onDismiss,
       onHide: options.onHide,
+      isAnnounced: false,
     }
     if (options.uniqueID) {
       const existing = this.toasts.find(toast => toast.uniqueID === options.uniqueID && !toast.isExiting)

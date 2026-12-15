@@ -81,6 +81,12 @@ export interface ToastItem {
   onDismiss?: (reason: ToastDismissReason) => void
   onHide?: (reason: ToastDismissReason) => void
   /**
+   * True once the toast was announced outside the viewport, for example as
+   * plain text while the viewport had not loaded. The viewport then shows it
+   * without announcing it again. A `uniqueID` overwrite clears it.
+   */
+  isAnnounced?: boolean
+  /**
    * True once the toast has been asked to close. The toast stays mounted so it
    * can play its exit transition, then leaves the store.
    */

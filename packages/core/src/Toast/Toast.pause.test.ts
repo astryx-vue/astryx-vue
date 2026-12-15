@@ -1,11 +1,15 @@
 import { mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import LayerProvider from '../LayerProvider/LayerProvider.vue'
 import { toastStore } from './store.js'
 import Toast from './Toast.vue'
-import ToastViewport from './ToastViewport.vue'
+import { loadToastCard } from './toastCard.js'
+import ToastViewport from './ToastViewportSurface.vue'
 import { useToast } from './useToast.js'
+
+// 视口里的卡片单独按需加载，挂载视口之前先加载好。
+beforeAll(loadToastCard)
 
 function purge(): void {
   for (const toast of [...toastStore.toasts])

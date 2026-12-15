@@ -102,6 +102,7 @@
 @import './styles/timer.css';
 @import './styles/timestamp.css';
 @import './styles/toast.css';
+@import './styles/toast-plain-fallback.css';
 @import './styles/toggle-button.css';
 @import './styles/token.css';
 @import './styles/tokenizer.css';

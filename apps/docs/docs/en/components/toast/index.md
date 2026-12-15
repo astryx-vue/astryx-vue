@@ -35,6 +35,10 @@ toast({ body: 'Saved successfully', type: 'success' })
 </template>
 ```
 
+`ToastViewport` keeps the page light: the toast region, the toast cards and the swipe load with the first toast, or once the page has loaded and the browser is idle. Until then the page has no toast region, and a toast shown in the meantime waits and appears once they load. During server-side rendering `ToastViewport` renders nothing.
+
+If the download fails, the waiting toasts show as plain text at the bottom of the page, are announced once, and still hide when their time ends. The next toast, a retry 1 s and 4 s later, or the network coming back loads it again, and the toasts then show as cards without being announced again. While a modal such as Dialog is open, the plain text shows inside it; inside a Lightbox, a MobileNav or your own modal `<dialog>`, it stays on the page behind the modal.
+
 
 <ComponentAnatomy />
 

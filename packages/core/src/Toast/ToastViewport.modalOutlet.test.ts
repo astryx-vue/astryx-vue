@@ -5,8 +5,12 @@ import Dialog from '../Dialog/Dialog.vue'
 import { ensureDialogModalApi } from '../Dialog/testUtils.js'
 import { resetModalOutletsForTests } from '../layer/modalOutlet.js'
 import { toastStore } from './store.js'
-import ToastViewport from './ToastViewport.vue'
+import { loadToastCard } from './toastCard.js'
+import ToastViewport from './ToastViewportSurface.vue'
 import { useToast } from './useToast.js'
+
+// 视口里的卡片单独按需加载，挂载视口之前先加载好。
+beforeAll(loadToastCard)
 
 enableAutoUnmount(afterEach)
 
