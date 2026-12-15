@@ -155,6 +155,44 @@ describe('useGridFocus', () => {
   })
 })
 
+describe('useGridFocus tab stop repair', () => {
+  function mountList(initial: string[]) {
+    const labels = ref(initial)
+    const wrapper = mount(defineComponent({
+      setup() {
+        const api = useGridFocus({ columns: 3, hasRovingTabIndex: true })
+        return () => h('div', { ref: api.gridRef, onKeydown: api.handleKeyDown, onFocusin: api.handleFocus }, labels.value.map(label => h('button', { 'key': label, 'type': 'button', 'data-label': label }, label)))
+      },
+    }), { attachTo: document.body })
+    const stops = () => wrapper.findAll('button')
+      .filter(button => button.attributes('tabindex') !== '-1')
+      .map(button => button.attributes('data-label'))
+    return { wrapper, labels, stops }
+  }
+
+  it('hands the stop to the first cell when the cell holding it goes away', async () => {
+    const { wrapper, labels, stops } = mountList(['a', 'b', 'c', 'd'])
+    await wrapper.vm.$nextTick()
+    expect(stops()).toEqual(['a'])
+    labels.value = ['c', 'd']
+    await wrapper.vm.$nextTick()
+    await vi.waitFor(() => expect(stops()).toEqual(['c']))
+    wrapper.unmount()
+  })
+
+  it('keeps the current stop when new cells appear around it', async () => {
+    const { wrapper, labels, stops } = mountList(['b', 'c'])
+    await wrapper.vm.$nextTick()
+    ;(wrapper.get('[data-label="c"]').element as HTMLElement).focus()
+    await wrapper.get('[data-label="c"]').trigger('focusin')
+    expect(stops()).toEqual(['c'])
+    labels.value = ['a', 'b', 'c', 'd']
+    await wrapper.vm.$nextTick()
+    await vi.waitFor(() => expect(stops()).toEqual(['c']))
+    wrapper.unmount()
+  })
+})
+
 describe('useGridFocus return shape', () => {
   it('exposes a template ref and handlers', () => {
     const { api } = mountGrid()

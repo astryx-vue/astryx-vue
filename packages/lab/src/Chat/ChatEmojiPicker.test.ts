@@ -1,6 +1,6 @@
 import { provideAstryxLocale } from '@astryx-vue/core'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import ChatEmojiPicker from './ChatEmojiPicker.vue'
 import { DEFAULT_CHAT_EMOJIS } from './emojis.js'
@@ -106,6 +106,41 @@ describe('chatEmojiPicker', () => {
     grid?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
     await nextTick()
     expect(document.activeElement).toBe(buttons[0])
+  })
+
+  it('makes the grid one Tab stop that follows arrow-key focus', async () => {
+    renderPicker()
+    await nextTick()
+    const grid = document.querySelector('[role="group"]')
+    const buttons = emojiButtons()
+    const tabStops = () => emojiButtons().filter(button => button.getAttribute('tabindex') !== '-1')
+    expect(tabStops()).toEqual([buttons[0]])
+    buttons[0]?.focus()
+    grid?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    await nextTick()
+    expect(tabStops()).toEqual([buttons[1]])
+  })
+
+  it('moves the Tab stop to an emoji focused by pointer or script', async () => {
+    renderPicker()
+    await nextTick()
+    const buttons = emojiButtons()
+    buttons[5]?.focus()
+    await nextTick()
+    expect(emojiButtons().filter(button => button.getAttribute('tabindex') === '0')).toEqual([buttons[5]])
+  })
+
+  it('keeps one Tab stop after the filter changes the grid', async () => {
+    renderPicker()
+    await nextTick()
+    await typeQuery('fire')
+    await vi.waitFor(() => {
+      expect(emojiButtons().map(button => button.getAttribute('tabindex'))).toEqual(['0'])
+    })
+    await typeQuery('')
+    await vi.waitFor(() => {
+      expect(emojiButtons().filter(button => button.getAttribute('tabindex') !== '-1')).toHaveLength(1)
+    })
   })
 
   it('uses the localized search label and empty message', async () => {
