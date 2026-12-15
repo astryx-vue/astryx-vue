@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CarouselHandle, CarouselProps, CarouselSlots } from './types.js'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, useAttrs, watch } from 'vue'
 import Icon from '../Icon/Icon.vue'
 import IconButton from '../IconButton/IconButton.vue'
 import { useComponentMessages } from '../locale/context.js'
@@ -30,7 +30,13 @@ const focusedNav = ref<'start' | 'end' | null>(null)
 const { followShown, isFirstMeasurement, measure, onKeyDown, overflow, scrollByDirection, scrollToIndex } = useCarouselScroller(scroller)
 useCarouselPaging(scroller, () => props.hasSnap, followShown)
 
-const regionLabel = computed(() => props.label ?? messages.value.carousel.label)
+const attrs = useAttrs()
+const callerLabel = computed(() => typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : undefined)
+const regionLabel = computed(() => props.label ?? callerLabel.value ?? messages.value.carousel.label)
+// 根元素的 aria-label 只取 regionLabel；其余调用方属性（id、aria-labelledby、data-* 等）照常落到根元素，传了 aria-labelledby 时由它给区域命名。
+const rootAttrs = computed(() => Object.fromEntries(
+  Object.entries(attrs).filter(([key]) => key !== 'aria-label'),
+))
 
 const canScrollStart = computed(() => props.hasLoop && overflow.value.hasOverflow
   ? true
@@ -135,9 +141,8 @@ function slideLabel(position: number, total: number): string {
 
 <template>
   <div
+    v-bind="rootAttrs"
     class="astryx-carousel"
-    :class="$attrs.class"
-    :style="$attrs.style"
     role="region"
     aria-roledescription="carousel"
     :aria-label="regionLabel"

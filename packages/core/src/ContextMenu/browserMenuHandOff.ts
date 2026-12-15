@@ -5,7 +5,7 @@ export interface BrowserMenuHandOff {
   arm: () => void
   /**
    * 这次右键或长按是不是交给浏览器的那一次。第一次问到时用掉交接，同一次手势里再问
-   * （安卓上长按既触发长按识别，又发出 `contextmenu`）答案不变。
+   * （报桌面平台的安卓浏览器上，长按既触发长按识别，又发出 `contextmenu`）答案不变。
    */
   handsToBrowser: () => boolean
 }

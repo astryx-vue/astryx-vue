@@ -401,6 +401,29 @@ describe('contextMenu', () => {
     expect(isShown(panel)).toBe(true)
   })
 
+  it('on Android, a held finger opens at the browser\'s contextmenu, with no timer of its own', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('navigator', { ...navigator, userAgentData: { platform: 'Android' } })
+    try {
+      const { anchor, panel, trigger } = renderMenu({ items: [{ label: 'Edit' }] })
+
+      trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 120, clientY: 60, pointerId: 7, pointerType: 'touch' }))
+      vi.advanceTimersByTime(550)
+      await nextTick()
+      expect(isShown(panel)).toBe(false)
+
+      const event = contextMenu(trigger, { clientX: 120, clientY: 60 })
+      await nextTick()
+      expect(event.defaultPrevented).toBe(true)
+      expect(isShown(panel)).toBe(true)
+      expect(anchor.style.left).toBe('20px')
+      expect(anchor.style.top).toBe('10px')
+    }
+    finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('cancels the long press when the finger travels', async () => {
     vi.useFakeTimers()
     const { panel, trigger } = renderMenu({ items: [{ label: 'Edit' }] })

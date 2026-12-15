@@ -17,6 +17,7 @@ import { useComponentMessages } from '../locale/context.js'
 import { listInputMessages } from '../locale/messages/list-input.js'
 import { firstDuplicate, resolveGridTemplate } from './columns.js'
 import ListInputRow from './ListInputRow.vue'
+import { useAddScrollAnchor } from './useAddScrollAnchor.js'
 import { useListInputPendingChanges } from './useListInputPendingChanges.js'
 import '../../styles/list-input.css'
 
@@ -67,6 +68,7 @@ const groupLabelledBy = computed(() => [labelId, attrs['aria-labelledby']].filte
 const groupRef = useTemplateRef<HTMLDivElement>('groupRef')
 const listRef = useTemplateRef<HTMLOListElement>('listRef')
 const addButtonRef = useTemplateRef<{ element: HTMLElement | null }>('addButtonRef')
+const addActionRef = useTemplateRef<HTMLDivElement>('addActionRef')
 
 const itemKeyOf = (item: T): string => String(props.getItemKey(item))
 const mutationsDisabled = computed(() => props.isDisabled || props.isLoading)
@@ -154,14 +156,28 @@ function ownerDocument(): Document {
   return groupRef.value?.ownerDocument ?? document
 }
 
-const { requestChange } = useListInputPendingChanges({
-  keys: () => props.modelValue.map(itemKeyOf),
-  announce,
-  ownerDocument,
-  resolveFocus,
+const pendingChanges = useListInputPendingChanges({ announce, ownerDocument, resolveFocus })
+const { requestChange } = pendingChanges
+
+const addAnchor = useAddScrollAnchor({
+  addAction: () => addActionRef.value,
+  canAdd: () => !mutationsDisabled.value && !hasReachedMax.value,
+  claimFirstField: (itemKey) => {
+    const change = pendingChanges.pendingChange(itemKey)
+    const field = change?.focus?.target === 'first-field' ? firstFieldIn(recordElement(itemKey)) : null
+    if (change != null && field != null)
+      change.focus = null
+    return field
+  },
 })
 
-function handleAdd(): void {
+// 值渲染进 DOM 之后：先把鼠标点的「添加」留在指针下（新记录的第一个字段随之不滚动地拿到焦点），再播报、移焦点。
+watch(() => props.modelValue.map(itemKeyOf), (keys) => {
+  addAnchor.settle(keys)
+  pendingChanges.applyChanges(keys)
+}, { flush: 'post' })
+
+function handleAdd(event: MouseEvent): void {
   if (mutationsDisabled.value || hasReachedMax.value)
     return
   const item = props.createItem()
@@ -173,6 +189,7 @@ function handleAdd(): void {
     focusedBefore: ownerDocument().activeElement,
     focus: { itemKey, target: 'first-field' },
   })
+  addAnchor.prepare(event, nextValue.map(itemKeyOf), itemKey)
   isLayoutChangeRequested = true
   emit('update:modelValue', nextValue)
   emit('change', nextValue, { type: 'add', item, index: props.modelValue.length })
@@ -280,12 +297,12 @@ watch(duplicateKeys, ({ item, column }) => {
         </ol>
       </ListReorderScope>
 
-      <div class="astryx-list-input__action-row">
+      <div ref="addActionRef" class="astryx-list-input__action-row">
         <div data-list-input-add-content="" class="astryx-list-input__action-content">
           <Button
             ref="addButtonRef" :label="messages.listInput.addItem(itemName)" variant="secondary"
             size="md" width="100%" :is-disabled="isDisabled || hasReachedMax" :is-loading="isLoading"
-            @click="handleAdd"
+            @pointerdown="addAnchor.onPointerDown" @pointercancel="addAnchor.onPointerCancel" @click="handleAdd"
           />
         </div>
       </div>

@@ -3,13 +3,12 @@
  * @input A reorderable object made by createReorderable
  * @output `reorderableOptions`: the options the object was made with.
  *   `adaptReorderable`: an object that runs the owner's engine with other
- *   options, so a Lab collection can turn the owner's moves into its own
+ *   options, so a collection can turn the owner's moves into its own
  *   terms (shown rows into value indexes, a staged draft). The owner's
  *   `start` still finds the collection's list. Neither loads the reorder
  *   engine: it comes with the owner's object
- * @position Internal to core and Lab. The root entry exports both under
- *   `unstable_` names: undocumented, outside the compatibility promise, and
- *   versioned with core
+ * @position Internal to core. TransferList runs its chosen and available
+ *   lists on the owner's reorderable through it
  */
 import type { ListReorderOptions, ReorderableInternals } from '../List/reorder/reorderTypes.js'
 import type { Reorderable, ReorderableOptions } from './createReorderable.js'

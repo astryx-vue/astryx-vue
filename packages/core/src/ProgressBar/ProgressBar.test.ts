@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { renderToString } from '@vue/server-renderer'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp, h } from 'vue'
 import InternationalizationProvider from '../InternationalizationProvider/InternationalizationProvider.vue'
 import ProgressBar from './ProgressBar.vue'
@@ -128,25 +128,33 @@ describe('progressBar', () => {
     expect(css).toMatch(/\.astryx-progress-bar-fill:dir\(rtl\)\s*\{[^}]*translateX\(calc\(100% - var\(--_progress-bar-fill, 0%\)\)\)/)
   })
 
-  it('times a value change by the share of the track it moves, flipping the return offset', async () => {
-    const wrapper = renderProgressBar({ value: 10 })
-    const vars = () => {
-      const style = (wrapper.get('.astryx-progress-bar-fill').element as HTMLElement).style
-      return {
-        move: style.getPropertyValue('--_progress-bar-move'),
-        flip: style.getPropertyValue('--_progress-bar-flip'),
-        curve: style.getPropertyValue('--_progress-bar-curve'),
-        min: style.getPropertyValue('--_progress-bar-min'),
+  it('draws and moves the fill the same under a finger as with a mouse', () => {
+    const coarse = vi.spyOn(window, 'matchMedia').mockImplementation(query => ({
+      matches: query.includes('pointer: coarse'),
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }))
+    try {
+      for (const value of [0, 3, 50]) {
+        const wrapper = renderProgressBar({ value, marks: [{ value: 4, label: 'Soon' }] })
+        const fill = wrapper.get('.astryx-progress-bar-fill').element as HTMLElement
+        expect(fill.getAttribute('style')).toBe(`--_progress-bar-fill: ${value}%;`)
+        expect(fill.hasAttribute('data-empty')).toBe(false)
+        expect(wrapper.get('.astryx-progress-bar-mark').attributes('data-placement')).toBe(value >= 4 ? 'fill' : 'track')
       }
     }
-    expect(vars()).toMatchObject({ move: '0ms', flip: '0', min: '16px' })
-    await wrapper.setProps({ value: 90 })
-    expect(vars()).toMatchObject({ move: '800ms', flip: '1' })
-    await wrapper.setProps({ value: 10 })
-    expect(vars()).toMatchObject({ move: '800ms', flip: '2' })
-    await wrapper.setProps({ value: 20 })
-    expect(vars()).toMatchObject({ move: '100ms', flip: '0' })
-    expect(vars().curve).not.toBe('')
+    finally {
+      coarse.mockRestore()
+    }
+    const css = readFileSync(resolve(__dirname, '../../styles/progress-bar.css'), 'utf8')
+    expect(css).not.toMatch(/pointer:\s*coarse/)
+    const rule = css.match(/\n {2}\.astryx-progress-bar-fill \{([^}]*)\}/)![1]
+    expect(rule).toMatch(/transition:\s*transform var\(--astryx-duration-medium, 300ms\) var\(--astryx-ease-standard,/)
   })
 
   it('gives the indeterminate fill the reduced-motion pulse variables', () => {
@@ -158,12 +166,6 @@ describe('progressBar', () => {
     const css = readFileSync(resolve(__dirname, '../../styles/progress-bar.css'), 'utf8')
     expect(css).toMatch(/@keyframes astryx-progress-bar-pulse/)
     expect(css).toMatch(/animation-direction:\s*alternate/)
-  })
-
-  it('paints nothing at zero under a finger', () => {
-    const wrapper = renderProgressBar({ value: 0 })
-    expect(wrapper.get('.astryx-progress-bar-fill').attributes('data-empty')).toBeDefined()
-    expect(renderProgressBar({ value: 5 }).get('.astryx-progress-bar-fill').attributes('data-empty')).toBeUndefined()
   })
 
   it('hides marks while the progress is indeterminate', () => {

@@ -8,10 +8,10 @@ import type { AnimatedLayout } from './handle'
 import type { LayoutRide, LayoutSwap } from './swap'
 import { changeStartIn } from './batch'
 import { isRtl, pxClip } from './edge'
-import { shownBoxAt } from './glides'
+import { glides } from './glides'
 import { areaOf } from './handle'
 import { beginChange, layoutStartFor } from './play'
-import { holdLayoutSwap, playLayoutFrames, playLayoutSwap } from './swap'
+import { holdLayoutSwap, playLayoutFrames, playLayoutSwap, rideOn } from './swap'
 import { layoutMotion } from './timing'
 
 /**
@@ -161,33 +161,6 @@ export function playLayoutEdge(
     motion.kind === 'glide'
       ? 1 - motion.progress.remaining(Math.min(ms, durationMs))
       : 0
-  const shown = (): { extent: number, progress: number } | null => {
-    const elapsed = Math.max(0, now() - startedAt())
-    if (elapsed >= durationMs) {
-      return null
-    }
-    // The fades are read at the change's start, where the glide it retargets
-    // carries on. The extent stays on the timeline's frame, the frame a ride
-    // is measured from.
-    const progress = progressAt(
-      Math.max(elapsed, layoutStartFor(element.ownerDocument) - startedAt()),
-    )
-    let extent = from + (to - from) * progressAt(elapsed)
-    if (rides && rideWith != null) {
-      // The edge is the ridden element's: read it where it shows, on the
-      // timeline's clock.
-      const ridden = shownBoxAt(rideWith, now())
-      const own = element.getBoundingClientRect()
-      extent = !isInline
-        ? isEnd
-          ? ridden.top - own.top
-          : own.bottom - ridden.bottom
-        : isEnd !== rtl
-          ? ridden.left - own.left
-          : own.right - ridden.right
-    }
-    return { extent, progress }
-  }
   // The ride, when the ridden element does not glide: its whole travel at
   // once, physical (its old place less its new).
   const travel = sign * (from - to)
@@ -201,6 +174,33 @@ export function playLayoutEdge(
           isCopyMoved: false,
         }
       : undefined
+  const shown = (): { extent: number, progress: number } | null => {
+    const elapsed = Math.max(0, now() - startedAt())
+    if (elapsed >= durationMs) {
+      return null
+    }
+    // The fades are read at the change's start, where the glide it retargets
+    // carries on. The extent stays on the timeline's frame, the frame a ride
+    // is measured from.
+    const progress = progressAt(
+      Math.max(elapsed, layoutStartFor(element.ownerDocument) - startedAt()),
+    )
+    let extent = from + (to - from) * progressAt(elapsed)
+    if (rideSpec != null) {
+      // The edge is the ride the clip draws on the ridden element's glide, at
+      // the glide's own time, held or not. It is scaled to page px, as `from`
+      // is. Nothing here reads layout, so asking on every frame lays out nothing.
+      const glide = glides.get(rideSpec.element)
+      const ride = rideOn(
+        glide,
+        Math.max(0, Number(glide?.animation.currentTime ?? 0)),
+        rideSpec.travel,
+      )
+      const scale = glide?.scale ?? { x: 1, y: 1 }
+      extent = extentAt(0, { x: ride.x * scale.x, y: ride.y * scale.y })
+    }
+    return { extent, progress }
+  }
   // The copy keeps the element's fixed edge (the one opposite `edge`) where
   // the element is now, so it meets the element wherever it sits.
   const fixedAtStart = isEnd !== (isInline && rtl)

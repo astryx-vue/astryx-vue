@@ -15,6 +15,7 @@ import { usePositionedLayer } from '../layer/usePositionedLayer.js'
 import { useComponentMessages } from '../locale/context.js'
 import { contextMenuMessages } from '../locale/messages/context-menu.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
+import { isAndroidPlatform } from '../utils/isApplePlatform.js'
 import { createBrowserMenuHandOff } from './browserMenuHandOff.js'
 import { contextMenuContextKey } from './context.js'
 import ContextMenuItems from './ContextMenuItems.vue'
@@ -89,8 +90,10 @@ const menuPress = useMenuPress({
 
 const browserMenuHandOff = createBrowserMenuHandOff()
 
+// 手指或笔按住时自己计时打开菜单：iOS Safari 长按不发 `contextmenu`。安卓浏览器会在它自己的长按时机
+// （Chrome 跟随系统的「触摸和按住」设置）发 `contextmenu`，菜单那时由 onTriggerContextMenu 打开，这里不计时。
 const longPress = useLongPress({
-  isDisabled: () => props.isDisabled,
+  isDisabled: () => props.isDisabled || isAndroidPlatform(),
   onLongPress: (point) => {
     if (browserMenuHandOff.handsToBrowser())
       return

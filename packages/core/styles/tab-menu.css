@@ -1,8 +1,9 @@
 @layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
 
 @layer astryx.components {
-  .astryx-tab-menu {
-    gap: var(--astryx-spacing-1, 4px);
+  /* 选中下划线和勾选标记一样用图标主色，不用强调色。 */
+  .astryx-tab-menu .astryx-tab__indicator[data-selected] {
+    background-color: var(--astryx-color-icon-primary, var(--astryx-color-text-primary, #171717));
   }
 
   .astryx-tab-menu-chevron {
@@ -92,10 +93,11 @@
 
   /*
    * 减少动态效果时，触发器的文字色、悬停底色和选项的悬停底色立即切换，箭头直接转到位。
+   * 触发器连写 data-tab-menu，压过 tab-list.css 里和标签共用的过渡，不看两份样式的先后。
    * 选中下划线仍然交叉淡化，但不超过减弱动效规定的淡化时长。
    */
   @media (prefers-reduced-motion: reduce) {
-    .astryx-tab.astryx-tab-menu,
+    .astryx-tab-menu[data-tab-menu],
     .astryx-tab-menu-item {
       transition-duration: 0s;
     }
@@ -110,7 +112,7 @@
   }
 
   /* 主题对所有人减少动效时同上。 */
-  :where([data-astryx-reduced-motion]) .astryx-tab.astryx-tab-menu,
+  :where([data-astryx-reduced-motion]) .astryx-tab-menu[data-tab-menu],
   :where([data-astryx-reduced-motion]) .astryx-tab-menu-item {
     transition-duration: 0s;
   }

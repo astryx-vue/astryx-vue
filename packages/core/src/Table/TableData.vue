@@ -283,7 +283,8 @@ function isEnabled(row: Record<string, unknown>): boolean {
               <td v-if="slot.kind === 'gap'" aria-hidden="true" data-window-gap :style="gapStyle(slot.width, 'inline')" />
               <th
                 v-else-if="slot.kind === 'select' && selection"
-                class="astryx-table__select"
+                class="astryx-table__select astryx-table-header-cell"
+                :data-density="density"
                 :class="selectCellPatch('header', null).class"
                 scope="col"
                 v-bind="selectCellPatch('header', null).attrs"
@@ -300,7 +301,9 @@ function isEnabled(row: Record<string, unknown>): boolean {
               </th>
               <th
                 v-else-if="slot.kind === 'column'"
+                class="astryx-table-header-cell"
                 scope="col"
+                :data-density="density"
                 :data-column="slot.column.key"
                 :data-align="slot.column.align"
                 :class="mergeCell(slot.column, null, 'header').class"
@@ -415,7 +418,8 @@ function isEnabled(row: Record<string, unknown>): boolean {
                 <td v-if="slot.kind === 'gap'" aria-hidden="true" data-window-gap :style="gapStyle(slot.width, 'inline')" />
                 <td
                   v-else-if="slot.kind === 'select' && selection && !entry.patch.suppressSelection"
-                  class="astryx-table__select"
+                  class="astryx-table__select astryx-table-cell"
+                  :data-density="density"
                   :class="selectCellPatch('body', entry.row).class"
                   v-bind="selectCellPatch('body', entry.row).attrs"
                   :aria-colindex="colAriaIndex(slot.position)"
@@ -433,6 +437,8 @@ function isEnabled(row: Record<string, unknown>): boolean {
                 </td>
                 <td
                   v-else-if="slot.kind === 'column'"
+                  class="astryx-table-cell"
+                  :data-density="density"
                   :data-column="slot.column.key"
                   :data-align="slot.column.align"
                   :class="mergeCell(slot.column, entry.row, 'body').class"

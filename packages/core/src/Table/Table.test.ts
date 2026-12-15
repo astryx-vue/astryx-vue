@@ -14,6 +14,7 @@ import TableBody from './TableBody.vue'
 import TableCell from './TableCell.vue'
 import TableFooter from './TableFooter.vue'
 import TableHeader from './TableHeader.vue'
+import TableHeaderCell from './TableHeaderCell.vue'
 import TableRow from './TableRow.vue'
 
 interface Person extends Record<string, unknown> {
@@ -402,6 +403,37 @@ describe('table', () => {
     expect(childrenMode.get('thead').classes()).toContain('astryx-table-header')
     expect(childrenMode.get('tbody').classes()).toContain('astryx-table-body')
     expect(childrenMode.get('tfoot').classes()).toContain('astryx-table-footer')
+  })
+
+  it('puts the table-scroll-wrapper, table-cell and table-header-cell targets on the scroll area and each cell, with the density', () => {
+    const dataMode = mount(Table, { props: { data: people, columns, label: 'People', density: 'compact' } })
+    expect(dataMode.get('[role="group"]').classes()).toContain('astryx-table-scroll-wrapper')
+    const headers = dataMode.findAll('thead th')
+    expect(headers.length).toBeGreaterThan(0)
+    for (const header of headers) {
+      expect(header.classes()).toContain('astryx-table-header-cell')
+      expect(header.attributes('data-density')).toBe('compact')
+    }
+    const cells = dataMode.findAll('tbody td')
+    expect(cells.length).toBeGreaterThan(0)
+    for (const cell of cells) {
+      expect(cell.classes()).toContain('astryx-table-cell')
+      expect(cell.attributes('data-density')).toBe('compact')
+    }
+
+    const childrenMode = mount({
+      components: { Table, TableHeader, TableBody, TableRow, TableCell, TableHeaderCell },
+      template: `
+        <Table label="Totals" density="spacious">
+          <TableHeader><TableRow is-header-row><TableHeaderCell>Item</TableHeaderCell></TableRow></TableHeader>
+          <TableBody><TableRow><TableCell>Pens</TableCell></TableRow></TableBody>
+        </Table>`,
+    })
+    expect(childrenMode.get('[role="group"]').classes()).toContain('astryx-table-scroll-wrapper')
+    expect(childrenMode.get('th').classes()).toContain('astryx-table-header-cell')
+    expect(childrenMode.get('th').attributes('data-density')).toBe('spacious')
+    expect(childrenMode.get('td').classes()).toContain('astryx-table-cell')
+    expect(childrenMode.get('td').attributes('data-density')).toBe('spacious')
   })
 
   it('filters rows with the self-contained filter helper', () => {
