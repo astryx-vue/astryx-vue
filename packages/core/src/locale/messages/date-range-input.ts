@@ -11,6 +11,8 @@ export interface DateRangeInputMessages {
   rangeValue: (start: string, end: string) => string
   /** 字段按钮的无障碍名：字段标签加选中的范围，没选时加占位文字。 */
   triggerLabel: (label: string, value: string) => string
+  /** 触屏底部面板最下面那个通栏主按钮：把选好的起止日期写回字段并收起面板。 */
+  apply: string
 }
 
 export const dateRangeInputMessages: Record<AstryxLocale, DateRangeInputMessages> = {
@@ -21,6 +23,7 @@ export const dateRangeInputMessages: Record<AstryxLocale, DateRangeInputMessages
     presetDateRanges: 'Preset date ranges',
     rangeValue: (start, end) => `${start} – ${end}`,
     triggerLabel: (label, value) => `${label}: ${value}`,
+    apply: 'Apply',
   },
   'zh-CN': {
     placeholder: '选择日期范围',
@@ -29,5 +32,6 @@ export const dateRangeInputMessages: Record<AstryxLocale, DateRangeInputMessages
     presetDateRanges: '快捷日期范围',
     rangeValue: (start, end) => `${start} – ${end}`,
     triggerLabel: (label, value) => `${label}：${value}`,
+    apply: '应用',
   },
 }

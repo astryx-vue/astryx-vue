@@ -416,7 +416,13 @@ export type {
   DateInputStatusType,
 } from './DateInput/index.js'
 export { DateRangeInput } from './DateRangeInput/index.js'
-export type { DateRange, DateRangeInputEmits, DateRangeInputProps, DateRangePreset } from './DateRangeInput/index.js'
+export type {
+  DateRange,
+  DateRangeInputEmits,
+  DateRangeInputPresentation,
+  DateRangeInputProps,
+  DateRangePreset,
+} from './DateRangeInput/index.js'
 export { DateTimeInput } from './DateTimeInput/index.js'
 export type { DateTimeInputEmits, DateTimeInputProps, DateTimeInputSize } from './DateTimeInput/index.js'
 export { Dialog, DialogHeader, useDialogContext, useImperativeDialog } from './Dialog/index.js'

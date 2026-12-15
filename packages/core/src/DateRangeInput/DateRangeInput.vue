@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import type { DateRange, DateRangeInputEmits, DateRangeInputProps, DateRangePreset } from './types.js'
-import { computed, getCurrentInstance, inject, onBeforeUnmount, onMounted, shallowRef, ssrContextKey, useAttrs, useId, useTemplateRef } from 'vue'
+import type { DateRange, DateRangeInputEmits, DateRangeInputProps } from './types.js'
+import { computed, getCurrentInstance, inject, onMounted, shallowRef, ssrContextKey, useAttrs, useId, useTemplateRef, watch } from 'vue'
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
 import { useButtonTooltip } from '../Button/useButtonTooltip.js'
 import { useBusyAnnouncement } from '../composables/internal/busyAnnouncement.js'
 import { devPropError, isDevBuild } from '../composables/internal/devBuild.js'
-import { applyRangeClick, isRangeWithinSpan } from '../composables/useDateRange.js'
+import { useMatchWhileRead } from '../composables/internal/presentation.js'
+import { applyRangeClick } from '../composables/useDateRange.js'
 import { usePendingChange } from '../composables/usePendingChange.js'
 import { useResolvedLabelHidden } from '../composables/useResolvedLabelHidden.js'
+import PassThrough from '../DateInput/DateInputPassThrough.js'
 import Field from '../Field/Field.vue'
 import FieldIcon from '../Field/FieldIcon.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
@@ -23,10 +25,15 @@ import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import { useSize } from '../SizeContext/SizeContext.js'
 import Spinner from '../Spinner/Spinner.vue'
 import { calendarAddMonths, calendarMonthOf } from '../utils/calendarSystem.js'
+import { resolvePickerPresentation } from '../utils/inputPresentation.js'
 import { plainDateToday } from '../utils/plainDate.js'
+import { TOUCH_QUERY } from '../utils/touchQueries.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
-import { isRangeCalendarLoaded, loadRangeCalendar, rangeCalendar } from './rangeCalendarLoader.js'
+import DateRangePresets from './DateRangePresets.vue'
+import { isPresetRangeAllowed } from './presetRules.js'
+import { rangeCalendar, rangeCalendarLoader, rangeSheetLoader } from './rangeCalendarLoader.js'
 import { formatRangeDisplay, rangeDay } from './rangeDisplay.js'
+import { useDeferredOpen } from './useDeferredOpen.js'
 import '../../styles/bordered-control.css'
 import '../../styles/date-range-input.css'
 
@@ -39,6 +46,7 @@ const props = withDefaults(defineProps<Omit<DateRangeInputProps, 'modelValue'>>(
   hasClear: true,
   statusVariant: 'attached',
   isLoading: false,
+  presentation: 'adaptive-bottom-sheet',
 })
 
 const emit = defineEmits<DateRangeInputEmits>()
@@ -84,6 +92,42 @@ const containerRef = useTemplateRef<HTMLDivElement>('containerRef')
 const panelEl = useTemplateRef<HTMLElement>('panelEl')
 useScrollbars(panelEl)
 const visibleMonths = computed(() => props.numberOfMonths ?? props.monthCount)
+// 只看主指针，不看宽度：平板也用底部面板，触屏笔记本用弹层。服务端和水合那一趟都按弹层渲染。
+const isTouch = useMatchWhileRead(() => props.presentation === 'adaptive-bottom-sheet' ? TOUCH_QUERY : null)
+const useSheet = computed(() => resolvePickerPresentation(props.presentation, isTouch.value) === 'sheet')
+const surfaceLoader = computed(() => useSheet.value ? rangeSheetLoader : rangeCalendarLoader)
+const rangeSheet = rangeSheetLoader.component
+// 月历加载好之前弹层不接按钮的按下，由字段自己留着这次打开。
+const isCalendarReady = computed(() => rangeCalendar.value != null)
+
+const triggerEl = computed(() => containerRef.value?.querySelector<HTMLElement>('.astryx-date-range-trigger') ?? null)
+// 弹层和底部面板只用一个：用底部面板时字段外面不包弹层。
+const popoverBindings = computed(() => useSheet.value
+  ? {}
+  : {
+      isOpen: open.value,
+      isEnabled: !locked.value && isCalendarReady.value,
+      placement: 'below',
+      alignment: 'start',
+      padding: 0,
+      width: 'min(40rem, calc(100vw - 16px))',
+      hasCloseButton: false,
+      isModal: false,
+      role: 'dialog',
+      label: messages.value.dateRangeInput.dialogLabel,
+      onOpenChange,
+    })
+// 换了指针、换走了正开着的表面，就把它关掉。
+watch(useSheet, () => {
+  open.value = false
+  pending.value = null
+})
+// 底部面板第一次打开时才挂上，服务端渲染和只放着的字段里都没有它。
+const isSheetMounted = shallowRef(false)
+watch(open, (next) => {
+  if (next && useSheet.value)
+    isSheetMounted.value = true
+})
 
 useBusyAnnouncement(busy, () => messages.value.dateInput.loading, () => containerRef.value)
 
@@ -107,6 +151,10 @@ function commit(value: DateRange | null): void {
   void action.run(value)
 }
 
+function onSheetApply(range: DateRange): void {
+  commit(range)
+}
+
 function onSelect(day: string): void {
   if (locked.value)
     return
@@ -122,69 +170,38 @@ function onShift(amount: number): void {
   cursor.value = calendarAddMonths(calendar.value, calendarMonthOf(calendar.value, cursor.value), amount).start
 }
 
-// 月历还没加载好时要求的打开先留着，加载好再打开，加载失败就作罢：弹层不会没有月历就出现。
-// 留着的时候按钮仍是关着的，再按一下还是打开的意图；在字段外按下、焦点移走或按 Escape 都放弃，
-// 之后不会突然在别处弹出来。
-let isOpenHeld = false
-
-function onHeldOutsidePress(event: PointerEvent): void {
-  const field = containerRef.value
-  if (field != null && event.target instanceof Node && !field.contains(event.target))
-    dropHeldOpen()
-}
-
-function dropHeldOpen(): void {
-  isOpenHeld = false
-  document.removeEventListener('pointerdown', onHeldOutsidePress, true)
-}
-
-function holdOpenUntilLoaded(): void {
-  if (isOpenHeld)
-    return
-  isOpenHeld = true
-  document.addEventListener('pointerdown', onHeldOutsidePress, true)
-  void loadRangeCalendar().then((isLoaded) => {
-    if (!isOpenHeld)
-      return
-    dropHeldOpen()
-    // 已经卸载或者变成不可用的字段什么都不打开。
-    if (isLoaded && !locked.value && containerRef.value?.isConnected === true)
-      onOpenChange(true)
-  })
-}
-
-onBeforeUnmount(dropHeldOpen)
+const deferred = useDeferredOpen({
+  field: () => containerRef.value,
+  isLocked: () => locked.value,
+  loader: () => surfaceLoader.value,
+  open: () => onOpenChange(true),
+})
 
 function onFieldFocusOut(event: FocusEvent): void {
   const next = event.relatedTarget
-  if (isOpenHeld && next instanceof Node && !(event.currentTarget as HTMLElement).contains(next))
-    dropHeldOpen()
+  if (deferred.isHeld() && next instanceof Node && !(event.currentTarget as HTMLElement).contains(next))
+    deferred.drop()
 }
 
 function onFieldKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape' && isOpenHeld)
-    dropHeldOpen()
+  if (event.key === 'Escape' && deferred.isHeld())
+    deferred.drop()
   else if ((event.key === 'Enter' || event.key === ' ') && (event.target as Element | null)?.classList.contains('astryx-date-range-trigger'))
     requestOpenBeforeLoad()
 }
 
-// 鼠标或笔移进来、聚焦、按下都是要打开的意图，先开始加载月历，接下来的打开就不用等。
-function preloadCalendar(): void {
-  void loadRangeCalendar()
-}
-
+// 鼠标或笔移进来、聚焦、按下都是要打开的意图，先开始加载这次要打开的表面，接下来的打开就不用等。
 function onFieldPointerEnter(event: PointerEvent): void {
   disabledTooltip.onPointerEnter()
   if (event.pointerType !== 'touch')
-    preloadCalendar()
+    deferred.preload()
 }
 
-// 月历加载好之前弹层不接按钮的按下，由字段自己留着这次打开。
-const isCalendarReady = computed(() => rangeCalendar.value != null)
-
-function requestOpenBeforeLoad(): void {
-  if (!locked.value && !open.value && !isRangeCalendarLoaded())
-    holdOpenUntilLoaded()
+/** 表面还没加载好时留着这次打开；返回表面是否已经加载好。 */
+function requestOpenBeforeLoad(): boolean {
+  if (locked.value || open.value)
+    return false
+  return deferred.holdUntilLoaded()
 }
 
 function onOpenChange(next: boolean): void {
@@ -197,19 +214,16 @@ function onOpenChange(next: boolean): void {
     pending.value = null
 }
 
-function applyPreset(preset: DateRangePreset): void {
-  if (locked.value || presetDisabled(preset))
-    return
-  const range = preset.getRange()
-  if (!isRangeWithinSpan(range, props.minRangeSpan, props.maxRangeSpan))
+function applyPreset(range: DateRange): void {
+  if (locked.value)
     return
   commit(range)
   pending.value = null
   open.value = false
 }
 
-function presetDisabled(preset: DateRangePreset): boolean {
-  return !isRangeWithinSpan(preset.getRange(), props.minRangeSpan, props.maxRangeSpan)
+function isPresetAllowed(range: DateRange): boolean {
+  return isPresetRangeAllowed(range, props)
 }
 
 function clear(event: MouseEvent): void {
@@ -230,7 +244,9 @@ function triggerAttrs(): Record<string, unknown> {
 
 function onTriggerClick(event: MouseEvent): void {
   if (!locked.value) {
-    requestOpenBeforeLoad()
+    // 弹层自己接按钮的按下；底部面板由字段打开。
+    if (requestOpenBeforeLoad() && useSheet.value)
+      onOpenChange(true)
     return
   }
   event.preventDefault()
@@ -246,19 +262,15 @@ function onTriggerClick(event: MouseEvent): void {
     :label-tooltip="labelTooltip" :status="status" :status-variant="statusVariant"
   >
     <template #default="field">
-      <Popover
-        :is-open="open" :is-enabled="!locked && isCalendarReady" placement="below" alignment="start"
-        :padding="0" width="min(40rem, calc(100vw - 16px))" :has-close-button="false" :is-modal="false"
-        role="dialog" :label="messages.dateRangeInput.dialogLabel" @open-change="onOpenChange"
-      >
+      <component :is="useSheet ? PassThrough : Popover" v-bind="popoverBindings">
         <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -- 字段外框只监听里面按钮的意图（移入、按下、聚焦、Escape），预加载月历；操作都在按钮上。 -->
         <div
           ref="containerRef"
           class="astryx-date-range-input astryx-bordered-control" :class="parts.controlClass()" :style="parts.controlStyle()" :data-size="size"
           :data-status="status?.type" :data-disabled="locked || undefined"
           @pointerenter="onFieldPointerEnter"
-          @pointerdown="preloadCalendar"
-          @focusin="preloadCalendar"
+          @pointerdown="deferred.preload"
+          @focusin="deferred.preload"
           @focusout="onFieldFocusOut"
           @keydown="onFieldKeydown"
           @pointerleave="disabledTooltip.onPointerLeave"
@@ -271,6 +283,8 @@ function onTriggerClick(event: MouseEvent): void {
             :aria-invalid="status?.type === 'error' || undefined"
             :aria-busy="busy || undefined" :aria-required="ariaRequired"
             :aria-disabled="locked || undefined"
+            :aria-haspopup="useSheet ? 'dialog' : undefined"
+            :aria-expanded="useSheet ? open : undefined"
             @click="onTriggerClick" @focus="disabledTooltip.onFocus" @blur="disabledTooltip.onBlur"
           >
             <Icon class="astryx-date-range-icon" icon="calendar" size="sm" />
@@ -285,14 +299,10 @@ function onTriggerClick(event: MouseEvent): void {
         <template #content>
           <div ref="panelEl" class="astryx-date-range-popover">
             <div class="astryx-date-range-panel">
-              <div v-if="presets?.length" class="astryx-date-range-presets">
-                <button
-                  v-for="preset in presets" :key="preset.label" type="button" class="astryx-date-range-preset"
-                  :aria-disabled="presetDisabled(preset) || undefined" @click="applyPreset(preset)"
-                >
-                  {{ preset.label }}
-                </button>
-              </div>
+              <DateRangePresets
+                v-if="presets?.length" :presets="presets" :current="model" :is-disabled="locked"
+                :is-range-allowed="isPresetAllowed" @select="applyPreset"
+              />
               <component
                 :is="rangeCalendar"
                 v-if="open && rangeCalendar"
@@ -304,7 +314,17 @@ function onTriggerClick(event: MouseEvent): void {
             </div>
           </div>
         </template>
-      </Popover>
+      </component>
+      <component
+        :is="rangeSheet"
+        v-if="useSheet && rangeSheet && isSheetMounted"
+        v-model:is-open="open"
+        :label="label" :value="model" :is-commit-blocked="locked" :is-disabled="locked"
+        :calendar="calendar" :min="min" :max="max" :date-constraints="dateConstraints"
+        :min-range-span="minRangeSpan" :max-range-span="maxRangeSpan" :week-starts-on="weekStartsOn"
+        :presets="presets" :final-focus="triggerEl"
+        @apply="onSheetApply"
+      />
     </template>
   </Field>
   <VisuallyHidden v-if="showsDisabledMessage" :id="disabledMessageId">

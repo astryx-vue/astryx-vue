@@ -212,7 +212,146 @@
     box-shadow: inset 0 0 0 1px light-dark(#000000, #ffffff);
   }
 
-  .astryx-date-range-calendar .astryx-calendar-day {
+  .astryx-date-range-calendar .astryx-calendar-day,
+  .astryx-date-range-sheet .astryx-calendar-day {
     z-index: 2;
+  }
+
+  /* 底部面板里预设是标题下面的一行小块，横着滚，不换行。 */
+  .astryx-date-range-presets[data-layout='row'] {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: var(--astryx-spacing-2, 8px);
+    min-width: 0;
+    padding: 0 0 var(--astryx-spacing-3, 12px);
+    border: 0;
+  }
+
+  .astryx-date-range-presets[data-layout='row'] .astryx-date-range-preset {
+    flex-shrink: 0;
+    padding: var(--astryx-spacing-1, 4px) var(--astryx-spacing-3, 12px);
+    border: var(--astryx-border-width, 1px) solid var(--astryx-color-border, #ebebeb);
+    white-space: nowrap;
+  }
+
+  .astryx-date-range-preset[aria-current='true'] {
+    background: var(--astryx-color-accent-muted, light-dark(#f1f1f1, #262626));
+    color: var(--astryx-color-text-accent, var(--astryx-color-text-primary, #171717));
+  }
+
+  /*
+   * 粗指针下的底部面板。头部（标题、预设、紧凑屏幕上的星期行）和底部的「应用」粘在面板滚动区的两头，
+   * 层级高过日子按钮（2），月份从它们下面滚过；隔离出自己的层叠上下文，面板的抓手条仍画在它们上面。
+   */
+  .astryx-date-range-sheet {
+    display: flex;
+    flex-direction: column;
+    padding-inline: var(--astryx-spacing-4, 16px);
+    isolation: isolate;
+  }
+
+  /* 头部升进面板在抓手条下面留的那一条，静止和粘住时都用自己的内边距让开抓手条。 */
+  .astryx-date-range-sheet-header {
+    position: sticky;
+    z-index: 3;
+    inset-block-start: 0;
+    margin-block-start: calc(-1 * var(--astryx-spacing-6, 24px));
+    padding-block-start: var(--astryx-spacing-6, 24px);
+    background: var(--astryx-bottom-sheet-background, var(--astryx-color-background-surface, #fff));
+  }
+
+  .astryx-date-range-sheet-title {
+    margin: 0;
+    padding-block-end: var(--astryx-spacing-3, 12px);
+    color: var(--astryx-color-text-primary, #171717);
+    font-size: var(--astryx-text-large-size, 1.125rem);
+    line-height: var(--astryx-text-large-leading, 1.5556);
+    font-weight: var(--astryx-font-weight-semibold, 600);
+  }
+
+  /* 预设那一行一直伸到面板两边，在内容内边距下面滚过去；静止时第一个预设和标题对齐。 */
+  .astryx-date-range-sheet-presets {
+    display: flex;
+    margin-inline: calc(-1 * var(--astryx-spacing-4, 16px));
+    padding-inline: var(--astryx-spacing-4, 16px);
+    scroll-padding-inline: var(--astryx-spacing-4, 16px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .astryx-date-range-sheet-presets::-webkit-scrollbar {
+    display: none;
+  }
+
+  .astryx-date-range-sheet-weekdays {
+    padding-block-end: var(--astryx-spacing-1, 4px);
+    border-block-end: var(--astryx-border-width, 1px) solid var(--astryx-color-border, #ebebeb);
+  }
+
+  .astryx-date-range-sheet-month-title {
+    padding-block: var(--astryx-spacing-4, 16px) var(--astryx-spacing-2, 8px);
+    color: var(--astryx-color-text-primary, #171717);
+    font-weight: var(--astryx-font-weight-semibold, 600);
+  }
+
+  /* 竖排的月份按算好的位置摆着，没挂的月份也占着它的高度。 */
+  .astryx-date-range-sheet-list {
+    position: relative;
+  }
+
+  .astryx-date-range-sheet-list > .astryx-date-range-sheet-month {
+    position: absolute;
+    inset-inline: 0;
+  }
+
+  /* 紧凑屏幕上整列共用头部那一行星期，每个月格子里的星期表头只留给读屏。 */
+  .astryx-date-range-sheet[data-compact] .astryx-date-touch-grid > .astryx-calendar-weekdays {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* 并排时两个月一屏，后面的月份横着滚进来，停在某个月的开头。 */
+  .astryx-date-range-sheet-columns {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .astryx-date-range-sheet-columns::-webkit-scrollbar {
+    display: none;
+  }
+
+  .astryx-date-range-sheet-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 24px) / 2);
+    align-items: start;
+  }
+
+  .astryx-date-range-sheet-track > .astryx-date-range-sheet-month {
+    grid-row: 1;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .astryx-date-range-sheet-columns .astryx-date-range-sheet-month-title {
+    padding-block-start: 0;
+    text-align: center;
+  }
+
+  /* 「应用」粘在面板底部，月份在它上面滚。 */
+  .astryx-date-range-sheet-footer {
+    position: sticky;
+    z-index: 3;
+    inset-block-end: 0;
+    padding-block: var(--astryx-spacing-3, 12px);
+    background: var(--astryx-bottom-sheet-background, var(--astryx-color-background-surface, #fff));
   }
 }

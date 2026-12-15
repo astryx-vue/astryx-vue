@@ -27978,11 +27978,15 @@
         "zh": "`DateRangeInput` 选择开始日期和结束日期。值是 `{ start, end }`，两端都是 ISO 日期；没有选择时是 `null`。"
       },
       "usage": {
-        "en": "`DateRangeInput` selects a start date and an end date. The value is `{ start, end }` with ISO dates, or `null`.\n\n```vue\n<script setup lang=\"ts\">\nimport type { DateRange } from '@astryx-vue/core/DateRangeInput'\nimport { DateRangeInput } from '@astryx-vue/core/DateRangeInput'\nimport { shallowRef } from 'vue'\n\nconst range = shallowRef<DateRange | null>(null)\n</script>\n\n<template>\n  <DateRangeInput v-model=\"range\" label=\"Date range\" />\n</template>\n```\n\nThe popover shows two months under one header. The first click sets the start. The second click commits the range when the span is allowed. Clicking the start again commits a single day when the shortest span is one day, and cancels the selection otherwise. The closed field omits the year when both ends are in the current year; on the server and while hydrating the year is always written, so a server in another time zone cannot cause a mismatch. Presets stay beside the calendars. When the presets and one month no longer fit side by side, the presets stack above the calendar and the popover scrolls inside the layer. When the two months no longer fit side by side, they wrap onto separate rows. A constraint can still turn individual days off. While a change is saving, the field cannot be edited.",
-        "zh": "`DateRangeInput` 选择开始日期和结束日期。值是 `{ start, end }`，两端都是 ISO 日期；没有选择时是 `null`。\n\n```vue\n<script setup lang=\"ts\">\nimport type { DateRange } from '@astryx-vue/core/DateRangeInput'\nimport { DateRangeInput } from '@astryx-vue/core/DateRangeInput'\nimport { shallowRef } from 'vue'\n\nconst range = shallowRef<DateRange | null>(null)\n</script>\n\n<template>\n  <DateRangeInput v-model=\"range\" label=\"日期区间\" />\n</template>\n```\n\n弹出层默认把两个月放在同一条标题下面。第一次点击记下起点，第二次点击在跨度合法时提交区间。再次点击起点时，最短天数是 1 就提交单日，否则取消这次选择。两端都在今年时，收起后的文字不写年份。服务端渲染和水合那一趟不读时钟，年份一律写出来，服务端在别的时区也不会水合不一致。预设按钮在日历旁边；预设和一个月的日历并排放不下时，预设叠到日历上面，弹层在层的高度内自己滚动。两个月并排放不下时，月份会自动换成上下两行。约束函数可以再排除具体的日子。正在保存时字段不能改，保存会在区间写进去之后进行。"
+        "en": "`DateRangeInput` selects a start date and an end date. The value is `{ start, end }` with ISO dates, or `null`.\n\n```vue\n<script setup lang=\"ts\">\nimport type { DateRange } from '@astryx-vue/core/DateRangeInput'\nimport { DateRangeInput } from '@astryx-vue/core/DateRangeInput'\nimport { shallowRef } from 'vue'\n\nconst range = shallowRef<DateRange | null>(null)\n</script>\n\n<template>\n  <DateRangeInput v-model=\"range\" label=\"Date range\" />\n</template>\n```\n\nThe popover shows two months under one header. The first click sets the start. The second click commits the range when the span is allowed. Clicking the start again commits a single day when the shortest span is one day, and cancels the selection otherwise. The closed field omits the year when both ends are in the current year; on the server and while hydrating the year is always written, so a server in another time zone cannot cause a mismatch. Presets stay beside the calendars. When the presets and one month no longer fit side by side, the presets stack above the calendar and the popover scrolls inside the layer. When the two months no longer fit side by side, they wrap onto separate rows. A constraint can still turn individual days off. While a change is saving, the field cannot be edited.\n\nOn a phone or a tablet (a coarse primary pointer, whatever the screen width), the field opens a bottom sheet titled with its label instead. On a compact screen the months scroll vertically under one weekday row; on a wider screen two months sit side by side and later months slide in sideways. The first tap marks a start and the second ends the range; a second tap before the start swaps the two. Apply at the bottom writes the range to the field and closes the sheet. Closing the sheet without Apply (a swipe down, a scrim tap, Escape) keeps the field's value, and the next opening starts from it. With a start marked, Escape drops only the start and keeps the sheet open. Presets show as one row of chips under the title that scrolls sideways; a chip only fills the sheet's range, and Apply still saves it. `presentation=\"popover\"` keeps the popover on every device; `presentation=\"bottom-sheet\"` shows the sheet on every device.",
+        "zh": "`DateRangeInput` 选择开始日期和结束日期。值是 `{ start, end }`，两端都是 ISO 日期；没有选择时是 `null`。\n\n```vue\n<script setup lang=\"ts\">\nimport type { DateRange } from '@astryx-vue/core/DateRangeInput'\nimport { DateRangeInput } from '@astryx-vue/core/DateRangeInput'\nimport { shallowRef } from 'vue'\n\nconst range = shallowRef<DateRange | null>(null)\n</script>\n\n<template>\n  <DateRangeInput v-model=\"range\" label=\"日期区间\" />\n</template>\n```\n\n弹出层默认把两个月放在同一条标题下面。第一次点击记下起点，第二次点击在跨度合法时提交区间。再次点击起点时，最短天数是 1 就提交单日，否则取消这次选择。两端都在今年时，收起后的文字不写年份。服务端渲染和水合那一趟不读时钟，年份一律写出来，服务端在别的时区也不会水合不一致。预设按钮在日历旁边；预设和一个月的日历并排放不下时，预设叠到日历上面，弹层在层的高度内自己滚动。两个月并排放不下时，月份会自动换成上下两行。约束函数可以再排除具体的日子。正在保存时字段不能改，保存会在区间写进去之后进行。\n\n在手机和平板上（主指针是手指，不看屏幕宽度），字段打开的是底部面板，标题是字段的标签。紧凑屏幕上月份在同一行星期下面竖着滚动；屏幕宽一些时两个月并排，后面的月份横着滑进来。第一次点一天标起点，第二次点结束这段区间，第二次点在起点之前时两端自动对调。按底部的「应用」才把区间写回字段并收起面板；不按「应用」关掉面板（下滑、点遮罩、Escape），字段保持原来的值，下次打开从原值开始。标着起点时按 Escape 只放掉起点，面板留着。预设在标题下面排成一行横着滚，点一个只把它的区间填进面板，同样要按「应用」。`presentation=\"popover\"` 让任何设备都用弹层，`presentation=\"bottom-sheet\"` 让任何设备都用底部面板。"
       },
       "practices": {
         "en": [
+          {
+            "guidance": "Do",
+            "text": "Do"
+          },
           {
             "guidance": "Do",
             "text": "Do"
@@ -28004,6 +28008,10 @@
           {
             "guidance": "推荐",
             "text": "单日或过长区间不合法时，设置 `minRangeSpan` 和 `maxRangeSpan`。天数包含两端。"
+          },
+          {
+            "guidance": "推荐",
+            "text": "保留默认的 `adaptive-bottom-sheet`，让触屏用户在底部面板里选。只有弹层必须在所有设备上出现时才写 `presentation=\"popover\"`。"
           },
           {
             "guidance": "避免",
@@ -28032,7 +28040,7 @@
                 "name": "`presets`",
                 "type": "`{ label, getRange }[]`",
                 "default": "—",
-                "description": "Shortcut buttons. `getRange` returns a range."
+                "description": "Shortcut buttons. `getRange` returns a range. A preset with an end outside `min`, `max`, or the date constraints, or with a span out of bounds, is disabled. In the bottom sheet they form one sideways-scrolling row under the title; a chip only fills the sheet's range, and Apply writes it."
               },
               {
                 "name": "`monthCount`",
@@ -28044,7 +28052,13 @@
                 "name": "`numberOfMonths`",
                 "type": "`1 | 2`",
                 "default": "—",
-                "description": "Months side by side. This wins over monthCount."
+                "description": "Months side by side in the popover. This wins over monthCount. The bottom sheet lays out its own months."
+              },
+              {
+                "name": "`presentation`",
+                "type": "`'popover' | 'bottom-sheet' | 'adaptive-bottom-sheet'`",
+                "default": "`'adaptive-bottom-sheet'`",
+                "description": "The surface that collects the range. `adaptive-bottom-sheet` opens a bottom sheet under a coarse primary pointer (a phone or a tablet, at any width) and the popover otherwise; `popover` keeps the popover on every device; `bottom-sheet` shows the sheet on every device. In the sheet two taps pick the range, Apply writes it to the field and closes the sheet, and closing without Apply keeps the value."
               },
               {
                 "name": "`dateConstraints`",
@@ -28201,7 +28215,7 @@
                 "name": "`presets`",
                 "type": "`{ label, getRange }[]`",
                 "default": "—",
-                "description": "快捷按钮。`getRange` 返回区间。"
+                "description": "快捷按钮。`getRange` 返回区间。两端超出 `min`、`max` 或日期约束，或跨度不合法的预设不可选。底部面板里排成标题下面横着滚的一行，点了只填进面板，按「应用」才写回。"
               },
               {
                 "name": "`monthCount`",
@@ -28213,7 +28227,13 @@
                 "name": "`numberOfMonths`",
                 "type": "`1 | 2`",
                 "default": "—",
-                "description": "并排月份数。传了这项时优先于 monthCount。"
+                "description": "弹出层并排的月份数。传了这项时优先于 monthCount。底部面板自己排月份。"
+              },
+              {
+                "name": "`presentation`",
+                "type": "`'popover' | 'bottom-sheet' | 'adaptive-bottom-sheet'`",
+                "default": "`'adaptive-bottom-sheet'`",
+                "description": "用什么来选区间。`adaptive-bottom-sheet` 在主指针是手指时（手机、平板，不看宽度）打开底部面板，否则用弹出层；`popover` 任何设备都用弹出层；`bottom-sheet` 任何设备都用底部面板。底部面板里点两次选出区间，按「应用」才写回字段并收起，不按「应用」关掉就保持原值。"
               },
               {
                 "name": "`dateConstraints`",
@@ -28385,6 +28405,17 @@
             "zh": "最近 7、14、30、90 天的预设，也可以自己选区间。"
           },
           "code": "<script setup lang=\"ts\">\nimport type { DateRange } from '@astryx-vue/core/DateRangeInput'\nimport { DateRangeInput } from '@astryx-vue/core/DateRangeInput'\nimport { VStack } from '@astryx-vue/core/Stack'\nimport { Text } from '@astryx-vue/core/Text'\nimport { shallowRef } from 'vue'\n\nfunction isoDaysAgo(days: number): string {\n  const date = new Date()\n  date.setDate(date.getDate() - days)\n  const month = String(date.getMonth() + 1).padStart(2, '0')\n  const day = String(date.getDate()).padStart(2, '0')\n  return `${date.getFullYear()}-${month}-${day}`\n}\n\nconst range = shallowRef<DateRange | null>(null)\nconst presets = [\n  { label: 'Last 7 days', getRange: () => ({ start: isoDaysAgo(7), end: isoDaysAgo(0) }) },\n  { label: 'Last 14 days', getRange: () => ({ start: isoDaysAgo(14), end: isoDaysAgo(0) }) },\n  { label: 'Last 30 days', getRange: () => ({ start: isoDaysAgo(30), end: isoDaysAgo(0) }) },\n  { label: 'Last 90 days', getRange: () => ({ start: isoDaysAgo(90), end: isoDaysAgo(0) }) },\n]\n</script>\n\n<template>\n  <VStack :gap=\"4\" style=\"width: 240px; max-width: 100%\">\n    <Text type=\"supporting\" color=\"secondary\">\n      {{ range ? `${range.start} → ${range.end}` : 'No range selected' }}\n    </Text>\n    <DateRangeInput\n      v-model=\"range\"\n      label=\"Report period\"\n      description=\"Use a preset or pick a custom range\"\n      :presets=\"presets\"\n    />\n  </VStack>\n</template>"
+        },
+        {
+          "title": {
+            "en": "Bottom sheet",
+            "zh": "底部面板"
+          },
+          "description": {
+            "en": "The bottom sheet on every device: scrolling months, presets under the title, and Apply to save.",
+            "zh": "在任何设备上都打开底部面板：月份滚动，预设在标题下面，按「应用」才写回。"
+          },
+          "code": "<script setup lang=\"ts\">\nimport type { DateRange } from '@astryx-vue/core/DateRangeInput'\nimport { DateRangeInput } from '@astryx-vue/core/DateRangeInput'\nimport { shallowRef } from 'vue'\n\nconst range = shallowRef<DateRange | null>({ start: '2026-03-02', end: '2026-03-09' })\nconst presets = [\n  { label: 'First week', getRange: () => ({ start: '2026-03-02', end: '2026-03-08' }) },\n  { label: 'Second week', getRange: () => ({ start: '2026-03-09', end: '2026-03-15' }) },\n  { label: 'Whole month', getRange: () => ({ start: '2026-03-01', end: '2026-03-31' }) },\n]\n</script>\n\n<template>\n  <div style=\"width: 240px; max-width: 100%\">\n    <DateRangeInput\n      v-model=\"range\"\n      label=\"Stay\"\n      description=\"Opens a sheet of scrolling months. Apply saves the range.\"\n      presentation=\"bottom-sheet\"\n      :presets=\"presets\"\n    />\n  </div>\n</template>"
         }
       ],
       "anatomy": {
@@ -28410,8 +28441,12 @@
             "description": "A dual-month calendar grid with range selection and hover preview."
           },
           {
+            "name": "Touch sheet frame",
+            "description": "Under a coarse pointer, a bottom sheet titled with the label takes the popover's place: scrolling months, the preset chips, and a pinned Apply button. It takes BottomSheet's theming."
+          },
+          {
             "name": "Preset sidebar",
-            "description": "A list of preset range options beside the calendar."
+            "description": "A list of preset range options beside the calendar. In the bottom sheet, one row of chips under the title that scrolls sideways."
           },
           {
             "name": "Preset button",
@@ -28448,8 +28483,12 @@
             "description": "双月历网格，支持范围选择和悬停预览。"
           },
           {
+            "name": "触屏底部面板",
+            "description": "粗指针下代替浮层的底部面板，标题是字段标签：滚动的月份、预设小块和固定在底部的「应用」按钮。主题挂点沿用 BottomSheet。"
+          },
+          {
             "name": "预设侧栏",
-            "description": "日历旁边的预设范围列表。"
+            "description": "日历旁边的预设范围列表。底部面板里是标题下面横着滚的一行小块。"
           },
           {
             "name": "预设按钮",

@@ -11,9 +11,10 @@ footer: false
 <table><thead><tr><th>名称</th><th>类型</th><th>默认值</th><th>说明</th></tr></thead><tbody>
 <tr><td><code>v-model</code></td><td><code>DateRange | null</code></td><td><code>null</code></td><td><code>{ start, end }</code>，ISO 日期字符串。传 <code>Date</code> 对象会在开发期抛出点明属性的错误。</td></tr>
 <tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>必填。无障碍名称。</td></tr>
-<tr><td><code>presets</code></td><td><code>{ label, getRange }[]</code></td><td>—</td><td>快捷按钮。<code>getRange</code> 返回区间。</td></tr>
+<tr><td><code>presets</code></td><td><code>{ label, getRange }[]</code></td><td>—</td><td>快捷按钮。<code>getRange</code> 返回区间。两端超出 <code>min</code>、<code>max</code> 或日期约束，或跨度不合法的预设不可选。底部面板里排成标题下面横着滚的一行，点了只填进面板，按「应用」才写回。</td></tr>
 <tr><td><code>monthCount</code></td><td><code>number</code></td><td><code>2</code></td><td>弹出层显示几个月。</td></tr>
-<tr><td><code>numberOfMonths</code></td><td><code>1 | 2</code></td><td>—</td><td>并排月份数。传了这项时优先于 monthCount。</td></tr>
+<tr><td><code>numberOfMonths</code></td><td><code>1 | 2</code></td><td>—</td><td>弹出层并排的月份数。传了这项时优先于 monthCount。底部面板自己排月份。</td></tr>
+<tr><td><code>presentation</code></td><td><code>'popover' | 'bottom-sheet' | 'adaptive-bottom-sheet'</code></td><td><code>'adaptive-bottom-sheet'</code></td><td>用什么来选区间。<code>adaptive-bottom-sheet</code> 在主指针是手指时（手机、平板，不看宽度）打开底部面板，否则用弹出层；<code>popover</code> 任何设备都用弹出层；<code>bottom-sheet</code> 任何设备都用底部面板。底部面板里点两次选出区间，按「应用」才写回字段并收起，不按「应用」关掉就保持原值。</td></tr>
 <tr><td><code>dateConstraints</code></td><td><code>Array&lt;(date: Date) =&gt; boolean&gt;</code></td><td>—</td><td>任一函数返回 false 时该日期不可选。</td></tr>
 <tr><td><code>min</code> / <code>max</code></td><td><code>string</code></td><td>—</td><td>区间外的日期不可选。</td></tr>
 <tr><td><code>minRangeSpan</code></td><td><code>number</code></td><td><code>1</code></td><td>最短天数，包含两端。</td></tr>
