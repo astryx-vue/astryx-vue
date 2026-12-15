@@ -163,7 +163,13 @@ describe('table', () => {
 
   it('tells rowPatch each row\'s key and whether the rows are a flat dataset', () => {
     const seen: TableRowContext[] = []
-    const record: TablePlugin<Person> = { rowModel: 'flat', rowPatch: (_row, _index, _count, context) => (seen.push(context), null) }
+    const record: TablePlugin = {
+      rowModel: 'flat',
+      rowPatch: (_row, _index, _count, context) => {
+        seen.push(context)
+        return null
+      },
+    }
     mount(Table, { props: { columns, data: people, idKey: 'id', plugins: { record } } })
     expect(seen).toEqual([
       { key: '1', kind: 'product' },
@@ -172,7 +178,7 @@ describe('table', () => {
     ])
 
     seen.length = 0
-    const grouped: TablePlugin<Person> = { rowModel: 'grouped' }
+    const grouped: TablePlugin = { rowModel: 'grouped' }
     mount(Table, { props: { columns, data: people.map(({ id: _id, ...person }) => person) as Person[], plugins: { grouped, record } } })
     expect(seen).toEqual([
       { key: '0', kind: 'unknown' },

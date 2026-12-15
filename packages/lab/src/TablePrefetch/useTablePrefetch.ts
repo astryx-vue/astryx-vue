@@ -56,7 +56,7 @@ function isHoverPointer(pointerType: string): boolean {
 export function useTablePrefetch<T extends Record<string, unknown>>(
   options: MaybeRefOrGetter<UseTablePrefetchOptions<T>>,
 ): TablePlugin<T> {
-  const current = () => {
+  const current = (): Required<UseTablePrefetchOptions<T>> => {
     const value = toValue(options)
     return {
       onPrefetch: value.onPrefetch,
@@ -73,7 +73,7 @@ export function useTablePrefetch<T extends Record<string, unknown>>(
   // 每个指针各记一次按住的触摸，第二根手指不打断第一根的轻点。
   const taps = new Map<number, string>()
 
-  const isReported = (target: PrefetchTarget<T>) => reported.get(target.item)?.has(target.unit) === true
+  const isReported = (target: PrefetchTarget<T>): boolean => reported.get(target.item)?.has(target.unit) === true
 
   function cancel(kind: WaitKind): void {
     const wait = waits[kind]
@@ -96,7 +96,7 @@ export function useTablePrefetch<T extends Record<string, unknown>>(
     const units = reported.get(target.item) ?? new Set<string>()
     units.add(target.unit)
     reported.set(target.item, units)
-    const release = () => {
+    const release = (): void => {
       units.delete(target.unit)
     }
     try {
