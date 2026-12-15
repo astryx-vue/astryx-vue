@@ -23,7 +23,7 @@ defineProps<{
     <Icon v-else-if="glyph === 'check' && status === 'success'" icon="success" size="sm" :color="isDisabled ? 'disabled' : 'success'" />
     <svg v-else-if="glyph === 'check'" viewBox="0 0 16 16">
       <circle cx="8" cy="8" r="8" fill="currentColor" />
-      <path d="M4.4 8.2 6.7 10.5 11.7 5.5" fill="none" stroke="var(--astryx-color-background-surface, #fff)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" />
+      <path class="astryx-step-check-mark" d="M4.4 8.2 6.7 10.5 11.7 5.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" />
     </svg>
     <svg v-else-if="glyph === 'ring'" viewBox="0 0 16 16">
       <circle cx="8" cy="8" r="5.25" fill="none" stroke="currentColor" stroke-width="1.5" />
