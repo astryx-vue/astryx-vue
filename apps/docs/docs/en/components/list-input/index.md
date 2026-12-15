@@ -58,6 +58,8 @@ const columns: ListInputColumn<Guest>[] = [{
 
 ListInput follows your `v-model`. An add or a removal is announced, and focus moves to the new record's first field or to the next Remove button, only once the value you pass back applies it. A change you refuse or hold back is not announced, and if the person moves focus elsewhere in the page in the meantime, it stays there.
 
+When Add is clicked with a mouse, the new record lands above the button, so ListInput scrolls the containers around it (the nearest first, then outward, then the page) to keep Add under the pointer, and repeated clicks keep adding. When a scroll container hides the new record's first field, it scrolls that field into view instead. Pressing Add from the keyboard skips this, and focus moves to the new field as usual.
+
 Pass the handle from `useAnimatedLayout({ containerRef })` as `animatedLayout` to animate adds and removals on the same layout motion as `List`: a new record enters, a removed record collapses in place, and the records and the content after them glide. Without a handle the list changes at once. Motion never delays `change`, focus, or the announcement.
 
 Pass `reorderable` (from `useReorderable` or `createReorderable`) to give each record a reorder handle. A move goes to its `onReorder({ key, to })` alone, not to `v-model` or `change`; you update the array.

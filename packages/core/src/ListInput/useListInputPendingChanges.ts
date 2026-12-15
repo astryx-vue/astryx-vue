@@ -2,10 +2,9 @@
  * @file useListInputPendingChanges.ts
  * @input ListInput 的值、记录的键、读屏播报 `announce`，以及改动落地后该聚焦的元素
  * @output `useListInputPendingChanges`：ListInput 向使用方要的添加和删除。`requestChange` 记下一次请求；
- *   使用方传回的值应用了它时才播报，并为最新应用的那次移动焦点
+ *   值渲染进 DOM 后由 `applyChanges` 找出使用方传回的值应用了的请求，这时才播报，并为最新应用的那次移动焦点
  * @position ListInput 内部。ListInput 是受控的，它要的改动只有使用方提交值之后才算数
  */
-import { watch } from 'vue'
 import { isFocusDetached } from '../composables/internal/focusReturn.js'
 
 /** 改动落地后焦点去哪：新记录的第一个字段、某条记录的删除按钮，或「添加」。 */
@@ -21,12 +20,11 @@ export interface PendingChange {
   announcement: (keys: string[]) => string
   /** 请求那一刻的焦点。落地时焦点已被用户移到文档别处，就不抢。 */
   focusedBefore: Element | null
-  focus: PendingFocus
+  /** 「添加」的滚动锚定已经把焦点移到新记录时为 null。 */
+  focus: PendingFocus | null
 }
 
 export interface UseListInputPendingChangesOptions {
-  /** 当前值里每条记录的键，按顺序。 */
-  keys: () => string[]
   announce: (message: string) => void
   /** 列表所在的文档。 */
   ownerDocument: () => Document
@@ -37,6 +35,10 @@ export interface UseListInputPendingChangesOptions {
 export interface ListInputPendingChanges {
   /** 记下一次请求。同一条记录只留最新的那次。 */
   requestChange: (itemKey: string, change: PendingChange) => void
+  /** 这条记录还没落地的请求；没有时为 undefined。 */
+  pendingChange: (itemKey: string) => PendingChange | undefined
+  /** 值渲染进 DOM 之后调用：找出这次值应用了的请求，逐个播报，并为最新的那次移焦点。 */
+  applyChanges: (keys: string[]) => void
 }
 
 /**
@@ -53,8 +55,8 @@ export function useListInputPendingChanges(options: UseListInputPendingChangesOp
     pendingChanges.set(itemKey, change)
   }
 
-  // 等值渲染进 DOM 之后再看：新记录的字段、下一条的删除按钮这时才在。
-  watch(options.keys, (keys) => {
+  // 值渲染进 DOM 之后才调：新记录的字段、下一条的删除按钮这时才在。
+  function applyChanges(keys: string[]): void {
     if (pendingChanges.size === 0)
       return
     let latestApplied: PendingChange | null = null
@@ -65,14 +67,15 @@ export function useListInputPendingChanges(options: UseListInputPendingChangesOp
         latestApplied = change
       }
     }
-    if (latestApplied == null)
+    const focus = latestApplied?.focus
+    if (latestApplied == null || focus == null)
       return
     const doc = options.ownerDocument()
     // 用户自己把焦点移到列表所在文档别处的，留在那里。
     if (doc.activeElement !== latestApplied.focusedBefore && !isFocusDetached(doc))
       return
-    options.resolveFocus(latestApplied.focus, keys)?.focus()
-  }, { flush: 'post' })
+    options.resolveFocus(focus, keys)?.focus()
+  }
 
-  return { requestChange }
+  return { requestChange, pendingChange: itemKey => pendingChanges.get(itemKey), applyChanges }
 }

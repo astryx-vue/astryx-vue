@@ -412,10 +412,6 @@ describe('listInput', () => {
     expect(warn.mock.calls.flat().join(' ')).toContain('ListInput: getItemKey returned duplicate key')
   })
 
-  it.todo('keeps Add under the pointer in the nearest newly scrollable container 「添加」的指针滚动锚定还没有移植')
-  it.todo('anchors from pointer down before blur-driven validation changes layout 同上，属于滚动锚定的分支')
-  it.todo('checks every clipping ancestor before preserving focused-field visibility 同上')
-
   it('renders on the server', async () => {
     const app = createSSRApp({
       render: () => h(ListComponent, {

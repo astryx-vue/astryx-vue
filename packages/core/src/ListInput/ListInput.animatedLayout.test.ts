@@ -87,7 +87,7 @@ async function flush(): Promise<void> {
 
 async function click(name: string): Promise<void> {
   const button = [...document.querySelectorAll<HTMLButtonElement>('button')]
-    .find(element => (element.getAttribute('aria-label') ?? element.textContent?.trim()) === name)!
+    .find(element => element.closest('[aria-hidden="true"]') == null && (element.getAttribute('aria-label') ?? element.textContent?.trim()) === name)!
   button.focus()
   button.click()
   await flush()
@@ -147,6 +147,31 @@ describe('listInput with an animatedLayout handle', () => {
 
     endExit?.()
     expect(document.contains(leaving)).toBe(false)
+  })
+
+  it('shows the empty state at once when the last record goes, with the leaving records after it until their exits end', async () => {
+    const exits: (() => void)[] = []
+    vi.mocked(layout.holdLayoutExit).mockImplementation((_handle, _element, done) => {
+      exits.push(done)
+      return true
+    })
+    mountList(handle)
+    await click('Remove guest 1')
+    await click('Remove guest 1')
+
+    const rows = [...document.querySelector('ol')!.children] as HTMLElement[]
+    expect(rows.map(row => row.className)).toEqual([
+      'astryx-list-input__empty-item',
+      'astryx-list-input__item',
+      'astryx-list-input__item',
+    ])
+    expect(rows.slice(1).map(row => row.querySelector('input')?.value)).toEqual(['Ada', 'Grace'])
+    expect(rows.slice(1).every(row => row.getAttribute('aria-hidden') === 'true')).toBe(true)
+    expect(document.activeElement?.textContent?.trim()).toBe('Add guest')
+
+    for (const done of exits)
+      done()
+    expect([...document.querySelector('ol')!.children].map(row => row.className)).toEqual(['astryx-list-input__empty-item'])
   })
 
   it('reports nothing while a field is edited', async () => {
