@@ -160,6 +160,21 @@ describe('dropdownMenu', () => {
     expect(document.activeElement).toBe(enabledRows().at(-1))
   })
 
+  it('opens on ArrowUp with the last enabled row when the last row is disabled', async () => {
+    const { trigger } = renderMenu({
+      items: [
+        { label: 'Edit project', onClick: vi.fn() },
+        { label: 'Duplicate project', onClick: vi.fn() },
+        { label: 'Archive project', isDisabled: true, onClick: vi.fn() },
+      ],
+    })
+
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowUp' }))
+    await flushPromises()
+
+    expect(document.activeElement?.textContent?.trim()).toBe('Duplicate project')
+  })
+
   it('opens on Enter without the activation click toggling it straight back', async () => {
     const { trigger, surface } = renderMenu()
 
