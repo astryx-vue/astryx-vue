@@ -1,3 +1,4 @@
+import { SYNC_TOKENIZE_THRESHOLD } from '@astryx-vue/core'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
@@ -137,5 +138,40 @@ describe('codeEditor', () => {
     await editor.trigger('compositionend')
     expect(wrapper.emitted('change')?.at(-1)).toEqual(['你'])
     wrapper.unmount()
+  })
+
+  describe('custom tokenizer', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    // jsdom 没有 CSS Custom Highlight API，不补上的话编辑器直接跳过高亮。
+    function stubHighlightAPI(): void {
+      vi.stubGlobal('CSS', { highlights: new Map() })
+      vi.stubGlobal('Highlight', class extends Set<Range> {})
+    }
+
+    async function mountWithTokenizer(value: string) {
+      stubHighlightAPI()
+      const tokenizer = vi.fn(() => [])
+      const { wrapper } = mountEditor(value, { tokenizer })
+      await nextTick()
+      await nextTick()
+      return { wrapper, tokenizer }
+    }
+
+    it('tokenizes a short value with the custom tokenizer', async () => {
+      const value = 'const a = 1;'
+      const { wrapper, tokenizer } = await mountWithTokenizer(value)
+      expect(tokenizer).toHaveBeenCalledWith(value, 'typescript')
+      wrapper.unmount()
+    })
+
+    it('tokenizes a value past the async threshold with the custom tokenizer', async () => {
+      const value = 'x'.repeat(SYNC_TOKENIZE_THRESHOLD + 500)
+      const { wrapper, tokenizer } = await mountWithTokenizer(value)
+      await vi.waitFor(() => expect(tokenizer).toHaveBeenCalledWith(value, 'typescript'))
+      wrapper.unmount()
+    })
   })
 })

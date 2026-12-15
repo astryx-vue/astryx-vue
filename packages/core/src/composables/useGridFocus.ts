@@ -38,7 +38,8 @@ export interface UseGridFocusOptions {
   onPageDown?: () => void
   /**
    * 让整张网格只保留一个 Tab 落脚点：当前格子的目标元素 `tabindex="0"`，
-   * 其余都是 `-1`。打开后要把返回的 `handleFocus` 挂到容器的 `focus` 事件上。
+   * 其余都是 `-1`。格子增删或禁用状态变化后会自动修好落脚点。
+   * 打开后要把返回的 `handleFocus` 挂到容器的 `focus` 事件上。
    * @default false
    */
   hasRovingTabIndex?: MaybeRefOrGetter<boolean>
@@ -253,14 +254,17 @@ export function useGridFocus(options: UseGridFocusOptions): UseGridFocusReturn {
     focusTargetOf(cells[cells.length - 1])
   }
 
-  /** 首次渲染后补上 Tab 落脚点；已经有一个 `tabindex="0"` 的格子就尊重它。 */
+  /**
+   * 补上或修好 Tab 落脚点：还能接焦点、写着 `tabindex="0"` 的格子继续当落脚点，
+   * 没有就交给第一个能接焦点的格子。
+   */
   function seedRovingTabIndex(): void {
     if (!isRoving())
       return
     const cells = getCells()
     const seeded = cells.findIndex((cell) => {
       const target = resolveTarget(cell)
-      return target != null && target.tabIndex === 0 && (options.isCellFocusable?.(cell) ?? true)
+      return target != null && target.getAttribute('tabindex') === '0' && (options.isCellFocusable?.(cell) ?? true)
     })
     if (seeded >= 0) {
       syncRovingTabIndex(seeded)
@@ -272,8 +276,24 @@ export function useGridFocus(options: UseGridFocusOptions): UseGridFocusReturn {
   }
 
   onMounted(seedRovingTabIndex)
-  watch(gridRef, seedRovingTabIndex)
-  watch([() => toValue(options.columns), () => toValue(options.hasRovingTabIndex ?? false)], seedRovingTabIndex)
+  watch(() => toValue(options.columns), seedRovingTabIndex)
+  // 格子增删（比如过滤后只剩几格）或禁用状态变了，就重新落一次 Tab 落脚点，
+  // 保证整张网格始终只有一个落脚点。
+  watch([gridRef, isRoving], ([grid, roving], _previous, onCleanup) => {
+    if (grid == null || !roving)
+      return
+    seedRovingTabIndex()
+    if (typeof MutationObserver === 'undefined')
+      return
+    const observer = new MutationObserver(seedRovingTabIndex)
+    observer.observe(grid, {
+      attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'inert'],
+      attributes: true,
+      childList: true,
+      subtree: true,
+    })
+    onCleanup(() => observer.disconnect())
+  })
   onScopeDispose(() => {
     gridRef.value = null
   })

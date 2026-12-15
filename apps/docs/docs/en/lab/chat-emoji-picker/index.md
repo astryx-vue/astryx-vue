@@ -4,7 +4,7 @@ title: ChatEmojiPicker
 
 # ChatEmojiPicker
 
-Opens a popover from a trigger button. A shortname field filters an 8-column emoji grid, and arrow keys move focus through that grid. Choosing an emoji emits `select`, closes the popover, and returns focus to the trigger.
+Opens a popover from a trigger button. A shortname field filters an 8-column emoji grid. The grid is one Tab stop, and arrow keys move focus between emoji, also after filtering. Choosing an emoji emits `select`, closes the popover, and returns focus to the trigger.
 
 <script setup lang="ts">
 import { labChatEmojiPicker } from '../../../../components/lab-demos'
