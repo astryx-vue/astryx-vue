@@ -14,6 +14,10 @@ export interface TableTreeRowMeta {
   level: number
   hasChildren: boolean
   isExpanded: boolean
+  /** 行在整组同级行里的位置，从 1 开始数。`useTableTreeState` 会算好。 */
+  posInSet?: number
+  /** 整组同级行的行数，收起的行也算在内。`useTableTreeState` 会算好。 */
+  setSize?: number
 }
 
 export interface UseTableTreeDataConfig<T extends Record<string, unknown>> {
@@ -91,17 +95,19 @@ export function flattenTree<T extends Record<string, unknown>>(config: UseTableT
   }
   walkAll(fieldValue(config.data) ?? [])
 
+  // 只输出看得见的行：父行展开了才往下走。行的位置按排序后的整组同级行来数，
+  // 指回祖先的环形边被跳过，也不计入同级行数。
   const path = new Set<string>()
   const walk = (items: readonly T[], level: number): void => {
-    const siblings = config.sortSiblings ? config.sortSiblings([...items]) : items
-    for (const item of siblings) {
+    const sorted = config.sortSiblings ? config.sortSiblings([...items]) : items
+    const siblings = sorted.filter(item => !path.has(itemId(item, config.idKey)))
+    const setSize = siblings.length
+    for (const [index, item] of siblings.entries()) {
       const id = itemId(item, config.idKey)
-      if (path.has(id))
-        continue
       const hasChildren = config.isItemExpandable ? config.isItemExpandable(item) : childRows(item, childrenKey).length > 0
       const isExpanded = hasChildren && expandedIds.has(id)
       rows.push(item)
-      meta.set(id, { id, level, hasChildren, isExpanded })
+      meta.set(id, { id, level, hasChildren, isExpanded, posInSet: index + 1, setSize })
       if (isExpanded) {
         path.add(id)
         walk(childRows(item, childrenKey), level + 1)
