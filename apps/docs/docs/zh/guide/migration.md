@@ -259,6 +259,31 @@ useDismiss({
 
 **怎么办：** 把 `edgeCompensation="inline"` 换成 `edge="outset"`。旧属性现在还能用，效果等于 `edge="outset"`；两个都写时以 `edge` 为准，开发环境会给一次警告。
 
+### TabList 的 `isFullBleed` 改名 `edge="bleed"`
+
+**改了什么：** `TabList` 新增一个 `edge` 属性，决定首尾标签相对外层容器内容线怎么摆：`padded`、`outset`、`outsetStart`、`outsetEnd`、`bleed`（上游 #14164）。`isFullBleed` 和 Vue 版独有的 `edgeCompensation="inline"` 都等于 `edge="bleed"`。
+
+**以前：**
+
+```vue
+<TabList v-model:value="tab" is-full-bleed />
+```
+
+**现在：**
+
+```vue
+<TabList v-model:value="tab" edge="bleed" />
+```
+
+**怎么办：**
+
+- 写的是 `is-full-bleed`、`:is-full-bleed="true"` 或 `edge-compensation="inline"`：换成 `edge="bleed"`。
+- 写的是 `:is-full-bleed="false"`：直接删掉。
+- 标签上已经有写死的 `edge="..."`：删掉 `isFullBleed`，反正以 `edge` 为准。
+- `:edge` 是算出来的、`isFullBleed` 绑的是变量，或者标签上还有 `v-bind="..."` 展开：自己判断。算出来的 `edge` 可能是 undefined，这时 `isFullBleed` 仍然生效。
+
+只有 `TabList` 要改：`Divider` 和 `ScrollableArea` 自己的 `isFullBleed` 不变。旧属性现在还能用；旧属性和 `edge` 都写时以 `edge` 为准，开发环境会给一次警告。想让分隔线留在内容线上、只让文字对齐，改用 `edge="outset"`。
+
 ## 行为变化
 
 ### Tab、TabMenu 必须放在 TabList 里，Step 必须放在 Stepper 里

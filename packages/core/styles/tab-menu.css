@@ -59,6 +59,7 @@
     font-size: var(--astryx-text-label-size, 0.875rem);
     line-height: var(--astryx-text-label-leading, 1.4286);
     cursor: pointer;
+    transition: background-color var(--astryx-duration-fast, 130ms) var(--astryx-ease-standard, cubic-bezier(0.24, 1, 0.4, 1));
   }
 
   .astryx-tab-menu-item[data-selected='true'] {
@@ -89,14 +90,36 @@
     flex-shrink: 0;
   }
 
+  /*
+   * 减少动态效果时，触发器的文字色、悬停底色和选项的悬停底色立即切换，箭头直接转到位。
+   * 选中下划线仍然交叉淡化，但不超过减弱动效规定的淡化时长。
+   */
   @media (prefers-reduced-motion: reduce) {
+    .astryx-tab.astryx-tab-menu,
+    .astryx-tab-menu-item {
+      transition-duration: 0s;
+    }
+
     .astryx-tab-menu-chevron {
       transition: none;
     }
+
+    .astryx-tab-menu .astryx-tab__indicator {
+      transition-duration: min(var(--astryx-duration-fast, 130ms), var(--_astryx-reduced-motion-fade-duration, 200ms));
+    }
   }
 
-  /* 主题对所有人减少动效时，箭头同样直接转到位。 */
+  /* 主题对所有人减少动效时同上。 */
+  :where([data-astryx-reduced-motion]) .astryx-tab.astryx-tab-menu,
+  :where([data-astryx-reduced-motion]) .astryx-tab-menu-item {
+    transition-duration: 0s;
+  }
+
   :where([data-astryx-reduced-motion]) .astryx-tab-menu-chevron {
     transition: none;
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-tab-menu .astryx-tab__indicator {
+    transition-duration: min(var(--astryx-duration-fast, 130ms), var(--_astryx-reduced-motion-fade-duration, 200ms));
   }
 }

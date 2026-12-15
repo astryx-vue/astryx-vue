@@ -259,6 +259,36 @@ Three values:
 
 **What to do:** replace `edgeCompensation="inline"` with `edge="outset"`. The old property still works and sets `edge="outset"`; when both are written, `edge` wins and a development warning appears.
 
+### TabList `isFullBleed` is now `edge="bleed"`
+
+**What changed:** `TabList` gained one `edge` property for where its first and last tab sit against the content line of the container around it: `padded`, `outset`, `outsetStart`, `outsetEnd` and `bleed` (upstream #14164). `isFullBleed`, and the Vue-only `edgeCompensation="inline"`, are the same thing as `edge="bleed"`.
+
+**Before:**
+
+```vue
+<TabList v-model:value="tab" is-full-bleed />
+```
+
+**Now:**
+
+```vue
+<TabList v-model:value="tab" edge="bleed" />
+```
+
+**What to do:**
+
+- `is-full-bleed`, `:is-full-bleed="true"` or `edge-compensation="inline"`: replace it with `edge="bleed"`.
+- `:is-full-bleed="false"`: delete it.
+- The tag already has a fixed `edge="..."`: delete `isFullBleed`, because `edge` wins.
+- `:edge` is computed, `isFullBleed` is bound to a variable, or the tag also spreads `v-bind="..."`: decide by hand. A computed `edge` can be undefined, and then `isFullBleed` still applies.
+
+Only `TabList` changes: `Divider` and `ScrollableArea` keep their own `isFullBleed`. The old properties still work; when one of them and `edge` are both written, `edge` wins and a development warning appears. To keep the divider on the content line while the labels still line up, use `edge="outset"` instead.
+
+| Removed | Use instead |
+| --- | --- |
+| `isFullBleed` | `edge="bleed"` |
+| `edgeCompensation="inline"` | `edge="bleed"` |
+
 ## Behavior
 
 ### Tab and TabMenu must sit inside TabList, Step must sit inside Stepper

@@ -229,7 +229,7 @@ const PanelContent = defineComponent({
 
           <HStack align="center">
             <StackItem size="fill">
-              <TabList role="tablist" v-model:value="activeTab" size="lg" is-full-bleed>
+              <TabList role="tablist" v-model:value="activeTab" size="lg" edge="bleed">
                 <Tab value="details">
                   Details
                 </Tab>

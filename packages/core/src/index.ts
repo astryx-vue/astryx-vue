@@ -1430,6 +1430,7 @@ export type {
 } from './Table/index.js'
 export { Tab, TabList, TabMenu } from './TabList/index.js'
 export type {
+  TabListEdge,
   TabListEdgeCompensation,
   TabListLayout,
   TabListOverflow,

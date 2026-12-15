@@ -1,6 +1,6 @@
 import type { UpgradeRename, UpgradeSection } from '../catalog-types.ts'
 import type { CommandArgs } from '../cli/context.ts'
-import type { Project } from '../project.ts'
+import type { Project, SourceFile } from '../project.ts'
 import { catalog } from '../catalog.ts'
 import { printJson } from '../cli/context.ts'
 import { successEnvelope } from '../envelope.ts'
@@ -117,7 +117,8 @@ function upgradeCommands(project: Project, latest: string): string[] {
  * counts as an object key (`progressbar: {`), because the same word is also an
  * HTML tag and would otherwise match every page. A property or option name
  * counts wherever it appears as a word, in camelCase or in kebab-case, which is
- * how a template writes it.
+ * how a template writes it. A name the guide scopes to a component counts only
+ * inside that component's opening tags.
  */
 async function findOldNames(cwd: string, renames: readonly UpgradeRename[]): Promise<{ hits: UpgradeHit[], truncated: boolean }> {
   if (renames.length === 0)
@@ -131,7 +132,10 @@ async function findOldNames(cwd: string, renames: readonly UpgradeRename[]): Pro
       const patterns = patternsFor(rename.from)
       if (!patterns.some(pattern => pattern.test(file.text)))
         continue
-      for (const hit of findLines(file, line => patterns.some(pattern => pattern.test(line)))) {
+      const lines = rename.component === undefined
+        ? findLines(file, line => patterns.some(pattern => pattern.test(line)))
+        : findTagLines(file, rename.component, patterns)
+      for (const hit of lines) {
         hits.set(`${hit.path}:${hit.line}:${rename.from}`, { file: hit.path, line: hit.line, text: hit.text, from: rename.from, to: rename.to })
       }
     }
@@ -140,6 +144,49 @@ async function findOldNames(cwd: string, renames: readonly UpgradeRename[]): Pro
     .sort((a, b) => compareNames(a.file, b.file) || a.line - b.line)
     .slice(0, HIT_LIMIT)
   return { hits: sorted, truncated: hits.size > sorted.length }
+}
+
+/**
+ * Where each opening tag of `component` starts and ends, written in PascalCase
+ * or kebab-case. A `>` inside a quoted attribute value does not end the tag.
+ */
+function tagRanges(text: string, component: string): [number, number][] {
+  const kebab = component.replace(/[A-Z]/g, (letter, index: number) => `${index > 0 ? '-' : ''}${letter.toLowerCase()}`)
+  const ranges: [number, number][] = []
+  for (const match of text.matchAll(new RegExp(`<(?:${component}|${kebab})(?=[\\s/>])`, 'g'))) {
+    let quote: string | null = null
+    let end = match.index + match[0].length
+    for (; end < text.length; end++) {
+      const char = text[end]!
+      if (quote !== null) {
+        if (char === quote)
+          quote = null
+      }
+      else if (char === '"' || char === '\'') {
+        quote = char
+      }
+      else if (char === '>') {
+        break
+      }
+    }
+    ranges.push([match.index, end])
+  }
+  return ranges
+}
+
+/** The lines where one of `patterns` matches inside an opening tag of `component`. */
+function findTagLines(file: SourceFile, component: string, patterns: readonly RegExp[]): { path: string, line: number, text: string }[] {
+  const lines = file.text.split('\n')
+  const found = new Set<number>()
+  for (const [start, end] of tagRanges(file.text, component)) {
+    let line = file.text.slice(0, start).split('\n').length
+    for (const part of file.text.slice(start, end).split('\n')) {
+      if (patterns.some(pattern => pattern.test(part)))
+        found.add(line)
+      line += 1
+    }
+  }
+  return [...found].sort((a, b) => a - b).map(line => ({ path: file.path, line, text: lines[line - 1]!.trim() }))
 }
 
 function isThemeKey(name: string): boolean {

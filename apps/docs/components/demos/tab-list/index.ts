@@ -3,6 +3,8 @@ import actionsDemo from './actions.vue'
 import actionsSource from './actions.vue?raw&highlighted'
 import badgesDemo from './badges.vue'
 import badgesSource from './badges.vue?raw&highlighted'
+import edgeDemo from './edge.vue'
+import edgeSource from './edge.vue?raw&highlighted'
 import fillDemo from './fill.vue'
 import fillSource from './fill.vue?raw&highlighted'
 import iconsDemo from './icons.vue'
@@ -21,6 +23,7 @@ const options = { className: 'tab-list-preview' }
 export const tabListFill = defineDemo(fillDemo, fillSource, options)
 export const tabListActions = defineDemo(actionsDemo, actionsSource, options)
 export const tabListBadges = defineDemo(badgesDemo, badgesSource, options)
+export const tabListEdge = defineDemo(edgeDemo, edgeSource, options)
 export const tabListIcons = defineDemo(iconsDemo, iconsSource, options)
 export const tabListOverflow = defineDemo(overflowDemo, overflowSource, options)
 export const tabListScroll = defineDemo(scrollDemo, scrollSource, options)

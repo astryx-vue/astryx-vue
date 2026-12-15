@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import type { TabListProps, TabListTab } from './types.js'
+import type { TabListEdge, TabListProps, TabListTab } from './types.js'
 import { computed, provide, reactive, ref } from 'vue'
 
+import { useDevWarning } from '../composables/useDevWarning.js'
 import Icon from '../Icon/Icon.vue'
 import { useComponentMessages } from '../locale/context.js'
 import { tabListMessages } from '../locale/messages/tab-list.js'
@@ -13,7 +14,8 @@ import '../../styles/tab-list.css'
 const props = withDefaults(defineProps<TabListProps>(), {
   layout: 'hug',
   hasDivider: false,
-  isFullBleed: false,
+  // 不给默认值才分得清「没写」和「写了 false」，弃用提示只看写了的。
+  isFullBleed: undefined,
   overflow: 'auto',
 })
 
@@ -29,9 +31,20 @@ defineSlots<{
 // 显式 size > 外层 SizeContext（Toolbar、InputGroup 等）> 'md'。
 const size = useSize(() => props.size, 'md')
 
-const bleedsInline = computed(() =>
-  props.edgeCompensation === 'inline' || (props.edgeCompensation == null && props.isFullBleed),
+/** 两个弃用的写法都等于 `bleed`，显式的 `edge` 优先。 */
+const edge = computed<TabListEdge>(() => props.edge
+  ?? (props.edgeCompensation === 'inline' || props.isFullBleed === true ? 'bleed' : 'padded'))
+// fill 布局里每个标签在等分的格子里居中，没有标签落在内容线上，outset 不用挪。
+const isOutset = computed(() => props.layout !== 'fill' && edge.value.startsWith('outset'))
+const outsetStart = computed(() => isOutset.value && edge.value !== 'outsetEnd')
+const outsetEnd = computed(() => isOutset.value && edge.value !== 'outsetStart')
+
+useDevWarning(
+  'TabList',
+  '`edge` and a deprecated `isFullBleed` or `edgeCompensation` are both set; `edge` wins. Remove the deprecated prop.',
+  () => props.edge != null && (props.isFullBleed != null || props.edgeCompensation != null),
 )
+
 const scrolls = computed(() => props.overflow !== 'visible')
 const {
   bind: bindStrip,
@@ -139,7 +152,9 @@ provide(tabListContextKey, {
       `astryx-tab-list--size-${size}`,
       `astryx-tab-list--layout-${layout}`,
       hasDivider && 'astryx-tab-list--has-divider',
-      bleedsInline && 'astryx-tab-list--full-bleed',
+      edge === 'bleed' && 'astryx-tab-list--edge-bleed',
+      outsetStart && 'astryx-tab-list--outset-start',
+      outsetEnd && 'astryx-tab-list--outset-end',
     ]"
     :role="role"
     :aria-label="defaultLabel"

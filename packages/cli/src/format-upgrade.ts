@@ -64,7 +64,7 @@ export function formatUpgradeReport(report: UpgradeReport, dense: boolean): stri
   if (report.renames.length > 0) {
     lines.push(zh ? '旧名字（在你项目里搜这些）：' : 'Old names to look for in this project:', '')
     for (const rename of report.renames)
-      lines.push(`  ${rename.from} → ${rename.to}`)
+      lines.push(`  ${rename.component === undefined ? '' : `${rename.component}: `}${rename.from} → ${rename.to}`)
     lines.push('')
   }
 

@@ -105,7 +105,7 @@ describe('导航部件的尺寸和文字选择', () => {
   it('选中下划线是元素，不再靠伪元素', () => {
     const tab = read('tab-list.css')
     expect(tab).not.toContain('::after')
-    expect(rule(tab, '.astryx-tab__indicator')).toContain('inset-inline: var(--astryx-spacing-3')
+    expect(rule(tab, '.astryx-tab__indicator')).toContain('inset-inline: var(--_tab-inset-inline-start) var(--_tab-inset-inline-end)')
   })
 })
 
