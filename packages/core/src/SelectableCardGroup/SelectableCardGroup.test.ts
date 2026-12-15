@@ -1,6 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import SelectableCard from '../SelectableCard/SelectableCard.vue'
 import SelectableCardGroup from './SelectableCardGroup.vue'
 
@@ -286,5 +286,119 @@ describe('selectableCardGroup', () => {
     radio.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
     expect(onKeydown).toHaveBeenCalledTimes(1)
     expect(onFocusout).toHaveBeenCalledTimes(1)
+  })
+})
+
+function clearable(options: { initial?: string | null, onChange?: (value: unknown) => void, onCardClick?: (plan: string) => void, keep?: boolean } = {}) {
+  return mount(defineComponent({
+    setup() {
+      const value = ref<string | null>(options.initial ?? null)
+      return () => h(SelectableCardGroup, {
+        'label': 'Plan',
+        'type': 'singleClearable',
+        'modelValue': value.value,
+        'onUpdate:modelValue': (next: string | string[] | null) => {
+          if (!options.keep)
+            value.value = next as string | null
+          options.onChange?.(next)
+        },
+      }, () => PLANS.map(plan => h(SelectableCard, {
+        key: plan,
+        value: plan,
+        label: plan,
+        onClick: () => options.onCardClick?.(plan),
+      }, () => plan)))
+    },
+  }), { attachTo: document.body })
+}
+
+describe('selectableCardGroup type="singleClearable"', () => {
+  const card = (wrapper: ReturnType<typeof clearable>, name: string) => wrapper.findAll('.astryx-card').find(node => node.text() === name)!
+
+  it('is a radiogroup of radios, and reflects its type', () => {
+    const wrapper = clearable({ initial: 'Pro' })
+    expect(wrapper.get('[role="radiogroup"]').attributes('data-type')).toBe('singleClearable')
+    expect(wrapper.findAll('input[type="radio"]')).toHaveLength(3)
+  })
+
+  it('a click on the chosen card\'s surface clears it once', async () => {
+    const onChange = vi.fn()
+    const wrapper = clearable({ initial: 'Pro', onChange })
+    await card(wrapper, 'Pro').trigger('click')
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenLastCalledWith(null)
+    expect(radio(wrapper, 'Pro').element.checked).toBe(false)
+  })
+
+  it('a click on the chosen card\'s radio clears it once', async () => {
+    const onChange = vi.fn()
+    const wrapper = clearable({ initial: 'Pro', onChange })
+    radio(wrapper, 'Pro').element.click()
+    await nextTick()
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenLastCalledWith(null)
+  })
+
+  it('space on the chosen radio clears it once; Enter never clears', async () => {
+    const onChange = vi.fn()
+    const wrapper = clearable({ initial: 'Pro', onChange })
+    await radio(wrapper, 'Pro').trigger('keydown', { key: 'Enter' })
+    expect(onChange).not.toHaveBeenCalled()
+    await radio(wrapper, 'Pro').trigger('keydown', { key: ' ' })
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenLastCalledWith(null)
+  })
+
+  it('choosing another card still reports its value, and a cleared group picks again', async () => {
+    const onChange = vi.fn()
+    const wrapper = clearable({ initial: 'Pro', onChange })
+    await card(wrapper, 'Team').trigger('click')
+    expect(onChange).toHaveBeenLastCalledWith('Team')
+    await card(wrapper, 'Team').trigger('click')
+    expect(onChange).toHaveBeenLastCalledWith(null)
+    await card(wrapper, 'Basic').trigger('click')
+    expect(onChange).toHaveBeenLastCalledWith('Basic')
+  })
+
+  it('a caller\'s click listener on the chosen card\'s radio runs before the clear, also for Space', async () => {
+    const calls: string[] = []
+    const wrapper = clearable({
+      initial: 'Pro',
+      onChange: value => calls.push(`change:${value}`),
+      onCardClick: plan => calls.push(`click:${plan}`),
+    })
+    radio(wrapper, 'Pro').element.click()
+    await nextTick()
+    expect(calls).toEqual(['click:Pro', 'change:null'])
+    await card(wrapper, 'Team').trigger('click')
+    calls.length = 0
+    await radio(wrapper, 'Team').trigger('keydown', { key: ' ' })
+    expect(calls).toEqual(['click:Team', 'change:null'])
+  })
+
+  it('after a clear the first radio is the Tab stop', async () => {
+    const wrapper = clearable({ initial: 'Team' })
+    expect(radio(wrapper, 'Team').attributes('tabindex')).toBe('0')
+    await card(wrapper, 'Team').trigger('click')
+    expect(radio(wrapper, 'Team').element.checked).toBe(false)
+    expect(PLANS.map(plan => radio(wrapper, plan).attributes('tabindex'))).toEqual([undefined, '-1', '-1'])
+  })
+
+  it('when the parent keeps its value after a clear, the chosen radio stays the Tab stop', async () => {
+    const onChange = vi.fn()
+    const wrapper = clearable({ initial: 'Pro', onChange, keep: true })
+    await card(wrapper, 'Pro').trigger('click')
+    expect(onChange).toHaveBeenLastCalledWith(null)
+    expect(radio(wrapper, 'Pro').element.checked).toBe(true)
+    expect(radio(wrapper, 'Pro').attributes('tabindex')).toBe('0')
+    expect(radio(wrapper, 'Basic').attributes('tabindex')).toBeUndefined()
+  })
+
+  it('a type="single" group never reports null for its chosen card', async () => {
+    const onChange = vi.fn()
+    const wrapper = single({ initial: 'Pro', onChange })
+    radio(wrapper, 'Pro').element.click()
+    await radio(wrapper, 'Pro').trigger('keydown', { key: ' ' })
+    expect(onChange).not.toHaveBeenCalled()
   })
 })

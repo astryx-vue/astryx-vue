@@ -1,7 +1,8 @@
 /**
  * @file radioGroupTabStop.ts
  * @input 单选组的元素和组内单选框共用的 `name`
- * @output useRadioGroupTabStop：让整组只占一个 Tab 停靠点的按键和失焦处理
+ * @output useRadioGroupTabStop：让整组只占一个 Tab 停靠点的按键和失焦处理；
+ *   keepFirstRadioInTabOrder：一个都没选中时只留第一个单选框在 Tab 顺序里
  * @position 组内是共用一个 `name` 的原生单选框的组件（SelectableCardGroup）共用
  */
 
@@ -55,4 +56,22 @@ export function useRadioGroupTabStop(name: () => string): {
   }
 
   return { onKeyDown, onBlur: restore }
+}
+
+/**
+ * 清空之后、一个都没选中时，Chromium 可能让 Tab 停在组里另一个单选框上。
+ * 组里名为 `name` 的单选框都没勾选时，只留第一个在 Tab 顺序里，Tab 进组就落在它上面；
+ * 勾选的单选框自己设 `tabindex`。
+ */
+export function keepFirstRadioInTabOrder(group: Element, name: string): void {
+  const radios = Array.from(group.querySelectorAll<HTMLInputElement>('input[type="radio"]'))
+    .filter(radio => radio.name === name)
+  if (radios.some(radio => radio.checked))
+    return
+  radios.forEach((radio, index) => {
+    if (index === 0)
+      radio.removeAttribute('tabindex')
+    else
+      radio.tabIndex = -1
+  })
 }

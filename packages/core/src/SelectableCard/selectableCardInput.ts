@@ -11,6 +11,8 @@ export interface SelectableCardInput {
   readonly submitName: string
   /** 禁用所有成员。成员卡片也可以自己禁用。 */
   readonly isDisabled: boolean
+  /** 勾选着的单选成员再次被激活时清空选择。 */
+  readonly isClearable: boolean
   readonly isSelected: (value: string) => boolean
   readonly onMemberChange: (value: string, isSelected: boolean) => void
 }

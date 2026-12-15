@@ -43189,8 +43189,8 @@
         "zh": "`SelectableCardGroup` 是一组可选卡片，读出来的语义和它做的选择一致。默认是单选：卡片是共用一个 name 的原生单选框，整组只占一个 Tab 停靠点，方向键移动并选中，读屏会说「第 2 项，共 3 项」。`type=\"multiple\"` 时，卡片是一个带名称的复选框组。"
       },
       "usage": {
-        "en": "`SelectableCardGroup` is a set of selectable cards that speaks like the choice it makes. One choice, the default, is a radio group: the cards are native radios that share a name, the set is one tab stop, the arrow keys move and select, and a screen reader says “2 of 3”. With `type=\"multiple\"`, the cards are a named group of checkboxes.\n\nEach card is a `SelectableCard` with a `value`. The group gives it its input, its name, and its selection. A card in a single-choice group only selects; choosing the chosen card again changes nothing.\n\n```vue\n<script setup lang=\"ts\">\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { SelectableCardGroup } from '@astryx-vue/core/SelectableCardGroup'\nimport { ref } from 'vue'\n\nconst plan = ref<string | null>('pro')\n</script>\n\n<template>\n  <SelectableCardGroup v-model=\"plan\" label=\"Plan\">\n    <SelectableCard value=\"basic\" label=\"Basic\">\n      Basic\n    </SelectableCard>\n    <SelectableCard value=\"pro\" label=\"Pro\">\n      Pro\n    </SelectableCard>\n  </SelectableCardGroup>\n</template>\n```\n\nThe group is built on `Field`. `containerClass` and `containerStyle` style the field box around the label, description, and cards; `controlClass` and `controlStyle` style the group element that lays out the cards.",
-        "zh": "`SelectableCardGroup` 是一组可选卡片，读出来的语义和它做的选择一致。默认是单选：卡片是共用一个 name 的原生单选框，整组只占一个 Tab 停靠点，方向键移动并选中，读屏会说「第 2 项，共 3 项」。`type=\"multiple\"` 时，卡片是一个带名称的复选框组。\n\n每张卡片都是带 `value` 的 `SelectableCard`。它的输入框、name 和选中状态都由组提供。单选组里的卡片只会选中；再点一次已经选中的卡片，什么也不变。\n\n```vue\n<script setup lang=\"ts\">\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { SelectableCardGroup } from '@astryx-vue/core/SelectableCardGroup'\nimport { ref } from 'vue'\n\nconst plan = ref<string | null>('pro')\n</script>\n\n<template>\n  <SelectableCardGroup v-model=\"plan\" label=\"套餐\">\n    <SelectableCard value=\"basic\" label=\"基础版\">\n      基础版\n    </SelectableCard>\n    <SelectableCard value=\"pro\" label=\"专业版\">\n      专业版\n    </SelectableCard>\n  </SelectableCardGroup>\n</template>\n```\n\n组是用 `Field` 搭出来的。`containerClass` 和 `containerStyle` 作用在包住标签、说明和卡片的字段外壳上；`controlClass` 和 `controlStyle` 作用在排列卡片的组元素上。"
+        "en": "`SelectableCardGroup` is a set of selectable cards that speaks like the choice it makes. One choice, the default, is a radio group: the cards are native radios that share a name, the set is one tab stop, the arrow keys move and select, and a screen reader says “2 of 3”. With `type=\"multiple\"`, the cards are a named group of checkboxes.\n\nEach card is a `SelectableCard` with a `value`. The group gives it its input, its name, and its selection. A card in a single-choice group only selects; choosing the chosen card again changes nothing. With `type=\"singleClearable\"`, a click, a tap or Space on the chosen card clears it and the value becomes `null`; Enter, the arrow keys and focus never clear, and the cards stay one tab stop after a clear.\n\n```vue\n<script setup lang=\"ts\">\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { SelectableCardGroup } from '@astryx-vue/core/SelectableCardGroup'\nimport { ref } from 'vue'\n\nconst plan = ref<string | null>('pro')\n</script>\n\n<template>\n  <SelectableCardGroup v-model=\"plan\" label=\"Plan\">\n    <SelectableCard value=\"basic\" label=\"Basic\">\n      Basic\n    </SelectableCard>\n    <SelectableCard value=\"pro\" label=\"Pro\">\n      Pro\n    </SelectableCard>\n  </SelectableCardGroup>\n</template>\n```\n\nThe group is built on `Field`. `containerClass` and `containerStyle` style the field box around the label, description, and cards; `controlClass` and `controlStyle` style the group element that lays out the cards.",
+        "zh": "`SelectableCardGroup` 是一组可选卡片，读出来的语义和它做的选择一致。默认是单选：卡片是共用一个 name 的原生单选框，整组只占一个 Tab 停靠点，方向键移动并选中，读屏会说「第 2 项，共 3 项」。`type=\"multiple\"` 时，卡片是一个带名称的复选框组。\n\n每张卡片都是带 `value` 的 `SelectableCard`。它的输入框、name 和选中状态都由组提供。单选组里的卡片只会选中；再点一次已经选中的卡片，什么也不变。`type=\"singleClearable\"` 时，在已选中的卡片上点击、轻点或按 Space 会取消选中，值变成 `null`；Enter、方向键和获得焦点都不会取消，取消后整组仍只占一个 Tab 停靠点。\n\n```vue\n<script setup lang=\"ts\">\nimport { SelectableCard } from '@astryx-vue/core/SelectableCard'\nimport { SelectableCardGroup } from '@astryx-vue/core/SelectableCardGroup'\nimport { ref } from 'vue'\n\nconst plan = ref<string | null>('pro')\n</script>\n\n<template>\n  <SelectableCardGroup v-model=\"plan\" label=\"套餐\">\n    <SelectableCard value=\"basic\" label=\"基础版\">\n      基础版\n    </SelectableCard>\n    <SelectableCard value=\"pro\" label=\"专业版\">\n      专业版\n    </SelectableCard>\n  </SelectableCardGroup>\n</template>\n```\n\n组是用 `Field` 搭出来的。`containerClass` 和 `containerStyle` 作用在包住标签、说明和卡片的字段外壳上；`controlClass` 和 `controlStyle` 作用在排列卡片的组元素上。"
       },
       "practices": {
         "en": [
@@ -43245,13 +43245,13 @@
                 "name": "`modelValue`",
                 "type": "`string | null | readonly string[]`",
                 "default": "-",
-                "description": "The chosen value, `null` while none is chosen, or with `type=\"multiple\"` the chosen values. Bind with `v-model`."
+                "description": "The chosen value (`single` and `singleClearable`, `null` while none is chosen), or with `type=\"multiple\"` the chosen values. Bind with `v-model`."
               },
               {
                 "name": "`type`",
-                "type": "`'single' | 'multiple'`",
+                "type": "`'single' | 'singleClearable' | 'multiple'`",
                 "default": "`'single'`",
-                "description": "`single` is a radio group with one value; `multiple` is a group of checkboxes with any number of values."
+                "description": "`single` is a radio group with one value. `singleClearable` is the same, and a click, a tap or Space on the chosen card clears it, so the value becomes `null`; Enter, the arrow keys and focus never clear. `multiple` is a group of checkboxes with any number of values."
               },
               {
                 "name": "`isLabelHidden`",
@@ -43312,13 +43312,13 @@
                 "name": "`modelValue`",
                 "type": "`string | null | readonly string[]`",
                 "default": "-",
-                "description": "选中的值，没选时为 `null`；`type=\"multiple\"` 时是选中值的列表。用 `v-model` 绑定。"
+                "description": "选中的值（`single` 和 `singleClearable`，没选时为 `null`）；`type=\"multiple\"` 时是选中值的列表。用 `v-model` 绑定。"
               },
               {
                 "name": "`type`",
-                "type": "`'single' | 'multiple'`",
+                "type": "`'single' | 'singleClearable' | 'multiple'`",
                 "default": "`'single'`",
-                "description": "`single` 是单选组，只有一个值；`multiple` 是复选框组，可以有任意多个值。"
+                "description": "`single` 是单选组，只有一个值。`singleClearable` 同上，并且在已选中的卡片上点击、轻点或按 Space 会取消选中，值变成 `null`；Enter、方向键和获得焦点都不会取消。`multiple` 是复选框组，可以有任意多个值。"
               },
               {
                 "name": "`isLabelHidden`",
@@ -43377,12 +43377,12 @@
             "rows": [
               {
                 "name": "`update:modelValue`",
-                "payload": "`string | string[]`",
-                "description": "The chosen value, or with `type=\"multiple\"` the new list of values, newest last."
+                "payload": "`string | string[] | null`",
+                "description": "The chosen value, `null` when `type=\"singleClearable\"` clears the chosen card, or with `type=\"multiple\"` the new list of values, newest last."
               },
               {
                 "name": "`change`",
-                "payload": "`string | string[]`",
+                "payload": "`string | string[] | null`",
                 "description": "Emitted with `update:modelValue`."
               }
             ]
@@ -43394,12 +43394,12 @@
             "rows": [
               {
                 "name": "`update:modelValue`",
-                "payload": "`string | string[]`",
-                "description": "选中的值；`type=\"multiple\"` 时是新的值列表，最新选的排在最后。"
+                "payload": "`string | string[] | null`",
+                "description": "选中的值；`type=\"singleClearable\"` 取消选中时是 `null`；`type=\"multiple\"` 时是新的值列表，最新选的排在最后。"
               },
               {
                 "name": "`change`",
-                "payload": "`string | string[]`",
+                "payload": "`string | string[] | null`",
                 "description": "和 `update:modelValue` 一起发出。"
               }
             ]
@@ -43439,6 +43439,17 @@
             "zh": "三种配送速度纵向排列，每张卡片写着速度、送达时间和价格。"
           },
           "code": "<script setup lang=\"ts\">\nimport { HStack, SelectableCard, SelectableCardGroup, StackItem, Text, VStack } from '@astryx-vue/core'\nimport { ref } from 'vue'\n\nconst SPEEDS = [\n  { value: 'standard', name: 'Standard', detail: 'Arrives in 5 to 7 business days', price: 'Free' },\n  { value: 'express', name: 'Express', detail: 'Arrives in 2 to 3 business days', price: '$8' },\n  { value: 'overnight', name: 'Overnight', detail: 'Arrives the next business day', price: '$24' },\n]\n\nconst speed = ref<string | null>('standard')\n</script>\n\n<template>\n  <SelectableCardGroup v-model=\"speed\" label=\"Shipping speed\" orientation=\"vertical\">\n    <SelectableCard v-for=\"item in SPEEDS\" :key=\"item.value\" :value=\"item.value\" :label=\"item.name\" :max-width=\"420\">\n      <HStack align=\"center\" :gap=\"3\">\n        <StackItem size=\"fill\">\n          <VStack :gap=\"1\">\n            <Text type=\"body\" weight=\"bold\">\n              {{ item.name }}\n            </Text>\n            <Text type=\"supporting\" color=\"secondary\">\n              {{ item.detail }}\n            </Text>\n          </VStack>\n        </StackItem>\n        <Text type=\"body\">\n          {{ item.price }}\n        </Text>\n      </HStack>\n    </SelectableCard>\n  </SelectableCardGroup>\n</template>"
+        },
+        {
+          "title": {
+            "en": "Clearable choice",
+            "zh": "可以取消的单选"
+          },
+          "description": {
+            "en": "An optional gift wrap. Pressing the chosen wrap again clears it, so no wrap is chosen.",
+            "zh": "可选的礼品包装。再按一次已选中的包装就会取消，变回不包装。"
+          },
+          "code": "<script setup lang=\"ts\">\nimport { SelectableCard, SelectableCardGroup, Text, VStack } from '@astryx-vue/core'\nimport { ref } from 'vue'\n\nconst WRAPS = [\n  { value: 'paper', name: 'Paper', price: '$3' },\n  { value: 'fabric', name: 'Fabric', price: '$6' },\n  { value: 'box', name: 'Gift box', price: '$9' },\n]\n\nconst wrap = ref<string | null>('paper')\n</script>\n\n<template>\n  <SelectableCardGroup v-model=\"wrap\" type=\"singleClearable\" label=\"Gift wrap\" description=\"Optional. Press the chosen wrap again to clear it.\">\n    <SelectableCard v-for=\"item in WRAPS\" :key=\"item.value\" :value=\"item.value\" :label=\"item.name\" :width=\"140\">\n      <VStack :gap=\"1\">\n        <Text type=\"body\" weight=\"bold\">\n          {{ item.name }}\n        </Text>\n        <Text type=\"supporting\" color=\"secondary\">\n          {{ item.price }}\n        </Text>\n      </VStack>\n    </SelectableCard>\n  </SelectableCardGroup>\n</template>"
         }
       ],
       "anatomy": {
