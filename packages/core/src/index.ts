@@ -1388,6 +1388,7 @@ export type {
   TablePanelPatch,
   TablePlugin,
   TableProps,
+  TableRowContext,
   TableRowListeners,
   TableRowMenuItem,
   TableRowModel,

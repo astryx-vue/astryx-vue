@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { VNodeChild, VNodeRef } from 'vue'
-import type { TableColumn, TablePlugin, TableRowMenuItem, TableRowPatch } from './types.js'
+import type { TableColumn, TablePlugin, TableRowContext, TableRowMenuItem, TableRowPatch } from './types.js'
 import { computed, onBeforeUnmount, ref, useAttrs, useId } from 'vue'
 import CheckboxInput from '../CheckboxInput/CheckboxInput.vue'
 import { useComponentMessages } from '../locale/context.js'
@@ -10,6 +10,7 @@ import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
 import { resolveTableMinWidth, splitStyleMinWidth } from './columnUtils.js'
 import { resolveExternalWindow, TableExternalFrame, TableExternalViewport } from './externalWindow.js'
 import { columnHeaderCutDirection, columnHeaderText } from './headerText.js'
+import { resolveRowModel } from './plugins/virtualization/admission.js'
 import { useTableWindowing } from './plugins/virtualization/useTableWindowing.js'
 import { mergeRowPatches } from './rowPatch.js'
 import { createSortHeaderPress } from './sortHeaderPress.js'
@@ -198,6 +199,8 @@ function rowRefBinding(patch: TableRowPatch): VNodeRef | undefined {
   }
 }
 
+const rowKind = computed<TableRowContext['kind']>(() => resolveRowModel(props.plugins) === 'flat' ? 'product' : 'unknown')
+
 /** 要渲染的行：窗口化时只有挂载的行，中间夹着占位行。 */
 const entries = computed(() => {
   let ordinal = 0
@@ -207,13 +210,14 @@ const entries = computed(() => {
       return slot
     const index = slot.index
     const row = props.rows[index]!
-    const patch = mergeRowPatches(props.plugins, row, index, columnCount.value)
+    const key = rowKey(row, index)
+    const patch = mergeRowPatches(props.plugins, row, index, columnCount.value, { key, kind: rowKind.value })
     let rowIndex = rowAriaIndex(index)
     if (trackRows.value && !patch.skipRowIndex) {
       rowIndex = start + ordinal
       ordinal += 1
     }
-    return { kind: 'row' as const, key: rowKey(row, index), row, index, patch, ref: rowRefBinding(patch), rowIndex }
+    return { kind: 'row' as const, key, row, index, patch, ref: rowRefBinding(patch), rowIndex }
   })
 })
 

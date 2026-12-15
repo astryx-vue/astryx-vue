@@ -59,7 +59,7 @@ const columns: TableColumn<User>[] = [
 ]
 ```
 
-A custom plugin is a plain `TablePlugin` object of optional hooks: `transformColumns` adds, removes or reorders columns; `rowPatch` and `cellPatch` add classes, attributes and handlers to rows and cells; `headerPatch` puts content before a header label; `above` and `below` render content around the table; `bindScrollRoot` receives the scroll region. Plugins run in the order of the `plugins` object.
+A custom plugin is a plain `TablePlugin` object of optional hooks: `transformColumns` adds, removes or reorders columns; `rowPatch` and `cellPatch` add classes, attributes and handlers to rows and cells (the fourth argument of `rowPatch` carries the row's `key`, and its `kind`: `product` for a flat dataset, `unknown` once a plugin such as grouping or a tree changes the row model); `headerPatch` puts content before a header label; `above` and `below` render content around the table; `bindScrollRoot` receives the scroll region. Plugins run in the order of the `plugins` object.
 
 When you pass `columns`, a data-driven table sizes them from their definitions, not their content, so under `textOverflow="wrap"` a token longer than its column, such as a code identifier or a URL, breaks inside the token. To keep such tokens whole, give that column a floor that fits them with `proportional(1, { minWidth })` or `pixel()`, or compose the table in children mode, whose columns follow their content.
 

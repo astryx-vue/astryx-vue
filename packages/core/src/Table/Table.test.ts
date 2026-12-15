@@ -1,4 +1,4 @@
-import type { TableSortState } from './types.js'
+import type { TablePlugin, TableRowContext, TableSortState } from './types.js'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { mount } from '@vue/test-utils'
@@ -159,6 +159,26 @@ describe('table', () => {
 
     wrapper.unmount()
     expect(unmounted).toHaveLength(3)
+  })
+
+  it('tells rowPatch each row\'s key and whether the rows are a flat dataset', () => {
+    const seen: TableRowContext[] = []
+    const record: TablePlugin<Person> = { rowModel: 'flat', rowPatch: (_row, _index, _count, context) => (seen.push(context), null) }
+    mount(Table, { props: { columns, data: people, idKey: 'id', plugins: { record } } })
+    expect(seen).toEqual([
+      { key: '1', kind: 'product' },
+      { key: '2', kind: 'product' },
+      { key: '3', kind: 'product' },
+    ])
+
+    seen.length = 0
+    const grouped: TablePlugin<Person> = { rowModel: 'grouped' }
+    mount(Table, { props: { columns, data: people.map(({ id: _id, ...person }) => person) as Person[], plugins: { grouped, record } } })
+    expect(seen).toEqual([
+      { key: '0', kind: 'unknown' },
+      { key: '1', kind: 'unknown' },
+      { key: '2', kind: 'unknown' },
+    ])
   })
 
   it('re-sorts strings when the provider locale changes', async () => {
