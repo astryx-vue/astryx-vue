@@ -22,7 +22,7 @@ function single(options: { initial?: string | null, isDisabled?: boolean, onChan
         'htmlName': options.htmlName,
         'isDisabled': options.isDisabled,
         'modelValue': value.value,
-        'onUpdate:modelValue': (next: string | string[]) => {
+        'onUpdate:modelValue': (next: string | string[] | null) => {
           value.value = next as string
           options.onChange?.(next)
         },
@@ -39,7 +39,7 @@ function multiple(onChange: (value: unknown) => void) {
         'label': 'Add-ons',
         'type': 'multiple',
         'modelValue': value.value,
-        'onUpdate:modelValue': (next: string | string[]) => {
+        'onUpdate:modelValue': (next: string | string[] | null) => {
           value.value = next as string[]
           onChange(next)
         },
