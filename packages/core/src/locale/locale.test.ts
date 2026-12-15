@@ -42,6 +42,7 @@ describe('locale', () => {
     expect(standaloneShortWeekdayNames('ja-JP')[1]).toBe('月')
     expect(standaloneShortWeekdayNames('zh-TW')).toEqual(['週日', '週一', '週二', '週三', '週四', '週五', '週六'])
     expect(standaloneShortWeekdayNames('pt-PT')[6]).toBe('sáb.')
+    expect(standaloneShortWeekdayNames('fa-IR')).toEqual(['۱ش', '۲ش', '۳ش', '۴ش', '۵ش', 'ج', 'ش'])
     expect(standaloneShortWeekdayNames('en-GB')).toEqual(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
     expect(standaloneShortWeekdayNames('xx')).toEqual(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
   })

@@ -85,9 +85,10 @@ export function readPresentation(
 
 /**
  * 一条媒体查询是否匹配，只在 `query` 不为空时订阅。服务端和接管服务端 HTML
- * 时先答 false，挂载后再读真实窗口。
+ * 时先答 false，挂载后再读真实窗口。组件自己按指针或紧凑尺寸选表面时也用它，
+ * 服务端渲染出来的表面和水合那一趟一致。
  */
-function useMatchWhileRead(query: () => string | null): Ref<boolean> {
+export function useMatchWhileRead(query: () => string | null): Ref<boolean> {
   const isHydrating = getCurrentInstance()?.vnode.el != null
   const initial = query()
   const matches = shallowRef(!isHydrating && initial != null && typeof window !== 'undefined' && matchesMediaQuery(window, initial))

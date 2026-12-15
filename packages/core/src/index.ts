@@ -416,7 +416,13 @@ export type {
   DateInputStatusType,
 } from './DateInput/index.js'
 export { DateRangeInput } from './DateRangeInput/index.js'
-export type { DateRange, DateRangeInputEmits, DateRangeInputProps, DateRangePreset } from './DateRangeInput/index.js'
+export type {
+  DateRange,
+  DateRangeInputEmits,
+  DateRangeInputPresentation,
+  DateRangeInputProps,
+  DateRangePreset,
+} from './DateRangeInput/index.js'
 export { DateTimeInput } from './DateTimeInput/index.js'
 export type { DateTimeInputEmits, DateTimeInputProps, DateTimeInputSize } from './DateTimeInput/index.js'
 export { Dialog, DialogHeader, useDialogContext, useImperativeDialog } from './Dialog/index.js'
@@ -693,18 +699,7 @@ export { Link } from './Link/index.js'
 export type { LinkColor, LinkProps, LinkRoot, LinkSize, LinkType, LinkWeight } from './Link/index.js'
 export { LinkProvider, useLinkComponent } from './LinkProvider/index.js'
 export type { LinkComponentType, LinkProviderProps, LinkProviderSlots } from './LinkProvider/index.js'
-export {
-  Item,
-  List,
-  ListItem,
-  unstable_adaptReorderable,
-  unstable_isReorderHandle,
-  unstable_ListReorderScope,
-  unstable_reorderableOptions,
-  unstable_useListReorderScope,
-  useItemDescriptionId,
-  useListContext,
-} from './List/index.js'
+export { Item, List, ListItem, useItemDescriptionId, useListContext } from './List/index.js'
 export type {
   ItemAlign,
   ItemDensity,
@@ -727,8 +722,16 @@ export type {
   ListMarkerStyle,
   ListProps,
   ListSlots,
-  unstable_ListReorderContextValue,
 } from './List/index.js'
+export { ListInput } from './ListInput/index.js'
+export type {
+  ListInputChange,
+  ListInputColumn,
+  ListInputEmits,
+  ListInputProps,
+  ListInputRenderContext,
+  ListInputValueContext,
+} from './ListInput/index.js'
 export {
   alertDialogMessages,
   avatarGroupMessages,
@@ -1388,6 +1391,7 @@ export type {
   TablePanelPatch,
   TablePlugin,
   TableProps,
+  TableRowContext,
   TableRowListeners,
   TableRowMenuItem,
   TableRowModel,
@@ -1430,6 +1434,7 @@ export type {
 } from './Table/index.js'
 export { Tab, TabList, TabMenu } from './TabList/index.js'
 export type {
+  TabListEdge,
   TabListEdgeCompensation,
   TabListLayout,
   TabListOverflow,

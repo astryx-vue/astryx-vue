@@ -3,6 +3,23 @@ import type { NavLinkComponent } from '../NavItem/types.js'
 
 export type TabListSize = 'sm' | 'md' | 'lg'
 export type TabListLayout = 'hug' | 'fill'
+/**
+ * Where the first and last tab sit relative to the content line of the
+ * container around the TabList.
+ *
+ * - `padded`: each tab keeps its own inline padding inside the TabList box.
+ * - `outset`: the first label moves to the container's content line, and the
+ *   last one too when the tabs reach the end of the row. Their hover, press
+ *   and focus paint reaches past that line into the container's padding,
+ *   while the TabList box and its divider stay on the line.
+ * - `outsetStart`, `outsetEnd`: as `outset`, at one edge only. Use
+ *   `outsetStart` when other content comes after the tabs in the row, and
+ *   `outsetEnd` when it comes before them.
+ * - `bleed`: the labels move as for `outset`, and the TabList box and its
+ *   divider also reach the container's padding edges.
+ */
+export type TabListEdge = 'padded' | 'outset' | 'outsetStart' | 'outsetEnd' | 'bleed'
+/** @deprecated Use `edge="bleed"`, which `edgeCompensation="inline"` sets. */
 export type TabListEdgeCompensation = 'inline'
 export type TabListOverflow = 'auto' | 'scroll' | 'visible'
 
@@ -27,16 +44,37 @@ export interface TabListProps {
    */
   hasDivider?: boolean
   /**
-   * Stretch the strip to the container's inline content edges, cancelling
-   * `--container-padding-inline-*`, while the first and last labels stay on
-   * the content inset. `edgeCompensation="inline"` is the same mode and wins
-   * when both are set.
-   * @default false
+   * Where the first and last tab sit relative to the content line of the
+   * container: the line a heading above the strip and the content below it
+   * start on.
+   *
+   * `outset` moves the first label to that line, and the last one too when
+   * the tabs reach the end of the row. The edge tabs keep their padding, so
+   * their hover, press and focus paint reaches into the container's padding,
+   * while the TabList box and its `hasDivider` divider stay on the line.
+   * `outsetStart` and `outsetEnd` do the same at one edge only. `bleed` moves
+   * the labels in the same way and also stretches the TabList box and its
+   * divider to the container's padding edges. `padded` keeps each tab's own
+   * padding.
+   *
+   * The outset values and `bleed` read the padding of the nearest container
+   * that publishes it: a Card, Section, Dialog, BottomSheet or Drawer, a
+   * Layout region, or a padded ScrollableArea. Outside one they place the
+   * tabs as `padded` does, and with a container padding smaller than a tab's
+   * own inset the label moves only as far as that padding. In a
+   * `layout="fill"` strip, a toolbar or a banner, the outset values also
+   * place the tabs as `padded` does.
+   * @default 'padded'
+   */
+  edge?: TabListEdge
+  /**
+   * @deprecated Use `edge="bleed"`, which this sets. It still works, and
+   * `edge` wins when both are set.
    */
   isFullBleed?: boolean
   /**
-   * Canonical name for the inline bleed. `isFullBleed` selects the same mode
-   * when this is omitted.
+   * @deprecated Use `edge="bleed"`, which `inline` sets. It still works, and
+   * `edge` wins when both are set.
    */
   edgeCompensation?: TabListEdgeCompensation
   /**

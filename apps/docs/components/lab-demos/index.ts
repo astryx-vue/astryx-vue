@@ -31,16 +31,14 @@ import emojiPickerPopoverDemo from './emoji-picker-popover.vue'
 import emojiPickerPopoverSource from './emoji-picker-popover.vue?raw&highlighted'
 import emojiPickerDemo from './emoji-picker.vue'
 import emojiPickerSource from './emoji-picker.vue?raw&highlighted'
+import iconNextPixelGridDemo from './icon-next-pixel-grid.vue'
+import iconNextPixelGridSource from './icon-next-pixel-grid.vue?raw&highlighted'
+import iconNextVariantsDemo from './icon-next-variants.vue'
+import iconNextVariantsSource from './icon-next-variants.vue?raw&highlighted'
+import iconNextDemo from './icon-next.vue'
+import iconNextSource from './icon-next.vue?raw&highlighted'
 import lineClampDemo from './line-clamp.vue'
 import lineClampSource from './line-clamp.vue?raw&highlighted'
-import listInputBudgetAllocationDemo from './list-input-budget-allocation.vue'
-import listInputBudgetAllocationSource from './list-input-budget-allocation.vue?raw&highlighted'
-import listInputFamilyMembersDemo from './list-input-family-members.vue'
-import listInputFamilyMembersSource from './list-input-family-members.vue?raw&highlighted'
-import listInputMailingListDemo from './list-input-mailing-list.vue'
-import listInputMailingListSource from './list-input-mailing-list.vue?raw&highlighted'
-import listInputDemo from './list-input.vue'
-import listInputSource from './list-input.vue?raw&highlighted'
 import logStreamOverviewDemo from './log-stream-overview.vue'
 import logStreamOverviewSource from './log-stream-overview.vue?raw&highlighted'
 import logStreamDemo from './log-stream.vue'
@@ -57,8 +55,6 @@ import scheduleDemo from './schedule.vue'
 import scheduleSource from './schedule.vue?raw&highlighted'
 import statDemo from './stat.vue'
 import statSource from './stat.vue?raw&highlighted'
-import svgIconDemo from './svg-icon.vue'
-import svgIconSource from './svg-icon.vue?raw&highlighted'
 import tabBarDemo from './tab-bar.vue'
 import tabBarSource from './tab-bar.vue?raw&highlighted'
 import tableInfinityDemo from './table-infinity.vue'
@@ -75,8 +71,6 @@ import tourDemo from './tour.vue'
 import tourSource from './tour.vue?raw&highlighted'
 import videoPlayerDemo from './video-player.vue'
 import videoPlayerSource from './video-player.vue?raw&highlighted'
-import weightedSvgIconDemo from './weighted-svg-icon.vue'
-import weightedSvgIconSource from './weighted-svg-icon.vue?raw&highlighted'
 
 const options = { className: 'lab-demo' }
 
@@ -95,11 +89,10 @@ export const labDiffViewer = defineDemo(diffViewerDemo, diffViewerSource, option
 export const labEmojiPicker = defineDemo(emojiPickerDemo, emojiPickerSource, options)
 export const labEmojiPickerPopover = defineDemo(emojiPickerPopoverDemo, emojiPickerPopoverSource, options)
 export const labDiffViewerOverview = defineDemo(diffViewerOverviewDemo, diffViewerOverviewSource, options)
+export const labIconNext = defineDemo(iconNextDemo, iconNextSource, options)
+export const labIconNextPixelGrid = defineDemo(iconNextPixelGridDemo, iconNextPixelGridSource, options)
+export const labIconNextVariants = defineDemo(iconNextVariantsDemo, iconNextVariantsSource, options)
 export const labLineClamp = defineDemo(lineClampDemo, lineClampSource, options)
-export const labListInput = defineDemo(listInputDemo, listInputSource, options)
-export const labListInputBudgetAllocation = defineDemo(listInputBudgetAllocationDemo, listInputBudgetAllocationSource, options)
-export const labListInputFamilyMembers = defineDemo(listInputFamilyMembersDemo, listInputFamilyMembersSource, options)
-export const labListInputMailingList = defineDemo(listInputMailingListDemo, listInputMailingListSource, options)
 export const labLogStream = defineDemo(logStreamDemo, logStreamSource, options)
 export const labLogStreamOverview = defineDemo(logStreamOverviewDemo, logStreamOverviewSource, options)
 export const labMediaPlayer = defineDemo(mediaPlayerDemo, mediaPlayerSource, options)
@@ -110,12 +103,10 @@ export const labPageControl = defineDemo(pageControlDemo, pageControlSource, opt
 export const labRefreshControl = defineDemo(refreshControlDemo, refreshControlSource, options)
 export const labSchedule = defineDemo(scheduleDemo, scheduleSource, options)
 export const labStat = defineDemo(statDemo, statSource, options)
-export const labSvgIcon = defineDemo(svgIconDemo, svgIconSource, options)
 export const labTabBar = defineDemo(tabBarDemo, tabBarSource, options)
 export const labTableRowExpansionDataSource = defineDemo(tableRowExpansionDataSourceDemo, tableRowExpansionDataSourceSource, options)
 export const labTableInfinity = defineDemo(tableInfinityDemo, tableInfinitySource, options)
 export const labTableServerPagination = defineDemo(tableServerPaginationDemo, tableServerPaginationSource, options)
 export const labTableTreeDataSource = defineDemo(tableTreeDataSourceDemo, tableTreeDataSourceSource, options)
-export const labWeightedSvgIcon = defineDemo(weightedSvgIconDemo, weightedSvgIconSource, options)
 export const labTour = defineDemo(tourDemo, tourSource, options)
 export const labTourOverview = defineDemo(tourOverviewDemo, tourOverviewSource, options)

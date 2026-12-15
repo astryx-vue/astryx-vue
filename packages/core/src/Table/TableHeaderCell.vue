@@ -2,17 +2,21 @@
 import type { TableCellProps } from './types.js'
 import CutTextTooltip from '../Text/CutTextTooltip.vue'
 import { CutHeading } from './cutHeading.js'
+import { useTableCellDensity } from './tableRowPlacement.js'
 import { useHeaderCutText } from './useHeaderCutText.js'
 
 defineOptions({ name: 'AstryxTableHeaderCell' })
 defineProps<TableCellProps>()
 
 const headerCutText = useHeaderCutText()
+const density = useTableCellDensity()
 </script>
 
 <template>
   <th
+    class="astryx-table-header-cell"
     scope="col"
+    :data-density="density()"
     :data-align="align"
     :colspan="colSpan"
     :rowspan="rowSpan"

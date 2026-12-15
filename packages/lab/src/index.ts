@@ -104,19 +104,27 @@ export type {
   EmojiPickerProps,
 } from './EmojiPicker/index.js'
 
+export {
+  defineTopoiconSet,
+  IconNext,
+  isTopoiconGlyph,
+  topoiconGlyphs,
+  topoiconMonoSet,
+  topoiconStandardSet,
+  topoiconStarterGlyphs,
+  withTopoiconAxis,
+} from './IconNext/index.js'
+export type {
+  IconNextProps,
+  TopoiconAxis,
+  TopoiconGlyph,
+  TopoiconPixelGrid,
+  TopoiconSet,
+  TopoiconVariant,
+} from './IconNext/index.js'
+
 export { LineClamp } from './LineClamp/index.js'
 export type { LineClampAs, LineClampProps, LineClampSlots, LineClampTooltipPlacement } from './LineClamp/index.js'
-
-export { ListInput } from './ListInput/index.js'
-export type {
-  ListInputChange,
-  ListInputColumn,
-  ListInputColumnWidth,
-  ListInputEmits,
-  ListInputProps,
-  ListInputRenderContext,
-  ListInputValueContext,
-} from './ListInput/index.js'
 
 export { LogStream } from './LogStream/index.js'
 export type { LogEntry, LogStreamEmits, LogStreamLevel, LogStreamProps } from './LogStream/index.js'
@@ -223,81 +231,6 @@ export type {
 export { Stat } from './Stat/index.js'
 export type { StatDelta, StatDeltaDirection, StatDeltaSentiment, StatProps, StatSize } from './Stat/index.js'
 
-export {
-  addCurvature,
-  adjustTension,
-  applyPersonality,
-  bellIcon,
-  bellWeightedIcon,
-  buildWeightedIcon,
-  calendarIcon,
-  calendarWeightedIcon,
-  checkIcon,
-  checkWeightedIcon,
-  eyeIcon,
-  eyeWeightedIcon,
-  folderIcon,
-  folderWeightedIcon,
-  heartIcon,
-  heartWeightedIcon,
-  homeIcon,
-  homeWeightedIcon,
-  ICON_WEIGHTS,
-  lockIcon,
-  lockWeightedIcon,
-  mailIcon,
-  mailWeightedIcon,
-  menuIcon,
-  menuWeightedIcon,
-  parseSVGPaths,
-  registerWeightProbe,
-  roundCorners,
-  searchIcon,
-  searchWeightedIcon,
-  settingsIcon,
-  settingsWeightedIcon,
-  shieldIcon,
-  shieldWeightedIcon,
-  starIcon,
-  starterIcons,
-  starWeightedIcon,
-  SVGIcon,
-  WeightedIconSprite,
-  weightedIconSymbolId,
-  weightedStarterIcons,
-  WeightedSVGIcon,
-  xIcon,
-  xifBell,
-  xifBellOverride,
-  xifCheck,
-  xifExamples,
-  xifFile,
-  xifHome,
-  xifShield,
-  xifStar,
-  xWeightedIcon,
-} from './SVGIcon/index.js'
-export type {
-  BuildWeightedIconOptions,
-  IconShape,
-  IconShapeRole,
-  IconWeight,
-  PathPersonality,
-  SVGIconColor,
-  SVGIconDef,
-  SVGIconProps,
-  SVGIconSize,
-  SVGIconVariation,
-  WeightedIconDef,
-  WeightedIconLayer,
-  WeightedIconPath,
-  XIFAnimate,
-  XIFIcon,
-  XIFPath,
-  XIFPersonality,
-  XIFSlot,
-} from './SVGIcon/index.js'
-
 export { TabBar, TabBarItem } from './TabBar/index.js'
 export type { TabBarEmits, TabBarIcon, TabBarItemProps, TabBarProps, TabBarSlots } from './TabBar/index.js'
 
@@ -313,6 +246,9 @@ export type {
   UseTableInfinityMeasuredRowsOptions,
   UseTableInfinityVirtualizationResult,
 } from './TableInfinity/index.js'
+
+export { useTablePrefetch } from './TablePrefetch/index.js'
+export type { TablePrefetchRequest, TablePrefetchTrigger, UseTablePrefetchOptions } from './TablePrefetch/index.js'
 
 export { useTableRowExpansionDataSource } from './TableRowExpansionDataSource/index.js'
 export type {

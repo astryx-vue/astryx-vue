@@ -617,8 +617,12 @@
       "description": "A dual-month calendar grid with range selection and hover preview."
     },
     {
+      "name": "Touch sheet frame",
+      "description": "Under a coarse pointer, a bottom sheet titled with the label takes the popover's place: scrolling months, the preset chips, and a pinned Apply button. It takes BottomSheet's theming."
+    },
+    {
       "name": "Preset sidebar",
-      "description": "A list of preset range options beside the calendar."
+      "description": "A list of preset range options beside the calendar. In the bottom sheet, one row of chips under the title that scrolls sideways."
     },
     {
       "name": "Preset button",
@@ -2599,6 +2603,40 @@
     {
       "name": "Unread dot",
       "description": "An accent StatusDot at the end of the pin while unreadCount is above zero: after the total, or after the participant on a single pin. It adds no second number."
+    }
+  ],
+  "list-input": [
+    {
+      "name": "Label and description",
+      "description": "Names the whole list and can explain which records to add."
+    },
+    {
+      "name": "Column labels",
+      "description": "ListInput draws the column labels on the first record. Each field keeps its own label for assistive technology but hides it visually. At 640px or narrower, fields stack and every record shows its labels."
+    },
+    {
+      "name": "Record fields",
+      "description": "Your inputs, drawn by each column's renderInput with the record, its status, the tooltip status variant, and updateItem. Stacked records sit 32px apart so each stays visually distinct."
+    },
+    {
+      "name": "Remove action",
+      "description": "Asks to remove its record; once your value drops it, focus moves to the next record's Remove, or to Add when the list empties. It shows while its record is hovered or holds keyboard focus and stays visible on touch screens; at rest it is transparent but keeps its place, so the fields never shift. With an animatedLayout handle, the record collapses in place and the records after it glide."
+    },
+    {
+      "name": "Reorder handle",
+      "description": "Core List's reorder handle, after Remove in the same cell, named after its record and position. It shows with Remove. A finger holds it a moment then drags, a mouse drags at once, and activating it starts reorder mode, where Arrow Up and Arrow Down move the record and Escape ends."
+    },
+    {
+      "name": "Empty state",
+      "description": "With no records, a centred compact EmptyState says nothing is added yet, above Add."
+    },
+    {
+      "name": "Add action",
+      "description": "Spans the fields' width and appends a record made by createItem until maxItems is reached. Focus moves to the new record's first field once your value holds it. With an animatedLayout handle the new record enters on the shared layout motion."
+    },
+    {
+      "name": "Validation messages",
+      "description": "Explain field, record, or list errors, warnings, and successes. Field messages use each input's own tooltip and never change the row height; record messages sit under the record's fields."
     }
   ]
 }

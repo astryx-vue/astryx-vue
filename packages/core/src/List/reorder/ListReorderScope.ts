@@ -6,11 +6,11 @@
  *   ListItems. `ListReorderScope` hands those rows the session the way a
  *   reorderable List hands its own, so the session's `Handle` inside a row
  *   drags that row
- * @position Internal to core. Lab's ListInput reaches it through the root
- *   entry's `unstable_` names. It runs the engine a reorderable List runs
- *   (listReorderEngine.ts), which comes with the object, so the rows drag,
- *   take keys and announce their moves alike. List.vue runs the same session
- *   for its own rows through useReorderSession.ts
+ * @position Internal to core. ListInput runs its records on it. It runs the
+ *   engine a reorderable List runs (listReorderEngine.ts), which comes with
+ *   the object, so the rows drag, take keys and announce their moves alike.
+ *   List.vue runs the same session for its own rows through
+ *   useReorderSession.ts
  */
 import type { ComputedRef, PropType } from 'vue'
 import type { Reorderable } from '../../reorderable/createReorderable.js'

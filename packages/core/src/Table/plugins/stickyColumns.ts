@@ -139,6 +139,16 @@ function patchFor(side: StickySide, kind: 'header' | 'body'): TableCellPatch {
   }
 }
 
+const SHADOW_START = '--table-sticky-shadow-start'
+const SHADOW_END = '--table-sticky-shadow-end'
+
+/** 只在值变了时写边缘阴影变量，免得滚动容器里所有子元素的样式失效重算。 */
+function writeShadow(element: HTMLElement, name: string, isShown: boolean): void {
+  const value = isShown ? '1' : '0'
+  if (element.style.getPropertyValue(name) !== value)
+    element.style.setProperty(name, value)
+}
+
 export function useTableStickyColumns<T extends Record<string, unknown>>(
   config: MaybeRefOrGetter<UseTableStickyColumnsConfig>,
 ): TablePlugin<T> {
@@ -150,15 +160,23 @@ export function useTableStickyColumns<T extends Record<string, unknown>>(
     detach = null
     if (element == null)
       return
-    const update = (): void => {
+    // 上一次量到的可滚距离和滚动位置。阴影只按它们写，写阴影本身不读布局。
+    let maxScroll: number | null = null
+    let position = 0
+    const writeShadows = (): void => {
+      if (maxScroll == null)
+        return
       const current = toValue(config)
-      const maxScroll = element.scrollWidth - element.clientWidth
       const hasOverflow = maxScroll > 1
-      const position = Math.abs(element.scrollLeft)
       if ((current.startKeys?.length ?? 0) > 0)
-        element.style.setProperty('--table-sticky-shadow-start', hasOverflow && position > 1 ? '1' : '0')
+        writeShadow(element, SHADOW_START, hasOverflow && position > 1)
       if ((current.endKeys?.length ?? 0) > 0)
-        element.style.setProperty('--table-sticky-shadow-end', hasOverflow && position < maxScroll - 1 ? '1' : '0')
+        writeShadow(element, SHADOW_END, hasOverflow && position < maxScroll - 1)
+    }
+    const update = (): void => {
+      maxScroll = element.scrollWidth - element.clientWidth
+      position = Math.abs(element.scrollLeft)
+      writeShadows()
     }
     // 固定列所在的一侧用阴影提示藏着的列，那一侧不再淡出。
     const fadeOff = (): void => {
@@ -168,9 +186,16 @@ export function useTableStickyColumns<T extends Record<string, unknown>>(
     }
     fadeOff()
     element.addEventListener('scroll', update, { passive: true })
+    // 表格也要观察：加列、拉宽列会改变可滚距离，滚动容器自己的尺寸却不变。
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
     observer?.observe(element)
-    update()
+    const table = element.querySelector('table')
+    if (table != null)
+      observer?.observe(table)
+    // 挂上滚动容器发生在 Vue 的更新过程里，这时读尺寸会强制排版。ResizeObserver 的第一次通知
+    // 在排版之后、绘制之前送到，由它来量；没有 ResizeObserver 时才在这里量。
+    if (observer == null)
+      update()
     detach = () => {
       element.removeEventListener('scroll', update)
       observer?.disconnect()

@@ -7,14 +7,14 @@ footer: false
 
 <script setup lang="ts">
 import { Badge } from '@astryx-vue/core/Badge'
-import { selectableCardGroupShipping } from '../../../../components/demos/selectable-card-group'
+import { selectableCardGroupClearable, selectableCardGroupShipping } from '../../../../components/demos/selectable-card-group'
 </script>
 
 ## Usage
 
 `SelectableCardGroup` is a set of selectable cards that speaks like the choice it makes. One choice, the default, is a radio group: the cards are native radios that share a name, the set is one tab stop, the arrow keys move and select, and a screen reader says “2 of 3”. With `type="multiple"`, the cards are a named group of checkboxes.
 
-Each card is a `SelectableCard` with a `value`. The group gives it its input, its name, and its selection. A card in a single-choice group only selects; choosing the chosen card again changes nothing.
+Each card is a `SelectableCard` with a `value`. The group gives it its input, its name, and its selection. A card in a single-choice group only selects; choosing the chosen card again changes nothing. With `type="singleClearable"`, a click, a tap or Space on the chosen card clears it and the value becomes `null`; Enter, the arrow keys and focus never clear, and the cards stay one tab stop after a clear.
 
 ```vue
 <script setup lang="ts">
@@ -51,3 +51,5 @@ The group is built on `Field`. `containerClass` and `containerStyle` style the f
 ## Examples
 
 <DemoExample :demo="selectableCardGroupShipping" description="Three shipping speeds stacked vertically. Each card names the speed, its delivery time, and its price." locale="en" title="Shipping speed" />
+
+<DemoExample :demo="selectableCardGroupClearable" description="An optional gift wrap. Pressing the chosen wrap again clears it, so no wrap is chosen." locale="en" title="Clearable choice" />

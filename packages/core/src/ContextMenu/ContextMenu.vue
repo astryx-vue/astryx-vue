@@ -15,6 +15,8 @@ import { usePositionedLayer } from '../layer/usePositionedLayer.js'
 import { useComponentMessages } from '../locale/context.js'
 import { contextMenuMessages } from '../locale/messages/context-menu.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
+import { isAndroidPlatform } from '../utils/isApplePlatform.js'
+import { createBrowserMenuHandOff } from './browserMenuHandOff.js'
 import { contextMenuContextKey } from './context.js'
 import ContextMenuItems from './ContextMenuItems.vue'
 import { useMenuNav } from './menuNav.js'
@@ -86,9 +88,15 @@ const menuPress = useMenuPress({
   onDismiss: () => closeMenu(),
 })
 
+const browserMenuHandOff = createBrowserMenuHandOff()
+
+// 手指或笔按住时自己计时打开菜单：iOS Safari 长按不发 `contextmenu`。安卓浏览器会在它自己的长按时机
+// （Chrome 跟随系统的「触摸和按住」设置）发 `contextmenu`，菜单那时由 onTriggerContextMenu 打开，这里不计时。
 const longPress = useLongPress({
-  isDisabled: () => props.isDisabled,
+  isDisabled: () => props.isDisabled || isAndroidPlatform(),
   onLongPress: (point) => {
+    if (browserMenuHandOff.handsToBrowser())
+      return
     const rect = trigger.value?.getBoundingClientRect()
     openAt(
       rect == null ? point.x : point.x - rect.left,
@@ -180,7 +188,7 @@ function openAt(localX: number, localY: number): void {
 }
 
 function onTriggerContextMenu(event: MouseEvent): void {
-  if (props.isDisabled)
+  if (props.isDisabled || browserMenuHandOff.handsToBrowser())
     return
   event.preventDefault()
   const rect = trigger.value?.getBoundingClientRect()
@@ -328,6 +336,7 @@ defineExpose({
     :is-open="isOpen"
     :label="menuName"
     @update:is-open="onSheetOpen"
+    @load-failure="browserMenuHandOff.arm"
     @motion-complete="$event === 'exiting' && settlePresentation()"
   >
     <div class="astryx-context-menu-sheet" :role="isDrilled ? 'none' : 'menu'" :aria-label="isDrilled ? undefined : menuName" :dir="menuDir">

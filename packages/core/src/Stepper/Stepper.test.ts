@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import process from 'node:process'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, ref } from 'vue'
@@ -196,6 +199,38 @@ describe('stepper connector gap', () => {
     expect(steps[0].attributes('data-glyph')).toBe('none')
     expect(steps[1].attributes('data-glyph')).not.toBe('none')
     expect(steps[1].get('button').attributes('data-astryx-pressable')).toBe('')
+  })
+})
+
+describe('step press feedback and check mark', () => {
+  it.each([
+    ['horizontal', 'separated'],
+    ['horizontal', 'on-track'],
+    ['vertical', 'separated'],
+    ['vertical', 'on-track'],
+  ] as const)('a clickable %s step with %s indicators takes the shared press feedback', (orientation, indicatorPosition) => {
+    const wrapper = mount(Stepper, {
+      props: { activeStep: 0, orientation, indicatorPosition, onStepClick: () => {} },
+      slots: { default: `<Step :step="0" label="One" /><Step :step="1" label="Two" />` },
+      global: { components: { Step } },
+    })
+    for (const button of wrapper.findAll('button.astryx-step-control'))
+      expect(button.attributes('data-astryx-pressable')).toBe('')
+  })
+
+  it('draws a completed step\'s check in the surface colour, and in Canvas under forced colours', () => {
+    const wrapper = mount(Stepper, {
+      props: { activeStep: 1 },
+      slots: { default: `<Step :step="0" label="One" /><Step :step="1" label="Two" />` },
+      global: { components: { Step } },
+    })
+    const mark = wrapper.get('.astryx-step-indicator[data-glyph="check"] path')
+    expect(mark.classes()).toContain('astryx-step-check-mark')
+    expect(mark.attributes('stroke')).toBeUndefined()
+    const css = readFileSync(resolve(process.cwd(), 'packages/core/styles/stepper.css'), 'utf8')
+    expect(css).toMatch(/\.astryx-step-check-mark \{\n\s+stroke: var\(--astryx-color-background-surface, #fff\);/)
+    const forced = css.slice(css.lastIndexOf('@media (forced-colors: active)'))
+    expect(forced).toMatch(/\.astryx-step-check-mark \{\n\s+stroke: Canvas;/)
   })
 })
 

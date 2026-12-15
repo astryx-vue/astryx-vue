@@ -112,9 +112,24 @@ export function useCarouselScroller(scroller: Ref<HTMLElement | null>): {
 
   function measure(): void {
     const element = scroller.value
-    overflow.value = element == null
+    const next = element == null
       ? { hasOverflow: false, overflowStart: false, overflowEnd: false }
       : readOverflow(element)
+    if (!sameOverflow(next, overflow.value))
+      overflow.value = next
+  }
+
+  /**
+   * 滚动就在滚动事件里量，不等下一帧：滚到头的那一端按钮在这次事件里就变成 inert，
+   * 页面忙时也不会多留一下、接住一次既不翻页也到不了下面内容的按压。
+   * 浏览器每帧最多派发一次滚动事件，量的次数和按帧量一样。
+   */
+  function measureOnScroll(): void {
+    if (frame !== 0 && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(frame)
+      frame = 0
+    }
+    measure()
   }
 
   /**
@@ -258,12 +273,12 @@ export function useCarouselScroller(scroller: Ref<HTMLElement | null>): {
       hasMeasured = true
       measure()
     }
-    element.addEventListener('scroll', schedule, { passive: true })
+    element.addEventListener('scroll', measureOnScroll, { passive: true })
     stopObservingContent = observeContent(element, onResize, schedule)
   })
 
   onBeforeUnmount(() => {
-    scroller.value?.removeEventListener('scroll', schedule)
+    scroller.value?.removeEventListener('scroll', measureOnScroll)
     wheelTarget?.removeEventListener('wheel', onWheel)
     wheelTarget = null
     stopObservingContent?.()

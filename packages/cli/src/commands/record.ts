@@ -6,6 +6,7 @@ import { successEnvelope } from '../envelope.ts'
 import { CliError } from '../error.ts'
 import { formatComponentCompact, formatComponentProps } from '../format-component.ts'
 import { formatComponentDetail, formatComponentList, formatComposableDetail, formatComposableList } from '../format.ts'
+import { printedCommand } from '../printed-command.ts'
 import { displayName, listComponents, listComposables, resolveComponent, resolveComposable } from '../query.ts'
 import { BINARY } from '../spec.ts'
 
@@ -111,7 +112,7 @@ function componentText(record: ComponentRecord, args: CommandArgs): string {
 }
 
 function composableHint(record: ComponentRecord, locale: 'en' | 'zh'): string {
-  const command = `${BINARY} composable ${displayName(record)}`
+  const command = printedCommand(`${BINARY} composable ${displayName(record)}`, { locale })
   return locale === 'zh'
     ? `这是组合式函数（composable）。用 \`${command}\` 查看。`
     : `This is a composable. Run \`${command}\`.`

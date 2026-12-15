@@ -258,7 +258,7 @@ const WORKSTREAM_COLUMNS: TableColumn<Workstream>[] = [
             <template v-else>
               <VStack :gap="3">
                 <!-- 图表在任何阅读方向下都从左到右：时间向右走，行标签留在条形旁边。 -->
-                <div dir="ltr">
+                <VStack dir="ltr">
                   <PlaygroundGanttChart
                     :items="ganttItems"
                     :domain-max="TIMELINE_DAYS"
@@ -266,7 +266,7 @@ const WORKSTREAM_COLUMNS: TableColumn<Workstream>[] = [
                     :ticks="TIMELINE_TICKS"
                     is-recharts-layout
                   />
-                </div>
+                </VStack>
                 <HStack :gap="4" align="center" wrap="wrap">
                   <HStack v-for="status in RAG_ORDER" :key="status" :gap="2" align="center">
                     <Icon name="stop" size="xsm" color="inherit" :style="{ color: RAG_FILL[status] }" />

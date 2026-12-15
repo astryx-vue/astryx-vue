@@ -65,13 +65,14 @@ describe('loadAstryxCatalog', () => {
   it('vendors the upstream locale files', () => {
     const source = JSON.parse(readFileSync(join(localesDir, 'SOURCE.json'), 'utf8')) as { commit: string, files: string[] }
     expect(source.commit).toMatch(/^[0-9a-f]{40}$/)
-    expect(tags).toHaveLength(30)
+    expect(tags).toHaveLength(31)
     expect(source.files).toEqual(tags.map(tag => `${tag}.json`))
     expect(tags).toContain('en')
     expect(tags).toContain('zh-CN')
     expect(tags).toContain('zh-TW')
     expect(tags).toContain('ja-JP')
     expect(tags).toContain('ar-SA')
+    expect(tags).toContain('fa-IR')
   })
 
   it('accounts for every English key and does not mutate the built-in catalogs', () => {
@@ -134,11 +135,16 @@ describe('loadAstryxCatalog', () => {
     expect(japanese.messages.pagination.previous).toBe('前のページへ')
     expect(japanese.messages.calendar.previousMonth).toBe('前月')
     expect(japanese.messages.selector.resultCount(1)).toBe('1 件の結果')
-    expect(japanese.missingKeys.length).toBeGreaterThan(0)
+    expect(japanese.missingKeys).toEqual([])
 
     const arabic = loadAstryxCatalog('ar-SA', readCatalog('ar-SA'))
     expect(arabic.messages.selector.resultCount(1)).toContain('نتيجة')
     expect(arabic.messages.selector.resultCount(0)).not.toBe(arabic.messages.selector.resultCount(1))
+  })
+
+  it('finds every upstream key in every vendored catalog', () => {
+    for (const tag of tags)
+      expect(loadAstryxCatalog(tag, readCatalog(tag)).missingKeys, tag).toEqual([])
   })
 
   it('provides loaded messages and a locale-aware collator', () => {

@@ -19,7 +19,7 @@ The config is a `MaybeRefOrGetter`, so pass a getter to keep the row meta, the e
         <td><code>getRowMeta</code></td>
         <td><code>(item: T) =&gt; TableTreeRowMeta | undefined</code></td>
         <td>—</td>
-        <td>Structural meta for a visible row: <code>{ id, level (0-based), hasChildren, isExpanded }</code>. Return <code>undefined</code> for a row that is not part of the tree.</td>
+        <td>Structural meta for a visible row: <code>{ id, level (0-based), hasChildren, isExpanded, posInSet?, setSize? }</code>. <code>posInSet</code> and <code>setSize</code> are the 1-based position in, and size of, the row's complete sibling group, collapsed rows included; <code>useTableTreeState</code> supplies both. Return <code>undefined</code> for a row that is not part of the tree.</td>
       </tr>
       <tr>
         <td><code>onToggleItem</code></td>

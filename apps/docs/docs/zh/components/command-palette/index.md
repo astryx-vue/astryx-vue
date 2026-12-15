@@ -7,7 +7,10 @@ footer: false
 
 <script setup lang="ts">
 import {
+  commandPaletteAsk,
   commandPaletteAsync,
+  commandPaletteDrillIn,
+  commandPaletteFilterChips,
   commandPaletteFooter,
   commandPaletteGrouped,
   commandPalettePicker,
@@ -101,4 +104,25 @@ useHotkeys([{ keys: 'mod+k', onPress: openPalette }])
   description="行上显示命令；设置了快捷键时，右侧会显示按键。"
   locale="zh"
   title="带附加信息的条目"
+/>
+
+<DemoExample
+  :demo="commandPaletteFilterChips"
+  description="输入的 `key:value` 筛选会变成输入框下方的可移除标签。输入框为空时按 Backspace 取回最后一个标签，写错的键会变成红色标签，并给出「你是不是想输入」的修正按钮。"
+  locale="zh"
+  title="筛选标签"
+/>
+
+<DemoExample
+  :demo="commandPaletteDrillIn"
+  description="选中某个结果后，在同一个面板里打开它的操作。「Preview」打开预览，按 Escape 或点「Back」退回上一层。"
+  locale="zh"
+  title="钻入"
+/>
+
+<DemoExample
+  :demo="commandPaletteAsk"
+  description="「Try asking」下是推荐的问题，输入任何内容都会在最后固定一行「Ask」。回答流式出现，带「Stop」、「Copy」和追问输入框。"
+  locale="zh"
+  title="提问"
 />

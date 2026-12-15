@@ -506,14 +506,14 @@ function directionColor(metric: Metric) {
                 <Heading :level="4" :accessibility-level="3">
                   {{ breakdown.title }}
                 </Heading>
-                <div class="breakdown-bar">
+                <HStack class="breakdown-bar">
                   <div
                     v-for="seg in breakdown.data"
                     :key="seg.label"
                     class="breakdown-bar__seg"
                     :style="{ width: `${seg.value}%`, background: seg.color }"
                   />
-                </div>
+                </HStack>
                 <VStack :gap="2">
                   <HStack v-for="seg in breakdown.data" :key="seg.label" justify="between" align="center">
                     <HStack :gap="2" align="center">

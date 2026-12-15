@@ -4,7 +4,7 @@ title: ChatEmojiPicker
 
 # ChatEmojiPicker
 
-在触发按钮上打开一个弹出层，用短名过滤表情，方向键在 8 列网格里移动焦点。选中后发出 `select`，弹出层关闭，焦点回到触发按钮。
+在触发按钮上打开一个弹出层，用短名过滤表情，下面是 8 列表情网格。整个网格只占一个 Tab 停靠点，方向键在表情之间移动焦点，过滤之后也一样。选中后发出 `select`，弹出层关闭，焦点回到触发按钮。
 
 <script setup lang="ts">
 import { labChatEmojiPicker } from '../../../../components/lab-demos'

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { CalendarDate } from '@internationalized/date'
-import type { WeekStartsOn } from '../composables/useDateRange.js'
+import type { ISODateRange, WeekStartsOn } from '../composables/useDateRange.js'
 import type { CalendarMonth, CalendarSystem } from '../utils/calendarSystem.js'
+import type { ISODateString } from '../utils/dateTypes.js'
 import type { PlainDate } from '../utils/plainDate.js'
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from 'vue'
 import { calendarISO, formatWeekdayDate, sameCalendarDay, toCalendarDate, weekStartIndex } from '../Calendar/calendarDate.js'
@@ -10,9 +11,11 @@ import { isCalendarDateDisabled, isOutsideCalendarBounds } from '../Calendar/use
 import { buildMonthWeeks } from '../Calendar/useCalendarGrid.js'
 import { resolveCalendarKey } from '../Calendar/useCalendarKeyboard.js'
 import { formatDayNumber, standaloneShortWeekdayNames, weekdayNames } from '../locale/format.js'
-import { useAstryxLocale } from '../locale/index.js'
+import { useAstryxLocale, useComponentMessages } from '../locale/index.js'
+import { calendarMessages } from '../locale/messages/calendar.js'
 import { formatCalendarMonthLabel } from '../utils/calendarFormat.js'
 import { calendarDayOfMonth, isInCalendarMonth } from '../utils/calendarSystem.js'
+import { plainDateFromISO } from '../utils/plainDate.js'
 import '../../styles/calendar.css'
 
 const props = withDefaults(defineProps<{
@@ -36,7 +39,26 @@ const props = withDefaults(defineProps<{
    * Tab 进去会把裁切的视口滚到轨道下面。
    */
   tabStop?: boolean
-}>(), { weekdays: true, focusDate: null, tabStop: true })
+  /** `range` 时按区间画：`range` 两端填色、中间一条色带；有 `rangeStart` 时只画这个起点。 */
+  mode?: 'single' | 'range'
+  /** 区间模式里画出来的区间（ISO 日期）。 */
+  range?: ISODateRange | null
+  /** 区间模式里已经点下、还在等结束日期的起点（ISO 日期）。 */
+  rangeStart?: string | null
+  /** 画不画相邻月份的日子。不画时那些格子留空。 */
+  hasOutsideDays?: boolean
+  /** 每个月只排它需要的周数；默认固定六行，几个月并排时一样高。 */
+  hasVariableRowCount?: boolean
+}>(), {
+  weekdays: true,
+  focusDate: null,
+  tabStop: true,
+  mode: 'single',
+  range: null,
+  rangeStart: null,
+  hasOutsideDays: true,
+  hasVariableRowCount: false,
+})
 
 const emit = defineEmits<{
   'pick': [date: Date]
@@ -45,14 +67,26 @@ const emit = defineEmits<{
 }>()
 
 const locale = useAstryxLocale()
+const messages = useComponentMessages({ calendar: calendarMessages })
 const weekStart = computed(() => weekStartIndex(props.weekStartsOn))
 const selectedDate = computed(() => props.selected ? toCalendarDate(props.selected) : null)
 const todayDate = computed(() => toCalendarDate(props.today))
 const root = useTemplateRef<HTMLElement>('root')
-// 能 Tab 到的那一天：键盘焦点所在的日子，没有就是这个月里的已选日期，再没有就是月初。
+/** 区间模式下画出来的两端：标着的起点只画它自己，否则是整段区间。 */
+const ends = computed<ISODateRange | null>(() => {
+  if (props.mode !== 'range')
+    return null
+  if (props.rangeStart != null)
+    return { start: props.rangeStart, end: props.rangeStart }
+  return props.range
+})
+const anchor = computed(() => props.mode === 'range'
+  ? (ends.value ? toCalendarDay(plainDateFromISO(ends.value.start as ISODateString)) : null)
+  : selectedDate.value)
+// 能 Tab 到的那一天：键盘焦点所在的日子，没有就是这个月里的已选日期（区间的起点），再没有就是月初。
 const focused = shallowRef<CalendarDate>(
-  selectedDate.value && isInCalendarMonth(selectedDate.value, props.month)
-    ? selectedDate.value
+  anchor.value && isInCalendarMonth(anchor.value, props.month)
+    ? anchor.value
     : toCalendarDay(props.month.start),
 )
 
@@ -65,7 +99,7 @@ const headers = computed(() => {
   })
 })
 
-const weeks = computed(() => buildMonthWeeks(props.calendar, props.month, weekStart.value, false))
+const weeks = computed(() => buildMonthWeeks(props.calendar, props.month, weekStart.value, props.hasVariableRowCount))
 const label = computed(() => formatCalendarMonthLabel(props.calendar, props.month, locale.value))
 
 function blocked(date: CalendarDate): boolean {
@@ -76,6 +110,39 @@ function blocked(date: CalendarDate): boolean {
     dateConstraints: props.dateConstraints,
   })
 }
+
+function dayLabel(date: CalendarDate, isStart: boolean, isEnd: boolean): string {
+  const named = formatWeekdayDate(date, locale.value, props.calendar)
+  if (isStart && isEnd)
+    return messages.value.calendar.rangeBoth(named)
+  if (isStart)
+    return messages.value.calendar.rangeStartName(named)
+  if (isEnd)
+    return messages.value.calendar.rangeEndName(named)
+  return named
+}
+
+/** 每一格要画的状态：选中、区间色带和两端、今天、禁用和读屏名字。 */
+const cells = computed(() => weeks.value.map(week => week.days.map((day) => {
+  const span = ends.value
+  const inRange = span != null && !day.outside && day.iso >= span.start && day.iso <= span.end
+  const isStart = inRange && day.iso === span!.start
+  const isEnd = inRange && day.iso === span!.end
+  const selected = !day.outside && (props.mode === 'range'
+    ? isStart || isEnd
+    : !!selectedDate.value && sameCalendarDay(day.date, selectedDate.value))
+  return {
+    ...day,
+    shown: props.hasOutsideDays || !day.outside,
+    selected,
+    inRange,
+    isStart,
+    isEnd,
+    today: !day.outside && sameCalendarDay(day.date, todayDate.value),
+    disabled: day.outside || blocked(day.date),
+    label: dayLabel(day.date, isStart, isEnd),
+  }
+})))
 
 // 翻到别的月时焦点跟过去，保留第几天，那个月没有这一天就落在月底。
 watch(() => props.month, (month) => {
@@ -149,22 +216,32 @@ function onKeydown(event: KeyboardEvent): void {
         {{ day.short }}
       </div>
     </div>
-    <div v-for="(week, rowIndex) in weeks" :key="rowIndex" class="astryx-calendar-row" role="row">
-      <div v-for="day in week.days" :key="day.iso" class="astryx-calendar-gridcell" role="gridcell">
+    <div v-for="(week, rowIndex) in cells" :key="rowIndex" class="astryx-calendar-row" role="row">
+      <div
+        v-for="day in week"
+        :key="day.iso"
+        class="astryx-calendar-gridcell"
+        role="gridcell"
+        :aria-selected="mode === 'range' ? day.inRange : undefined"
+      >
         <button
+          v-if="day.shown"
           type="button"
           class="astryx-calendar-cell"
           :class="{
-            'is-selected': !!selectedDate && !day.outside && sameCalendarDay(day.date, selectedDate),
-            'is-today': !day.outside && sameCalendarDay(day.date, todayDate),
-            'is-disabled': day.outside || blocked(day.date),
+            'is-selected': day.selected,
+            'is-in-range': day.inRange,
+            'is-range-start': day.isStart,
+            'is-range-end': day.isEnd,
+            'is-today': day.today,
+            'is-disabled': day.disabled,
             'is-other-month': day.outside,
           }"
           :data-date="day.iso"
           :tabindex="tabStop && !day.outside && sameCalendarDay(day.date, focused) ? 0 : -1"
-          :aria-disabled="day.outside || blocked(day.date) || undefined"
-          :aria-current="!day.outside && sameCalendarDay(day.date, todayDate) ? 'date' : undefined"
-          :aria-label="formatWeekdayDate(day.date, locale, calendar)"
+          :aria-disabled="day.disabled || undefined"
+          :aria-current="day.today ? 'date' : undefined"
+          :aria-label="day.label"
           @click="pick(day.date, day.outside)"
         >
           <span class="astryx-calendar-day">{{ formatDayNumber(day.day, locale) }}</span>

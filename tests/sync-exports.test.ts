@@ -112,6 +112,7 @@ const expectedCatalog = [
   { slug: 'rich-text-editor', group: 'Form Controls', en: 'Rich Text Editor', zh: '富文本编辑器' },
   { slug: 'selectable-card-group', group: 'Form Controls', en: 'Selectable Card Group', zh: '可选卡片组' },
   { slug: 'transfer-list', group: 'Form Controls', family: 'Selector', en: 'Transfer List', zh: '穿梭列表' },
+  { slug: 'list-input', group: 'Form Controls', en: 'List Input', zh: '列表输入' },
   { slug: 'checkbox-indicator', group: 'Indicator', family: 'Indicator', en: 'Checkbox Indicator', zh: '复选指示器', isHiddenFromOverview: true },
   { slug: 'check-indicator', group: 'Indicator', family: 'Indicator', en: 'Check Indicator', zh: '勾选指示器', isHiddenFromOverview: true },
   { slug: 'item', group: 'Indicator', en: 'Item', zh: '条目', isHiddenFromOverview: true },

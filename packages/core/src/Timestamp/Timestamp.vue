@@ -3,6 +3,7 @@ import type { TextColor } from '../Text/types.js'
 import type { TimestampTooltipLine } from './tooltipEntries.js'
 import type { TimestampFormat, TimestampProps } from './types.js'
 import { computed, onBeforeUnmount, onMounted, ref, useAttrs, useTemplateRef, watch } from 'vue'
+import { isSafeUrl } from '../Link/safeUrl.js'
 import { useCalendarSystem } from '../locale/calendar.js'
 import { useAstryxLocale, useComponentMessages } from '../locale/context.js'
 import { timestampMessages } from '../locale/messages/timestamp.js'
@@ -10,6 +11,7 @@ import Text from '../Text/Text.vue'
 import { formatInstant } from './formatInstant.js'
 import { formatRelativeTime } from './formatRelativeTime.js'
 import TimestampHoverCard from './TimestampHoverCard.vue'
+import TimestampLink from './TimestampLink.vue'
 import { formatTooltipLines, longZoneName, resolveTimezoneID } from './tooltipEntries.js'
 import { useRefreshHold } from './useRefreshHold.js'
 import '../../styles/timestamp.css'
@@ -124,6 +126,9 @@ function getLines(): TimestampTooltipLine[] {
   return formatTooltipLines(date.value, entries.value, locale.value, zone.value, calendar.value)
 }
 
+/** 通过导航规则的地址才让时间变成链接；被拒的地址不渲染链接，时间自己留着 Tab 停靠点。 */
+const linkHref = computed(() => props.href != null && props.href !== '' && isSafeUrl(props.href) ? props.href : undefined)
+
 const textColor = computed<TextColor>(() => props.color === 'disabled' ? 'inherit' : props.color)
 
 function liveInterval(seconds: number): number {
@@ -160,7 +165,10 @@ watch([isLiveRelative, diffSeconds], () => {
 
 onBeforeUnmount(stop)
 
-/** 调用方写在组件上的属性落在 `<time>` 上；`aria-label` 和 `tabindex` 以调用方的为准。 */
+/**
+ * 调用方写在组件上的属性和事件落在 `<time>` 上；`aria-label` 和 `tabindex` 以调用方的为准。
+ * 有卡片又没有链接时 `<time>` 才自己拿 Tab 停靠点，有链接时由链接拿。
+ */
 function timeProps(): Record<string, unknown> {
   const { class: _class, style: _style, ...rest } = attrs
   const callerTabindex = rest.tabindex ?? rest.tabIndex
@@ -169,7 +177,7 @@ function timeProps(): Record<string, unknown> {
     'class': 'astryx-timestamp__time',
     'datetime': iso.value,
     'aria-label': rest['aria-label'] ?? ariaLabel.value,
-    'tabindex': callerTabindex ?? (showTooltip.value ? 0 : undefined),
+    'tabindex': callerTabindex ?? (showTooltip.value && linkHref.value == null ? 0 : undefined),
   }
 }
 </script>
@@ -192,8 +200,12 @@ function timeProps(): Record<string, unknown> {
       :get-lines="getLines"
       :label="messages.timestamp.detailsLabel"
     >
-      <time ref="time" v-bind="timeProps()">{{ displayText }}</time>
+      <TimestampLink :href="linkHref" :as="as" :target="target" :rel="rel">
+        <time ref="time" v-bind="timeProps()">{{ displayText }}</time>
+      </TimestampLink>
     </TimestampHoverCard>
-    <time v-else ref="time" v-bind="timeProps()">{{ displayText }}</time>
+    <TimestampLink v-else :href="linkHref" :as="as" :target="target" :rel="rel">
+      <time ref="time" v-bind="timeProps()">{{ displayText }}</time>
+    </TimestampLink>
   </Text>
 </template>

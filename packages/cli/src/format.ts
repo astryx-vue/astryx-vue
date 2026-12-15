@@ -1,10 +1,12 @@
 import type { BuildKit, KitComponent, TemplateMatch } from './build.ts'
 import type { ComponentRecord, TableRow, TemplateRecord, TopicRecord } from './catalog-types.ts'
 import type { SearchHit } from './query.ts'
+import type { SearchType } from './spec.ts'
 import type { CopyReceipt } from './templates.ts'
 import { examplesFor, text } from './catalog.ts'
 import { formatPractices, formatPropsList, formatTable, propColumns } from './format-sections.ts'
 import { firstSentence } from './generate/markdown.ts'
+import { printedCommand } from './printed-command.ts'
 import { displayName } from './query.ts'
 import { BINARY, CORE_PACKAGE } from './spec.ts'
 import { componentsToRead } from './templates.ts'
@@ -189,15 +191,28 @@ function deprecationLine(deprecation: { replacement: string, description: string
   return `${lead}${firstSentence(deprecation.description)}`
 }
 
-export function formatSearch(query: string, matchCount: number, results: readonly SearchHit[], locale: 'en' | 'zh', dense: boolean): string {
-  if (results.length === 0)
-    return locale === 'zh' ? `没有匹配「${query}」的结果。\n` : `No matches for "${query}".\n`
+/** The command that lists what a `--type` search covered; an open search points at the components. */
+const BROWSE_COMMANDS: Record<SearchType | 'all', string> = {
+  all: 'component --list',
+  component: 'component --list',
+  composable: 'composable --list',
+  doc: 'docs --list',
+  template: 'template --list',
+}
+
+export function formatSearch(query: string, matchCount: number, results: readonly SearchHit[], locale: 'en' | 'zh', dense: boolean, type?: SearchType): string {
+  if (results.length === 0) {
+    const browse = `${BINARY} ${BROWSE_COMMANDS[type ?? 'all']}`
+    return locale === 'zh'
+      ? `没有匹配「${query}」的结果。换个更宽的词，或浏览：${printedCommand(browse, { locale })}\n`
+      : `No matches for "${query}". Try a broader term, or browse: ${printedCommand(browse, { locale })}\n`
+  }
   const lines = results.map((hit) => {
     // The package says what to install, so every result carries it.
     const unready = hit.isReady === false ? (locale === 'zh' ? '（不可用）' : ' (not ready)') : ''
     const deprecated = hit.deprecated ? (locale === 'zh' ? '（已废弃）' : ' (deprecated)') : ''
     const head = `[${hit.domain}] ${hit.name}${unready}${deprecated}  ${hit.package}`
-    const follow = `→ ${hit.command}`
+    const follow = `→ ${printedCommand(hit.command, { locale, dense })}`
     if (dense)
       return `${head}  ${follow}`
     const replacement = hit.deprecated ? [`  ${deprecationLine(hit.deprecated, locale)}`] : []
@@ -294,7 +309,7 @@ export function formatTemplateDetail(template: TemplateRecord, locale: 'en' | 'z
 export function readComponentsLine(components: readonly string[], locale: 'en' | 'zh'): string {
   if (components.length === 0)
     return ''
-  const command = `${BINARY} component ${components.join(' ')}`
+  const command = printedCommand(`${BINARY} component ${components.join(' ')}`, { locale })
   return locale === 'zh' ? `一次读完它用到的组件：${command}` : `Read the components it uses in one call: ${command}`
 }
 
@@ -401,13 +416,13 @@ export function formatBuildKit(kit: BuildKit, dense: boolean): string {
   if (kit.components.length > 0) {
     lines.push('', 'COMPONENTS')
     for (const item of kit.components)
-      lines.push(...componentLines(item, dense))
+      lines.push(...componentLines(item, dense, kit.locale))
   }
 
   if (kit.composables.length > 0) {
     lines.push('', 'COMPOSABLES')
     for (const item of kit.composables)
-      lines.push(...componentLines(item, dense))
+      lines.push(...componentLines(item, dense, kit.locale))
   }
 
   if (kit.notes.length > 0) {
@@ -429,11 +444,11 @@ function matchLines(match: TemplateMatch, dense: boolean): string[] {
   return lines
 }
 
-function componentLines(item: KitComponent, dense: boolean): string[] {
+function componentLines(item: KitComponent, dense: boolean, locale: 'en' | 'zh'): string[] {
   const deprecated = item.deprecated ? ' (deprecated)' : ''
   if (dense)
     return [`  ${item.name}${deprecated}`]
   const from = item.reason === 'template' ? '  (used by the template)' : ''
   const replacement = item.deprecated ? [`  ${deprecationLine(item.deprecated, 'en')}`] : []
-  return [`  ${item.name}${deprecated} — ${firstSentence(item.description)}${from}`, ...replacement, `  → ${item.command}`]
+  return [`  ${item.name}${deprecated} — ${firstSentence(item.description)}${from}`, ...replacement, `  → ${printedCommand(item.command, { locale, dense })}`]
 }

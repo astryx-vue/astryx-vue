@@ -49,6 +49,15 @@ export function resolveTemplate(query: string, kind?: TemplateKind): TemplateRec
   if (only)
     return only
   const scope = kind ? `${kind} ` : ''
+  const hidden = kind ? listTemplates().find(template => template.kind !== kind && (template.slug === key || template.slug.startsWith(key) || template.slug.includes(key))) : undefined
+  if (kind && hidden) {
+    throw new CliError(
+      `--type ${kind} leaves out template "${hidden.slug}", which is a ${hidden.kind} template. Drop --type or pass --type ${hidden.kind}.`,
+      'ERR_UNKNOWN_TEMPLATE',
+      1,
+      [{ name: hidden.slug, reason: `${hidden.kind} template` }],
+    )
+  }
   throw new CliError(
     partial.length > 1
       ? `More than one ${scope}template matches "${query}".`

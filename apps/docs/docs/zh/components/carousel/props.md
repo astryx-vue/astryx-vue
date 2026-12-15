@@ -15,7 +15,7 @@ footer: false
 <tr><td><code>hasLoop</code></td><td><code>boolean</code></td><td><code>false</code></td><td>从最后一项回到第一项。内容溢出时两端按钮都保持可用。</td></tr>
 <tr><td><code>hasSnap</code></td><td><code>boolean | SnapPaging</code></td><td><code>false</code></td><td>每一项吸附到起始边。<code>true</code> 用原生 CSS 滚动吸附。传 <code>useSnapPaging()</code> 的返回值时，在同样的停点上加上 iOS 式翻页，用手指或触控板横扫时生效：轻扫一下翻一屏，传 <code>{ pages: 'item' }</code> 时翻一项。只有传了这个值才会加载翻页代码。</td></tr>
 <tr><td><code>padding</code></td><td><code>SpacingStep</code></td><td>—</td><td>滚动区域的行内内边距，并同步设置 scroll-padding。</td></tr>
-<tr><td><code>label</code></td><td><code>string</code></td><td><code>Carousel</code></td><td>区域的无障碍名称。默认文案随语言变化，中文为「轮播」。</td></tr>
+<tr><td><code>label</code></td><td><code>string</code></td><td><code>Carousel</code></td><td>给轮播区域起的无障碍名称，例如「精选产品」。不传时用调用方写的 <code>aria-label</code>，都没有就用默认文案（中文为「轮播」）；调用方传了 <code>aria-labelledby</code> 时，区域改由它指向的文字命名。</td></tr>
 </tbody></table>
 </div>
 

@@ -34,6 +34,38 @@ describe('carousel', () => {
     expect(wrapper.get('.astryx-carousel__scroller').attributes('data-gap')).toBe('2')
   })
 
+  it('names the region from a caller aria-label when no label is given, and from the default otherwise', () => {
+    const named = mount(Carousel, {
+      attrs: { 'aria-label': 'Team members' },
+      slots: { default: () => [h('div', 'Only')] },
+    })
+    expect(named.get('[role="region"]').attributes('aria-label')).toBe('Team members')
+    expect(named.get('[role="group"]').attributes('aria-label')).toBe('Team members')
+
+    const labelled = mount(Carousel, {
+      props: { label: 'Featured products' },
+      attrs: { 'aria-label': 'Team members' },
+      slots: { default: () => [h('div', 'Only')] },
+    })
+    expect(labelled.get('[role="region"]').attributes('aria-label')).toBe('Featured products')
+
+    const unnamed = mount(Carousel, { slots: { default: () => [h('div', 'Only')] } })
+    expect(unnamed.get('[role="region"]').attributes('aria-label')).toBe('Carousel')
+  })
+
+  it('lets a caller aria-labelledby and other attributes reach the region', () => {
+    const wrapper = mount(Carousel, {
+      props: { label: 'Team members' },
+      attrs: { 'aria-labelledby': 'carousel-heading', 'id': 'work', 'data-testid': 'work-carousel', 'class': 'extra' },
+      slots: { default: () => [h('div', 'Only')] },
+    })
+    const region = wrapper.get('[role="region"]')
+    expect(region.attributes('aria-labelledby')).toBe('carousel-heading')
+    expect(region.attributes('id')).toBe('work')
+    expect(region.attributes('data-testid')).toBe('work-carousel')
+    expect(region.classes()).toEqual(expect.arrayContaining(['astryx-carousel', 'extra']))
+  })
+
   it('hides the navigation buttons when they are turned off', () => {
     const wrapper = mount(Carousel, {
       props: { hasButtons: false, label: 'Quiet' },
@@ -80,6 +112,28 @@ describe('carousel', () => {
     expect(start.attributes('inert')).toBeDefined()
     expect(start.get('button').attributes('aria-disabled')).toBe('true')
     expect(end.attributes('inert')).toBeUndefined()
+  })
+
+  it('stops a run-out edge button taking presses in the scroll event itself, not a frame later', async () => {
+    const wrapper = mount(Host, { attachTo: document.body })
+    const scroller = wrapper.get<HTMLElement>('.astryx-carousel__scroller').element
+    Object.defineProperties(scroller, {
+      scrollWidth: { configurable: true, value: 400 },
+      clientWidth: { configurable: true, value: 100 },
+      scrollLeft: { configurable: true, value: 100, writable: true },
+    })
+    scroller.dispatchEvent(new Event('scroll'))
+    await nextTick()
+    expect(wrapper.get('.astryx-carousel__pill--end').attributes('inert')).toBeUndefined()
+
+    scroller.scrollLeft = 300
+    scroller.dispatchEvent(new Event('scroll'))
+    // 下一个任务（例如一次按压）开始之前，Vue 的更新已经在微任务里落到页面上。
+    await nextTick()
+
+    const end = wrapper.get('.astryx-carousel__pill--end')
+    expect(end.attributes('data-hidden')).toBe('true')
+    expect(end.attributes('inert')).toBeDefined()
   })
 
   it('moves focus from a run-out edge button to the scroll area without extra scrolling', async () => {

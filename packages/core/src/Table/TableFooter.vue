@@ -6,7 +6,7 @@ provideTableSection('footer')
 </script>
 
 <template>
-  <tfoot>
+  <tfoot class="astryx-table-footer">
     <slot />
   </tfoot>
 </template>

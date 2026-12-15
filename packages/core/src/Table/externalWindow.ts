@@ -56,7 +56,7 @@ export const TableExternalViewport = defineComponent({
     return () => h('div', {
       ...props.external.viewport.attrs,
       'ref': bind,
-      'class': ['astryx-table-external-viewport', attrs.class],
+      'class': ['astryx-table-external-viewport', 'astryx-table-scroll-wrapper', attrs.class],
       'style': [attrs.style as CSSProperties | undefined, { overflow: 'clip' }, props.external.viewport.style],
       'data-external-window': '',
     }, slots.default?.())

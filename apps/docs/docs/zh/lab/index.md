@@ -36,7 +36,6 @@ import '@astryx-vue/lab/lab.css'
 
 | 组件 | 用途 |
 | --- | --- |
-| [ListInput](/lab/list-input) | 编辑、校验和排序一组记录。 |
 | [Tour](/lab/tour) | 用目标高亮和步骤弹层引导用户。 |
 | [CodeEditor](/lab/code-editor) | 编辑带语法高亮和行号的代码。 |
 | [CommentComposer](/lab/comment-composer) | 写一条评论：可带引用段落、添加图片和表情。 |
@@ -46,6 +45,7 @@ import '@astryx-vue/lab/lab.css'
 | [CircleCheckIndicator](/lab/circle-check-indicator) | iOS 的多选圆圈，在主题里映射到 checkbox。 |
 | [DialogHeroHeader](/lab/dialog-hero-header) | 标题上方铺满媒体的对话框页头。 |
 | [DiffViewer](/lab/diff-viewer) | 展示单个文件的统一或分栏 diff。 |
+| [IconNext](/lab/icon-next) | Icon 的实验版：还能画 topoicon 图形，同一个图形能换粗细、变体和像素格。 |
 | [LineClamp](/lab/line-clamp) | 把任意内容截成固定行数，截断时用提示显示全文。 |
 | [LogStream](/lab/log-stream) | 展示可展开、可跟随的日志流。 |
 | [MediaPlayer](/lab/media-player) | 用播放、时间轴、音量等控件拼出自己的视频或音频播放器。 |
@@ -55,11 +55,11 @@ import '@astryx-vue/lab/lab.css'
 | [VideoPlayer](/lab/video-player) | 现成的视频播放器：控件浮在画面上，空闲时自动藏起。 |
 | [AudioPlayer](/lab/audio-player) | 现成的音频播放器：封面、标题、时间轴、快退快进和速度。 |
 | [Stat](/lab/stat) | 展示关键指标及趋势。 |
-| [SVGIcon](/lab/svg-icon) | 按路径角色渲染多变体 SVG 图标。 |
 | [TabBar](/lab/tab-bar) | 手机应用底部的标签栏，带 iOS 26 式的浮动胶囊和跟着手指走的选中透镜。 |
 | [useTableInfinityVirtualization](/lab/use-table-infinity-virtualization) | 只读 Table 两个方向都能滚到浏览器布局上限之外，行高列宽可定长也可逐项不同。 |
 | [useTableInfinityMeasuredRows](/lab/use-table-infinity-measured-rows) | 让 Table Infinity 的每一行取某一列那一格渲染出来的高度。 |
 | [useTableServerPagination](/lab/use-table-server-pagination) | 按服务端的编号分页加载 Table，带分页控件和加载状态。 |
+| [useTablePrefetch](/lab/use-table-prefetch) | 用户看起来要打开 Table 的某一行时提前报告，方便页面预取这一行的数据。 |
 | [useTableRowExpansionDataSource](/lab/use-table-row-expansion-data-source) | 行详情面板打开时再加载它的内容。 |
 | [useTableTreeDataSource](/lab/use-table-tree-data-source) | 树形表格的一行展开时再加载它的子行。 |
 | [EmojiPicker](/lab/emoji-picker) | 按分组搜索全部表情并选中，可内嵌或放进弹出层。 |

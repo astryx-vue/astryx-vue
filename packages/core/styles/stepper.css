@@ -281,6 +281,10 @@
     height: 16px;
   }
 
+  .astryx-step-check-mark {
+    stroke: var(--astryx-color-background-surface, #fff);
+  }
+
   .astryx-step-indicator[data-glyph='number'] {
     background: var(--astryx-color-background-muted, #f1f1f1);
     color: var(--astryx-color-text-secondary, #525252);
@@ -499,6 +503,11 @@
     .astryx-step-indicator[data-glyph='number'] {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
+    }
+
+    /* 强制配色把对勾的圆盘换成文字色，却不换描边；页面和系统明暗不同时对勾会和圆盘同色。描边改用 Canvas，对勾始终看得见。 */
+    .astryx-step-check-mark {
+      stroke: Canvas;
     }
   }
 }

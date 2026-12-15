@@ -2,8 +2,8 @@
 import type { StyleValue } from 'vue'
 import type { SelectableCardInput } from '../SelectableCard/selectableCardInput.js'
 import type { SelectableCardGroupEmits, SelectableCardGroupProps, SelectableCardGroupSlots } from './types.js'
-import { computed, provide, useAttrs, useId } from 'vue'
-import { useRadioGroupTabStop } from '../composables/internal/radioGroupTabStop.js'
+import { computed, provide, useAttrs, useId, useTemplateRef, watch } from 'vue'
+import { keepFirstRadioInTabOrder, useRadioGroupTabStop } from '../composables/internal/radioGroupTabStop.js'
 import Field from '../Field/Field.vue'
 import { selectableCardInputKey } from '../SelectableCard/selectableCardInput.js'
 import '../../styles/selectable-card-group.css'
@@ -42,10 +42,23 @@ const selectedValues = computed<readonly string[]>(() => {
   return typeof props.modelValue === 'string' ? [props.modelValue] : []
 })
 
-function commit(next: string | string[]): void {
+function commit(next: string | string[] | null): void {
   emit('update:modelValue', next)
   emit('change', next)
 }
+
+/**
+ * 调用方真的把值清空之后，只留第一张卡片在 Tab 顺序里；调用方保留原值时什么都不动。
+ */
+const groupRef = useTemplateRef<HTMLElement>('group')
+let clearPending = false
+const isClearedSingle = computed(() => props.type === 'singleClearable' && props.modelValue == null)
+watch(isClearedSingle, (cleared) => {
+  if (!cleared || !clearPending || groupRef.value == null)
+    return
+  clearPending = false
+  keepFirstRadioInTabOrder(groupRef.value, generatedName)
+}, { flush: 'post' })
 
 /** 单选的单选框按生成的名字分组（页面里唯一），同名 `htmlName` 的另一个表单的组不会串到一起。 */
 const membership = computed<SelectableCardInput>(() => ({
@@ -53,6 +66,7 @@ const membership = computed<SelectableCardInput>(() => ({
   inputName: isMultiple.value ? submitName.value : generatedName,
   submitName: submitName.value,
   isDisabled: props.isDisabled,
+  isClearable: props.type === 'singleClearable',
   isSelected: value => selectedValues.value.includes(value),
   onMemberChange: (value, isSelected) => {
     if (isMultiple.value) {
@@ -60,8 +74,13 @@ const membership = computed<SelectableCardInput>(() => ({
       commit(isSelected ? [...others, value] : others)
       return
     }
-    if (isSelected)
+    if (isSelected) {
       commit(value)
+    }
+    else if (props.type === 'singleClearable' && props.modelValue === value) {
+      clearPending = true
+      commit(null)
+    }
   },
 }))
 
@@ -97,6 +116,7 @@ function onBlur(): void {
     <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -- 元素是 radiogroup 或 group；焦点在里面的卡片输入上，这一层只接冒泡上来的 Tab 和失焦。 -->
     <div
       v-bind="groupAttrs"
+      ref="group"
       class="astryx-selectable-card-group"
       :class="controlClass"
       :style="controlStyle"

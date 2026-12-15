@@ -8,8 +8,8 @@
  *   (`data-astryx-reorder-source`) and the preview copy
  *   (`data-astryx-reorder-preview`)
  * @position List reorder internals: only this file writes these names.
- *   styles/list.css reads them. Only `isReorderHandle` leaves the package,
- *   as `unstable_isReorderHandle`, for Lab's collections.
+ *   styles/list.css reads them. ListInput reads `isReorderHandle` to tell
+ *   its records' handles from their fields.
  */
 
 const LIST_REORDER = 'data-astryx-list-reorder'

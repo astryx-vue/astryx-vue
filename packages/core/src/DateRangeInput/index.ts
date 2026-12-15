@@ -1,2 +1,2 @@
 export { default as DateRangeInput } from './DateRangeInput.vue'
-export type { DateRange, DateRangeInputEmits, DateRangeInputProps, DateRangePreset } from './types.js'
+export type { DateRange, DateRangeInputEmits, DateRangeInputPresentation, DateRangeInputProps, DateRangePreset } from './types.js'

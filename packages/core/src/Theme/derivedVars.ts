@@ -1,3 +1,4 @@
+import { inlineSideDeclarations } from './inlineSides.js'
 import { containerRadiusCorners } from './radiusCorners.js'
 import { splitTopLevelWhitespace } from './tokenReferences.js'
 
@@ -16,6 +17,8 @@ import { splitTopLevelWhitespace } from './tokenReferences.js'
  *
  * Only components whose stylesheet reads the listed variables appear here.
  * `derivedVars.test.ts` checks every name against `packages/core/styles`.
+ * Components that read each inline side of their padding on its own are
+ * listed in `inlineSides.ts`.
  */
 export interface DerivedVarEntry {
   /** The camelCase property a theme author writes. */
@@ -224,6 +227,7 @@ export function applyDerivedVars(
   const writesCorners = (DERIVED_VARS[component] ?? []).some(entry => entry.property === 'borderRadius' && entry.corners)
   if (writesCorners)
     derived.push(...containerRadiusCorners(declarations))
+  derived.push(...inlineSideDeclarations(component, declarations))
   if (padding.length === 0)
     return [...kept, ...derived]
   return [...kept, ...containerPadding(component, parsePadding(padding)), ...derived]

@@ -297,10 +297,12 @@
     line-height: var(--astryx-text-supporting-leading, 1.6667);
   }
 
+  /* 折行落在正常断点上（空格、连字符后、中日韩字符之间）；只有一个词比整行还宽时才在词中间断开。 */
   .astryx-code-block__code[data-wrapped] {
     white-space: pre-wrap;
-    word-break: break-all;
-    overflow-wrap: break-word;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    --_astryx-text-overflow-wrap: anywhere;
   }
 
   /*
@@ -341,7 +343,9 @@
     grid-column: 1;
     align-self: start;
     color: var(--astryx-code-syntax-punctuation, #6a6a6a);
+    /* 空的替代文本让行号留在屏幕上、不进无障碍树，读屏只念代码；不支持替代文本的引擎用上一条。 */
     content: attr(data-line);
+    content: attr(data-line) / "";
     font-family: var(--astryx-font-family-code, monospace);
     text-align: end;
     user-select: none;

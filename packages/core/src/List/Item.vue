@@ -10,6 +10,7 @@ import { useInteractiveRole } from '../composables/useInteractiveRole.js'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
 import { isInLayerSurface } from '../layer/layerSurfacePress.js'
 import { readLayerScoped } from '../layer/scopedProvide.js'
+import { linkRel } from '../Link/linkRel.js'
 import { useLinkComponent } from '../LinkProvider/context.js'
 import SwipeActionsLayer from '../Swipe/SwipeActionsLayer.vue'
 import { isCoarsePointer } from '../utils/coarsePointer.js'
@@ -133,16 +134,7 @@ const isPressContainer = computed(() => pressable.value && (isDelegate.value || 
 const pressContainerMark = computed(() => isPressContainer.value ? (isDelegate.value ? '' : PRESS_CONTAINER_NATIVE) : undefined)
 
 const resolvedTarget = computed(() => props.target)
-const resolvedRel = computed(() => {
-  const tokens = new Set((props.rel ?? '').split(/\s+/).filter(Boolean))
-
-  if (resolvedTarget.value === '_blank') {
-    tokens.add('noopener')
-    tokens.add('noreferrer')
-  }
-
-  return tokens.size > 0 ? [...tokens].join(' ') : undefined
-})
+const resolvedRel = computed(() => linkRel(resolvedTarget.value, props.rel))
 
 const isInline = computed(() => props.layout === 'inline' && hasDescription.value)
 
@@ -360,8 +352,9 @@ const rootClick = computed(() => {
   if (isDelegate.value)
     return handleDelegatedClick
 
+  // 带父级角色（如 option、menuitem）的行直接收点击；禁用时不触发。
   if (hasParentRole.value)
-    return props.onClick
+    return props.isDisabled ? undefined : props.onClick
 
   return isInteractive.value ? handleContainerClick : undefined
 })

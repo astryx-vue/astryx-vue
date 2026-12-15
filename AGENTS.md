@@ -23,7 +23,7 @@
 
 ### 规约（定义“怎样算对”）
 
-- `.agents/specs/upstream-sync/README.md`：追上游的唯一流程准则（“待更新清单”的格式与用法）
+- `.agents/specs/upstream-sync/README.md`：追上游准则（按版本区间整理上游改动意图，在语义、功能和交互上对齐）
 - `.agents/specs/porting-principles/README.md`：移植基调、对齐依据与动效还原规范（含原 ADR 0002）
 - `.agents/specs/packages/README.md`：各个包的范围、样式结构、版本与发布方式（含原 ADR 0001 的结论）
 
@@ -38,7 +38,6 @@
 ### 操作手册与工程实施
 
 - `.agents/skills/upstream-sync/SKILL.md`：追上游的具体操作手册（同目录有 `scripts/verify-merged.sh`）
-- `.agents/engineering/001-upstream-diff-generator/README.md`：待更新清单生成脚本的建设与旧同步工具退役
 
 ### 仓库保留文档
 

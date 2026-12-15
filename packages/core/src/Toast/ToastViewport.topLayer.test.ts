@@ -2,7 +2,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { notifyTopLayerEntry } from '../layer/modalOutlet.js'
-import ToastViewport from './ToastViewport.vue'
+import ToastViewport from './ToastViewportSurface.vue'
 
 enableAutoUnmount(afterEach)
 

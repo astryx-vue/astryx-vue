@@ -311,7 +311,7 @@ describe('json envelopes', () => {
 
     // A second mistake in the same run is the one to fix.
     const other = await run(['component', 'Button', '--non-interactive', '--theme', '--json'])
-    expect(parseResponse(other.stdout)).toMatchObject({ code: 'ERR_INVALID_OPTION', error: 'Unknown option --theme.' })
+    expect(parseResponse(other.stdout)).toMatchObject({ code: 'ERR_INVALID_OPTION', error: expect.stringContaining('Unknown option --theme. component takes --list, --detail, --props; global options: astryx-vue --help') })
   })
 })
 
@@ -604,7 +604,7 @@ describe('catalog source', () => {
 
   it('marks composables and stores topic bodies without frontmatter', async () => {
     expect(catalog.components.filter(component => component.kind === 'composable')).toHaveLength(82)
-    expect(catalog.components.filter(component => component.kind === 'component')).toHaveLength(197)
+    expect(catalog.components.filter(component => component.kind === 'component')).toHaveLength(198)
     const clipboard = catalog.components.find(component => component.slug === 'use-clipboard')
     expect(clipboard?.kind).toBe('composable')
     expect(clipboard?.name).toBe('UseClipboard')

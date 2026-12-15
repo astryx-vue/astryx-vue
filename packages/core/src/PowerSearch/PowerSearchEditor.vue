@@ -10,6 +10,7 @@ import Selector from '../Selector/Selector.vue'
 import { injectOpeningQuery, provideOpeningQuery } from '../Typeahead/openingQuery.js'
 import { completePowerSearchFilter } from './complete.js'
 import { createPowerSearchLookup } from './config.js'
+import { provideCustomEditorSave } from './customEditorSave.js'
 import { resolveOperatorLabel } from './operators.js'
 import PowerSearchNestedRows from './PowerSearchNestedRows.vue'
 import PowerSearchValueField from './PowerSearchValueField.vue'
@@ -114,15 +115,22 @@ function onValue(value: FilterValue, shouldSave?: boolean): void {
     save()
 }
 
+/** 保存齐全的条件；嵌套条件连同各行子条件一起保存。 */
 function save(): void {
-  const filter = completePowerSearchFilter({
-    field: fieldKey.value,
-    operator: operatorKey.value,
-    value: draft.value,
-    isReadOnly: props.filter.isReadOnly,
-  }, lookup.value)
+  const filter = completed.value
   if (filter)
     props.onSave(filter)
+}
+
+// 自定义编辑器可以在一次自己没拦下的 Enter 里发 save；这次 Enter 不再保存第二次。
+let editorSavedDuringKey = false
+provideCustomEditorSave(() => {
+  editorSavedDuringKey = true
+})
+
+/** 捕获阶段先于值输入自己的按键处理，标记只管正在进行的这一次按键。 */
+function onKeydownCapture(): void {
+  editorSavedDuringKey = false
 }
 
 function onKeydown(event: KeyboardEvent): void {
@@ -135,6 +143,10 @@ function onKeydown(event: KeyboardEvent): void {
   }
   if (event.key === 'Enter' && event.target instanceof HTMLButtonElement)
     return
+  if (event.key === 'Enter' && editorSavedDuringKey) {
+    event.preventDefault()
+    return
+  }
   if (event.key === 'Enter' && completed.value && !event.defaultPrevented) {
     event.preventDefault()
     save()
@@ -156,7 +168,7 @@ onMounted(() => {
 
 <template>
   <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -- 编辑器整组接收 Enter 和 Escape。 -->
-  <div ref="root" class="astryx-power-search-editor-body" role="group" :aria-label="text.editor.editing" tabindex="-1" @keydown="onKeydown">
+  <div ref="root" class="astryx-power-search-editor-body" role="group" :aria-label="text.editor.editing" tabindex="-1" @keydown.capture="onKeydownCapture" @keydown="onKeydown">
     <div class="astryx-power-search-editor-row">
       <Selector
         :label="text.editor.field"

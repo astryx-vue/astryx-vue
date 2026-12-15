@@ -113,6 +113,15 @@ export const ssrFixtures: Record<string, SsrFixture> = {
   LayerProvider: { slots: { default: text('Content') } },
   Lightbox: { props: { isOpen: true, media } },
   LinkProvider: { props: { component: FakeLink }, slots: { default: text('Content') } },
+  ListInput: {
+    props: {
+      label: 'Guests',
+      modelValue: [{ id: 'ada', name: 'Ada' }],
+      getItemKey: (item: { id: string }) => item.id,
+      createItem: () => ({ id: 'new', name: '' }),
+      columns: [{ key: 'name', header: 'Name', renderInput: ({ label }: { label: string }) => h('input', { 'aria-label': label }) }],
+    },
+  },
   MetadataListItem: { props: { label: 'Owner' }, slots: { default: text('Ada') } },
   MoreMenu: { props: { items: [{ label: 'Edit' }] } },
   MultiSelector: { props: { label: 'Fruits', options: ['Apple', 'Banana'] } },
@@ -154,6 +163,7 @@ export const ssrFixtures: Record<string, SsrFixture> = {
   TimeInput: { props: fieldLabel },
   Timestamp: { props: { value: '2024-01-01T00:00:00Z' } },
   Toast: { props: { body: 'Saved' } },
+  ToastViewport: { allowEmpty: '视口在浏览器里等第一条提示或页面空闲时才加载，服务端不输出内容' },
   ToggleButton: { props: { label: 'Bold' } },
   ToggleButtonGroup: { props: { label: 'Format' }, slots: { default: text('Buttons') } },
   Token: { props: { label: 'Tag' } },
@@ -170,5 +180,4 @@ export const ssrFixtures: Record<string, SsrFixture> = {
   BaseTypeahead: { props: { searchSource, label: 'Fruit' } },
   Typeahead: { props: { searchSource, label: 'Fruit' } },
   TypeaheadItem: { props: { item: { id: 'apple', label: 'Apple' } } },
-  unstable_ListReorderScope: { props: { reorder: null }, slots: { default: text('Rows') } },
 }

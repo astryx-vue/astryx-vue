@@ -16,7 +16,8 @@ const messages = useComponentMessages({ emojiPicker: emojiPickerMessages })
 const query = ref('')
 const isOpen = ref(false)
 const panel = useTemplateRef<HTMLDivElement>('panel')
-const { gridRef, handleKeyDown } = useGridFocus({ columns: CHAT_EMOJI_COLUMNS })
+// 整张网格只占一个 Tab 停靠点，停靠点跟着方向键和点击落下的焦点走。
+const { gridRef, handleKeyDown, handleFocus } = useGridFocus({ columns: CHAT_EMOJI_COLUMNS, hasRovingTabIndex: true })
 
 function setGrid(element: unknown): void {
   gridRef.value = element instanceof HTMLElement ? element : null
@@ -78,6 +79,7 @@ defineExpose({ element: panel })
           role="group"
           :aria-label="gridLabel"
           @keydown="handleKeyDown"
+          @focusin="handleFocus"
         >
           <button
             v-for="option in visible"

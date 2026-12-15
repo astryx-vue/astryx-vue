@@ -85,13 +85,37 @@ footer: false
         <td>-</td>
         <td>Optional weight override.</td>
       </tr>
+      <tr>
+        <td><code>href</code></td>
+        <td><code>string</code></td>
+        <td>-</td>
+        <td>Makes the timestamp a link, such as a comment's permalink. The link renders through the shared link component (<code>as</code>, else the <code>LinkProvider</code> component, else <code>&lt;a&gt;</code>), keeps the timestamp's color, and underlines on hover on hover-capable pointers. It takes the tab stop and is the hover card's trigger: hover and keyboard focus open the card, and a tap on touch follows the link. A destination the navigation rule rejects renders no link.</td>
+      </tr>
+      <tr>
+        <td><code>as</code></td>
+        <td><code>string | Component</code></td>
+        <td>-</td>
+        <td>Link component for <code>href</code>, such as a router link. Receives <code>href</code> and <code>to</code>, and wins over the <code>LinkProvider</code> component. Applies only with <code>href</code>.</td>
+      </tr>
+      <tr>
+        <td><code>target</code></td>
+        <td><code>string</code></td>
+        <td>-</td>
+        <td>The link's <code>target</code>. <code>'_blank'</code> adds <code>noopener noreferrer</code> to <code>rel</code>, as Link does. Applies only with <code>href</code>.</td>
+      </tr>
+      <tr>
+        <td><code>rel</code></td>
+        <td><code>string</code></td>
+        <td>-</td>
+        <td>The link's <code>rel</code>. Applies only with <code>href</code>.</td>
+      </tr>
     </tbody>
   </table>
 </div>
 
 An unknown <code>timezoneID</code>, on the prop or in an entry, warns in the console and falls back to the local zone.
 
-Attributes you put on <code>Timestamp</code> land on the <code>&lt;time&gt;</code> element. Your own <code>aria-label</code> and <code>tabindex</code> replace the ones the component would add.
+Attributes and event listeners you put on <code>Timestamp</code>, <code>click</code> included, land on the <code>&lt;time&gt;</code> element, also when <code>href</code> makes it a link. Your own <code>aria-label</code> and <code>tabindex</code> replace the ones the component would add.
 
 ## Theming
 

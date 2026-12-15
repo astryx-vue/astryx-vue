@@ -1,4 +1,4 @@
-import type { TableSortState } from './types.js'
+import type { TablePlugin, TableRowContext, TableSortState } from './types.js'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { mount } from '@vue/test-utils'
@@ -10,6 +10,12 @@ import { applyTableFilters, useTableFiltering, useTableFilterState } from './plu
 import { useTableSelection, useTableSelectionState } from './plugins/selection.js'
 import { useTableSortable, useTableSortableState } from './plugins/sortable.js'
 import Table from './Table.vue'
+import TableBody from './TableBody.vue'
+import TableCell from './TableCell.vue'
+import TableFooter from './TableFooter.vue'
+import TableHeader from './TableHeader.vue'
+import TableHeaderCell from './TableHeaderCell.vue'
+import TableRow from './TableRow.vue'
 
 interface Person extends Record<string, unknown> {
   id: string
@@ -154,6 +160,32 @@ describe('table', () => {
 
     wrapper.unmount()
     expect(unmounted).toHaveLength(3)
+  })
+
+  it('tells rowPatch each row\'s key and whether the rows are a flat dataset', () => {
+    const seen: TableRowContext[] = []
+    const record: TablePlugin = {
+      rowModel: 'flat',
+      rowPatch: (_row, _index, _count, context) => {
+        seen.push(context)
+        return null
+      },
+    }
+    mount(Table, { props: { columns, data: people, idKey: 'id', plugins: { record } } })
+    expect(seen).toEqual([
+      { key: '1', kind: 'product' },
+      { key: '2', kind: 'product' },
+      { key: '3', kind: 'product' },
+    ])
+
+    seen.length = 0
+    const grouped: TablePlugin = { rowModel: 'grouped' }
+    mount(Table, { props: { columns, data: people.map(({ id: _id, ...person }) => person) as Person[], plugins: { grouped, record } } })
+    expect(seen).toEqual([
+      { key: '0', kind: 'unknown' },
+      { key: '1', kind: 'unknown' },
+      { key: '2', kind: 'unknown' },
+    ])
   })
 
   it('re-sorts strings when the provider locale changes', async () => {
@@ -351,6 +383,57 @@ describe('table', () => {
     expect(css).toContain('.astryx-table__expander:is(:disabled, [aria-disabled=\'true\'])')
     expect(css).toContain('.astryx-table thead tr:hover')
     expect(css).toContain('padding-inline-start: calc(40px + var(--_cell-inline')
+  })
+
+  it('puts the table-header, table-body and table-footer targets on their sections', () => {
+    const dataMode = mount(Table, { props: { data: people, columns, label: 'People' } })
+    expect(dataMode.get('thead').classes()).toContain('astryx-table-header')
+    expect(dataMode.get('tbody').classes()).toContain('astryx-table-body')
+    expect(dataMode.find('tfoot').exists()).toBe(false)
+
+    const childrenMode = mount({
+      components: { Table, TableHeader, TableBody, TableFooter, TableRow, TableCell },
+      template: `
+        <Table label="Totals">
+          <TableHeader><TableRow is-header-row><TableCell>Item</TableCell></TableRow></TableHeader>
+          <TableBody><TableRow><TableCell>Pens</TableCell></TableRow></TableBody>
+          <TableFooter><TableRow><TableCell>Total</TableCell></TableRow></TableFooter>
+        </Table>`,
+    })
+    expect(childrenMode.get('thead').classes()).toContain('astryx-table-header')
+    expect(childrenMode.get('tbody').classes()).toContain('astryx-table-body')
+    expect(childrenMode.get('tfoot').classes()).toContain('astryx-table-footer')
+  })
+
+  it('puts the table-scroll-wrapper, table-cell and table-header-cell targets on the scroll area and each cell, with the density', () => {
+    const dataMode = mount(Table, { props: { data: people, columns, label: 'People', density: 'compact' } })
+    expect(dataMode.get('[role="group"]').classes()).toContain('astryx-table-scroll-wrapper')
+    const headers = dataMode.findAll('thead th')
+    expect(headers.length).toBeGreaterThan(0)
+    for (const header of headers) {
+      expect(header.classes()).toContain('astryx-table-header-cell')
+      expect(header.attributes('data-density')).toBe('compact')
+    }
+    const cells = dataMode.findAll('tbody td')
+    expect(cells.length).toBeGreaterThan(0)
+    for (const cell of cells) {
+      expect(cell.classes()).toContain('astryx-table-cell')
+      expect(cell.attributes('data-density')).toBe('compact')
+    }
+
+    const childrenMode = mount({
+      components: { Table, TableHeader, TableBody, TableRow, TableCell, TableHeaderCell },
+      template: `
+        <Table label="Totals" density="spacious">
+          <TableHeader><TableRow is-header-row><TableHeaderCell>Item</TableHeaderCell></TableRow></TableHeader>
+          <TableBody><TableRow><TableCell>Pens</TableCell></TableRow></TableBody>
+        </Table>`,
+    })
+    expect(childrenMode.get('[role="group"]').classes()).toContain('astryx-table-scroll-wrapper')
+    expect(childrenMode.get('th').classes()).toContain('astryx-table-header-cell')
+    expect(childrenMode.get('th').attributes('data-density')).toBe('spacious')
+    expect(childrenMode.get('td').classes()).toContain('astryx-table-cell')
+    expect(childrenMode.get('td').attributes('data-density')).toBe('spacious')
   })
 
   it('filters rows with the self-contained filter helper', () => {

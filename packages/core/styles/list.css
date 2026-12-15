@@ -410,6 +410,15 @@
     appearance: none;
   }
 
+  /*
+   * 应用样式可能让按钮或链接比内容高（例如给按钮设了最小高度），居中对齐的行这时把文字也放到中间，
+   * 和居中的图标齐平。start、first-line 的行文字留在顶部；带说明的 inline 行是横排，本来就居中。
+   */
+  .astryx-item[data-align='center'] > .astryx-item__content:is(a, button):not(.astryx-item__content--inline),
+  .astryx-item[data-align='center'] > .astryx-item__marker-content > .astryx-item__content:is(a, button):not(.astryx-item__content--inline) {
+    justify-content: center;
+  }
+
   .astryx-item__content--inline {
     flex-direction: row;
     align-items: center;

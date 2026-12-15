@@ -38,6 +38,24 @@ footer: false
         <td>是否在标签列表底部显示一条分隔线。</td>
       </tr>
       <tr>
+        <td><code>edge</code></td>
+        <td><code>'padded' | 'outset' | 'outsetStart' | 'outsetEnd' | 'bleed'</code></td>
+        <td><code>'padded'</code></td>
+        <td>首尾标签相对容器内容线的位置。<code>padded</code> 保留每个标签自己的内边距。<code>outset</code> 把第一个标签的文字挪到内容线上，标签排到行尾时最后一个也挪；它们的悬停、按压和焦点底色伸进容器内边距，TabList 本身和分隔线留在内容线上。<code>outsetStart</code>、<code>outsetEnd</code> 只挪开头或末尾一边。<code>bleed</code> 同样挪文字，还把 TabList 和分隔线拉到容器内边距的边上。不在公布内边距的容器里、<code>layout="fill"</code>、在工具栏或横幅里时，几个 outset 值和 <code>padded</code> 一样。</td>
+      </tr>
+      <tr>
+        <td><code>isFullBleed</code></td>
+        <td><code>boolean</code></td>
+        <td>-</td>
+        <td>已弃用：请改用 <code>edge="bleed"</code>，两者效果相同。仍然可用；两者同时设置时以 <code>edge</code> 为准。</td>
+      </tr>
+      <tr>
+        <td><code>edgeCompensation</code></td>
+        <td><code>'inline'</code></td>
+        <td>-</td>
+        <td>已弃用：请改用 <code>edge="bleed"</code>，<code>inline</code> 和它效果相同。仍然可用；两者同时设置时以 <code>edge</code> 为准。</td>
+      </tr>
+      <tr>
         <td><code>overflow</code></td>
         <td><code>'auto' | 'scroll' | 'visible'</code></td>
         <td><code>'auto'</code></td>

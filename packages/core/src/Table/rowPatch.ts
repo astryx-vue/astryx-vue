@@ -1,4 +1,4 @@
-import type { TablePlugin, TableRowListeners, TableRowMenuItem, TableRowPatch } from './types.js'
+import type { TablePlugin, TableRowContext, TableRowListeners, TableRowMenuItem, TableRowPatch } from './types.js'
 
 /**
  * 把多个插件的行事件合成一个处理器，按插件顺序依次调用。
@@ -34,6 +34,7 @@ export function mergeRowPatches<T extends Record<string, unknown>>(
   row: T,
   index: number,
   columnCount: number,
+  context: TableRowContext,
 ): TableRowPatch {
   const classes: string[] = []
   const clicks: Array<(event: MouseEvent) => void> = []
@@ -43,7 +44,7 @@ export function mergeRowPatches<T extends Record<string, unknown>>(
   const merged: TableRowPatch = {}
 
   for (const plugin of plugins) {
-    const patch = plugin.rowPatch?.(row, index, columnCount)
+    const patch = plugin.rowPatch?.(row, index, columnCount, context)
     if (patch == null)
       continue
     if (patch.group && merged.group == null)

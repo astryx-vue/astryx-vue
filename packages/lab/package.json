@@ -54,7 +54,9 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
+    "LICENSE-lucide",
     "README.md",
+    "THIRD_PARTY_NOTICES.md",
     "css.d.ts",
     "dist",
     "lab.css",

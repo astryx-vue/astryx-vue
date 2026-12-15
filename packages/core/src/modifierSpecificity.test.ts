@@ -68,10 +68,10 @@ describe('modifier rules keep winning over base rules (D12 alignment)', () => {
     expect(tdBlock).toContain('.astryx-table__panel')
   })
 
-  it('tab font size follows the label token at every size', () => {
+  it('tab and tab-menu font size follows the label token at every size', () => {
     const source = css('tab-list.css')
     for (const size of ['sm', 'md', 'lg']) {
-      const rule = source.indexOf(`.astryx-tab--size-${size} {`)
+      const rule = source.search(new RegExp(`\\.astryx-tab--size-${size},\\s*\\.astryx-tab-menu--size-${size} \\{`))
       expect(rule, size).toBeGreaterThan(-1)
       const block = source.slice(rule, source.indexOf('}', rule))
       expect(block, size).toContain('font-size: var(--astryx-text-label-size, 0.875rem)')

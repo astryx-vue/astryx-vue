@@ -7,6 +7,7 @@ import { AvatarGroupContext } from '../AvatarGroup/context.js'
 import { hasSlotContent } from '../composables/internal/slotContent.js'
 import { useDevWarning } from '../composables/useDevWarning.js'
 import { readLayerScoped } from '../layer/scopedProvide.js'
+import { linkRel } from '../Link/linkRel.js'
 import { isSafeUrl } from '../Link/safeUrl.js'
 import { useLinkComponent } from '../LinkProvider/context.js'
 import { useComponentMessages } from '../locale/context.js'
@@ -125,14 +126,7 @@ useDevWarning(
   () => isInteractive.value && meaningfulAlt.value == null && meaningfulName.value == null && !consumerHasName.value,
 )
 
-const linkRel = computed(() => {
-  const parts = new Set((props.rel ?? '').split(/\s+/).filter(Boolean))
-  if (props.target === '_blank') {
-    parts.add('noopener')
-    parts.add('noreferrer')
-  }
-  return parts.size > 0 ? Array.from(parts).join(' ') : undefined
-})
+const resolvedRel = computed(() => linkRel(props.target, props.rel))
 
 const tooltipText = computed(() => {
   if (props.tooltip === false)
@@ -164,7 +158,7 @@ const rootBindings = computed(() => {
   if (isLink.value) {
     bindings.href = safeHref.value
     bindings.target = props.target
-    bindings.rel = linkRel.value
+    bindings.rel = resolvedRel.value
     if (isCustomLink.value)
       bindings.to = safeHref.value
   }

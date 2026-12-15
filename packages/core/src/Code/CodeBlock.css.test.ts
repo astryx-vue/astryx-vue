@@ -40,4 +40,13 @@ describe('codeBlock 样式', () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.astryx-code-block__chevron-icon,[^}]*\{\n\s+transition: none;/)
     expect(css).toMatch(/:where\(\[data-astryx-reduced-motion\]\) \.astryx-code-block__chevron-icon \{\n\s+transition: none;/)
   })
+
+  it('折行落在正常断点上，只在放不下的词中间断开', () => {
+    expect(css).toMatch(/\.astryx-code-block__code\[data-wrapped\] \{\n\s+white-space: pre-wrap;\n\s+word-break: normal;\n\s+overflow-wrap: anywhere;\n\s+--_astryx-text-overflow-wrap: anywhere;/)
+    expect(css).not.toContain('break-all')
+  })
+
+  it('行号照常显示，但带空的替代文本，读屏不把它夹在代码中间念出来', () => {
+    expect(css).toMatch(/\.astryx-code-block__line--numbered::before \{[^}]*content: attr\(data-line\);\n\s+content: attr\(data-line\) \/ "";/)
+  })
 })

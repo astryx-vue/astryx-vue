@@ -24,4 +24,10 @@ export default defineConfig({
     neverBundle: ['vue', /^node:/, /\.css$/],
   },
   dts: { vue: true },
+  inputOptions: {
+    // 按需加载的模块（`import()`）只用到的代码要单独成块。默认的优化会把这样的代码并进
+    // 引入方入口的文件（比如提示卡片并进 `ToastViewport` 所在的文件），使用方的打包器
+    // 拆不开同一个文件，页面首屏就又把它加载了。
+    experimental: { chunkOptimization: { avoidRedundantChunkLoads: false } },
+  },
 })

@@ -14,8 +14,8 @@ footer: false
     </thead>
     <tbody>
       <tr><td><code>label</code></td><td><code>string</code></td><td>-</td><td>组的可见标签，也是它的无障碍名称。</td></tr>
-      <tr><td><code>modelValue</code></td><td><code>string | null | readonly string[]</code></td><td>-</td><td>选中的值，没选时为 <code>null</code>；<code>type="multiple"</code> 时是选中值的列表。用 <code>v-model</code> 绑定。</td></tr>
-      <tr><td><code>type</code></td><td><code>'single' | 'multiple'</code></td><td><code>'single'</code></td><td><code>single</code> 是单选组，只有一个值；<code>multiple</code> 是复选框组，可以有任意多个值。</td></tr>
+      <tr><td><code>modelValue</code></td><td><code>string | null | readonly string[]</code></td><td>-</td><td>选中的值（<code>single</code> 和 <code>singleClearable</code>，没选时为 <code>null</code>）；<code>type="multiple"</code> 时是选中值的列表。用 <code>v-model</code> 绑定。</td></tr>
+      <tr><td><code>type</code></td><td><code>'single' | 'singleClearable' | 'multiple'</code></td><td><code>'single'</code></td><td><code>single</code> 是单选组，只有一个值。<code>singleClearable</code> 同上，并且在已选中的卡片上点击、轻点或按 Space 会取消选中，值变成 <code>null</code>；Enter、方向键和获得焦点都不会取消。<code>multiple</code> 是复选框组，可以有任意多个值。</td></tr>
       <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td><code>false</code></td><td>视觉上藏起标签；它仍然给组命名。</td></tr>
       <tr><td><code>description</code></td><td><code>string</code></td><td>-</td><td>标签下方的辅助文字，会关联到组上。</td></tr>
       <tr><td><code>htmlName</code></td><td><code>string</code></td><td>自动生成</td><td>随表单提交时，组的值用的名称。</td></tr>
@@ -37,8 +37,8 @@ footer: false
       <tr><th>名称</th><th>参数</th><th>说明</th></tr>
     </thead>
     <tbody>
-      <tr><td><code>update:modelValue</code></td><td><code>string | string[]</code></td><td>选中的值；<code>type="multiple"</code> 时是新的值列表，最新选的排在最后。</td></tr>
-      <tr><td><code>change</code></td><td><code>string | string[]</code></td><td>和 <code>update:modelValue</code> 一起发出。</td></tr>
+      <tr><td><code>update:modelValue</code></td><td><code>string | string[] | null</code></td><td>选中的值；<code>type="singleClearable"</code> 取消选中时是 <code>null</code>；<code>type="multiple"</code> 时是新的值列表，最新选的排在最后。</td></tr>
+      <tr><td><code>change</code></td><td><code>string | string[] | null</code></td><td>和 <code>update:modelValue</code> 一起发出。</td></tr>
     </tbody>
   </table>
 </div>

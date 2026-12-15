@@ -8,6 +8,18 @@
     max-width: 100%;
     min-width: 0;
     position: relative;
+    /*
+     * edge 的几何量，每个逻辑边一份。根上每种 edge 都把它们写全，嵌套的 TabList 不会读到外层的。
+     * --_tab-host-inset-*：边上的标签要挪进去的容器内边距；outset 时不超过标签自己的内缩。
+     * --_tab-list-inset-*：标签自己的内缩。主题在 tab 的基础块里写 paddingInline 等也会写到这里。
+     * --_tab-reach-*：标签条伸出 TabList 盒子的距离。
+     */
+    --_tab-host-inset-start: 0px;
+    --_tab-host-inset-end: 0px;
+    --_tab-reach-start: 0px;
+    --_tab-reach-end: 0px;
+    --_tab-list-inset-start: var(--astryx-spacing-3, 12px);
+    --_tab-list-inset-end: var(--astryx-spacing-3, 12px);
   }
 
   .astryx-tab-list__strip {
@@ -19,6 +31,11 @@
     list-style: none;
     margin: 0;
     padding: 0;
+    /* 行内方向：滚动条总有的焦点环血边，加上 edge 补回的内边距和伸出的距离。 */
+    padding-inline-start: calc(var(--_tab-strip-bleed, 0px) + max(var(--_tab-host-inset-start) - var(--_tab-list-inset-start), 0px));
+    padding-inline-end: calc(var(--_tab-strip-bleed, 0px) + max(var(--_tab-host-inset-end) - var(--_tab-list-inset-end), 0px));
+    margin-inline-start: calc(-1 * (var(--_tab-strip-bleed, 0px) + var(--_tab-reach-start)));
+    margin-inline-end: calc(-1 * (var(--_tab-strip-bleed, 0px) + var(--_tab-reach-end)));
   }
 
   /*
@@ -40,14 +57,12 @@
     scrollbar-width: none;
     padding-block: var(--_tab-strip-bleed) var(--_tab-strip-block-end-bleed);
     margin-block: calc(-1 * var(--_tab-strip-bleed)) calc(-1 * var(--_tab-strip-block-end-bleed));
-    padding-inline: var(--_tab-strip-bleed);
-    margin-inline: calc(-1 * var(--_tab-strip-bleed));
     mask-image: none;
     transition: mask-image var(--astryx-duration-medium, 240ms) var(--astryx-ease-standard, cubic-bezier(0.24, 1, 0.4, 1));
   }
 
   /* 标签和 TabMenu 触发器的环画在自己里面，不用留；条里别的控件（如动作按钮）聚焦时才留。 */
-  .astryx-tab-list__strip--scroll:has(:focus-visible:not(.astryx-tab)) {
+  .astryx-tab-list__strip--scroll:has(:focus-visible:not([data-tab-value], [data-tab-menu])) {
     --_tab-strip-bleed: 4px;
   }
 
@@ -134,8 +149,9 @@
     height: var(--astryx-size-element-lg, 36px);
   }
 
-  .astryx-tab-scroll-button--start { inset-inline-start: 0; }
-  .astryx-tab-scroll-button--end { inset-inline-end: 0; }
+  /* outset 时箭头盖住标签条自己的两端，跟着条一起伸出去。 */
+  .astryx-tab-scroll-button--start { inset-inline-start: calc(-1 * var(--_tab-reach-start)); }
+  .astryx-tab-scroll-button--end { inset-inline-end: calc(-1 * var(--_tab-reach-end)); }
 
   .astryx-tab-scroll-button:focus-visible {
     outline: 2px solid var(--astryx-color-text-primary, #171717);
@@ -156,28 +172,45 @@
     padding-bottom: var(--astryx-spacing-1, 4px);
   }
 
-  /* Cancel the container's inline padding so the underline can span the
-     content box. The strip pads the labels back onto the content inset,
-     minus the padding each tab already has. */
-  .astryx-tab-list--full-bleed {
+  /* TabList 盒子伸到容器内边距的边上，标签条再补回标签自己内缩没盖住的那部分。 */
+  .astryx-tab-list--edge-bleed {
+    --_tab-host-inset-start: var(--container-padding-inline-start, 0px);
+    --_tab-host-inset-end: var(--container-padding-inline-end, 0px);
     margin-inline-start: calc(-1 * var(--container-padding-inline-start, 0px));
     margin-inline-end: calc(-1 * var(--container-padding-inline-end, 0px));
     max-width: none;
     width: calc(100% + var(--container-padding-inline-start, 0px) + var(--container-padding-inline-end, 0px));
   }
 
-  .astryx-tab-list--full-bleed .astryx-tab-list__strip {
-    padding-inline-start: calc(var(--_tab-strip-bleed, 0px) + max(var(--container-padding-inline-start, 0px) - var(--astryx-spacing-3, 12px), 0px));
-    padding-inline-end: calc(var(--_tab-strip-bleed, 0px) + max(var(--container-padding-inline-end, 0px) - var(--astryx-spacing-3, 12px), 0px));
+  /* 标签条伸出 TabList 盒子，伸出的量是标签自己的内缩、但不超过容器内边距，正好到边上标签的外沿。 */
+  .astryx-tab-list--outset-start {
+    --_tab-host-inset-start: min(var(--_tab-list-inset-start), var(--container-padding-inline-start, 0px));
+    --_tab-reach-start: var(--_tab-host-inset-start);
   }
 
-  .astryx-tab {
+  .astryx-tab-list--outset-end {
+    --_tab-host-inset-end: min(var(--_tab-list-inset-end), var(--container-padding-inline-end, 0px));
+    --_tab-reach-end: var(--_tab-host-inset-end);
+  }
+
+  /* 工具栏和横幅自己对齐边上的控件，里面的 TabList 不再挪；它们弹出的对话框和浮层是新的容器。 */
+  :is([role='toolbar'], .astryx-banner-frame) .astryx-tab-list:is(.astryx-tab-list--outset-start, .astryx-tab-list--outset-end):not(:is([role='toolbar'], .astryx-banner-frame) :is(dialog, [popover]) *) {
+    --_tab-host-inset-start: 0px;
+    --_tab-host-inset-end: 0px;
+  }
+
+  /* 标签和 TabMenu 触发器长得一样，但各是各的主题挂点（tab、tab-menu），主题写给一个的样式不落到另一个上。 */
+  .astryx-tab,
+  .astryx-tab-menu {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--astryx-spacing-1, 4px);
     flex: 0 0 auto;
-    padding-inline: var(--astryx-spacing-3, 12px);
+    /* 每一边的内缩：内边距、选中下划线的两端和 edge 的边缘修正都读它。主题写 tab 或 tab-menu 的 paddingInline 时一起改。 */
+    --_tab-inset-inline-start: var(--astryx-spacing-3, 12px);
+    --_tab-inset-inline-end: var(--astryx-spacing-3, 12px);
+    padding-inline: var(--_tab-inset-inline-start) var(--_tab-inset-inline-end);
     border: 0;
     border-radius: var(--astryx-radius-element, 0.625rem);
     background: transparent;
@@ -195,32 +228,48 @@
     flex: 1 1 0;
   }
 
+  /*
+   * 边上的标签：标签条挪动的量减去这个标签自己要挪的量。内缩比基础值小的标签往回退这个差，
+   * 文字照样落在内容线上；bleed 下内缩更大的标签挪进补回的内边距里。
+   * TabMenu 的菜单模板跟在触发器后面，所以最后一个停靠点按 data 属性找，不用 :last-child。
+   */
+  :is(.astryx-tab, .astryx-tab-menu):first-child {
+    margin-inline-start: calc(min(var(--_tab-list-inset-start), var(--_tab-host-inset-start)) - min(var(--_tab-inset-inline-start), var(--_tab-host-inset-start)));
+  }
+
+  :is(.astryx-tab, .astryx-tab-menu):nth-last-child(1 of [data-tab-value], [data-tab-menu]) {
+    margin-inline-end: calc(min(var(--_tab-list-inset-end), var(--_tab-host-inset-end)) - min(var(--_tab-inset-inline-end), var(--_tab-host-inset-end)));
+  }
+
   /* 原版三个尺寸都用 label 字号（14px），不随尺寸变化。 */
-  .astryx-tab--size-sm {
+  .astryx-tab--size-sm,
+  .astryx-tab-menu--size-sm {
     min-height: 28px;
     font-size: var(--astryx-text-label-size, 0.875rem);
     line-height: var(--astryx-text-label-leading, 1.4286);
   }
 
-  .astryx-tab--size-md {
+  .astryx-tab--size-md,
+  .astryx-tab-menu--size-md {
     min-height: 32px;
     font-size: var(--astryx-text-label-size, 0.875rem);
     line-height: var(--astryx-text-label-leading, 1.4286);
   }
 
-  .astryx-tab--size-lg {
+  .astryx-tab--size-lg,
+  .astryx-tab-menu--size-lg {
     min-height: 36px;
     font-size: var(--astryx-text-label-size, 0.875rem);
     line-height: var(--astryx-text-label-leading, 1.4286);
   }
 
-  .astryx-tab:hover:not(:disabled, [aria-disabled='true']) {
+  :is(.astryx-tab, .astryx-tab-menu):hover:not(:disabled, [aria-disabled='true']) {
     background-color: color-mix(in srgb, currentColor 6%, transparent);
   }
 
   /* 鼠标按下才用 :active。粗指针改看按压模型写的 data-astryx-press，滚动时不会误亮。 */
   @media not all and (pointer: coarse) {
-    .astryx-tab:active:not(:disabled, [aria-disabled='true']) {
+    :is(.astryx-tab, .astryx-tab-menu):active:not(:disabled, [aria-disabled='true']) {
       background-color: var(--astryx-color-overlay-pressed, color-mix(in srgb, currentColor 12%, transparent));
     }
   }
@@ -229,22 +278,35 @@
     background-image: var(--_press-paint-image);
   }
 
-  .astryx-tab--selected {
+  .astryx-tab--selected,
+  .astryx-tab-menu--selected {
     color: var(--astryx-color-text-primary, #171717);
     font-weight: var(--astryx-font-weight-semibold, 600);
   }
 
-  /* 选中下划线是一个真元素（tab-indicator 主题挂点），主题可以单独改它，例如拉满整个标签宽度。 */
+  /*
+   * 选中下划线是一个真元素（tab-indicator 主题挂点），主题可以单独改它，例如拉满整个标签宽度。
+   * 每个标签都挂着它，没选中时透明；选中换到别的标签时两条线交叉淡化。
+   */
   .astryx-tab__indicator {
     position: absolute;
     /* 同原版：默认压在 tab 底边外 1px；滚动条按同一个值往下留出空间，不会裁掉。 */
     bottom: var(--_tab-indicator-bottom, -1px);
-    /* 同原版：下划线两端缩到和 tab 左右内边距对齐。 */
-    inset-inline: var(--astryx-spacing-3, 12px);
+    /* 两端缩到标签每一边的内缩，主题改了 paddingInline 也和文字同宽。 */
+    inset-inline: var(--_tab-inset-inline-start) var(--_tab-inset-inline-end);
     height: 2px;
     border-radius: var(--astryx-radius-full, 9999px);
-    background-color: var(--astryx-color-accent, currentColor);
+    background-color: transparent;
+    opacity: 0;
     pointer-events: none;
+    transition-property: opacity, background-color;
+    transition-duration: var(--astryx-duration-fast, 130ms);
+    transition-timing-function: var(--astryx-ease-standard, cubic-bezier(0.24, 1, 0.4, 1));
+  }
+
+  .astryx-tab__indicator[data-selected] {
+    background-color: var(--astryx-color-accent, currentColor);
+    opacity: 1;
   }
 
   .astryx-tab-list--has-divider .astryx-tab__indicator {
@@ -260,7 +322,8 @@
   /* 焦点环画在标签里面：按内边距裁切的 Card 等容器和滚动条都切不到首尾标签的环。
      选中下划线压进标签底边 1px，环再往里让 2px，和下划线留 1px 缝。
      往里缩的量只看环宽，主题的 --astryx-focus-outline-offset 挪不动标签的环。 */
-  .astryx-tab:focus-visible {
+  .astryx-tab:focus-visible,
+  .astryx-tab-menu:focus-visible {
     outline: var(--astryx-focus-outline-width, 2px) var(--astryx-focus-outline-style, solid) var(--astryx-focus-outline-color, var(--astryx-color-text-primary, #171717));
     outline-offset: calc(0px - var(--astryx-focus-outline-width, 2px) - 2px);
   }

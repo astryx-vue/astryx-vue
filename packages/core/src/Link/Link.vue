@@ -13,6 +13,7 @@ import { TextClampContext } from '../Text/textClampContext.js'
 import Tooltip from '../Tooltip/Tooltip.vue'
 import { useRootFocusHandoff } from '../utils/rootFocusHandoff.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
+import { linkRel } from './linkRel.js'
 import { isSafeUrl } from './safeUrl.js'
 import '../../styles/link.css'
 
@@ -70,14 +71,7 @@ const computedTarget = computed(() => {
   return props.isExternalLink ? '_blank' : props.target
 })
 
-const computedRel = computed(() => {
-  const parts = new Set((props.rel ?? '').split(' ').filter(Boolean))
-  if (props.isExternalLink || computedTarget.value === '_blank') {
-    parts.add('noopener')
-    parts.add('noreferrer')
-  }
-  return parts.size > 0 ? Array.from(parts).join(' ') : undefined
-})
+const computedRel = computed(() => linkRel(computedTarget.value, props.rel))
 
 const weightClass = computed(() => {
   if (props.weight == null)

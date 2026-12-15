@@ -5,6 +5,12 @@ import type { CalendarSystem } from '../utils/calendarSystem.js'
 
 export type DateRange = ISODateRange
 
+/**
+ * 收集范围的表面：`popover` 任何设备上都是弹层，`bottom-sheet` 任何设备上都是底部面板，
+ * `adaptive-bottom-sheet` 在粗主指针（手机、平板，不看宽度）下用底部面板，其余用弹层。
+ */
+export type DateRangeInputPresentation = 'popover' | 'bottom-sheet' | 'adaptive-bottom-sheet'
+
 export interface DateRangePreset {
   label: string
   getRange: () => DateRange
@@ -18,8 +24,15 @@ export interface DateRangeInputProps extends FieldPartStylingProps {
   placeholder?: string
   presets?: readonly DateRangePreset[]
   monthCount?: number
-  /** 并排月份数。传了这项时优先于 monthCount。 */
+  /** 弹层日历并排的月份数。传了这项时优先于 monthCount。底部面板自己排月份。 */
   numberOfMonths?: 1 | 2
+  /**
+   * 收集范围的表面，默认 `adaptive-bottom-sheet`：粗主指针下打开滚动月份的底部面板，否则是弹层。
+   * 底部面板里点一天标起点、再点一天结束范围；按「应用」才通过 `update:modelValue` 和 `change`
+   * 报出范围并收起面板，不按「应用」关掉面板就保持原值。
+   * @default 'adaptive-bottom-sheet'
+   */
+  presentation?: DateRangeInputPresentation
   min?: string
   max?: string
   /** 任一函数返回 false 时禁用这一天。 */

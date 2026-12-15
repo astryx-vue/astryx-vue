@@ -161,6 +161,64 @@ describe('dropdownMenu 抽屉视图', () => {
   })
 })
 
+describe('dropdownMenu 抽屉视图的返回键', () => {
+  const Drill = defineComponent({
+    components: { DropdownMenu, DropdownMenuItem, DropdownMenuSubMenu },
+    template: `
+      <DropdownMenu :button="{ label: 'Actions' }">
+        <DropdownMenuSubMenu label="Move to" presentation="drill-in">
+          <DropdownMenuItem label="Folder A" />
+        </DropdownMenuSubMenu>
+      </DropdownMenu>
+    `,
+  })
+
+  function press(key: string): void {
+    const view = [...document.querySelectorAll<HTMLElement>('[role="menu"]')].find(menu => !menu.closest('[hidden]'))!
+    view.querySelector<HTMLElement>('[role="menuitem"]:not([aria-haspopup])')!
+      .dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key }))
+  }
+
+  function isDrilled(): boolean {
+    return root().getAttribute('role') === 'none'
+  }
+
+  afterEach(() => {
+    document.body.style.direction = ''
+  })
+
+  it('从左往右时按 ArrowLeft 返回上一级，焦点回到那一行', async () => {
+    mount(Drill, { attachTo: document.body })
+    openTrigger()
+    await flushPromises()
+    drillInto()
+    await flushPromises()
+    press('ArrowRight')
+    await flushPromises()
+    expect(isDrilled()).toBe(true)
+    press('ArrowLeft')
+    await flushPromises()
+    expect(isDrilled()).toBe(false)
+    expect(document.activeElement?.getAttribute('aria-haspopup')).toBe('menu')
+  })
+
+  it('从右往左时按 ArrowRight 返回上一级，ArrowLeft 不返回', async () => {
+    document.body.style.direction = 'rtl'
+    mount(Drill, { attachTo: document.body })
+    openTrigger()
+    await flushPromises()
+    drillInto()
+    await flushPromises()
+    press('ArrowLeft')
+    await flushPromises()
+    expect(isDrilled()).toBe(true)
+    press('ArrowRight')
+    await flushPromises()
+    expect(isDrilled()).toBe(false)
+    expect(document.activeElement?.getAttribute('aria-haspopup')).toBe('menu')
+  })
+})
+
 describe('contextMenu 抽屉视图', () => {
   it('抽屉视图显示时外面的面板不再是菜单', async () => {
     mount(defineComponent({

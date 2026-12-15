@@ -3,6 +3,7 @@ import type { MoreMenuRowProps } from './types.js'
 import { computed, onBeforeUnmount, toRaw, useTemplateRef, watch } from 'vue'
 import { isModifiedClick } from '../composables/internal/menuActivation.js'
 import Icon from '../Icon/Icon.vue'
+import { linkRel } from '../Link/linkRel.js'
 import { useLinkComponent } from '../LinkProvider/context.js'
 import { useMoreMenuContext, useMoreMenuLevel } from './context.js'
 import { isRtl } from './menuNav.js'
@@ -27,15 +28,7 @@ const isSubmenu = computed(() => item.value.items != null && item.value.items.le
 const isLink = computed(() => item.value.href != null && !item.value.isDisabled)
 const iconColor = computed(() => (isDestructive.value ? 'error' : 'secondary'))
 const isFlyoutOpen = computed(() => isSubmenu.value && level?.openRowKey.value === props.rowKey)
-const resolvedRel = computed(() => {
-  const tokens = new Set((item.value.rel ?? '').split(/\s+/).filter(Boolean))
-  if (item.value.target === '_blank') {
-    tokens.add('noopener')
-    tokens.add('noreferrer')
-  }
-
-  return tokens.size > 0 ? [...tokens].join(' ') : undefined
-})
+const resolvedRel = computed(() => linkRel(item.value.target, item.value.rel))
 
 let hoverTimer: ReturnType<typeof setTimeout> | undefined
 

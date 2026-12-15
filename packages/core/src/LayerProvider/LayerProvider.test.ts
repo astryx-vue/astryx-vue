@@ -1,13 +1,17 @@
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { resolveLayerGutter } from '../layer/gutter.js'
 import { computeLayerPosition } from '../layer/position.js'
 import { toastStore } from '../Toast/store.js'
-import ToastViewport from '../Toast/ToastViewport.vue'
+import { loadToastCard } from '../Toast/toastCard.js'
+import ToastViewport from '../Toast/ToastViewportSurface.vue'
 import { useToast } from '../Toast/useToast.js'
 import { useLayerConfig, useLayerGutter } from './context.js'
 import LayerProvider from './LayerProvider.vue'
+
+// 视口里的卡片单独按需加载，挂载视口之前先加载好。
+beforeAll(loadToastCard)
 
 const Probe = defineComponent({
   name: 'Probe',

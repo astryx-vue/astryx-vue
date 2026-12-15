@@ -59,8 +59,8 @@ const actions = [
       </Card>
     </HStack>
 
-    <!-- A real live region: silent to sighted users, announced by AT. -->
-    <VisuallyHidden as="div" aria-live="polite">
+    <!-- Read in reading order by assistive tech; hidden from sight. -->
+    <VisuallyHidden as="div">
       Actions available: Download, Share, Delete.
     </VisuallyHidden>
   </VStack>
