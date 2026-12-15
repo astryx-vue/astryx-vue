@@ -55,7 +55,7 @@ export function parseArgv(argv: readonly string[]): ParsedArgs {
     if (!spec && CONFIRM_OPTIONS.has(flag))
       throw confirmOptionError(flag, argv)
     if (!spec)
-      throw strayOptionError(flag, inline, argv[index + 1], argv)
+      throw strayOptionError(flag, inline, argv[index + 1], argv, command)
     if (spec.type === 'boolean') {
       if (inline !== undefined)
         throw new CliError(`${flag} does not take a value.`, 'ERR_INVALID_ARGUMENT', 2)
@@ -83,7 +83,7 @@ export function validateOptions(parsed: ParsedArgs): void {
   for (const [name, value] of Object.entries(parsed.options)) {
     const spec = specs.find(option => option.name === name)
     if (!spec)
-      throw new CliError(`Unknown option --${name}.`, 'ERR_INVALID_OPTION', 2)
+      throw new CliError(unknownOptionMessage(`--${name}`, parsed.command), 'ERR_INVALID_OPTION', 2)
     if (spec.choices && typeof value === 'string' && !spec.choices.includes(value)) {
       const code = spec.name === 'agent' ? 'ERR_UNKNOWN_AGENT' : 'ERR_INVALID_ARGUMENT'
       throw new CliError(`--${name} must be one of ${spec.choices.join(', ')}.`, code, 2)
@@ -115,15 +115,29 @@ const FORMAT_OPTIONS = new Set(['--format', '--output', '--output-format'])
  * An option no command takes. One that asks for JSON output names the run with
  * `--json`.
  */
-function strayOptionError(flag: string, inline: string | undefined, next: string | undefined, argv: readonly string[]): CliError {
+function strayOptionError(flag: string, inline: string | undefined, next: string | undefined, argv: readonly string[], command: string | null): CliError {
   const value = inline ?? next
   if (FORMAT_OPTIONS.has(flag) && value === 'json') {
     const skip = inline === undefined ? new Set([argv.indexOf(flag), argv.indexOf(flag) + 1]) : new Set([argv.indexOf(`${flag}=${inline}`)])
     const run = [...argv.filter((_, index) => !skip.has(index)), '--json']
     const line = [BINARY, ...run.map(quoteArgument)].join(' ')
-    return new CliError(`Unknown option ${flag}.`, 'ERR_INVALID_OPTION', 2, [{ name: line, reason: 'do this instead' }])
+    return new CliError(unknownOptionMessage(flag, command), 'ERR_INVALID_OPTION', 2, [{ name: line, reason: 'do this instead' }])
   }
-  return new CliError(`Unknown option ${flag}.`, 'ERR_INVALID_OPTION', 2)
+  return new CliError(unknownOptionMessage(flag, command), 'ERR_INVALID_OPTION', 2)
+}
+
+/**
+ * The refusal of an option the run does not take. It lists what the command
+ * itself takes and says where the global options are, since a command's own
+ * option list leaves them out.
+ */
+function unknownOptionMessage(flag: string, commandName: string | null): string {
+  const command = commandByName(commandName ?? '')
+  const globals = `global options: ${BINARY} --help`
+  if (!command)
+    return `Unknown option ${flag}; ${globals}`
+  const own = command.options.map(option => option.flag)
+  return `Unknown option ${flag}. ${command.name} ${own.length > 0 ? `takes ${own.join(', ')}` : 'takes no options of its own'}; ${globals}`
 }
 
 function quoteArgument(arg: string): string {

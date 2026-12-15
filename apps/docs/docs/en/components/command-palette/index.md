@@ -7,7 +7,10 @@ footer: false
 
 <script setup lang="ts">
 import {
+  commandPaletteAsk,
   commandPaletteAsync,
+  commandPaletteDrillIn,
+  commandPaletteFilterChips,
   commandPaletteFooter,
   commandPaletteGrouped,
   commandPalettePicker,
@@ -91,4 +94,25 @@ Arrow keys move the highlight and do not wrap. Home and End stay in the input an
   description="Rows show the command and, when one is set, its shortcut."
   locale="en"
   title="Rich items"
+/>
+
+<DemoExample
+  :demo="commandPaletteFilterChips"
+  description="Typed `key:value` filters become removable chips under the field. Backspace in an empty field takes the last chip back, and an unknown key turns into a red chip with a did-you-mean fix."
+  locale="en"
+  title="Filter chips"
+/>
+
+<DemoExample
+  :demo="commandPaletteDrillIn"
+  description="Choosing a result opens its actions in the same palette. Preview opens the document, and Escape or Back steps out one level."
+  locale="en"
+  title="Drill in"
+/>
+
+<DemoExample
+  :demo="commandPaletteAsk"
+  description="Suggested questions sit under Try asking, and any typed query gets a pinned Ask row. The answer streams in with Stop, Copy, and a follow-up field."
+  locale="en"
+  title="Ask"
 />

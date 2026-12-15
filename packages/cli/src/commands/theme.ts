@@ -14,6 +14,8 @@ import { BINARY } from '../spec.ts'
  * something the site does not.
  */
 export function themeCommand(args: CommandArgs): string {
+  if (args.positionals.length > 1)
+    throw new CliError('theme takes at most one name.', 'ERR_INVALID_ARGUMENT', 2)
   const name = args.positionals.join(' ').trim()
   if (!name) {
     if (args.json) {

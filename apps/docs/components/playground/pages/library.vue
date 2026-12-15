@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  AspectRatio,
   Card,
   Center,
   Divider,
@@ -184,9 +185,9 @@ const displaySections = computed(() =>
               </Heading>
               <Grid :columns="{ minWidth: 320, max: 6 }" :gap="4">
                 <Card v-for="item in section.items" :key="item.id" :padding="0">
-                  <div class="thumbnail-wrap">
-                    <img class="thumbnail-img" :src="item.imageUrl" :alt="item.name">
-                  </div>
+                  <AspectRatio :ratio="16 / 9" fit="cover">
+                    <img :src="item.imageUrl" :alt="item.name">
+                  </AspectRatio>
                   <Section variant="transparent" :padding="4">
                     <VStack :gap="1">
                       <Heading :level="3">
@@ -206,20 +207,3 @@ const displaySections = computed(() =>
     </LayoutContent>
   </Layout>
 </template>
-
-<style scoped>
-.thumbnail-wrap {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: clip;
-  flex-shrink: 0;
-}
-
-.thumbnail-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-</style>

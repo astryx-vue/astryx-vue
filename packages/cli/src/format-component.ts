@@ -2,6 +2,7 @@ import type { ComponentRecord, TableGroup, TableRow } from './catalog-types.ts'
 import { examplesFor, text } from './catalog.ts'
 import { formatPropsList } from './format-sections.ts'
 import { firstSentence } from './generate/markdown.ts'
+import { printedCommand } from './printed-command.ts'
 import { displayName } from './query.ts'
 import { BINARY } from './spec.ts'
 
@@ -101,7 +102,7 @@ export function formatComponentCompact(record: ComponentRecord, locale: 'en' | '
     lines.push('')
   }
 
-  const propsCommand = `${BINARY} component ${name} --props`
+  const propsCommand = printedCommand(`${BINARY} component ${name} --props`, { locale })
   const pointer = zh
     ? `每个属性的完整描述：\`${propsCommand}\`\n`
     : `Each prop's whole description: \`${propsCommand}\`\n`
@@ -124,7 +125,7 @@ export function formatComponentCompact(record: ComponentRecord, locale: 'en' | '
 
   if (!whole)
     lines.push(pointer)
-  const fullCommand = `${BINARY} component ${name} --detail full`
+  const fullCommand = printedCommand(`${BINARY} component ${name} --detail full`, { locale })
   lines.push(zh
     ? `完整输出（含结构、最佳实践、全部示例和主题挂点）：\`${fullCommand}\``
     : `Full output, with anatomy, best practices, every example and notes: \`${fullCommand}\``)
