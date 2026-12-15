@@ -19,6 +19,8 @@ export interface UpgradeSection {
 export interface UpgradeRename {
   from: string
   to: string
+  /** The component whose tags the old name counts on, when the guide names one. */
+  component?: string
 }
 
 export interface UpgradeRecord {
@@ -73,16 +75,22 @@ function readSections(markdown: string): UpgradeSection[] {
  * now" the new one, an option that "takes `new` instead of `old`", and the rows
  * of a `Removed | Use instead` table. Anything else the guide says in prose
  * stays prose.
+ *
+ * A title that starts with a component name, such as "TabList `isFullBleed` is
+ * now `edge=\"bleed\"`", scopes every rename of its section to that
+ * component's tags, so a Divider's own `isFullBleed` is not reported.
  */
 function readRenames(markdown: string): UpgradeRename[] {
-  const renames = new Map<string, string>()
+  const renames = new Map<string, UpgradeRename>()
+  let component: string | undefined
   const add = (from: string, to: string): void => {
-    const key = from.trim()
-    const value = to.trim()
-    if (key && value && key !== value && !renames.has(key))
-      renames.set(key, value)
+    const rename = { from: from.trim(), to: to.trim(), ...(component ? { component } : {}) }
+    const key = `${component ?? ''} ${rename.from}`
+    if (rename.from && rename.to && rename.from !== rename.to && !renames.has(key))
+      renames.set(key, rename)
   }
   for (const section of readSections(markdown)) {
+    component = /^([A-Z][A-Za-z0-9]*) `/.exec(section.title)?.[1]
     // `` `old` is now `new` ``, also when the title names the component first:
     // "Selector `variant=\"default\"` is now `variant=\"input\"`".
     const names = [...section.title.matchAll(/`([^`]+)`/g)].map(match => match[1]!.trim())
@@ -94,7 +102,7 @@ function readRenames(markdown: string): UpgradeRename[] {
     for (const [from, to] of readRenameTable(section.body))
       add(from, to)
   }
-  return [...renames].map(([from, to]) => ({ from, to }))
+  return [...renames.values()]
 }
 
 /**

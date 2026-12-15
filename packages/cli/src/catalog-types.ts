@@ -191,6 +191,8 @@ export interface UpgradeSection {
 export interface UpgradeRename {
   from: string
   to: string
+  /** The component whose tags the old name counts on, when the guide names one. */
+  component?: string
 }
 
 /** `upgrade` prints these sections and searches the project for these names. */

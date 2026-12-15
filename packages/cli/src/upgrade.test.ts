@@ -107,6 +107,52 @@ describe('upgrade', () => {
     }
   })
 
+  it('reports TabList isFullBleed only on TabList tags, and edgeCompensation by the component it sits on', async () => {
+    const tabList = (rename: { from: string, component?: string }) => rename.component === 'TabList'
+    expect(catalog.upgrade.renames.filter(tabList)).toEqual([
+      { from: 'isFullBleed', to: 'edge="bleed"', component: 'TabList' },
+      { from: 'edgeCompensation="inline"', to: 'edge="bleed"', component: 'TabList' },
+    ])
+    expect(catalog.upgrade.renames).toContainEqual({ from: 'edgeCompensation="inline"', to: 'edge="outset"', component: 'List' })
+
+    const cwd = await project({
+      'package.json': JSON.stringify({ name: 'demo', dependencies: { '@astryx-vue/core': '0.3.0' } }),
+      'src/Tabs.vue': [
+        '<template>',
+        '  <TabList v-model:value="tab" is-full-bleed>',
+        '    <Tab value="a" label="A" />',
+        '  </TabList>',
+        '  <Divider is-full-bleed />',
+        '  <tab-list',
+        '    v-model:value="tab"',
+        '    :title="a > b"',
+        '    :is-full-bleed="false"',
+        '  />',
+        '  <ScrollableArea :isFullBleed="true" />',
+        '  <TabList v-model:value="tab" edge-compensation="inline" />',
+        '  <List edge-compensation="inline" />',
+        '</template>',
+        '',
+      ].join('\n'),
+    })
+    try {
+      const data = await report(cwd)
+      const found = data.hits.map(hit => `${hit.line}:${hit.from}→${hit.to}`)
+      expect(found).toEqual([
+        '2:isFullBleed→edge="bleed"',
+        '9:isFullBleed→edge="bleed"',
+        '12:edgeCompensation="inline"→edge="bleed"',
+        '13:edgeCompensation="inline"→edge="outset"',
+      ])
+      const text = (await runCli(['upgrade'], { cwd })).stdout
+      expect(text).toContain('TabList: isFullBleed → edge="bleed"')
+      expect(text).toContain('src/Tabs.vue:9  isFullBleed → edge="bleed"')
+    }
+    finally {
+      await rm(cwd, { recursive: true, force: true })
+    }
+  })
+
   it('says nothing is needed when the project is current', async () => {
     const latest = catalog.packages.find(pkg => pkg.name === '@astryx-vue/core')?.version ?? '0.0.0'
     const cwd = await project({ 'package.json': JSON.stringify({ name: 'demo', dependencies: { '@astryx-vue/core': `^${latest}` } }) })
