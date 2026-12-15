@@ -2,7 +2,8 @@
  * @file glidingDivider.ts
  * @position Table 内部，给行展开的滑动用。表格用合并边框时，每条边框都画在格子原本的位置，
  *   行一移动，它的分隔线会留在原地。所以只在滑动期间给移动的行做标记：格子的边框变透明
- *   （宽度不变，不会重新排版），由其中一个格子的 ::after 横跨整行画同一条线，跟着行一起走。
+ *   （宽度不变，不会重新排版），每个跟着滚动的格子用自己的 ::after 画自己那一段线，跟着行一起走。
+ *   播放入场的展开面板不移动，由它的第一个滚动格子横跨整行画一条线。固定列的格子画自己的线。
  *   样式写在 styles/table.css。
  */
 import type { BottomEdge } from './rowDivider.js'
@@ -12,9 +13,9 @@ export type { BottomEdge } from './rowDivider.js'
 
 /** 行在滑动期间带的标记。 */
 export const GLIDING_ATTRIBUTE = 'data-astryx-row-gliding'
-/** 移动行的每个格子带的标记；画分隔线的那个格子值是 `line`。 */
+/** 移动行的每个格子带的标记；画分隔线的格子值是 `line`。 */
 const CELL_ATTRIBUTE = 'data-astryx-cell-gliding'
-/** 固定列的格子不画整行的线：它有自己的背景，会盖住线。 */
+/** 固定列的格子不画这条线：它有自己的背景，会盖住线，由固定列插件另画一条。 */
 const PINNED_CLASS = 'astryx-table__sticky'
 
 /** 行滑动期间带上的分隔线参数，替身线读它们。 */
@@ -31,6 +32,8 @@ const inlineTopOf = new WeakMap<HTMLElement, string>()
 const sourcesOf = new WeakMap<Element, { bottoms: HTMLElement[], tops: HTMLElement[] }>()
 /** 被标记元素自己的行内下边框颜色，撤标记时还回去。 */
 const inlineColorOf = new WeakMap<HTMLElement, string>()
+/** 画线格子自己的行内定位和溢出设置，撤标记时还回去。 */
+const inlineBoxOf = new WeakMap<HTMLElement, { position: string, overflowX: string, overflowY: string }>()
 
 /**
  * 合并边框里可能画出这一行下边那条线的元素：行自己；下一行和它的格子（上边）；
@@ -67,7 +70,10 @@ export function rowEdge(row: Element): BottomEdge | null {
   return collapsedBottom(row.lastElementChild)
 }
 
-/** 合并后的下边框在行的内边距盒下面多远（边框比行自己的宽时不是 0）。 */
+/**
+ * 合并后的下边框在行的内边距盒下面多远（边框比行自己的宽时不是 0）。播放入场的展开面板
+ * 那一行的线挂在行上，用它定位。
+ */
 export function dividerOffset(row: Element, edge: BottomEdge): number | null {
   const cell = row.lastElementChild
   if (!(cell instanceof HTMLElement))
@@ -77,7 +83,28 @@ export function dividerOffset(row: Element, edge: BottomEdge): number | null {
   return Math.floor(cellEdge) + edge.width - rowPaddingEdge
 }
 
-function markRow(row: HTMLElement, edge: BottomEdge, offset: number): void {
+/**
+ * 移动行的一个滚动格子画自己那一段线，线以格子为定位参照。线挂在内边距盒下面，
+ * `overflow: hidden` 会把它裁掉；只裁横向，省略号照旧。和边框颜色一样写在行内样式上。
+ */
+function holdLinePart(cell: HTMLElement): void {
+  inlineBoxOf.set(cell, { position: cell.style.position, overflowX: cell.style.overflowX, overflowY: cell.style.overflowY })
+  cell.style.position = 'relative'
+  cell.style.overflowX = 'clip'
+  cell.style.overflowY = 'visible'
+}
+
+function releaseLinePart(cell: HTMLElement): void {
+  const box = inlineBoxOf.get(cell)
+  if (box == null)
+    return
+  cell.style.position = box.position
+  cell.style.overflowX = box.overflowX
+  cell.style.overflowY = box.overflowY
+  inlineBoxOf.delete(cell)
+}
+
+function markRow(row: HTMLElement, edge: BottomEdge, offset: number, isEntering: boolean): void {
   row.style.setProperty(GLIDE_DIVIDER_WIDTH, `${edge.width}px`)
   row.style.setProperty(GLIDE_DIVIDER_STYLE, edge.style)
   row.style.setProperty(GLIDE_DIVIDER_COLOR, edge.color)
@@ -99,11 +126,15 @@ function markRow(row: HTMLElement, edge: BottomEdge, offset: number): void {
   row.style.setProperty(GLIDE_DIVIDER_OFFSET, `${offset}px`)
   // 往上滑的行盖住下一行留在原地的线；分组里最后一行不用。
   row.style.zIndex = row.nextElementSibling == null ? '0' : '1'
+  // 移动行的每个滚动格子各画自己那一段：WebKit 里以移动的行为参照定位的线会让长表格卡住好几秒。
+  // 播放入场的展开面板不移动，由第一个滚动格子以行为参照画整条线。固定列的格子画自己的线。
   let hasLine = false
   for (const cell of row.children) {
-    const isLine: boolean = !hasLine && !cell.classList.contains(PINNED_CLASS)
+    const isLine: boolean = !cell.classList.contains(PINNED_CLASS) && !(isEntering && hasLine)
     cell.setAttribute(CELL_ATTRIBUTE, isLine ? 'line' : '')
     hasLine ||= isLine
+    if (isLine && !isEntering && cell instanceof HTMLElement)
+      holdLinePart(cell)
     if (cell instanceof HTMLElement) {
       inlineColorOf.set(cell, cell.style.borderBottomColor)
       cell.style.borderBottomColor = 'transparent'
@@ -128,8 +159,10 @@ function unmarkRow(row: HTMLElement): void {
   row.style.removeProperty(GLIDE_DIVIDER_OFFSET)
   for (const cell of row.children) {
     cell.removeAttribute(CELL_ATTRIBUTE)
-    if (cell instanceof HTMLElement)
+    if (cell instanceof HTMLElement) {
       restore(cell, inlineColorOf, 'borderBottomColor')
+      releaseLinePart(cell)
+    }
   }
   row.style.removeProperty(GLIDE_DIVIDER_WIDTH)
   row.style.removeProperty(GLIDE_DIVIDER_STYLE)
@@ -176,14 +209,17 @@ export async function markGlidingRows(
     const edge = edges.get(row)
     if (edge == null)
       continue
-    const offset = row === entering?.row && entering.offset != null ? entering.offset : dividerOffset(row, edge)
+    // 移动行的线从格子的内边距盒底边起画，和固定列格子的线落在同一个像素上。
+    const offset = row !== entering?.row
+      ? edge.width
+      : entering?.offset ?? dividerOffset(row, edge)
     if (offset != null)
       offsets.set(row, offset)
   }
   for (const row of rows.keys()) {
     const edge = edges.get(row)
     if (edge != null && !row.hasAttribute(GLIDING_ATTRIBUTE))
-      markRow(row, edge, offsets.get(row) ?? 0)
+      markRow(row, edge, offsets.get(row) ?? 0, row === entering?.row)
     markedBy.set(row, batch)
   }
   await Promise.all([...rows.values()].map(async (animation) => {
