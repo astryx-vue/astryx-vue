@@ -107,17 +107,6 @@ export type {
 export { LineClamp } from './LineClamp/index.js'
 export type { LineClampAs, LineClampProps, LineClampSlots, LineClampTooltipPlacement } from './LineClamp/index.js'
 
-export { ListInput } from './ListInput/index.js'
-export type {
-  ListInputChange,
-  ListInputColumn,
-  ListInputColumnWidth,
-  ListInputEmits,
-  ListInputProps,
-  ListInputRenderContext,
-  ListInputValueContext,
-} from './ListInput/index.js'
-
 export { LogStream } from './LogStream/index.js'
 export type { LogEntry, LogStreamEmits, LogStreamLevel, LogStreamProps } from './LogStream/index.js'
 

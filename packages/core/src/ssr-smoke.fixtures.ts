@@ -113,6 +113,15 @@ export const ssrFixtures: Record<string, SsrFixture> = {
   LayerProvider: { slots: { default: text('Content') } },
   Lightbox: { props: { isOpen: true, media } },
   LinkProvider: { props: { component: FakeLink }, slots: { default: text('Content') } },
+  ListInput: {
+    props: {
+      label: 'Guests',
+      modelValue: [{ id: 'ada', name: 'Ada' }],
+      getItemKey: (item: { id: string }) => item.id,
+      createItem: () => ({ id: 'new', name: '' }),
+      columns: [{ key: 'name', header: 'Name', renderInput: ({ label }: { label: string }) => h('input', { 'aria-label': label }) }],
+    },
+  },
   MetadataListItem: { props: { label: 'Owner' }, slots: { default: text('Ada') } },
   MoreMenu: { props: { items: [{ label: 'Edit' }] } },
   MultiSelector: { props: { label: 'Fruits', options: ['Apple', 'Banana'] } },

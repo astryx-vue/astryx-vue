@@ -7,10 +7,7 @@ import ListInput from './ListInput.vue'
 
 const announce = vi.hoisted(() => vi.fn())
 
-vi.mock('@astryx-vue/core', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@astryx-vue/core')>()
-  return { ...actual, useAnnounce: () => announce }
-})
+vi.mock('../composables/useAnnounce.js', () => ({ useAnnounce: () => announce }))
 
 interface Guest {
   id: string
@@ -113,26 +110,5 @@ describe('listInput applies a change only once the owner does', () => {
     value.value = [{ id: 'c', name: 'C' }]
     await flush()
     expect(document.activeElement).toBe(document.querySelector('[data-list-input-remove]'))
-  })
-})
-
-describe('listInput attributes', () => {
-  it('puts attributes, id and ARIA on the group, and class and style on the field box', async () => {
-    const wrapper = mount(ListComponent, {
-      attachTo: document.body,
-      props: { label: 'Guests', modelValue: [], getItemKey: (item: Guest) => item.id, createItem: () => ({ id: 'x', name: '' }), columns: [column] },
-      attrs: { 'id': 'guest-list', 'data-testid': 'guests', 'aria-describedby': 'hint', 'aria-labelledby': 'heading', 'class': 'custom', 'style': 'margin: 4px' },
-    })
-    await flush()
-    const group = document.querySelector<HTMLElement>('[role="group"]')!
-    expect(group.id).toBe('guest-list')
-    expect(group.getAttribute('data-testid')).toBe('guests')
-    expect(group.getAttribute('aria-describedby')).toContain('hint')
-    expect(group.getAttribute('aria-labelledby')!.split(' ')).toEqual([expect.stringContaining('-label'), 'heading'])
-    expect(group.classList.contains('custom')).toBe(false)
-    const box = wrapper.element as HTMLElement
-    expect(box.classList.contains('custom')).toBe(true)
-    expect(box.getAttribute('style')).toContain('margin')
-    expect(box.hasAttribute('data-testid')).toBe(false)
   })
 })

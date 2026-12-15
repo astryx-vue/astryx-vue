@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import type { ListInputColumn } from '@astryx-vue/lab'
-import { TextInput } from '@astryx-vue/core'
-import { ListInput } from '@astryx-vue/lab'
+import type { ListInputColumn } from '@astryx-vue/core'
+import { ListInput, TextInput } from '@astryx-vue/core'
 import { h, ref } from 'vue'
 
 interface Subscriber {
@@ -87,7 +86,7 @@ function getFieldStatus(subscriber: Subscriber) {
 
 <style scoped>
 .list-input-example {
-  width: 100%;
-  max-width: 680px;
+  display: grid;
+  grid-template-columns: minmax(0, 680px);
 }
 </style>

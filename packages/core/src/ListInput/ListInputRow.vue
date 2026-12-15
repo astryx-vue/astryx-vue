@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
-import type { ListInputColumn, ListInputRenderContext } from './types.js'
-import { FieldStatus, Icon, IconButton, useContainerReveal } from '@astryx-vue/core'
+import type { ListInputColumn, ListInputRenderContext, ListInputStatus } from './types.js'
 import { computed } from 'vue'
+import { useContainerReveal } from '../composables/useContainerReveal.js'
+import FieldStatus from '../Field/FieldStatus.vue'
+import Icon from '../Icon/Icon.vue'
+import IconButton from '../IconButton/IconButton.vue'
+import { itemKeyAttrs } from '../List/listRowMarks.js'
 import ListInputCell from './ListInputCell.js'
 
 defineOptions({ name: 'AstryxListInputRow' })
@@ -21,8 +25,8 @@ const props = defineProps<{
   /** 列表的手柄在行首还是行尾、是否一直显示；没有重排时为 null。不能动的记录也按它让出手柄的位置。 */
   handleLayout: { placement: 'start' | 'end', isAlwaysVisible: boolean } | null
   /** 这一条记录某一格的校验状态，由外面按列 key 取。 */
-  fieldStatus?: (columnKey: string) => { type: 'error' | 'warning' | 'success', message?: string } | undefined
-  itemStatus?: { type: 'error' | 'warning' | 'success', message?: string }
+  fieldStatus?: (columnKey: string) => ListInputStatus | undefined
+  itemStatus?: ListInputStatus
   itemStatusId?: string
   labels: {
     remove: (position: number) => string
@@ -64,8 +68,9 @@ function cellContext(column: ListInputColumn<unknown>, columnIndex: number): Lis
 </script>
 
 <template>
+  <!-- 行带着 List 的行键标记，列表的 `animatedLayout` 靠它在两次渲染之间认出同一条记录。 -->
   <li
-    :data-list-input-motion-key="`item:${itemKey}`"
+    v-bind="itemKeyAttrs(itemKey)"
     :aria-describedby="itemStatusId" :aria-invalid="itemStatus?.type === 'error' || undefined"
     :aria-posinset="index + 1" :aria-setsize="total" class="astryx-list-input__item"
   >

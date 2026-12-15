@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const listInputCss = readFileSync(join(here, '../../styles/list-input.css'), 'utf8')
-const coreReorderCss = readFileSync(join(here, '../../../core/styles/list-reorder.css'), 'utf8')
+const coreReorderCss = readFileSync(join(here, '../../styles/list-reorder.css'), 'utf8')
 
 /** `@media (pointer: coarse)` 块里的全部文字。 */
 function coarseBlocks(css: string): string {

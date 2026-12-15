@@ -1,10 +1,10 @@
-import type { ReorderMove } from '@astryx-vue/core'
 import type { Component, VNodeChild } from 'vue'
+import type { ReorderMove } from '../reorderable/createReorderable.js'
 import type { ListInputColumn } from './types.js'
-import { createReorderable } from '@astryx-vue/core'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
+import { createReorderable } from '../reorderable/createReorderable.js'
 import ListInput from './ListInput.vue'
 
 interface Guest {
@@ -44,8 +44,8 @@ function moveGuest(value: readonly Guest[], key: string | number, to: number): G
 interface MountOptions {
   props?: Record<string, unknown>
   fixed?: readonly string[]
-  /** 不传 `reorderable`，只用旧的 `isReorderable` 写法。 */
-  isLegacy?: boolean
+  /** 不传 `reorderable`。 */
+  isStatic?: boolean
   /** 对象的 `handle` 选项。 */
   handle?: { placement?: 'start' | 'end', revealBehavior?: 'always' | 'adaptive' }
 }
@@ -66,7 +66,7 @@ function mountList(options: MountOptions = {}) {
       'getItemKey': (item: Guest) => item.id,
       'createItem': () => ({ id: 'new', name: '' }),
       'columns': [nameColumn],
-      'reorderable': options.isLegacy ? undefined : reorderable,
+      'reorderable': options.isStatic ? undefined : reorderable,
       'onUpdate:modelValue': (next: Guest[]) => {
         value.value = next
       },
@@ -182,6 +182,8 @@ describe('listInput reorderable', () => {
     await key(ada, 'ArrowDown')
     expect(harness.onReorder).toHaveBeenCalledTimes(1)
     expect(harness.onReorder).toHaveBeenCalledWith({ key: 'ada', to: 1 })
+    // 挪动只交给 `onReorder`，不走 `v-model` 和 `change`。
+    expect(harness.onChange).not.toHaveBeenCalled()
     expect(names()).toEqual(['Grace', 'Ada', 'Linus'])
     expect(document.activeElement).toBe(ada)
     expect(ada.getAttribute('aria-label')).toBe('Reorder guest 2')
@@ -248,26 +250,8 @@ describe('listInput reorderable', () => {
     expect(harness.onReorder).not.toHaveBeenCalled()
   })
 
-  it('still reorders through the deprecated isReorderable, with v-model and a reorder change, and warns once', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const harness = mountList({ isLegacy: true, props: { isReorderable: true } })
-    await settle()
-    const ada = handle('Reorder guest 1')
-    ada.focus()
-    await click(ada)
-    await key(ada, 'ArrowDown')
-    expect(names()).toEqual(['Grace', 'Ada', 'Linus'])
-    expect(harness.onChange).toHaveBeenCalledWith(
-      [guests[1], guests[0], guests[2]],
-      { type: 'reorder', item: guests[0], fromIndex: 0, toIndex: 1 },
-    )
-    await key(ada, 'ArrowDown')
-    const deprecations = warn.mock.calls.filter(([message]) => String(message).includes('isReorderable'))
-    expect(deprecations).toHaveLength(1)
-  })
-
-  it('has no handles without reorderable or isReorderable', async () => {
-    mountList({ isLegacy: true })
+  it('has no handles without reorderable', async () => {
+    mountList({ isStatic: true })
     await settle()
     expect(document.querySelector('[data-astryx-list-reorder]')).toBeNull()
     expect(document.querySelector('.astryx-list-input')?.hasAttribute('data-reorderable')).toBe(false)

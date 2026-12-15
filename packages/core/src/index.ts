@@ -729,6 +729,15 @@ export type {
   ListSlots,
   unstable_ListReorderContextValue,
 } from './List/index.js'
+export { ListInput } from './ListInput/index.js'
+export type {
+  ListInputChange,
+  ListInputColumn,
+  ListInputEmits,
+  ListInputProps,
+  ListInputRenderContext,
+  ListInputValueContext,
+} from './ListInput/index.js'
 export {
   alertDialogMessages,
   avatarGroupMessages,

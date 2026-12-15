@@ -36,7 +36,6 @@ import '@astryx-vue/lab/lab.css'
 
 | Component | Purpose |
 | --- | --- |
-| [ListInput](/en/lab/list-input) | Edit, validate, and reorder structured records. |
 | [Tour](/en/lab/tour) | Guide users with target highlights and step callouts. |
 | [CodeEditor](/en/lab/code-editor) | Edit code with syntax highlighting and line numbers. |
 | [CommentComposer](/en/lab/comment-composer) | Write a comment with a quoted passage, image attach, and an emoji picker. |
