@@ -56,4 +56,16 @@ describe('样式', () => {
     const css = read('richtext-document.css')
     expect(css).toMatch(/\.astryx-richtext__code:not\(\[data-language\]\),\n\s+\.astryx-richtext__code\[data-language='plaintext'\] \{\n\s+padding-inline-end: calc\(/)
   })
+
+  it('代码块的长行和 core CodeBlock 一样在正常断点处折行，只在放不下的词中间断开', () => {
+    const css = read('richtext-document.css')
+    const start = css.indexOf('  .astryx-richtext__code {\n    display: block;')
+    expect(start).toBeGreaterThan(-1)
+    const rule = css.slice(start, css.indexOf('}', start))
+    expect(rule).toContain('white-space: pre-wrap;')
+    expect(rule).toContain('word-break: normal;')
+    expect(rule).toContain('overflow-wrap: anywhere;')
+    expect(rule).toContain('--_astryx-text-overflow-wrap: anywhere;')
+    expect(rule).not.toContain('break-all')
+  })
 })
