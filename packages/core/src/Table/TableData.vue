@@ -267,6 +267,7 @@ function isEnabled(row: Record<string, unknown>): boolean {
         @focusout="columnWindow.onFocusout"
       >
         <thead
+          class="astryx-table-header"
           @focusin="headerCutText.onFocusin"
           @focusout="headerCutText.onFocusout"
           @pointerdown="headerCutText.onPointerdown"
@@ -357,7 +358,7 @@ function isEnabled(row: Record<string, unknown>): boolean {
             :text="headerCutText.cutText.value"
           />
         </thead>
-        <tbody ref="bodyEl">
+        <tbody ref="bodyEl" class="astryx-table-body">
           <tr v-if="rows.length === 0 && !isLoadingRows">
             <td class="astryx-table__empty" :colspan="cellCount">
               <slot name="empty">

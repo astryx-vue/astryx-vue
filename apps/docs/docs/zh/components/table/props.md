@@ -183,6 +183,8 @@ footer: false
 
 表头用标签字号、半粗字重和次要文字色。表体用正文字号。选中行用强调色的淡底。斑马纹用淡底。悬停用悬停遮罩。放进卡片时，滚动区域会用卡片公布的容器内边距，让首尾单元格和标题对齐。
 
+表头、表体、表尾（`<thead>`、`<tbody>`、`<tfoot>`）分别带 `table-header`、`table-body`、`table-footer` 主题目标，数据模式和手写行列都一样。
+
 每一行都带 `table-row` 主题目标。数据模式的表体行带 `parity`（第一、三、五……行是 `odd`，其余是 `even`）；`isStriped` 表格里可能上斑马纹的行（表头行除外）带 `striped` 状态；被 `useTableSelection` 选中的行带 `selected` 状态。例如 `components: { 'table-row': { 'parity:odd+striped': { backgroundColor: '#f9f9f9' } } }`。选中行的底色读 `--color-accent-muted`，在 `selected` 状态里改这个变量就能换色。主题给行设的底色也会带到固定列上。
 
 手机和平板上滚动条只在滚动时出现，表格横向能滚时，藏着内容的那一侧边缘会淡出；固定列所在的一侧保留自己的阴影。
