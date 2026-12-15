@@ -14,8 +14,8 @@ footer: false
     </thead>
     <tbody>
       <tr><td><code>label</code></td><td><code>string</code></td><td>-</td><td>The group's visible label and accessible name.</td></tr>
-      <tr><td><code>modelValue</code></td><td><code>string | null | readonly string[]</code></td><td>-</td><td>The chosen value, <code>null</code> while none is chosen, or with <code>type="multiple"</code> the chosen values. Bind with <code>v-model</code>.</td></tr>
-      <tr><td><code>type</code></td><td><code>'single' | 'multiple'</code></td><td><code>'single'</code></td><td><code>single</code> is a radio group with one value; <code>multiple</code> is a group of checkboxes with any number of values.</td></tr>
+      <tr><td><code>modelValue</code></td><td><code>string | null | readonly string[]</code></td><td>-</td><td>The chosen value (<code>single</code> and <code>singleClearable</code>, <code>null</code> while none is chosen), or with <code>type="multiple"</code> the chosen values. Bind with <code>v-model</code>.</td></tr>
+      <tr><td><code>type</code></td><td><code>'single' | 'singleClearable' | 'multiple'</code></td><td><code>'single'</code></td><td><code>single</code> is a radio group with one value. <code>singleClearable</code> is the same, and a click, a tap or Space on the chosen card clears it, so the value becomes <code>null</code>; Enter, the arrow keys and focus never clear. <code>multiple</code> is a group of checkboxes with any number of values.</td></tr>
       <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Hides the label visually; it still names the group.</td></tr>
       <tr><td><code>description</code></td><td><code>string</code></td><td>-</td><td>Helper text under the label, linked to the group.</td></tr>
       <tr><td><code>htmlName</code></td><td><code>string</code></td><td>Generated</td><td>The name the group's value is submitted under with a form.</td></tr>
@@ -37,8 +37,8 @@ Other attributes, including `aria-labelledby` and `aria-describedby` (added besi
       <tr><th>Name</th><th>Payload</th><th>Description</th></tr>
     </thead>
     <tbody>
-      <tr><td><code>update:modelValue</code></td><td><code>string | string[]</code></td><td>The chosen value, or with <code>type="multiple"</code> the new list of values, newest last.</td></tr>
-      <tr><td><code>change</code></td><td><code>string | string[]</code></td><td>Emitted with <code>update:modelValue</code>.</td></tr>
+      <tr><td><code>update:modelValue</code></td><td><code>string | string[] | null</code></td><td>The chosen value, <code>null</code> when <code>type="singleClearable"</code> clears the chosen card, or with <code>type="multiple"</code> the new list of values, newest last.</td></tr>
+      <tr><td><code>change</code></td><td><code>string | string[] | null</code></td><td>Emitted with <code>update:modelValue</code>.</td></tr>
     </tbody>
   </table>
 </div>

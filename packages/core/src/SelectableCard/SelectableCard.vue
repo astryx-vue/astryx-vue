@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SelectableCardEmits, SelectableCardProps, SelectableCardSlots } from './types.js'
-import { computed, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import Card from '../Card/Card.vue'
 import { INTERACTIVE_SELECTORS, useClickableContainer } from '../composables/useClickableContainer.js'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
@@ -43,8 +43,9 @@ const isSelected = computed(() => {
 })
 /** 组禁用或卡片自己禁用，任一即可：组不能启用一张自己禁用的卡片。 */
 const isDisabled = computed(() => isStray.value || (group.value?.isDisabled ?? false) || props.isDisabled)
-/** 单选框只会选中：原生单选框再点一次仍然选中。 */
+/** 单选框只会选中：原生单选框再点一次仍然选中。可清空的组里，再次激活勾选着的单选框会清空它。 */
 const isRadio = computed(() => group.value?.inputType === 'radio')
+const clearsWhenChecked = computed(() => isRadio.value && isSelected.value && group.value?.isClearable === true)
 
 function requestChange(): void {
   const value = memberValue.value
@@ -61,6 +62,8 @@ function requestChange(): void {
     owner.onMemberChange(value, !isSelected.value)
   else if (!isSelected.value)
     owner.onMemberChange(value, true)
+  else if (owner.isClearable)
+    owner.onMemberChange(value, false)
 }
 
 const handlers = useClickableContainer({
@@ -102,11 +105,29 @@ function onKeyDown(event: KeyboardEvent): void {
       event.preventDefault()
     return
   }
-  if (event.key !== 'Enter')
-    return
-  event.preventDefault()
-  requestChange()
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    // Enter 从不清空。
+    if (!clearsWhenChecked.value)
+      requestChange()
+  }
+  else if (event.key === ' ' && clearsWhenChecked.value) {
+    // 勾选着的单选框按 Space，浏览器不发点击；这里补发一次，清空跟在这次点击后面。
+    event.preventDefault()
+    ;(event.currentTarget as HTMLElement).click()
+  }
 }
+
+/**
+ * 点勾选着的单选框不会触发 change，所以清空读这次点击。监听在挂载后才加到卡片根上，
+ * 排在调用方透传的 click 监听之后：调用方的 click 先跑，清空在后。
+ */
+function clearOnControlClick(event: MouseEvent): void {
+  if (!isDisabled.value && clearsWhenChecked.value && event.target === controlRef.value)
+    requestChange()
+}
+onMounted(() => containerRef.value?.addEventListener('click', clearOnControlClick))
+onBeforeUnmount(() => containerRef.value?.removeEventListener('click', clearOnControlClick))
 
 /**
  * 浏览器勾上一个单选框时，会顺手取消同名的另一个。组的值没变时 Vue 不会重写那一个的 `checked`，
@@ -166,6 +187,7 @@ const submitsHiddenValue = computed(() => group.value != null && isRadio.value &
       :aria-disabled="isDisabled || undefined"
       :aria-label="label"
       :checked="isSelected"
+      :tabindex="isRadio && isSelected ? 0 : undefined"
       :type="isRadio ? 'radio' : 'checkbox'"
       :name="group?.inputName"
       :value="group == null ? undefined : memberValue"

@@ -363,6 +363,17 @@ describe('list item', () => {
     expect(link!.attributes('href')).toBeUndefined()
   })
 
+  it('does not run the click handler of a disabled row with a parent role', async () => {
+    const onClick = vi.fn()
+    const wrapper = mount(Item, { props: { label: 'Disabled option', role: 'option', onClick, isDisabled: true } })
+    await wrapper.trigger('click')
+    expect(onClick).not.toHaveBeenCalled()
+
+    await wrapper.setProps({ label: 'Enabled option', isDisabled: false })
+    await wrapper.trigger('click')
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps the row inert only while it has no parent role', () => {
     const wrapper = listOf([{ isDisabled: true, label: 'Row', role: 'menuitem' }])
 
@@ -470,7 +481,13 @@ describe('item', () => {
   it('aligns the row on its first baselines only for first-line', () => {
     expect(listCss).toMatch(/\.astryx-item\[data-align='first-line'\] \{\s*align-items: baseline;/)
     expect(listCss).toMatch(/\.astryx-item\[data-align='start'\] \{\s*align-items: flex-start;/)
-    expect(listCss).not.toMatch(/\.astryx-item\[data-align='center'\]/)
+    expect(listCss).not.toMatch(/\.astryx-item\[data-align='center'\] \{/)
+  })
+
+  it('centers the text of a center-aligned row\'s button or link that is taller than its content', () => {
+    const rule = cssRule(`.astryx-item[data-align='center'] > .astryx-item__content:is(a, button):not(.astryx-item__content--inline)`)
+    expect(rule).toContain(`.astryx-item[data-align='center'] > .astryx-item__marker-content > .astryx-item__content:is(a, button):not(.astryx-item__content--inline)`)
+    expect(rule).toContain('justify-content: center')
   })
 
   it('gives each first-line start and end slot a zero-width strut with no accessible text', () => {

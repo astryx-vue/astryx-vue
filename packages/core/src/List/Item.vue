@@ -360,8 +360,9 @@ const rootClick = computed(() => {
   if (isDelegate.value)
     return handleDelegatedClick
 
+  // 带父级角色（如 option、menuitem）的行直接收点击；禁用时不触发。
   if (hasParentRole.value)
-    return props.onClick
+    return props.isDisabled ? undefined : props.onClick
 
   return isInteractive.value ? handleContainerClick : undefined
 })

@@ -1,6 +1,6 @@
 import type { FieldPartStylingProps } from '../Field/fieldParts.js'
 
-export type SelectableCardGroupType = 'single' | 'multiple'
+export type SelectableCardGroupType = 'single' | 'singleClearable' | 'multiple'
 export type SelectableCardGroupOrientation = 'horizontal' | 'vertical'
 
 /**
@@ -17,14 +17,18 @@ export interface SelectableCardGroupProps extends FieldPartStylingProps {
   description?: string
   /**
    * `single`: a radio group, one value, one Tab stop, arrow keys move and
-   * select, and screen readers speak the position ("2 of 3"). `multiple`: a
-   * group of checkboxes, any number of values.
+   * select, and screen readers speak the position ("2 of 3").
+   * `singleClearable`: the same, and a click, a tap or Space on the chosen
+   * card clears it, so the value becomes `null`; Enter, the arrow keys and
+   * focus never clear. `multiple`: a group of checkboxes, any number of
+   * values.
    * @default 'single'
    */
   type?: SelectableCardGroupType
   /**
-   * The chosen value: one value (`null` while none is chosen) for `single`,
-   * an array of values for `multiple`. Bind with `v-model`.
+   * The chosen value: one value (`null` while none is chosen) for `single`
+   * and `singleClearable`, an array of values for `multiple`. Bind with
+   * `v-model`.
    */
   modelValue: string | null | readonly string[]
   /**
@@ -43,11 +47,12 @@ export interface SelectableCardGroupProps extends FieldPartStylingProps {
 
 export interface SelectableCardGroupEmits {
   /**
-   * The chosen value changed: one value for `single`, the new array for
+   * The chosen value changed: one value for `single`, the value or `null`
+   * when the chosen card is cleared for `singleClearable`, the new array for
    * `multiple`, with the newest choice last.
    */
-  'update:modelValue': [value: string | string[]]
-  'change': [value: string | string[]]
+  'update:modelValue': [value: string | string[] | null]
+  'change': [value: string | string[] | null]
 }
 
 export interface SelectableCardGroupSlots {

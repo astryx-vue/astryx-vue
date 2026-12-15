@@ -112,3 +112,20 @@ describe('fieldStatus', () => {
     expect(wrapper.vm.element?.id).toBe('status')
   })
 })
+
+describe('field label style', () => {
+  it('draws an enabled label in the medium weight and secondary text colour, and a disabled one in the disabled colour', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { dirname, resolve } = await import('node:path')
+    const { fileURLToPath } = await import('node:url')
+    const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../styles/field.css'), 'utf8')
+    const ruleOf = (selector: string) => {
+      const start = css.indexOf(`${selector} {`)
+      return css.slice(start, css.indexOf('}', start))
+    }
+    const label = ruleOf('  .astryx-field-label')
+    expect(label).toContain('font-weight: var(--astryx-font-weight-medium, 500)')
+    expect(label).toContain('color: var(--astryx-color-text-secondary, #525252)')
+    expect(ruleOf('.astryx-field-label-group[data-disabled=\'true\'] .astryx-field-label')).toContain('color: var(--astryx-color-text-disabled)')
+  })
+})

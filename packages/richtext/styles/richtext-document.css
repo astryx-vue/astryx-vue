@@ -195,9 +195,11 @@
     font-family: var(--astryx-font-family-code, ui-monospace, monospace);
     font-size: var(--astryx-text-code-size, 0.8125rem);
     line-height: var(--astryx-text-code-leading, 1.5);
+    /* 和 core CodeBlock 折行时一样落在正常断点上，编辑和阅读时代码块一样高。 */
     white-space: pre-wrap;
-    word-break: break-all;
-    overflow-wrap: break-word;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    --_astryx-text-overflow-wrap: anywhere;
   }
 
   .astryx-richtext__code:first-child { margin-block-start: 0; }
