@@ -38,6 +38,24 @@ footer: false
         <td>Whether to show a bottom divider.</td>
       </tr>
       <tr>
+        <td><code>edge</code></td>
+        <td><code>'padded' | 'outset' | 'outsetStart' | 'outsetEnd' | 'bleed'</code></td>
+        <td><code>'padded'</code></td>
+        <td>Where the first and last tab sit against the container's content line. <code>padded</code> keeps each tab's own padding. <code>outset</code> moves the first label onto the line, and the last one too when the tabs reach the end of the row; their hover, press, and focus paint reaches into the container's padding while the TabList and its divider stay on the line. <code>outsetStart</code> and <code>outsetEnd</code> do this at one edge only. <code>bleed</code> moves the labels the same way and also stretches the TabList and its divider to the container's padding edges. Outside a container that publishes its padding, with <code>layout="fill"</code>, in a toolbar or in a banner, the outset values behave like <code>padded</code>.</td>
+      </tr>
+      <tr>
+        <td><code>isFullBleed</code></td>
+        <td><code>boolean</code></td>
+        <td>-</td>
+        <td>Deprecated: use <code>edge="bleed"</code>, which this sets. Still works; <code>edge</code> wins when both are set.</td>
+      </tr>
+      <tr>
+        <td><code>edgeCompensation</code></td>
+        <td><code>'inline'</code></td>
+        <td>-</td>
+        <td>Deprecated: use <code>edge="bleed"</code>, which <code>inline</code> sets. Still works; <code>edge</code> wins when both are set.</td>
+      </tr>
+      <tr>
         <td><code>overflow</code></td>
         <td><code>'auto' | 'scroll' | 'visible'</code></td>
         <td><code>'auto'</code></td>

@@ -96,20 +96,36 @@ describe('选中的标签在下一帧才量', () => {
 })
 
 describe('选中下划线是 tab-indicator 部位', () => {
-  it('选中的标签带一个 tab-indicator 元素，没选中的没有', () => {
+  it('每个标签都带 tab-indicator 元素，只有选中的那条带 data-selected', () => {
     const wrapper = mount(TabList, { props: { value: 'a' }, slots: { default: tabs } })
     const [selected, other] = wrapper.findAll('.astryx-tab')
-    expect(selected!.find('.astryx-tab-indicator').exists()).toBe(true)
+    expect(selected!.get('.astryx-tab-indicator').attributes('data-selected')).toBe('selected')
     expect(selected!.get('.astryx-tab-indicator').attributes('aria-hidden')).toBe('true')
-    expect(other!.find('.astryx-tab-indicator').exists()).toBe(false)
+    expect(other!.get('.astryx-tab-indicator').attributes()).not.toHaveProperty('data-selected')
   })
 
-  it('tabMenu 里选了某一项时它的触发器也带下划线', () => {
+  it('选中换到别的标签时，两条下划线都留在原处，只换 data-selected', async () => {
+    const wrapper = mount(TabList, { props: { value: 'a' }, slots: { default: tabs } })
+    const [first, second] = wrapper.findAll('.astryx-tab-indicator').map(indicator => indicator.element)
+    await wrapper.setProps({ value: 'b' })
+    const after = wrapper.findAll('.astryx-tab-indicator')
+    expect(after.map(indicator => indicator.element)).toEqual([first, second])
+    expect(after[0]!.attributes()).not.toHaveProperty('data-selected')
+    expect(after[1]!.attributes('data-selected')).toBe('selected')
+  })
+
+  it('tabMenu 的触发器一直带下划线，菜单里有选中项时才带 data-selected', async () => {
     const wrapper = mount(TabList, {
       props: { value: 'x' },
       slots: { default: () => h(TabMenu, { label: 'More', options: [{ label: 'X', value: 'x' }, { label: 'Y', value: 'y' }] }) },
     })
-    expect(wrapper.get('.astryx-tab-menu').find('.astryx-tab-indicator').exists()).toBe(true)
+    const indicator = wrapper.get('.astryx-tab-menu').get('.astryx-tab-indicator')
+    expect(indicator.attributes('data-selected')).toBe('selected')
+
+    await wrapper.setProps({ value: 'elsewhere' })
+    const unselected = wrapper.get('.astryx-tab-menu').get('.astryx-tab-indicator')
+    expect(unselected.element).toBe(indicator.element)
+    expect(unselected.attributes()).not.toHaveProperty('data-selected')
   })
 })
 

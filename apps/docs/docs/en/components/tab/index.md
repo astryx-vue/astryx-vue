@@ -67,7 +67,7 @@ const generalEl = computed(() => (generalTab.value?.$el as HTMLElement | undefin
 
 ### Underline the whole tab in one strip
 
-The selected tab's underline stops at the tab's inline padding. An editor-style strip can run it edge to edge by restyling the `tab-indicator` target in a nested `Theme`. Only that strip changes; every other `TabList` keeps the app theme's underline. `insetInline` is not a guaranteed property of the target, so treat this override as best effort across releases.
+The selected tab's underline stops at the tab's inline padding, so it spans the label. A theme that sets `paddingInline` (one value or two), `paddingInlineStart` or `paddingInlineEnd` on `tab` or `tab-menu` moves the underline with the label; a `padding` shorthand moves only the label. To choose another inset, set `insetInline` on the `tab-indicator` target. An editor-style strip can run the underline edge to edge that way in a nested `Theme`. Only that strip changes; every other `TabList` keeps the app theme's underline. Every tab and TabMenu trigger carries a `tab-indicator`, and only the selected one reflects `selected`, so the underline cross-fades when the selection moves. A theme that paints this target should key the paint on the `selected` state.
 
 ```vue
 <script setup lang="ts">

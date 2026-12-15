@@ -3,6 +3,7 @@ import type { ComponentStyleMap, StyleBlock, StyleOverrides } from './types.js'
 import { COLOR_MODES, isColorModeKey, modeConditions } from './colorModeBlocks.js'
 import { checkDeclarationName, checkDeclarationValue, warnDroppedDeclaration } from './declarationBoundary.js'
 import { applyDerivedVars } from './derivedVars.js'
+import { rootInlineSides } from './inlineSides.js'
 import { COARSE_POINTER_QUERY, hasActivePseudo, pressedPseudo } from './pressSelector.js'
 import { normalizeTokenName, prefixTokenReferences } from './tokenName.js'
 
@@ -226,6 +227,19 @@ function blockRules(
 }
 
 /**
+ * The base block's inline padding also reaches the root target whose edge
+ * math reads it, such as TabList's root for a tab. A color-mode or pseudo
+ * block sets only the element's own inset.
+ */
+function rootSideRules(target: string, overrides: StyleOverrides, where: string, surface: MediaSurface | undefined): string[] {
+  const root = rootInlineSides(target, splitOverrides(overrides, where, true).base)
+  if (root == null)
+    return []
+  const body = declarationBlock(root.declarations, where)
+  return body ? [`${targetSelectors(root.target, 'base', surface).join(', ')} {\n${body}\n}`] : []
+}
+
+/**
  * Compile a component style map into rule text, without scope or layer.
  *
  * Each rule targets the stable `.astryx-<target>` class plus the reflected
@@ -246,6 +260,8 @@ export function compileComponentRules(
         continue
       const where = `${location}components.${target}["${key}"]`
       rules.push(...blockRules(target, overrides, targetSelectors(target, key, surface), where, rule => rule, surface, true))
+      if (key === 'base')
+        rules.push(...rootSideRules(target, overrides, where, surface))
     }
   }
   return rules

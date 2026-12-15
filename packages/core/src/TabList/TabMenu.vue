@@ -208,7 +208,12 @@ onUnmounted(() => {
       icon="chevronDown"
       size="sm"
     />
-    <span v-if="hasSelectedOption" class="astryx-tab__indicator astryx-tab-indicator" aria-hidden="true" />
+    <!-- 下划线一直挂着，选中项进出菜单时和标签的下划线一样交叉淡化。 -->
+    <span
+      class="astryx-tab__indicator astryx-tab-indicator"
+      :data-selected="hasSelectedOption ? 'selected' : undefined"
+      aria-hidden="true"
+    />
   </button>
   <Teleport :to="teleportTarget">
     <div

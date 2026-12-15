@@ -7,7 +7,7 @@ footer: false
 
 <script setup lang="ts">
 import { Badge } from '@astryx-vue/core/Badge'
-import { tabListActions, tabListBadges, tabListFill, tabListIcons, tabListOverflow, tabListScroll, tabListStatus } from '../../../../components/demos/tab-list'
+import { tabListActions, tabListBadges, tabListEdge, tabListFill, tabListIcons, tabListOverflow, tabListScroll, tabListStatus } from '../../../../components/demos/tab-list'
 </script>
 
 ## Usage
@@ -47,6 +47,7 @@ const value = ref('overview')
 | <Badge variant="success">Recommended</Badge> | Leave `role` unset for a navigation landmark that marks the current tab with `aria-current="true"`. Set `role="tablist"` to opt into the tabs pattern, with `role="tab"` and `aria-selected`. Tabs wider than the strip scroll sideways by default. |
 | <Badge variant="success">Recommended</Badge> | Give each `Tab` a unique `value` for selection and keyboard navigation. |
 | <Badge variant="success">Recommended</Badge> | Use `disabled` for unavailable tabs; keyboard navigation skips them automatically. |
+| <Badge variant="success">Recommended</Badge> | Set `edge="outset"` when a tab bar sits under a heading or above content in a padded Card, Section, or page region, so its first label lines up with them; use `edge="bleed"` when its divider should also reach the container's edges. When other content shares the row, use `edge="outsetStart"` if it comes after the tabs and `edge="outsetEnd"` if it comes before them. |
 | <Badge variant="error">Don't</Badge> | Put too many tabs in a single strip; consider scrolling or reorganizing content when it overflows. |
 | <Badge variant="error">Don't</Badge> | Use TabList for page-level navigation; Breadcrumbs or Link are better for wayfinding. |
 
@@ -58,6 +59,15 @@ const value = ref('overview')
   locale="en"
   title="Fill layout"
 />
+
+<DemoExample
+  :demo="tabListEdge"
+  description="In a Card, the outset edge puts the first label on the line of the heading and the text, while the tab's hover and focus paint reaches into the card's padding. The bleed edge also runs the divider to the card's edges."
+  locale="en"
+  title="Line up with the content"
+/>
+
+`edge` reads the padding of the nearest container that publishes it: a Card, Section, Dialog, BottomSheet, or Drawer, a Layout region, or a padded ScrollableArea. Outside one, and with `layout="fill"`, in a toolbar or in a banner, the outset values place the tabs as `padded` does. When the container's padding is smaller than a tab's own inset, the label moves only as far as that padding. `isFullBleed` and `edgeCompensation="inline"` still work as deprecated names of `edge="bleed"`; set `edge` in new code, and `edge` wins when both are written.
 
 <DemoExample
   :demo="tabListActions"
