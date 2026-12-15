@@ -14,36 +14,6 @@ export const glides = sharedWeakMap<Element, Glide>(
   1,
 )
 
-/**
- * Where `element` shows at the timeline's time `at`: its layout box, moved by
- * its glide's offset then. After a block, WebKit evaluates a running
- * translate on the live clock. The timeline still reads the frame before the
- * block, as every glide here does, so the evaluated box would sit ahead.
- * Glides write px; a translate in percent is not ours, so the box stays.
- */
-export function shownBoxAt(element: Element, at: number): DOMRect {
-  const box = element.getBoundingClientRect()
-  const glide = glides.get(element)
-  const startTime = glide?.animation.startTime
-  if (glide == null || startTime == null) {
-    return box
-  }
-  const translate
-    = element.ownerDocument.defaultView?.getComputedStyle(element).translate
-      ?? ''
-  if (translate.includes('%')) {
-    return box
-  }
-  const [appliedX = 0, appliedY = 0] = numbersIn(translate)
-  const offset = glide.offsetAt(Math.max(0, at - Number(startTime)))
-  return new DOMRect(
-    box.x + (offset.x - appliedX) * glide.scale.x,
-    box.y + (offset.y - appliedY) * glide.scale.y,
-    box.width,
-    box.height,
-  )
-}
-
 const TRANSFORM_PROPERTIES = ['transform', 'translate', 'rotate', 'scale']
 
 /** The numbers in a CSS value, units dropped. */

@@ -3,6 +3,7 @@
  * @position Internal to motion/layout; split from upstream motion/animatedLayout.ts
  */
 
+import type { Glide } from './glides'
 import type { AnimatedLayout } from './handle'
 import { paintedBackground } from '../inertClone'
 import { inertCopy, isCopyable, placeOver, visiblePartCopy, wrapText } from '../transientCopy'
@@ -28,6 +29,20 @@ export interface LayoutSwap {
 export interface LayoutRide {
   readonly x: number
   readonly y: number
+}
+
+/**
+ * How far a ridden element has moved `t` ms into its glide, in its own px,
+ * from where it showed when its riders were measured (`glide.shownBefore`).
+ * Without a glide, it is the whole `travel` at once. After a block, the glide
+ * starts further on, and the riders move with it.
+ */
+export function rideOn(glide: Glide | undefined, t: number, travel: LayoutRide): LayoutRide {
+  if (glide == null) {
+    return { x: -travel.x, y: -travel.y }
+  }
+  const now = glide.offsetAt(t)
+  return { x: now.x - glide.shownBefore.x, y: now.y - glide.shownBefore.y }
 }
 
 /**
@@ -230,16 +245,7 @@ export function playLayoutSwap(
     }
     const glide = glides.get(rideWith.element)
     const durationMs = glide?.durationMs ?? progress.durationMs
-    const rideAt = (t: number): LayoutRide => {
-      if (glide == null) {
-        return { x: -rideWith.travel.x, y: -rideWith.travel.y }
-      }
-      // The parts were read where the ridden element showed then. After a
-      // block it has moved on by the glide's start, so they move with it.
-      const now = glide.offsetAt(t)
-      const start = glide.shownBefore
-      return { x: now.x - start.x, y: now.y - start.y }
-    }
+    const rideAt = (t: number): LayoutRide => rideOn(glide, t, rideWith.travel)
     playAll(durationMs, progressAt, rideAt, { easing: 'linear' }, shape =>
       sampleOver(durationMs, shape))
   })
