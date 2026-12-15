@@ -1,3 +1,4 @@
+import type { LinkRoot } from '../Link/types.js'
 import type { TextColor, TextSize, TextType, TextWeight } from '../Text/types.js'
 import type { TimestampTooltipEntry } from './tooltipEntries.js'
 
@@ -43,6 +44,18 @@ export interface TimestampProps {
   /** @default 'secondary' */
   color?: TimestampColor
   weight?: TextWeight
+  /**
+   * 让时间戳变成链接的地址，比如评论的永久链接。链接走共用的链接组件（`as`，其次 LinkProvider 给的，最后 `<a>`），
+   * 由它拿 Tab 停靠点并当悬停卡片的触发器：悬停和键盘聚焦打开卡片，触屏轻点跟随链接。
+   * 事件监听和其余属性仍落在 `<time>` 上。导航规则拒绝的地址不渲染链接。
+   */
+  href?: string
+  /** `href` 用的自定义链接组件，比如路由的链接。优先于 LinkProvider 给的组件，只在有 `href` 时生效。 */
+  as?: LinkRoot
+  /** 链接的 `target`。`'_blank'` 会给 `rel` 补上 `noopener noreferrer`，和 Link 一样。只在有 `href` 时生效。 */
+  target?: string
+  /** 链接的 `rel`。只在有 `href` 时生效。 */
+  rel?: string
 }
 
 export type { TimestampTooltipEntry, TimestampTooltipFormat, TimestampTooltipLine } from './tooltipEntries.js'

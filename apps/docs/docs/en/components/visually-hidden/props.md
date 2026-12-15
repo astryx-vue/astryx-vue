@@ -11,7 +11,7 @@ footer: false
   <table>
     <thead><tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
     <tbody>
-      <tr><td><code>as</code></td><td><code>string | Component</code></td><td><code>'span'</code></td><td>Root HTML element or Vue component. Use <code>div</code> for a live region or block content.</td></tr>
+      <tr><td><code>as</code></td><td><code>string | Component</code></td><td><code>'span'</code></td><td>Root HTML element or Vue component. Use <code>div</code> for block content.</td></tr>
     </tbody>
   </table>
 </div>

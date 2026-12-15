@@ -58,8 +58,8 @@ footer: false
       <tr>
         <td><code>wordBreak</code></td>
         <td><code>'break-word' | 'break-all'</code></td>
-        <td><code>break-all</code> for one line, <code>break-word</code> for more</td>
-        <td>How long unbroken strings break when truncating. Without truncation, a token longer than its line (a URL, an ID) wraps (<code>overflow-wrap: break-word</code>), so in ordinary flow the text does not make the page scroll sideways. Inside a flex row, give the flex child <code>min-width: 0</code> so it can shrink. A container you style with <code>overflow-wrap: anywhere</code> does not reach this text; Astryx's own containers pass their wrap through.</td>
+        <td><code>break-word</code> when truncating</td>
+        <td>How long unbroken strings break when truncating. Pass <code>break-all</code> to split inside words. Without truncation, a token longer than its line (a URL, an ID) wraps (<code>overflow-wrap: break-word</code>), so in ordinary flow the text does not make the page scroll sideways. Inside a flex row, give the flex child <code>min-width: 0</code> so it can shrink. A container you style with <code>overflow-wrap: anywhere</code> does not reach this text; Astryx's own containers pass their wrap through.</td>
       </tr>
       <tr>
         <td><code>justify</code></td>

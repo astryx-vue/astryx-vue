@@ -11,7 +11,7 @@ footer: false
   <table>
     <thead><tr><th>名称</th><th>类型</th><th>默认值</th><th>说明</th></tr></thead>
     <tbody>
-      <tr><td><code>as</code></td><td><code>string | Component</code></td><td><code>'span'</code></td><td>根 HTML 元素或 Vue 组件。实时区域或块级内容可使用 <code>div</code>。</td></tr>
+      <tr><td><code>as</code></td><td><code>string | Component</code></td><td><code>'span'</code></td><td>根 HTML 元素或 Vue 组件。块级内容可使用 <code>div</code>。</td></tr>
     </tbody>
   </table>
 </div>

@@ -117,6 +117,13 @@ export interface EntityListOperatorValue {
 
 export interface CustomOperatorValue {
   readonly type: 'custom'
+  /**
+   * 值编辑器组件。收到 `modelValue`（同值的 `value`）、`placeholder`、`disabled`（同值的 `isDisabled`）；
+   * 发 `update:modelValue`（或 `change`）改值。发 `save` 带上值，会在浮层里的顶层条件上一步改值并保存，
+   * 在编辑器自己元素的 keydown 里这样做时，浮层跳过这次 Enter 自己的保存，条件只存一次；值为 null 什么都不存。
+   * 输入法确认用的 Enter 要自己跳过；想晚些提交（keyup 或异步之后），在自己元素的 keydown 里阻止 Enter 的默认行为。
+   * 嵌套条件的行里只改这一行的值，由编辑器的「应用」保存；底部弹层的值那一步只暂存，由这一步的确认按钮生效。
+   */
   readonly Editor: Component
   readonly getString: (value: string) => string
 }

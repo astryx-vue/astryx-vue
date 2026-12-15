@@ -26,7 +26,7 @@ footer: false
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Editor size, affecting internal padding. |
 | `nodes` | `ReadonlyArray<Klass<LexicalNode>>` | - | Additional Lexical node types to register. |
 | `extensions` | `ReadonlyArray<AnyLexicalExtensionArgument>` | - | Additional Lexical extension plugin array. |
-| `markdownExtensions` | `ReadonlyArray<RichTextMarkdownExtension>` | - | Markdown extension plugins to recognize. |
+| `markdownExtensions` | `ReadonlyArray<RichTextMarkdownExtension>` | - | Markdown extension plugins to recognize. Each is a plain `{ name, plugin }` object, made with `createRichTextExtension` or written by hand; a plugin that declares a `transform` is refused. |
 | `codeLanguages` | `ReadonlyArray<CodeLanguage>` | - | Language values a code fence may name. A fence whose language word is one of a value's identifiers is coloured with that value and shows its name in the header, ahead of a built-in with the same identifier; a later entry wins. |
 | `hasMarkdownShortcuts` | `boolean` | `true` | Whether to enable Markdown shortcuts (such as `# ` for headings). |
 | `transformers` | `ReadonlyArray<Transformer>` | Default transformers | Custom Markdown transformation rules. |
@@ -60,7 +60,7 @@ footer: false
 | :--- | :--- | :--- | :--- |
 | `value` | `string` | Required | Editor state JSON string to render. |
 | `nodes` | `ReadonlyArray<Klass<LexicalNode>>` | - | Additional Lexical nodes to register, matching those used when saving. |
-| `markdownExtensions` | `ReadonlyArray<RichTextMarkdownExtension>` | - | Markdown extension plugins to recognize. |
+| `markdownExtensions` | `ReadonlyArray<RichTextMarkdownExtension>` | - | Markdown extension plugins to recognize. Each is a plain `{ name, plugin }` object, made with `createRichTextExtension` or written by hand; a plugin that declares a `transform` is refused. |
 | `codeLanguages` | `ReadonlyArray<CodeLanguage>` | - | Language values a code fence may name. A fence whose language word is one of a value's identifiers is coloured with that value and shows its name in the header, ahead of a built-in with the same identifier; a later entry wins. |
 | `namespace` | `string` | `'astryx-view'` | Namespace for the underlying Lexical instance. |
 

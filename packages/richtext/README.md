@@ -56,7 +56,7 @@ const markdown = editorStateJSONToMarkdown(state)
 
 ## 其它导出
 
-- `createRichTextExtension`：采用一个用 `createMarkdownPlugin` 做的 Markdown 插件，让它的节点在编辑器和只读视图里按 core `Markdown` 的方式渲染。
+- `createRichTextExtension`：采用一个用 `createMarkdownPlugin` 做的 Markdown 插件，让它的节点在编辑器和只读视图里按 core `Markdown` 的方式渲染。做出来的扩展就是普通对象 `{ name, plugin }`，自己手写这个形状也能用；声明了 `transform` 的插件，`createRichTextExtension` 当场拒绝，手写的在编辑器、只读视图或 `markdownToEditorStateJSON` 第一次用到时拒绝。
 - `sanitizeUrl`、`validateUrl`：链接地址的白名单检查，只放行 http、https、mailto、tel。
 - `RichTextEditorAutoLinkPlugin`：把输入或粘贴的网址、邮箱自动变成链接，可选。
 

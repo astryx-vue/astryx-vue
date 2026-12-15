@@ -17003,8 +17003,8 @@
               {
                 "name": "`wordBreak`",
                 "type": "`'break-word' | 'break-all'`",
-                "default": "`break-all` for one line, `break-word` for more",
-                "description": "How long unbroken strings break when truncating. Without truncation, a token longer than its line (a URL, an ID) wraps (`overflow-wrap: break-word`), so in ordinary flow the text does not make the page scroll sideways. Inside a flex row, give the flex child `min-width: 0` so it can shrink. A container you style with `overflow-wrap: anywhere` does not reach this text; Astryx's own containers pass their wrap through."
+                "default": "`break-word` when truncating",
+                "description": "How long unbroken strings break when truncating. Pass `break-all` to split inside words. Without truncation, a token longer than its line (a URL, an ID) wraps (`overflow-wrap: break-word`), so in ordinary flow the text does not make the page scroll sideways. Inside a flex row, give the flex child `min-width: 0` so it can shrink. A container you style with `overflow-wrap: anywhere` does not reach this text; Astryx's own containers pass their wrap through."
               },
               {
                 "name": "`justify`",
@@ -17088,8 +17088,8 @@
               {
                 "name": "`wordBreak`",
                 "type": "`'break-word' | 'break-all'`",
-                "default": "单行截断为 `break-all`，多行为 `break-word`",
-                "description": "截断时长词如何断开。没有截断时，比一行还长的串（URL、ID）会换行（`overflow-wrap: break-word`），普通文档流里不会撑出横向滚动。放在 flex 行里时，记得给 flex 子项设 `min-width: 0` 让它能收缩。你自己设了 `overflow-wrap: anywhere` 的容器管不到这里的文字；Astryx 自带的容器会把它们的换行方式传进来。"
+                "default": "截断时为 `break-word`",
+                "description": "截断时长词如何断开。要在词中间断开就传 `break-all`。没有截断时，比一行还长的串（URL、ID）会换行（`overflow-wrap: break-word`），普通文档流里不会撑出横向滚动。放在 flex 行里时，记得给 flex 子项设 `min-width: 0` 让它能收缩。你自己设了 `overflow-wrap: anywhere` 的容器管不到这里的文字；Astryx 自带的容器会把它们的换行方式传进来。"
               },
               {
                 "name": "`justify`",
@@ -18039,8 +18039,8 @@
               {
                 "name": "`wordBreak`",
                 "type": "`TextWordBreak`",
-                "default": "-",
-                "description": "How a long unbroken string breaks when truncating: normal, break-word, or break-all. Without truncation, a token longer than its line (a URL, an ID) wraps (`overflow-wrap: break-word`), so in ordinary flow the text does not make the page scroll sideways. Inside a flex row, give the flex child `min-width: 0` so it can shrink. A container you style with `overflow-wrap: anywhere` does not reach this text; Astryx's own containers pass their wrap through."
+                "default": "`break-word` when truncating",
+                "description": "How a long unbroken string breaks when truncating: normal, break-word, or break-all. Pass `break-all` to split inside words. Without truncation, a token longer than its line (a URL, an ID) wraps (`overflow-wrap: break-word`), so in ordinary flow the text does not make the page scroll sideways. Inside a flex row, give the flex child `min-width: 0` so it can shrink. A container you style with `overflow-wrap: anywhere` does not reach this text; Astryx's own containers pass their wrap through."
               },
               {
                 "name": "`hasCapsize`",
@@ -18130,8 +18130,8 @@
               {
                 "name": "`wordBreak`",
                 "type": "`TextWordBreak`",
-                "default": "-",
-                "description": "截断时长词如何断开，可选 normal、break-word、break-all。没有截断时，比一行还长的串（URL、ID）会换行（`overflow-wrap: break-word`），普通文档流里不会撑出横向滚动。放在 flex 行里时，记得给 flex 子项设 `min-width: 0` 让它能收缩。你自己设了 `overflow-wrap: anywhere` 的容器管不到这里的文字；Astryx 自带的容器会把它们的换行方式传进来。"
+                "default": "截断时为 `break-word`",
+                "description": "截断时长词如何断开，可选 normal、break-word、break-all；要在词中间断开就传 `break-all`。没有截断时，比一行还长的串（URL、ID）会换行（`overflow-wrap: break-word`），普通文档流里不会撑出横向滚动。放在 flex 行里时，记得给 flex 子项设 `min-width: 0` 让它能收缩。你自己设了 `overflow-wrap: anywhere` 的容器管不到这里的文字；Astryx 自带的容器会把它们的换行方式传进来。"
               },
               {
                 "name": "`hasCapsize`",
@@ -18653,8 +18653,8 @@
         "zh": "`Timestamp` 用 `<time>` 画出一个时刻。`value` 是 ISO 字符串，或按秒计的 unix 时间。默认格式是 `auto`：在 `autoThreshold`（七天）以内用相对时间，更早的用 `date_time`。"
       },
       "usage": {
-        "en": "`Timestamp` renders one instant in a `<time>` element. `value` is an ISO string or a unix timestamp in seconds. The default format is `auto`: a relative phrase while the instant is inside `autoThreshold` (seven days), then `date_time`.\n\n`hasTooltip` is on by default and opens a hover card that can be copied. Pass `tooltipEntries` to list the same instant in several zones or formats. `isTimezoneShown` appends a short zone name to `date_time` and `time`. `isLive` refreshes a relative reading on a short interval.\n\nA relative reading is named by the words it shows, a comma, then the full date with the long zone name, so a button or link named from its content keeps its visible words in its name. Your own `aria-label` replaces that name. While a live relative reading, or a control it names, has focus, the refresh waits and catches up when focus leaves.\n\nThe hover card is a description list. A row without a label is named by its zone's long name in a visually hidden term, and each copy button sits inside its row's value. The card's `aria-controls` is on the focusable `<time>`.\n\n```vue\n<script setup lang=\"ts\">\nimport { Timestamp } from '@astryx-vue/core/Timestamp'\n</script>\n\n<template>\n  <Timestamp value=\"2026-03-25T12:00:00Z\" color=\"primary\" />\n</template>\n```",
-        "zh": "`Timestamp` 用 `<time>` 画出一个时刻。`value` 是 ISO 字符串，或按秒计的 unix 时间。默认格式是 `auto`：在 `autoThreshold`（七天）以内用相对时间，更早的用 `date_time`。\n\n`hasTooltip` 默认打开，悬停卡片里的时间可以复制。`tooltipEntries` 把同一个时刻列成几种时区或格式。`isTimezoneShown` 在 `date_time` 和 `time` 后面加上短时区名。`isLive` 按较短的间隔刷新相对时间。\n\n相对格式的名字是屏幕上显示的词，加一个逗号，再加带长时区名的完整日期，名字来自内容的按钮或链接因此仍包含它看得见的字。你自己写的 `aria-label` 会替换这个名字。实时刷新的相对读数，或者名字有它参与的控件拿着焦点时，刷新先等着，焦点离开时补上。\n\n悬停卡片是一个描述列表。没有标签的行用时区全名命名，这个名字只给读屏、不显示；复制按钮在各自那一行的值里面。卡片的 `aria-controls` 写在能聚焦的 `<time>` 上。\n\n```vue\n<script setup lang=\"ts\">\nimport { Timestamp } from '@astryx-vue/core/Timestamp'\n</script>\n\n<template>\n  <Timestamp value=\"2026-03-25T12:00:00Z\" color=\"primary\" />\n</template>\n```"
+        "en": "`Timestamp` renders one instant in a `<time>` element. `value` is an ISO string or a unix timestamp in seconds. The default format is `auto`: a relative phrase while the instant is inside `autoThreshold` (seven days), then `date_time`.\n\n`hasTooltip` is on by default and opens a hover card that can be copied. Pass `tooltipEntries` to list the same instant in several zones or formats. `isTimezoneShown` appends a short zone name to `date_time` and `time`. `isLive` refreshes a relative reading on a short interval.\n\nA relative reading is named by the words it shows, a comma, then the full date with the long zone name, so a button or link named from its content keeps its visible words in its name. Your own `aria-label` replaces that name. While a live relative reading, or a control it names, has focus, the refresh waits and catches up when focus leaves.\n\nThe hover card is a description list. A row without a label is named by its zone's long name in a visually hidden term, and each copy button sits inside its row's value. The card's `aria-controls` is on the focusable `<time>`, or on the link when `href` is set.\n\n`href` makes the timestamp a link, such as a comment's permalink. The link holds the `<time>`, takes its tab stop, and opens the hover card on hover and keyboard focus; a tap on touch follows the link.\n\n```vue\n<script setup lang=\"ts\">\nimport { Timestamp } from '@astryx-vue/core/Timestamp'\n</script>\n\n<template>\n  <Timestamp value=\"2026-03-25T12:00:00Z\" color=\"primary\" />\n</template>\n```",
+        "zh": "`Timestamp` 用 `<time>` 画出一个时刻。`value` 是 ISO 字符串，或按秒计的 unix 时间。默认格式是 `auto`：在 `autoThreshold`（七天）以内用相对时间，更早的用 `date_time`。\n\n`hasTooltip` 默认打开，悬停卡片里的时间可以复制。`tooltipEntries` 把同一个时刻列成几种时区或格式。`isTimezoneShown` 在 `date_time` 和 `time` 后面加上短时区名。`isLive` 按较短的间隔刷新相对时间。\n\n相对格式的名字是屏幕上显示的词，加一个逗号，再加带长时区名的完整日期，名字来自内容的按钮或链接因此仍包含它看得见的字。你自己写的 `aria-label` 会替换这个名字。实时刷新的相对读数，或者名字有它参与的控件拿着焦点时，刷新先等着，焦点离开时补上。\n\n悬停卡片是一个描述列表。没有标签的行用时区全名命名，这个名字只给读屏、不显示；复制按钮在各自那一行的值里面。卡片的 `aria-controls` 写在能聚焦的 `<time>` 上，有 `href` 时写在链接上。\n\n`href` 让时间戳变成链接，比如评论的永久链接。链接包住 `<time>`、拿走它的 Tab 停靠点，悬停和键盘聚焦照样打开悬停卡片；触屏轻点跟随链接。\n\n```vue\n<script setup lang=\"ts\">\nimport { Timestamp } from '@astryx-vue/core/Timestamp'\n</script>\n\n<template>\n  <Timestamp value=\"2026-03-25T12:00:00Z\" color=\"primary\" />\n</template>\n```"
       },
       "practices": {
         "en": [
@@ -18757,6 +18757,30 @@
                 "type": "`TextWeight`",
                 "default": "-",
                 "description": "Optional weight override."
+              },
+              {
+                "name": "`href`",
+                "type": "`string`",
+                "default": "-",
+                "description": "Makes the timestamp a link, such as a comment's permalink. The link renders through the shared link component (`as`, else the `LinkProvider` component, else `<a>`), keeps the timestamp's color, and underlines on hover on hover-capable pointers. It takes the tab stop and is the hover card's trigger: hover and keyboard focus open the card, and a tap on touch follows the link. A destination the navigation rule rejects renders no link."
+              },
+              {
+                "name": "`as`",
+                "type": "`string | Component`",
+                "default": "-",
+                "description": "Link component for `href`, such as a router link. Receives `href` and `to`, and wins over the `LinkProvider` component. Applies only with `href`."
+              },
+              {
+                "name": "`target`",
+                "type": "`string`",
+                "default": "-",
+                "description": "The link's `target`. `'_blank'` adds `noopener noreferrer` to `rel`, as Link does. Applies only with `href`."
+              },
+              {
+                "name": "`rel`",
+                "type": "`string`",
+                "default": "-",
+                "description": "The link's `rel`. Applies only with `href`."
               }
             ]
           }
@@ -18836,6 +18860,30 @@
                 "type": "`TextWeight`",
                 "default": "-",
                 "description": "可选的字重覆盖。"
+              },
+              {
+                "name": "`href`",
+                "type": "`string`",
+                "default": "-",
+                "description": "让时间戳变成链接，比如评论的永久链接。链接走共用的链接组件（`as`，其次 `LinkProvider` 给的组件，最后 `<a>`），沿用时间戳的颜色，在能悬停的指针下悬停时加下划线。它拿 Tab 停靠点，也是悬停卡片的触发器：悬停和键盘聚焦打开卡片，触屏轻点跟随链接。导航规则拒绝的地址不渲染链接。"
+              },
+              {
+                "name": "`as`",
+                "type": "`string | Component`",
+                "default": "-",
+                "description": "`href` 用的链接组件，比如路由的链接。会收到 `href` 和 `to`，优先于 `LinkProvider` 给的组件。只在有 `href` 时生效。"
+              },
+              {
+                "name": "`target`",
+                "type": "`string`",
+                "default": "-",
+                "description": "链接的 `target`。`'_blank'` 会给 `rel` 补上 `noopener noreferrer`，和 Link 一样。只在有 `href` 时生效。"
+              },
+              {
+                "name": "`rel`",
+                "type": "`string`",
+                "default": "-",
+                "description": "链接的 `rel`。只在有 `href` 时生效。"
               }
             ]
           }
@@ -18853,7 +18901,7 @@
         "en": [
           {
             "heading": "Props",
-            "text": "An unknown <code>timezoneID</code>, on the prop or in an entry, warns in the console and falls back to the local zone.\n\nAttributes you put on <code>Timestamp</code> land on the <code>&lt;time&gt;</code> element. Your own <code>aria-label</code> and <code>tabindex</code> replace the ones the component would add."
+            "text": "An unknown <code>timezoneID</code>, on the prop or in an entry, warns in the console and falls back to the local zone.\n\nAttributes and event listeners you put on <code>Timestamp</code>, <code>click</code> included, land on the <code>&lt;time&gt;</code> element, also when <code>href</code> makes it a link. Your own <code>aria-label</code> and <code>tabindex</code> replace the ones the component would add."
           },
           {
             "heading": "Theming",
@@ -18867,7 +18915,7 @@
           },
           {
             "heading": "属性",
-            "text": "不认识的 <code>timezoneID</code>（属性上或某一项里）会在控制台警告，并回退到本地时区。\n\n写在 <code>Timestamp</code> 上的属性会落到 <code>&lt;time&gt;</code> 元素上。你自己写的 <code>aria-label</code> 和 <code>tabindex</code> 会替换组件原本要加的。"
+            "text": "不认识的 <code>timezoneID</code>（属性上或某一项里）会在控制台警告，并回退到本地时区。\n\n写在 <code>Timestamp</code> 上的属性和事件监听（包括 <code>click</code>）会落到 <code>&lt;time&gt;</code> 元素上，有 <code>href</code> 变成链接时也一样。你自己写的 <code>aria-label</code> 和 <code>tabindex</code> 会替换组件原本要加的。"
           },
           {
             "heading": "主题",
@@ -42419,7 +42467,7 @@
           },
           {
             "heading": "Field definitions",
-            "text": "`createPowerSearchConfig` accepts string, number, boolean, date, enum, enum list, and string list. Strings can contain, start with, end with, or equal a value. Numbers compare magnitude. Dates can be before, after, or between. A boolean does not ask for another value.\n\nA hand-written config can also use time, a relative date, an entity list, a custom editor, and nested filters. A relative date is picked from a fixed set: 1, 3, 7, 14, or 30 days, 1, 2, or 4 weeks, and 1, 3, 6, or 12 months, in both directions. Values look like `3d_ago` and `2w_from_now`. Set `isPastAllowed` or `isFutureAllowed` to false to drop that direction. A custom editor needs a way to read the value back as text.\n\nSet `isValueOnlyMatchAllowed: true` on an operator to suggest its complete filters for a typed value with no field label before it: typing “fiction” offers `Genre is Fiction` after the field and field-and-operator rows. A `string` or `string_list` operator without a `searchSource` offers the typed text, an `enum` or `enum_list` operator the values with a word that starts with it (ignoring case and accents, whole-label matches first), and an operator with a `searchSource` the items that source returns. Each distinct source is asked once per query, after the text rests 150 ms, and its rows join below the others. A field shows at most three of these rows from two characters (or its `typeaheadMinQueryLength`). A field with more ends with “More {field} matching '{text}'”, which opens that field’s value editor: a text field holds the text as its value, and an editor that searches opens on it. The rows do not count toward `maxSearchResults`. The option is off by default. A field’s `isValueMatchAllowed: false` turns these rows off too, and an opt-in under it warns once in development.\n\nIn the bottom sheet, Add filter’s content search lists the same rows. The rows that need no source show at once, and a source’s rows join below when it answers; meanwhile the search box shows it is busy and no empty state appears, and the count is announced once when the search settles. A people field’s “More” row (its first opted-in operator takes an `entity_list` value with a `searchSource`) opens that operator’s Tokenizer sheet directly above Add filter, already searching the text. Save adds one filter and shows Filters; an empty Save or a dismissal returns to Add filter with the text kept."
+            "text": "`createPowerSearchConfig` accepts string, number, boolean, date, enum, enum list, and string list. Strings can contain, start with, end with, or equal a value. Numbers compare magnitude. Dates can be before, after, or between. A boolean does not ask for another value.\n\nA hand-written config can also use time, a relative date, an entity list, a custom editor, and nested filters. A relative date is picked from a fixed set: 1, 3, 7, 14, or 30 days, 1, 2, or 4 weeks, and 1, 3, 6, or 12 months, in both directions. Values look like `3d_ago` and `2w_from_now`. Set `isPastAllowed` or `isFutureAllowed` to false to drop that direction. A custom editor needs a way to read the value back as text.\n\nA `custom` operator's `Editor` receives `modelValue` (also as `value`), `placeholder` and `disabled` (also as `isDisabled`). It emits `update:modelValue` (or `change`) with the text to set the value. It can also emit `save` with a value to set it and save the filter in one step, in a top-level filter in the popover. Emitted from a keydown handler on the editor's own elements, the popover skips its own Enter save for that key, so the filter saves once; `save` with `null` saves nothing. Skip an Enter that confirms an IME composition. To commit later, on keyup or after an async step, prevent the Enter keydown's default in a keydown handler on your own elements. In a nested filter's row, `save` sets the row's value and the editor's Apply saves it; in the bottom sheet's value step it stages the value, and the step's confirm button applies it. Editors that never emit `save` work as before.\n\nSet `isValueOnlyMatchAllowed: true` on an operator to suggest its complete filters for a typed value with no field label before it: typing “fiction” offers `Genre is Fiction` after the field and field-and-operator rows. A `string` or `string_list` operator without a `searchSource` offers the typed text, an `enum` or `enum_list` operator the values with a word that starts with it (ignoring case and accents, whole-label matches first), and an operator with a `searchSource` the items that source returns. Each distinct source is asked once per query, after the text rests 150 ms, and its rows join below the others. A field shows at most three of these rows from two characters (or its `typeaheadMinQueryLength`). A field with more ends with “More {field} matching '{text}'”, which opens that field’s value editor: a text field holds the text as its value, and an editor that searches opens on it. The rows do not count toward `maxSearchResults`. The option is off by default. A field’s `isValueMatchAllowed: false` turns these rows off too, and an opt-in under it warns once in development.\n\nIn the bottom sheet, Add filter’s content search lists the same rows. The rows that need no source show at once, and a source’s rows join below when it answers; meanwhile the search box shows it is busy and no empty state appears, and the count is announced once when the search settles. A people field’s “More” row (its first opted-in operator takes an `entity_list` value with a `searchSource`) opens that operator’s Tokenizer sheet directly above Add filter, already searching the text. Save adds one filter and shows Filters; an empty Save or a dismissal returns to Add filter with the text kept."
           }
         ],
         "zh": [
@@ -42437,7 +42485,7 @@
           },
           {
             "heading": "字段定义",
-            "text": "`createPowerSearchConfig` 接受字符串、数字、布尔、日期、枚举、枚举列表和字符串列表。字符串有包含、开头、结尾和等于。数字有大小比较。日期有早于、晚于和介于。布尔值不需要再填值。\n\n手写配置时还可以使用时间、相对日期、实体列表、自定义编辑器和嵌套条件。相对日期从一组固定选项里挑：1、3、7、14、30 天，1、2、4 周，1、3、6、12 个月，前后两个方向都有，值写成 `3d_ago`、`2w_from_now` 这样；把 `isPastAllowed` 或 `isFutureAllowed` 设成 false 就去掉对应方向。自定义编辑器要同时提供怎么把值读成文字。\n\n给运算符设 `isValueOnlyMatchAllowed: true`，只打值、前面不带字段名时，联想里也会给出它的完整条件：打“fiction”，在字段行和“字段 运算符”行后面给出 `Genre is Fiction`。没有 `searchSource` 的 `string`、`string_list` 运算符给出打的文字，`enum`、`enum_list` 运算符给出有词以它开头的值（不分大小写和变音符号，整个标签相等的排前面），带 `searchSource` 的运算符给出数据源返回的条目。每个不同的数据源在文字停稳 150ms 后每次查询只问一次，它的行接在其他行下面。从两个字符起（或字段的 `typeaheadMinQueryLength`）每个字段最多列三行；还有更多时最后跟一行「更多匹配“{text}”的{字段}」，选它打开这个字段的值编辑器：文字字段把这段文字当值，会搜索的编辑器打开时就在搜它。这些行不算进 `maxSearchResults`。这个选项默认关闭。字段设了 `isValueMatchAllowed: false` 也会关掉这些行，同时又选择加入的运算符在开发期警告一次。\n\n在底部弹层里，“添加筛选条件”的内容搜索列出同样的行。不用等数据源的行马上显示，数据源回答后它的行接在下面；等待期间搜索框显示忙碌，不显示“没有结果”，落定时念一次条数。人员字段（第一个选择加入的运算符取带 `searchSource` 的 `entity_list` 值）的“更多”行直接在“添加筛选条件”上面打开这个运算符的 Tokenizer 弹层，已经在搜这段文字。保存加一个条件并回到“筛选条件”；什么都没选就保存或关掉，回到“添加筛选条件”，文字还在。"
+            "text": "`createPowerSearchConfig` 接受字符串、数字、布尔、日期、枚举、枚举列表和字符串列表。字符串有包含、开头、结尾和等于。数字有大小比较。日期有早于、晚于和介于。布尔值不需要再填值。\n\n手写配置时还可以使用时间、相对日期、实体列表、自定义编辑器和嵌套条件。相对日期从一组固定选项里挑：1、3、7、14、30 天，1、2、4 周，1、3、6、12 个月，前后两个方向都有，值写成 `3d_ago`、`2w_from_now` 这样；把 `isPastAllowed` 或 `isFutureAllowed` 设成 false 就去掉对应方向。自定义编辑器要同时提供怎么把值读成文字。\n\n`custom` 运算符的 `Editor` 会收到 `modelValue`（同值的 `value`）、`placeholder` 和 `disabled`（同值的 `isDisabled`），发 `update:modelValue`（或 `change`）带上文字来改值。它还可以发 `save` 带上值：在浮层里的顶层条件上，一步改值并保存。在编辑器自己元素的 keydown 里发时，浮层跳过这次按键自己的 Enter 保存，条件只存一次；`save` 带 `null` 什么都不存。输入法确认文字用的 Enter 要自己跳过。想晚些提交（keyup 时，或异步之后），在自己元素的 keydown 里阻止 Enter 的默认行为。在嵌套条件的行里，`save` 只改这一行的值，由编辑器的「应用」保存；在底部弹层的值那一步只暂存，由这一步的确认按钮生效。不发 `save` 的编辑器照旧工作。\n\n给运算符设 `isValueOnlyMatchAllowed: true`，只打值、前面不带字段名时，联想里也会给出它的完整条件：打“fiction”，在字段行和“字段 运算符”行后面给出 `Genre is Fiction`。没有 `searchSource` 的 `string`、`string_list` 运算符给出打的文字，`enum`、`enum_list` 运算符给出有词以它开头的值（不分大小写和变音符号，整个标签相等的排前面），带 `searchSource` 的运算符给出数据源返回的条目。每个不同的数据源在文字停稳 150ms 后每次查询只问一次，它的行接在其他行下面。从两个字符起（或字段的 `typeaheadMinQueryLength`）每个字段最多列三行；还有更多时最后跟一行「更多匹配“{text}”的{字段}」，选它打开这个字段的值编辑器：文字字段把这段文字当值，会搜索的编辑器打开时就在搜它。这些行不算进 `maxSearchResults`。这个选项默认关闭。字段设了 `isValueMatchAllowed: false` 也会关掉这些行，同时又选择加入的运算符在开发期警告一次。\n\n在底部弹层里，“添加筛选条件”的内容搜索列出同样的行。不用等数据源的行马上显示，数据源回答后它的行接在下面；等待期间搜索框显示忙碌，不显示“没有结果”，落定时念一次条数。人员字段（第一个选择加入的运算符取带 `searchSource` 的 `entity_list` 值）的“更多”行直接在“添加筛选条件”上面打开这个运算符的 Tokenizer 弹层，已经在搜这段文字。保存加一个条件并回到“筛选条件”；什么都没选就保存或关掉，回到“添加筛选条件”，文字还在。"
           }
         ]
       },
@@ -70923,8 +70971,8 @@
         "zh": "从独立入口导入 `VisuallyHidden`。默认插槽为必需项："
       },
       "usage": {
-        "en": "Import `VisuallyHidden` from its dedicated entry. The default slot is required:\n\n```vue\n<script setup lang=\"ts\">\nimport { VisuallyHidden } from '@astryx-vue/core/VisuallyHidden'\n</script>\n\n<template>\n  <a href=\"/articles/accessibility\">\n    Read more\n    <VisuallyHidden> about accessibility primitives</VisuallyHidden>\n  </a>\n</template>\n```",
-        "zh": "从独立入口导入 `VisuallyHidden`。默认插槽为必需项：\n\n```vue\n<script setup lang=\"ts\">\nimport { VisuallyHidden } from '@astryx-vue/core/VisuallyHidden'\n</script>\n\n<template>\n  <a href=\"/articles/accessibility\">\n    了解更多\n    <VisuallyHidden>关于无障碍基础组件</VisuallyHidden>\n  </a>\n</template>\n```"
+        "en": "Import `VisuallyHidden` from its dedicated entry. The default slot is required:\n\n```vue\n<script setup lang=\"ts\">\nimport { VisuallyHidden } from '@astryx-vue/core/VisuallyHidden'\n</script>\n\n<template>\n  <a href=\"/articles/accessibility\">\n    Read more\n    <VisuallyHidden> about accessibility primitives</VisuallyHidden>\n  </a>\n</template>\n```\n\n`VisuallyHidden` keeps its content in the accessibility tree while hiding it from sight. It adds no role and no live region of its own; to announce a change, call [`useAnnounce`](/en/components/use-announce).",
+        "zh": "从独立入口导入 `VisuallyHidden`。默认插槽为必需项：\n\n```vue\n<script setup lang=\"ts\">\nimport { VisuallyHidden } from '@astryx-vue/core/VisuallyHidden'\n</script>\n\n<template>\n  <a href=\"/articles/accessibility\">\n    了解更多\n    <VisuallyHidden>关于无障碍基础组件</VisuallyHidden>\n  </a>\n</template>\n```\n\n`VisuallyHidden` 只让内容留在无障碍树里、视觉上看不见，自己不加 role，也不是实时播报区域。要把一次变化读出来，调用 [`useAnnounce`](/components/use-announce)。"
       },
       "practices": {
         "en": [
@@ -70934,7 +70982,7 @@
           },
           {
             "guidance": "Do",
-            "text": "Render as a block element (as=\"div\") with aria-live to announce dynamic updates like drag-and-drop or result counts."
+            "text": "Announce dynamic updates like drag-and-drop or result counts with `useAnnounce`; VisuallyHidden adds no role or live region of its own."
           },
           {
             "guidance": "Don't",
@@ -70952,7 +71000,7 @@
           },
           {
             "guidance": "推荐",
-            "text": "以块级元素（as=\"div\"）渲染，并设置 aria-live，用于播报拖放或结果数量等动态更新。"
+            "text": "拖放、结果数量这类动态变化用 `useAnnounce` 播报；VisuallyHidden 自己不带 role，也不是实时播报区域。"
           },
           {
             "guidance": "避免",
@@ -70973,7 +71021,7 @@
                 "name": "`as`",
                 "type": "`string | Component`",
                 "default": "`'span'`",
-                "description": "Root HTML element or Vue component. Use `div` for a live region or block content."
+                "description": "Root HTML element or Vue component. Use `div` for block content."
               }
             ]
           }
@@ -70986,7 +71034,7 @@
                 "name": "`as`",
                 "type": "`string | Component`",
                 "default": "`'span'`",
-                "description": "根 HTML 元素或 Vue 组件。实时区域或块级内容可使用 `div`。"
+                "description": "根 HTML 元素或 Vue 组件。块级内容可使用 `div`。"
               }
             ]
           }
@@ -71057,10 +71105,10 @@
             "zh": "实时播报"
           },
           "description": {
-            "en": "When the task moves to the next column, aria-live reads the new place. People who can see the label do not need that sentence.",
-            "zh": "任务被移到下一列时，aria-live 把新位置读出来。看见箭头的人不用听这段话。"
+            "en": "When the task moves to the next column, useAnnounce reads the new place. VisuallyHidden adds how many columns there are, read with the visible text.",
+            "zh": "任务被移到下一列时，useAnnounce 把新位置读出来；VisuallyHidden 给看得见的文字补上「共几列」，读屏和文字一起读。"
           },
-          "code": "<script setup lang=\"ts\">\nimport { Button } from '@astryx-vue/core/Button'\nimport { HStack, VStack } from '@astryx-vue/core/Stack'\nimport { Text } from '@astryx-vue/core/Text'\nimport { VisuallyHidden } from '@astryx-vue/core/VisuallyHidden'\nimport { computed, shallowRef } from 'vue'\n\nconst columns = ['Backlog', 'In progress', 'Done'] as const\nconst column = shallowRef(0)\nconst current = computed(() => columns[column.value])\n\nfunction move(): void {\n  column.value = (column.value + 1) % columns.length\n}\n</script>\n\n<template>\n  <VStack :gap=\"4\" h-align=\"start\">\n    <Text type=\"supporting\" color=\"secondary\">\n      Drag-and-drop and other visual-only changes are silent to screen readers. A live region narrates them.\n    </Text>\n    <HStack :gap=\"3\" align=\"center\">\n      <Button label=\"Move task\" variant=\"secondary\" @click=\"move\" />\n      <Text type=\"body\">\n        Task is in <Text as=\"span\" weight=\"bold\">\n          {{ current }}\n        </Text>\n      </Text>\n    </HStack>\n    <VisuallyHidden as=\"div\" aria-live=\"polite\">\n      Task moved to {{ current }}\n    </VisuallyHidden>\n  </VStack>\n</template>"
+          "code": "<script setup lang=\"ts\">\nimport { useAnnounce } from '@astryx-vue/core'\nimport { Button } from '@astryx-vue/core/Button'\nimport { HStack, VStack } from '@astryx-vue/core/Stack'\nimport { Text } from '@astryx-vue/core/Text'\nimport { VisuallyHidden } from '@astryx-vue/core/VisuallyHidden'\nimport { computed, shallowRef } from 'vue'\n\nconst columns = ['Backlog', 'In progress', 'Done'] as const\nconst column = shallowRef(0)\nconst current = computed(() => columns[column.value])\nconst announce = useAnnounce()\n\nfunction move(): void {\n  column.value = (column.value + 1) % columns.length\n  // VisuallyHidden is not a live region. useAnnounce speaks the change.\n  announce(`Task moved to ${current.value}`)\n}\n</script>\n\n<template>\n  <VStack :gap=\"4\" h-align=\"start\">\n    <Text type=\"supporting\" color=\"secondary\">\n      Drag-and-drop and other visual-only changes are silent to screen readers. useAnnounce narrates them.\n    </Text>\n    <HStack :gap=\"3\" align=\"center\">\n      <Button label=\"Move task\" variant=\"secondary\" @click=\"move\" />\n      <Text type=\"body\">\n        Task is in <Text as=\"span\" weight=\"bold\">\n          {{ current }}\n        </Text><VisuallyHidden>, of {{ columns.length }} columns</VisuallyHidden>\n      </Text>\n    </HStack>\n  </VStack>\n</template>"
         },
         {
           "title": {

@@ -26,7 +26,8 @@ const props = withDefaults(defineProps<TextProps>(), {
 const color = computed(() => props.color ?? (props.type === 'supporting' ? 'secondary' : props.type === 'inherit' ? 'inherit' : 'primary'))
 const weight = computed(() => props.weight === 'normal' ? 'regular' : props.weight)
 const isBlock = computed(() => props.display === 'block' || props.maxLines > 0 || props.hasCapsize)
-const wordBreak = computed(() => props.wordBreak ?? (props.maxLines === 1 ? 'break-all' : props.maxLines > 1 ? 'break-word' : undefined))
+/** 截断时默认按词断开；要在词中间断开写 `wordBreak="break-all"`。 */
+const wordBreak = computed(() => props.wordBreak ?? (props.maxLines > 0 ? 'break-word' : undefined))
 const tooltip = useTruncationTooltip(() => props.maxLines, () => props.hasTruncateTooltip)
 const { interest } = tooltip
 const attrs = useAttrs()

@@ -28,6 +28,8 @@ import { VisuallyHidden } from '@astryx-vue/core/VisuallyHidden'
 </template>
 ```
 
+`VisuallyHidden` keeps its content in the accessibility tree while hiding it from sight. It adds no role and no live region of its own; to announce a change, call [`useAnnounce`](/en/components/use-announce).
+
 
 
 
@@ -36,7 +38,7 @@ import { VisuallyHidden } from '@astryx-vue/core/VisuallyHidden'
 | Guidance | Practices |
 | --- | --- |
 | <Badge variant="success">Do</Badge> | Use to give icon-only buttons and controls an accessible name that screen readers announce. |
-| <Badge variant="success">Do</Badge> | Render as a block element (as="div") with aria-live to announce dynamic updates like drag-and-drop or result counts. |
+| <Badge variant="success">Do</Badge> | Announce dynamic updates like drag-and-drop or result counts with `useAnnounce`; VisuallyHidden adds no role or live region of its own. |
 | <Badge variant="error">Don't</Badge> | Use it to hide content from everyone; it stays in the accessibility tree; use conditional rendering or `hidden` to remove content entirely. |
 | <Badge variant="error">Don't</Badge> | Put interactive controls inside it; the content is not visible and cannot receive pointer input. |
 
@@ -44,7 +46,7 @@ import { VisuallyHidden } from '@astryx-vue/core/VisuallyHidden'
 
 <DemoExample
   :demo="visuallyHiddenLiveRegion"
-  description="When the task moves to the next column, aria-live reads the new place. People who can see the label do not need that sentence."
+  description="When the task moves to the next column, useAnnounce reads the new place. VisuallyHidden adds how many columns there are, read with the visible text."
   locale="en"
   title="Live region"
 />

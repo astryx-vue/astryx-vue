@@ -19,6 +19,7 @@ import TextInput from '../TextInput/TextInput.vue'
 import TimeInput from '../TimeInput/TimeInput.vue'
 import Tokenizer from '../Tokenizer/Tokenizer.vue'
 import Typeahead from '../Typeahead/Typeahead.vue'
+import { injectCustomEditorSave } from './customEditorSave.js'
 import { dateTimeLocalToUnix, rangePartToIso, unixToDateTimeLocal } from './dates.js'
 import { absoluteRange, isDateOnlyOperator, pickerDateToUnix, pickerRangeToRange, rangeToPickerRange, resolveDateZone, unixToPickerDate } from './dateZone.js'
 import { buildRelativeDateOptions } from './relativeDates.js'
@@ -254,8 +255,20 @@ function onAbsoluteDateTime(value: unknown): void {
     emit('unstage')
 }
 
+/** 编辑器的值是文字。没声明 `change` 的编辑器会把根元素原生的 change 事件交上来，那不是值。 */
 function onCustomValue(value: unknown): void {
+  if (typeof value === 'object' && value != null)
+    return
   emit('change', { type: 'custom', value: value == null ? '' : String(value) })
+}
+
+const notifyCustomEditorSave = injectCustomEditorSave()
+
+/** 自定义编辑器的 `save`：带值时记下并要求保存；null 什么都不存。浮层借通知跳过这次按键自己的 Enter 保存。 */
+function onCustomSave(value: unknown): void {
+  notifyCustomEditorSave?.()
+  if (value != null)
+    emit('change', { type: 'custom', value: String(value) }, true)
 }
 
 function applyPreset(range: DateTimeRange): void {
@@ -431,6 +444,7 @@ function applyPreset(range: DateTimeRange): void {
       :is-disabled="disabled"
       @update:model-value="onCustomValue"
       @change="onCustomValue"
+      @save="onCustomSave"
     />
   </div>
 </template>

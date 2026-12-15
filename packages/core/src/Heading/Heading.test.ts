@@ -42,6 +42,14 @@ describe('heading', () => {
     expect(wrapper.get('h2').element.parentElement?.tagName).not.toBe('SPAN')
   })
 
+  it('breaks at word boundaries by default when truncating, and splits inside words only on request', () => {
+    const single = mount(Heading, { props: { level: 2, maxLines: 1 }, slots: { default: 'Long heading' } })
+    const all = mount(Heading, { props: { level: 2, maxLines: 1, wordBreak: 'break-all' }, slots: { default: 'Long heading' } })
+    expect(single.get('h2').classes()).toContain('astryx-heading--word-break-word')
+    expect(single.get('h2').classes()).not.toContain('astryx-heading--word-break-all')
+    expect(all.get('h2').classes()).toContain('astryx-heading--word-break-all')
+  })
+
   it('keeps the visual level and exposes a different accessibility level', () => {
     const wrapper = mount(Heading, {
       props: {
