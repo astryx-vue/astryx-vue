@@ -617,8 +617,12 @@
       "description": "A dual-month calendar grid with range selection and hover preview."
     },
     {
+      "name": "Touch sheet frame",
+      "description": "Under a coarse pointer, a bottom sheet titled with the label takes the popover's place: scrolling months, the preset chips, and a pinned Apply button. It takes BottomSheet's theming."
+    },
+    {
       "name": "Preset sidebar",
-      "description": "A list of preset range options beside the calendar."
+      "description": "A list of preset range options beside the calendar. In the bottom sheet, one row of chips under the title that scrolls sideways."
     },
     {
       "name": "Preset button",
