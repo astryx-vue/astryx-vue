@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import type { PowerSearchConfig, PowerSearchFilter } from './types.js'
+import type { PartialFilter, PowerSearchConfig, PowerSearchFilter } from './types.js'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
@@ -81,7 +81,7 @@ function customConfig(Editor: Component): PowerSearchConfig {
   }
 }
 
-function mountEditor(Editor: Component, filter: PowerSearchEditor['$props']['filter'] = { field: 'code', operator: 'is' }) {
+function mountEditor(Editor: Component, filter: PartialFilter = { field: 'code', operator: 'is' }) {
   const onSave = vi.fn<(filter: PowerSearchFilter | null) => void>()
   const wrapper = mount(PowerSearchEditor, {
     attachTo: document.body,
