@@ -103,6 +103,38 @@ describe('markdown extension nodes in an editor', () => {
   })
 })
 
+describe('markdown extensions written by hand', () => {
+  const handWritten = [{ name: 'mentions', plugin: mentions }]
+
+  it('draws the nodes in the view and the editor', async () => {
+    const value = markdownToEditorStateJSON('hi @{ada} there\n', { extensions: handWritten })
+    for (const surface of [
+      () => mount(RichTextView, { props: { value, markdownExtensions: handWritten }, attachTo: document.body }),
+      () => mount(RichTextEditor, { props: { label: 'Notes', defaultValue: value, markdownExtensions: handWritten }, attachTo: document.body }),
+    ]) {
+      const wrapper = surface()
+      mounted.push(wrapper)
+      await settle()
+      expect(wrapper.get('b.mention').text()).toBe('@ada')
+    }
+  })
+
+  it('refuses, in the view and the editor, a plugin that declares a transform', async () => {
+    const transforming = createMarkdownPlugin({ name: 'transforming', apiVersion: 1, transform: root => root })
+    const extensions = [{ name: 'transforming', plugin: transforming }]
+    const refusal = expect.objectContaining({ name: 'RichTextExtensionError', plugin: 'transforming', capability: 'transform' })
+    // 编辑器在挂载时就拒绝；只读视图在接上插件节点时拒绝，错误交给应用的 errorHandler。
+    const errors: unknown[] = []
+    const errorHandler = (error: unknown): void => {
+      errors.push(error)
+    }
+    mounted.push(mount(RichTextView, { props: { value: stored, markdownExtensions: extensions }, attachTo: document.body, global: { config: { errorHandler } } }))
+    await settle()
+    expect(() => mount(RichTextEditor, { props: { label: 'Notes', markdownExtensions: extensions } })).toThrow(refusal)
+    expect(errors).toContainEqual(refusal)
+  })
+})
+
 describe('deriveExtensionNode', () => {
   it('re-reads a node from its source with the adopted plugin', () => {
     const facts = { plugin: 'mentions', apiVersion: 1, name: 'mention', display: 'inline' as const, data: null, source: '@{ada}' }

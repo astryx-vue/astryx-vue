@@ -5,12 +5,12 @@
  * @input Uses core's server-safe plugin protocol (getMarkdownPluginCapabilities)
  *   and parser (parseMarkdownAst), lexical, and RichTextExtensionNode.
  * @output Exports createRichTextExtension, RichTextExtensionError, and the
- *   RichTextMarkdownExtension type; and, for RichText's own Markdown import and
- *   export, the configuration check, the source shielding and restoring that
- *   puts core-recognized plugin nodes into the editor, and the transformers
- *   that export them.
- * @position Implements spec:AST-064 FR1–FR6 and FR10 for RichText's Markdown
- *   import and export. Server-safe: imports no React, DOM, or client module.
+ *   RichTextMarkdownExtension type; and, for RichText's own Markdown import,
+ *   the configuration check and the source shielding and restoring that puts
+ *   core-recognized plugin nodes into the editor. The export side is in
+ *   markdownExtensionExport.ts.
+ * @position Implements spec:AST-064 FR1–FR6 for RichText's Markdown import.
+ *   Server-safe: imports no React, DOM, or client module.
  *
  * A plugin is the entry core's createMarkdownPlugin returns; RichText adopts it
  * as it is (FR1), refusing a plugin that declares a transform (FR4, DEC-3).
@@ -26,7 +26,7 @@
 
 import type { MarkdownExtensionNode, MarkdownPluginEntry } from '@astryx-vue/core/Markdown/plugins'
 import type { Transformer } from '@lexical/markdown'
-import type { ElementNode, LexicalNode, ParagraphNode } from 'lexical'
+import type { ElementNode, ParagraphNode, TextNode } from 'lexical'
 import { parseMarkdownAst } from '@astryx-vue/core/Markdown/parser'
 import {
   getMarkdownPluginCapabilities,
@@ -37,26 +37,24 @@ import {
   $createTextNode,
   $isLineBreakNode,
   $isParagraphNode,
-
-  TextNode,
 } from 'lexical'
 import {
   $createRichTextExtensionNode,
-  $isRichTextExtensionNode,
   RichTextExtensionNode,
 } from './markdownExtensionNode.js'
 
-const extensionPlugin = Symbol('RichTextMarkdownExtension.plugin')
-
 /**
- * One Markdown plugin adopted by RichText. Opaque: create it with
- * `createRichTextExtension`, and pass it to the surfaces and serializers that
- * should recognize the plugin's syntax.
+ * One Markdown plugin adopted by RichText, as a plain object. Create it with
+ * `createRichTextExtension`, which refuses a plugin RichText cannot honor at
+ * once, and pass it to the surfaces and serializers that should recognize the
+ * plugin's syntax. Any object of this shape is accepted: the editor, the view
+ * and `markdownToEditorStateJSON` check its plugin when they use it.
  */
 export interface RichTextMarkdownExtension {
   /** The adopted plugin's name. */
   readonly name: string
-  readonly [extensionPlugin]: MarkdownPluginEntry
+  /** The plugin, as core's `createMarkdownPlugin` returns it. */
+  readonly plugin: MarkdownPluginEntry
 }
 
 /** Why RichText refused a plugin or a configuration (spec:AST-064 FR4, FR6). */
@@ -97,32 +95,43 @@ export class RichTextExtensionError extends Error {
 export function createRichTextExtension(
   plugin: MarkdownPluginEntry,
 ): RichTextMarkdownExtension {
-  const capabilities = getMarkdownPluginCapabilities(plugin)
-  if (capabilities.transform) {
+  refuseTransform(plugin)
+  return Object.freeze({ name: plugin.name, plugin })
+}
+
+/**
+ * Throws a `RichTextExtensionError` for a plugin that declares a transform,
+ * which RichText never runs. Core's capability read also refuses an entry
+ * that did not come from `createMarkdownPlugin`.
+ */
+function refuseTransform(plugin: MarkdownPluginEntry): void {
+  if (getMarkdownPluginCapabilities(plugin).transform) {
     throw new RichTextExtensionError(plugin.name, 'transform', null)
   }
-  return Object.freeze({ name: plugin.name, [extensionPlugin]: plugin })
 }
 
 /**
  * The plugins behind `extensions`, after checking that the configuration is
  * one RichText can honor (spec:AST-064 FR6): no plugin adopted twice, and no
- * transformer that imports or exports plugin nodes.
+ * transformer that imports or exports plugin nodes. A plugin that declares a
+ * transform is refused here too, so an extension written by hand gets the
+ * check `createRichTextExtension` makes.
  */
 export function pluginsOf(
   extensions: ReadonlyArray<RichTextMarkdownExtension>,
   transformers: ReadonlyArray<Transformer>,
 ): ReadonlyArray<MarkdownPluginEntry> {
   const seen = new Set<string>()
-  for (const extension of extensions) {
-    if (seen.has(extension.name)) {
+  for (const { plugin } of extensions) {
+    refuseTransform(plugin)
+    if (seen.has(plugin.name)) {
       throw new RichTextExtensionError(
-        extension.name,
+        plugin.name,
         'syntax',
-        `a second extension for "${extension.name}"`,
+        `a second extension for "${plugin.name}"`,
       )
     }
-    seen.add(extension.name)
+    seen.add(plugin.name)
   }
   const [first] = extensions
   if (first != null) {
@@ -132,14 +141,14 @@ export function pluginsOf(
         && transformer.dependencies.includes(RichTextExtensionNode)
       ) {
         throw new RichTextExtensionError(
-          first.name,
+          first.plugin.name,
           'nodes',
           `transformer ${index} (${transformer.type})`,
         )
       }
     })
   }
-  return extensions.map(extension => extension[extensionPlugin])
+  return extensions.map(extension => extension.plugin)
 }
 
 // ---------------------------------------------------------------------------
@@ -420,78 +429,4 @@ function $placeBlockNode(
   if (paragraph.getChildrenSize() === 0) {
     paragraph.remove()
   }
-}
-
-// ---------------------------------------------------------------------------
-// Export
-// ---------------------------------------------------------------------------
-
-// eslint-disable-next-line regexp/no-empty-lookarounds-assertion -- 永不匹配，表示只导出不导入。
-const NEVER = /(?!)/
-
-/**
- * Exports every plugin node as its exact source (spec:AST-064 FR10). Always
- * part of RichText's export, whatever transformers the caller passes, so no
- * transformer set can drop a plugin node's source.
- */
-export const EXTENSION_EXPORT_TRANSFORMERS: ReadonlyArray<Transformer> = [
-  {
-    dependencies: [RichTextExtensionNode],
-    export: (node: LexicalNode) =>
-      $isRichTextExtensionNode(node) && !node.isInline()
-        ? node.getSource()
-        : null,
-    regExp: NEVER,
-    replace: () => false,
-    type: 'element',
-  },
-  {
-    dependencies: [RichTextExtensionNode],
-    export: (node: LexicalNode) =>
-      $isRichTextExtensionNode(node) && node.isInline()
-        ? node.getSource()
-        : null,
-    importRegExp: NEVER,
-    regExp: NEVER,
-    replace: () => {},
-    type: 'text-match',
-  },
-]
-
-/**
- * A text view of an inline plugin node for Lexical's exporter: it reads as
- * text holding `placeholder`, with the node's formats, so emphasis, strong, or
- * strikethrough around the node wraps it instead of closing before it. The
- * caller writes the node's source in place of the placeholder.
- */
-export function extensionTextView(
-  node: RichTextExtensionNode,
-  placeholder: string,
-): TextNode {
-  const view = Object.create(TextNode.prototype) as TextNode
-  // Reads of the view's format go to the node itself through its key.
-  Object.assign(view, { __key: node.getKey() })
-  view.getTextContent = () => placeholder
-  view.getParent = <T extends ElementNode>() => node.getParent<T>()
-  return view
-}
-
-const withExport = new WeakMap<
-  ReadonlyArray<Transformer>,
-  Array<Transformer>
->()
-
-/**
- * `transformers` with the plugin node export first, the same array for the
- * same transformers so callers that cache by transformer list keep hitting.
- */
-export function withExtensionExport(
-  transformers: ReadonlyArray<Transformer>,
-): Array<Transformer> {
-  let combined = withExport.get(transformers)
-  if (combined == null) {
-    combined = [...EXTENSION_EXPORT_TRANSFORMERS, ...transformers]
-    withExport.set(transformers, combined)
-  }
-  return combined
 }
