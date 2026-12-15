@@ -35,7 +35,7 @@ function bindViewport(element: unknown): void {
 useScrollbars(viewportEl)
 
 const tabindex = computed(() => (scroll.state.value.inline.isScrollable || scroll.state.value.block.isScrollable ? 0 : undefined))
-const rootClass = computed(() => ['astryx-table-scroll', attrs.class])
+const rootClass = computed(() => ['astryx-table-scroll', 'astryx-table-scroll-wrapper', attrs.class])
 // 块方向滚到头时把滚动交还给页面，长表格不困住页面滚动。
 const rootStyle = computed<StyleValue>(() => [
   attrs.style as StyleValue,

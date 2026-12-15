@@ -1,8 +1,17 @@
 import type { InjectionKey } from 'vue'
+import type { TableDensity } from './types.js'
 import { inject, provide } from 'vue'
 
 /** 手写行列的表格告诉它的行：表格有没有开斑马纹。 */
 export const TABLE_STRIPED_KEY: InjectionKey<() => boolean> = Symbol('AstryxTableStriped')
+
+/** 手写行列的表格告诉它的格子：表格的密度，格子把它写到 `table-cell`、`table-header-cell` 主题目标的 `density` 上。 */
+export const TABLE_DENSITY_KEY: InjectionKey<() => TableDensity> = Symbol('AstryxTableDensity')
+
+/** 格子所在表格的密度；不在 `Table` 里时没有。 */
+export function useTableCellDensity(): () => TableDensity | undefined {
+  return inject(TABLE_DENSITY_KEY, () => undefined)
+}
 
 /** 行所在的区块。表头行不参与斑马纹。 */
 export type TableSection = 'header' | 'body' | 'footer'

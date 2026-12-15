@@ -185,6 +185,8 @@ Header text uses the label size, semibold weight, and the secondary text color. 
 
 The header, body and footer sections (`<thead>`, `<tbody>`, `<tfoot>`) carry the `table-header`, `table-body` and `table-footer` theme targets, in data mode and in children mode alike.
 
+The scroll area carries the `table-scroll-wrapper` theme target. Every body cell carries `table-cell` and every header cell carries `table-header-cell`; both reflect the table's `density` (`compact`, `balanced` or `spacious`), for example `components: { 'table-cell': { 'density:compact': { paddingBlock: '2px' } } }`.
+
 Every row carries the `table-row` theme target. A data-driven body row has `parity` (`odd` for the first, third, … row, `even` for the others); every row an `isStriped` table may stripe, header rows excepted, has the `striped` state; a row that `useTableSelection` selects has the `selected` state. For example `components: { 'table-row': { 'parity:odd+striped': { backgroundColor: '#f9f9f9' } } }`. A selected row's wash reads `--color-accent-muted`, so set that variable in the `selected` state to recolor it. A row background from the theme also reaches pinned columns.
 
 On phones and tablets, where the scrollbar shows only while scrolling, a table that scrolls sideways fades each edge that hides content. A pinned column's edge keeps its own shadow instead.
