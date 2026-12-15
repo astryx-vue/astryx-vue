@@ -84,8 +84,10 @@ describe('导航部件的尺寸和文字选择', () => {
     expect(rule(navItem, '.astryx-nav-item--icon-only')).toContain('height: var(--astryx-size-element-md')
 
     const tab = read('tab-list.css')
-    for (const size of ['sm', 'md', 'lg'])
-      expect(rule(tab, `.astryx-tab--size-${size}`)).toContain('min-height')
+    for (const size of ['sm', 'md', 'lg']) {
+      expect(tab).toMatch(new RegExp(`\\.astryx-tab--size-${size},\\s*\\.astryx-tab-menu--size-${size} \\{`))
+      expect(rule(tab, `.astryx-tab-menu--size-${size}`)).toContain('min-height')
+    }
 
     const pagination = read('pagination.css')
     expect(rule(pagination, '.astryx-pagination-button,\n  .astryx-pagination-page')).toContain('min-height: var(--astryx-size-element-md)')
