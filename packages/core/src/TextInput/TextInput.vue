@@ -102,8 +102,8 @@ const entryAttrs = computed(() => ({
 function describedBy(fieldIds?: string): string | undefined {
   return [attrs['aria-describedby'], fieldIds, hasMessagelessError.value ? fallbackId : undefined, showsDisabledMessage.value ? disabledDescriptionId : undefined].filter(Boolean).join(' ') || undefined
 }
-function labelledBy(labelId: string): string {
-  return [labelId, attrs['aria-labelledby']].filter(Boolean).join(' ')
+function labelledBy(fieldLabelledBy?: string): string | undefined {
+  return [fieldLabelledBy, attrs['aria-labelledby']].filter(Boolean).join(' ') || undefined
 }
 function acceptInput(event: Event): void {
   if (disabled.value || props.isReadOnly) {
@@ -147,6 +147,7 @@ const resolvedClearLabel = computed(() => props.clearLabel ?? messages.value.tex
 const { statusIcon, statusIconProps } = useInputStatusIcon({
   status: () => props.status,
   statusVariant: () => props.statusVariant,
+  isInGroup: () => inputGroup != null,
 })
 const inputContainer = useInputContainer({
   containerRef: container,
@@ -184,7 +185,7 @@ onMounted(() => {
           :autocomplete="(autoComplete ?? inputAttrs().autocomplete) as InputHTMLAttributes['autocomplete']" :readonly="isReadOnly || disabled"
           :aria-disabled="disabled || undefined" :aria-busy="busy || undefined"
           :aria-required="ariaRequired" :aria-invalid="status?.type === 'error' ? true : inputAttrs()['aria-invalid']"
-          :aria-labelledby="labelledBy(field.labelId)" :aria-describedby="describedBy(field.describedBy)" :data-autofocus="hasAutoFocus || undefined"
+          :aria-labelledby="labelledBy(field.labelledBy)" :aria-describedby="describedBy(field.describedBy)" :data-autofocus="hasAutoFocus || undefined"
           @input="acceptInput" @compositionstart="isComposing = true" @compositionend="compositionEnd" @keydown="keydown"
           @focus="disabledTooltip.onTooltipPointerEnter" @blur="disabledTooltip.onBlur"
         >

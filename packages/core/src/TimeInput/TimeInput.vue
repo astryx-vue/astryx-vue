@@ -66,7 +66,7 @@ function inputAttrs(): Record<string, unknown> {
         v-bind="inputAttrs()"
         :control-class="parts.controlClass()"
         :control-style="parts.controlStyle()"
-        :label="label" :input-id="inputId" :described-by="[attrs['aria-describedby'], field.describedBy].filter(Boolean).join(' ') || undefined" :labelled-by="field.labelId"
+        :label="label" :input-id="inputId" :described-by="[attrs['aria-describedby'], field.describedBy].filter(Boolean).join(' ') || undefined" :labelled-by="field.labelledBy"
         :placeholder="placeholder" :hour-format="hourFormat" :has-seconds="hasSeconds" :increment="increment"
         :min="min" :max="max" :presentation="presentation" :native-picker="nativePicker"
         :has-clear="hasClear" :clear-label="clearLabel" :size="size"

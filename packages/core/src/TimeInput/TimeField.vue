@@ -16,6 +16,7 @@ import FieldIcon from '../Field/FieldIcon.vue'
 import { useAriaRequired, useEntryErrorBehavior } from '../FormLayout/context.js'
 import Icon from '../Icon/Icon.vue'
 import IconButton from '../IconButton/IconButton.vue'
+import { useInputGroupContext } from '../InputGroup/context.js'
 import { getLocaleDirection } from '../InternationalizationProvider/direction.js'
 import { useAstryxLocale, useComponentMessages } from '../locale/context.js'
 import { dateInputMessages } from '../locale/messages/date-input.js'
@@ -145,6 +146,8 @@ const typed = useTypedTime({
   reportEntryError: error => emit('entryErrorChange', error),
 })
 const status = typed.fieldStatus
+// 在 InputGroup 里状态由组负责，输入框里不画状态图标。
+const inGroup = useInputGroupContext() != null
 const draft = typed.displayValue
 
 // 交给所在 InputGroup 显示的说明，外层字段不再显示。
@@ -302,7 +305,7 @@ function onInputFocus(event: FocusEvent): void {
 }
 
 function resolvedDescribedBy(): string | undefined {
-  return [props.describedBy, typed.groupDescribedBy.value, showsDisabledMessage.value ? disabledMessageId : undefined].filter(Boolean).join(' ') || undefined
+  return [props.describedBy, showsDisabledMessage.value ? disabledMessageId : undefined].filter(Boolean).join(' ') || undefined
 }
 
 function clear(): void {
@@ -394,7 +397,7 @@ function onInputClick(): void {
       <FieldIcon type="clear" />
     </IconButton>
     <Spinner v-if="busy" size="sm" aria-hidden="true" />
-    <FieldIcon v-else-if="status" :type="status.type" />
+    <FieldIcon v-else-if="!inGroup && status" :type="status.type" />
   </div>
   <input v-if="typed.isInvalid.value && attrs.name" type="hidden" :name="attrs.name as string" :value="model ? formatCommitted(model) : ''">
   <div :ref="typed.alertRef" class="astryx-date-input-alert" role="alert">

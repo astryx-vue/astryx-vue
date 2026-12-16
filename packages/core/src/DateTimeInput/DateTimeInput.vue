@@ -15,7 +15,7 @@ import Field from '../Field/Field.vue'
 import FieldIcon from '../Field/FieldIcon.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
 import IconButton from '../IconButton/IconButton.vue'
-import { provideInputGroupWithoutMemberRejections } from '../InputGroup/context.js'
+import { useInputGroupDisabled } from '../InputGroup/context.js'
 import { getLocaleDirection } from '../InternationalizationProvider/direction.js'
 import { useAstryxLocale, useComponentMessages } from '../locale/context.js'
 import { dateInputMessages } from '../locale/messages/date-input.js'
@@ -42,8 +42,6 @@ const emit = defineEmits<DateTimeInputEmits>()
 
 // 显式 size > 外层 SizeContext（Toolbar、InputGroup 等）> 'md'。
 const size = useSize(() => props.size, 'md')
-// 日期和时间两段的拒绝显示在这个字段自己的状态里，不交给所在的 InputGroup。
-provideInputGroupWithoutMemberRejections()
 
 const model = defineModel<string | null>({ default: null })
 const attrs = useAttrs()
@@ -65,7 +63,9 @@ const draftTime = ref<string | null | undefined>(undefined)
 const action = usePendingChange(() => props.changeAction)
 const busy = computed(() => props.isLoading || action.busy.value)
 const containerRef = useTemplateRef<HTMLElement>('container')
-const locked = computed(() => props.isDisabled || busy.value)
+// 所在的 InputGroup 禁用时，日期和时间两段一起禁用。
+const groupDisabled = useInputGroupDisabled(() => props.isDisabled)
+const locked = computed(() => groupDisabled.value || busy.value)
 const sheetLocked = computed(() => locked.value || props.isReadOnly === true)
 
 // 忙碌的转圈只是装饰；字段自己播报一次。触屏面板开着时从面板里播报，面板外的公共播报区域被模态面板挡住了。

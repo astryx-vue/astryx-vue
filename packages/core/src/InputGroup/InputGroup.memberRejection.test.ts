@@ -295,19 +295,26 @@ describe('inputGroup 收纳组内字段自己的拒绝说明', () => {
     expect(groupStatus()).toBeNull()
   })
 
-  it('没有标签的组没有状态区，字段照旧自己显示说明', async () => {
+  it('没有标签的组也在组下方显示拒绝，行和输入框指向它', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     render([numberField()], { label: undefined })
     const [input] = inputs()
     await rejectNumber(input)
-    expect(row().querySelector('.astryx-field-status')!.textContent).toContain(NUMBER_MESSAGE)
+    const status = groupStatus()!
+    expect(status.textContent).toContain(NUMBER_MESSAGE)
+    expect(row().contains(status)).toBe(false)
+    expect(row().querySelector('.astryx-field-status')).toBeNull()
+    expect(describedBy(row())).toContain(status.id)
+    expect(describedBy(input)).toContain(status.id)
+    warn.mockRestore()
   })
 
-  it('dateTimeInput 不算组的成员，拒绝留在它自己的状态里', async () => {
+  it('dateTimeInput 日期那段的拒绝也显示在组下方', async () => {
     render([() => h(DateTimeInput, { label: 'Starts', isLabelHidden: true, presentation: 'text-input' })])
     const [date] = inputs()
     await rejectByBlur(date, 'tomorrowish')
-    expect(groupStatus()).toBeNull()
-    expect(row().hasAttribute('data-status')).toBe(false)
-    expect(row().querySelector('.astryx-field-status')!.textContent).toContain(DATE_MESSAGE)
+    expect(groupStatus()!.textContent).toContain(DATE_MESSAGE)
+    expect(row().getAttribute('data-status')).toBe('error')
+    expect(row().querySelector('.astryx-field-status')).toBeNull()
   })
 })

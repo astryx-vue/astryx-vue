@@ -195,12 +195,17 @@ const { overflow, visibleBadgeCount, hiddenBadgeCount, measureMoreLabel, labelPa
   selectedOptions,
   messages,
 })
-/** 调用方的 aria-labelledby 接在字段自己的标签后面（组内先是组标签），不取代它。 */
+/**
+ * 调用方的 aria-labelledby 接在字段自己的标签后面（组内先是组标签），不取代它。
+ * 不在组里、也没有调用方的 id 时不写，由原生 label 命名。
+ */
 const labelledBy = computed(() => {
-  const external = attrs['aria-labelledby']
-  if (typeof external !== 'string' || external === '')
+  const given = attrs['aria-labelledby']
+  const external = typeof given === 'string' && given !== '' ? given : undefined
+  const groupLabelId = inGroup.value ? inputGroup?.labelId.value : undefined
+  if (external === undefined && groupLabelId === undefined)
     return undefined
-  return [inGroup.value ? inputGroup?.labelId.value : undefined, fieldLabelId, external].filter(Boolean).join(' ')
+  return [groupLabelId, fieldLabelId, external].filter(Boolean).join(' ')
 })
 const describedBy = computed(() => {
   return [

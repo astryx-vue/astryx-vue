@@ -55,8 +55,6 @@ export interface EntryErrorReport {
   alertMessage: ComputedRef<string>
   /** 绑在字段 alert 元素上的模板 ref。 */
   alertRef: GroupRejectionMessage['alertRef']
-  /** 所在 InputGroup 的说明和状态区 id，接进输入框的 `aria-describedby`。 */
-  groupDescribedBy: GroupRejectionMessage['groupDescribedBy']
   /** 字段自己的拒绝说明交给了所在 InputGroup 显示。 */
   isHandedToGroup: GroupRejectionMessage['isHanded']
 }
@@ -113,5 +111,5 @@ export function useEntryErrorReport<E extends EntryError>(options: EntryErrorRep
       options.report(null)
   })
 
-  return { fieldStatus, alertMessage, alertRef: group.alertRef, groupDescribedBy: group.groupDescribedBy, isHandedToGroup: group.isHanded }
+  return { fieldStatus, alertMessage, alertRef: group.alertRef, isHandedToGroup: group.isHanded }
 }

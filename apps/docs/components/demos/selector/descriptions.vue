@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { Button } from '@astryx-vue/core/Button'
-import { Field } from '@astryx-vue/core/Field'
 import { InputGroup } from '@astryx-vue/core/InputGroup'
 import { Selector } from '@astryx-vue/core/Selector'
 import { VStack } from '@astryx-vue/core/Stack'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 const visibility = [
   {
@@ -24,6 +23,10 @@ const visibility = [
 const condensed = ref('private')
 const full = ref('private')
 const grouped = ref('private')
+const isSaved = ref(false)
+watch(grouped, () => {
+  isSaved.value = false
+})
 </script>
 
 <template>
@@ -50,27 +53,25 @@ const grouped = ref('private')
         </span>
       </template>
     </Selector>
-    <Field input-id="visibility-grouped" label="Visibility">
-      <InputGroup>
-        <Selector
-          v-model="grouped"
-          label="Visibility"
-          is-label-hidden
-          :options="visibility"
-        >
-          <template #selected="{ option }">
-            <span v-if="option" class="selector-value selector-value--inline">
-              <span :class="option.icon" aria-hidden="true" />
-              <span class="selector-value__label">{{ option.label }}</span>
-              <span class="selector-value__description">{{ option.description }}</span>
-            </span>
-          </template>
-        </Selector>
-        <template #after>
-          <Button label="Save" />
+    <InputGroup label="Visibility" :status="isSaved ? { type: 'success', message: 'Saved' } : undefined">
+      <Selector
+        v-model="grouped"
+        label="Access"
+        is-label-hidden
+        :options="visibility"
+      >
+        <template #selected="{ option }">
+          <span v-if="option" class="selector-value selector-value--inline">
+            <span :class="option.icon" aria-hidden="true" />
+            <span class="selector-value__label">{{ option.label }}</span>
+            <span class="selector-value__description">{{ option.description }}</span>
+          </span>
         </template>
-      </InputGroup>
-    </Field>
+      </Selector>
+      <template #after>
+        <Button label="Save" @click="isSaved = true" />
+      </template>
+    </InputGroup>
   </VStack>
 </template>
 

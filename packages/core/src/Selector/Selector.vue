@@ -218,10 +218,10 @@ const isSearching = computed(() => props.searchable && combobox.searchQuery.valu
 const showEmpty = computed(() => isEmpty.value && !control.isLoading.value)
 const fieldLabelId = computed(() => `${selectorId.value}-label`)
 const valueId = computed(() => `${selectorId.value}-value`)
-/** 调用方的 aria-label 优先于字段标签。 */
+/** 调用方的 aria-label 优先于字段标签；在 InputGroup 里由组标签加字段标签命名（见 triggerLabelledBy）。 */
 const triggerAriaLabel = computed(() => {
   const external = attrs['aria-label']
-  return typeof external === 'string' && external !== '' ? external : props.label
+  return typeof external === 'string' && external !== '' ? external : (inGroup.value ? undefined : props.label)
 })
 /** 带搜索的触发器是不带角色的按钮，读屏不念它的值，所以名字里接上所选的值。 */
 const triggerLabelledBy = computed(() => selectorTriggerLabelledBy({

@@ -78,12 +78,14 @@ Field requires a default slot receiving the following properties:
 interface FieldSlotProps {
   inputId: string
   labelId: string
+  labelledBy?: string
   descriptionId?: string
   statusId?: string
   describedBy?: string
 }
 ```
 
+- Put `labelledBy` on the control's `aria-labelledby` and `describedBy` on its `aria-describedby`. Inside an InputGroup the Field draws no shell: its label, description, and status message are for screen readers only, `labelledBy` starts with the group's label, and `describedBy` starts with the group's description and status.
 - `Field` and `FieldLabel` provide a `labelIcon` slot.
 - The `labelIcon` slot overrides the matching prop.
 - `Field` and `FieldLabel` provide a `description` slot for a description with a link or button. It overrides the `description` prop. With only the slot, `descriptionId` and `describedBy` are still generated. A click on a link or button in it does not focus or activate the control.

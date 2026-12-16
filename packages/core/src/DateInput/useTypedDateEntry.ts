@@ -47,8 +47,6 @@ export interface TypedDateEntry {
   alertMessage: ComputedRef<string>
   /** 绑在 alert 元素上的模板 ref；所在 InputGroup 按它排字段先后。 */
   alertRef: EntryErrorReport['alertRef']
-  /** 所在 InputGroup 的说明和状态区 id。 */
-  groupDescribedBy: EntryErrorReport['groupDescribedBy']
   /** 字段自己的拒绝说明交给了所在 InputGroup 显示。 */
   isHandedToGroup: EntryErrorReport['isHandedToGroup']
   onInput: (text: string) => void
@@ -104,7 +102,7 @@ export function useTypedDateEntry(options: TypedDateEntryOptions): TypedDateEntr
     ? dateEntryMessage(shown.value.result, options.bounds(), options.format(), options.locale(), options.messages(), calendar())
     : null)
   const entryError = computed(() => shown.value ? toEntryError(shown.value.result, shown.value.text, options.bounds()) : null)
-  const { fieldStatus, alertMessage, alertRef, groupDescribedBy, isHandedToGroup } = useEntryErrorReport<DateInputEntryError>({
+  const { fieldStatus, alertMessage, alertRef, isHandedToGroup } = useEntryErrorReport<DateInputEntryError>({
     entryError: () => entryError.value,
     rejectionMessage: () => message.value,
     status: options.status,
@@ -197,7 +195,6 @@ export function useTypedDateEntry(options: TypedDateEntryOptions): TypedDateEntr
     fieldStatus,
     alertMessage,
     alertRef,
-    groupDescribedBy,
     isHandedToGroup,
     onInput,
     commit,

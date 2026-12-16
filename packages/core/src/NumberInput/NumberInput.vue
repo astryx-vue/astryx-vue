@@ -14,7 +14,7 @@ import { useFieldPartStyling } from '../Field/fieldParts.js'
 import InputClearButton from '../Field/InputClearButton.vue'
 import { useAriaRequired } from '../FormLayout/context.js'
 import Icon from '../Icon/Icon.vue'
-import { useInputGroupDisabled } from '../InputGroup/context.js'
+import { useInputGroupContext, useInputGroupDisabled } from '../InputGroup/context.js'
 import { useMobileKeyboard } from '../keyboard/useMobileKeyboard.js'
 import { useAstryxLocale, useComponentMessages } from '../locale/context.js'
 import { numberInputMessages } from '../locale/messages/number-input.js'
@@ -63,6 +63,8 @@ const resolvedClearLabel = computed(() => messages.value.numberInput.clear(props
 const ariaRequired = useAriaRequired(props)
 
 const isDisabled = useInputGroupDisabled(() => props.isDisabled || props.disabled)
+// 在 InputGroup 里状态由组负责，输入框里不画状态图标。
+const inGroup = useInputGroupContext() != null
 const isReadOnly = computed(() => Boolean(props.isReadOnly))
 const isIntegerOnly = computed(() => Boolean(props.isIntegerOnly))
 const hasClear = computed(() => Boolean(props.hasClear || props.clearable))
@@ -199,13 +201,12 @@ function describedBy(fieldIds?: string): string | undefined {
   return [
     attrs['aria-describedby'],
     fieldIds,
-    typed.groupDescribedBy.value,
     props.units ? unitsId : undefined,
     showsDisabledMessage.value ? disabledDescriptionId : undefined,
   ].filter(Boolean).join(' ') || undefined
 }
-function labelledBy(fieldLabelId?: string): string | undefined {
-  return [fieldLabelId, attrs['aria-labelledby']].filter(Boolean).join(' ') || undefined
+function labelledBy(fieldLabelledBy?: string): string | undefined {
+  return [fieldLabelledBy, attrs['aria-labelledby']].filter(Boolean).join(' ') || undefined
 }
 
 function stepFrom(current: number | null, direction: 1 | -1): number | null {
@@ -406,7 +407,7 @@ onMounted(() => {
           :aria-valuetext="props.modelValue == null || !props.formatValue ? undefined : formattedText"
           :aria-required="ariaRequired"
           :aria-invalid="statusType === 'error' || typed.entryError.value != null ? 'true' : undefined"
-          :aria-labelledby="labelledBy(field?.labelId)"
+          :aria-labelledby="labelledBy(field?.labelledBy)"
           :aria-describedby="describedBy(field?.describedBy)"
           :data-autofocus="props.hasAutoFocus || undefined"
           @input="onInput"
@@ -426,10 +427,10 @@ onMounted(() => {
           @click="clearValue"
         />
         <FieldInfoTip
-          v-if="statusValue?.message && props.statusVariant === 'tooltip'"
+          v-if="!inGroup && statusValue?.message && props.statusVariant === 'tooltip'"
           :text="statusValue.message" :type="statusValue.type"
         />
-        <FieldIcon v-else-if="statusValue" :type="statusValue.type" />
+        <FieldIcon v-else-if="!inGroup && statusValue" :type="statusValue.type" />
         <div v-if="props.hasNumberSteppers" class="astryx-number-input-buttons">
           <button
             v-for="direction in ([1, -1] as const)"

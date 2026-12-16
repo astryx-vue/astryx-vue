@@ -135,8 +135,8 @@ const entryAttrs = computed(() => textEntryTraitAttributes(props))
 function describedBy(fieldIds?: string): string | undefined {
   return [attrs['aria-describedby'], fieldIds, hasMessagelessError.value ? fallbackId : undefined, showsDisabledMessage.value ? disabledDescriptionId : undefined].filter(Boolean).join(' ') || undefined
 }
-function labelledBy(labelId: string): string {
-  return [labelId, attrs['aria-labelledby']].filter(Boolean).join(' ')
+function labelledBy(fieldLabelledBy?: string): string | undefined {
+  return [fieldLabelledBy, attrs['aria-labelledby']].filter(Boolean).join(' ') || undefined
 }
 function acceptInput(event: Event): void {
   if (props.isDisabled || props.isReadOnly) {
@@ -215,7 +215,7 @@ onMounted(() => {
           :readonly="isReadOnly || isDisabled"
           :aria-disabled="isDisabled || undefined" :aria-busy="busy || undefined"
           :aria-required="ariaRequired" :aria-invalid="status?.type === 'error' || isOverLimit ? true : inputAttrs()['aria-invalid']"
-          :aria-labelledby="labelledBy(field.labelId)" :aria-describedby="describedBy(field.describedBy)" :data-autofocus="hasAutoFocus || undefined"
+          :aria-labelledby="labelledBy(field.labelledBy)" :aria-describedby="describedBy(field.describedBy)" :data-autofocus="hasAutoFocus || undefined"
           @input="acceptInput" @compositionstart="isComposing = true" @compositionend="compositionEnd" @keydown="keydown"
           @focus="disabledTooltip.onTooltipPointerEnter" @blur="disabledTooltip.onBlur"
         />
@@ -229,7 +229,7 @@ onMounted(() => {
         <span v-if="$slots.end" class="astryx-text-area-end"><slot name="end" /></span>
         <InputClearButton v-if="hasClear && action.value.value && !isDisabled && !isReadOnly" class="astryx-text-area-clear-button" :label="resolvedClearLabel" @click="clear" />
         <ButtonSpinner v-if="busy" class="astryx-text-area-spinner" :label="loadingLabel" is-decorative />
-        <FieldInfoTip v-if="status?.message && statusVariant === 'tooltip'" :text="status.message" :type="status.type" />
+        <FieldInfoTip v-if="!inputGroup && status?.message && statusVariant === 'tooltip'" :text="status.message" :type="status.type" />
       </div>
       <VisuallyHidden v-if="hasMessagelessError" :id="fallbackId">
         {{ messages.field.errorFallback }}

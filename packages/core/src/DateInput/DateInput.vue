@@ -18,7 +18,7 @@ import FieldIcon from '../Field/FieldIcon.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
 import { useAriaRequired, useEntryErrorBehavior } from '../FormLayout/context.js'
 import Icon from '../Icon/Icon.vue'
-import { useInputGroupDisabled } from '../InputGroup/context.js'
+import { useInputGroupContext, useInputGroupDisabled } from '../InputGroup/context.js'
 import { useAstryxLocale, useComponentMessages } from '../locale/context.js'
 import { dateInputMessages } from '../locale/messages/date-input.js'
 import Popover from '../Popover/Popover.vue'
@@ -181,7 +181,9 @@ const resolvedPlaceholder = computed(() => props.placeholder
 
 const statusValue = entry.fieldStatus
 const statusType = computed<FieldStatusType | undefined>(() => statusValue.value?.type)
-const showsField = computed(() => Boolean(props.label || props.description || statusValue.value?.message))
+// 在 InputGroup 里总有 Field：它不画外壳，只把组的标签、说明和状态接给输入框。
+const inGroup = useInputGroupContext() != null
+const showsField = computed(() => inGroup || Boolean(props.label || props.description || statusValue.value?.message))
 const shell = computed(() => showsField.value ? Field : PassThrough)
 const fieldBindings = computed(() => showsField.value
   ? {
@@ -204,7 +206,7 @@ const toggleLabel = computed(() => isOpen.value
 
 function describedBy(fieldIds?: string): string | undefined {
   const calendarId = calendarText.calendarDescription.value ? calendarDescriptionId : undefined
-  return [attrs['aria-describedby'], props.describedBy, fieldIds, entry.groupDescribedBy.value, calendarId, showsDisabledMessage.value ? disabledMessageId : undefined].filter(Boolean).join(' ') || undefined
+  return [attrs['aria-describedby'], props.describedBy, fieldIds, calendarId, showsDisabledMessage.value ? disabledMessageId : undefined].filter(Boolean).join(' ') || undefined
 }
 
 function inputAttrs(): Record<string, unknown> {
@@ -400,7 +402,7 @@ defineExpose({
               :aria-disabled="locked || undefined"
               :inputmode="useSheet ? 'none' : undefined"
               :aria-label="showsField ? undefined : props.label"
-              :aria-labelledby="showsField ? field?.labelId : undefined"
+              :aria-labelledby="field?.labelledBy"
               :aria-describedby="describedBy(field?.describedBy)"
               :aria-invalid="statusType === 'error' || entry.isInvalid.value ? 'true' : undefined"
               :aria-required="ariaRequired"
@@ -429,7 +431,7 @@ defineExpose({
               <slot name="suffix" />
             </span>
             <Spinner v-if="busy" class="astryx-date-input-spinner" size="sm" aria-hidden="true" />
-            <FieldIcon v-else-if="statusType && props.statusVariant !== 'tooltip'" :type="statusType" />
+            <FieldIcon v-else-if="!inGroup && statusType && props.statusVariant !== 'tooltip'" :type="statusType" />
           </div>
           <template #content>
             <div v-if="popoverOpen" :id="popupId">

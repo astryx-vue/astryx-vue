@@ -7,7 +7,7 @@ footer: false
 
 <script setup lang="ts">
 import { Badge } from '@astryx-vue/core/Badge'
-import { inputGroupBasic, inputGroupStatus, inputGroupWebsite } from '../../../../components/demos/input-group'
+import { inputGroupBasic, inputGroupRejection, inputGroupStatus, inputGroupWebsite } from '../../../../components/demos/input-group'
 </script>
 
 ## Usage
@@ -38,7 +38,9 @@ const domain = ref('')
 </template>
 ```
 
-Once the group has a label, it is a field. The label, description, optional or required mark, and status come from the shared field shell, so do not wrap another field around it. A control inside the group keeps its own label for that cell, usually hidden. Fixed text in the addons uses the group text component, which shares the addon type size and color. Without a label, the group stays a joined control that can sit inside a field that already exists.
+The group is a field. The label, description, optional or required mark, and status come from the group's field shell, so do not wrap another field around it. Give every group a `label`: screen readers use it to name the group and the inputs in it. When the layout already has a heading, hide it with `isLabelHidden`.
+
+An input inside the group draws no field shell of its own. Its own label, description, and status message are for screen readers only, read after the group's label and description, and it draws no status icon, so the row stays one line tall. Put the description and status that everyone should see on the group. When a grouped DateInput, TimeInput, or NumberInput rejects what was typed, the rejection message shows below the group. Fixed text in the addons uses the group text component, which shares the addon type size and color.
 
 
 <ComponentAnatomy />
@@ -74,4 +76,11 @@ Once the group has a label, it is a field. The label, description, optional or r
   description="With a label, the description, optional mark, and error belong to the group."
   locale="en"
   title="Field status"
+/>
+
+<DemoExample
+  :demo="inputGroupRejection"
+  description="Type letters into the number field and press Enter. The rejection message shows below the whole group, and the row stays one line tall."
+  locale="en"
+  title="Grouped field rejection"
 />

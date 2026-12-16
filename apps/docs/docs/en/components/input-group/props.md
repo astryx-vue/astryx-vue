@@ -12,7 +12,7 @@ footer: false
     <thead><tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
     <tbody>
       <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>Size of the group, passed through to the controls inside it.</td></tr>
-      <tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>Accessible name. When set, the group shows a label, description, optional or required mark, and status.</td></tr>
+      <tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>The group's label. Screen readers use it to name the group and the inputs in it. Give every group one; hide it with <code>isLabelHidden</code> when needed.</td></tr>
       <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Hides the label visually. Screen readers still read it.</td></tr>
       <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>Help text between the label and the control.</td></tr>
       <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables the group. The inputs, selectors, and Button addons inside it are disabled too, and so is a nested group. Re-enabling the group leaves a control that disabled itself disabled.</td></tr>

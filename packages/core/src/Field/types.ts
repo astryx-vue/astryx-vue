@@ -52,9 +52,16 @@ export interface FieldStatusProps {
 
 export interface FieldSlotProps {
   inputId: string
+  /** 字段标签元素的 id。 */
   labelId: string
+  /**
+   * 控件 `aria-labelledby` 用的 id：字段自己的标签；在 InputGroup 里，组标签排在前面。
+   * 字段没有标签、也不在带标签的组里时为空。
+   */
+  labelledBy?: string
   descriptionId?: string
   statusId?: string
+  /** 控件 `aria-describedby` 用的 id：字段的说明和状态；在 InputGroup 里，组的说明和状态排在前面。 */
   describedBy?: string
 }
 
