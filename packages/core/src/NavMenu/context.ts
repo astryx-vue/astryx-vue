@@ -22,3 +22,9 @@ export const navMenuPickKey: InjectionKey<() => boolean> = Symbol('astryx-nav-me
 
 /** 弹出层的名字（标题文字）。里面没有自己命名的菜单用它当名字，一个弹出层里只有这一个具名菜单。 */
 export const navMenuLabelKey: InjectionKey<Ref<string | undefined>> = Symbol('astryx-nav-menu-label')
+
+/**
+ * 弹出层自己的进场、退场用哪个 Vue 过渡名。由用 NavDisclosure 的组件提供给它，
+ * NavDisclosure 读到后不再往弹出层内容里传；没人提供时弹出层用共用的缩放进场，关闭时立刻卸载。
+ */
+export const navDisclosureTransitionKey: InjectionKey<string | undefined> = Symbol('astryx-nav-disclosure-transition')

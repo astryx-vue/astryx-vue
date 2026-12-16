@@ -26,6 +26,7 @@ import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import { bindListboxEscape } from '../Selector/selectorEscape.js'
 import { useSelectorSheet } from '../Selector/useSelectorSheet.js'
 import { createOutsideDismissFocus } from '../selectors/outsideDismissFocus.js'
+import { useTriggerPress } from '../selectors/triggerPress.js'
 import { normalizeTriggerVariant } from '../selectors/triggerVariant.js'
 import { useSize } from '../SizeContext/SizeContext.js'
 import Spinner from '../Spinner/Spinner.vue'
@@ -153,6 +154,7 @@ const menu = useMultiSelectorMenu({
   listboxId,
 })
 const { combobox, selectedValues, selectedOptions } = menu
+const pressProps = useTriggerPress(() => ({ variant: triggerVariant.value, isOpen: combobox.isOpen.value, canActivate: control.canActivate.value }))
 /** 禁用的字段不向表单交值：不渲染隐藏输入，而不是渲染一个原生禁用的。 */
 /** 带搜索时触发器是普通按钮，搜索框才是组合框；ARIA 不允许按钮带 aria-required，必填交给搜索框。 */
 const hasSearchRole = computed(() => Boolean(props.searchable) && !control.isReadOnly.value)
@@ -322,6 +324,7 @@ defineExpose({
   >
     <div
       ref="anchorRef"
+      v-bind="pressProps"
       class="astryx-multi-selector-control"
       :class="[parts.controlClass(), `status-${props.status}`, {
         'is-open': combobox.isOpen.value,

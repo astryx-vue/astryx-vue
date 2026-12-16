@@ -60,14 +60,15 @@ describe('a theme that reduces motion for everyone', () => {
     expect(rule).toContain('transform: none')
   })
 
-  it('gives the selector triggers no press scale to turn off', () => {
-    for (const file of ['selector.css', 'multi-selector.css', 'complex-selector.css'])
-      expect(readFileSync(resolve(styles, file), 'utf8'), file).not.toMatch(/scale\(/)
+  it('does not scale a pressed selector trigger, by mouse or by touch', () => {
+    const rule = ruleFor('selector-press.css', ':where([data-astryx-reduced-motion]) .astryx-selector-press[data-trigger-press=\'rest\']:is(:active, [data-astryx-press=\'on\'])')
+    expect(rule).toContain('transform: none')
   })
 
-  it('opens a mega menu panel without its entrance motion, and fades it in under a coarse pointer', () => {
-    expect(ruleFor('nav-menu.css', ':where([data-astryx-reduced-motion]) .astryx-nav-disclosure__panel')).toContain('animation-duration: 0.01ms')
-    expect(ruleFor('top-nav.css', ':where([data-astryx-reduced-motion]) .astryx-nav-disclosure__panel.astryx-top-nav-mega__panel')).toContain('animation: astryx-top-nav-mega-fade-in')
+  it('fades a mega menu panel in and out without its rise', () => {
+    for (const end of ['enter-from', 'leave-to'])
+      expect(ruleFor('top-nav.css', `:where([data-astryx-reduced-motion]) .astryx-top-nav-mega-${end}`)).toContain('transform: none')
+    expect(ruleFor('top-nav.css', ':where([data-astryx-reduced-motion]) .astryx-top-nav-mega-enter-active')).toContain('transition-property: opacity;')
   })
 
   it('collapses the shared keyframes\' distance, scale and opacity, and their duration', () => {

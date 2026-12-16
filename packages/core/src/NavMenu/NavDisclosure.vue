@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { NavMenuFocusRequest } from './context.js'
 import type { NavDisclosureProps, NavDisclosureSlots } from './types.js'
-import { computed, nextTick, provide, ref, useId, watch } from 'vue'
+import { computed, inject, nextTick, provide, ref, useId, watch } from 'vue'
 import { MENU_HOVER_CLICK_GUARD_MS, MENU_HOVER_REOPEN_SUPPRESS_MS } from '../composables/internal/useMenuHover.js'
 import { useDismiss } from '../composables/useDismiss.js'
 import { usePositionedLayer } from '../layer/usePositionedLayer.js'
-import { navMenuCloseKey, navMenuFocusKey, navMenuLabelKey } from './context.js'
+import { navDisclosureTransitionKey, navMenuCloseKey, navMenuFocusKey, navMenuLabelKey } from './context.js'
 import '../../styles/nav-menu.css'
 import '../../styles/layer.css'
 
@@ -37,6 +37,9 @@ const placement = computed(() => props.placement)
 const alignment = computed(() => props.alignment)
 const dismissEnabled = computed(() => isOpen.value)
 const overlap = computed(() => props.overlap)
+const panelTransition = inject(navDisclosureTransitionKey, undefined)
+// 弹出层里再嵌的 NavDisclosure 用回默认动效。
+provide(navDisclosureTransitionKey, undefined)
 
 const { position } = usePositionedLayer({
   alignment,
@@ -257,18 +260,20 @@ watch(isOpen, (open) => {
     <slot name="trigger" :is-open="isOpen" :panel-id="panelId" />
   </span>
   <Teleport to="body">
-    <div
-      v-if="isOpen"
-      :id="panelId"
-      ref="surfaceRef"
-      class="astryx-nav-disclosure__panel astryx-layer"
-      :class="[panelClass, { 'astryx-nav-disclosure__panel--overlap': overlap }]"
-      :style="panelStyle"
-      :data-placement="position.placement"
-      @pointerenter="onPointerEnter"
-      @pointerleave="onPointerLeave"
-    >
-      <slot :close="() => close(true)" :confirm-hover-open="confirmHoverOpen" :focus-request="focusRequest" />
-    </div>
+    <Transition appear :name="panelTransition" :css="panelTransition != null">
+      <div
+        v-if="isOpen"
+        :id="panelId"
+        ref="surfaceRef"
+        class="astryx-nav-disclosure__panel astryx-layer"
+        :class="[panelClass, { 'astryx-nav-disclosure__panel--overlap': overlap }]"
+        :style="panelStyle"
+        :data-placement="position.placement"
+        @pointerenter="onPointerEnter"
+        @pointerleave="onPointerLeave"
+      >
+        <slot :close="() => close(true)" :confirm-hover-open="confirmHoverOpen" :focus-request="focusRequest" />
+      </div>
+    </Transition>
   </Teleport>
 </template>

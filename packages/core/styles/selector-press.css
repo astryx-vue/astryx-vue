@@ -1,0 +1,59 @@
+@layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
+
+/*
+ * Selector、MultiSelector、ComplexSelector 的 ghost、secondary 控件框的按压（selectors/triggerPress.ts 摊上类名和状态）。
+ * 和 Button 一样：鼠标按下看 `:active`，粗指针下看按压控制器写的 `data-astryx-press`（pressable.css 负责淡出）；
+ * 按压色盖掉悬停色，框缩到 0.98，松手回弹。`data-trigger-press` 是框此刻的状态：
+ * `rest` 能按，`open` 自己的列表开着（不缩，列表贴着静止的框），`off` 禁用或只读（不缩也不画按压色）。
+ */
+@layer astryx.components {
+  .astryx-selector-press[data-trigger-press] {
+    /*
+     * 按下时的缩放倍数。打开的弹层把这个框当锚点时，在框上把它设成 1，按下不缩，弹层不跟着挪。
+     * 这里写 initial，外层控件上的值传不进来。
+     */
+    --_astryx-press-scale: initial;
+    transition-property: background-image, background-color, color, opacity, transform;
+    transition-duration: var(--astryx-duration-fast, 125ms);
+    transition-timing-function: var(--astryx-ease-standard, cubic-bezier(0.24, 1, 0.4, 1));
+  }
+
+  /* 列表打开那一刻框立即回到原大小，缩放不做过渡。 */
+  .astryx-selector-press[data-trigger-press='open'] {
+    transition-property: background-image, background-color, color, opacity;
+  }
+
+  /* 鼠标按下才用 :active。粗指针落手就匹配 :active，滚动时还可能亮着，改看按压模型。 */
+  @media not all and (pointer: coarse) {
+    .astryx-selector-press[data-trigger-press='rest']:active {
+      background-image: linear-gradient(
+        var(--astryx-color-overlay-pressed, light-dark(#05365919, #ffffff19)),
+        var(--astryx-color-overlay-pressed, light-dark(#05365919, #ffffff19))
+      );
+      transform: scale(var(--_astryx-press-scale, 0.98));
+    }
+  }
+
+  .astryx-selector-press[data-trigger-press='rest'][data-astryx-press='on'] {
+    transform: scale(var(--_astryx-press-scale, 0.98));
+  }
+
+  .astryx-selector-press[data-trigger-press='rest'][data-astryx-press] {
+    background-image: var(--_press-paint-image);
+  }
+
+  /* 减少动态效果时直接到位，不做过渡。 */
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-selector-press[data-trigger-press] {
+      transition-duration: 0s;
+    }
+  }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时同样直接到位，而且按下不缩放，只靠按压色表示按下。 */
+  :where([data-astryx-reduced-motion]) .astryx-selector-press[data-trigger-press] {
+    transition-duration: 0s;
+  }
+  :where([data-astryx-reduced-motion]) .astryx-selector-press[data-trigger-press='rest']:is(:active, [data-astryx-press='on']) {
+    transform: none;
+  }
+}

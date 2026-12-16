@@ -16,6 +16,7 @@ import { useComponentMessages } from '../locale/context.js'
 import { selectorMessages } from '../locale/messages/selector.js'
 import Popover from '../Popover/Popover.vue'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
+import { useTriggerPress } from '../selectors/triggerPress.js'
 import { normalizeTriggerVariant } from '../selectors/triggerVariant.js'
 import Spinner from '../Spinner/Spinner.vue'
 import { consumeWhileDisabled } from '../utils/disabledInteraction.js'
@@ -58,6 +59,7 @@ const effectiveStatusVariant = computed(() => fieldStatusPlacement(props.variant
 const model = defineModel<Value>({ required: true })
 const messages = useComponentMessages({ selector: selectorMessages })
 const isOpen = ref(false)
+const pressProps = useTriggerPress(() => ({ variant: triggerVariant.value, isOpen: isOpen.value, canActivate: !props.isDisabled }))
 const isPending = ref(false)
 const contentEl = useTemplateRef<HTMLElement>('contentEl')
 useScrollbars(contentEl)
@@ -383,7 +385,7 @@ defineExpose(handle)
     >
       <!-- eslint-disable-next-line vue-a11y/role-has-required-aria-props -- aria-controls 由 Popover 在打开时写到触发器上。 -->
       <button
-        v-bind="parts.forwardedAttrs()"
+        v-bind="{ ...parts.forwardedAttrs(), ...pressProps }"
         :id="triggerId"
         ref="triggerEl"
         class="astryx-complex-selector"

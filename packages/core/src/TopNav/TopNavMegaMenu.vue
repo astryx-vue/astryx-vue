@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { TopNavMegaMenuEmits, TopNavMegaMenuProps, TopNavMegaMenuSlots } from './types.js'
-import { inject, ref, useId } from 'vue'
+import { inject, provide, ref, useId } from 'vue'
 import Icon from '../Icon/Icon.vue'
 import { mobileNavKey } from '../MobileNav/context.js'
+import { navDisclosureTransitionKey } from '../NavMenu/context.js'
 import NavDisclosure from '../NavMenu/NavDisclosure.vue'
 import { provideTopNavPick } from './pickCloses.js'
 import TopNavMegaMenuPanel from './TopNavMegaMenuPanel.vue'
@@ -20,6 +21,8 @@ defineSlots<TopNavMegaMenuSlots>()
 
 const inDrawer = inject(mobileNavKey, false)
 provideTopNavPick()
+// 面板用自己的上浮淡入、淡出，见 top-nav.css 里的 astryx-top-nav-mega-* 过渡。
+provide(navDisclosureTransitionKey, 'astryx-top-nav-mega')
 const expanded = ref(false)
 const drawerItemsId = `astryx-top-nav-mega-items-${useId()}`
 </script>
