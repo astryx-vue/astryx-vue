@@ -55,6 +55,21 @@ describe('a theme that reduces motion for everyone', () => {
     expect(ruleFor('resize-handle.css', ':where([data-astryx-reduced-motion]) .astryx-resize-handle-pill')).toContain('transition-duration: 0s')
   })
 
+  it('does not scale a pressed button, by mouse or by touch', () => {
+    const rule = ruleFor('button.css', ':where([data-astryx-reduced-motion]) .astryx-button:not(:disabled):not([aria-disabled=\'true\']):is(:active, [data-astryx-press=\'on\'])')
+    expect(rule).toContain('transform: none')
+  })
+
+  it('gives the selector triggers no press scale to turn off', () => {
+    for (const file of ['selector.css', 'multi-selector.css', 'complex-selector.css'])
+      expect(readFileSync(resolve(styles, file), 'utf8'), file).not.toMatch(/scale\(/)
+  })
+
+  it('opens a mega menu panel without its entrance motion, and fades it in under a coarse pointer', () => {
+    expect(ruleFor('nav-menu.css', ':where([data-astryx-reduced-motion]) .astryx-nav-disclosure__panel')).toContain('animation-duration: 0.01ms')
+    expect(ruleFor('top-nav.css', ':where([data-astryx-reduced-motion]) .astryx-nav-disclosure__panel.astryx-top-nav-mega__panel')).toContain('animation: astryx-top-nav-mega-fade-in')
+  })
+
   it('collapses the shared keyframes\' distance, scale and opacity, and their duration', () => {
     expect(ruleFor('motion.css', '  [data-astryx-reduced-motion] {')).toContain('--astryx-motion-offset: 0px')
     expect(ruleFor('motion.css', ':where([data-astryx-reduced-motion]) :is(')).toContain('animation-duration: 0.01ms')
