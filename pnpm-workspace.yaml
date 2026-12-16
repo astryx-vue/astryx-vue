@@ -4,7 +4,7 @@ cleanupUnusedCatalogs: true
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - '@kawapress/plugin-badge@0.8.6'
-  - '@kawapress/plugin-code-block@0.8.6'
+  - '@kawapress/plugin-code-block@0.8.6 || 0.9.0'
   - '@kawapress/plugin-code-group@0.8.6'
   - '@kawapress/plugin-container@0.8.6'
   - '@kawapress/plugin-emoji@0.8.6'
@@ -15,8 +15,9 @@ minimumReleaseAgeExclude:
   - '@kawapress/plugin-sitemap@0.10.1'
   - '@kawapress/plugin-toc@0.8.6'
   - '@kawapress/plugin-unocss@0.8.7'
-  - '@kawapress/preset-nagi@0.10.4'
-  - kawapress@0.10.4
+  - '@kawapress/preset-nagi@0.10.4 || 0.10.7'
+  - kawapress@0.10.4 || 0.10.7
+  - '@kawapress/plugin-file-tree@0.2.0'
 
 trustPolicy: no-downgrade
 autoInstallPeers: false
@@ -73,7 +74,7 @@ catalogs:
     '@kawapress/plugin-shiki': 0.8.7
     '@monaco-editor/loader': 1.7.0
     '@shikijs/langs': 4.6.0
-    kawapress: 0.10.4
+    kawapress: 0.10.7
     monaco-editor: 0.55.1
     sucrase: 3.35.1
 
