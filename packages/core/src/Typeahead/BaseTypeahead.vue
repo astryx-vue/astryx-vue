@@ -8,6 +8,7 @@ import { useButtonTooltip } from '../Button/useButtonTooltip.js'
 import { useBusyAnnouncement } from '../composables/internal/busyAnnouncement.js'
 import { useAnnounce } from '../composables/useAnnounce.js'
 import { useInputStatusIcon } from '../composables/useInputStatusIcon.js'
+import { useInputGroupContext } from '../InputGroup/context.js'
 import { useComponentMessages } from '../locale/context.js'
 import { typeaheadMessages } from '../locale/messages/typeahead.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
@@ -77,6 +78,7 @@ const disabledTooltip = useButtonTooltip(showsDisabledMessage)
 const { statusIcon, statusIconProps } = useInputStatusIcon({
   status: () => props.status !== 'default' && props.statusMessage ? { type: props.status, message: props.statusMessage } : undefined,
   statusVariant: () => props.statusVariant,
+  isInGroup: useInputGroupContext() != null,
 })
 
 function attrString(name: string): string | undefined {

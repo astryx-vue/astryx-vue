@@ -160,7 +160,7 @@ defineExpose({ element, focus, blur })
         <div
           ref="track" v-bind="trackAttrs" class="astryx-slider-control" :class="controlClass" :style="controlStyle"
           :data-orientation="orientation" :data-disabled="isDisabled || undefined" :data-range="isRange || undefined"
-          :role="isRange ? 'group' : undefined" :aria-labelledby="isRange ? [field.labelId, attrs['aria-labelledby']].filter(Boolean).join(' ') : undefined"
+          :role="isRange ? 'group' : undefined" :aria-labelledby="isRange ? [field.labelledBy, attrs['aria-labelledby']].filter(Boolean).join(' ') : undefined"
           @pointerdown="onPointerDown" @pointermove="onPointerMove" @pointerup="onPointerEnd" @pointercancel="onPointerEnd" @lostpointercapture="onPointerEnd"
           @pointerenter="tooltip.onPointerEnter" @pointerleave="tooltip.onPointerLeave" @focusin="tooltip.onTooltipPointerEnter" @focusout="tooltip.onBlur" @keydown.esc="tooltip.hideImmediately"
         >
@@ -178,7 +178,7 @@ defineExpose({ element, focus, blur })
               v-for="(value, index) in values" :id="`${inputId}-${index}`" :key="index" :index="index" :value="value" :percentage="percent(value, min, max)"
               :hit-insets="thumbHitInsets(index, values, min, max, orientation !== 'vertical')"
               :min="control.bounds(index)[0]" :max="control.bounds(index)[1]" :orientation="orientation"
-              :labelled-by="[field.labelId, isRange ? `${inputId}-label-${index}` : undefined, isRange ? undefined : attrs['aria-labelledby']].filter(Boolean).join(' ')"
+              :labelled-by="[field.labelledBy, isRange ? `${inputId}-label-${index}` : undefined, isRange ? undefined : attrs['aria-labelledby']].filter(Boolean).join(' ')"
               :described-by="describedBy(field.describedBy)" :value-text="formatValue ? format(value) : undefined" :is-invalid="status?.type === 'error'"
               :is-disabled="isDisabled" :dragging="dragging === index" :drag-active="dragging !== null"
               :keyboard-focus="control.keyboardFocus.value === index" :extra-attrs="thumbAttrs"

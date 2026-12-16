@@ -30,10 +30,7 @@ export interface MemberRejectionStatus {
  * 组自己带说明的 error 状态始终留着；warning、success、不带说明的 error 在拒绝期间让位。
  * 每次收下和放开都重新按文档顺序排，挪了位置的字段也排得对。
  */
-export function useMemberRejections(
-  status: () => FieldStatusInput | undefined,
-  isLinked: () => boolean,
-): MemberRejectionStatus {
+export function useMemberRejections(status: () => FieldStatusInput | undefined): MemberRejectionStatus {
   const held = shallowRef(NONE)
   const positions = new Map<symbol, Element>()
 
@@ -56,7 +53,7 @@ export function useMemberRejections(
 
   return {
     link: {
-      isLinked: computed(isLinked),
+      isLinked: computed(() => true),
       held,
       shownMemberId: computed(() => shownMember.value?.memberId ?? null),
       statusKey: computed(() => shownStatus.value?.message ? `${shownStatus.value.type}:${shownStatus.value.message}` : null),

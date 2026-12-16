@@ -108,6 +108,7 @@ export const ssrFixtures: Record<string, SsrFixture> = {
   Heading: { props: { level: 2 }, slots: { default: text('Title') } },
   IconButton: { props: { label: 'Close', icon: 'close' } },
   InputClearButton: { props: { label: 'Clear Name' } },
+  InputGroup: { props: { label: 'Price' }, slots: { default: text('Amount') } },
   InternationalizationProvider: { props: { locale: 'en' }, slots: { default: text('Content') } },
   Kbd: { props: { keys: 'mod+k' } },
   LayerProvider: { slots: { default: text('Content') } },

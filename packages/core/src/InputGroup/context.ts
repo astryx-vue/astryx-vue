@@ -1,15 +1,15 @@
 import type { ComputedRef, ShallowRef } from 'vue'
-import { computed, provide } from 'vue'
+import { computed } from 'vue'
 import { defineLayerScopedKey, readLayerScoped } from '../layer/scopedProvide.js'
 
 export interface InputGroupContext {
   size: ComputedRef<'sm' | 'md' | 'lg'>
   disabled: ComputedRef<boolean>
-  /** 组标签的 id。没有标签时为空。 */
+  /** 组标签的 id。组内控件把它排在自己的标签前面，接进 aria-labelledby。没有标签时为空。 */
   labelId: ComputedRef<string | undefined>
-  /** 组的说明和状态文案 id，组内控件可以接进 aria-describedby。 */
+  /** 组的说明和状态文案 id，组内控件排在自己的说明前面，接进 aria-describedby。 */
   describedBy: ComputedRef<string | undefined>
-  /** 组内输入框把自己的拒绝说明交给组的状态区显示。自己提供这个 context 时可以不给，字段照旧自己显示说明。 */
+  /** 组内输入框把自己的拒绝说明交给组的状态区显示。自己提供这个 context 时可以不给，拒绝说明只由字段自己的 alert 念。 */
   memberRejections?: InputGroupMemberRejections
 }
 
@@ -21,7 +21,7 @@ export interface InputGroupMemberRejection {
 
 /** 组内输入框的拒绝说明和组状态区之间的连接。 */
 export interface InputGroupMemberRejections {
-  /** 组有没有状态区（写了 `label`）。没有时字段照旧自己显示说明。 */
+  /** 组有没有状态区。InputGroup 始终有；为 `false` 时组内字段不把拒绝说明交给组。 */
   isLinked: ComputedRef<boolean>
   /** 组收着的拒绝，按字段在文档里的先后排。 */
   held: ShallowRef<readonly InputGroupMemberRejection[]>
@@ -46,14 +46,4 @@ export function useInputGroupContext(): InputGroupContext | null {
 export function useInputGroupDisabled(ownDisabled: () => boolean | undefined): ComputedRef<boolean> {
   const group = useInputGroupContext()
   return computed(() => Boolean(ownDisabled()) || (group?.disabled.value ?? false))
-}
-
-/**
- * 里面的字段不把拒绝说明交给组，照旧自己显示。
- * 给 DateTimeInput 这种自己管状态的组合字段用：它在组里不算组的成员。
- */
-export function provideInputGroupWithoutMemberRejections(): void {
-  const group = useInputGroupContext()
-  if (group?.memberRejections)
-    provide(INPUT_GROUP_KEY, { ...group, memberRejections: undefined })
 }

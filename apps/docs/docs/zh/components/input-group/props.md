@@ -12,7 +12,7 @@ footer: false
     <thead><tr><th>名称</th><th>类型</th><th>默认值</th><th>说明</th></tr></thead>
     <tbody>
       <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>整组的尺寸，会传给组内控件。</td></tr>
-      <tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>整组的无障碍名称。写上之后带上标签、说明、可选或必填，以及状态。</td></tr>
+      <tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>整组的标签，也是读屏给整组和组内输入框命名用的。每个组都要写；不想显示时配合 <code>isLabelHidden</code>。</td></tr>
       <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td><code>false</code></td><td>视觉上隐藏标签，读屏仍能读到。</td></tr>
       <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>标签和控件之间的说明。</td></tr>
       <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否禁用整组。组内的输入框、选择器和按钮附加件都会跟着禁用，嵌套的内层组也一样；组重新启用时，自己设了禁用的控件仍保持禁用。</td></tr>

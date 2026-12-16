@@ -78,7 +78,7 @@ provide(radioContextKey, {
     </template>
     <template #default="field">
       <Tooltip :content="disabledMessage" :is-enabled="disabledMessage != null" focus-trigger="always" placement="above">
-        <div ref="group" class="astryx-radio-group-list" :class="controlClass" :style="controlStyle" role="radiogroup" v-bind="parts.forwardedAttrs()" :aria-labelledby="[field.labelId, attrs['aria-labelledby']].filter(Boolean).join(' ') || undefined" :aria-describedby="groupDescribedBy(field.describedBy)" :aria-disabled="isDisabled || undefined" :aria-invalid="status?.type === 'error' ? true : undefined" :aria-required="ariaRequired">
+        <div ref="group" class="astryx-radio-group-list" :class="controlClass" :style="controlStyle" role="radiogroup" v-bind="parts.forwardedAttrs()" :aria-labelledby="[field.labelledBy, attrs['aria-labelledby']].filter(Boolean).join(' ') || undefined" :aria-describedby="groupDescribedBy(field.describedBy)" :aria-disabled="isDisabled || undefined" :aria-invalid="status?.type === 'error' ? true : undefined" :aria-required="ariaRequired">
           <Radio
             v-for="option in options" :key="option.value"
             :value="option.value" :label="option.label" :description="option.description"

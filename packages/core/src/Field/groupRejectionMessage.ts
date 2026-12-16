@@ -9,8 +9,6 @@ export interface GroupRejectionMessage {
   isAlertSilent: ComputedRef<boolean>
   /** 绑在字段 alert 元素上的模板 ref，组按它排字段的先后。 */
   alertRef: (element: Element | ComponentPublicInstance | null) => void
-  /** 组的说明和状态区 id，接进字段输入框的 `aria-describedby`。不在组里时为空。 */
-  groupDescribedBy: ComputedRef<string | undefined>
 }
 
 function toElement(target: Element | ComponentPublicInstance | null): Element | null {
@@ -32,8 +30,7 @@ interface Heard {
  * `message` 在字段没有自己的说明（比如调用方的 error 说明顶替了它）时传 `null`。
  */
 export function useGroupRejectionMessage(message: () => string | null): GroupRejectionMessage {
-  const inputGroup = hasInjectionContext() ? useInputGroupContext() : null
-  const group = inputGroup?.memberRejections
+  const group = hasInjectionContext() ? useInputGroupContext()?.memberRejections : undefined
   const memberId = Symbol('InputGroupMember')
   const alertElement = shallowRef<Element | null>(null)
 
@@ -68,6 +65,5 @@ export function useGroupRejectionMessage(message: () => string | null): GroupRej
     alertRef: (target) => {
       alertElement.value = toElement(target)
     },
-    groupDescribedBy: computed(() => inputGroup?.describedBy.value),
   }
 }

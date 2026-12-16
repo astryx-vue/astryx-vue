@@ -61,8 +61,6 @@ export interface TypedTime {
   alertMessage: ComputedRef<string>
   /** 绑在 alert 元素上的模板 ref；所在 InputGroup 按它排字段先后。 */
   alertRef: EntryErrorReport['alertRef']
-  /** 所在 InputGroup 的说明和状态区 id。 */
-  groupDescribedBy: EntryErrorReport['groupDescribedBy']
   /** 字段自己的拒绝说明交给了所在 InputGroup 显示。 */
   isHandedToGroup: EntryErrorReport['isHandedToGroup']
   onInput: (text: string) => void
@@ -159,7 +157,7 @@ export function useTypedTime(options: TypedTimeOptions): TypedTime {
     const messages = options.messages()
     return entryError.value.kind === 'unreadable' ? messages.invalidTime : messages.outOfRange
   })
-  const { fieldStatus, alertMessage, alertRef, groupDescribedBy, isHandedToGroup } = useEntryErrorReport<TimeInputEntryError>({
+  const { fieldStatus, alertMessage, alertRef, isHandedToGroup } = useEntryErrorReport<TimeInputEntryError>({
     entryError: () => entryError.value,
     rejectionMessage: () => message.value,
     status: options.status,
@@ -248,7 +246,6 @@ export function useTypedTime(options: TypedTimeOptions): TypedTime {
     isInvalid: computed(() => entryError.value != null),
     alertMessage,
     alertRef,
-    groupDescribedBy,
     isHandedToGroup,
     onInput,
     commit,

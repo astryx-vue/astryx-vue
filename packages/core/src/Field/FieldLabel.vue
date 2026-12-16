@@ -44,7 +44,7 @@ const descriptionClick = useInputContainer({
 
 <template>
   <div class="astryx-field-label-group" :data-hidden="isLabelHidden || undefined" :data-disabled="isDisabled || undefined">
-    <div class="astryx-field-label-row">
+    <div v-if="label" class="astryx-field-label-row">
       <component :is="isGroupLabel ? 'span' : 'label'" :id="labelId" ref="label" class="astryx-field-label" :class="targetClass" :for="isGroupLabel ? undefined : inputId">
         <span v-if="$slots.labelIcon || icon || iconName" class="astryx-field-label-icon" aria-hidden="true">
           <slot name="labelIcon">

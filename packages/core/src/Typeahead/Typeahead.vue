@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends SearchableItem">
 import type { SearchableItem } from '../composables/useAsyncSource.js'
-import type { FieldStatusInput } from '../Field/types.js'
+import type { FieldSlotProps, FieldStatusInput } from '../Field/types.js'
 import type { TypeaheadEmits, TypeaheadProps, TypeaheadSlots } from './types.js'
 import { computed, provide, useAttrs, useId, useTemplateRef } from 'vue'
 import { useResolvedLabelHidden } from '../composables/useResolvedLabelHidden.js'
@@ -70,10 +70,16 @@ const fieldStatus = computed<FieldStatusInput | undefined>(() => {
   return { type: props.status, message: props.statusMessage }
 })
 
-/** 调用方的 aria-labelledby 接在字段自己的标签后面，不取代它。 */
-function labelledBy(fieldLabelId: string): string | undefined {
-  const external = attrs['aria-labelledby']
-  return typeof external === 'string' && external !== '' ? `${fieldLabelId} ${external}` : undefined
+/**
+ * 调用方的 aria-labelledby 接在字段自己的标签后面，不取代它；在 InputGroup 里组标签排在最前。
+ * 两样都没有时不写，由原生 label 命名。
+ */
+function labelledBy(field: FieldSlotProps): string | undefined {
+  const given = attrs['aria-labelledby']
+  const external = typeof given === 'string' && given !== '' ? given : undefined
+  if (external == null && field.labelledBy === field.labelId)
+    return undefined
+  return [field.labelledBy, external].filter(Boolean).join(' ') || undefined
 }
 
 defineExpose({
@@ -104,7 +110,7 @@ defineExpose({
     <template #default="field">
       <BaseTypeahead
         ref="base"
-        v-bind="{ ...parts.forwardedAttrs(), ariaLabelledBy: labelledBy(field.labelId) }"
+        v-bind="{ ...parts.forwardedAttrs(), ariaLabelledBy: labelledBy(field) }"
         :control-class="parts.controlClass()"
         :control-style="parts.controlStyle()"
         :model-value="props.modelValue"

@@ -13,6 +13,7 @@ import FieldIcon from '../Field/FieldIcon.vue'
 import { useGroupRejectionMessage } from '../Field/groupRejectionMessage.js'
 import { useAriaRequired } from '../FormLayout/context.js'
 import Icon from '../Icon/Icon.vue'
+import { useInputGroupContext } from '../InputGroup/context.js'
 import { getLocaleDirection } from '../InternationalizationProvider/direction.js'
 import { useAstryxLocale, useComponentMessages } from '../locale/context.js'
 import { dateInputMessages } from '../locale/messages/date-input.js'
@@ -96,6 +97,8 @@ const callerError = computed(() => {
 const ownMessage = computed(() => callerError.value == null ? refusalMessage.value : null)
 // 组内字段的说明显示在组下方，由组的状态区念；字段这里只标成 error。
 const group = useGroupRejectionMessage(() => ownMessage.value)
+// 在 InputGroup 里状态由组负责，输入框里不画状态图标。
+const inGroup = useInputGroupContext() != null
 const statusValue = computed(() => {
   if (ownMessage.value == null)
     return resolveDateStatus(props.status)
@@ -304,8 +307,8 @@ watch(nativeValue, (value) => {
               :readonly="locked || undefined"
               :name="name"
               :aria-label="label ? undefined : messages.dateInput.dialogLabel"
-              :aria-labelledby="label ? field.labelId : undefined"
-              :aria-describedby="[describedBy, field.describedBy, group.groupDescribedBy.value, showsDisabledMessage ? disabledMessageId : undefined].filter(Boolean).join(' ') || undefined"
+              :aria-labelledby="field.labelledBy"
+              :aria-describedby="[describedBy, field.describedBy, showsDisabledMessage ? disabledMessageId : undefined].filter(Boolean).join(' ') || undefined"
               :aria-disabled="locked || undefined"
               :aria-invalid="statusType === 'error' ? 'true' : undefined"
               :aria-required="ariaRequired"
@@ -331,7 +334,7 @@ watch(nativeValue, (value) => {
             <Icon icon="close" size="sm" />
           </button>
           <Spinner v-if="busy" size="sm" aria-hidden="true" />
-          <FieldIcon v-else-if="statusType && statusVariant !== 'tooltip'" :type="statusType" />
+          <FieldIcon v-else-if="!inGroup && statusType && statusVariant !== 'tooltip'" :type="statusType" />
         </div>
         <div :ref="group.alertRef" class="astryx-date-input-alert" role="alert">
           {{ alertMessage }}

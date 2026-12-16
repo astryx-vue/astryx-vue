@@ -118,6 +118,17 @@
     padding-top: calc(var(--astryx-border-width, 1px) + var(--astryx-spacing-1, 4px));
   }
 
+  /* InputGroup 里的字段没有外壳：占满组里这一格，控件撑满组的行高。 */
+  .astryx-field[data-in-group='true'] {
+    flex: 1 1 auto;
+    align-self: stretch;
+    gap: 0;
+  }
+
+  .astryx-field[data-in-group='true'] > .astryx-field-control {
+    flex: 1 1 auto;
+  }
+
   .astryx-field-control {
     position: relative;
     display: flex;
