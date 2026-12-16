@@ -67,7 +67,7 @@ const generalEl = computed(() => (generalTab.value?.$el as HTMLElement | undefin
 
 ### 整个标签宽度的下划线
 
-选中标签的下划线停在标签的左右内边距处，和文字一样宽。主题在 `tab` 或 `tab-menu` 上写 `paddingInline`（一个或两个值）、`paddingInlineStart` 或 `paddingInlineEnd` 时，下划线跟着文字一起变；`padding` 简写只挪文字。想要别的缩进，就在 `tab-indicator` 部位上写 `insetInline`。编辑器风格的标签条可以这样在嵌套的 `Theme` 里把下划线从标签的一边拉到另一边。只有这一条标签条会变，其他 `TabList` 仍用应用主题的下划线。每个标签和 TabMenu 触发器都带一个 `tab-indicator`，只有选中的那个带 `selected` 状态，选中项换了位置时下划线交叉淡化；主题给这个部位上色时，要写在 `selected` 状态里。
+选中标签的下划线停在标签的左右内边距处，和文字一样宽。主题在 `tab` 或 `tab-menu` 上写 `paddingInline`（一个或两个值）、`paddingInlineStart`、`paddingInlineEnd`，或左右两边相同的 `padding` 简写时，下划线跟着文字一起变；`paddingLeft`、`paddingRight` 和左右不同的 `padding` 简写只挪文字，还会清掉同一块里前面写的内缩。想要别的缩进，就在 `tab-indicator` 部位上写 `insetInline`。编辑器风格的标签条可以这样在嵌套的 `Theme` 里把下划线从标签的一边拉到另一边。只有这一条标签条会变，其他 `TabList` 仍用应用主题的下划线。每个标签和 TabMenu 触发器都带一个 `tab-indicator`，只有选中的那个带 `selected` 状态，选中项换了位置时下划线交叉淡化；主题给这个部位上色时，要写在 `selected` 状态里。
 
 ```vue
 <script setup lang="ts">

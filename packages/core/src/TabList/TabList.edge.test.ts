@@ -78,8 +78,14 @@ describe('tabList edge geometry', () => {
     const root = rule('.astryx-tab-list')
     for (const name of ['--_tab-host-inset-start', '--_tab-host-inset-end', '--_tab-reach-start', '--_tab-reach-end'])
       expect(root).toContain(`${name}: 0px;`)
-    expect(root).toContain('--_tab-list-inset-start: var(--astryx-spacing-3, 12px);')
-    expect(root).toContain('--_tab-list-inset-end: var(--astryx-spacing-3, 12px);')
+    expect(root).toContain('--_tab-list-inset-start: var(--_tab-inset-default);')
+    expect(root).toContain('--_tab-list-inset-end: var(--_tab-inset-default);')
+  })
+
+  it('the root, a tab and a TabMenu trigger share one default inset, so the edge math and the padding never drift apart', () => {
+    const shared = rule('.astryx-tab,\n  .astryx-tab-list,\n  .astryx-tab-menu')
+    expect(shared).toContain('--_tab-inset-default: var(--astryx-spacing-3, 12px);')
+    expect(css.match(/var\(--astryx-spacing-3\b/g)).toHaveLength(1)
   })
 
   it('outset reaches past the box by the tab inset, capped at the container padding, at each edge on its own', () => {
@@ -133,8 +139,8 @@ describe('tabList edge geometry', () => {
 
   it('a tab pads and draws its selected line by the inset of each side, so a themed padding moves both', () => {
     const tab = rule('.astryx-tab,\n  .astryx-tab-menu')
-    expect(tab).toContain('--_tab-inset-inline-start: var(--astryx-spacing-3, 12px);')
-    expect(tab).toContain('--_tab-inset-inline-end: var(--astryx-spacing-3, 12px);')
+    expect(tab).toContain('--_tab-inset-inline-start: var(--_tab-inset-default);')
+    expect(tab).toContain('--_tab-inset-inline-end: var(--_tab-inset-default);')
     expect(tab).toContain('padding-inline: var(--_tab-inset-inline-start) var(--_tab-inset-inline-end);')
     expect(rule('.astryx-tab__indicator')).toContain('inset-inline: var(--_tab-inset-inline-start) var(--_tab-inset-inline-end);')
   })
