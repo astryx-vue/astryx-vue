@@ -62,9 +62,9 @@ ListInput 跟着你的 `v-model` 走。添加或删除要等你传回来的值�
 
 把 `useAnimatedLayout({ containerRef })` 返回的句柄传给 `animatedLayout`，添加和删除就走和 `List` 一样的布局动效：新记录入场，删掉的记录原地收起，后面的记录和列表之后的内容滑到新位置。不传句柄时列表立即变化。动效不会推迟 `change`、焦点移动和播报。
 
-传 `reorderable`（用 `useReorderable` 或 `createReorderable` 做）后，每条记录有一个拖动排序手柄。挪动只交给它的 `onReorder({ key, to })`，不走 `v-model` 和 `change`，由你更新数组。
+传 `reorderable`（用 `useReorderable` 或 `createReorderable` 做）后，每条记录有一个拖动排序手柄。挪动只交给它的 `onReorder({ key, to })`，不走 `v-model` 和 `change`，由你更新数组。手柄默认放在记录末尾「删除」的后面，记录悬停或含焦点时才出现（触屏上一直显示）；对象的 `handle.placement: 'start'` 把它放到记录开头、第一个字段前面，`handle.revealBehavior: 'always'` 让它一直显示。
 
-ListInput 建在 `Field` 上。`containerClass`、`containerStyle` 作用在包着标签、记录和状态的字段外框上；`controlClass`、`controlStyle` 作用在放记录和「添加」按钮的 `role="group"` 元素上。
+ListInput 建在 `Field` 上。`containerClass`、`containerStyle` 作用在包着标签、记录和状态的字段外框上；`controlClass`、`controlStyle` 作用在放记录和「添加」按钮的 `role="group"` 元素上。这个分组用标签命名、用说明和列表状态描述，`list-input` 主题挂点也落在它上面。
 
 从 `@astryx-vue/lab` 换过来：改从 `@astryx-vue/core` 导入 `ListInput`。已弃用的 `isReorderable` 和随它出现的 `reorder` 类型改动都去掉了，请传 `reorderable`。列的 `width` 改用 Table 的 `proportional()`、`pixel()` 返回的 `ColumnWidth`，不再有 `ListInputColumnWidth`。
 

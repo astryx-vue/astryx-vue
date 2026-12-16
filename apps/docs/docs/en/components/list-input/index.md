@@ -62,9 +62,9 @@ When Add is clicked with a mouse, the new record lands above the button, so List
 
 Pass the handle from `useAnimatedLayout({ containerRef })` as `animatedLayout` to animate adds and removals on the same layout motion as `List`: a new record enters, a removed record collapses in place, and the records and the content after them glide. Without a handle the list changes at once. Motion never delays `change`, focus, or the announcement.
 
-Pass `reorderable` (from `useReorderable` or `createReorderable`) to give each record a reorder handle. A move goes to its `onReorder({ key, to })` alone, not to `v-model` or `change`; you update the array.
+Pass `reorderable` (from `useReorderable` or `createReorderable`) to give each record a reorder handle. A move goes to its `onReorder({ key, to })` alone, not to `v-model` or `change`; you update the array. By default the handle sits at the end of the record after Remove and shows while the record is hovered or contains focus (always on touch screens); the object's `handle.placement: 'start'` puts it at the start of the record, before the first field, and `handle.revealBehavior: 'always'` always shows it.
 
-ListInput is built on `Field`. `containerClass` and `containerStyle` style the field box around the label, the records, and the status; `controlClass` and `controlStyle` style the `role="group"` element that holds the records and Add.
+ListInput is built on `Field`. `containerClass` and `containerStyle` style the field box around the label, the records, and the status; `controlClass` and `controlStyle` style the `role="group"` element that holds the records and Add. That group is named by the label, described by the description and the list status, and carries the `list-input` theming target.
 
 Coming from `@astryx-vue/lab`: import `ListInput` from `@astryx-vue/core`. The deprecated `isReorderable` and its `reorder` change are gone; pass `reorderable`. A column `width` takes the `ColumnWidth` that Table's `proportional()` and `pixel()` return, in place of `ListInputColumnWidth`.
 
