@@ -68,6 +68,7 @@ describe('a theme that reduces motion for everyone', () => {
   it('fades a mega menu panel in and out without its rise', () => {
     for (const end of ['enter-from', 'leave-to'])
       expect(ruleFor('top-nav.css', `:where([data-astryx-reduced-motion]) .astryx-top-nav-mega-${end}`)).toContain('transform: none')
+    expect(ruleFor('top-nav.css', ':where([data-astryx-reduced-motion]) .astryx-top-nav-mega-enter-active')).toContain('transition-property: opacity;')
   })
 
   it('collapses the shared keyframes\' distance, scale and opacity, and their duration', () => {

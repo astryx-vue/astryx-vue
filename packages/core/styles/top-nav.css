@@ -403,6 +403,11 @@
     transform: none;
   }
 
+  :where([data-astryx-reduced-motion]) .astryx-top-nav-mega-enter-active,
+  :where([data-astryx-reduced-motion]) .astryx-top-nav-mega-leave-active {
+    transition-property: opacity;
+  }
+
   /* 系统开了减少动态效果时面板不上浮：触屏上 200ms 淡入淡出，鼠标和触控板上立刻出现、立刻消失。 */
   @media (prefers-reduced-motion: reduce) {
     .astryx-top-nav-mega-enter-from,
