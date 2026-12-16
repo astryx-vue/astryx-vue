@@ -6,7 +6,8 @@
  *
  * 三条约定：
  * - 不好看的值原样返回。非有限数（NaN、±Infinity）和读不出数字的字符串不加工，
- *   免得出现「InfinityB」这类垃圾；任何输入都不抛错。
+ *   免得出现「InfinityB」这类垃圾；值转数字时抛出的异常（如 Symbol）会原样传出；`fullNumber()` 的选项非法会抛错，
+ *   它的格式化函数在值存在却没给语言时也会抛错。
  * - 数字和日期都交给带缓存的 `Intl` 格式化器，所以输出跟随语言，进位也正确。
  * - 日期默认按格里高利历输出。有些语言（如 `fa-IR`、`th-TH`）默认用别的历法，
  *   不指定就会变成波斯历数字或佛历年份。要用别的历法，显式传 `calendar`。
@@ -88,6 +89,53 @@ export function compactNumber(value: unknown, locale: ChartLocale): string | und
   if (!Number.isFinite(n))
     return String(value)
   return getCompactFormat(locale).format(n)
+}
+
+type FullNumberOptions = Pick<Intl.NumberFormatOptions, 'minimumFractionDigits' | 'maximumFractionDigits'>
+
+/**
+ * 生成完整数字格式化函数：不用缩写，按语言习惯分组写出整个数字，
+ * `1234567` → 「1,234,567」，`1234.5` → 「1,234.5」（en-US）。
+ *
+ * 小数按 `Intl.NumberFormat` 的规则舍入，默认最多保留三位（`1234.5678` → 「1,234.568」），
+ * 用 `minimumFractionDigits`、`maximumFractionDigits` 调整。`Intl` 不接受的选项在调用
+ * `fullNumber()` 时就抛 `RangeError`，而不是等到格式化某个值时。
+ * 返回的函数需要语言（图表会传进来）；值存在却没给语言时抛 `TypeError`。
+ * `null` 或 `undefined` 返回 `undefined`；其余值先用 `Number()` 转换，
+ * 转换结果不是有限数的原样转成文字。
+ *
+ * @example
+ * ```
+ * line('visits', { formatValue: fullNumber() })  // 1,234,567
+ * bar('revenue', { formatValue: fullNumber({ minimumFractionDigits: 2 }) })  // 1,234.50
+ * ```
+ */
+export function fullNumber(options: FullNumberOptions = {}): {
+  (value: PresentValue, locale: ChartLocale): string
+  (value: null | undefined, locale: ChartLocale): undefined
+  (value: unknown, locale: ChartLocale): string | undefined
+} {
+  const { minimumFractionDigits, maximumFractionDigits } = options
+  const getFormat = byLocale(
+    locale => new Intl.NumberFormat(locale, { minimumFractionDigits, maximumFractionDigits }),
+  )
+  // 小数位校验与语言无关，先建一个格式化器，让错误选项在工厂调用时就暴露。
+  getFormat('en')
+  function format(value: PresentValue, locale: ChartLocale): string
+  function format(value: null | undefined, locale: ChartLocale): undefined
+  function format(value: unknown, locale: ChartLocale): string | undefined
+  function format(value: unknown, locale: ChartLocale): string | undefined {
+    if (value == null)
+      return undefined
+    // `Intl` 遇到 `undefined` 会改用宿主语言，所以没给语言时直接报错。
+    if (locale === undefined)
+      throw new TypeError('A fullNumber() format needs a locale.')
+    const n = Number(value)
+    if (!Number.isFinite(n))
+      return String(value)
+    return getFormat(locale).format(n)
+  }
+  return format
 }
 
 /**
