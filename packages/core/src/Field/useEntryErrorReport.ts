@@ -1,6 +1,8 @@
 import type { ComputedRef } from 'vue'
+import type { GroupRejectionMessage } from './groupRejectionMessage.js'
 import type { FieldStatusInput } from './types.js'
 import { computed, onScopeDispose, shallowRef, watch } from 'vue'
+import { useGroupRejectionMessage } from './groupRejectionMessage.js'
 
 /** 字段对打进来的文字的拒绝，向调用方汇报时的形状。 */
 export interface EntryError {
@@ -41,10 +43,22 @@ export interface EntryErrorReportOptions<E extends EntryError> {
 }
 
 export interface EntryErrorReport {
-  /** 字段要显示的状态：亮着的拒绝，或者调用方的状态。 */
+  /**
+   * 字段要显示的状态：亮着的拒绝，或者调用方的状态。
+   * 字段的说明交给所在 InputGroup 显示时，这里只剩不带说明的 error。
+   */
   fieldStatus: ComputedRef<FieldStatusInput | undefined>
-  /** 调用方的 error 说明替字段措辞、但说明没变时，由字段自己的 alert 念一次。 */
+  /**
+   * 字段 alert 要念的话：调用方的 error 说明替字段措辞、但说明没变时念一次；
+   * 组内字段的说明还没有状态区念过时，也由它念。
+   */
   alertMessage: ComputedRef<string>
+  /** 绑在字段 alert 元素上的模板 ref。 */
+  alertRef: GroupRejectionMessage['alertRef']
+  /** 所在 InputGroup 的说明和状态区 id，接进输入框的 `aria-describedby`。 */
+  groupDescribedBy: GroupRejectionMessage['groupDescribedBy']
+  /** 字段自己的拒绝说明交给了所在 InputGroup 显示。 */
+  isHandedToGroup: GroupRejectionMessage['isHanded']
 }
 
 /**
@@ -59,11 +73,16 @@ export function useEntryErrorReport<E extends EntryError>(options: EntryErrorRep
     return wins && status?.type === 'error' && status.message ? status.message : null
   })
 
+  /** 字段自己措辞、没被调用方的 error 说明顶替的拒绝说明。 */
+  const ownMessage = computed(() => callerError.value == null ? options.rejectionMessage() : null)
+  // 组内字段的说明显示在组下方，由组的状态区念；字段这里只标成 error。
+  const group = useGroupRejectionMessage(() => ownMessage.value)
+
   const fieldStatus = computed<FieldStatusInput | undefined>(() => {
-    const message = options.rejectionMessage()
-    return message != null && callerError.value == null
-      ? { type: 'error', message }
-      : options.status()
+    const message = ownMessage.value
+    if (message == null)
+      return options.status()
+    return group.isHanded.value ? { type: 'error' } : { type: 'error', message }
   })
 
   // 拒绝开始时调用方的 error 说明没变，状态就不会变，也就没人念；字段的 alert 念一次。
@@ -76,8 +95,11 @@ export function useEntryErrorReport<E extends EntryError>(options: EntryErrorRep
     if (repeat.value !== null && repeat.value !== next)
       repeat.value = null
   })
-  const alertMessage = computed(() =>
-    options.rejectionMessage() != null && repeat.value != null && repeat.value === callerError.value ? repeat.value : '')
+  const alertMessage = computed(() => {
+    if (group.isHanded.value)
+      return group.isAlertSilent.value ? '' : ownMessage.value ?? ''
+    return options.rejectionMessage() != null && repeat.value != null && repeat.value === callerError.value ? repeat.value : ''
+  })
 
   let lastReport: E | null = null
   watch(options.entryError, (next) => {
@@ -91,5 +113,5 @@ export function useEntryErrorReport<E extends EntryError>(options: EntryErrorRep
       options.report(null)
   })
 
-  return { fieldStatus, alertMessage }
+  return { fieldStatus, alertMessage, alertRef: group.alertRef, groupDescribedBy: group.groupDescribedBy, isHandedToGroup: group.isHanded }
 }

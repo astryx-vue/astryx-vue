@@ -20,7 +20,11 @@ export interface InputGroupProps {
   isRequired?: boolean
   /** 尺寸，传给组内控件。 */
   size?: InputGroupSize
-  /** 整组边框和控件下方的状态。 */
+  /**
+   * 校验状态，说明显示在整组下方。组内 DateInput、TimeInput、NumberInput 拒绝打进来的内容时，
+   * 这条拒绝的说明作为 error 状态显示在这里；好几个字段被拒时显示排在最前面那个的。
+   * 带说明的 error 状态留在原处；字段自己带说明的 error 状态顶替了拒绝说明时，这里不显示。
+   */
   status?: FieldStatusInput
   /** 标签末尾的提示。 */
   labelTooltip?: string

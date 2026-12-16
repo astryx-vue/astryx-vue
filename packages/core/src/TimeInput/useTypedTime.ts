@@ -1,6 +1,7 @@
 import type { ComputedRef } from 'vue'
 import type { HourFormat } from '../composables/useTimeValue.js'
 import type { FieldStatusInput } from '../Field/types.js'
+import type { EntryErrorReport } from '../Field/useEntryErrorReport.js'
 import type { EntryErrorBehavior } from '../FormLayout/context.js'
 import type { TimeInputMessages } from '../locale/messages/time-input.js'
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
@@ -58,6 +59,12 @@ export interface TypedTime {
   isInvalid: ComputedRef<boolean>
   /** 调用方的 error 说明替字段措辞、但说明没变时，由字段自己的 alert 念一次。 */
   alertMessage: ComputedRef<string>
+  /** 绑在 alert 元素上的模板 ref；所在 InputGroup 按它排字段先后。 */
+  alertRef: EntryErrorReport['alertRef']
+  /** 所在 InputGroup 的说明和状态区 id。 */
+  groupDescribedBy: EntryErrorReport['groupDescribedBy']
+  /** 字段自己的拒绝说明交给了所在 InputGroup 显示。 */
+  isHandedToGroup: EntryErrorReport['isHandedToGroup']
   onInput: (text: string) => void
   /** Enter 或失焦：提交打进来的文字。 */
   commit: () => void
@@ -152,7 +159,7 @@ export function useTypedTime(options: TypedTimeOptions): TypedTime {
     const messages = options.messages()
     return entryError.value.kind === 'unreadable' ? messages.invalidTime : messages.outOfRange
   })
-  const { fieldStatus, alertMessage } = useEntryErrorReport<TimeInputEntryError>({
+  const { fieldStatus, alertMessage, alertRef, groupDescribedBy, isHandedToGroup } = useEntryErrorReport<TimeInputEntryError>({
     entryError: () => entryError.value,
     rejectionMessage: () => message.value,
     status: options.status,
@@ -240,6 +247,9 @@ export function useTypedTime(options: TypedTimeOptions): TypedTime {
     message,
     isInvalid: computed(() => entryError.value != null),
     alertMessage,
+    alertRef,
+    groupDescribedBy,
+    isHandedToGroup,
     onInput,
     commit,
     onFocus: () => {

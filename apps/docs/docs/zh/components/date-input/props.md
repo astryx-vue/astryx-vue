@@ -38,7 +38,7 @@ footer: false
       <tr><td><code>hasClear</code></td><td><code>boolean</code></td><td><code>false</code></td><td>有值时显示清除按钮，清空后焦点回到输入框。旧名 <code>clearable</code> 同样可用。</td></tr>
       <tr><td><code>clearLabel</code></td><td><code>string</code></td><td><code>Clear</code> / <code>清除</code></td><td>清除按钮的无障碍名称。设置了 <code>label</code> 时会带上它。未设置语言时为英文，提供 <code>zh-CN</code> 后为中文。</td></tr>
       <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>尺寸。</td></tr>
-      <tr><td><code>status</code></td><td><code>'default' | 'error' | 'warning' | 'success' | { type, message? }</code></td><td>—</td><td>校验状态。对象带 <code>message</code> 时，说明会显示在字段下方。</td></tr>
+      <tr><td><code>status</code></td><td><code>'default' | 'error' | 'warning' | 'success' | { type, message? }</code></td><td>—</td><td>校验状态。对象带 <code>message</code> 时，说明会显示在字段下方。字段拒绝打进来的文字时，用自己的错误说明顶替这个状态；监听了 <code>entryErrorChange</code> 时，带说明的 <code>error</code> 状态替字段措辞。在 InputGroup 里，字段自己的错误说明显示在组下方，作为组的状态；组带着有说明的 <code>error</code> 状态，或者组里排在前面的字段已经在那里显示拒绝时除外。</td></tr>
       <tr><td><code>entryErrorBehavior</code></td><td><code>'complete' | 'blur-or-enter'</code></td><td><code>'complete'</code></td><td>被拒的输入什么时候亮出来。<code>complete</code>：打成一个完整、但超出范围或不存在的日子时立刻亮，读不成日期的文字等 Enter 或失焦；<code>blur-or-enter</code>：打字时什么都不亮。不传时用最近 FormLayout 的 <code>defaultEntryErrorBehavior</code>。</td></tr>
       <tr><td><code>statusVariant</code></td><td><code>'attached' | 'detached' | 'tooltip'</code></td><td><code>'attached'</code></td><td>状态说明的位置。</td></tr>
       <tr><td><code>containerClass</code></td><td><code>string | object | array</code></td><td>—</td><td>加到字段外壳的 class。在 InputGroup 和横向标签的 FormLayout 里没有外壳，此时不生效，开发环境会警告。</td></tr>

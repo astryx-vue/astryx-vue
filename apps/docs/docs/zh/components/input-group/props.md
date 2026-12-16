@@ -18,7 +18,7 @@ footer: false
       <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否禁用整组。组内的输入框、选择器和按钮附加件都会跟着禁用，嵌套的内层组也一样；组重新启用时，自己设了禁用的控件仍保持禁用。</td></tr>
       <tr><td><code>isOptional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>在标签旁标成可选。</td></tr>
       <tr><td><code>isRequired</code></td><td><code>boolean</code></td><td><code>false</code></td><td>在标签旁标成必填。</td></tr>
-      <tr><td><code>status</code></td><td><code>FieldStatusInput</code></td><td>—</td><td>校验状态。说明显示在整组下面，整组边框不变色；主题可以按 <code>data-status</code> 给这一行上样式。</td></tr>
+      <tr><td><code>status</code></td><td><code>FieldStatusInput</code></td><td>—</td><td>校验状态。说明显示在整组下面，整组边框不变色；主题可以按 <code>data-status</code> 给这一行上样式。组内的 DateInput、TimeInput、NumberInput 拒绝了打进来的内容时，这条拒绝的说明作为 <code>error</code> 状态显示在这里；好几个字段都被拒时，显示排在最前面那个的。带说明的 <code>error</code> 状态会留在原处，不被拒绝顶掉；字段自己带说明的 <code>error</code> 状态顶替了拒绝说明时，这里不显示。</td></tr>
       <tr><td><code>labelTooltip</code></td><td><code>string</code></td><td>—</td><td>标签末尾的提示。</td></tr>
     </tbody>
   </table>

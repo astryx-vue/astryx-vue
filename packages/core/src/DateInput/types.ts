@@ -102,6 +102,8 @@ export interface DateInputProps extends FieldPartStylingProps {
   /**
    * 校验状态。传 `{ type, message }` 时在字段下方显示说明。
    * 仍接受 `'error' | 'warning' | 'success'` 字符串，那种写法只有边框、没有说明。
+   * 在 InputGroup 里，字段自己的错误说明显示在组下方，作为组的状态；
+   * 组带着有说明的 error 状态，或者组里排在前面的字段已经在那里显示拒绝时除外。
    */
   status?: DateInputStatus
   /** 状态说明的位置。`attached` 紧贴字段。 */

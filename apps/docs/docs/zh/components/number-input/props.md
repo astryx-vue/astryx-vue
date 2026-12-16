@@ -35,7 +35,7 @@ footer: false
       <tr><td><code>startIcon</code></td><td><code>Component</code></td><td>—</td><td>输入框起始位置的图标。也可以用 <code>icon</code> 插槽。</td></tr>
       <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>尺寸。</td></tr>
       <tr><td><code>width</code></td><td><code>number | string</code></td><td>—</td><td>整个字段的宽度，标签和状态说明一起对齐。数字按像素算，字符串原样使用，例如 <code>'100%'</code>。</td></tr>
-      <tr><td><code>status</code></td><td><code>'default' | 'error' | 'warning' | 'success' | { type, message? }</code></td><td>—</td><td>校验状态。对象带 <code>message</code> 时，说明显示在字段下方。回车或失焦留下提交不了的文字时，字段用自己的错误说明顶替 <code>status</code>；带说明的 <code>error</code> 状态会顶替字段的说明，<code>warning</code>、<code>success</code>，或没有说明的 <code>error</code> 不会。</td></tr>
+      <tr><td><code>status</code></td><td><code>'default' | 'error' | 'warning' | 'success' | { type, message? }</code></td><td>—</td><td>校验状态。对象带 <code>message</code> 时，说明显示在字段下方。回车或失焦留下提交不了的文字时，字段用自己的错误说明顶替 <code>status</code>；带说明的 <code>error</code> 状态会顶替字段的说明，<code>warning</code>、<code>success</code>，或没有说明的 <code>error</code> 不会。在 InputGroup 里，字段自己的错误说明显示在组下方，作为组的状态；组带着有说明的 <code>error</code> 状态，或者组里排在前面的字段已经在那里显示拒绝时除外。</td></tr>
       <tr><td><code>statusVariant</code></td><td><code>'attached' | 'detached' | 'tooltip'</code></td><td><code>'attached'</code></td><td>状态说明的呈现方式。<code>'tooltip'</code> 不显示说明框，改为从状态图标里点开。</td></tr>
       <tr><td><code>entryErrorBehavior</code></td><td><code>'complete' | 'blur-or-enter'</code></td><td>—</td><td>让一个表单把同一个值传给里面所有的日期、时间和数字字段。一个数只有回车或失焦才算打完，所以两个值对数字框的时机相同：打字时什么都不亮，回车或失焦时才亮出被拒的输入。它不会写到 input 上，数字框也不读 FormLayout 的默认值。</td></tr>
       <tr><td><code>htmlName</code></td><td><code>string</code></td><td>—</td><td>表单字段名。</td></tr>

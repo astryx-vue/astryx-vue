@@ -75,7 +75,11 @@ export interface NumberInputProps extends FieldPartStylingProps {
   htmlName?: string
   /** 表单提交用的字段名。等同于 htmlName。 */
   name?: string
-  /** 校验状态。对象形式会在字段下方显示说明。 */
+  /**
+   * 校验状态。对象形式会在字段下方显示说明。
+   * 在 InputGroup 里，字段自己的错误说明显示在组下方，作为组的状态；
+   * 组带着有说明的 error 状态，或者组里排在前面的字段已经在那里显示拒绝时除外。
+   */
   status?: NumberInputStatus
   /** 状态说明的呈现方式 */
   statusVariant?: FieldStatusPlacement
