@@ -1,5 +1,13 @@
 # @astryx-vue/core
 
+## 0.56.3
+
+### Patch Changes
+
+- [#782](https://github.com/astryx-vue/astryx-vue/pull/782) [`4c291d1`](https://github.com/astryx-vue/astryx-vue/commit/4c291d11af5d8a64d63a614f2f5d126b37e793c4) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - TopNavMegaMenu 的面板打开时改为从上方 4px 处落下并淡入，关闭时原路退回并淡出，和上游一致；系统开了减少动态效果时不上浮（触屏上 200ms 淡入淡出，鼠标上立刻出现、立刻消失），主题设了 `motion.reducedMotion: 'always'` 时也不上浮。
+
+- [#781](https://github.com/astryx-vue/astryx-vue/pull/781) [`c22b7d1`](https://github.com/astryx-vue/astryx-vue/commit/c22b7d19a0b436ae44c73db5b786a62628ee879a) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Selector、MultiSelector、ComplexSelector 的 ghost 和 secondary 触发器有了按压反馈：按下时画按压色、缩到 0.98，松手回弹；手指按压走和 Button 一样的触屏按压模型。列表开着、禁用或只读时不缩放，主题设了 `motion.reducedMotion: 'always'` 时也不缩放。
+
 ## 0.56.2
 
 ### Patch Changes
