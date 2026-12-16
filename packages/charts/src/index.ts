@@ -8,7 +8,7 @@ export type { RGBA } from './color.js'
 export * from './components.js'
 
 // 刻度与数值格式化
-export { compactNumber, currency, formatList, monthYear, percent, shortDate } from './formatters.js'
+export { compactNumber, currency, formatList, fullNumber, monthYear, percent, shortDate } from './formatters.js'
 export type { ChartLocale } from './formatters.js'
 
 // 配色：从「取变量值」的函数算出类别、顺序、发散三套颜色。
