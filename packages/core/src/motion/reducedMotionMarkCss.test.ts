@@ -65,9 +65,9 @@ describe('a theme that reduces motion for everyone', () => {
       expect(readFileSync(resolve(styles, file), 'utf8'), file).not.toMatch(/scale\(/)
   })
 
-  it('opens a mega menu panel without its entrance motion, and fades it in under a coarse pointer', () => {
-    expect(ruleFor('nav-menu.css', ':where([data-astryx-reduced-motion]) .astryx-nav-disclosure__panel')).toContain('animation-duration: 0.01ms')
-    expect(ruleFor('top-nav.css', ':where([data-astryx-reduced-motion]) .astryx-nav-disclosure__panel.astryx-top-nav-mega__panel')).toContain('animation: astryx-top-nav-mega-fade-in')
+  it('fades a mega menu panel in and out without its rise', () => {
+    for (const end of ['enter-from', 'leave-to'])
+      expect(ruleFor('top-nav.css', `:where([data-astryx-reduced-motion]) .astryx-top-nav-mega-${end}`)).toContain('transform: none')
   })
 
   it('collapses the shared keyframes\' distance, scale and opacity, and their duration', () => {

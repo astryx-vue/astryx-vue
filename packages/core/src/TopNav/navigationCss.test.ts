@@ -62,10 +62,6 @@ describe('top-nav 整条栏的布局', () => {
     expect(css).toContain('grid-template-columns: minmax(min-content, 1fr)')
   })
 
-  it('减少动态效果时精选面板在触屏上淡入，鼠标上立刻出现', () => {
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) and \(pointer: coarse\)\s*\{\s*\.astryx-nav-disclosure__panel\.astryx-top-nav-mega__panel\s*\{\s*animation: astryx-top-nav-mega-fade-in/)
-  })
-
   it('箭头在从右到左的文字里镜像', () => {
     expect(rule(css, '[dir=\'rtl\'] .astryx-top-nav-mega-card__link-arrow')).toContain('scaleX(-1)')
   })
