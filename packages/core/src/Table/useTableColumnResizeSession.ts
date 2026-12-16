@@ -1,5 +1,7 @@
+import type { HeldCell } from './columnResizeHold.js'
 import type { ColumnResizeSnapshot } from './plugins/columnResize.js'
 import type { TableColumn, TableColumnResizeContribution, TablePlugin } from './types.js'
+import { holdCell, holdCellWidth, releaseCell, restoreCell } from './columnResizeHold.js'
 import { columnHeaderText } from './headerText.js'
 import { columnResizeDirectionSign, columnResizeStep, resizeColumnWidths } from './plugins/columnResize.js'
 
@@ -83,22 +85,20 @@ export function useTableColumnResizeSession(options: {
     })
   }
 
-  function resetResizeStyles(state: ResizeState): void {
-    for (const element of state.elements.values()) {
-      element.style.width = ''
-      element.style.minWidth = ''
-      element.style.maxWidth = ''
-    }
+  /** 指针拖动的预览：每个格子按 `held` 的同一顺序固定宽度。 */
+  function holdResize(widths: number[], held: readonly HeldCell[]): void {
+    held.forEach((cell, index) => {
+      const width = widths[index]
+      if (width != null)
+        holdCellWidth(cell, `${width}px`)
+    })
   }
 
-  /** 算一次拖动结果：先把预览写到表头，再把变了的列交给插件。 */
-  function commitResize(state: ResizeState, delta: number): void {
-    const widths = resizeColumnWidths(state, delta)
-    applyResize(widths, state)
+  /** 把变了的列交给插件。最后一列的宽度是算出来的（表格剩余空间），不归用户管。 */
+  function reportResize(state: ResizeState, widths: number[]): void {
     const last = state.snapshots.length - 1
     const updates: Record<string, number> = {}
     state.snapshots.forEach((snapshot, index) => {
-      // 最后一列的宽度是算出来的（表格剩余空间），不归用户管。
       const width = widths[index]
       if (index !== last && width != null)
         updates[snapshot.key] = width
@@ -107,6 +107,13 @@ export function useTableColumnResizeSession(options: {
       return
     for (const plugin of options.plugins())
       plugin.onColumnResizeEnd?.(updates)
+  }
+
+  /** 键盘步进：直接把结果写到表头，再交给插件。 */
+  function commitResize(state: ResizeState, delta: number): void {
+    const widths = resizeColumnWidths(state, delta)
+    applyResize(widths, state)
+    reportResize(state, widths)
   }
 
   /** 按列头的可见文字命名，函数式列头也读它渲染出的文字；读不到文字才用列 key。 */
@@ -131,12 +138,16 @@ export function useTableColumnResizeSession(options: {
       table.style.userSelect = 'none'
     target.setAttribute('data-resizing', 'true')
     target.setPointerCapture(pointerId)
+    const held = state.snapshots.flatMap((snapshot) => {
+      const element = state.elements.get(snapshot.key)
+      return element == null ? [] : [holdCell(element)]
+    })
 
     const listeners = new AbortController()
     const move = (moveEvent: PointerEvent): void => {
       if (moveEvent.pointerId !== pointerId)
         return
-      applyResize(resizeColumnWidths(state, (moveEvent.clientX - startX) * state.direction), state)
+      holdResize(resizeColumnWidths(state, (moveEvent.clientX - startX) * state.direction), held)
     }
     const finish = (): void => {
       listeners.abort()
@@ -150,13 +161,19 @@ export function useTableColumnResizeSession(options: {
       if (upEvent.pointerId !== pointerId)
         return
       finish()
-      commitResize(state, (upEvent.clientX - startX) * state.direction)
+      const widths = resizeColumnWidths(state, (upEvent.clientX - startX) * state.direction)
+      holdResize(widths, held)
+      for (const cell of held)
+        releaseCell(cell)
+      reportResize(state, widths)
     }
     const cancel = (cancelEvent: PointerEvent): void => {
       if (cancelEvent.pointerId !== pointerId)
         return
       finish()
-      resetResizeStyles(state)
+      // 清空尺寸会连带丢掉 Table 写进的声明宽度和最小宽度，所以每个格子还回拖动前的尺寸。
+      for (const cell of held)
+        restoreCell(cell)
     }
     const listenerOptions = { signal: listeners.signal }
     target.addEventListener('pointermove', move, listenerOptions)
