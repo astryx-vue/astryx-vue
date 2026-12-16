@@ -67,7 +67,7 @@ const value = ref('overview')
   title="和内容对齐"
 />
 
-`edge` 读取最近一个公布内边距的容器：Card、Section、Dialog、BottomSheet、Drawer、Layout 区域，或带内边距的 ScrollableArea。不在这样的容器里，或者是 `layout="fill"`、在工具栏和横幅里时，几个 outset 值和 `padded` 一样摆放。容器的内边距比标签自己的内缩还小时，文字只挪到内边距那么远。`isFullBleed` 和 `edgeCompensation="inline"` 仍然可用，是 `edge="bleed"` 的弃用写法；新代码请写 `edge`，两者同时写时以 `edge` 为准。
+`edge` 读取最近一个公布内边距的容器：Card、Section、Dialog、BottomSheet、Drawer、Layout 区域，或带内边距的 ScrollableArea。不在这样的容器里，或者是 `layout="fill"`、在工具栏和横幅里时，几个 outset 值和 `padded` 一样摆放。容器的内边距比标签自己的内缩还小时，文字只挪到内边距那么远。主题在 `tab` 的基础块上写 `paddingInline`、`paddingInlineStart`、`paddingInlineEnd` 或左右相同的 `padding` 简写时，边上的标签按这个内边距挪，只写在 `@dark` 或 `@light` 块里也一样；`paddingLeft`、`paddingRight` 和左右不同的简写不算。状态、尺寸或 TabMenu 上更宽的内边距只挪到基础块内边距那么远，文字离内容线差多少就留多少。`isFullBleed` 和 `edgeCompensation="inline"` 仍然可用，是 `edge="bleed"` 的弃用写法；新代码请写 `edge`，两者同时写时以 `edge` 为准。
 
 <DemoExample
   :demo="tabListActions"

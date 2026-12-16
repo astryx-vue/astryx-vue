@@ -1,5 +1,11 @@
 # @astryx-vue/core
 
+## 0.56.1
+
+### Patch Changes
+
+- [#774](https://github.com/astryx-vue/astryx-vue/pull/774) [`d940689`](https://github.com/astryx-vue/astryx-vue/commit/d94068988051052139bf02476c27a81d4c366731) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Table 拖拽调整列宽时取消（比如指针被系统打断），每列会回到拖拽前的宽度，声明的宽度、最小宽度和之前调过的宽度都还在；拖拽期间由应用写入的列宽保持不变。
+
 ## 0.56.0
 
 ### Minor Changes

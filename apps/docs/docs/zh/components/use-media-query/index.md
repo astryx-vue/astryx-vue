@@ -14,6 +14,8 @@ import { useMediaQueryAdaptive } from '../../../../components/demos/use-media-qu
 
 SSR 安全的媒体查询 hook，订阅 `window.matchMedia` 的变化，返回这条媒体查询当前是否匹配。只要 `matchMedia` 存在，第一次的值在 setup 阶段就读出来了，所以布局判断不用等到挂载；服务端上这个 ref 从 `false` 开始。组件存活期间会跟着变化走，卸载时摘掉监听。
 
+在 `motion.reducedMotion` 设为 `'always'` 的 `Theme` 里，“减少动态效果”设置按打开算：`(prefers-reduced-motion: reduce)`（或不带值的写法）匹配，服务端上也一样；`(prefers-reduced-motion: no-preference)` 不匹配。同一条查询里的其他特性照常决定结果。
+
 查询字符串是一段普通字符串，每次调用只读一次。要跟着一个会变的查询走，就在那个值所在的地方重新调用一次 hook。
 
 ```ts

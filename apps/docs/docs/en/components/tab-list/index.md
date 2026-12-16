@@ -67,7 +67,7 @@ const value = ref('overview')
   title="Line up with the content"
 />
 
-`edge` reads the padding of the nearest container that publishes it: a Card, Section, Dialog, BottomSheet, or Drawer, a Layout region, or a padded ScrollableArea. Outside one, and with `layout="fill"`, in a toolbar or in a banner, the outset values place the tabs as `padded` does. When the container's padding is smaller than a tab's own inset, the label moves only as far as that padding. `isFullBleed` and `edgeCompensation="inline"` still work as deprecated names of `edge="bleed"`; set `edge` in new code, and `edge` wins when both are written.
+`edge` reads the padding of the nearest container that publishes it: a Card, Section, Dialog, BottomSheet, or Drawer, a Layout region, or a padded ScrollableArea. Outside one, and with `layout="fill"`, in a toolbar or in a banner, the outset values place the tabs as `padded` does. When the container's padding is smaller than a tab's own inset, the label moves only as far as that padding. A theme's `paddingInline`, `paddingInlineStart`, `paddingInlineEnd`, or `padding` shorthand whose left and right match on the base `tab` target sets how far the edge tabs move, also when it is set only in a `@dark` or `@light` block; a `paddingLeft`, a `paddingRight` or a shorthand whose left and right differ does not. A selected-state, size or TabMenu padding wider than the base one moves its tab only as far as the base padding, so that label stays the difference inside the line. `isFullBleed` and `edgeCompensation="inline"` still work as deprecated names of `edge="bleed"`; set `edge` in new code, and `edge` wins when both are written.
 
 <DemoExample
   :demo="tabListActions"

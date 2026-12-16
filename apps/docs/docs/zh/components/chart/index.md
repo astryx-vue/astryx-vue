@@ -469,6 +469,7 @@ const series = [
 图表库内置了一组常用的格式化函数，它们都是 `ChartValueFormat`：入参是值、语言和历法，返回文字，或返回 `null`、`undefined` 让图表用默认文字（可以直接赋给 `ChartValueFormat` 类型，不必再包一层）。所有格式化函数都遵循安全原则：如果遇到 `NaN`、`Infinity` 或无法解析的值，会原样返回原字符串，绝对不会在界面上打印出异常信息，也不会报错崩溃；值是 `null` 或 `undefined` 时返回 `undefined`，而不是「0」「0%」「$0」或「null」。
 
 - `compactNumber(value, locale)`：将大数字缩写。例如 `1200` 转为「1.2K」，`1500000` 转为「1.5M」，`1e12` 转为「1T」。
+- `fullNumber(options?)`：创建完整数字格式化器，不用缩写，按语言习惯分组写出整个数字，例如「1,234,567」「1,234.5」。小数默认最多保留三位，可用 `minimumFractionDigits`、`maximumFractionDigits` 调整；`Intl` 不接受的选项会在调用 `fullNumber()` 时抛出 `RangeError`。
 - `currency(symbol?, locale?)`：创建货币格式化器。例如 `currency('¥')` 可以直接传给 `ChartAxis` 的 `formatTick` 属性，数值大于一千时会自动应用缩写（如「¥1.5K」）。返回的函数还接受调用时给的语言，工厂里指定的语言优先。
 - `percent(value, locale)`：将小数比例转换为百分比。例如 `0.45` 转换为「45%」，`0.005` 转换为「0.5%」。
 - `shortDate(value, locale, calendar?)`：将日期格式化为简短的月日。例如「Jan 5」或「3月12日」。默认用格里高利历，传入 `Intl` 历法标识（如 `'persian'`）可以换成别的历法。

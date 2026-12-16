@@ -199,6 +199,7 @@ function describedBy(fieldIds?: string): string | undefined {
   return [
     attrs['aria-describedby'],
     fieldIds,
+    typed.groupDescribedBy.value,
     props.units ? unitsId : undefined,
     showsDisabledMessage.value ? disabledDescriptionId : undefined,
   ].filter(Boolean).join(' ') || undefined
@@ -415,7 +416,7 @@ onMounted(() => {
           @wheel="onWheel"
         >
         <span v-if="props.units" :id="unitsId" class="astryx-number-input-units">{{ props.units }}</span>
-        <VisuallyHidden as="div" role="alert" aria-live="assertive">
+        <VisuallyHidden :ref="typed.alertRef" as="div" role="alert" aria-live="assertive">
           {{ typed.alertMessage.value }}
         </VisuallyHidden>
         <InputClearButton

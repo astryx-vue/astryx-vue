@@ -1,6 +1,13 @@
 @layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
 
 @layer astryx.components {
+  /* 标签停靠点默认的行内内缩，只在这里写一次：标签和 TabMenu 触发器按它留内边距，TabList 根按它算 edge。 */
+  .astryx-tab,
+  .astryx-tab-list,
+  .astryx-tab-menu {
+    --_tab-inset-default: var(--astryx-spacing-3, 12px);
+  }
+
   .astryx-tab-list {
     display: flex;
     align-items: stretch;
@@ -11,15 +18,15 @@
     /*
      * edge 的几何量，每个逻辑边一份。根上每种 edge 都把它们写全，嵌套的 TabList 不会读到外层的。
      * --_tab-host-inset-*：边上的标签要挪进去的容器内边距；outset 时不超过标签自己的内缩。
-     * --_tab-list-inset-*：标签自己的内缩。主题在 tab 的基础块里写 paddingInline 等也会写到这里。
+     * --_tab-list-inset-*：标签自己的内缩，默认和标签一样。主题在 tab 的基础块（含 @dark、@light 块）里写行内内边距时也会写到这里。
      * --_tab-reach-*：标签条伸出 TabList 盒子的距离。
      */
     --_tab-host-inset-start: 0px;
     --_tab-host-inset-end: 0px;
     --_tab-reach-start: 0px;
     --_tab-reach-end: 0px;
-    --_tab-list-inset-start: var(--astryx-spacing-3, 12px);
-    --_tab-list-inset-end: var(--astryx-spacing-3, 12px);
+    --_tab-list-inset-start: var(--_tab-inset-default);
+    --_tab-list-inset-end: var(--_tab-inset-default);
   }
 
   .astryx-tab-list__strip {
@@ -207,9 +214,9 @@
     justify-content: center;
     gap: var(--astryx-spacing-1, 4px);
     flex: 0 0 auto;
-    /* 每一边的内缩：内边距、选中下划线的两端和 edge 的边缘修正都读它。主题写 tab 或 tab-menu 的 paddingInline 时一起改。 */
-    --_tab-inset-inline-start: var(--astryx-spacing-3, 12px);
-    --_tab-inset-inline-end: var(--astryx-spacing-3, 12px);
+    /* 每一边的内缩：内边距、选中下划线的两端和 edge 的边缘修正都读它。主题给 tab 或 tab-menu 写 paddingInline、逻辑长属性或左右相同的 padding 简写时一起改。 */
+    --_tab-inset-inline-start: var(--_tab-inset-default);
+    --_tab-inset-inline-end: var(--_tab-inset-default);
     padding-inline: var(--_tab-inset-inline-start) var(--_tab-inset-inline-end);
     border: 0;
     border-radius: var(--astryx-radius-element, 0.625rem);

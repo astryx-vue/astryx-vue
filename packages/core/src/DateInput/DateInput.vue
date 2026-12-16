@@ -204,7 +204,7 @@ const toggleLabel = computed(() => isOpen.value
 
 function describedBy(fieldIds?: string): string | undefined {
   const calendarId = calendarText.calendarDescription.value ? calendarDescriptionId : undefined
-  return [attrs['aria-describedby'], props.describedBy, fieldIds, calendarId, showsDisabledMessage.value ? disabledMessageId : undefined].filter(Boolean).join(' ') || undefined
+  return [attrs['aria-describedby'], props.describedBy, fieldIds, entry.groupDescribedBy.value, calendarId, showsDisabledMessage.value ? disabledMessageId : undefined].filter(Boolean).join(' ') || undefined
 }
 
 function inputAttrs(): Record<string, unknown> {
@@ -471,7 +471,7 @@ defineExpose({
           </div>
         </BottomSheet>
 
-        <div class="astryx-date-input-alert" role="alert">
+        <div :ref="entry.alertRef" class="astryx-date-input-alert" role="alert">
           {{ entry.alertMessage.value }}
         </div>
         <input

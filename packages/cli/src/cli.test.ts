@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -494,6 +494,35 @@ describe('init --features agents', () => {
     const result = await run(['init', '--features', 'theme', '--json'])
     expect(result.exitCode).toBe(2)
     expect(parseResponse(result.stdout)).toMatchObject({ code: 'ERR_UNKNOWN_FEATURE' })
+  })
+
+  it('skips empty items from a stray comma', async () => {
+    const cwd = await mkdtemp(join(tmpdir(), 'astryx-vue-cli-'))
+    try {
+      const trailing = await run(['init', '--features', 'agents,', '--json'], cwd)
+      expect(trailing.exitCode).toBe(0)
+      expect(assertResponse(trailing.stdout, 'init.run').data).toMatchObject({ features: ['agents'] })
+      expect(await readFile(join(cwd, 'AGENTS.md'), 'utf8')).toContain(MANAGED_BLOCK_START)
+
+      const spaced = await run(['init', '--features', ' agents , ,', '--json'], cwd)
+      expect(assertResponse(spaced.stdout, 'init.run').data).toMatchObject({ features: ['agents'] })
+    }
+    finally {
+      await rm(cwd, { recursive: true, force: true })
+    }
+  })
+
+  it('refuses a list of only commas and spaces and writes nothing', async () => {
+    const cwd = await mkdtemp(join(tmpdir(), 'astryx-vue-cli-'))
+    try {
+      const result = await run(['init', '--features=,', '--json'], cwd)
+      expect(result.exitCode).toBe(2)
+      expect(parseResponse(result.stdout)).toMatchObject({ code: 'ERR_INVALID_ARGUMENT' })
+      expect(await readdir(cwd)).toEqual([])
+    }
+    finally {
+      await rm(cwd, { recursive: true, force: true })
+    }
   })
 
   it('reuses an agent file the project already has', async () => {

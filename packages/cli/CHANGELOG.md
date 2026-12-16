@@ -1,5 +1,15 @@
 # @astryx-vue/cli
 
+## 0.10.1
+
+### Patch Changes
+
+- [#773](https://github.com/astryx-vue/astryx-vue/pull/773) [`1cefef2`](https://github.com/astryx-vue/astryx-vue/commit/1cefef245dac8bb0721d237d8238ea22d4670016) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 新增 `fullNumber(options?)` 格式化函数：不用缩写，按语言习惯分组写出完整数字，如 `1,234,567`；小数默认最多三位，可用 `minimumFractionDigits`、`maximumFractionDigits` 调整。
+
+- [#775](https://github.com/astryx-vue/astryx-vue/pull/775) [`c7d93ce`](https://github.com/astryx-vue/astryx-vue/commit/c7d93ce1bd9a280c304c963ab0a5ada35a9b291d) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - `init --features agents,` 这种多出一个逗号的写法不再报错，空项会被跳过；只有逗号和空格的 `--features` 报 `ERR_INVALID_ARGUMENT`。
+
+- [#777](https://github.com/astryx-vue/astryx-vue/pull/777) [`2977dc9`](https://github.com/astryx-vue/astryx-vue/commit/2977dc9e429ec8b0051229a7ec98b09b21e67ee5) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 组件说明补充：ListInput 写明承载 `list-input` 主题挂点的分组，以及排序把手可以放在记录开头、可以一直显示；TableHeader 提醒给表头行加上 `is-header-row`。
+
 ## 0.10.0
 
 ### Minor Changes

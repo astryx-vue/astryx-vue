@@ -147,7 +147,8 @@ const typed = useTypedTime({
 const status = typed.fieldStatus
 const draft = typed.displayValue
 
-watch(typed.message, message => emit('messageChange', message), { immediate: true })
+// 交给所在 InputGroup 显示的说明，外层字段不再显示。
+watch(() => typed.isHandedToGroup.value ? null : typed.message.value, message => emit('messageChange', message), { immediate: true })
 // 系统时间控件那一路被拒的编辑跟着控件走：换成打字的字段、或者字段被禁用，拒绝就结束。
 watch(() => surface.value, () => typed.reset())
 watch(() => props.isDisabled, (disabled) => {
@@ -301,7 +302,7 @@ function onInputFocus(event: FocusEvent): void {
 }
 
 function resolvedDescribedBy(): string | undefined {
-  return [props.describedBy, showsDisabledMessage.value ? disabledMessageId : undefined].filter(Boolean).join(' ') || undefined
+  return [props.describedBy, typed.groupDescribedBy.value, showsDisabledMessage.value ? disabledMessageId : undefined].filter(Boolean).join(' ') || undefined
 }
 
 function clear(): void {
@@ -396,7 +397,7 @@ function onInputClick(): void {
     <FieldIcon v-else-if="status" :type="status.type" />
   </div>
   <input v-if="typed.isInvalid.value && attrs.name" type="hidden" :name="attrs.name as string" :value="model ? formatCommitted(model) : ''">
-  <div class="astryx-date-input-alert" role="alert">
+  <div :ref="typed.alertRef" class="astryx-date-input-alert" role="alert">
     {{ typed.alertMessage.value }}
   </div>
   <VisuallyHidden v-if="showsDisabledMessage" :id="disabledMessageId">

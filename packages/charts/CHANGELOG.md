@@ -1,5 +1,16 @@
 # @astryx-vue/charts
 
+## 0.14.0
+
+### Minor Changes
+
+- [#773](https://github.com/astryx-vue/astryx-vue/pull/773) [`1cefef2`](https://github.com/astryx-vue/astryx-vue/commit/1cefef245dac8bb0721d237d8238ea22d4670016) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 新增 `fullNumber(options?)` 格式化函数：不用缩写，按语言习惯分组写出完整数字，如 `1,234,567`；小数默认最多三位，可用 `minimumFractionDigits`、`maximumFractionDigits` 调整。
+
+### Patch Changes
+
+- Updated dependencies [[`d940689`](https://github.com/astryx-vue/astryx-vue/commit/d94068988051052139bf02476c27a81d4c366731)]:
+  - @astryx-vue/core@0.56.1
+
 ## 0.13.8
 
 ### Patch Changes

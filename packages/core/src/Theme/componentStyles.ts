@@ -3,7 +3,7 @@ import type { ComponentStyleMap, StyleBlock, StyleOverrides } from './types.js'
 import { COLOR_MODES, isColorModeKey, modeConditions } from './colorModeBlocks.js'
 import { checkDeclarationName, checkDeclarationValue, warnDroppedDeclaration } from './declarationBoundary.js'
 import { applyDerivedVars } from './derivedVars.js'
-import { rootInlineSides } from './inlineSides.js'
+import { INLINE_SIDE_VARS, rootInlineSides } from './inlineSides.js'
 import { COARSE_POINTER_QUERY, hasActivePseudo, pressedPseudo } from './pressSelector.js'
 import { normalizeTokenName, prefixTokenReferences } from './tokenName.js'
 
@@ -226,17 +226,51 @@ function blockRules(
   return rules
 }
 
-/**
- * The base block's inline padding also reaches the root target whose edge
- * math reads it, such as TabList's root for a tab. A color-mode or pseudo
- * block sets only the element's own inset.
- */
-function rootSideRules(target: string, overrides: StyleOverrides, where: string, surface: MediaSurface | undefined): string[] {
-  const root = rootInlineSides(target, splitOverrides(overrides, where, true).base)
+/** One rule of the side variables that a block's inline padding gives the root target, or none. */
+function rootSideRule(
+  target: string,
+  declarations: readonly (readonly [string, string])[],
+  selectors: readonly string[],
+  where: string,
+  wrap: (rule: string) => string,
+): string[] {
+  const root = rootInlineSides(target, declarations)
   if (root == null)
     return []
   const body = declarationBlock(root.declarations, where)
-  return body ? [`${targetSelectors(root.target, 'base', surface).join(', ')} {\n${body}\n}`] : []
+  return body ? [wrap(`${selectors.join(', ')} {\n${body}\n}`)] : []
+}
+
+/**
+ * The base block's inline padding also reaches the root target whose edge
+ * math reads it, such as TabList's root for a tab. Its color-mode blocks do
+ * too, under the same mode conditions as the component's own rules. A
+ * pseudo-class block, a state or a prop sets only the element's own inset.
+ */
+function rootSideRules(target: string, overrides: StyleOverrides, where: string, surface: MediaSurface | undefined): string[] {
+  const rootTarget = INLINE_SIDE_VARS[target]?.root?.target
+  if (rootTarget === undefined)
+    return []
+  const selectors = targetSelectors(rootTarget, 'base', surface)
+  const { base, modes } = splitOverrides(overrides, where, true)
+  const rules = rootSideRule(target, base, selectors, where, rule => rule)
+  for (const mode of COLOR_MODES) {
+    const block = modes[mode]
+    if (block === undefined)
+      continue
+    const modeWhere = `${where}["@${mode}"]`
+    const declarations = splitOverrides(block, modeWhere, false).base
+    if (surface !== undefined) {
+      if (surface === mode)
+        rules.push(...rootSideRule(target, declarations, selectors, modeWhere, rule => rule))
+      continue
+    }
+    for (const { suffix, media } of modeConditions(mode)) {
+      const wrap = media === undefined ? (rule: string) => rule : (rule: string) => `@media ${media} {\n${rule}\n}`
+      rules.push(...rootSideRule(target, declarations, [`:is(${selectors.join(', ')})${suffix}`], modeWhere, wrap))
+    }
+  }
+  return rules
 }
 
 /**

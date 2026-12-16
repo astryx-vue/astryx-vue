@@ -1,5 +1,6 @@
 import type { ComputedRef } from 'vue'
 import type { FieldStatusInput } from '../Field/types.js'
+import type { EntryErrorReport } from '../Field/useEntryErrorReport.js'
 import type { EntryErrorBehavior } from '../FormLayout/context.js'
 import type { DateInputMessages } from '../locale/messages/date-input.js'
 import type { CalendarSystem } from '../utils/calendarSystem.js'
@@ -44,6 +45,12 @@ export interface TypedDateEntry {
   fieldStatus: ComputedRef<FieldStatusInput | undefined>
   /** 调用方的 error 说明替字段措辞、但说明没变时，由字段自己的 alert 念一次。 */
   alertMessage: ComputedRef<string>
+  /** 绑在 alert 元素上的模板 ref；所在 InputGroup 按它排字段先后。 */
+  alertRef: EntryErrorReport['alertRef']
+  /** 所在 InputGroup 的说明和状态区 id。 */
+  groupDescribedBy: EntryErrorReport['groupDescribedBy']
+  /** 字段自己的拒绝说明交给了所在 InputGroup 显示。 */
+  isHandedToGroup: EntryErrorReport['isHandedToGroup']
   onInput: (text: string) => void
   /** Enter 或失焦：提交打进来的文字。 */
   commit: () => void
@@ -97,7 +104,7 @@ export function useTypedDateEntry(options: TypedDateEntryOptions): TypedDateEntr
     ? dateEntryMessage(shown.value.result, options.bounds(), options.format(), options.locale(), options.messages(), calendar())
     : null)
   const entryError = computed(() => shown.value ? toEntryError(shown.value.result, shown.value.text, options.bounds()) : null)
-  const { fieldStatus, alertMessage } = useEntryErrorReport<DateInputEntryError>({
+  const { fieldStatus, alertMessage, alertRef, groupDescribedBy, isHandedToGroup } = useEntryErrorReport<DateInputEntryError>({
     entryError: () => entryError.value,
     rejectionMessage: () => message.value,
     status: options.status,
@@ -189,6 +196,9 @@ export function useTypedDateEntry(options: TypedDateEntryOptions): TypedDateEntr
     isFocused: computed(() => isFocused.value),
     fieldStatus,
     alertMessage,
+    alertRef,
+    groupDescribedBy,
+    isHandedToGroup,
     onInput,
     commit,
     onFocus: () => {

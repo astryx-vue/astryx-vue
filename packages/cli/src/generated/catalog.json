@@ -5,7 +5,7 @@
     {
       "name": "@astryx-vue/core",
       "directory": "packages/core",
-      "version": "0.56.0",
+      "version": "0.56.1",
       "description": "Vue 3 components for the unofficial astryx-vue port of Astryx. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -13,7 +13,7 @@
     {
       "name": "@astryx-vue/charts",
       "directory": "packages/charts",
-      "version": "0.13.8",
+      "version": "0.14.0",
       "description": "Astryx charts for Vue — a config-model data visualization layer (d3-based).",
       "canary": false,
       "published": true
@@ -29,7 +29,7 @@
     {
       "name": "@astryx-vue/richtext",
       "directory": "packages/richtext",
-      "version": "0.56.0",
+      "version": "0.56.1",
       "description": "Astryx rich text for Vue — Lexical nodes and lossless Markdown import/export. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -37,7 +37,7 @@
     {
       "name": "@astryx-vue/themes",
       "directory": "packages/themes",
-      "version": "0.56.0",
+      "version": "0.56.1",
       "description": "CSS themes for the unofficial astryx-vue port of Astryx. Not affiliated with Meta.",
       "canary": false,
       "published": true
@@ -23018,7 +23018,7 @@
           },
           {
             "heading": "Formatting functions",
-            "text": "The library includes formatting helpers for common chart values. Each one is a `ChartValueFormat`: it receives a value, a locale and a calendar, and returns text, or `null` or `undefined` to ask for the chart's default text. They assign to `ChartValueFormat` without a wrapper. Formatting functions follow a safe fallback rule: if an input is `NaN`, `Infinity`, or cannot be parsed, the function returns the original string as-is instead of printing errors or throwing exceptions. A `null` or `undefined` value returns `undefined` instead of \"0\", \"0%\", \"$0\" or \"null\".\n\n- `compactNumber(value, locale)`: Abbreviates large numbers. For example, `1200` becomes \"1.2K\", `1500000` becomes \"1.5M\", and `1e12` becomes \"1T\".\n- `currency(symbol?, locale?)`: Creates a currency formatter. For example, `currency('$')` can be passed to `ChartAxis`'s `formatTick`. Values over 1,000 are automatically abbreviated (such as \"$1.5K\"). The returned function also takes a call-time locale; a locale given to the factory wins.\n- `percent(value, locale)`: Formats a decimal ratio as a percentage. For example, `0.45` becomes \"45%\" and `0.005` becomes \"0.5%\".\n- `shortDate(value, locale, calendar?)`: Formats dates as a short month and day. For example, \"Jan 5\". Dates are Gregorian unless you pass an `Intl` calendar such as `'persian'`.\n- `monthYear(value, locale, calendar?)`: Formats dates as month and year. For example, \"Jan 2024\". Takes the same optional calendar.\n- `formatList(values, locale)`: Formats a list of words into a natural language string according to locale rules, such as \"A, B, and C\"."
+            "text": "The library includes formatting helpers for common chart values. Each one is a `ChartValueFormat`: it receives a value, a locale and a calendar, and returns text, or `null` or `undefined` to ask for the chart's default text. They assign to `ChartValueFormat` without a wrapper. Formatting functions follow a safe fallback rule: if an input is `NaN`, `Infinity`, or cannot be parsed, the function returns the original string as-is instead of printing errors or throwing exceptions. A `null` or `undefined` value returns `undefined` instead of \"0\", \"0%\", \"$0\" or \"null\".\n\n- `compactNumber(value, locale)`: Abbreviates large numbers. For example, `1200` becomes \"1.2K\", `1500000` becomes \"1.5M\", and `1e12` becomes \"1T\".\n- `fullNumber(options?)`: Creates a formatter that writes the whole number with the locale's digit grouping instead of compact form, such as \"1,234,567\" or \"1,234.5\". The fraction is rounded to at most three digits unless `minimumFractionDigits` or `maximumFractionDigits` say otherwise; options `Intl` rejects throw a `RangeError` at the `fullNumber()` call.\n- `currency(symbol?, locale?)`: Creates a currency formatter. For example, `currency('$')` can be passed to `ChartAxis`'s `formatTick`. Values over 1,000 are automatically abbreviated (such as \"$1.5K\"). The returned function also takes a call-time locale; a locale given to the factory wins.\n- `percent(value, locale)`: Formats a decimal ratio as a percentage. For example, `0.45` becomes \"45%\" and `0.005` becomes \"0.5%\".\n- `shortDate(value, locale, calendar?)`: Formats dates as a short month and day. For example, \"Jan 5\". Dates are Gregorian unless you pass an `Intl` calendar such as `'persian'`.\n- `monthYear(value, locale, calendar?)`: Formats dates as month and year. For example, \"Jan 2024\". Takes the same optional calendar.\n- `formatList(values, locale)`: Formats a list of words into a natural language string according to locale rules, such as \"A, B, and C\"."
           },
           {
             "heading": "Reduce large line datasets",
@@ -23176,7 +23176,7 @@
           },
           {
             "heading": "格式化函数",
-            "text": "图表库内置了一组常用的格式化函数，它们都是 `ChartValueFormat`：入参是值、语言和历法，返回文字，或返回 `null`、`undefined` 让图表用默认文字（可以直接赋给 `ChartValueFormat` 类型，不必再包一层）。所有格式化函数都遵循安全原则：如果遇到 `NaN`、`Infinity` 或无法解析的值，会原样返回原字符串，绝对不会在界面上打印出异常信息，也不会报错崩溃；值是 `null` 或 `undefined` 时返回 `undefined`，而不是「0」「0%」「$0」或「null」。\n\n- `compactNumber(value, locale)`：将大数字缩写。例如 `1200` 转为「1.2K」，`1500000` 转为「1.5M」，`1e12` 转为「1T」。\n- `currency(symbol?, locale?)`：创建货币格式化器。例如 `currency('¥')` 可以直接传给 `ChartAxis` 的 `formatTick` 属性，数值大于一千时会自动应用缩写（如「¥1.5K」）。返回的函数还接受调用时给的语言，工厂里指定的语言优先。\n- `percent(value, locale)`：将小数比例转换为百分比。例如 `0.45` 转换为「45%」，`0.005` 转换为「0.5%」。\n- `shortDate(value, locale, calendar?)`：将日期格式化为简短的月日。例如「Jan 5」或「3月12日」。默认用格里高利历，传入 `Intl` 历法标识（如 `'persian'`）可以换成别的历法。\n- `monthYear(value, locale, calendar?)`：将日期格式化为年月。例如「Jan 2024」或「2025年3月」。历法参数同上。\n- `formatList(values, locale)`：按指定语言的语法规则把多个词汇拼接为自然语言列表，例如将数组拼成「甲、乙和丙」。"
+            "text": "图表库内置了一组常用的格式化函数，它们都是 `ChartValueFormat`：入参是值、语言和历法，返回文字，或返回 `null`、`undefined` 让图表用默认文字（可以直接赋给 `ChartValueFormat` 类型，不必再包一层）。所有格式化函数都遵循安全原则：如果遇到 `NaN`、`Infinity` 或无法解析的值，会原样返回原字符串，绝对不会在界面上打印出异常信息，也不会报错崩溃；值是 `null` 或 `undefined` 时返回 `undefined`，而不是「0」「0%」「$0」或「null」。\n\n- `compactNumber(value, locale)`：将大数字缩写。例如 `1200` 转为「1.2K」，`1500000` 转为「1.5M」，`1e12` 转为「1T」。\n- `fullNumber(options?)`：创建完整数字格式化器，不用缩写，按语言习惯分组写出整个数字，例如「1,234,567」「1,234.5」。小数默认最多保留三位，可用 `minimumFractionDigits`、`maximumFractionDigits` 调整；`Intl` 不接受的选项会在调用 `fullNumber()` 时抛出 `RangeError`。\n- `currency(symbol?, locale?)`：创建货币格式化器。例如 `currency('¥')` 可以直接传给 `ChartAxis` 的 `formatTick` 属性，数值大于一千时会自动应用缩写（如「¥1.5K」）。返回的函数还接受调用时给的语言，工厂里指定的语言优先。\n- `percent(value, locale)`：将小数比例转换为百分比。例如 `0.45` 转换为「45%」，`0.005` 转换为「0.5%」。\n- `shortDate(value, locale, calendar?)`：将日期格式化为简短的月日。例如「Jan 5」或「3月12日」。默认用格里高利历，传入 `Intl` 历法标识（如 `'persian'`）可以换成别的历法。\n- `monthYear(value, locale, calendar?)`：将日期格式化为年月。例如「Jan 2024」或「2025年3月」。历法参数同上。\n- `formatList(values, locale)`：按指定语言的语法规则把多个词汇拼接为自然语言列表，例如将数组拼成「甲、乙和丙」。"
           },
           {
             "heading": "大数据折线缩减",
@@ -27517,7 +27517,7 @@
                 "name": "`status`",
                 "type": "`'default' | 'error' | 'warning' | 'success' | { type, message? }`",
                 "default": "—",
-                "description": "Validation status. An object with `message` shows that text under the field. While the field rejects typed text, its own message replaces this status, unless you listen to `entryErrorChange`: then an `error` status with a message words the rejection."
+                "description": "Validation status. An object with `message` shows that text under the field. While the field rejects typed text, its own message replaces this status, unless you listen to `entryErrorChange`: then an `error` status with a message words the rejection. Inside an InputGroup, the field's own error message shows below the group, as the group's status, unless the group has an `error` status with a message or an earlier field of the group already shows its rejection there."
               },
               {
                 "name": "`entryErrorBehavior`",
@@ -27728,7 +27728,7 @@
                 "name": "`status`",
                 "type": "`'default' | 'error' | 'warning' | 'success' | { type, message? }`",
                 "default": "—",
-                "description": "校验状态。对象带 `message` 时，说明会显示在字段下方。"
+                "description": "校验状态。对象带 `message` 时，说明会显示在字段下方。字段拒绝打进来的文字时，用自己的错误说明顶替这个状态；监听了 `entryErrorChange` 时，带说明的 `error` 状态替字段措辞。在 InputGroup 里，字段自己的错误说明显示在组下方，作为组的状态；组带着有说明的 `error` 状态，或者组里排在前面的字段已经在那里显示拒绝时除外。"
               },
               {
                 "name": "`entryErrorBehavior`",
@@ -31016,7 +31016,7 @@
                 "name": "`status`",
                 "type": "`FieldStatusInput`",
                 "default": "—",
-                "description": "Validation status. Its message shows below the group. The group border does not change; a theme can style the row from `data-status`."
+                "description": "Validation status. Its message shows below the group. The group border does not change; a theme can style the row from `data-status`. While a grouped DateInput, TimeInput, or NumberInput rejects its own entry, the message of that rejection shows here as an `error` status. When more than one grouped field rejects its entry, the first one's message shows. An `error` status with a message that you pass stays shown in its place, and a field whose own `error` status with a message replaces its message shows none here."
               },
               {
                 "name": "`labelTooltip`",
@@ -31077,7 +31077,7 @@
                 "name": "`status`",
                 "type": "`FieldStatusInput`",
                 "default": "—",
-                "description": "校验状态。说明显示在整组下面，整组边框不变色；主题可以按 `data-status` 给这一行上样式。"
+                "description": "校验状态。说明显示在整组下面，整组边框不变色；主题可以按 `data-status` 给这一行上样式。组内的 DateInput、TimeInput、NumberInput 拒绝了打进来的内容时，这条拒绝的说明作为 `error` 状态显示在这里；好几个字段都被拒时，显示排在最前面那个的。带说明的 `error` 状态会留在原处，不被拒绝顶掉；字段自己带说明的 `error` 状态顶替了拒绝说明时，这里不显示。"
               },
               {
                 "name": "`labelTooltip`",
@@ -32413,7 +32413,7 @@
                 "name": "`status`",
                 "type": "`'default' | 'error' | 'warning' | 'success' | { type, message? }`",
                 "default": "—",
-                "description": "Validation status. An object with `message` shows that text under the field. When Enter or blur keeps typed text that cannot commit, the field shows its own error message in place of `status`; an `error` status with a message shows instead of it, and a `warning` or `success` status, or an `error` without a message, never replaces it."
+                "description": "Validation status. An object with `message` shows that text under the field. When Enter or blur keeps typed text that cannot commit, the field shows its own error message in place of `status`; an `error` status with a message shows instead of it, and a `warning` or `success` status, or an `error` without a message, never replaces it. Inside an InputGroup, the field's own error message shows below the group, as the group's status, unless the group has an `error` status with a message or an earlier field of the group already shows its rejection there."
               },
               {
                 "name": "`statusVariant`",
@@ -32654,7 +32654,7 @@
                 "name": "`status`",
                 "type": "`'default' | 'error' | 'warning' | 'success' | { type, message? }`",
                 "default": "—",
-                "description": "校验状态。对象带 `message` 时，说明显示在字段下方。回车或失焦留下提交不了的文字时，字段用自己的错误说明顶替 `status`；带说明的 `error` 状态会顶替字段的说明，`warning`、`success`，或没有说明的 `error` 不会。"
+                "description": "校验状态。对象带 `message` 时，说明显示在字段下方。回车或失焦留下提交不了的文字时，字段用自己的错误说明顶替 `status`；带说明的 `error` 状态会顶替字段的说明，`warning`、`success`，或没有说明的 `error` 不会。在 InputGroup 里，字段自己的错误说明显示在组下方，作为组的状态；组带着有说明的 `error` 状态，或者组里排在前面的字段已经在那里显示拒绝时除外。"
               },
               {
                 "name": "`statusVariant`",
@@ -38384,7 +38384,7 @@
                 "name": "`status`",
                 "type": "`FieldStatusInput`",
                 "default": "—",
-                "description": "Error, warning, or success."
+                "description": "Error, warning, or success. Inside an InputGroup, the field's own error message shows below the group, as the group's status, unless the group has an `error` status with a message or an earlier field of the group already shows its rejection there."
               },
               {
                 "name": "`statusVariant`",
@@ -38535,7 +38535,7 @@
                 "name": "`status`",
                 "type": "`FieldStatusInput`",
                 "default": "—",
-                "description": "错误、警告或成功。"
+                "description": "错误、警告或成功。在 InputGroup 里，字段自己的错误说明显示在组下方，作为组的状态；组带着有说明的 `error` 状态，或者组里排在前面的字段已经在那里显示拒绝时除外。"
               },
               {
                 "name": "`statusVariant`",
@@ -44146,8 +44146,8 @@
         "zh": "`ListInput` 用来编辑一小组有先后顺序、字段相同又简单的记录，比如访客、出行人或标签选项。每一列用 `renderInput` 画自己的输入控件；ListInput 负责列名、用 `createItem` 追加一条记录的「添加」按钮、每条记录上的「删除」按钮，以及单格、单条记录或整个列表三个层级的校验。每次改动都通过 `v-model` 和 `change` 事件交回来，`change` 会说明这次是 `add`（添加）、`update`（修改）还是 `remove`（删除）。"
       },
       "usage": {
-        "en": "`ListInput` edits a short, ordered list of records that share the same simple fields, such as guests, travelers, or tag options. Each column draws its input through `renderInput`; ListInput adds the column labels, an Add button that appends a record from `createItem`, a Remove button on each record, and validation for a field, a record, or the whole list. Every change comes back through `v-model` and a `change` event that says what happened: `add`, `update`, or `remove`.\n\n```vue\n<script setup lang=\"ts\">\nimport type { ListInputColumn } from '@astryx-vue/core/ListInput'\nimport { ListInput } from '@astryx-vue/core/ListInput'\nimport { TextInput } from '@astryx-vue/core/TextInput'\nimport { h, ref } from 'vue'\n\ninterface Guest { id: string, name: string }\n\nconst guests = ref<Guest[]>([{ id: 'ada', name: 'Ada Lovelace' }])\nlet nextId = 0\nfunction createGuest(): Guest {\n  nextId += 1\n  return { id: `guest-${nextId}`, name: '' }\n}\nconst columns: ListInputColumn<Guest>[] = [{\n  key: 'name',\n  header: 'Name',\n  renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, updateItem }) => h(TextInput, {\n    label,\n    isLabelHidden,\n    modelValue: item.name,\n    status,\n    statusVariant,\n    isDisabled,\n    onChange: (name: string) => updateItem({ ...item, name }, 'name'),\n  }),\n}]\n</script>\n\n<template>\n  <ListInput\n    v-model=\"guests\"\n    label=\"Guests\"\n    item-name=\"guest\"\n    :columns=\"columns\"\n    :get-item-key=\"guest => guest.id\"\n    :create-item=\"createGuest\"\n  />\n</template>\n```\n\nListInput follows your `v-model`. An add or a removal is announced, and focus moves to the new record's first field or to the next Remove button, only once the value you pass back applies it. A change you refuse or hold back is not announced, and if the person moves focus elsewhere in the page in the meantime, it stays there.\n\nWhen Add is clicked with a mouse, the new record lands above the button, so ListInput scrolls the containers around it (the nearest first, then outward, then the page) to keep Add under the pointer, and repeated clicks keep adding. When a scroll container hides the new record's first field, it scrolls that field into view instead. Pressing Add from the keyboard skips this, and focus moves to the new field as usual.\n\nPass the handle from `useAnimatedLayout({ containerRef })` as `animatedLayout` to animate adds and removals on the same layout motion as `List`: a new record enters, a removed record collapses in place, and the records and the content after them glide. Without a handle the list changes at once. Motion never delays `change`, focus, or the announcement.\n\nPass `reorderable` (from `useReorderable` or `createReorderable`) to give each record a reorder handle. A move goes to its `onReorder({ key, to })` alone, not to `v-model` or `change`; you update the array.\n\nListInput is built on `Field`. `containerClass` and `containerStyle` style the field box around the label, the records, and the status; `controlClass` and `controlStyle` style the `role=\"group\"` element that holds the records and Add.\n\nComing from `@astryx-vue/lab`: import `ListInput` from `@astryx-vue/core`. The deprecated `isReorderable` and its `reorder` change are gone; pass `reorderable`. A column `width` takes the `ColumnWidth` that Table's `proportional()` and `pixel()` return, in place of `ListInputColumnWidth`.",
-        "zh": "`ListInput` 用来编辑一小组有先后顺序、字段相同又简单的记录，比如访客、出行人或标签选项。每一列用 `renderInput` 画自己的输入控件；ListInput 负责列名、用 `createItem` 追加一条记录的「添加」按钮、每条记录上的「删除」按钮，以及单格、单条记录或整个列表三个层级的校验。每次改动都通过 `v-model` 和 `change` 事件交回来，`change` 会说明这次是 `add`（添加）、`update`（修改）还是 `remove`（删除）。\n\n```vue\n<script setup lang=\"ts\">\nimport type { ListInputColumn } from '@astryx-vue/core/ListInput'\nimport { ListInput } from '@astryx-vue/core/ListInput'\nimport { TextInput } from '@astryx-vue/core/TextInput'\nimport { h, ref } from 'vue'\n\ninterface Guest { id: string, name: string }\n\nconst guests = ref<Guest[]>([{ id: 'ada', name: 'Ada Lovelace' }])\nlet nextId = 0\nfunction createGuest(): Guest {\n  nextId += 1\n  return { id: `guest-${nextId}`, name: '' }\n}\nconst columns: ListInputColumn<Guest>[] = [{\n  key: 'name',\n  header: 'Name',\n  renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, updateItem }) => h(TextInput, {\n    label,\n    isLabelHidden,\n    modelValue: item.name,\n    status,\n    statusVariant,\n    isDisabled,\n    onChange: (name: string) => updateItem({ ...item, name }, 'name'),\n  }),\n}]\n</script>\n\n<template>\n  <ListInput\n    v-model=\"guests\"\n    label=\"Guests\"\n    item-name=\"guest\"\n    :columns=\"columns\"\n    :get-item-key=\"guest => guest.id\"\n    :create-item=\"createGuest\"\n  />\n</template>\n```\n\nListInput 跟着你的 `v-model` 走。添加或删除要等你传回来的值真的体现了这次改动，才会播报，焦点才移到新记录的第一个字段或下一个「删除」按钮上。你拒绝或暂时不接受的改动不会播报；这期间用户自己把焦点移到页面别处的，焦点就留在那里。\n\n用鼠标点「添加」时，新记录插在按钮上方，ListInput 会滚动外面的滚动区域（从最近的一层往外，最后是页面），让「添加」停在指针下，连着点就能连着加；新记录的第一个字段被某一层滚动区域挡住时，改为把这个字段滚进视野。用键盘按「添加」不做这一步，焦点照常移到新字段上。\n\n把 `useAnimatedLayout({ containerRef })` 返回的句柄传给 `animatedLayout`，添加和删除就走和 `List` 一样的布局动效：新记录入场，删掉的记录原地收起，后面的记录和列表之后的内容滑到新位置。不传句柄时列表立即变化。动效不会推迟 `change`、焦点移动和播报。\n\n传 `reorderable`（用 `useReorderable` 或 `createReorderable` 做）后，每条记录有一个拖动排序手柄。挪动只交给它的 `onReorder({ key, to })`，不走 `v-model` 和 `change`，由你更新数组。\n\nListInput 建在 `Field` 上。`containerClass`、`containerStyle` 作用在包着标签、记录和状态的字段外框上；`controlClass`、`controlStyle` 作用在放记录和「添加」按钮的 `role=\"group\"` 元素上。\n\n从 `@astryx-vue/lab` 换过来：改从 `@astryx-vue/core` 导入 `ListInput`。已弃用的 `isReorderable` 和随它出现的 `reorder` 类型改动都去掉了，请传 `reorderable`。列的 `width` 改用 Table 的 `proportional()`、`pixel()` 返回的 `ColumnWidth`，不再有 `ListInputColumnWidth`。"
+        "en": "`ListInput` edits a short, ordered list of records that share the same simple fields, such as guests, travelers, or tag options. Each column draws its input through `renderInput`; ListInput adds the column labels, an Add button that appends a record from `createItem`, a Remove button on each record, and validation for a field, a record, or the whole list. Every change comes back through `v-model` and a `change` event that says what happened: `add`, `update`, or `remove`.\n\n```vue\n<script setup lang=\"ts\">\nimport type { ListInputColumn } from '@astryx-vue/core/ListInput'\nimport { ListInput } from '@astryx-vue/core/ListInput'\nimport { TextInput } from '@astryx-vue/core/TextInput'\nimport { h, ref } from 'vue'\n\ninterface Guest { id: string, name: string }\n\nconst guests = ref<Guest[]>([{ id: 'ada', name: 'Ada Lovelace' }])\nlet nextId = 0\nfunction createGuest(): Guest {\n  nextId += 1\n  return { id: `guest-${nextId}`, name: '' }\n}\nconst columns: ListInputColumn<Guest>[] = [{\n  key: 'name',\n  header: 'Name',\n  renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, updateItem }) => h(TextInput, {\n    label,\n    isLabelHidden,\n    modelValue: item.name,\n    status,\n    statusVariant,\n    isDisabled,\n    onChange: (name: string) => updateItem({ ...item, name }, 'name'),\n  }),\n}]\n</script>\n\n<template>\n  <ListInput\n    v-model=\"guests\"\n    label=\"Guests\"\n    item-name=\"guest\"\n    :columns=\"columns\"\n    :get-item-key=\"guest => guest.id\"\n    :create-item=\"createGuest\"\n  />\n</template>\n```\n\nListInput follows your `v-model`. An add or a removal is announced, and focus moves to the new record's first field or to the next Remove button, only once the value you pass back applies it. A change you refuse or hold back is not announced, and if the person moves focus elsewhere in the page in the meantime, it stays there.\n\nWhen Add is clicked with a mouse, the new record lands above the button, so ListInput scrolls the containers around it (the nearest first, then outward, then the page) to keep Add under the pointer, and repeated clicks keep adding. When a scroll container hides the new record's first field, it scrolls that field into view instead. Pressing Add from the keyboard skips this, and focus moves to the new field as usual.\n\nPass the handle from `useAnimatedLayout({ containerRef })` as `animatedLayout` to animate adds and removals on the same layout motion as `List`: a new record enters, a removed record collapses in place, and the records and the content after them glide. Without a handle the list changes at once. Motion never delays `change`, focus, or the announcement.\n\nPass `reorderable` (from `useReorderable` or `createReorderable`) to give each record a reorder handle. A move goes to its `onReorder({ key, to })` alone, not to `v-model` or `change`; you update the array. By default the handle sits at the end of the record after Remove and shows while the record is hovered or contains focus (always on touch screens); the object's `handle.placement: 'start'` puts it at the start of the record, before the first field, and `handle.revealBehavior: 'always'` always shows it.\n\nListInput is built on `Field`. `containerClass` and `containerStyle` style the field box around the label, the records, and the status; `controlClass` and `controlStyle` style the `role=\"group\"` element that holds the records and Add. That group is named by the label, described by the description and the list status, and carries the `list-input` theming target.\n\nComing from `@astryx-vue/lab`: import `ListInput` from `@astryx-vue/core`. The deprecated `isReorderable` and its `reorder` change are gone; pass `reorderable`. A column `width` takes the `ColumnWidth` that Table's `proportional()` and `pixel()` return, in place of `ListInputColumnWidth`.",
+        "zh": "`ListInput` 用来编辑一小组有先后顺序、字段相同又简单的记录，比如访客、出行人或标签选项。每一列用 `renderInput` 画自己的输入控件；ListInput 负责列名、用 `createItem` 追加一条记录的「添加」按钮、每条记录上的「删除」按钮，以及单格、单条记录或整个列表三个层级的校验。每次改动都通过 `v-model` 和 `change` 事件交回来，`change` 会说明这次是 `add`（添加）、`update`（修改）还是 `remove`（删除）。\n\n```vue\n<script setup lang=\"ts\">\nimport type { ListInputColumn } from '@astryx-vue/core/ListInput'\nimport { ListInput } from '@astryx-vue/core/ListInput'\nimport { TextInput } from '@astryx-vue/core/TextInput'\nimport { h, ref } from 'vue'\n\ninterface Guest { id: string, name: string }\n\nconst guests = ref<Guest[]>([{ id: 'ada', name: 'Ada Lovelace' }])\nlet nextId = 0\nfunction createGuest(): Guest {\n  nextId += 1\n  return { id: `guest-${nextId}`, name: '' }\n}\nconst columns: ListInputColumn<Guest>[] = [{\n  key: 'name',\n  header: 'Name',\n  renderInput: ({ item, label, isLabelHidden, status, statusVariant, isDisabled, updateItem }) => h(TextInput, {\n    label,\n    isLabelHidden,\n    modelValue: item.name,\n    status,\n    statusVariant,\n    isDisabled,\n    onChange: (name: string) => updateItem({ ...item, name }, 'name'),\n  }),\n}]\n</script>\n\n<template>\n  <ListInput\n    v-model=\"guests\"\n    label=\"Guests\"\n    item-name=\"guest\"\n    :columns=\"columns\"\n    :get-item-key=\"guest => guest.id\"\n    :create-item=\"createGuest\"\n  />\n</template>\n```\n\nListInput 跟着你的 `v-model` 走。添加或删除要等你传回来的值真的体现了这次改动，才会播报，焦点才移到新记录的第一个字段或下一个「删除」按钮上。你拒绝或暂时不接受的改动不会播报；这期间用户自己把焦点移到页面别处的，焦点就留在那里。\n\n用鼠标点「添加」时，新记录插在按钮上方，ListInput 会滚动外面的滚动区域（从最近的一层往外，最后是页面），让「添加」停在指针下，连着点就能连着加；新记录的第一个字段被某一层滚动区域挡住时，改为把这个字段滚进视野。用键盘按「添加」不做这一步，焦点照常移到新字段上。\n\n把 `useAnimatedLayout({ containerRef })` 返回的句柄传给 `animatedLayout`，添加和删除就走和 `List` 一样的布局动效：新记录入场，删掉的记录原地收起，后面的记录和列表之后的内容滑到新位置。不传句柄时列表立即变化。动效不会推迟 `change`、焦点移动和播报。\n\n传 `reorderable`（用 `useReorderable` 或 `createReorderable` 做）后，每条记录有一个拖动排序手柄。挪动只交给它的 `onReorder({ key, to })`，不走 `v-model` 和 `change`，由你更新数组。手柄默认放在记录末尾「删除」的后面，记录悬停或含焦点时才出现（触屏上一直显示）；对象的 `handle.placement: 'start'` 把它放到记录开头、第一个字段前面，`handle.revealBehavior: 'always'` 让它一直显示。\n\nListInput 建在 `Field` 上。`containerClass`、`containerStyle` 作用在包着标签、记录和状态的字段外框上；`controlClass`、`controlStyle` 作用在放记录和「添加」按钮的 `role=\"group\"` 元素上。这个分组用标签命名、用说明和列表状态描述，`list-input` 主题挂点也落在它上面。\n\n从 `@astryx-vue/lab` 换过来：改从 `@astryx-vue/core` 导入 `ListInput`。已弃用的 `isReorderable` 和随它出现的 `reorder` 类型改动都去掉了，请传 `reorderable`。列的 `width` 改用 Table 的 `proportional()`、`pixel()` 返回的 `ColumnWidth`，不再有 `ListInputColumnWidth`。"
       },
       "practices": {
         "en": [
@@ -57241,7 +57241,7 @@
         "en": [
           {
             "heading": "Underline the whole tab in one strip",
-            "text": "The selected tab's underline stops at the tab's inline padding, so it spans the label. A theme that sets `paddingInline` (one value or two), `paddingInlineStart` or `paddingInlineEnd` on `tab` or `tab-menu` moves the underline with the label; a `padding` shorthand moves only the label. To choose another inset, set `insetInline` on the `tab-indicator` target. An editor-style strip can run the underline edge to edge that way in a nested `Theme`. Only that strip changes; every other `TabList` keeps the app theme's underline. Every tab and TabMenu trigger carries a `tab-indicator`, and only the selected one reflects `selected`, so the underline cross-fades when the selection moves. A theme that paints this target should key the paint on the `selected` state.\n\n```vue\n<script setup lang=\"ts\">\nimport { Tab, TabList } from '@astryx-vue/core/TabList'\nimport { defineTheme, Theme } from '@astryx-vue/core/Theme'\nimport { ref } from 'vue'\n\nconst fullWidthIndicator = defineTheme({\n  name: 'full-width-tab-indicator',\n  components: { 'tab-indicator': { base: { insetInline: '0' } } },\n})\nconst value = ref('app')\n</script>\n\n<template>\n  <Theme :theme=\"fullWidthIndicator\">\n    <TabList v-model:value=\"value\" aria-label=\"Open files\" size=\"sm\" has-divider>\n      <Tab value=\"app\">\n        App.vue\n      </Tab>\n      <Tab value=\"styles\">\n        styles.css\n      </Tab>\n    </TabList>\n  </Theme>\n</template>\n```"
+            "text": "The selected tab's underline stops at the tab's inline padding, so it spans the label. A theme that sets `paddingInline` (one value or two), `paddingInlineStart`, `paddingInlineEnd`, or a `padding` shorthand whose left and right match on `tab` or `tab-menu` moves the underline with the label; a `paddingLeft`, a `paddingRight` or a shorthand whose left and right differ moves only the label, and clears the inset an earlier padding in the same block set. To choose another inset, set `insetInline` on the `tab-indicator` target. An editor-style strip can run the underline edge to edge that way in a nested `Theme`. Only that strip changes; every other `TabList` keeps the app theme's underline. Every tab and TabMenu trigger carries a `tab-indicator`, and only the selected one reflects `selected`, so the underline cross-fades when the selection moves. A theme that paints this target should key the paint on the `selected` state.\n\n```vue\n<script setup lang=\"ts\">\nimport { Tab, TabList } from '@astryx-vue/core/TabList'\nimport { defineTheme, Theme } from '@astryx-vue/core/Theme'\nimport { ref } from 'vue'\n\nconst fullWidthIndicator = defineTheme({\n  name: 'full-width-tab-indicator',\n  components: { 'tab-indicator': { base: { insetInline: '0' } } },\n})\nconst value = ref('app')\n</script>\n\n<template>\n  <Theme :theme=\"fullWidthIndicator\">\n    <TabList v-model:value=\"value\" aria-label=\"Open files\" size=\"sm\" has-divider>\n      <Tab value=\"app\">\n        App.vue\n      </Tab>\n      <Tab value=\"styles\">\n        styles.css\n      </Tab>\n    </TabList>\n  </Theme>\n</template>\n```"
           },
           {
             "heading": "Slots",
@@ -57251,7 +57251,7 @@
         "zh": [
           {
             "heading": "整个标签宽度的下划线",
-            "text": "选中标签的下划线停在标签的左右内边距处，和文字一样宽。主题在 `tab` 或 `tab-menu` 上写 `paddingInline`（一个或两个值）、`paddingInlineStart` 或 `paddingInlineEnd` 时，下划线跟着文字一起变；`padding` 简写只挪文字。想要别的缩进，就在 `tab-indicator` 部位上写 `insetInline`。编辑器风格的标签条可以这样在嵌套的 `Theme` 里把下划线从标签的一边拉到另一边。只有这一条标签条会变，其他 `TabList` 仍用应用主题的下划线。每个标签和 TabMenu 触发器都带一个 `tab-indicator`，只有选中的那个带 `selected` 状态，选中项换了位置时下划线交叉淡化；主题给这个部位上色时，要写在 `selected` 状态里。\n\n```vue\n<script setup lang=\"ts\">\nimport { Tab, TabList } from '@astryx-vue/core/TabList'\nimport { defineTheme, Theme } from '@astryx-vue/core/Theme'\nimport { ref } from 'vue'\n\nconst fullWidthIndicator = defineTheme({\n  name: 'full-width-tab-indicator',\n  components: { 'tab-indicator': { base: { insetInline: '0' } } },\n})\nconst value = ref('app')\n</script>\n\n<template>\n  <Theme :theme=\"fullWidthIndicator\">\n    <TabList v-model:value=\"value\" aria-label=\"Open files\" size=\"sm\" has-divider>\n      <Tab value=\"app\">\n        App.vue\n      </Tab>\n      <Tab value=\"styles\">\n        styles.css\n      </Tab>\n    </TabList>\n  </Theme>\n</template>\n```"
+            "text": "选中标签的下划线停在标签的左右内边距处，和文字一样宽。主题在 `tab` 或 `tab-menu` 上写 `paddingInline`（一个或两个值）、`paddingInlineStart`、`paddingInlineEnd`，或左右两边相同的 `padding` 简写时，下划线跟着文字一起变；`paddingLeft`、`paddingRight` 和左右不同的 `padding` 简写只挪文字，还会清掉同一块里前面写的内缩。想要别的缩进，就在 `tab-indicator` 部位上写 `insetInline`。编辑器风格的标签条可以这样在嵌套的 `Theme` 里把下划线从标签的一边拉到另一边。只有这一条标签条会变，其他 `TabList` 仍用应用主题的下划线。每个标签和 TabMenu 触发器都带一个 `tab-indicator`，只有选中的那个带 `selected` 状态，选中项换了位置时下划线交叉淡化；主题给这个部位上色时，要写在 `selected` 状态里。\n\n```vue\n<script setup lang=\"ts\">\nimport { Tab, TabList } from '@astryx-vue/core/TabList'\nimport { defineTheme, Theme } from '@astryx-vue/core/Theme'\nimport { ref } from 'vue'\n\nconst fullWidthIndicator = defineTheme({\n  name: 'full-width-tab-indicator',\n  components: { 'tab-indicator': { base: { insetInline: '0' } } },\n})\nconst value = ref('app')\n</script>\n\n<template>\n  <Theme :theme=\"fullWidthIndicator\">\n    <TabList v-model:value=\"value\" aria-label=\"Open files\" size=\"sm\" has-divider>\n      <Tab value=\"app\">\n        App.vue\n      </Tab>\n      <Tab value=\"styles\">\n        styles.css\n      </Tab>\n    </TabList>\n  </Theme>\n</template>\n```"
           },
           {
             "heading": "插槽",
@@ -69238,12 +69238,12 @@
       "importPath": "@astryx-vue/core/Table",
       "exportName": "TableHeader",
       "summary": {
-        "en": "`<thead>` wrapper for children mode. Holds the header row, whose cells are `TableHeaderCell`. A row must sit inside a section: `<table>` cannot contain a `<tr>` directly, because the HTML parser inserts an implied `<tbody>` when it parses server-rendered markup and the client renderer does not, so the two trees mismatch on hydration. The data-driven `data` mode renders this element itself whenever columns are supplied; in children mode it is yours to supply.",
-        "zh": "`TableHeader` 是 children（自写结构）模式下包住 `<thead>` 的那一层，里面放表头行，行里的单元格用 `TableHeaderCell`。表头行必须放在一个分组里：`<table>` 不能直接套 `<tr>`，因为 HTML 解析器在解析服务端渲染的标记时会自动补一个 `<tbody>`，而客户端渲染不会补，两棵树对不上，水合（hydration）就会出错。用 `data` 驱动表格时，只要传了列，表格自己会渲染这一层；用 children 模式时，这一层要你自己写。"
+        "en": "`<thead>` wrapper for children mode. Holds the header row, whose cells are `TableHeaderCell`; mark that row's `TableRow` with `is-header-row` so it takes no body-row stripe or hover. A row must sit inside a section: `<table>` cannot contain a `<tr>` directly, because the HTML parser inserts an implied `<tbody>` when it parses server-rendered markup and the client renderer does not, so the two trees mismatch on hydration. The data-driven `data` mode renders this element itself whenever columns are supplied; in children mode it is yours to supply.",
+        "zh": "`TableHeader` 是 children（自写结构）模式下包住 `<thead>` 的那一层，里面放表头行，行里的单元格用 `TableHeaderCell`。给这一行的 `TableRow` 加上 `is-header-row`，它就不带表体行的斑马纹和悬停效果。表头行必须放在一个分组里：`<table>` 不能直接套 `<tr>`，因为 HTML 解析器在解析服务端渲染的标记时会自动补一个 `<tbody>`，而客户端渲染不会补，两棵树对不上，水合（hydration）就会出错。用 `data` 驱动表格时，只要传了列，表格自己会渲染这一层；用 children 模式时，这一层要你自己写。"
       },
       "usage": {
-        "en": "`<thead>` wrapper for children mode. Holds the header row, whose cells are `TableHeaderCell`. A row must sit inside a section: `<table>` cannot contain a `<tr>` directly, because the HTML parser inserts an implied `<tbody>` when it parses server-rendered markup and the client renderer does not, so the two trees mismatch on hydration. The data-driven `data` mode renders this element itself whenever columns are supplied; in children mode it is yours to supply.\n\n```ts\nimport { TableHeader } from '@astryx-vue/core/Table'\n```",
-        "zh": "`TableHeader` 是 children（自写结构）模式下包住 `<thead>` 的那一层，里面放表头行，行里的单元格用 `TableHeaderCell`。表头行必须放在一个分组里：`<table>` 不能直接套 `<tr>`，因为 HTML 解析器在解析服务端渲染的标记时会自动补一个 `<tbody>`，而客户端渲染不会补，两棵树对不上，水合（hydration）就会出错。用 `data` 驱动表格时，只要传了列，表格自己会渲染这一层；用 children 模式时，这一层要你自己写。\n\n```ts\nimport { TableHeader } from '@astryx-vue/core/Table'\n```"
+        "en": "`<thead>` wrapper for children mode. Holds the header row, whose cells are `TableHeaderCell`; mark that row's `TableRow` with `is-header-row` so it takes no body-row stripe or hover. A row must sit inside a section: `<table>` cannot contain a `<tr>` directly, because the HTML parser inserts an implied `<tbody>` when it parses server-rendered markup and the client renderer does not, so the two trees mismatch on hydration. The data-driven `data` mode renders this element itself whenever columns are supplied; in children mode it is yours to supply.\n\n```ts\nimport { TableHeader } from '@astryx-vue/core/Table'\n```",
+        "zh": "`TableHeader` 是 children（自写结构）模式下包住 `<thead>` 的那一层，里面放表头行，行里的单元格用 `TableHeaderCell`。给这一行的 `TableRow` 加上 `is-header-row`，它就不带表体行的斑马纹和悬停效果。表头行必须放在一个分组里：`<table>` 不能直接套 `<tr>`，因为 HTML 解析器在解析服务端渲染的标记时会自动补一个 `<tbody>`，而客户端渲染不会补，两棵树对不上，水合（hydration）就会出错。用 `data` 驱动表格时，只要传了列，表格自己会渲染这一层；用 children 模式时，这一层要你自己写。\n\n```ts\nimport { TableHeader } from '@astryx-vue/core/Table'\n```"
       },
       "practices": {
         "en": [],
@@ -77829,8 +77829,8 @@
         "zh": "SSR 安全的媒体查询 hook，订阅 `window.matchMedia` 的变化，返回这条媒体查询当前是否匹配。只要 `matchMedia` 存在，第一次的值在 setup 阶段就读出来了，所以布局判断不用等到挂载；服务端上这个 ref 从 `false` 开始。组件存活期间会跟着变化走，卸载时摘掉监听。"
       },
       "usage": {
-        "en": "SSR-safe media query hook that subscribes to `window.matchMedia` changes. Returns whether the given media query matches. The first value is read during setup whenever `matchMedia` exists, so a layout decision does not have to wait for mount; on the server the ref starts as `false`. Changes are followed while the component is alive, and the listener is removed on unmount.\n\nThe query argument is a plain string, read once per call. To follow a query that itself changes, call the hook again from wherever that value comes from.\n\n```ts\nimport { useMediaQuery } from '@astryx-vue/core'\n```",
-        "zh": "SSR 安全的媒体查询 hook，订阅 `window.matchMedia` 的变化，返回这条媒体查询当前是否匹配。只要 `matchMedia` 存在，第一次的值在 setup 阶段就读出来了，所以布局判断不用等到挂载；服务端上这个 ref 从 `false` 开始。组件存活期间会跟着变化走，卸载时摘掉监听。\n\n查询字符串是一段普通字符串，每次调用只读一次。要跟着一个会变的查询走，就在那个值所在的地方重新调用一次 hook。\n\n```ts\nimport { useMediaQuery } from '@astryx-vue/core'\n```"
+        "en": "SSR-safe media query hook that subscribes to `window.matchMedia` changes. Returns whether the given media query matches. The first value is read during setup whenever `matchMedia` exists, so a layout decision does not have to wait for mount; on the server the ref starts as `false`. Changes are followed while the component is alive, and the listener is removed on unmount.\n\nInside a `Theme` whose `motion.reducedMotion` is `'always'`, the Reduce Motion setting counts as on: `(prefers-reduced-motion: reduce)` (or the bare feature) matches, on the server too, and `(prefers-reduced-motion: no-preference)` does not. Any other feature in the same query still decides.\n\nThe query argument is a plain string, read once per call. To follow a query that itself changes, call the hook again from wherever that value comes from.\n\n```ts\nimport { useMediaQuery } from '@astryx-vue/core'\n```",
+        "zh": "SSR 安全的媒体查询 hook，订阅 `window.matchMedia` 的变化，返回这条媒体查询当前是否匹配。只要 `matchMedia` 存在，第一次的值在 setup 阶段就读出来了，所以布局判断不用等到挂载；服务端上这个 ref 从 `false` 开始。组件存活期间会跟着变化走，卸载时摘掉监听。\n\n在 `motion.reducedMotion` 设为 `'always'` 的 `Theme` 里，“减少动态效果”设置按打开算：`(prefers-reduced-motion: reduce)`（或不带值的写法）匹配，服务端上也一样；`(prefers-reduced-motion: no-preference)` 不匹配。同一条查询里的其他特性照常决定结果。\n\n查询字符串是一段普通字符串，每次调用只读一次。要跟着一个会变的查询走，就在那个值所在的地方重新调用一次 hook。\n\n```ts\nimport { useMediaQuery } from '@astryx-vue/core'\n```"
       },
       "practices": {
         "en": [
@@ -77868,7 +77868,7 @@
               {
                 "name": "`matches`",
                 "type": "`Ref<boolean>`",
-                "description": "Whether the media query currently matches. Read during setup on the client, and `false` on the server."
+                "description": "Whether the media query currently matches. Read during setup on the client, and `false` on the server, except a reduced-motion query inside a theme with `motion.reducedMotion: 'always'`, which answers as the theme does."
               }
             ]
           }
@@ -77891,7 +77891,7 @@
               {
                 "name": "`matches`",
                 "type": "`Ref<boolean>`",
-                "description": "这条媒体查询当前是否匹配。客户端在 setup 阶段读一次，服务端上是 `false`。"
+                "description": "这条媒体查询当前是否匹配。客户端在 setup 阶段读一次，服务端上是 `false`；在 `motion.reducedMotion: 'always'` 的主题里，减少动效查询按主题作答。"
               }
             ]
           }
