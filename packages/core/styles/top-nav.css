@@ -372,24 +372,67 @@
   }
 
   /*
-   * 减少动态效果时面板不缩放：触屏上 200ms 淡入，鼠标和触控板上立刻出现。
-   * 常规动画的起点透明度在这个设置下是 1，所以触屏的淡入用自己的关键帧。
+   * 精选面板不用共用的缩放进场：打开时从上方 4px 处落下并淡入，关闭时原路退回并淡出。
+   * 过渡类名由 TopNavMegaMenu 交给 NavDisclosure 的 <Transition>，退场播完才卸载面板。
    */
-  @keyframes astryx-top-nav-mega-fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
+  .astryx-nav-disclosure__panel.astryx-top-nav-mega__panel {
+    animation: none;
   }
 
-  @media (prefers-reduced-motion: reduce) and (pointer: coarse) {
-    .astryx-nav-disclosure__panel.astryx-top-nav-mega__panel {
-      animation: astryx-top-nav-mega-fade-in var(--_astryx-reduced-motion-fade-duration, 200ms) var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1)) both;
+  .astryx-top-nav-mega-enter-active,
+  .astryx-top-nav-mega-leave-active {
+    transition-property: opacity, transform;
+    transition-duration: var(--astryx-duration-medium-min, 225ms);
+    transition-timing-function: var(--astryx-ease-standard, cubic-bezier(0.24, 1, 0.4, 1));
+  }
+
+  /* 正在退场的面板不再接指针，免得挡住下面的内容或又把自己留住。 */
+  .astryx-top-nav-mega-leave-active {
+    pointer-events: none;
+  }
+
+  .astryx-top-nav-mega-enter-from,
+  .astryx-top-nav-mega-leave-to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  /* 主题设了 motion.reducedMotion: 'always' 时面板不上浮，只按原来的时长淡入淡出。 */
+  :where([data-astryx-reduced-motion]) .astryx-top-nav-mega-enter-from,
+  :where([data-astryx-reduced-motion]) .astryx-top-nav-mega-leave-to {
+    transform: none;
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-top-nav-mega-enter-active,
+  :where([data-astryx-reduced-motion]) .astryx-top-nav-mega-leave-active {
+    transition-property: opacity;
+  }
+
+  /* 系统开了减少动态效果时面板不上浮：触屏上 200ms 淡入淡出，鼠标和触控板上立刻出现、立刻消失。 */
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-top-nav-mega-enter-from,
+    .astryx-top-nav-mega-leave-to {
+      transform: none;
+    }
+
+    .astryx-top-nav-mega-enter-active,
+    .astryx-top-nav-mega-leave-active {
+      transition-property: opacity;
     }
   }
 
-  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
-  @media (pointer: coarse) {
-    :where([data-astryx-reduced-motion]) .astryx-nav-disclosure__panel.astryx-top-nav-mega__panel {
-      animation: astryx-top-nav-mega-fade-in var(--_astryx-reduced-motion-fade-duration, 200ms) var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1)) both;
+  @media (prefers-reduced-motion: reduce) and (pointer: coarse) {
+    .astryx-top-nav-mega-enter-active,
+    .astryx-top-nav-mega-leave-active {
+      transition-duration: var(--_astryx-reduced-motion-fade-duration, 200ms);
+      transition-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) and (not (pointer: coarse)) {
+    .astryx-top-nav-mega-enter-active,
+    .astryx-top-nav-mega-leave-active {
+      transition-duration: 0s;
     }
   }
 
