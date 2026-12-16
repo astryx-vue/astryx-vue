@@ -1,5 +1,12 @@
 # @astryx-vue/charts
 
+## 0.14.1
+
+### Patch Changes
+
+- Updated dependencies [[`85612d0`](https://github.com/astryx-vue/astryx-vue/commit/85612d020616dff9361c8442fc94968819ef056d)]:
+  - @astryx-vue/core@0.57.0
+
 ## 0.14.0
 
 ### Minor Changes
