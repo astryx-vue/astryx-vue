@@ -34,7 +34,7 @@ footer: false
       <tr>
         <td><code>matches</code></td>
         <td><code>Ref&lt;boolean&gt;</code></td>
-        <td>这条媒体查询当前是否匹配。客户端在 setup 阶段读一次，服务端上是 <code>false</code>。</td>
+        <td>这条媒体查询当前是否匹配。客户端在 setup 阶段读一次，服务端上是 <code>false</code>；在 <code>motion.reducedMotion: 'always'</code> 的主题里，减少动效查询按主题作答。</td>
       </tr>
     </tbody>
   </table>

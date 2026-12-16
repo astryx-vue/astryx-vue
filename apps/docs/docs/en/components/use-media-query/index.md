@@ -14,6 +14,8 @@ import { useMediaQueryAdaptive } from '../../../../components/demos/use-media-qu
 
 SSR-safe media query hook that subscribes to `window.matchMedia` changes. Returns whether the given media query matches. The first value is read during setup whenever `matchMedia` exists, so a layout decision does not have to wait for mount; on the server the ref starts as `false`. Changes are followed while the component is alive, and the listener is removed on unmount.
 
+Inside a `Theme` whose `motion.reducedMotion` is `'always'`, the Reduce Motion setting counts as on: `(prefers-reduced-motion: reduce)` (or the bare feature) matches, on the server too, and `(prefers-reduced-motion: no-preference)` does not. Any other feature in the same query still decides.
+
 The query argument is a plain string, read once per call. To follow a query that itself changes, call the hook again from wherever that value comes from.
 
 ```ts

@@ -34,7 +34,7 @@ footer: false
       <tr>
         <td><code>matches</code></td>
         <td><code>Ref&lt;boolean&gt;</code></td>
-        <td>Whether the media query currently matches. Read during setup on the client, and <code>false</code> on the server.</td>
+        <td>Whether the media query currently matches. Read during setup on the client, and <code>false</code> on the server, except a reduced-motion query inside a theme with <code>motion.reducedMotion: 'always'</code>, which answers as the theme does.</td>
       </tr>
     </tbody>
   </table>
