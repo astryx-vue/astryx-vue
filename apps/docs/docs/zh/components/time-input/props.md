@@ -25,7 +25,7 @@ footer: false
 <tr><td><code>controlStyle</code></td><td><code>StyleValue</code></td><td>—</td><td>加到带边框本体的行内样式。</td></tr>
 <tr><td><code>hasClear</code></td><td><code>boolean</code></td><td><code>false</code></td><td>显示清除按钮。</td></tr>
 <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>字段高度。</td></tr>
-<tr><td><code>status</code></td><td><code>FieldStatusInput</code></td><td>—</td><td>错误、警告或成功。</td></tr>
+<tr><td><code>status</code></td><td><code>FieldStatusInput</code></td><td>—</td><td>错误、警告或成功。在 InputGroup 里，字段自己的错误说明显示在组下方，作为组的状态；组带着有说明的 <code>error</code> 状态，或者组里排在前面的字段已经在那里显示拒绝时除外。</td></tr>
 <tr><td><code>statusVariant</code></td><td><code>'attached' | 'detached' | 'tooltip'</code></td><td><code>'attached'</code></td><td>状态消息的位置。</td></tr>
 <tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用字段。输入框仍可聚焦（带 <code>aria-disabled</code>），除聚焦和失焦外不运行调用方的处理函数。</td></tr>
 <tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>禁用原因。和 <code>isDisabled</code> 一起用时，悬停或键盘聚焦会显示这段提示，输入框仍可聚焦（带 <code>aria-disabled</code>），但改不了值。</td></tr>

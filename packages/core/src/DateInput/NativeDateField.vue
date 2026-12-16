@@ -10,6 +10,7 @@ import { useBusyAnnouncement } from '../composables/internal/busyAnnouncement.js
 import { usePendingChange } from '../composables/usePendingChange.js'
 import Field from '../Field/Field.vue'
 import FieldIcon from '../Field/FieldIcon.vue'
+import { useGroupRejectionMessage } from '../Field/groupRejectionMessage.js'
 import { useAriaRequired } from '../FormLayout/context.js'
 import Icon from '../Icon/Icon.vue'
 import { getLocaleDirection } from '../InternationalizationProvider/direction.js'
@@ -92,9 +93,14 @@ const callerError = computed(() => {
   const status = resolveDateStatus(props.status)
   return props.hasEntryErrorListener && status?.type === 'error' && status.message ? status.message : null
 })
-const statusValue = computed(() => refusalMessage.value != null && callerError.value == null
-  ? { type: 'error' as const, message: refusalMessage.value }
-  : resolveDateStatus(props.status))
+const ownMessage = computed(() => callerError.value == null ? refusalMessage.value : null)
+// 组内字段的说明显示在组下方，由组的状态区念；字段这里只标成 error。
+const group = useGroupRejectionMessage(() => ownMessage.value)
+const statusValue = computed(() => {
+  if (ownMessage.value == null)
+    return resolveDateStatus(props.status)
+  return group.isHanded.value ? { type: 'error' as const } : { type: 'error' as const, message: ownMessage.value }
+})
 const statusType = computed(() => statusValue.value?.type)
 // 拒绝开始时调用方的 error 说明没变，状态不变就没人念，由 alert 念一次。
 const repeat = ref<string | null>(null)
@@ -105,7 +111,11 @@ watch(callerError, (next) => {
   if (repeat.value !== null && repeat.value !== next)
     repeat.value = null
 })
-const alertMessage = computed(() => refusalMessage.value != null && repeat.value != null && repeat.value === callerError.value ? repeat.value : '')
+const alertMessage = computed(() => {
+  if (group.isHanded.value)
+    return group.isAlertSilent.value ? '' : ownMessage.value ?? ''
+  return refusalMessage.value != null && repeat.value != null && repeat.value === callerError.value ? repeat.value : ''
+})
 const minIso = computed(() => props.min ? toIsoDate(props.min) : undefined)
 const maxIso = computed(() => props.max ? toIsoDate(props.max) : undefined)
 
@@ -295,7 +305,7 @@ watch(nativeValue, (value) => {
               :name="name"
               :aria-label="label ? undefined : messages.dateInput.dialogLabel"
               :aria-labelledby="label ? field.labelId : undefined"
-              :aria-describedby="[describedBy, field.describedBy, showsDisabledMessage ? disabledMessageId : undefined].filter(Boolean).join(' ') || undefined"
+              :aria-describedby="[describedBy, field.describedBy, group.groupDescribedBy.value, showsDisabledMessage ? disabledMessageId : undefined].filter(Boolean).join(' ') || undefined"
               :aria-disabled="locked || undefined"
               :aria-invalid="statusType === 'error' ? 'true' : undefined"
               :aria-required="ariaRequired"
@@ -323,7 +333,7 @@ watch(nativeValue, (value) => {
           <Spinner v-if="busy" size="sm" aria-hidden="true" />
           <FieldIcon v-else-if="statusType && statusVariant !== 'tooltip'" :type="statusType" />
         </div>
-        <div class="astryx-date-input-alert" role="alert">
+        <div :ref="group.alertRef" class="astryx-date-input-alert" role="alert">
           {{ alertMessage }}
         </div>
       </div>

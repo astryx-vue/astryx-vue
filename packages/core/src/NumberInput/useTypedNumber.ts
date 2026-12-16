@@ -1,5 +1,6 @@
 import type { ComputedRef, ShallowRef } from 'vue'
 import type { FieldStatusInput } from '../Field/types.js'
+import type { EntryErrorReport } from '../Field/useEntryErrorReport.js'
 import type { NumberInputRejection } from './numberInputCommit.js'
 import { computed, nextTick, shallowRef, watch } from 'vue'
 import { useEntryErrorReport } from '../Field/useEntryErrorReport.js'
@@ -55,6 +56,12 @@ export interface TypedNumber {
   entryError: ComputedRef<NumberInputEntryError | null>
   fieldStatus: ComputedRef<FieldStatusInput | undefined>
   alertMessage: ComputedRef<string>
+  /** 绑在 alert 元素上的模板 ref；所在 InputGroup 按它排字段先后。 */
+  alertRef: EntryErrorReport['alertRef']
+  /** 所在 InputGroup 的说明和状态区 id。 */
+  groupDescribedBy: EntryErrorReport['groupDescribedBy']
+  /** 字段自己的拒绝说明交给了所在 InputGroup 显示。 */
+  isHandedToGroup: EntryErrorReport['isHandedToGroup']
   onInput: (text: string) => void
   /** Enter 或失焦：提交草稿，或者留下被拒的草稿。 */
   commit: (trigger: 'blur' | 'enter') => void
@@ -87,7 +94,7 @@ export function useTypedNumber(options: TypedNumberOptions): TypedNumber {
   let isRevealing = false
 
   const entryError = computed(() => options.isDisabled() ? null : shown.value)
-  const { fieldStatus, alertMessage } = useEntryErrorReport<NumberInputEntryError>({
+  const { fieldStatus, alertMessage, alertRef, groupDescribedBy, isHandedToGroup } = useEntryErrorReport<NumberInputEntryError>({
     entryError: () => entryError.value,
     rejectionMessage: () => entryError.value != null && !options.isHeld() ? options.message() : null,
     status: options.status,
@@ -172,5 +179,5 @@ export function useTypedNumber(options: TypedNumberOptions): TypedNumber {
     },
   )
 
-  return { draft, isKeptAtBlur, entryError, fieldStatus, alertMessage, onInput, commit, reset }
+  return { draft, isKeptAtBlur, entryError, fieldStatus, alertMessage, alertRef, groupDescribedBy, isHandedToGroup, onInput, commit, reset }
 }

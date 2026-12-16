@@ -27517,7 +27517,7 @@
                 "name": "`status`",
                 "type": "`'default' | 'error' | 'warning' | 'success' | { type, message? }`",
                 "default": "—",
-                "description": "Validation status. An object with `message` shows that text under the field. While the field rejects typed text, its own message replaces this status, unless you listen to `entryErrorChange`: then an `error` status with a message words the rejection."
+                "description": "Validation status. An object with `message` shows that text under the field. While the field rejects typed text, its own message replaces this status, unless you listen to `entryErrorChange`: then an `error` status with a message words the rejection. Inside an InputGroup, the field's own error message shows below the group, as the group's status, unless the group has an `error` status with a message or an earlier field of the group already shows its rejection there."
               },
               {
                 "name": "`entryErrorBehavior`",
@@ -27728,7 +27728,7 @@
                 "name": "`status`",
                 "type": "`'default' | 'error' | 'warning' | 'success' | { type, message? }`",
                 "default": "—",
-                "description": "校验状态。对象带 `message` 时，说明会显示在字段下方。"
+                "description": "校验状态。对象带 `message` 时，说明会显示在字段下方。字段拒绝打进来的文字时，用自己的错误说明顶替这个状态；监听了 `entryErrorChange` 时，带说明的 `error` 状态替字段措辞。在 InputGroup 里，字段自己的错误说明显示在组下方，作为组的状态；组带着有说明的 `error` 状态，或者组里排在前面的字段已经在那里显示拒绝时除外。"
               },
               {
                 "name": "`entryErrorBehavior`",
@@ -31016,7 +31016,7 @@
                 "name": "`status`",
                 "type": "`FieldStatusInput`",
                 "default": "—",
-                "description": "Validation status. Its message shows below the group. The group border does not change; a theme can style the row from `data-status`."
+                "description": "Validation status. Its message shows below the group. The group border does not change; a theme can style the row from `data-status`. While a grouped DateInput, TimeInput, or NumberInput rejects its own entry, the message of that rejection shows here as an `error` status. When more than one grouped field rejects its entry, the first one's message shows. An `error` status with a message that you pass stays shown in its place, and a field whose own `error` status with a message replaces its message shows none here."
               },
               {
                 "name": "`labelTooltip`",
@@ -31077,7 +31077,7 @@
                 "name": "`status`",
                 "type": "`FieldStatusInput`",
                 "default": "—",
-                "description": "校验状态。说明显示在整组下面，整组边框不变色；主题可以按 `data-status` 给这一行上样式。"
+                "description": "校验状态。说明显示在整组下面，整组边框不变色；主题可以按 `data-status` 给这一行上样式。组内的 DateInput、TimeInput、NumberInput 拒绝了打进来的内容时，这条拒绝的说明作为 `error` 状态显示在这里；好几个字段都被拒时，显示排在最前面那个的。带说明的 `error` 状态会留在原处，不被拒绝顶掉；字段自己带说明的 `error` 状态顶替了拒绝说明时，这里不显示。"
               },
               {
                 "name": "`labelTooltip`",
@@ -32413,7 +32413,7 @@
                 "name": "`status`",
                 "type": "`'default' | 'error' | 'warning' | 'success' | { type, message? }`",
                 "default": "—",
-                "description": "Validation status. An object with `message` shows that text under the field. When Enter or blur keeps typed text that cannot commit, the field shows its own error message in place of `status`; an `error` status with a message shows instead of it, and a `warning` or `success` status, or an `error` without a message, never replaces it."
+                "description": "Validation status. An object with `message` shows that text under the field. When Enter or blur keeps typed text that cannot commit, the field shows its own error message in place of `status`; an `error` status with a message shows instead of it, and a `warning` or `success` status, or an `error` without a message, never replaces it. Inside an InputGroup, the field's own error message shows below the group, as the group's status, unless the group has an `error` status with a message or an earlier field of the group already shows its rejection there."
               },
               {
                 "name": "`statusVariant`",
@@ -32654,7 +32654,7 @@
                 "name": "`status`",
                 "type": "`'default' | 'error' | 'warning' | 'success' | { type, message? }`",
                 "default": "—",
-                "description": "校验状态。对象带 `message` 时，说明显示在字段下方。回车或失焦留下提交不了的文字时，字段用自己的错误说明顶替 `status`；带说明的 `error` 状态会顶替字段的说明，`warning`、`success`，或没有说明的 `error` 不会。"
+                "description": "校验状态。对象带 `message` 时，说明显示在字段下方。回车或失焦留下提交不了的文字时，字段用自己的错误说明顶替 `status`；带说明的 `error` 状态会顶替字段的说明，`warning`、`success`，或没有说明的 `error` 不会。在 InputGroup 里，字段自己的错误说明显示在组下方，作为组的状态；组带着有说明的 `error` 状态，或者组里排在前面的字段已经在那里显示拒绝时除外。"
               },
               {
                 "name": "`statusVariant`",
@@ -38384,7 +38384,7 @@
                 "name": "`status`",
                 "type": "`FieldStatusInput`",
                 "default": "—",
-                "description": "Error, warning, or success."
+                "description": "Error, warning, or success. Inside an InputGroup, the field's own error message shows below the group, as the group's status, unless the group has an `error` status with a message or an earlier field of the group already shows its rejection there."
               },
               {
                 "name": "`statusVariant`",
@@ -38535,7 +38535,7 @@
                 "name": "`status`",
                 "type": "`FieldStatusInput`",
                 "default": "—",
-                "description": "错误、警告或成功。"
+                "description": "错误、警告或成功。在 InputGroup 里，字段自己的错误说明显示在组下方，作为组的状态；组带着有说明的 `error` 状态，或者组里排在前面的字段已经在那里显示拒绝时除外。"
               },
               {
                 "name": "`statusVariant`",

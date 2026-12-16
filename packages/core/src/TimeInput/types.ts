@@ -39,6 +39,10 @@ export interface TimeInputProps extends FieldPartStylingProps {
   loadingLabel?: string
   /** 为什么禁用。和 `isDisabled` 一起用时，字段仍可聚焦（带 `aria-disabled`），但不能改值。 */
   disabledMessage?: string
+  /**
+   * 错误、警告或成功。在 InputGroup 里，字段自己的错误说明显示在组下方，作为组的状态；
+   * 组带着有说明的 error 状态，或者组里排在前面的字段已经在那里显示拒绝时除外。
+   */
   status?: FieldStatusInput
   statusVariant?: FieldStatusVariant | 'tooltip'
   width?: number | string
