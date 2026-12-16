@@ -22,6 +22,7 @@ import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import { assertOptionsArray } from '../selectors/assertOptions.js'
 import { holdKeysWhileListLoads } from '../selectors/heldOpenKeys.js'
 import { createOutsideDismissFocus } from '../selectors/outsideDismissFocus.js'
+import { useTriggerPress } from '../selectors/triggerPress.js'
 import { normalizeTriggerVariant } from '../selectors/triggerVariant.js'
 import { useSize } from '../SizeContext/SizeContext.js'
 import Spinner from '../Spinner/Spinner.vue'
@@ -151,6 +152,7 @@ const combobox = useCombobox({
   },
 })
 const { isKeyboardHighlight } = useKeyboardHighlight(combobox.activeIndex)
+const pressProps = useTriggerPress(() => ({ variant: triggerVariant.value, isOpen: combobox.isOpen.value, canActivate: control.canActivate.value }))
 const { isSheet, sheetOpen, popoverOpen, isListShown, onSheetMotionComplete } = useSelectorSheet(() => props.presentation, combobox, sheetSlot)
 
 const { position, teleportTarget } = usePositionedLayer({
@@ -210,13 +212,8 @@ const statusGlyph = computed(() => selectorStatusGlyph(statusType.value, effecti
 
 const displayRows = computed(() => buildSelectorRows(normalizedEntries.value, combobox.filteredOptions.value))
 
-const displayText = computed(() => {
-  return selectedOption.value?.label ?? resolvedPlaceholder.value
-})
-
-const isEmpty = computed(() => {
-  return combobox.filteredOptions.value.length === 0
-})
+const displayText = computed(() => selectedOption.value?.label ?? resolvedPlaceholder.value)
+const isEmpty = computed(() => combobox.filteredOptions.value.length === 0)
 const isSearching = computed(() => props.searchable && combobox.searchQuery.value.trim() !== '')
 const showEmpty = computed(() => isEmpty.value && !control.isLoading.value)
 const fieldLabelId = computed(() => `${selectorId.value}-label`)
@@ -336,6 +333,7 @@ const listboxStyle = useListboxStyle({ fieldRef, isOpen: combobox.isOpen, isShee
   >
     <div
       ref="fieldRef"
+      v-bind="pressProps"
       class="astryx-selector-field"
       :class="[parts.controlClass(), {
         'is-open': combobox.isOpen.value,
