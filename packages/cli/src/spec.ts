@@ -308,7 +308,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     summary: 'Print the setup guide for an AI assistant, and refresh the managed agent-context block.',
     arguments: [],
     options: [
-      { name: 'features', flag: '--features', type: 'string', description: 'Comma-separated features. agents writes the managed block; leaving the flag out is the same as passing it. Any other feature is an error.' },
+      { name: 'features', flag: '--features', type: 'string', description: 'Comma-separated features. agents writes the managed block; leaving the flag out is the same as passing it. Empty items are skipped. Any other feature is an error.' },
       { name: 'agent', flag: '--agent', type: 'string', description: 'Which file to write. cursor and codex use AGENTS.md, claude uses CLAUDE.md, hermes uses .hermes.md (or an existing HERMES.md), all writes every agent file the project already has. Without it, an existing agent file is reused.', choices: ['cursor', 'claude', 'codex', 'hermes', 'all'] },
       { name: 'agent-docs-path', flag: '--agent-docs-path', type: 'string', description: 'Write the managed block to this file instead. Relative paths resolve against the project directory.' },
       { name: 'remove-agents', flag: '--remove-agents', type: 'boolean', description: 'Take the managed block out of the agent files at the project root, or out of the file --agent-docs-path names. A file the block was all of is deleted. Does not combine with --features or --agent.' },
@@ -327,6 +327,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     exitCodes: USAGE_EXIT,
     errors: [
       { code: 'ERR_UNKNOWN_AGENT', when: '--agent is not one of cursor, claude, codex, hermes, or all.' },
+      { code: 'ERR_INVALID_ARGUMENT', when: '--features names no feature (only commas and spaces).' },
       { code: 'ERR_UNKNOWN_FEATURE', when: '--features names something other than agents.' },
       { code: 'ERR_PATH_TRAVERSAL', when: '--agent-docs-path resolves outside the project directory.' },
       { code: 'ERR_WRITE_FAILED', when: 'The file could not be read or written.' },

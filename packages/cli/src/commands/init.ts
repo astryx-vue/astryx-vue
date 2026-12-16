@@ -104,13 +104,16 @@ function agentDocsStatusOf(files: readonly { action: AgentDocAction }[]): AgentD
   return files.every(file => file.action === 'created' || file.action === 'appended') ? 'missing' : 'stale'
 }
 
-/** `--features` is optional now: the guide is the default answer, and `agents` adds the block. */
+/**
+ * `--features` is optional: the guide is the default answer, and `agents` adds the block.
+ * Empty items (a stray trailing comma) are skipped; a list with no feature left is refused.
+ */
 function readFeatures(value: string | boolean | undefined): string[] {
   if (value === undefined)
     return ['agents']
   const features = String(value).split(',').map(feature => feature.trim()).filter(Boolean)
   if (features.length === 0)
-    throw new CliError('Pass --features agents.', 'ERR_MISSING_ARGUMENT', 2)
+    throw new CliError('--features needs a feature. Valid feature: agents.', 'ERR_INVALID_ARGUMENT', 2)
   const unknown = features.find(feature => feature !== 'agents')
   if (unknown)
     throw new CliError(`Unknown feature "${unknown}". MVP supports agents.`, 'ERR_UNKNOWN_FEATURE', 2)
