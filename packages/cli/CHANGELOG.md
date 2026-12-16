@@ -1,5 +1,15 @@
 # @astryx-vue/cli
 
+## 0.10.2
+
+### Patch Changes
+
+- [#778](https://github.com/astryx-vue/astryx-vue/pull/778) [`8d22365`](https://github.com/astryx-vue/astryx-vue/commit/8d2236503304183ad744fbd494859b6fd6d43843) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 带标签的 InputGroup 里，DateInput、TimeInput、NumberInput 拒绝了打进来的内容时，拒绝说明作为组的 error 状态显示在组下方，行和组里每个输入框都用 `aria-describedby` 指向它，读屏只念一次。好几个字段都被拒时显示排在最前面那个的，它改好后接着显示下一个，文字相同时不重念；组自己带说明的 error 状态照样显示，warning、success 和不带说明的 error 在拒绝期间让位；字段自己带说明的 error 状态顶替了拒绝说明时，组下方不显示这条拒绝。DateTimeInput 仍在自己的状态里显示拒绝。
+
+- [#776](https://github.com/astryx-vue/astryx-vue/pull/776) [`83ca899`](https://github.com/astryx-vue/astryx-vue/commit/83ca899f77907d95e2bf4911fc488734fc0e04a1) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 主题给 `tab` 写左右相同的 `padding` 简写时，选中下划线和 TabList `edge` 的边缘内缩也跟着变；只写在 `@dark`、`@light` 块里的 `tab` 内边距，在那种配色下也会带动 `edge`。`paddingLeft`、`paddingRight` 和左右不同的简写不设置这两个值，并清掉同一块里前面写的内缩。
+
+- [#779](https://github.com/astryx-vue/astryx-vue/pull/779) [`4abb56a`](https://github.com/astryx-vue/astryx-vue/commit/4abb56a5eae995aa2f80af93d17912078e4f22fa) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 在 `motion.reducedMotion: 'always'` 的主题里，`useMediaQuery('(prefers-reduced-motion: reduce)')` 现在返回匹配（服务端渲染也一样），`no-preference` 查询返回不匹配；查询里的其他特性照常决定结果。
+
 ## 0.10.1
 
 ### Patch Changes
