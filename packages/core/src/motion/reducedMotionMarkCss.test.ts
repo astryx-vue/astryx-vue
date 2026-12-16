@@ -60,9 +60,9 @@ describe('a theme that reduces motion for everyone', () => {
     expect(rule).toContain('transform: none')
   })
 
-  it('gives the selector triggers no press scale to turn off', () => {
-    for (const file of ['selector.css', 'multi-selector.css', 'complex-selector.css'])
-      expect(readFileSync(resolve(styles, file), 'utf8'), file).not.toMatch(/scale\(/)
+  it('does not scale a pressed selector trigger, by mouse or by touch', () => {
+    const rule = ruleFor('selector-press.css', ':where([data-astryx-reduced-motion]) .astryx-selector-press[data-trigger-press=\'rest\']:is(:active, [data-astryx-press=\'on\'])')
+    expect(rule).toContain('transform: none')
   })
 
   it('opens a mega menu panel without its entrance motion, and fades it in under a coarse pointer', () => {

@@ -95,8 +95,12 @@
 
   @media (hover: hover) {
     .astryx-selector-field.is-ghost:hover:not(.is-disabled) {
-      background: var(--astryx-dropdown-menu-hover-background, light-dark(#0536590c, #ffffff0c));
       box-shadow: none;
+    }
+
+    /* 按下时按压色顶替悬停色（selector-press.css）；只读的框没有悬停色。 */
+    .astryx-selector-field.is-ghost:hover:not(.is-disabled, .is-readonly, :active, [data-astryx-press]) {
+      background: var(--astryx-dropdown-menu-hover-background, light-dark(#0536590c, #ffffff0c));
     }
   }
 
@@ -123,8 +127,12 @@
 
   @media (hover: hover) {
     .astryx-selector-field[data-variant='secondary']:hover:not(.is-disabled):not(:focus-within) {
-      background-image: linear-gradient(var(--astryx-button-secondary-hover-overlay, var(--astryx-button-hover-overlay, #0000000d)), var(--astryx-button-secondary-hover-overlay, var(--astryx-button-hover-overlay, #0000000d)));
       box-shadow: none;
+    }
+
+    /* 按下时按压色顶替悬停色（selector-press.css）；只读的框没有悬停色。 */
+    .astryx-selector-field[data-variant='secondary']:hover:not(.is-disabled, .is-readonly, :active, [data-astryx-press]):not(:focus-within) {
+      background-image: linear-gradient(var(--astryx-button-secondary-hover-overlay, var(--astryx-button-hover-overlay, #0000000d)), var(--astryx-button-secondary-hover-overlay, var(--astryx-button-hover-overlay, #0000000d)));
     }
   }
 
