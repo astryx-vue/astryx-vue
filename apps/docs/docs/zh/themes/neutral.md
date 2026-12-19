@@ -32,9 +32,10 @@ import '@astryx-vue/themes/neutral.css'
 
 ## 和原版设计保持一致
 
-Neutral 的每一个颜色、圆角和阴影值都和上游 v0.7.1 的 `neutralTheme.ts` 一致：
+Neutral 的每一个颜色、圆角和阴影值都和上游 v0.7.29 的 `neutralTheme.ts` 一致：
 
-- **色板：** 灰阶、文字、图标、边框、背景、状态色和十种分类色都取自上游审定色板（`neutralPaletteRefs.generated.ts`）。
+- **色板：** 灰阶、文字、图标、边框、背景、状态色和十种分类色都取自上游审定色板（`neutralPaletteRefs.generated.ts`），其中图表配色独立声明在 `packages/themes/neutral/data.css`。
+- **关键角色更新：** 反色背景为 `#1b1b1b` / `#ffffff`，`error-inverted` 为 `#af1320` / `#be4e49`，轨道色 `track` 为 `#c6c6c6` / `#5e5e5e`，静止控件边框 `border-control` 为 `#d4d4d4` / `#525252`，`accent-muted` 为半透明 `#0000000e` / `#ffffff0c`。
 - **直角定义 `--astryx-radius-none`：** 和上游一样是 `0px`，方形头像和骨架屏保持直角。
 - **辅助文本色 `--astryx-color-text-secondary`：** 浅色 `#474747`、深色 `#a8a8a8`（比上游 Neutral 包的 `#9e9e9e` 略亮，使它压在半透明中性底色上也达到 4.5:1 的对比度）。
 

@@ -1,5 +1,5 @@
 /**
- * Neutral theme palette parity with upstream v0.7.1.
+ * Neutral theme palette parity with upstream v0.7.29.
  *
  * Expected values come from upstream `packages/themes/neutral/src/neutralTheme.ts`
  * and the palette stops in `neutralPaletteRefs.generated.ts`, not from our own
@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parseCustomProperties } from '../../apps/docs/components/theme-tokens/parseTokens'
+import { compositeOver, contrastRatio, parseColor } from '../core/src/Theme/contrast.js'
 
 const root = process.cwd()
 
@@ -27,6 +28,7 @@ function rootDeclarations(): Map<string, string> {
     'button.css',
     'card.css',
     'code.css',
+    'data.css',
     'heading.css',
     'progress-bar.css',
     'segmented-control.css',
@@ -92,6 +94,11 @@ describe('neutral palette', () => {
       '--astryx-color-warning': lightDark('#ffce2f', '#ffce2f'),
       '--astryx-color-background-gray': lightDark('#e2e2e2', '#303030'),
       '--astryx-color-text-blue': lightDark('#003978', '#a1caff'),
+      '--astryx-color-accent-muted': lightDark('#0000000e', '#ffffff0c'),
+      '--astryx-color-border-control': lightDark('#d4d4d4', '#525252'),
+      '--astryx-color-background-inverted': lightDark('#1b1b1b', '#ffffff'),
+      '--astryx-color-background-error-inverted': lightDark('#af1320', '#be4e49'),
+      '--astryx-color-track': lightDark('#c6c6c6', '#5e5e5e'),
     }
     for (const [name, want] of Object.entries(expected))
       expect(stops(name), name).toEqual(want)
@@ -101,6 +108,23 @@ describe('neutral palette', () => {
     expect(declared.get('--astryx-radius-none')).toBe('0px')
     expect(declared.get('--astryx-shadow-inset-selected')).toBe('inset 0px 0px 0px 2px #0074e280')
     expect(declared.get('--astryx-shadow-inset-error')).toBe('inset 0px 0px 0px 2px #de47454d')
+  })
+})
+
+describe('neutral selected fill', () => {
+  it('composites the translucent accent-muted fill over each page mode', () => {
+    const cases = [
+      { fill: '#0000000e', backdrop: '#ffffff', foreground: '#000000', rgb: 241 },
+      { fill: '#ffffff0c', backdrop: '#1b1b1b', foreground: '#ffffff', rgb: 38 },
+    ]
+    for (const { fill, backdrop, foreground, rgb } of cases) {
+      const flattened = compositeOver(parseColor(fill)!, parseColor(backdrop)!)
+      expect(flattened.r).toBeCloseTo(rgb, 0)
+      expect(flattened.g).toBeCloseTo(rgb, 0)
+      expect(flattened.b).toBeCloseTo(rgb, 0)
+      expect(flattened.a).toBe(1)
+      expect(contrastRatio(parseColor(foreground)!, flattened)).toBeGreaterThan(4.5)
+    }
   })
 })
 

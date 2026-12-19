@@ -49,7 +49,7 @@ describe('expandColorScale', () => {
     expect(ratio(borderDark, surfaceDark)).toBeGreaterThanOrEqual(3)
   })
 
-  it('derives a form-control edge at 3:1 against the surface, the page body and a card', () => {
+  it('raises generated control edges to 3:1 on the generated surfaces in these configurations', () => {
     const configs = [
       {},
       { accent: '#0064E0' },

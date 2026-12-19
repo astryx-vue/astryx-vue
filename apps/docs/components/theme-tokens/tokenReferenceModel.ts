@@ -1,11 +1,11 @@
 /**
- * `<TokenReference>` 要渲染的数据：把 neutral/base.css 和共用的 data.css 里的变量
+ * `<TokenReference>` 要渲染的数据：把 neutral/base.css 和 Neutral 自己的 data.css 里的变量
  * 按分区、按颜色分组整理好，并把颜色解析成浅色和深色两个最终值。都是纯函数，组件只负责渲染。
  */
 import type { ColorBucket, CustomProperty, TokenSectionId } from './parseTokens'
 import type { LocalizedText, SectionCopy } from './tokenReferenceCopy'
-import dataCss from '../../../../packages/themes/data.css?raw'
 import baseCss from '../../../../packages/themes/neutral/base.css?raw'
+import dataCss from '../../../../packages/themes/neutral/data.css?raw'
 import { colorBucket, parseCustomProperties, resolveStop, sectionId, splitLightDark, TOKEN_SECTION_ORDER } from './parseTokens'
 import { BUCKET_COPY, SECTION_COPY } from './tokenReferenceCopy'
 

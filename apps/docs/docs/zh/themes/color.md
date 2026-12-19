@@ -45,21 +45,21 @@ title: 颜色
 | --- | --- |
 | `--astryx-color-border` | 细分隔线：卡片、分隔线、列表行。 |
 | `--astryx-color-border-emphasized` | 更明显的分隔线和非控件的描边。 |
-| `--astryx-color-border-control` | 表单控件的边：输入框、选择器、InputGroup 的前后缀、未选中的复选框和单选框。输入框的边往往是看出它在哪的唯一线索，所以它对页面表面、页面底色和卡片都保持 3:1 以上的对比度。`@astryx-vue/themes` 里每个主题都有自己的值，`defineTheme({ color })` 生成的主题会自动推出一个。 |
+| `--astryx-color-border-control` | 表单控件的静止边框：输入框、选择器、InputGroup 的前后缀、未选中的复选框和单选框。Neutral 使用更柔和的静止边框（`#d4d4d4` / `#525252`）；其他内置主题各自设置自己的值，`defineTheme({ color })` 生成的主题会朝生成表面和页面底色 3:1 的方向提升边框对比度。实际是否满足 3:1 按具体控件和状态所在的上下文判断，而不作为所有主题 token 的普遍保证。 |
 
 ## 数据可视化与图表色
 
 图表用的颜色以 `--astryx-color-data-*` 开头，一共 56 个，名字和取值都和原版一样：
-- **分类色：** 用于柱状图、饼图等展示不同类别的场景（一条数据系列对应一种颜色，例如 `--astryx-color-data-categorical-blue`）。分类色在明暗模式下保持相同的色值，保证图表辨识度一致。
+- **分类色：** 用于柱状图、饼图等展示不同类别的场景（一条数据系列对应一种颜色，例如 `--astryx-color-data-categorical-blue`）。Core 默认色板中分类色在明暗模式下保持相同色值；Neutral 自带色板则为浅色和深色分别指定了色值（例如 brown 为 `#9e5500` / `#c67e35`，indigo 为 `#7b80fa` / `#a8b2ff`）。
 - **连续色阶：** 针对每种主色提供了 1 到 5 档深浅递进梯度（例如 `--astryx-color-data-blue-5` 到 `blue-1`），5 最深、1 最浅，适合热力图或进度占比。
 - **中性灰阶与辅助色：** `--astryx-color-data-neutral` 会随明暗自动变换，专门用来绘制图表的坐标轴标签、网格参考线和说明文字。
 
-这些默认值只放在一个地方：`@astryx-vue/themes/data.css`，写在 `:root` 上。每套主题的入口都会引入它，主题自己的样式表不再重复写一遍。这样做的好处是：
+Core 默认值只放在 `@astryx-vue/themes/data.css` 的 `:root` 上，每套主题的入口都会引入它；除 Neutral 外的内置主题样式表不再重复声明。Neutral 主题在 `@astryx-vue/themes/neutral/data.css` 的 `:root` 和 `[data-astryx-theme='neutral']` 上提供自己完整的 56 个图表色板。这样做的好处是：
 
 - 想改某一条系列的颜色，只要改那一个变量，写在 `:root` 上或者某个主题里都行。
 - 嵌套的主题没写的颜色，会沿用外层的设置，不会被改回默认值。
 
-在 CSS 以外画图的代码（比如 canvas 图表），可以从 `@astryx-vue/core/Theme` 导入 `DATA_TOKEN_DEFAULTS` 读同一组默认值，或者调用 `useTheme().token('--color-data-categorical-blue')`。
+在 CSS 以外画图的代码（比如 canvas 图表），可以从 `@astryx-vue/core/Theme` 导入 `DATA_TOKEN_DEFAULTS` 读 Core 默认值，或者调用 `useTheme().token('--color-data-categorical-blue')`。
 
 图表怎么拿颜色，取决于渲染器怎么画。SVG 和 DOM 渲染器（比如 Recharts，或者 D3 画进 SVG）可以直接把 `var(--astryx-color-data-categorical-blue)` 写进 `fill`、`stroke`，会自己跟着主题和明暗走。Canvas 不认 `var()` 字符串；Vega-Lite 这类配置驱动的渲染器只在编译时读一次配置对象。这两类要用 `useTheme().token(...)` 或 `tokens` 取到具体的颜色，主题或明暗变化后再取一次，Vega-Lite 的示例要重新编译并替换视图。
 

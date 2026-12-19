@@ -18,8 +18,9 @@
  * Components already reference that name.
  *
  * Chart colors come from upstream theme/dataTokens.stylex.ts, not
- * tokens.stylex.ts. They live once in packages/themes/data.css, which every
- * theme entry imports; spacing-tokens.test.ts checks them.
+ * tokens.stylex.ts. Core defaults live in packages/themes/data.css, and
+ * Neutral's reviewed palette lives in neutral/data.css; shared-tokens.test.ts
+ * and neutral-data-palette.test.ts check them.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'

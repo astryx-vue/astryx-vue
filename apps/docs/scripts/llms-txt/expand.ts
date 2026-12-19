@@ -73,7 +73,7 @@ function tokenValue(value: string): string {
   return (stops === null ? value : `${stops.light} / ${stops.dark}`).replace(/\|/g, '\\|')
 }
 
-/** `<TokenReference>` 的表格按 `neutral/base.css` 现算，这里用同一份源码生成。 */
+/** `<TokenReference>` 的表格按 Neutral 的 base.css 和 data.css 现算，这里用同一份源码生成。 */
 function expandTokenReference(tag: BlockTag, context: ExpandContext): string {
   const wanted = parseStringArray(tag.attrs.sections)
   const blocks: string[] = []
