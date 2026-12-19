@@ -1,4 +1,5 @@
 import type { Suggestion } from '../error.ts'
+import { composableForFactory } from '../factory-composables.ts'
 import { levenshtein } from '../query-words.ts'
 import { BINARY, COMMANDS } from '../spec.ts'
 
@@ -60,6 +61,9 @@ function nearNames(word: string): string[] {
  * (in the form the reader asked for), never a list of every command.
  */
 export function unknownCommandHints(name: string, rest: readonly string[], json = false): Suggestion[] {
+  const factory = composableForFactory(name)
+  if (factory)
+    return [{ name: `${BINARY} composable ${factory}`, reason: 'do this instead' }]
   const alias = ALIASES[name.toLowerCase()]
   if (alias) {
     const run = [BINARY, alias.run, ...(alias.keepsRest ? rest : [])].join(' ')

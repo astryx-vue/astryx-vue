@@ -61,6 +61,33 @@ import '@astryx-vue/themes/neutral.css'
 
 已经在用 Tailwind 的项目也一样，要把 `@layer` 语句写在 `@import 'tailwindcss'` 上面。写在它下面时，语句本身仍是合法的 CSS，但 Tailwind 自己的层已经先占好了位置，所有 `astryx.*` 层就排到了 `utilities` 后面。这样 Astryx 的重置样式会压过所有工具类，而且不会有任何报错。
 
+既有应用保留自己的 Tailwind 配置和变量，在上面那条规则后接入 Astryx，并按应用自己的换色方式声明页面配色：
+
+```css
+@layer theme, base, astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides, components, utilities;
+
+@import 'tailwindcss';
+@import '@astryx-vue/core/reset.css';
+@import '@astryx-vue/core/styles.css';
+@import '@astryx-vue/themes/neutral.css';
+
+/* 应用自己的颜色固定为浅色时保留这一条。 */
+:where(html:not([data-astryx-color-mode])) {
+  color-scheme: light;
+}
+
+/* 应用在 <html> 上切换 .dark 时，保留这一条和上面的浅色规则。 */
+html.dark {
+  color-scheme: dark;
+}
+
+/* 应用自己的 @theme 和 :root 规则继续放在下面，不用改。 */
+```
+
+`reset.css` 会让页面跟随操作系统的明暗设置，Neutral 的 `:root` 规则也是如此。应用自己的颜色固定为浅色时，用第一条把页面固定成浅色；应用靠在 `<html>` 上切换 `.dark` 来换色时，两条一起用。应用自己的颜色本来就跟随操作系统时，两条都不用加。`data-astryx-color-mode` 是 Vue 版根 `Theme` 同步明暗模式的属性，所以第一条特意不覆盖它已经明确指定的模式。
+
+`Theme` 改的是 Astryx 的主题变量和组件配色，不会把应用自己写死的浅色改成深色，也不会替应用维护 `.dark`。上面的 `color-scheme` 规则仍然要按应用自己的颜色来写。
+
 ### 在工具类里直接用我们的变量
 
 不用改配置，任意值写法就能用：

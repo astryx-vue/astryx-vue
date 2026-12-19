@@ -3,6 +3,7 @@ import type { Project, SourceFile } from '../project.ts'
 import { catalog, text } from '../catalog.ts'
 import { printJson } from '../cli/context.ts'
 import { buttonActionsCheck } from '../doctor-buttons.ts'
+import { pageColorSchemeCheck } from '../doctor-page-color.ts'
 import { successEnvelope } from '../envelope.ts'
 import { CliError } from '../error.ts'
 import { formatDoctorReport } from '../format-doctor.ts'
@@ -14,7 +15,7 @@ import { starterInstallCommands, THEMES_PACKAGE } from '../starter-install.ts'
 export type DoctorStatus = 'ok' | 'info' | 'warn' | 'fail'
 
 export interface DoctorCheck {
-  id: 'core-version' | 'themes-installed' | 'vue-version' | 'theme-stylesheet' | 'theme-attribute' | 'button-actions'
+  id: 'core-version' | 'themes-installed' | 'vue-version' | 'theme-stylesheet' | 'theme-attribute' | 'page-color-scheme' | 'button-actions'
   status: DoctorStatus
   /** One line saying what was found. */
   detail: string
@@ -101,6 +102,14 @@ async function runChecks(args: CommandArgs): Promise<DoctorReport> {
     ...attributeCheck(attributeHits.slice(0, 3), locale),
     docsUrl: topicUrl('themes/index', locale),
   })
+
+  const pageColor = pageColorSchemeCheck(files, files.length >= SOURCE_FILE_LIMIT, locale)
+  if (pageColor) {
+    checks.push({
+      ...pageColor,
+      docsUrl: topicUrl('guide/styling', locale),
+    })
+  }
 
   if (coreRange !== undefined)
     checks.push(buttonActionsCheck(files, files.length >= SOURCE_FILE_LIMIT, locale))
