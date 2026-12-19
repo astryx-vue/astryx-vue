@@ -18,7 +18,7 @@ footer: false
 | `series` | `SeriesDef[]` | **必填** | 标记定义数组，按顺序画在同一套坐标系上。 |
 | `height` | `number` | `300` | 图表高度（单位是 CSS 像素）。非有限值和负数都会当成 0 处理。 |
 | `width` | `number` | `0` | 图表宽度（单位是 CSS 像素）。浏览器里第一次量到容器宽度后就不再使用；服务端渲染时没有容器可量，全靠它出图。 |
-| `margin` | `Partial<ChartMargin>` | `{ top: 24, right: 24, bottom: 32, left: 48 }` | 绘图区内边距的部分覆盖值，没传的边使用默认留白。 |
+| `margin` | `Partial<ChartMargin>` | `{ top: 24, right: 24, bottom: 32, left: 48 }` | 绘图区基础内边距的部分覆盖值，没传的边使用默认留白；有轴标题的边会在此之外额外预留空间。 |
 | `yBaseline` | `'auto' \| 'zero' \| 'data'` | `'auto'` | 没写 `yDomain` 时 y 轴范围怎么定。 |
 | `yDomain` | `[number, number]` | `undefined` | 显式指定的 y 轴范围 `[min, max]`。一旦指定就以此为准，不额外加基线、也不留上下余量。 |
 | `formatXValue` | `ChartValueFormat` | `undefined` | `xKey` 下的值在提示框标题和隐藏数据表行头里怎么写。拿到每个 x 值（空值也算）、provider 的语言和历法；返回 `null` 或 `undefined` 读作「无数据」。不给时，有值就显示 `String(value)`。子组件从图表上下文读它。 |
@@ -26,7 +26,9 @@ footer: false
 | `legend` | `boolean \| ChartLegendConfig` | `false` | 是否显示从系列推导出的图例，或者传配置对象调整位置与对齐。 |
 | `tooltip` | `boolean \| ChartTooltipConfig` | `false` | 是否显示分组的悬停提示框。 |
 | `title` | `string` | `undefined` | 图表标题，同时作为 SVG 的无障碍名称（Accessible Name）。 |
-| `subtitle` | `string` | `undefined` | 标题下方的补充说明文字，同时作为 SVG 的无障碍描述。 |
+| `subtitle` | `string` | `undefined` | 标题下方的补充说明文字，同时作为 SVG 无障碍描述的第一段。 |
+| `bottomAxisTitle` | `string` | `undefined` | 居中绘制在基础底边距之外的底轴标题。空间不足时视觉截断，悬停或轻触可查看全文；隐藏的 SVG 描述在 `subtitle` 之后保留本地化全文。空字符串不添加标题。 |
+| `leftAxisTitle` | `string` | `undefined` | 旋转为从下往上读、绘制在基础左边距之外的左轴标题。空间不足时视觉截断，悬停或轻触可查看全文；隐藏的 SVG 描述在 `bottomAxisTitle` 之后保留本地化全文。空字符串不添加标题。 |
 
 ### 插槽
 

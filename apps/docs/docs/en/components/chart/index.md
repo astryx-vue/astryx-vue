@@ -360,7 +360,7 @@ Supporting chart elements are provided as individual components. You can combine
 
 ### Axes (`ChartAxis`)
 
-Axes render along chart edges to display ticks and label text.
+Axes render along chart edges to display ticks and label text. Category axes plan label layout deterministically across four edges: horizontal axes try single-line, word-boundary wrap, truncation, rotation (45°–90°), and thinning, while side axes never rotate; shortened labels reveal full text on hover or tap. Continuous axes keep single-line auto-thinning behavior.
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -369,7 +369,8 @@ Axes render along chart edges to display ticks and label text.
 | `maxTicks` | `number` | `undefined` | Maximum number of tick labels to render. Excess ticks are thinned at uniform intervals; the first and last labels stay. Leave it unset to thin labels to fit the axis width. A set value wins over that fit, so its labels can overlap on a narrow chart. |
 | `formatTick` | `ChartValueFormat` | `undefined` | Formats each retained tick. It receives the tick value, the provider locale, and the calendar the provider resolves, so a built-in formatter such as `compactNumber` needs no wrapper. When omitted, or when it returns `null` or `undefined`, a continuous tick shows `String(value)`, the same default text as the tooltip and the data table (a year reads `2019`, a negative value `-20000`), and a band tick shows its category string. `truncate` applies to the returned text. |
 | `tickFormat` | `(value: unknown) => string \| null \| undefined` | `undefined` | Deprecated old name that receives only the value. `formatTick` wins when both are set. |
-| `truncate` | `number` | `undefined` | Maximum characters for tick labels before truncating with an ellipsis. |
+| `truncate` | `number` | `undefined` | Maximum characters for tick labels before truncating with an ellipsis. On category axes, hover or tap shows the text before truncation in full. |
+| `maxLabelLines` | `number` | `2` | Maximum wrapped lines for a category label before truncating with an ellipsis. Wraps at word boundaries only and respects the chart's edge room cap. Non-positive or non-integer values fall back to `2`. Continuous axes stay single-line. |
 | `animated` | `boolean` | `true` | Whether to smoothly animate tick transitions when positions change. |
 | `showAxisLine` | `boolean` | `true` on bottom axis only | Whether to render the axis baseline. If `showTicks` is true, the baseline is always drawn regardless of position. |
 | `showTicks` | `boolean` | `false` | Whether to draw short perpendicular tick lines at each step. |
@@ -466,11 +467,11 @@ To inspect or use the current chart palette programmatically, call `useChartColo
 
 ## Formatting functions
 
-The library includes formatting helpers for common chart values. Each one is a `ChartValueFormat`: it receives a value, a locale and a calendar, and returns text, or `null` or `undefined` to ask for the chart's default text. They assign to `ChartValueFormat` without a wrapper. Formatting functions follow a safe fallback rule: if an input is `NaN`, `Infinity`, or cannot be parsed, the function returns the original string as-is instead of printing errors or throwing exceptions. A `null` or `undefined` value returns `undefined` instead of "0", "0%", "$0" or "null".
+The library includes formatting helpers for common chart values. Each one is a `ChartValueFormat`: it receives a value, a locale and a calendar, and returns text, or `null` or `undefined` to ask for the chart's default text. They assign to `ChartValueFormat` without a wrapper. Formatting functions follow a safe fallback rule: if an input is `NaN`, `Infinity`, or cannot be parsed, the function returns the original string as-is instead of printing errors or throwing exceptions. Number formatters treat `null`, `undefined`, booleans, and whitespace-only strings as missing (`undefined`), and strip the minus sign when a negative number rounds to zero.
 
 - `compactNumber(value, locale)`: Abbreviates large numbers. For example, `1200` becomes "1.2K", `1500000` becomes "1.5M", and `1e12` becomes "1T".
 - `fullNumber(options?)`: Creates a formatter that writes the whole number with the locale's digit grouping instead of compact form, such as "1,234,567" or "1,234.5". The fraction is rounded to at most three digits unless `minimumFractionDigits` or `maximumFractionDigits` say otherwise; options `Intl` rejects throw a `RangeError` at the `fullNumber()` call.
-- `currency(symbol?, locale?)`: Creates a currency formatter. For example, `currency('$')` can be passed to `ChartAxis`'s `formatTick`. Values over 1,000 are automatically abbreviated (such as "$1.5K"). The returned function also takes a call-time locale; a locale given to the factory wins.
+- `currency(symbol?, localeOrOptions?)`: Creates a currency formatter. For example, `currency('$')` can be passed to `ChartAxis`'s `formatTick`. Values over 1,000 are automatically abbreviated (such as "$1.5K"). Pass `{ compact: false, minimumFractionDigits?, maximumFractionDigits? }` to format full grouped amounts with fraction validation; the legacy locale second argument remains supported and wins over call-time locale.
 - `percent(value, locale)`: Formats a decimal ratio as a percentage. For example, `0.45` becomes "45%" and `0.005` becomes "0.5%".
 - `shortDate(value, locale, calendar?)`: Formats dates as a short month and day. For example, "Jan 5". Dates are Gregorian unless you pass an `Intl` calendar such as `'persian'`.
 - `monthYear(value, locale, calendar?)`: Formats dates as month and year. For example, "Jan 2024". Takes the same optional calendar.

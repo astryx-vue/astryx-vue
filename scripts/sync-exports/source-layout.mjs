@@ -27,3 +27,14 @@ export function componentDirs(rootDir) {
     .filter(name => name !== 'composables')
     .sort(compareDir)
 }
+
+/** `src/internal` 下给同仓库包使用的子路径模块，不进入 Core 主入口。 */
+export function internalModules(rootDir) {
+  const dir = join(rootDir, 'packages/core/src/internal')
+  if (!existsSync(dir))
+    return []
+  return readdirSync(dir, { withFileTypes: true })
+    .filter(entry => entry.isFile() && entry.name.endsWith('.ts'))
+    .map(entry => entry.name.slice(0, -3))
+    .sort(compareDir)
+}

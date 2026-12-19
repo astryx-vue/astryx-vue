@@ -4,6 +4,7 @@ import { InternationalizationProvider } from '@astryx-vue/core'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
+import { compactNumber, currency, fullNumber, percent } from '../formatters.js'
 import { area } from '../marks/area.js'
 import { bar } from '../marks/bar.js'
 import { candlestick } from '../marks/candlestick.js'
@@ -61,5 +62,44 @@ describe('chart data table value text', () => {
     const format: ChartValueFormat = () => 'x'
     for (const def of [bar('v', { formatValue: format }), line('v', { formatValue: format }), area('v', { formatValue: format }), dot('v', { formatValue: format }), candlestick({ open: 'o', high: 'h', low: 'l', close: 'c', formatValue: format })])
       expect(def.formatValue).toBe(format)
+  })
+
+  it('shows no data for blank strings and booleans with built-in number formatters', () => {
+    const wrapper = mountChart({
+      data: [
+        { m: ' ', a: '', b: '  ', c: true, d: false },
+        { m: 'Jan', a: 0, b: 0.5, c: '12', d: 1200 },
+      ],
+      xKey: 'm',
+      formatXValue: compactNumber,
+      series: [
+        line('a', { formatValue: compactNumber }),
+        line('b', { formatValue: percent }),
+        line('c', { formatValue: currency('$') }),
+        line('d', { formatValue: fullNumber() }),
+      ],
+    }, 'en-US')
+    expect(tableCells(wrapper.element)).toEqual([
+      ['No data', 'No data', 'No data', 'No data', 'No data'],
+      ['Jan', '0', '50%', '$12', '1,200'],
+    ])
+  })
+
+  it('skips dots with blank or boolean x values on a continuous x axis', () => {
+    const wrapper = mountChart({
+      data: [
+        { x: '', y: 10 },
+        { x: '   ', y: 20 },
+        { x: true, y: 30 },
+        { x: false, y: 40 },
+        { x: 0, y: 50 },
+        { x: 10, y: 60 },
+      ],
+      xKey: 'x',
+      xDomain: [0, 10],
+      series: [dot('y')],
+    })
+    const circles = [...wrapper.element.querySelectorAll('circle')]
+    expect(circles).toHaveLength(2)
   })
 })

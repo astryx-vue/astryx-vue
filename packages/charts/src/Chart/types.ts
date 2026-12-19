@@ -35,7 +35,7 @@ export interface ChartProps {
    * @default 0
    */
   width?: number
-  /** 绘图区内边距的部分覆盖值，没写的边用默认值。 */
+  /** 绘图区的基础内边距；有轴标题的边会在这之外再留一行标题空间。 */
   margin?: Partial<ChartMargin>
   /** 没写 `yDomain` 时 y 轴范围怎么定。@default 'auto' */
   yBaseline?: YBaseline
@@ -54,8 +54,15 @@ export interface ChartProps {
   tooltip?: boolean | ChartTooltipConfig
   /** 图表标题，同时是 SVG 的无障碍名字。 */
   title?: string
-  /** 标题下面的补充说明，同时是 SVG 的无障碍描述。 */
+  /** 标题下面的补充说明，同时是 SVG 无障碍描述的第一段。 */
   subtitle?: string
+  /**
+   * 底轴说明，例如「月份」。在基础底边距外居中绘制；超长时省略，
+   * 悬停或轻触显示全文，读屏描述在副标题之后保留全文。
+   */
+  bottomAxisTitle?: string
+  /** 左轴说明，旋转为从下往上读；读屏描述排在底轴标题之后。 */
+  leftAxisTitle?: string
 }
 
 export interface ChartSlots {

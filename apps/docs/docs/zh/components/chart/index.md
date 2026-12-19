@@ -360,7 +360,7 @@ declare function candlestick(options: CandlestickOptions): SeriesDef
 
 ### 坐标轴（ChartAxis）
 
-坐标轴绘制在图表四周，负责标注刻度与文字。
+坐标轴绘制在图表四周，负责标注刻度与文字。分类轴会按四边空间确定性规划标签：顶/底轴依次尝试单行、按词折行、截断、旋转（45°–90°）与抽稀，左/右轴不旋转；被缩短的标签在悬停或轻触时显示全文。连续轴保持单行自动抽稀行为。
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -369,7 +369,8 @@ declare function candlestick(options: CandlestickOptions): SeriesDef
 | `maxTicks` | `number` | `undefined` | 允许显示的最大刻度文字数量，超出时会等间隔抽稀，首尾文字保留。不设时按轴的宽度自动抽稀；设了就压过这个自动值，窄图上文字可能挤在一起，所以一般别设。 |
 | `formatTick` | `ChartValueFormat` | `undefined` | 每个保留下来的刻度的文字格式。拿到刻度值、provider 的语言和 provider 解析出的历法，所以 `compactNumber` 这类内置格式化函数不用包一层。不给、或者返回 `null`、`undefined` 时，连续刻度显示 `String(value)`，和提示框、数据表的默认文字一样（年份读作 `2019`，负数读作 `-20000`），分类刻度显示分类名。`truncate` 作用在返回的文字上。 |
 | `tickFormat` | `(value: unknown) => string \| null \| undefined` | `undefined` | 旧名字，已弃用，只拿到刻度值。和 `formatTick` 同时给时以 `formatTick` 为准。 |
-| `truncate` | `number` | `undefined` | 刻度文字最大字符数，超出截断并追加省略号。 |
+| `truncate` | `number` | `undefined` | 刻度文字最大字符数，超出截断并追加省略号。分类轴上悬停或轻触可查看截断前的全文。 |
+| `maxLabelLines` | `number` | `2` | 分类轴标签在截断省略号前最多折成的行数。仅在词边界折行，并受图表该边可用空间上限约束；非正整数回退到默认值 `2`。连续轴保持单行。 |
 | `animated` | `boolean` | `true` | 刻度位置发生变化时是否开启平滑过渡动画。 |
 | `showAxisLine` | `boolean` | 仅底轴为 `true` | 是否绘制轴线。如果设置了 `showTicks`，无论哪条轴都会强制画出轴线。 |
 | `showTicks` | `boolean` | `false` | 是否在每个刻度位置画一小段垂直的短刻度须线。 |
@@ -466,11 +467,11 @@ const series = [
 
 ## 格式化函数
 
-图表库内置了一组常用的格式化函数，它们都是 `ChartValueFormat`：入参是值、语言和历法，返回文字，或返回 `null`、`undefined` 让图表用默认文字（可以直接赋给 `ChartValueFormat` 类型，不必再包一层）。所有格式化函数都遵循安全原则：如果遇到 `NaN`、`Infinity` 或无法解析的值，会原样返回原字符串，绝对不会在界面上打印出异常信息，也不会报错崩溃；值是 `null` 或 `undefined` 时返回 `undefined`，而不是「0」「0%」「$0」或「null」。
+图表库内置了一组常用的格式化函数，它们都是 `ChartValueFormat`：入参是值、语言和历法，返回文字，或返回 `null`、`undefined` 让图表用默认文字（可以直接赋给 `ChartValueFormat` 类型，不必再包一层）。所有格式化函数都遵循安全原则：如果遇到 `NaN`、`Infinity` 或无法解析的值，会原样返回原字符串，绝对不会在界面上打印出异常信息，也不会报错崩溃。数字格式化器把 `null`、`undefined`、布尔值和空白字符串都视为缺失（返回 `undefined`），并在负数舍入成零时去掉负号。
 
 - `compactNumber(value, locale)`：将大数字缩写。例如 `1200` 转为「1.2K」，`1500000` 转为「1.5M」，`1e12` 转为「1T」。
 - `fullNumber(options?)`：创建完整数字格式化器，不用缩写，按语言习惯分组写出整个数字，例如「1,234,567」「1,234.5」。小数默认最多保留三位，可用 `minimumFractionDigits`、`maximumFractionDigits` 调整；`Intl` 不接受的选项会在调用 `fullNumber()` 时抛出 `RangeError`。
-- `currency(symbol?, locale?)`：创建货币格式化器。例如 `currency('¥')` 可以直接传给 `ChartAxis` 的 `formatTick` 属性，数值大于一千时会自动应用缩写（如「¥1.5K」）。返回的函数还接受调用时给的语言，工厂里指定的语言优先。
+- `currency(symbol?, localeOrOptions?)`：创建货币格式化器。例如 `currency('¥')` 可以直接传给 `ChartAxis` 的 `formatTick` 属性，数值大于一千时会自动应用缩写（如「¥1.5K」）。传入 `{ compact: false, minimumFractionDigits?, maximumFractionDigits? }` 可输出完整金额并校验小数位选项；第二个参数仍兼容直接传语言，且优先于调用时传入的语言。
 - `percent(value, locale)`：将小数比例转换为百分比。例如 `0.45` 转换为「45%」，`0.005` 转换为「0.5%」。
 - `shortDate(value, locale, calendar?)`：将日期格式化为简短的月日。例如「Jan 5」或「3月12日」。默认用格里高利历，传入 `Intl` 历法标识（如 `'persian'`）可以换成别的历法。
 - `monthYear(value, locale, calendar?)`：将日期格式化为年月。例如「Jan 2024」或「2025年3月」。历法参数同上。

@@ -1,7 +1,7 @@
 import type { ChartScale } from './types.js'
 import { scaleBand } from 'd3-scale'
 import { describe, expect, it } from 'vitest'
-import { isBandScale, xPixel } from './utils.js'
+import { isBandScale, isMissingValue, xPixel } from './utils.js'
 
 describe('isBandScale', () => {
   it('recognizes a band scale', () => {
@@ -10,6 +10,18 @@ describe('isBandScale', () => {
 
   it('rejects a linear scale', () => {
     expect(isBandScale(linearStub())).toBe(false)
+  })
+})
+
+describe('isMissingValue', () => {
+  it('treats null, undefined, booleans and whitespace-only strings as missing', () => {
+    for (const value of [null, undefined, true, false, '', ' ', '\t\n', '\u00A0'])
+      expect(isMissingValue(value)).toBe(true)
+  })
+
+  it('keeps zero, numeric strings, text, dates and boxed values as present', () => {
+    for (const value of [0, -0, '0', '42', 'label', new Date(0), [1], Number.NaN])
+      expect(isMissingValue(value)).toBe(false)
   })
 })
 
@@ -26,13 +38,15 @@ describe('xPixel', () => {
     expect(xPixel({ k: 'zzz' }, 'k', band)).toBe(0 + band.bandwidth() / 2)
   })
 
-  it('passes finite numbers straight through on a linear scale', () => {
+  it('passes finite numbers and numeric strings straight through on a linear scale', () => {
+    expect(xPixel({ k: 0 }, 'k', linearStub())).toBe(0)
+    expect(xPixel({ k: '0' }, 'k', linearStub())).toBe(0)
     expect(xPixel({ k: 5 }, 'k', linearStub())).toBe(50)
   })
 
-  it('returns NaN for values that cannot be placed', () => {
-    expect(Number.isNaN(xPixel({ k: 'nope' }, 'k', linearStub()))).toBe(true)
-    expect(Number.isNaN(xPixel({ k: Number.POSITIVE_INFINITY }, 'k', linearStub()))).toBe(true)
+  it('returns NaN for missing, blank, boolean and unplaceable values on a linear scale', () => {
+    for (const value of [null, undefined, '', ' ', '\t', '\u00A0', true, false, 'nope', Number.POSITIVE_INFINITY])
+      expect(Number.isNaN(xPixel({ k: value }, 'k', linearStub()))).toBe(true)
     expect(Number.isNaN(xPixel({}, 'k', linearStub()))).toBe(true)
   })
 })

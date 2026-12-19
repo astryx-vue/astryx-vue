@@ -1,10 +1,22 @@
 <script setup lang="ts">
 import type { ScaleBand, ScaleLinear, ScaleTime } from 'd3-scale'
+import type { CategoryLabelInput, CategoryLabelPlan, PlannedLabel } from './categoryLabelFit.js'
 import type { ChartAxisProps } from './types.js'
 import { characterCount, truncateCharacters, useLocale } from '@astryx-vue/core'
-import { computed } from 'vue'
+import { computed, inject, onMounted, onScopeDispose, useId, watch } from 'vue'
 import { useChart } from '../context.js'
 import { isBandScale } from '../utils.js'
+import { defaultValueText } from '../valueText.js'
+import {
+  categoryLabelDirection,
+  categoryLabelTargets,
+  planCategoryLabels,
+  resolveMaxLabelLines,
+  thinTicks,
+  TICK_SIZE,
+} from './categoryLabelFit.js'
+import CategoryLabelText from './CategoryLabelText.vue'
+import { chartLabelRoomKey, sideBandCenters } from './labelRoom.js'
 
 import '../../styles/chart-axis.css'
 
@@ -16,19 +28,20 @@ const props = withDefaults(defineProps<ChartAxisProps>(), {
   formatTick: undefined,
   tickFormat: undefined,
   truncate: undefined,
+  maxLabelLines: undefined,
   animated: true,
   showAxisLine: undefined,
   showTicks: false,
 })
 
-/** 刻度线伸出轴线的长度。文字再往外让 4px，两者不重叠。 */
-const TICK_SIZE = 6
-
 const chart = useChart()
+const labelRoom = inject(chartLabelRoomKey, null)
+const axisId = useId()
 
 // 上下文对象的字段是活的 getter，包成 computed 才能让模板和计算属性跟着更新。
 const width = computed(() => chart.width)
 const height = computed(() => chart.height)
+const margin = computed(() => chart.margin)
 
 const isHorizontal = computed(() => props.position === 'top' || props.position === 'bottom')
 
@@ -56,38 +69,134 @@ const safeTickCount = computed(() => (Number.isFinite(props.tickCount) && props.
 
 const { locale, calendar } = useLocale()
 
-/**
- * 刻度文字。`formatTick` 拿到刻度值、provider 的语言和解析后的历法；没给它、或者它返回
- * `null`、`undefined` 时，连续刻度显示 `String(value)`（和提示框、数据表的默认文字一样），
- * 分类刻度显示分类名本身。`truncate` 作用在最终文字上。
- */
-function format(value: unknown): string {
-  const custom = props.formatTick
+function formatCustom(value: unknown): string | null | undefined {
+  return props.formatTick
     ? props.formatTick(value, locale.value, calendar.value)
     : props.tickFormat?.(value)
-  const str = custom ?? String(value)
+}
+
+/** 连续轴刻度文字：`truncate` 作用在格式化后的最终文字上。 */
+function format(value: unknown): string {
+  const str = formatCustom(value) ?? defaultValueText(value)
   if (!props.truncate)
     return str
   const shortened = truncateCharacters(str, props.truncate, '')
   return shortened === str ? str : `${shortened}\u2026`
 }
 
-/**
- * 最多留 `cap` 个刻度：从第一个起每隔 `step` 个留一个，再加上最后一个。
- * 最后一个刻度是数据的末端（常常是最新的值），文字必须保住。
- * 它距离前一个被留下的刻度不足一个 `step` 时，就顶替掉那一个，所以文字之间的距离不会比 `step` 更近。
- */
-function thinTicks<T>(items: T[], cap: number): T[] {
-  if (items.length <= cap)
-    return items
-  if (cap < 2)
-    return items.slice(0, Math.max(0, cap))
-  const step = Math.ceil(items.length / cap)
-  const last = items.length - 1
-  const kept = items.filter((_, index) => index % step === 0 && last - index >= step)
-  kept.push(items[last]!)
-  return kept
+interface CategoryState {
+  values: string[]
+  labels: CategoryLabelInput[]
+  plan: CategoryLabelPlan
 }
+
+const category = computed<CategoryState | null>(() => {
+  const current = scale.value
+  if (!isBandScale(current))
+    return null
+  const bandScale = current as ScaleBand<string>
+  const values = bandScale.domain()
+  const labels: CategoryLabelInput[] = values.map((d) => {
+    const fullText = formatCustom(d) ?? defaultValueText(d)
+    const shortened = props.truncate
+      ? truncateCharacters(fullText, props.truncate, '')
+      : fullText
+    const truncated = shortened !== fullText
+    return {
+      fullText,
+      text: truncated ? `${shortened}\u2026` : fullText,
+      truncated,
+      offset: (bandScale(d) ?? 0) + bandScale.bandwidth() / 2,
+    }
+  })
+  const roomCap = labelRoom ? labelRoom.caps[props.position] : margin.value[props.position]
+  const maxLines = resolveMaxLabelLines(props.maxLabelLines)
+  const plan = isHorizontal.value
+    ? planCategoryLabels({
+        edge: props.position,
+        labels,
+        length: width.value,
+        insetStart: margin.value.left,
+        insetEnd: margin.value.right,
+        roomCap,
+        maxLines,
+        maxTicks: props.maxTicks,
+        locale: locale.value,
+      })
+    : labelRoom
+      ? (() => {
+          const planHeight = labelRoom.sidePlotHeight
+          const centers = sideBandCenters(bandScale, planHeight)
+          return planCategoryLabels({
+            edge: props.position,
+            labels: labels.map((label, i) => ({ ...label, offset: centers[i]! })),
+            length: planHeight,
+            insetStart: labelRoom.base.top,
+            insetEnd: labelRoom.base.bottom,
+            roomCap,
+            maxLines,
+            maxTicks: props.maxTicks,
+            locale: locale.value,
+          })
+        })()
+      : planCategoryLabels({
+          edge: props.position,
+          labels,
+          length: height.value,
+          insetStart: margin.value.top,
+          insetEnd: margin.value.bottom,
+          roomCap,
+          maxLines,
+          maxTicks: props.maxTicks,
+          locale: locale.value,
+        })
+  return { values, labels, plan }
+})
+
+const labelTargets = computed(() => (category.value
+  ? categoryLabelTargets(category.value.plan, category.value.labels, props.position, axisId)
+  : []))
+
+function reportRoom(): void {
+  if (!labelRoom)
+    return
+  const state = category.value
+  if (!state) {
+    labelRoom.store.remove(axisId)
+    return
+  }
+  const originX = margin.value.left + (props.position === 'right' ? width.value : 0)
+  const originY = margin.value.top + (props.position === 'bottom' ? height.value : 0)
+  labelRoom.store.set(axisId, {
+    edge: props.position,
+    room: state.plan.room,
+    targets: labelTargets.value.map(target => ({
+      ...target,
+      box: {
+        ...target.box,
+        x: target.box.x + originX,
+        y: target.box.y + originY,
+      },
+    })),
+  })
+}
+
+// 仅在挂载及提交后上报空间与截断目标，保证 SSR 与首次水合都沿用基础 margin。
+onMounted(() => {
+  reportRoom()
+})
+
+watch(
+  [category, labelTargets, () => props.position, margin, width, height],
+  () => {
+    reportRoom()
+  },
+  { flush: 'post' },
+)
+
+onScopeDispose(() => {
+  labelRoom?.store.remove(axisId)
+})
 
 interface Tick {
   value: unknown
@@ -95,42 +204,26 @@ interface Tick {
   label: string
 }
 
-/**
- * 生成刻度：分类轴一个类一个刻度、对齐到带中心，连续轴用 d3 的 `ticks()`。
- *
- * 标签会按可用空间自动抽稀：横向按「宽度 ÷ 最宽标签」、纵向按「高度 ÷ 行高」估计上限，
- * 再抽稀（首尾文字保留）。`maxTicks` 由调用方指定时优先用它。
- */
 const ticks = computed<Tick[]>(() => {
   const current = scale.value
-  let allTicks: Tick[]
-  if (isBandScale(current)) {
-    const band = current as ScaleBand<string>
-    allTicks = band.domain().map(d => ({
-      value: d,
-      offset: (band(d) ?? 0) + band.bandwidth() / 2,
-      label: format(d),
-    }))
-  }
-  else {
-    const linear = current as ScaleLinear<number, number> | ScaleTime<number, number>
-    allTicks = linear.ticks(safeTickCount.value).map(d => ({
-      value: d,
-      offset: linear(d as number & Date),
-      label: format(d),
-    }))
-  }
+  if (isBandScale(current))
+    return []
+  const linear = current as ScaleLinear<number, number> | ScaleTime<number, number>
+  let allTicks = linear.ticks(safeTickCount.value).map(d => ({
+    value: d,
+    offset: linear(d as number & Date),
+    label: format(d),
+  }))
 
   let cap = props.maxTicks
   if (cap == null && allTicks.length > 1) {
-    if (isHorizontal.value && chart.width > 0) {
+    if (isHorizontal.value && width.value > 0) {
       const widestChars = allTicks.reduce((max, tick) => Math.max(max, characterCount(tick.label)), 1)
       const approxLabelPx = widestChars * 7 + 16
-      cap = Math.max(1, Math.floor(chart.width / approxLabelPx))
+      cap = Math.max(1, Math.floor(width.value / approxLabelPx))
     }
-    else if (!isHorizontal.value && chart.height > 0) {
-      // 约 12px 的字加一点余量，纵向堆叠的标签才不会互相贴住。
-      cap = Math.max(1, Math.floor(chart.height / 18))
+    else if (!isHorizontal.value && height.value > 0) {
+      cap = Math.max(1, Math.floor(height.value / 18))
     }
   }
   if (cap && allTicks.length > cap)
@@ -140,9 +233,9 @@ const ticks = computed<Tick[]>(() => {
 
 const transform = computed(() => {
   if (props.position === 'bottom')
-    return `translate(0,${chart.height})`
+    return `translate(0,${height.value})`
   if (props.position === 'right')
-    return `translate(${chart.width},0)`
+    return `translate(${width.value},0)`
   return undefined
 })
 
@@ -155,7 +248,7 @@ const axisLineY = computed(() => {
     return 0
   const domain = chart.yScale.domain()
   if (domain[0] < 0 && domain[1] > 0)
-    return chart.yScale(0) - chart.height
+    return chart.yScale(0) - height.value
   return 0
 })
 
@@ -163,17 +256,17 @@ const tickTransition = computed(() => (props.animated
   ? 'transform 150ms linear, opacity 150ms ease'
   : undefined))
 
-/** 刻度在绘图区坐标里的位置。超出绘图区一截的刻度淡出，滑动过程中不会突然跳出来。 */
-function tickStyle(tick: Tick): Record<string, string | number> {
-  const axisLength = isHorizontal.value ? chart.width : chart.height
-  const isVisible = tick.offset >= -10 && tick.offset <= axisLength + 10
-  return {
+function offsetStyle(offset: number, fadeOutside = false): Record<string, string | number> {
+  const axisLength = isHorizontal.value ? width.value : height.value
+  const style: Record<string, string | number> = {
     transform: isHorizontal.value
-      ? `translateX(${tick.offset}px)`
-      : `translateY(${tick.offset}px)`,
+      ? `translateX(${offset}px)`
+      : `translateY(${offset}px)`,
     ...(tickTransition.value ? { transition: tickTransition.value } : {}),
-    opacity: isVisible ? 1 : 0,
   }
+  if (fadeOutside)
+    style.opacity = offset >= -10 && offset <= axisLength + 10 ? 1 : 0
+  return style
 }
 
 const tickLineOffset = computed(() => (props.position === 'bottom' || props.position === 'right'
@@ -182,6 +275,10 @@ const tickLineOffset = computed(() => (props.position === 'bottom' || props.posi
 
 const labelY = computed(() => (props.position === 'bottom' ? TICK_SIZE + 12 : -(TICK_SIZE + 4)))
 const labelX = computed(() => (props.position === 'left' ? -(TICK_SIZE + 4) : TICK_SIZE + 4))
+
+function blankOnly(label: PlannedLabel, input: CategoryLabelInput): boolean {
+  return label.lines.length === 0 && input.fullText.trim() === ''
+}
 </script>
 
 <template>
@@ -198,40 +295,63 @@ const labelX = computed(() => (props.position === 'left' ? -(TICK_SIZE + 4) : TI
       :y2="isHorizontal ? axisLineY : height"
       class="astryx-chart-axis__line"
     />
-    <g
-      v-for="tick in ticks"
-      :key="String(tick.value)"
-      :style="tickStyle(tick)"
-    >
-      <template v-if="isHorizontal">
+    <template v-if="category">
+      <g
+        v-for="planned in category.plan.labels"
+        :key="String(category.values[planned.index])"
+        :style="offsetStyle(category.labels[planned.index]!.offset)"
+      >
         <line
           v-if="showTicks"
-          :y2="tickLineOffset"
+          :y2="isHorizontal ? tickLineOffset : undefined"
+          :x2="isHorizontal ? undefined : tickLineOffset"
           class="astryx-chart-axis__mark"
         />
-        <text
-          :y="labelY"
-          text-anchor="middle"
-          class="astryx-chart-axis__label"
-        >
-          {{ tick.label }}
-        </text>
-      </template>
-      <template v-else>
-        <line
-          v-if="showTicks"
-          :x2="tickLineOffset"
-          class="astryx-chart-axis__mark"
+        <CategoryLabelText
+          v-if="planned.lines.length > 0 || blankOnly(planned, category.labels[planned.index]!)"
+          :lines="planned.lines.length > 0 ? planned.lines : [category.labels[planned.index]!.fullText]"
+          :position="position"
+          :angle="category.plan.angle"
+          :direction="categoryLabelDirection(category.labels[planned.index]!.fullText)"
         />
-        <text
-          :x="labelX"
-          dy="0.32em"
-          :text-anchor="position === 'left' ? 'end' : 'start'"
-          class="astryx-chart-axis__label"
-        >
-          {{ tick.label }}
-        </text>
-      </template>
-    </g>
+      </g>
+    </template>
+    <template v-else>
+      <g
+        v-for="tick in ticks"
+        :key="String(tick.value)"
+        :style="offsetStyle(tick.offset, true)"
+      >
+        <template v-if="isHorizontal">
+          <line
+            v-if="showTicks"
+            :y2="tickLineOffset"
+            class="astryx-chart-axis__mark"
+          />
+          <text
+            :y="labelY"
+            text-anchor="middle"
+            class="astryx-chart-axis__label"
+          >
+            {{ tick.label }}
+          </text>
+        </template>
+        <template v-else>
+          <line
+            v-if="showTicks"
+            :x2="tickLineOffset"
+            class="astryx-chart-axis__mark"
+          />
+          <text
+            :x="labelX"
+            dy="0.32em"
+            :text-anchor="position === 'left' ? 'end' : 'start'"
+            class="astryx-chart-axis__label"
+          >
+            {{ tick.label }}
+          </text>
+        </template>
+      </g>
+    </template>
   </g>
 </template>

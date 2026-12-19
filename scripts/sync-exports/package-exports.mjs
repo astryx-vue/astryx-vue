@@ -2,7 +2,7 @@
 // 只局部替换这两个字段的 JSON 文本，文件其余部分的写法原样保留。
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { componentDirs } from './source-layout.mjs'
+import { componentDirs, internalModules } from './source-layout.mjs'
 
 const STATIC_EXPORT_KEYS = new Set([
   './package.json',
@@ -15,6 +15,14 @@ function standardComponentExport(dir) {
     source: `./src/${dir}/index.ts`,
     types: `./dist/${dir}/index.d.ts`,
     import: `./dist/${dir}/index.js`,
+  }
+}
+
+function internalModuleExport(name) {
+  return {
+    source: `./src/internal/${name}.ts`,
+    types: `./dist/internal/${name}.d.ts`,
+    import: `./dist/internal/${name}.js`,
   }
 }
 
@@ -135,8 +143,10 @@ export function packageJsonFile(rootDir) {
  */
 export function syncOwnedPackagePath(rootDir) {
   const dirs = new Set(componentDirs(rootDir))
+  const internals = new Set(internalModules(rootDir).map(name => `internal/${name}`))
   return path => (path[0] === 'publishConfig' && path[1] === 'exports')
-    || (path[0] === 'exports' && path.length >= 2 && path[1].startsWith('./') && dirs.has(path[1].slice(2)))
+    || (path[0] === 'exports' && path.length >= 2 && path[1].startsWith('./')
+      && (dirs.has(path[1].slice(2)) || internals.has(path[1].slice(2))))
 }
 
 /** 返回 `{ file, text, changed }`。`changed` 为 false 时 `text` 就是原文。 */
@@ -147,6 +157,15 @@ export function renderPackageExports(rootDir) {
   const current = json.exports ?? {}
   const keys = Object.keys(current)
   const dirs = componentDirs(rootDir)
+  const internals = internalModules(rootDir)
+
+  for (const name of internals) {
+    const key = `./internal/${name}`
+    if (keys.includes(key))
+      continue
+    const localeIndex = keys.indexOf('./locale')
+    keys.splice(localeIndex === -1 ? keys.length : localeIndex, 0, key)
+  }
 
   for (const dir of dirs) {
     const key = `./${dir}`
@@ -177,6 +196,11 @@ export function renderPackageExports(rootDir) {
     const dir = key.startsWith('./') ? key.slice(2) : ''
     if (dirs.includes(dir)) {
       const standard = standardComponentExport(dir)
+      exportsObject[key] = current[key] && sameJson(current[key], standard) ? current[key] : standard
+      continue
+    }
+    if (dir.startsWith('internal/') && internals.includes(dir.slice('internal/'.length))) {
+      const standard = internalModuleExport(dir.slice('internal/'.length))
       exportsObject[key] = current[key] && sameJson(current[key], standard) ? current[key] : standard
       continue
     }

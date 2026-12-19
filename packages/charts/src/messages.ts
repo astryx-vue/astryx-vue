@@ -15,6 +15,8 @@ export type ChartMessageKey
     | '@astryx.chart.labelWithSeries'
     | '@astryx.chart.dataTableCaption'
     | '@astryx.chart.noData'
+    | '@astryx.chart.bottomAxisTitle'
+    | '@astryx.chart.leftAxisTitle'
     | '@astryx.chartLegend.label'
     | '@astryx.radialChart.radarLabel'
     | '@astryx.radialChart.pieLabel'
@@ -45,6 +47,14 @@ const FALLBACKS: Record<ChartMessageKey, Record<'en' | 'zh-CN', string>> = {
   '@astryx.chart.noData': {
     'en': 'No data',
     'zh-CN': '无数据',
+  },
+  '@astryx.chart.bottomAxisTitle': {
+    'en': 'Bottom axis: {title}',
+    'zh-CN': '底部坐标轴：{title}',
+  },
+  '@astryx.chart.leftAxisTitle': {
+    'en': 'Left axis: {title}',
+    'zh-CN': '左侧坐标轴：{title}',
   },
   '@astryx.chartLegend.label': {
     'en': 'Chart legend',
