@@ -58,7 +58,7 @@ footer: false
     <thead><tr><th>名称</th><th>说明</th></tr></thead>
     <tbody>
       <tr><td><code>default</code></td><td>可选的默认内容，用来覆盖 label 渲染的可见文字；无障碍名称仍由 label 提供。</td></tr>
-      <tr><td><code>icon</code></td><td>渲染在标签前的装饰图标。</td></tr>
+      <tr><td><code>icon</code></td><td>渲染在标签前的装饰图标。图标默认不接收指针事件，点图标时事件目标是按钮；图标自身设置 <code>pointer-events: auto</code> 时可以接管。按钮样式和事件应放在按钮上，不要依赖图标接收事件。</td></tr>
       <tr><td><code>end</code></td><td>渲染在标签后的徽标、图标等简短装饰内容，纯图标模式下不显示。</td></tr>
     </tbody>
   </table>

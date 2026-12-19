@@ -13,6 +13,8 @@ import { useTableSortableColumns } from '../../../../components/demos/use-table-
 
 `useTableSortable` 只在可排序列的表头加上排序控件和指示器，不会重新排列行：`data` 要传已经排好的行，你自己按排序状态排，或者用会返回 `sortedData` 的 `useTableSortableState`。列要写 `sortable: true`（排序键就是列 key）或 `sortable: { sortKey }` 才有排序控件。
 
+列还可以用 `sortable: { buttonDataAttributes }` 给自己的排序按钮加 `data-*` 属性。例如 `buttonDataAttributes: { 'data-testid': 'sort-name' }` 只放在这一列的排序按钮上，不会落到表头格。按钮自己的名称、按压处理、主题属性和 `data-astryx-*` 保留属性不会被覆盖。
+
 自己按排序状态排：
 
 ```ts

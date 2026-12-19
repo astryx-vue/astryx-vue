@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { contrastRatio, parseColor } from '../Theme/contrast.js'
 import { defineTheme } from '../Theme/defineTheme.js'
 import { generateTonalPalette, PALETTE_RECIPE, PALETTE_RECIPES } from './generator'
+import { OFFICIAL_NEUTRAL_STOPS } from './mappingTables'
 import { themePalette } from './themePalette'
 
 const HEX = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i
@@ -36,6 +37,18 @@ describe('themePalette', () => {
     expect(ratio(palette.tokens['--color-text-primary']![0], palette.tokens['--color-background-surface']![0])).toBeGreaterThanOrEqual(4.5)
     expect(ratio(palette.tokens['--color-text-primary']![1], palette.tokens['--color-background-surface']![1])).toBeGreaterThanOrEqual(4.5)
     expect(ratio(palette.tokens['--color-text-secondary']![0], palette.tokens['--color-background-surface']![0])).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('records the official Neutral stops without changing custom palette output', () => {
+    expect(OFFICIAL_NEUTRAL_STOPS['--color-border-control']).toEqual([{ stop: 85 }, { stop: 35 }])
+    expect(OFFICIAL_NEUTRAL_STOPS['--color-accent-muted']).toEqual([
+      { stop: 0, alpha: '0e' },
+      { stop: 100, alpha: '0c' },
+    ])
+
+    const palette = themePalette({ accent: '#0074e2', neutral: '#6b6b70' })
+    expect(palette.tokens['--color-border-control']).toEqual(['#848489', '#78787c'])
+    expect(palette.tokens['--color-accent-muted']).toEqual(['#b9d7ff', '#00458d'])
   })
 
   it('is deterministic, and a recipe changes the shades', () => {

@@ -1,6 +1,7 @@
 /** `useTooltip` 的选项和返回值。 */
 import type { ComputedRef, CSSProperties, MaybeRefOrGetter, Ref } from 'vue'
 import type { LayerPlacement } from '../layer/position.js'
+import type { SizeValue } from '../Layout/size.js'
 import type { TooltipAlignment, TooltipFocusTrigger, TooltipPlacement, TooltipTouchTrigger } from './types.js'
 
 export interface UseTooltipOptions {
@@ -49,6 +50,13 @@ export interface UseTooltipOptions {
    * @default false
    */
   isDefaultOpen?: boolean
+  /**
+   * 气泡的最大宽度（含内边距），超过后文字换行。
+   * 数字按像素计；字符串须是无正负号、无指数的正长度（如 `'24rem'`、`'50vw'`）。
+   * 其他值回退到 `'300px'`。
+   * @default 300
+   */
+  maxWidth?: MaybeRefOrGetter<SizeValue | undefined>
   /** 气泡显示后调用。 */
   onShow?: () => void
   /** 气泡隐藏后调用。 */
@@ -68,7 +76,7 @@ export interface UseTooltipReturn {
   anchorId: string
   /** 要拼进触发器 `aria-describedby` 的 ID。hook 已经自动写好，手写 ARIA 时用得上。 */
   describedBy: string
-  /** 气泡的内联定位样式。 */
+  /** 气泡的内联定位样式与解析后的 `maxWidth`。 */
   contentStyle: ComputedRef<CSSProperties>
   /** 实际生效的方位（空间不够时会翻转）。 */
   resolvedPlacement: ComputedRef<LayerPlacement>

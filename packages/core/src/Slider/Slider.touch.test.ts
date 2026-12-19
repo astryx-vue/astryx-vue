@@ -292,6 +292,31 @@ describe('slider touch presentation (UISlider tracking)', () => {
     expect(thumb!.style.translate).toBe('')
   })
 
+  it('a finger tap on the track endpoint selects an off-grid max exactly', async () => {
+    stubControlGeometry()
+    const wrapper = await renderSlider({ modelValue: 0, step: 3 })
+    const control = controlOf(wrapper)
+    const start = nextStart()
+    await finger('touchstart', control, 300, 12, start)
+    await finger('touchend', control, 300, 12, start + 80)
+    await frames(100)
+    expect(changes(wrapper).at(-1)).toBe(100)
+    expect(ends(wrapper)).toEqual([100])
+  })
+
+  it('a pen drag ending at max is not rounded down to the previous step', async () => {
+    stubControlGeometry()
+    const wrapper = await renderSlider({ modelValue: 96, step: 3 })
+    const [thumb] = thumbs(wrapper)
+    const start = nextStart()
+    await pen('pointerdown', thumb!, 280, start)
+    for (let index = 1; index <= 10; index++)
+      await pen('pointermove', thumb!, 280 + index * 5, start + index * 16)
+    await pen('pointerup', thumb!, 330, start + 176)
+    expect(changes(wrapper).at(-1)).toBe(100)
+    expect(ends(wrapper)).toEqual([100])
+  })
+
   it('cancels a drag when the slider is disabled mid-drag: changeEnd fires once, with the value the owner kept', async () => {
     stubControlGeometry()
     const wrapper = await renderSlider({}, false)

@@ -22,6 +22,30 @@ describe('text errors name a run that works', () => {
     }
   })
 
+  it.each([
+    ['createAnimator', 'useAnimator'],
+    ['createDragToSnapPoints', 'useDragToSnapPoints'],
+    ['createPanGesture', 'usePanGesture'],
+  ])('points lookup misses for %s at its composable documentation', async (factory, composable) => {
+    for (const command of ['composable', 'component', 'docs', 'template']) {
+      const result = await runCli([command, factory, '--json'])
+      const envelope = parseResponse(result.stdout) as { suggestions?: { name: string }[] }
+      expect(envelope.suggestions?.[0]?.name).toBe(`astryx-vue composable ${composable}`)
+    }
+
+    const unknown = await runCli([factory])
+    expect(unknown.stderr).toContain(`Run: astryx-vue composable ${composable}`)
+  })
+
+  it('points a near factory name at the same composable documentation', async () => {
+    for (const command of ['composable', 'component', 'docs', 'template']) {
+      const result = await runCli([command, 'createAnimatr', '--json'])
+      const envelope = parseResponse(result.stdout) as { suggestions?: { name: string }[] }
+      expect(envelope.suggestions?.[0]?.name).toBe('astryx-vue composable useAnimator')
+    }
+    expect((await runCli(['createAnimatr'])).stderr).toContain('Run: astryx-vue composable useAnimator')
+  })
+
   it('keeps JSON on stdout and stderr empty', async () => {
     const result = await runCli(['component', 'Butotn', '--json'])
     expect(result.stderr).toBe('')

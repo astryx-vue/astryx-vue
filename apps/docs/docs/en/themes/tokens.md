@@ -14,7 +14,7 @@ Where a value comes from:
 2. If Neutral does not override it, the upstream default is used.
 3. If a component theme file declares the same name again, the later declaration wins. Style extensions should target the semantic layer.
 
-The token name is the stable interface. The current numbers live in `packages/themes/neutral/base.css`, and the chart colors in `packages/themes/data.css`. The swatches and bars in these docs are parsed from those files. There is no second list to keep in sync.
+The token name is the stable interface. The current Neutral values live in `packages/themes/neutral/base.css` and `packages/themes/neutral/data.css`, while the Core chart defaults live in `packages/themes/data.css`. The swatches and bars in these docs are parsed from Neutral's files. There is no second list to keep in sync.
 
 | Page | Variables |
 | --- | --- |

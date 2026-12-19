@@ -1,5 +1,6 @@
 import type { Suggestion } from './error.ts'
 import { catalog, componentNames } from './catalog.ts'
+import { composableForFactory } from './factory-composables.ts'
 import { keywordOwners } from './query-keywords.ts'
 import { suggestByNames } from './query.ts'
 import { BINARY } from './spec.ts'
@@ -58,6 +59,9 @@ function readsEntry(from: LookupCommand, entry: NamedEntry): boolean {
  * composable, the `use` prefix). An exact spelling comes before a folded one.
  */
 export function otherCommandHints(query: string, from: LookupCommand): Suggestion[] {
+  const factory = composableForFactory(query)
+  if (factory)
+    return [{ name: `${BINARY} composable ${factory}`, reason: 'do this instead' }]
   const exact = lower(query)
   const fold = folded(query)
   if (!fold)

@@ -59,6 +59,33 @@ One note on syntax: an `@layer` statement may come before `@import`. That is one
 
 Put the `@layer` statement above `@import 'tailwindcss'` in an app that already uses Tailwind, too. Written below the Tailwind import, it is still valid CSS, but Tailwind's own layers have already taken their places, so every `astryx.*` layer lands after `utilities`. The Astryx reset then outranks every utility class, and nothing reports it.
 
+An existing app keeps its own Tailwind config and variables. Add Astryx below that layer statement, then declare the page scheme to match the app's own colors:
+
+```css
+@layer theme, base, astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides, components, utilities;
+
+@import 'tailwindcss';
+@import '@astryx-vue/core/reset.css';
+@import '@astryx-vue/core/styles.css';
+@import '@astryx-vue/themes/neutral.css';
+
+/* Keep this when the app's own colors are fixed light. */
+:where(html:not([data-astryx-color-mode])) {
+  color-scheme: light;
+}
+
+/* Keep this and the light rule when the app toggles .dark on <html>. */
+html.dark {
+  color-scheme: dark;
+}
+
+/* The app's own @theme and :root rules stay below, unchanged. */
+```
+
+`reset.css` makes the page follow the OS light or dark setting; Neutral's `:root` rule does the same. Use the first rule when the app's own colors are fixed light. Use both when the app switches colors by toggling `.dark` on `<html>`. Leave both out when the app's colors already follow the OS. The Vue root `Theme` synchronizes its mode through `data-astryx-color-mode`, so the first rule deliberately leaves an explicitly forced Theme mode alone.
+
+`Theme` changes Astryx theme variables and component colors. It does not turn the app's own fixed light colors dark or maintain `.dark` for the app, so the `color-scheme` rules still need to match the application's own colors.
+
 ### Use our variables in utility classes
 
 No config needed; arbitrary values work as they are.

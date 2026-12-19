@@ -42,7 +42,7 @@ These props are also inherited. See [Button props](/en/components/button/props) 
 ## Slot
 
 - The default slot is required.
-- The default slot must contain one icon that represents the action: `<Icon icon="close" />` for a built-in meaning, or `<Icon :icon="TrashIcon" />` for any SVG component from your icon library.
+- The default slot must contain one icon that represents the action: `<Icon icon="close" />` for a built-in meaning, or `<Icon :icon="TrashIcon" />` for any SVG component from your icon library. It takes no pointer events by default, so a press on it targets the button; the icon can opt back in with `pointer-events: auto` on itself. Put button styles and handlers on the button rather than relying on its icon to receive events.
 - `IconButton` does not display text.
 - `IconButton` does not provide an `end` slot.
 

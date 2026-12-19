@@ -17,6 +17,8 @@
 
 另一个生成物是 `packages/cli/src/generated/catalog.json`。改了组件文档后运行 `pnpm --filter @astryx-vue/cli generate`；`pnpm check` 里的 `generate:check` 会核对。遇到合并冲突时同样重新生成，不手工合并。
 
+**多代理并行约定**：并行分支在各自工作树里不要自行运行 `pnpm sync` 或 `pnpm --filter @astryx-vue/cli generate`（专门修改生成脚本或主题汇总逻辑的分支除外），统一等所有分支合入集成分支后再跑一次生成，避免 `catalog.json` 和 `packages/core/src/index.ts` 等生成物反复冲突。
+
 - 为什么：手改生成物不仅会在下次同步时被覆盖，还容易漏掉导出或留下错误的合并残留。
 
 - ❌ 解决冲突时手动编辑 `packages/core/src/index.ts` 或 `catalog.json`

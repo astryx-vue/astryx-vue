@@ -34,6 +34,23 @@ async function report(cwd: string, extra: string[] = []): Promise<{ data: Doctor
   return { data: assertResponse(result.stdout, 'doctor.report').data as DoctorData, exitCode: result.exitCode }
 }
 
+function colorSchemeProject(files: Record<string, string>): Promise<string> {
+  return project({
+    'package.json': JSON.stringify({
+      name: 'demo',
+      dependencies: { '@astryx-vue/core': `^${CORE_VERSION}`, '@astryx-vue/themes': `^${CORE_VERSION}`, 'vue': '^3.5.0' },
+    }),
+    'src/main.ts': 'import \'@astryx-vue/core/reset.css\'\nimport \'@astryx-vue/themes/neutral.css\'\n',
+    'index.html': '<html data-astryx-theme="neutral"></html>\n',
+    ...installed(...STARTERS),
+    ...files,
+  })
+}
+
+function pageColorScheme(data: DoctorData): DoctorData['checks'][number] | undefined {
+  return data.checks.find(check => check.id === 'page-color-scheme')
+}
+
 describe('doctor', () => {
   it('passes a project that installs the packages, loads a theme, and sets one', async () => {
     const cwd = await project({
@@ -277,6 +294,96 @@ describe('doctor', () => {
     }
     finally {
       await rm(cwd, { recursive: true, force: true })
+    }
+  })
+
+  it('warns when reset.css follows the OS but the app paints fixed light surfaces', async () => {
+    const cwd = await colorSchemeProject({
+      'src/app.css': ':root {\n  --surface: #ffffff;\n}\nbody { background: rgb(250 250 250); }\n',
+    })
+    try {
+      const { data, exitCode } = await report(cwd)
+      expect(exitCode).toBe(0)
+      expect(data.status).toBe('warn')
+      expect(pageColorScheme(data)).toMatchObject({ status: 'warn' })
+      expect(pageColorScheme(data)?.detail).toContain('src/app.css:2')
+      expect(pageColorScheme(data)?.detail).toContain('fixed light colors')
+      expect((pageColorScheme(data) as { fix?: string })?.fix).toContain(':where(html:not([data-astryx-color-mode])) { color-scheme: light; }')
+
+      const chinese = await runCli(['doctor', '--zh'], { cwd })
+      expect(chinese.stdout).toContain('固定浅色')
+      expect(chinese.stdout).toContain('data-astryx-color-mode')
+    }
+    finally {
+      await rm(cwd, { recursive: true, force: true })
+    }
+  })
+
+  it('warns when the app switches colors with a dark class without declaring the page scheme', async () => {
+    for (const css of [
+      ':root { --surface: #fff; }\n.dark { --surface: #111; }\n',
+      '@custom-variant dark (&:where(.dark, .dark *));\n',
+      '[data-theme="dark"] { --surface: #111; }\n',
+    ]) {
+      const cwd = await colorSchemeProject({ 'src/app.css': css })
+      try {
+        const check = pageColorScheme((await report(cwd)).data)
+        expect(check?.status).toBe('warn')
+        expect(check?.detail).toContain('dark class')
+        expect((check as { fix?: string })?.fix).toContain('html.dark { color-scheme: dark; }')
+      }
+      finally {
+        await rm(cwd, { recursive: true, force: true })
+      }
+    }
+  })
+
+  it('accepts an explicit page scheme in CSS, markup, or the root Theme', async () => {
+    const cases: Record<string, string>[] = [
+      { 'src/app.css': ':root { --surface: #fff; color-scheme: light; }\n' },
+      { 'src/app.css': ':root { --surface: #fff; }\n:where(html:not([data-astryx-color-mode])) { color-scheme: light; }\n' },
+      { 'src/app.css': ':root { --surface: #fff; }\n', 'index.html': '<html data-astryx-color-mode="dark"></html>\n' },
+      { 'src/app.css': ':root { --surface: #fff; }\n', 'index.html': '<html><head><meta name="color-scheme" content="light"></head></html>\n' },
+      {
+        'src/app.css': ':root { --surface: #fff; }\n',
+        'src/App.vue': '<script setup lang="ts">\nimport { Theme } from \'@astryx-vue/core/Theme\'\n</script>\n<template><Theme :mode="mode"><slot /></Theme></template>\n',
+      },
+    ]
+    for (const files of cases) {
+      const cwd = await colorSchemeProject(files)
+      try {
+        const check = pageColorScheme((await report(cwd)).data)
+        expect(check?.status).toBe('ok')
+        expect(check?.detail).toContain('color-scheme')
+      }
+      finally {
+        await rm(cwd, { recursive: true, force: true })
+      }
+    }
+  })
+
+  it('stays conservative without reset.css or when colors are not reliably readable', async () => {
+    const noReset = await project({
+      'package.json': JSON.stringify({ name: 'demo', dependencies: { '@astryx-vue/core': CORE_VERSION, '@astryx-vue/themes': CORE_VERSION, 'vue': '^3.5.0' } }),
+      'src/main.ts': 'import \'@astryx-vue/themes/neutral.css\'\n',
+      'src/app.css': ':root { --surface: #fff; }\n',
+      ...installed(...STARTERS),
+    })
+    const unreadable = await colorSchemeProject({
+      'src/App.vue': '<template><div class="bg-white dark:bg-black">Hello</div></template>\n',
+      'src/theme.scss': ':root { --surface: #fff; }\n.dark { --surface: #111; }\n',
+      'public/assets/app.0123456789abcdef.css': ':root{--surface:#fff}.dark{--surface:#111}',
+      'src/generated.css': '/* @generated — do not edit */\n:root { --surface: #fff; }\n',
+    })
+    try {
+      expect(pageColorScheme((await report(noReset)).data)).toBeUndefined()
+      const check = pageColorScheme((await report(unreadable)).data)
+      expect(check?.status).toBe('ok')
+      expect(check?.detail).toContain('No fixed light colors')
+    }
+    finally {
+      await rm(noReset, { recursive: true, force: true })
+      await rm(unreadable, { recursive: true, force: true })
     }
   })
 

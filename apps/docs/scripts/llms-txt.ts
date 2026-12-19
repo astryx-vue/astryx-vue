@@ -93,7 +93,10 @@ export async function generateLlmsArtifacts(options: LlmsBuildOptions): Promise<
     loadDemoSources(demosDir),
     loadStandaloneDemoSources(join(appDir, 'components')),
     loadCatalog(demosDir),
-    readFile(join(appDir, '../../packages/themes/neutral/base.css'), 'utf8').then(parseCustomProperties),
+    Promise.all([
+      readFile(join(appDir, '../../packages/themes/neutral/base.css'), 'utf8').then(parseCustomProperties),
+      readFile(join(appDir, '../../packages/themes/neutral/data.css'), 'utf8').then(parseCustomProperties),
+    ]).then(([base, data]) => [...base, ...data]),
   ])
   const demos = await loadDemoContents(new Map([...componentDemoSources, ...standaloneDemoSources]))
   const unresolvedDemos = new Set<string>()

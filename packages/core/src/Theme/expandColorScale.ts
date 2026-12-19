@@ -140,11 +140,11 @@ export function expandColorScale(config: ColorScaleConfig = {}): ColorScaleToken
     ),
   )
 
-  // A form control's edge (a field shell, a checkbox or radio box) holds 3:1
-  // against both the surface and the page body. The body is darker than the
-  // surface in both schemes. The light edge is darker than both, so the body
-  // is its nearest match; the dark edge is lighter than both, so the surface
-  // is its nearest match.
+  // Raise the resting edge of fields and checkbox or radio boxes toward 3:1
+  // against the generated surface and page body. This is not a blanket
+  // guarantee: each rendered control is judged in its own context. The body
+  // is darker than the surface in both schemes, so it is the light edge's
+  // nearest match; the surface is the dark edge's nearest match.
   const borderControl = lightDark(
     ensureContrastTone(
       lightSeed.hue,

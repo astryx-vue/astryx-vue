@@ -3,7 +3,10 @@ import type { ChartValueFormat } from '../types.js'
 import type { ValueTextContext } from '../valueText.js'
 import type { ChartProps, ChartSlots } from './types.js'
 import { Text, useLocale, VisuallyHidden } from '@astryx-vue/core'
+import { cutTextDirection } from '@astryx-vue/core/internal/text-direction'
 import { computed, provide } from 'vue'
+import CategoryLabelTargets from '../ChartAxis/CategoryLabelTargets.vue'
+import { chartLabelRoomKey } from '../ChartAxis/labelRoom.js'
 import ChartLegend from '../ChartLegend/ChartLegend.vue'
 import ChartTooltip from '../ChartTooltip/ChartTooltip.vue'
 import { chartContextKey, chartValueTextKey } from '../context.js'
@@ -12,6 +15,9 @@ import { deriveLegendItems } from '../legend.js'
 import { useChartMessages } from '../messages.js'
 import { isUtilityMarkType } from '../types.js'
 import { formatValueText } from '../valueText.js'
+import { axisTitleEntries, fitAxisTitles } from './axisTitle.js'
+import ChartAxisTitles from './ChartAxisTitles.vue'
+import ChartAxisTitleTargets from './ChartAxisTitleTargets.vue'
 import ChartMarks from './ChartMarks.js'
 import ChartOverlayHost from './ChartOverlayHost.js'
 import { MAX_TABLE_POINTS } from './types.js'
@@ -33,6 +39,8 @@ const props = withDefaults(defineProps<ChartProps>(), {
   tooltip: false,
   title: undefined,
   subtitle: undefined,
+  bottomAxisTitle: undefined,
+  leftAxisTitle: undefined,
 })
 
 defineSlots<ChartSlots>()
@@ -45,8 +53,12 @@ function isSideLegend(): boolean {
   return position === 'start' || position === 'end'
 }
 
-const { containerRef, plotRef, svgRef, containerWidth, plotWidth, safeHeight, margin, innerWidth, innerHeight, resolved, seriesCtx, overlayRenderers, chart, handlePointerMove, handlePointerLeave } = useChartFrame(props, isSideLegend)
+const { containerRef, plotRef, svgRef, containerWidth, plotWidth, safeHeight, margin, innerWidth, innerHeight, resolved, seriesCtx, overlayRenderers, chart, labelStore, labelRoom, hasCategoryScale, handlePointerMove, handlePointerLeave } = useChartFrame(props, isSideLegend)
 const { clipId, descId } = useChartIds()
+const axisTitleDescriptionIds = {
+  bottom: `${descId}-bottom-axis-title`,
+  left: `${descId}-left-axis-title`,
+} as const
 
 /** 模板里写变量名的 ref 读不到类型，绑定统一用函数式 ref 显式赋值。 */
 function setSvgRef(element: unknown): void {
@@ -62,6 +74,7 @@ function setPlotRef(element: unknown): void {
 }
 
 provide(chartContextKey, chart)
+provide(chartLabelRoomKey, labelRoom)
 
 const t = useChartMessages()
 const { locale, calendar } = useLocale()
@@ -124,6 +137,15 @@ const legendAlignment = computed(() => legendConfig.value?.alignment ?? 'start')
 
 const tooltipConfig = computed(() => props.tooltip === true ? {} : props.tooltip || {})
 
+const axisTitles = computed(() => ({ bottom: props.bottomAxisTitle, left: props.leftAxisTitle }))
+const axisTitleFit = computed(() => fitAxisTitles(axisTitles.value, innerWidth.value, innerHeight.value))
+const axisTitleDescriptions = computed(() => axisTitleEntries(axisTitles.value, (edge, title) =>
+  t(edge === 'bottom' ? '@astryx.chart.bottomAxisTitle' : '@astryx.chart.leftAxisTitle', { title })))
+const describedBy = computed(() => [
+  ...(props.subtitle ? [descId] : []),
+  ...axisTitleDescriptions.value.map(entry => axisTitleDescriptionIds[entry.edge]),
+].join(' ') || undefined)
+
 /** 量到宽度之前只用高度撑住占位；量到之后由标题、绘图区、图例自然撑开。 */
 const chartStyle = computed(() => containerWidth.value === 0 ? { height: `${safeHeight.value}px` } : undefined)
 
@@ -152,14 +174,20 @@ defineExpose({ element: containerRef })
           weight="semibold"
           display="block"
         >
-          {{ title }}
+          <span
+            class="astryx-chart__text-direction"
+            :dir="cutTextDirection(title)"
+          >{{ title }}</span>
         </Text>
         <Text
           v-if="subtitle"
           type="supporting"
           display="block"
         >
-          {{ subtitle }}
+          <span
+            class="astryx-chart__text-direction"
+            :dir="cutTextDirection(subtitle)"
+          >{{ subtitle }}</span>
         </Text>
       </div>
       <div
@@ -186,7 +214,7 @@ defineExpose({ element: containerRef })
             width="100%"
             :height="safeHeight"
             :aria-label="accessibleLabel"
-            :aria-describedby="subtitle ? descId : undefined"
+            :aria-describedby="describedBy"
           >
             <title v-if="title">{{ title }}</title>
             <desc
@@ -210,8 +238,14 @@ defineExpose({ element: containerRef })
                 :clip-id="clipId"
               />
 
-              <!-- 3. 坐标轴 -->
+              <!-- 3. 坐标轴，然后是基础内边距之外的轴标题 -->
               <slot name="axes" />
+              <ChartAxisTitles
+                :fit="axisTitleFit"
+                :margin="margin"
+                :width="innerWidth"
+                :height="innerHeight"
+              />
 
               <!-- 4. 指针捕获层和交互层 -->
               <rect
@@ -240,6 +274,18 @@ defineExpose({ element: containerRef })
               <slot />
             </g>
           </svg>
+          <ChartAxisTitleTargets
+            v-if="plotWidth !== 0 && (bottomAxisTitle || leftAxisTitle)"
+            :titles="axisTitles"
+            :fit="axisTitleFit"
+            :margin="margin"
+            :width="innerWidth"
+            :height="innerHeight"
+          />
+          <CategoryLabelTargets
+            v-if="plotWidth !== 0 && hasCategoryScale"
+            :store="labelStore"
+          />
           <ChartOverlayHost
             v-for="(renderer, index) in overlayRenderers"
             :key="index"
@@ -247,6 +293,12 @@ defineExpose({ element: containerRef })
           />
         </div>
       </div>
+      <span
+        v-for="entry in axisTitleDescriptions"
+        :id="axisTitleDescriptionIds[entry.edge]"
+        :key="entry.edge"
+        hidden
+      >{{ entry.text }}</span>
       <VisuallyHidden
         v-if="showDataTable"
         as="div"

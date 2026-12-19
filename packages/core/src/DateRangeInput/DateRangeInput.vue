@@ -26,7 +26,7 @@ import { useSize } from '../SizeContext/SizeContext.js'
 import Spinner from '../Spinner/Spinner.vue'
 import { calendarAddMonths, calendarMonthOf } from '../utils/calendarSystem.js'
 import { resolvePickerPresentation } from '../utils/inputPresentation.js'
-import { plainDateToday } from '../utils/plainDate.js'
+import { isExistingISODate, plainDateToday } from '../utils/plainDate.js'
 import { TOUCH_QUERY } from '../utils/touchQueries.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
 import DateRangePresets from './DateRangePresets.vue'
@@ -63,6 +63,14 @@ if (isDevBuild() && model.value != null && (typeof model.value.start !== 'string
     'must be null or { start, end } with ISO date strings, for example v-model="{ start: \'2026-01-01\', end: \'2026-01-31\' }". Pass strings, not Date objects.',
   )
 }
+const validModel = computed<DateRange | null>(() => {
+  const value = model.value
+  if (value == null || typeof value.start !== 'string' || typeof value.end !== 'string')
+    return null
+  return isExistingISODate(value.start) && isExistingISODate(value.end) ? value : null
+})
+const validMin = computed(() => typeof props.min === 'string' && isExistingISODate(props.min) ? props.min : undefined)
+const validMax = computed(() => typeof props.max === 'string' && isExistingISODate(props.max) ? props.max : undefined)
 const attrs = useAttrs()
 const parts = useFieldPartStyling({
   component: 'DateRangeInput',
@@ -137,7 +145,7 @@ const today = shallowRef<Date | null>(isServerOrHydrating ? null : new Date())
 onMounted(() => {
   today.value ??= new Date()
 })
-const display = computed(() => formatRangeDisplay(model.value, locale.value, calendar.value, today.value, messages.value.dateRangeInput.rangeValue))
+const display = computed(() => formatRangeDisplay(validModel.value, locale.value, calendar.value, today.value, messages.value.dateRangeInput.rangeValue))
 const placeholder = computed(() => props.placeholder ?? messages.value.dateRangeInput.placeholder)
 const clearLabel = computed(() => props.clearLabel ?? messages.value.dateRangeInput.clear(props.label))
 // 按钮的名字是一句内置文案：标签加选中的范围（没选时加占位文字），各语言自己决定语序和标点。
@@ -206,8 +214,8 @@ function requestOpenBeforeLoad(): boolean {
 
 function onOpenChange(next: boolean): void {
   open.value = next
-  if (next && model.value) {
-    cursor.value = rangeDay(model.value.start)
+  if (next && validModel.value) {
+    cursor.value = rangeDay(validModel.value.start)
     pending.value = null
   }
   if (!next)
@@ -223,7 +231,7 @@ function applyPreset(range: DateRange): void {
 }
 
 function isPresetAllowed(range: DateRange): boolean {
-  return isPresetRangeAllowed(range, props)
+  return isPresetRangeAllowed(range, { ...props, min: validMin.value, max: validMax.value })
 }
 
 function clear(event: MouseEvent): void {
@@ -290,7 +298,7 @@ function onTriggerClick(event: MouseEvent): void {
             <Icon class="astryx-date-range-icon" icon="calendar" size="sm" />
             <span class="astryx-date-range-value" :data-placeholder="!display || undefined">{{ display || placeholder }}</span>
           </button>
-          <IconButton v-if="hasClear && model && !locked" class="astryx-input-clear-button" variant="ghost" size="sm" :label="clearLabel" @click="clear">
+          <IconButton v-if="hasClear && validModel && !locked" class="astryx-input-clear-button" variant="ghost" size="sm" :label="clearLabel" @click="clear">
             <FieldIcon type="clear" />
           </IconButton>
           <Spinner v-if="busy" size="sm" aria-hidden="true" />
@@ -300,14 +308,14 @@ function onTriggerClick(event: MouseEvent): void {
           <div ref="panelEl" class="astryx-date-range-popover">
             <div class="astryx-date-range-panel">
               <DateRangePresets
-                v-if="presets?.length" :presets="presets" :current="model" :is-disabled="locked"
+                v-if="presets?.length" :presets="presets" :current="validModel" :is-disabled="locked"
                 :is-range-allowed="isPresetAllowed" @select="applyPreset"
               />
               <component
                 :is="rangeCalendar"
                 v-if="open && rangeCalendar"
                 :cursor="cursor" :calendar="calendar" :month-count="visibleMonths"
-                :range="model" :pending="pending" :min="min" :max="max" :date-constraints="dateConstraints"
+                :range="validModel" :pending="pending" :min="validMin" :max="validMax" :date-constraints="dateConstraints"
                 :min-range-span="minRangeSpan" :max-range-span="maxRangeSpan" :week-starts-on="weekStartsOn"
                 @select="onSelect" @shift="onShift"
               />
@@ -319,8 +327,8 @@ function onTriggerClick(event: MouseEvent): void {
         :is="rangeSheet"
         v-if="useSheet && rangeSheet && isSheetMounted"
         v-model:is-open="open"
-        :label="label" :value="model" :is-commit-blocked="locked" :is-disabled="locked"
-        :calendar="calendar" :min="min" :max="max" :date-constraints="dateConstraints"
+        :label="label" :value="validModel" :is-commit-blocked="locked" :is-disabled="locked"
+        :calendar="calendar" :min="validMin" :max="validMax" :date-constraints="dateConstraints"
         :min-range-span="minRangeSpan" :max-range-span="maxRangeSpan" :week-starts-on="weekStartsOn"
         :presets="presets" :final-focus="triggerEl"
         @apply="onSheetApply"

@@ -22,6 +22,7 @@ footer: false
 <tr><td><code>isDefaultOpen</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否在挂载时就显示提示。仅在未设置 isOpen 时生效。</td></tr>
 <tr><td><code>anchorsOnSelf</code></td><td><code>boolean</code></td><td><code>false</code></td><td>不再包一层 span，插槽的根元素自己当触发器。标题和段落必须这样用。</td></tr>
 <tr><td><code>anchor</code></td><td><code>HTMLElement | null</code></td><td>—</td><td>用外部元素当触发器。这时不渲染外层 span，默认插槽可以不写，悬停、聚焦和 <code>aria-describedby</code> 都挂到该元素上。</td></tr>
+<tr><td><code>maxWidth</code></td><td><code>SizeValue</code></td><td><code>300</code></td><td>气泡的最大宽度（含内边距），超过后文字换行。数字按像素计；字符串须是无正负号、无指数的正长度（如 <code>'24rem'</code>、<code>'50vw'</code>）。非正或非有限数、百分比、关键字、函数（<code>calc()</code>、<code>var()</code>）、无单位字符串和浏览器不认识的单位都会回退到 <code>300px</code>。</td></tr>
 </tbody></table>
 </div>
 

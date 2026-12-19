@@ -217,7 +217,7 @@ export const OFFICIAL_NEUTRAL_STOPS: Readonly<
   '--color-icon-secondary': [{ stop: 45 }, { stop: 65 }],
   '--color-icon-disabled': [{ stop: 60 }, { stop: 35 }],
   '--color-border-emphasized': [{ stop: 85 }, { stop: 35 }],
-  '--color-border-control': [{ stop: 55 }, { stop: 50 }],
+  '--color-border-control': [{ stop: 85 }, { stop: 35 }],
   '--color-skeleton': [{ stop: 85 }, { stop: 35 }],
   '--color-on-dark': [{ stop: 100 }, { stop: 100 }],
   '--color-on-light': [{ stop: 5 }, { stop: 5 }],
@@ -234,7 +234,10 @@ export const OFFICIAL_NEUTRAL_STOPS: Readonly<
     { stop: 100, alpha: '1a' },
   ],
   '--color-text-info': [{ stop: 45 }, { stop: 80 }],
-  '--color-accent-muted': [{ stop: 85 }, { stop: 30 }],
+  '--color-accent-muted': [
+    { stop: 0, alpha: '0e' },
+    { stop: 100, alpha: '0c' },
+  ],
   '--color-info-muted': [{ stop: 85 }, { stop: 75, alpha: '3d' }],
   '--color-on-info-muted': [{ stop: 25 }, { stop: 80 }],
   '--color-on-accent': [{ stop: 100 }, { stop: 5 }],
@@ -291,7 +294,11 @@ export const NEUTRAL_STOPS: Record<string, [number, number]> = ownTable({
       '--color-skeleton',
       '--color-on-dark',
       '--color-on-light',
-    ].map(t => [t, officialStops(t)]),
+    ].map(t => [
+      t,
+      // 自定义色板继续使用较强的控件边；官方 Neutral 的记录值可以不同。
+      t === '--color-border-control' ? [55, 50] : officialStops(t),
+    ]),
   ),
   '--color-background-inverted': [
     ...officialStops('--color-background-card'),
@@ -326,7 +333,8 @@ export const NEUTRAL_TINTS: Record<
  */
 export const DARK_FILL = 70
 export const TEXT_STOP = officialStops('--color-text-info')
-export const ACCENT_MUTED = officialStops('--color-accent-muted')
+// 自定义色板保留原有的不透明选中底色，不能假设它带有官方 Neutral 的部位样式。
+export const GENERATED_ACCENT_MUTED: [number, number] = [85, 30]
 export const STATUS_MUTED = (
   OFFICIAL_NEUTRAL_STOPS['--color-info-muted'] ?? []
 ).map((x, i) => (i === 0 ? x.stop : [x.stop, String(x.alpha)])) as [

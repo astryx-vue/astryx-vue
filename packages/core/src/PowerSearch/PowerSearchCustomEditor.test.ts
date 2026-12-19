@@ -81,11 +81,15 @@ function customConfig(Editor: Component): PowerSearchConfig {
   }
 }
 
-function mountEditor(Editor: Component, filter: PartialFilter = { field: 'code', operator: 'is' }) {
+function mountEditor(
+  Editor: Component,
+  filter: PartialFilter = { field: 'code', operator: 'is' },
+  config: PowerSearchConfig = customConfig(Editor),
+) {
   const onSave = vi.fn<(filter: PowerSearchFilter | null) => void>()
   const wrapper = mount(PowerSearchEditor, {
     attachTo: document.body,
-    props: { config: customConfig(Editor), filter, mode: 'create', onSave, onCancel: () => {} },
+    props: { config, filter, mode: 'create', onSave, onCancel: () => {} },
   })
   return { wrapper, onSave }
 }
@@ -96,6 +100,44 @@ async function typeAndEnter(wrapper: ReturnType<typeof mountEditor>['wrapper'], 
   await input.trigger('keydown', { key: 'Enter' })
   await flushPromises()
 }
+
+describe('power search custom editor focus', () => {
+  it('focuses an iframe before other controls, skips native disabled controls with tabindex, and refocuses after a field switch', async () => {
+    const Editor = defineComponent(() => () => [
+      h('iframe', { title: 'Custom frame', tabindex: 0 }),
+      h('button', { type: 'button', disabled: true, tabindex: 0 }, 'Disabled'),
+      h('button', { type: 'button' }, 'Enabled'),
+    ])
+    const base = customConfig(Editor)
+    const config: PowerSearchConfig = {
+      ...base,
+      fields: [
+        ...base.fields,
+        { key: 'title', label: 'Title', operators: [{ key: 'contains', label: 'contains', value: { type: 'string' } }] },
+      ],
+    }
+    const { wrapper } = mountEditor(Editor, { field: 'code', operator: 'is' }, config)
+    const frame = () => wrapper.get('iframe[title="Custom frame"]').element
+    await vi.waitFor(() => expect(document.activeElement).toBe(frame()))
+    expect(wrapper.get('button[disabled]').element).not.toBe(document.activeElement)
+
+    const field = () => wrapper.findAllComponents({ name: 'AstryxSelector' })[0]!
+    field().vm.$emit('update:modelValue', 'title')
+    await vi.waitFor(() => expect(document.activeElement).toBe(wrapper.get('input').element))
+    field().vm.$emit('update:modelValue', 'code')
+    await vi.waitFor(() => expect(document.activeElement).toBe(frame()))
+  })
+
+  it('skips a leading native disabled control with tabindex and focuses the next enabled control', async () => {
+    const Editor = defineComponent(() => () => [
+      h('button', { type: 'button', disabled: true, tabindex: 0 }, 'Disabled'),
+      h('button', { type: 'button' }, 'Enabled'),
+    ])
+    const { wrapper } = mountEditor(Editor)
+    const enabled = wrapper.findAll('button').find(button => button.text() === 'Enabled')!.element
+    await vi.waitFor(() => expect(document.activeElement).toBe(enabled))
+  })
+})
 
 describe('power search custom operator editor save', () => {
   it('saves the filter once when the editor\'s own Enter emits save', async () => {

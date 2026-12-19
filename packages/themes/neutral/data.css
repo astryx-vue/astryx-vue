@@ -1,0 +1,81 @@
+/**
+ * Neutral's own data-visualization palette.
+ *
+ * Values follow upstream v0.7.29 neutralTheme.ts and
+ * neutralPaletteRefs.generated.ts. The Core defaults in themes/data.css stay
+ * available to the other themes and to nested themes outside Neutral.
+ * Brown and indigo come from the upstream seeds #8c5927 and #5b5bd6.
+ */
+@layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
+
+@layer astryx.tokens {
+  :root,
+  [data-astryx-theme='neutral'] {
+    --astryx-color-data-categorical-blue: light-dark(#1e81f0, #5aa0f8);
+    --astryx-color-data-categorical-orange: light-dark(#d97000, #eb9352);
+    --astryx-color-data-categorical-purple: light-dark(#9f3cb5, #b870c9);
+    --astryx-color-data-categorical-green: light-dark(#4a984c, #85bb85);
+    --astryx-color-data-categorical-pink: light-dark(#e25796, #fd92bd);
+    --astryx-color-data-categorical-cyan: light-dark(#00859d, #35a0b7);
+    --astryx-color-data-categorical-red: light-dark(#ed5753, #ee736c);
+    --astryx-color-data-categorical-teal: light-dark(#009986, #4fb1a0);
+    --astryx-color-data-categorical-brown: light-dark(#9e5500, #c67e35);
+    --astryx-color-data-categorical-indigo: light-dark(#7b80fa, #a8b2ff);
+
+    --astryx-color-data-neutral: light-dark(#848484, #9e9e9e);
+
+    --astryx-color-data-blue-5: light-dark(#00458c, #2b486c);
+    --astryx-color-data-blue-4: light-dark(#0067ce, #346bb1);
+    --astryx-color-data-blue-3: light-dark(#348ffd, #4a92eb);
+    --astryx-color-data-blue-2: light-dark(#88bcff, #88bcff);
+    --astryx-color-data-blue-1: light-dark(#d0e5ff, #d0e5ff);
+
+    --astryx-color-data-shamrock-5: light-dark(#0b5615, #344e34);
+    --astryx-color-data-shamrock-4: light-dark(#2f7d33, #497849);
+    --astryx-color-data-shamrock-3: light-dark(#59a55b, #65a266);
+    --astryx-color-data-shamrock-2: light-dark(#90ca90, #97c897);
+    --astryx-color-data-shamrock-1: light-dark(#cbeeca, #ceecce);
+
+    --astryx-color-data-orange-5: light-dark(#733100, #603d2a);
+    --astryx-color-data-orange-4: light-dark(#a54f00, #9b5627);
+    --astryx-color-data-orange-3: light-dark(#d97000, #d1762b);
+    --astryx-color-data-orange-2: light-dark(#ff9e55, #f7a266);
+    --astryx-color-data-orange-1: light-dark(#ffdac2, #ffdac2);
+
+    --astryx-color-data-pink-5: light-dark(#83004b, #663449);
+    --astryx-color-data-pink-4: light-dark(#b52970, #a1476e);
+    --astryx-color-data-pink-3: light-dark(#e25796, #d76395);
+    --astryx-color-data-pink-2: light-dark(#ff90bd, #fd92bd);
+    --astryx-color-data-pink-1: light-dark(#ffd5e4, #ffd5e4);
+
+    --astryx-color-data-purple-5: light-dark(#6b187c, #58395f);
+    --astryx-color-data-purple-4: light-dark(#9130a7, #895196);
+    --astryx-color-data-purple-3: light-dark(#bb5fd1, #b870c9);
+    --astryx-color-data-purple-2: light-dark(#e496f6, #de9ced);
+    --astryx-color-data-purple-1: light-dark(#f7d5ff, #f7d5ff);
+
+    --astryx-color-data-red-5: light-dark(#8a0011, #6b3431);
+    --astryx-color-data-red-4: light-dark(#c0262c, #a84743);
+    --astryx-color-data-red-3: light-dark(#ed5753, #e1645e);
+    --astryx-color-data-red-2: light-dark(#ff9890, #ff9890);
+    --astryx-color-data-red-1: light-dark(#ffd8d4, #ffd8d4);
+
+    --astryx-color-data-teal-5: light-dark(#005348, #2f4e48);
+    --astryx-color-data-teal-4: light-dark(#007c6d, #2d796c);
+    --astryx-color-data-teal-3: light-dark(#01a894, #39a593);
+    --astryx-color-data-teal-2: light-dark(#74ccbb, #81c9bb);
+    --astryx-color-data-teal-1: light-dark(#c1eee4, #c6ece3);
+
+    --astryx-color-data-yellow-5: light-dark(#584400, #524521);
+    --astryx-color-data-yellow-4: light-dark(#836700, #80681f);
+    --astryx-color-data-yellow-3: light-dark(#b18c00, #b18c00);
+    --astryx-color-data-yellow-2: light-dark(#e2b623, #d7b554);
+    --astryx-color-data-yellow-1: light-dark(#ffe193, #fae19e);
+
+    --astryx-color-data-gray-5: light-dark(#474747, #474747);
+    --astryx-color-data-gray-4: light-dark(#6a6a6a, #6a6a6a);
+    --astryx-color-data-gray-3: light-dark(#919191, #919191);
+    --astryx-color-data-gray-2: light-dark(#b9b9b9, #b9b9b9);
+    --astryx-color-data-gray-1: light-dark(#e2e2e2, #e2e2e2);
+  }
+}

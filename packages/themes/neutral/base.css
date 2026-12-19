@@ -29,7 +29,7 @@
     --astryx-color-background-muted: light-dark(#f1f1f1, #1b1b1b);
 
     --astryx-color-accent: light-dark(#1b1b1b, #f1f1f1);
-    --astryx-color-accent-muted: light-dark(#d4d4d4, #474747);
+    --astryx-color-accent-muted: light-dark(#0000000e, #ffffff0c);
     --astryx-color-neutral: light-dark(#0000000f, #ffffff1a);
 
     /* Overlays: modal scrims and the hover/pressed tints layered on surfaces. */
@@ -83,8 +83,8 @@
 
     --astryx-color-border: light-dark(#00000014, #ffffff1a);
     --astryx-color-border-emphasized: light-dark(#d4d4d4, #525252);
-    /* The edge of a field shell and of a checkbox or radio box: 3:1 against the surface, the page body and a card. */
-    --astryx-color-border-control: light-dark(#848484, #777777);
+    /* The resting edge of a field shell and of a checkbox or radio box. */
+    --astryx-color-border-control: light-dark(#d4d4d4, #525252);
 
     --astryx-color-skeleton: light-dark(#d4d4d4, #525252);
     --astryx-color-shadow: light-dark(#0000001a, #0000004d);
@@ -140,10 +140,9 @@
     --astryx-color-icon-gray: light-dark(#474747, #9e9e9e);
     --astryx-color-text-gray: light-dark(#1b1b1b, #d4d4d4);
 
-    /* Core defaults the Neutral theme leaves alone. */
-    --astryx-color-background-inverted: light-dark(#0a1317, #ffffff);
-    --astryx-color-background-error-inverted: light-dark(#aa071e, #e3193b);
-    --astryx-color-track: light-dark(#ccd3db, #5a5e66);
+    --astryx-color-background-inverted: light-dark(#1b1b1b, #ffffff);
+    --astryx-color-background-error-inverted: light-dark(#af1320, #be4e49);
+    --astryx-color-track: light-dark(#c6c6c6, #5e5e5e);
 
     --astryx-spacing-0: 0rem;
     --astryx-spacing-0-5: 0.125rem;

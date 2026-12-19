@@ -21,6 +21,7 @@ const props = withDefaults(defineProps<TooltipProps>(), {
   isDefaultOpen: false,
   anchorsOnSelf: false,
   anchor: undefined,
+  maxWidth: undefined,
 })
 const emit = defineEmits<{ openChange: [isOpen: boolean] }>()
 
@@ -38,6 +39,7 @@ const tooltip = useTooltipInternal({
   isEnabled: () => props.isEnabled,
   isOpen: () => props.isOpen,
   isDefaultOpen: props.isDefaultOpen,
+  maxWidth: () => props.maxWidth,
   onShow: () => emit('openChange', true),
   onHide: () => emit('openChange', false),
 }, {

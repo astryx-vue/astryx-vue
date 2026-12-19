@@ -1,4 +1,5 @@
 import type { ComputedRef, Ref, VNodeChild } from 'vue'
+import type { ChartLabelRoomValue, EdgeRooms, LabelRoomStore } from '../ChartAxis/labelRoom.js'
 import type {
   ChartContext,
   ChartMargin,
@@ -9,10 +10,19 @@ import type {
   SeriesDef,
 } from '../types.js'
 import type { ChartProps } from './types.js'
-import { computed, onMounted, onScopeDispose, ref, useId, watch } from 'vue'
+import { computed, onMounted, onScopeDispose, ref, shallowRef, useId, watch } from 'vue'
+import {
+  applyLabelRooms,
+  createLabelRoomStore,
+  getNoRooms,
+  labelRoomCaps,
+  sideAxisPlotHeight,
+} from '../ChartAxis/labelRoom.js'
 import { computeLayout } from '../layout.js'
 import { isUtilityMarkType } from '../types.js'
 import { useChartColors } from '../useChartColors.js'
+import { isBandScale } from '../utils.js'
+import { addTitleAllowance, AXIS_TITLE_ALLOWANCE } from './axisTitle.js'
 import { DEFAULT_MARGIN } from './types.js'
 
 /** 图表根算出来的一切：尺寸、比例尺、点位、配色和指针事件。 */
@@ -39,6 +49,10 @@ export interface ChartFrame {
   overlayRenderers: Ref<(() => VNodeChild)[]>
   /** 提供给子组件的上下文，身份不变、字段是活的。 */
   chart: ChartContext
+  /** 分类轴标签四边占位协调。 */
+  labelStore: LabelRoomStore
+  labelRoom: ChartLabelRoomValue
+  hasCategoryScale: ComputedRef<boolean>
   handlePointerMove: (event: PointerEvent) => void
   handlePointerLeave: () => void
 }
@@ -95,7 +109,14 @@ export function useChartFrame(props: ChartProps, isSideLegend: () => boolean = (
     }, { flush: 'post' })
   }
 
-  const margin = computed<ChartMargin>(() => ({ ...DEFAULT_MARGIN, ...props.margin }))
+  const labelStore = createLabelRoomStore()
+  const labelRooms = shallowRef<EdgeRooms>(getNoRooms())
+  const unsubscribeLabelRoom = labelStore.subscribe(() => {
+    labelRooms.value = labelStore.getRooms()
+  })
+  onScopeDispose(unsubscribeLabelRoom)
+
+  const baseMargin = computed<ChartMargin>(() => ({ ...DEFAULT_MARGIN, ...props.margin }))
   const safeHeight = computed(() => nonNegative(props.height as number))
   const containerWidth = computed(() => measuredWidth.value ?? props.width ?? 0)
   // 服务端渲染和水合那一帧没有可量的元素，沿用容器宽度，两边输出一致；挂载后侧边图例要等绘图区报宽度。
@@ -104,6 +125,19 @@ export function useChartFrame(props: ChartProps, isSideLegend: () => boolean = (
       return containerWidth.value
     return measuredPlotWidth.value ?? 0
   })
+
+  const labelCaps = computed(() => labelRoomCaps(baseMargin.value, safeHeight.value, plotWidth.value))
+  const sidePlotHeight = computed(() => sideAxisPlotHeight({
+    height: safeHeight.value,
+    base: baseMargin.value,
+    caps: labelCaps.value,
+    rooms: labelRooms.value,
+    allowance: { top: 0, bottom: props.bottomAxisTitle ? AXIS_TITLE_ALLOWANCE : 0 },
+  }))
+  const margin = computed<ChartMargin>(() => addTitleAllowance(
+    applyLabelRooms(baseMargin.value, labelRooms.value, labelCaps.value),
+    { bottom: props.bottomAxisTitle, left: props.leftAxisTitle },
+  ))
 
   const innerWidth = computed(() => nonNegative(plotWidth.value - margin.value.left - margin.value.right))
   const innerHeight = computed(() => nonNegative(safeHeight.value - margin.value.top - margin.value.bottom))
@@ -237,6 +271,22 @@ export function useChartFrame(props: ChartProps, isSideLegend: () => boolean = (
     svgRef,
   }
 
+  const hasCategoryScale = computed(() => isBandScale(layout.value.xScale) || layout.value.yBandScale != null)
+
+  const labelRoom: ChartLabelRoomValue = {
+    store: labelStore,
+    get caps() {
+      return labelCaps.value
+    },
+    get sidePlotHeight() {
+      return sidePlotHeight.value
+    },
+    get base() {
+      return baseMargin.value
+    },
+    anchorName: '',
+  }
+
   return {
     containerRef,
     plotRef,
@@ -254,6 +304,9 @@ export function useChartFrame(props: ChartProps, isSideLegend: () => boolean = (
     seriesCtx,
     overlayRenderers,
     chart,
+    labelStore,
+    labelRoom,
+    hasCategoryScale,
     handlePointerMove,
     handlePointerLeave,
   }

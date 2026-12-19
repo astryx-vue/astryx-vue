@@ -11,6 +11,7 @@ import { listenOutside, listenPressEnd } from './documentListeners.js'
 import { createHoverArrival } from './hoverArrival.js'
 import { renderedText } from './renderedText.js'
 import { createFocusGate, opensOnFocus } from './tooltipFocusRules.js'
+import { resolveTooltipMaxWidth } from './tooltipMaxWidth.js'
 import { answerPresentInterest, tooltipPresentInterestKey } from './tooltipPresentInterest.js'
 import { useTriggerDescription } from './triggerDescription.js'
 
@@ -407,6 +408,10 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
     onMouseenter: cancelHide,
     onMouseleave: scheduleHide,
   }))
+  const contentStyle = computed(() => ({
+    ...layer.contentStyle.value,
+    maxWidth: resolveTooltipMaxWidth(toValue(options.maxWidth)),
+  }))
 
   return {
     isOpen,
@@ -415,7 +420,7 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
     id: layer.id,
     anchorId: layer.anchorId,
     describedBy: layer.id,
-    contentStyle: layer.contentStyle,
+    contentStyle,
     resolvedPlacement: layer.resolvedPlacement,
     contentProps,
     show,

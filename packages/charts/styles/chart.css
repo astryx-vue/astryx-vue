@@ -11,6 +11,25 @@
     margin-block-end: var(--astryx-spacing-4);
   }
 
+  /* 单一方向的文字按自己排序，但不把对齐从所在区域的方向上带走。 */
+  .astryx-chart__text-direction {
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+    unicode-bidi: isolate;
+  }
+
+  .astryx-chart__axis-title {
+    fill: var(--astryx-color-text-secondary, #525252);
+    font-size: 12px;
+    unicode-bidi: isolate;
+  }
+
+  /* 只覆盖截短标题或分类轴标签的估算文字盒，完整文字不增加额外命中层。 */
+  .astryx-chart__truncation-target {
+    position: absolute;
+    display: block;
+  }
+
   /* 图表区：图例和绘图区按图例位置排成一行或一列。 */
   .astryx-chart__body {
     display: flex;

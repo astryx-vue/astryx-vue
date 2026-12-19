@@ -13,6 +13,8 @@ import { useTableSortableColumns } from '../../../../components/demos/use-table-
 
 `useTableSortable` adds the sort controls and indicators to the headers of sortable columns, but it does not reorder the rows: pass rows that are already sorted as `data`, sorted by you from the sort state or by `useTableSortableState`, which returns `sortedData`. A column gets a sort control only when it sets `sortable: true` (the sort key is the column key) or `sortable: { sortKey }`. Call it with a config object containing the sort state and callback, and pass the returned plugin to `Table` via the `plugins` prop.
 
+A column can also set `sortable: { buttonDataAttributes }` to put `data-*` attributes on its own Sort button. For example, `buttonDataAttributes: { 'data-testid': 'sort-name' }` lands only on that column's button, not on its header cell. The button keeps its own name, press handling, theme attributes and reserved `data-astryx-*` attributes.
+
 Sort the rows yourself from the sort state:
 
 ```ts

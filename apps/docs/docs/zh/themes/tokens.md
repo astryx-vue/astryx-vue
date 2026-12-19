@@ -25,7 +25,7 @@ astryx-vue 的 token 严格对齐原版 Astryx（原版在 `tokens.stylex.ts` �
    - 如果 Neutral 没覆盖，则回退使用原版的默认规范值。
    - 如果在自定义样式中想要微调，只需通过 CSS 层级（`@layer astryx.overrides`）重新给变量赋值即可。
 
-数值以 `packages/themes/neutral/base.css` 的声明为准，图表配色以 `packages/themes/data.css` 为准。文档中的色板与尺寸参考也是直接由这两个文件解析生成的。
+数值以 `packages/themes/neutral/base.css` 与 `packages/themes/neutral/data.css` 的声明为准，Core 默认图表配色以 `packages/themes/data.css` 为准。文档中的色板与尺寸参考也是直接由 Neutral 的这两个文件解析生成的。
 
 ## Token 分类总览
 

@@ -1,5 +1,6 @@
 /**
- * Spacing and data-color tokens shared by the shipped themes.
+ * Spacing tokens shared by the shipped themes, and the Core data-color defaults.
+ * Neutral replaces the complete data-color group in its own scope.
  *
  * Spacing steps are rem, so gaps and padding grow with the reader's root font
  * size the same way the rem type scale does. At the default 16px root every
@@ -94,7 +95,12 @@ describe('data color tokens', () => {
     expect(values.get('--astryx-color-data-gray-5')).toBe('light-dark(#25363F, #333338)')
   })
 
-  it('stay out of the per-theme stylesheets, so nested themes inherit them', () => {
+  it('lets Neutral replace the complete group without moving the shared defaults', () => {
+    const css = readFileSync(join(root, 'packages/themes/neutral/data.css'), 'utf8')
+    const neutral = parseCustomProperties(css)
+    expect(neutral.map(property => property.name)).toEqual(DATA_TOKEN_NAMES)
+    expect(css).toContain(':root,\n  [data-astryx-theme=\'neutral\']')
+    expect(declared.map(property => property.name)).toEqual(DATA_TOKEN_NAMES)
     for (const theme of ALL_THEMES)
       expect([...declarations(theme).keys()].filter(name => name.startsWith('--astryx-color-data-')), theme).toEqual([])
   })
@@ -103,6 +109,8 @@ describe('data color tokens', () => {
     for (const theme of ALL_THEMES) {
       const entry = readFileSync(join(root, `packages/themes/${theme}.css`), 'utf8')
       expect(entry, theme).toContain('@import \'./data.css\';')
+      if (theme === 'neutral')
+        expect(entry).toContain('@import \'./neutral/data.css\';')
     }
   })
 })

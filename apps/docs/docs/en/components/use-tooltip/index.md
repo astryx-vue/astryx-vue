@@ -44,7 +44,7 @@ const tooltip = useTooltip({ delay: 120 })
 </template>
 ```
 
-`contentProps` carries `role="tooltip"`, the ID, and the pointer handlers that keep the bubble open while the pointer is inside it. Give the bubble `position: fixed` in your own CSS; `contentStyle` only supplies the measured coordinates.
+`contentProps` carries `role="tooltip"`, the ID, and the pointer handlers that keep the bubble open while the pointer is inside it. Give the bubble `position: fixed` in your own CSS; `contentStyle` supplies the measured coordinates and the resolved `maxWidth`.
 
 ## Best practices
 

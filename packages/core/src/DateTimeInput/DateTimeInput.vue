@@ -24,6 +24,7 @@ import { useSize } from '../SizeContext/SizeContext.js'
 import Spinner from '../Spinner/Spinner.vue'
 import TimeField from '../TimeInput/TimeField.vue'
 import { resolvePickerPresentation } from '../utils/inputPresentation.js'
+import { isExistingISODate, plainDateFromISO, plainDateToDate } from '../utils/plainDate.js'
 import TouchDateTimeField from './TouchDateTimeField.vue'
 import '../../styles/date-time-input.css'
 
@@ -103,12 +104,9 @@ const { calendar, presentation: datePolicy } = useCalendarPresentation({
 })
 const useSheet = computed(() => resolvePickerPresentation(datePolicy.value, coarse.value) === 'sheet')
 
-function parseDate(value: string | null): Date | null {
+function existingDatePart(value?: string | null): Date | null {
   const date = value?.slice(0, 10) ?? ''
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date))
-    return null
-  const [year, month, day] = date.split('-').map(Number)
-  return new Date(year, month - 1, day)
+  return isExistingISODate(date) ? plainDateToDate(plainDateFromISO(date)) : null
 }
 
 function parseTime(value: string | null): string | null {
@@ -129,11 +127,14 @@ function timePart(value?: string): string | undefined {
   return parsed ? formatISOTime(parsed, true) : undefined
 }
 
-const timeMin = computed(() => timePart(props.min))
-const timeMax = computed(() => timePart(props.max))
+const validModel = computed(() => model.value != null && existingDatePart(model.value) != null ? model.value : null)
+const validMin = computed(() => props.min != null && existingDatePart(props.min) != null ? props.min : undefined)
+const validMax = computed(() => props.max != null && existingDatePart(props.max) != null ? props.max : undefined)
+const timeMin = computed(() => timePart(validMin.value))
+const timeMax = computed(() => timePart(validMax.value))
 
-const dateValue = computed(() => draftDate.value !== undefined ? draftDate.value : parseDate(model.value))
-const timeValue = computed(() => draftTime.value !== undefined ? draftTime.value : parseTime(model.value))
+const dateValue = computed(() => draftDate.value !== undefined ? draftDate.value : existingDatePart(validModel.value))
+const timeValue = computed(() => draftTime.value !== undefined ? draftTime.value : parseTime(validModel.value))
 const clearLabel = computed(() => messages.value.dateTimeInput.clear())
 const resolvedTimeLabel = computed(() => props.timeLabel || messages.value.dateTimeInput.timeLabel)
 
@@ -225,8 +226,8 @@ watch(model, (value) => {
           :time-label="resolvedTimeLabel"
           :hour-format="hourFormat"
           :has-seconds="hasSeconds"
-          :min="min"
-          :max="max"
+          :min="validMin"
+          :max="validMax"
           :date-constraints="dateConstraints"
           :week-starts-on="weekStartsOn"
           :calendar="calendar"

@@ -37,12 +37,15 @@
 
 ## 4. 推送前本地检查
 
-推送前必须在本地通过以下检查：
-- 基础必跑：`pnpm check:packages`、`node ./scripts/check-cli-catalog-release.mjs origin/main HEAD`、`pnpm lint`（ESLint 代码检查）、`pnpm typecheck`（TypeScript 类型检查）、相关的 Vitest（单元测试框架）测试；能跑就跑全量 `pnpm test`。
-- 动到 `core` 组件加跑：`pnpm vitest run packages/core/src/ssr-smoke.test.ts`。
-- 改了文档或 `catalog.json` 加跑：`pnpm vitest run packages/cli`。
-- 动到 `apps/docs` 加跑：`pnpm --filter @astryx-vue/docs build`（会检查死链）。
-- 为什么：把包边界、类型、死链和服务端渲染回归拦截在本地，减少持续集成（CI）返工。
+区分并行开发时的局部验证与合入后的统一门禁：
+
+- **并行子代理局部验证**：在独立工作树里开发时，只跑本批改动文件的 ESLint（代码检查工具）、单文件行数检查（`node ./scripts/check-line-limit.mjs`）、涉及单包的 TypeScript 类型检查和对应的 Vitest（单元测试框架）测试文件；不要在每个子工作树里重复跑全量 `pnpm check` 或整站文档构建。
+- **集成分支或推送前统一门禁**：各切片合入集成分支并统一重新生成文件后（或单分支准备推送前），集中跑一次完整检查：
+  - 基础必跑：`pnpm check:packages`、`node ./scripts/check-cli-catalog-release.mjs origin/main HEAD`、`pnpm lint`、`pnpm typecheck`、相关的 Vitest 测试；能跑就跑全量 `pnpm test`。
+  - 动到 `core` 组件加跑：`pnpm vitest run packages/core/src/ssr-smoke.test.ts`。
+  - 改了文档或 `catalog.json` 加跑：`pnpm vitest run packages/cli`。
+  - 动到 `apps/docs` 加跑：`pnpm --filter @astryx-vue/docs build`（会检查死链）。
+- 为什么：既避免多代理重复跑重型检查拖慢吞吐，又把包边界、类型、死链和服务端渲染（SSR）回归拦截在本地，减少持续集成（CI）返工。
 
 ## 5. PR 正文修改与视觉对照图
 

@@ -23,6 +23,17 @@ export function plainDateCreate(
   return { year, month, day }
 }
 
+/** 字符串是否是真实存在的 `YYYY-MM-DD`：年份从 1 开始，月和日不超出当月范围。 */
+export function isExistingISODate(str: string): str is ISODateString {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str)
+  if (match == null)
+    return false
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  return year >= 1 && month >= 1 && month <= 12 && day >= 1 && day <= getDaysInMonth(year, month)
+}
+
 export function plainDateFromISO(str: ISODateString): PlainDate {
   const [year, month, day] = str.split('-').map(Number)
   return plainDateCreate(year, month, day)

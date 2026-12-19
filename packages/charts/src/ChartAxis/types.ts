@@ -27,6 +27,12 @@ export interface ChartAxisProps {
   tickFormat?: (value: unknown) => string | null | undefined
   /** 把刻度文字截断到这么多个字（末尾补省略号） */
   truncate?: number
+  /**
+   * 分类轴标签在截断省略号前最多折成几行。只在词边界折行，
+   * 图表分给该边的空间上限也可能进一步压低行数。非正整数回退默认值。
+   * 连续轴保持单行。@default 2
+   */
+  maxLabelLines?: number
   /** 刻度滑动时要不要过渡动画，流式更新时更好看 @default true */
   animated?: boolean
   /**

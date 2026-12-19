@@ -13,6 +13,7 @@ import { useAstryxLocale, useComponentMessages } from '../locale/context.js'
 import { dateInputMessages } from '../locale/messages/date-input.js'
 import { dateTimeInputMessages } from '../locale/messages/date-time-input.js'
 import TouchTimeWheels from '../TimeInput/TouchTimeWheels.vue'
+import { isExistingISODate, plainDateFromISO, plainDateToDate } from '../utils/plainDate.js'
 import { CUT_TEXT_PAGE_ALIGN_CLASS } from '../utils/textDirection.js'
 import { resolveHourFormat } from '../utils/timeFormat.js'
 
@@ -51,10 +52,7 @@ const panel = ref<'date' | 'time'>('date')
 
 function datePart(value: string | null): Date | null {
   const date = value?.slice(0, 10) ?? ''
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date))
-    return null
-  const [year, month, day] = date.split('-').map(Number)
-  return new Date(year!, month! - 1, day)
+  return isExistingISODate(date) ? plainDateToDate(plainDateFromISO(date)) : null
 }
 
 const dateText = computed(() => formatCommittedDate(props.date, 'date_long', locale.value, props.calendar))
@@ -64,7 +62,9 @@ const textDir = computed(() => getLocaleDirection(locale.value))
 const timeText = computed(() => props.time ? formatDisplayTime(props.time, hourFormat.value, props.hasSeconds, locale.value) : '')
 
 function clockBound(value?: string): string | undefined {
-  const parsed = parseISOTime(value?.slice(11) ?? '')
+  if (value == null || datePart(value) == null)
+    return undefined
+  const parsed = parseISOTime(value.slice(11))
   return parsed ? formatISOTime(parsed, true) : undefined
 }
 

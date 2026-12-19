@@ -6,12 +6,19 @@ export function isBandScale(scale: ChartScale): scale is ScaleBand<string> {
   return typeof scale === 'function' && 'bandwidth' in scale
 }
 
+/** 数字格式化和连续 x 定位共用的无数据判断。 */
+export function isMissingValue(raw: unknown): boolean {
+  return raw == null
+    || typeof raw === 'boolean'
+    || (typeof raw === 'string' && raw.trim() === '')
+}
+
 /**
  * 算出一条数据在 x 方向的像素位置。band 比例尺返回这条「带」的中心。
  *
  * 非 band 比例尺走数值路径：有限数字直接用，Date 和数字字符串也照 d3 的规则转换。
- * 转出来不是有限值的（读不成数字、或者原始值就是 ±Infinity）一律给 NaN——标记看到
- * NaN 会跳过这个点（画在画布外），而不是照 d3 的换算画到某个错位置。
+ * 空白字符串和布尔值先按无数据剔除，不会被 Number() 变成 0 或 1；其他转不成有限值的
+ * 原始值也给 NaN，让标记跳过这个点，而不是画到某个错位置。
  */
 export function xPixel(
   d: Record<string, unknown>,
@@ -22,6 +29,8 @@ export function xPixel(
   if (isBandScale(xScale))
     return (xScale(String(raw)) ?? 0) + xScale.bandwidth() / 2
 
+  if (isMissingValue(raw))
+    return Number.NaN
   const value = typeof raw === 'number' ? raw : Number(raw)
   return Number.isFinite(value) ? xScale(value) : Number.NaN
 }
