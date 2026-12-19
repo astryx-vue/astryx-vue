@@ -1,5 +1,19 @@
 # @astryx-vue/charts
 
+## 0.15.0
+
+### Minor Changes
+
+- [#785](https://github.com/astryx-vue/astryx-vue/pull/785) [`d2725c6`](https://github.com/astryx-vue/astryx-vue/commit/d2725c6d5abfb6ecf4729883ce02783878ddd3dd) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - - `Chart` 新增 `bottomAxisTitle`、`leftAxisTitle` 轴标题预留空间、截断悬停/轻触全文提示与完整本地化读屏描述，并对标题与副标题按自身文字方向做双向隔离。
+  - `ChartAxis` 为分类轴引入按词换行、旋转、截断、抽稀与四边空间协调（新增 `maxLabelLines`），连续轴保持原有行为。
+  - `compactNumber`、`percent`、`currency`、`fullNumber` 与连续 x 定位共用 `isMissingValue`，将空白字符串与布尔值视为缺失值，消除 `-0` 舍入负号，并为 `currency` 新增 `{ compact: false }` 完整金额选项与小数位校验。
+  - `@astryx-vue/core` 新增内部子路径导出 `./internal/text-direction` 供同仓库包复用 `cutTextDirection`。
+
+### Patch Changes
+
+- Updated dependencies [[`d2725c6`](https://github.com/astryx-vue/astryx-vue/commit/d2725c6d5abfb6ecf4729883ce02783878ddd3dd), [`d2725c6`](https://github.com/astryx-vue/astryx-vue/commit/d2725c6d5abfb6ecf4729883ce02783878ddd3dd), [`d2725c6`](https://github.com/astryx-vue/astryx-vue/commit/d2725c6d5abfb6ecf4729883ce02783878ddd3dd), [`d2725c6`](https://github.com/astryx-vue/astryx-vue/commit/d2725c6d5abfb6ecf4729883ce02783878ddd3dd)]:
+  - @astryx-vue/core@0.58.0
+
 ## 0.14.1
 
 ### Patch Changes

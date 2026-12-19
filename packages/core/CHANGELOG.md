@@ -1,5 +1,25 @@
 # @astryx-vue/core
 
+## 0.58.0
+
+### Minor Changes
+
+- [#785](https://github.com/astryx-vue/astryx-vue/pull/785) [`d2725c6`](https://github.com/astryx-vue/astryx-vue/commit/d2725c6d5abfb6ecf4729883ce02783878ddd3dd) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - - `DateTimeInput`、`DateRangeInput` 校验真实公历日期：非法值按空显示，非法 `min`/`max` 按无边界处理，打开弹层或底部面板不再滚动或抛错；合法日期配无效时间时保留日期并清空时间。
+  - `Tooltip` 与 `useTooltip` 新增 `maxWidth`（默认 `300px`），仅接受正有限像素数或无正负号、无指数的正 CSS 长度，其他值在客户端与 SSR 下一致回退到 `300px`。
+  - `DropdownMenu` 统一 `action`、`sub-menu`、`checkbox`、`radio` 行的 `sm`/`md`/`lg` 块向内边距，指示器保持 20/24px 且不撑高行。
+  - `Slider` 在非整除 `step` 下，指针拖到或点击轨道终点以及 `max` 标记时返回精确 `max`，相邻内部位置仍按原规则吸附到 `step`。
+
+- [#785](https://github.com/astryx-vue/astryx-vue/pull/785) [`d2725c6`](https://github.com/astryx-vue/astryx-vue/commit/d2725c6d5abfb6ecf4729883ce02783878ddd3dd) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Table 列新增 `sortable.buttonDataAttributes`，可向该列排序按钮传递安全的 `data-*` 属性；同时修复 PowerSearch 自定义编辑器首焦点、SideNavHeading 套件链接命中区，以及 Button 和 IconButton 图标截获指针的问题。
+
+### Patch Changes
+
+- [#785](https://github.com/astryx-vue/astryx-vue/pull/785) [`d2725c6`](https://github.com/astryx-vue/astryx-vue/commit/d2725c6d5abfb6ecf4729883ce02783878ddd3dd) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - - `Chart` 新增 `bottomAxisTitle`、`leftAxisTitle` 轴标题预留空间、截断悬停/轻触全文提示与完整本地化读屏描述，并对标题与副标题按自身文字方向做双向隔离。
+  - `ChartAxis` 为分类轴引入按词换行、旋转、截断、抽稀与四边空间协调（新增 `maxLabelLines`），连续轴保持原有行为。
+  - `compactNumber`、`percent`、`currency`、`fullNumber` 与连续 x 定位共用 `isMissingValue`，将空白字符串与布尔值视为缺失值，消除 `-0` 舍入负号，并为 `currency` 新增 `{ compact: false }` 完整金额选项与小数位校验。
+  - `@astryx-vue/core` 新增内部子路径导出 `./internal/text-direction` 供同仓库包复用 `cutTextDirection`。
+
+- [#785](https://github.com/astryx-vue/astryx-vue/pull/785) [`d2725c6`](https://github.com/astryx-vue/astryx-vue/commit/d2725c6d5abfb6ecf4729883ce02783878ddd3dd) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - Neutral 主题对齐上游 `v0.7.29` 色板：新增独立的 `neutral/data.css` 提供完整的 56 个图表色（含 brown `#9e5500` / `#c67e35` 与 indigo `#7b80fa` / `#a8b2ff`），不改动其他主题共用的 `themes/data.css` 默认值；反色背景改为 `#1b1b1b` / `#ffffff`，`error-inverted` 改为 `#af1320` / `#be4e49`，`track` 改为 `#c6c6c6` / `#5e5e5e`，静止控件边框 `border-control` 改为 `#d4d4d4` / `[#525252](https://github.com/astryx-vue/astryx-vue/issues/525252)`，`accent-muted` 改为半透明 `#0000000e` / `#ffffff0c`。色板映射表 `OFFICIAL_NEUTRAL_STOPS` 同步官方 Neutral stops，同时自定义色板生成继续保留 `[55, 50]` 控件边框和 `[85, 30]` 不透明 `accent-muted` 回退值。
+
 ## 0.57.0
 
 ### Minor Changes
