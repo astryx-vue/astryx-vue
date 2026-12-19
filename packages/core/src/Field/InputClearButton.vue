@@ -44,6 +44,8 @@ function press(event: Event): void {
     @mousedown="press"
     @click="emit('click', $event)"
   >
-    <FieldIcon class="astryx-input-clear-icon" type="clear" />
+    <span class="astryx-input-clear-glyph">
+      <FieldIcon class="astryx-input-clear-icon" type="clear" />
+    </span>
   </IconButton>
 </template>

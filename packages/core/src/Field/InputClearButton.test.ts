@@ -29,6 +29,7 @@ describe('inputClearButton', () => {
     expect(button.classes()).toContain('astryx-input-clear-button')
     expect(button.classes()).toContain('extra-clear')
     expect(wrapper.find('.astryx-input-clear-icon').exists()).toBe(true)
+    expect(wrapper.get('.astryx-input-clear-glyph').element.contains(wrapper.get('.astryx-input-clear-icon').element)).toBe(true)
 
     await button.trigger('pointerenter')
     vi.advanceTimersByTime(200)
@@ -48,6 +49,18 @@ describe('inputClearButton', () => {
     await nextTick()
     expect(document.body.querySelector('[role="tooltip"]')?.textContent).toBe('清除')
     wrapper.unmount()
+  })
+})
+
+describe('inputClearButton glyph pointer events', () => {
+  it('restores pointer events inside Button\'s non-interactive icon box', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { dirname, resolve } = await import('node:path')
+    const { fileURLToPath } = await import('node:url')
+    const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../styles/field.css'), 'utf8')
+    const rule = css.slice(css.indexOf('.astryx-input-clear-glyph {'), css.indexOf('}', css.indexOf('.astryx-input-clear-glyph {')))
+    expect(rule).toContain('display: contents')
+    expect(rule).toContain('pointer-events: auto')
   })
 })
 

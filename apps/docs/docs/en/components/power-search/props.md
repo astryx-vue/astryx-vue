@@ -63,6 +63,15 @@ The icon sits before the tokens. <code>endContent</code> (also accepted as <code
 
 The component also exposes focus and blur methods, so a button outside the field can send the cursor back.
 
+## PowerSearchFilterEditor
+
+The built-in editor opened by PowerSearch contains field, operator and value controls, plus save and cancel actions.
+
+- The save button defaults to the localized “Apply” label. Delete is offered only when editing an existing filter, and not when read-only; deleting saves `null` to remove that filter.
+- Cancel, or Escape inside the editor, leaves without saving.
+- Read-only disables the field, operator and value controls.
+- PowerSearch passes its own `timezoneID` to the editor. Without one, a date-only value uses the UTC day, while a value with a time uses the viewer's zone.
+
 ## Field definitions
 
 `createPowerSearchConfig` accepts string, number, boolean, date, enum, enum list, and string list. Strings can contain, start with, end with, or equal a value. Numbers compare magnitude. Dates can be before, after, or between. A boolean does not ask for another value.

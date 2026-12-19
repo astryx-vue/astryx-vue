@@ -225,6 +225,49 @@ describe('the Sort button beside a sortable header label', () => {
     expect(cell.attributes('aria-sort')).toBeUndefined()
   })
 
+  it('puts only safe column data attributes on its own Sort button and preserves sorting', async () => {
+    const onSortChange = vi.fn()
+    const wrapper = mountSortable({
+      onSortChange,
+      columns: [
+        {
+          key: 'name',
+          header: 'Name',
+          sortable: {
+            buttonDataAttributes: {
+              'data-testid': 'sort-name',
+              'data-logging-label': 'list.sort.name',
+              'data-variant': 'primary',
+              'data-size': 'lg',
+              'data-elevation': 'high',
+              'data-astryx-press': 'caller',
+              'data-Variant': 'secondary',
+              'data-ASTRYX-press-group-item': 'caller',
+            },
+          },
+        },
+        { key: 'age', header: 'Age', sortable: true },
+      ],
+    })
+    const button = sortButton(wrapper, 'name')
+    const cell = headerCell(wrapper, 'name')
+    expect(button.attributes('data-testid')).toBe('sort-name')
+    expect(button.attributes('data-logging-label')).toBe('list.sort.name')
+    expect(button.attributes('data-variant')).toBe('ghost')
+    expect(button.attributes('data-size')).toBe('sm')
+    expect(button.attributes('data-elevation')).toBe('none')
+    expect(button.attributes('data-astryx-pressable')).toBe('')
+    expect(button.attributes('data-astryx-press')).not.toBe('caller')
+    expect(button.attributes('data-astryx-press-group-item')).toBeUndefined()
+    expect(cell.attributes('data-testid')).toBeUndefined()
+    expect(cell.attributes('data-logging-label')).toBeUndefined()
+    expect(sortButton(wrapper, 'age').attributes('data-logging-label')).toBeUndefined()
+
+    await button.trigger('click')
+    expect(onSortChange).toHaveBeenCalledTimes(1)
+    expect(cell.attributes('aria-sort')).toBe('ascending')
+  })
+
   it('names each Sort button by its own column when two columns share a sort key', async () => {
     const wrapper = mountSortable({
       columns: [

@@ -284,6 +284,12 @@
     position: relative;
   }
 
+  /* 清除 glyph 保留自己的悬停；display: contents 不改变图标盒子和类名。 */
+  .astryx-input-clear-glyph {
+    display: contents;
+    pointer-events: auto;
+  }
+
   @media (pointer: coarse) {
     .astryx-field-info-tip::after,
     .astryx-input-clear-button::after {

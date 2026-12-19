@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TableColumn, TableSortContribution } from './types.js'
+import type { TableColumn, TableSortButtonDataAttributes, TableSortContribution } from './types.js'
 import { computed, useId } from 'vue'
 import ComponentIcon from '../Icon/ComponentIcon.vue'
 import IconButton from '../IconButton/IconButton.vue'
@@ -32,6 +32,18 @@ const fallbackIcon = computed(() => {
   const direction = props.sort.direction
   return { icon: direction === 'ascending' ? 'arrowUp' : direction === 'descending' ? 'arrowDown' : 'arrowsUpDown' } as const
 })
+
+const ownButtonAttributes = new Set(['data-variant', 'data-size', 'data-elevation'])
+const buttonDataAttributes = computed<TableSortButtonDataAttributes | undefined>(() => {
+  const sortable = props.column.sortable
+  if (typeof sortable !== 'object' || sortable.buttonDataAttributes == null)
+    return undefined
+
+  return Object.fromEntries(Object.entries(sortable.buttonDataAttributes).filter(([key]) => {
+    const name = key.toLowerCase()
+    return name.startsWith('data-') && !name.startsWith('data-astryx-') && !ownButtonAttributes.has(name)
+  }))
+})
 </script>
 
 <template>
@@ -45,6 +57,7 @@ const fallbackIcon = computed(() => {
     <span v-else :id="labelId" class="astryx-table__header-label" :dir="columnHeaderCutDirection(column, textOverflow)"><HeaderContent :column="column" /></span>
     <!-- 按钮由列标签命名，自己的 label 留空。 -->
     <IconButton
+      v-bind="buttonDataAttributes"
       label=""
       class="astryx-table__header-control astryx-table__sort"
       :aria-labelledby="labelId"

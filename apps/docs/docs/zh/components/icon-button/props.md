@@ -42,7 +42,7 @@ IconButton 继承 Button 的大部分属性，但不提供 <code>isIconOnly</cod
 ## 插槽
 
 - 默认插槽为必需项。
-- 默认插槽必须提供一个表示操作的图标：内置含义写 `<Icon icon="close" />`，图标库里的任意 SVG 组件写 `<Icon :icon="TrashIcon" />`。
+- 默认插槽必须提供一个表示操作的图标：内置含义写 `<Icon icon="close" />`，图标库里的任意 SVG 组件写 `<Icon :icon="TrashIcon" />`。图标默认不接收指针事件，点图标时事件目标是按钮；图标自身设置 `pointer-events: auto` 时可以接管。按钮样式和事件应放在按钮上，不要依赖图标接收事件。
 - `IconButton` 不提供可见文字。
 - `IconButton` 不提供 `end` 插槽。
 
