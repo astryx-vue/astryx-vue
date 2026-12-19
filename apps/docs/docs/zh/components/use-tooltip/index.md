@@ -44,7 +44,7 @@ const tooltip = useTooltip({ delay: 120 })
 </template>
 ```
 
-`contentProps` 里有 `role="tooltip"`、ID，以及指针移入气泡时保持显示的处理函数。气泡的 `position: fixed` 由你自己写，`contentStyle` 只给量出来的坐标。
+`contentProps` 里有 `role="tooltip"`、ID，以及指针移入气泡时保持显示的处理函数。气泡的 `position: fixed` 由你自己写，`contentStyle` 会提供量出来的坐标和解析后的 `maxWidth`。
 
 ## 建议
 

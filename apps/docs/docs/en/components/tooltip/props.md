@@ -22,6 +22,7 @@ footer: false
 <tr><td><code>isDefaultOpen</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Show on mount.</td></tr>
 <tr><td><code>anchorsOnSelf</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Skips the wrapper span so the slot root element is the trigger. Needed for headings and paragraphs.</td></tr>
 <tr><td><code>anchor</code></td><td><code>HTMLElement | null</code></td><td>—</td><td>External element used as the trigger. No wrapper is rendered, the default slot can be omitted, and focus, hover and <code>aria-describedby</code> are wired to that element.</td></tr>
+<tr><td><code>maxWidth</code></td><td><code>SizeValue</code></td><td><code>300</code></td><td>Maximum width of the tooltip, padding included, before content wraps. A number is pixels; a string must be an unsigned positive length with no exponent (such as <code>'24rem'</code> or <code>'50vw'</code>). Non-positive or non-finite numbers, percentages, keywords, functions (<code>calc()</code>, <code>var()</code>), unitless strings, and unknown units fall back to <code>300px</code>.</td></tr>
 </tbody></table>
 </div>
 

@@ -109,7 +109,8 @@ export function useSlider(options: SliderOptions): SliderControl {
 
   function constrain(index: number, raw: number): number {
     const [lower, upper] = boundsFor(index, current())
-    return clamp(snap(raw, min.value, step.value), lower, upper)
+    const stepped = raw >= max.value ? max.value : snap(raw, min.value, step.value)
+    return clamp(stepped, lower, upper)
   }
 
   function thumbFor(value: number): number {
@@ -146,7 +147,8 @@ export function useSlider(options: SliderOptions): SliderControl {
     const size = vertical ? rect.height : rect.width
     const offset = vertical ? rect.bottom - clientY : getComputedStyle(track).direction === 'rtl' ? rect.right - clientX : clientX - rect.left
     const fraction = size > THUMB_SIZE ? (offset - THUMB_SIZE / 2) / (size - THUMB_SIZE) : size > 0 ? offset / size : 0
-    return min.value + clamp(fraction, 0, 1) * (max.value - min.value)
+    const clamped = clamp(fraction, 0, 1)
+    return clamped === 1 ? max.value : min.value + clamped * (max.value - min.value)
   }
 
   function pointerDown(event: PointerEvent): void {
@@ -178,7 +180,8 @@ export function useSlider(options: SliderOptions): SliderControl {
     coincidentPress = parks ? pointerValue(event.clientX, event.clientY) : null
     coincidentOrigin = parks
     focusThumb(index)
-    update(index, parks ? values.value[index]! : raw)
+    const next = parks ? values.value[index]! : raw
+    update(index, next, next !== max.value)
     options.track.value.setPointerCapture?.(event.pointerId)
   }
 
@@ -210,11 +213,11 @@ export function useSlider(options: SliderOptions): SliderControl {
         const base = [...current]
         base[held] = current[other]!
         handTo(other)
-        update(other, value, true, base)
+        update(other, value, value !== max.value, base)
         return
       }
     }
-    update(dragging.value, value)
+    update(dragging.value, value, value !== max.value)
   }
 
   function pointerEnd(event: PointerEvent): void {
@@ -283,7 +286,7 @@ export function useSlider(options: SliderOptions): SliderControl {
     constrain,
     currentBounds: index => boundsFor(index, current()),
     setValue: (index, value, base = current()) => {
-      update(index, value, true, base)
+      update(index, value, value !== max.value, base)
     },
     hold,
     reportEnd: () => options.end(shown()),

@@ -68,6 +68,12 @@ footer: false
         <td>Whether the tooltip is shown on mount.</td>
       </tr>
       <tr>
+        <td><code>maxWidth</code></td>
+        <td><code>SizeValue | MaybeRefOrGetter</code></td>
+        <td><code>300</code></td>
+        <td>Maximum width of the tooltip, padding included, before content wraps. Accepts a positive finite pixel number or an unsigned positive CSS length without an exponent (such as <code>'24rem'</code> or <code>'50vw'</code>). Invalid values (percentages, keywords, functions like <code>calc()</code>/<code>var()</code>, zero/negative, unitless strings, or unknown units) fall back to <code>300px</code>.</td>
+      </tr>
+      <tr>
         <td><code>onShow</code></td>
         <td><code>() =&gt; void</code></td>
         <td>—</td>
@@ -124,7 +130,7 @@ footer: false
       <tr>
         <td><code>contentStyle</code></td>
         <td><code>ComputedRef&lt;CSSProperties&gt;</code></td>
-        <td>Inline coordinates for the bubble.</td>
+        <td>Inline coordinates and resolved <code>maxWidth</code> for the bubble.</td>
       </tr>
       <tr>
         <td><code>resolvedPlacement</code></td>
