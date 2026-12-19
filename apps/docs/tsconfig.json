@@ -182,6 +182,9 @@
       "@astryx-vue/core/InputGroup": [
         "../../packages/core/src/InputGroup/index.ts"
       ],
+      "@astryx-vue/core/internal/text-direction": [
+        "../../packages/core/src/internal/text-direction.ts"
+      ],
       "@astryx-vue/core/internal/touch": [
         "../../packages/core/src/internal/touch.ts"
       ],

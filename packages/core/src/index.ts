@@ -1405,6 +1405,8 @@ export type {
   TableSelectionToolbarProps,
   TableSelectionToolbarSlots,
   TableSemanticRowStatus,
+  TableSortableColumnConfig,
+  TableSortButtonDataAttributes,
   TableSortDirection,
   TableSortEntry,
   TableSortState,
