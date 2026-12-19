@@ -1,7 +1,7 @@
 import type { ColorTriple, PaletteDial, PaletteMode, StopRef } from './mappingTables'
 import type { MapState } from './mapState'
 import { perceptualDelta } from './generatorRamp'
-import { ACCENT_MUTED, BORDER, DARK_FILL, NON_TEXT, ON_MUTED, STATUS_MUTED, STATUS_TOKEN, TEXT, TEXT_STOP } from './mappingTables'
+import { BORDER, DARK_FILL, GENERATED_ACCENT_MUTED, NON_TEXT, ON_MUTED, STATUS_MUTED, STATUS_TOKEN, TEXT, TEXT_STOP } from './mappingTables'
 import { compositeOver, hex, round, shade, textName } from './mappingTools'
 
 export function mapFamily(s: MapState, f: PaletteDial) {
@@ -187,11 +187,10 @@ export function mapFamily(s: MapState, f: PaletteDial) {
     }
   }
 
-  // The tint: the official stop, never the fill's own shade, see-through
-  // or not.
+  // Use the generated tint's stop, never the fill's own shade.
   const muted = each((m) => {
     const i = side(m)
-    const spec = word ? STATUS_MUTED[i] : ACCENT_MUTED[i]
+    const spec = word ? STATUS_MUTED[i] : GENERATED_ACCENT_MUTED[i]
     const [s, alpha] = Array.isArray(spec) ? spec : [spec, undefined]
     // Nearest the official stop first, both ways; on a tie (a layout
     // without that stop) lighter first in light, darker in dark.
