@@ -4,6 +4,7 @@ import type { FilterValue, PartialFilter, PowerSearchConfig, PowerSearchFilter }
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import Button from '../Button/Button.vue'
 import { devPropError, isDevBuild } from '../composables/internal/devBuild.js'
+import { getFocusables } from '../layer/focus.js'
 import { useComponentMessages } from '../locale/context.js'
 import { powerSearchMessages } from '../locale/messages/power-search.js'
 import Selector from '../Selector/Selector.vue'
@@ -67,10 +68,9 @@ const partial = computed<EditableFilter>(() => ({
 const completed = computed(() => completePowerSearchFilter(partial.value, lookup.value))
 const showFooter = computed(() => operatorValue.value != null && operatorValue.value.type !== 'empty')
 
-const focusable = 'input:not([disabled]), button:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
-
 function focusWithin(element: HTMLElement | null): void {
-  element?.querySelector<HTMLElement>(focusable)?.focus()
+  if (element)
+    getFocusables(element)[0]?.focus()
 }
 
 function saveIfEmpty(field: string, operatorKeyValue: string | undefined): void {

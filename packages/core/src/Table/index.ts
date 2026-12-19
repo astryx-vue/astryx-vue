@@ -92,6 +92,8 @@ export type {
   TableRowProps,
   TableSelectionToolbarProps,
   TableSelectionToolbarSlots,
+  TableSortableColumnConfig,
+  TableSortButtonDataAttributes,
   TableSortDirection,
   TableSortEntry,
   TableSortState,

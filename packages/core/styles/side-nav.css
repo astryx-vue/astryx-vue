@@ -285,6 +285,8 @@
   }
 
   .astryx-side-nav-heading__row {
+    /* 标题行后画在套件链接的命中层上，两者相接处仍归标题行。 */
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--astryx-spacing-1, 4px);
@@ -314,6 +316,20 @@
   .astryx-side-nav-heading__link {
     color: inherit;
     text-decoration: none;
+  }
+
+  /* 套件链接可见盒子不变，命中层只向上长到 24px，不侵入下面的标题行。 */
+  .astryx-side-nav-heading__super.astryx-side-nav-heading__link {
+    position: relative;
+  }
+
+  .astryx-side-nav-heading__super.astryx-side-nav-heading__link::before {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: min(0px, calc(50% - 12px));
+    block-size: max(100%, 24px);
+    inline-size: max(100%, 24px);
+    content: '';
   }
 
   .astryx-side-nav-heading__link:hover {

@@ -59,7 +59,7 @@ To cancel an earlier network request, call `AbortController.abort()` in the appl
     <thead><tr><th>Name</th><th>Description</th></tr></thead>
     <tbody>
       <tr><td><code>default</code></td><td>Optional visible-content override. label remains the stable accessible name.</td></tr>
-      <tr><td><code>icon</code></td><td>Decorative icon before the label.</td></tr>
+      <tr><td><code>icon</code></td><td>Decorative icon before the label. It takes no pointer events by default, so a press on it targets the button; the icon can opt back in with <code>pointer-events: auto</code> on itself. Put button styles and handlers on the button rather than relying on its icon to receive events.</td></tr>
       <tr><td><code>end</code></td><td>Short trailing decoration such as a badge or icon. Ignored in icon-only mode.</td></tr>
     </tbody>
   </table>

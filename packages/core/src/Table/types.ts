@@ -32,6 +32,22 @@ export type TableSortState<TSortKey extends string = string> = TableSortEntry<TS
 
 export type TableColumnHeader = string | (() => VNodeChild)
 
+/** 调用方放到某一列排序按钮上的 `data-*` 属性。 */
+export interface TableSortButtonDataAttributes {
+  [key: `data-${string}`]: string | undefined
+}
+
+export interface TableSortableColumnConfig<T extends Record<string, unknown> = Record<string, unknown>> {
+  /** 缺省用列的 `key`。 */
+  sortKey?: string
+  compare?: (a: T, b: T) => number
+  /**
+   * 这一列排序按钮的 `data-*` 属性，例如 `data-testid`。按钮自己的名称、
+   * 按压处理、主题属性和 `data-astryx-*` 保留属性不会被覆盖。
+   */
+  buttonDataAttributes?: TableSortButtonDataAttributes
+}
+
 export interface TableColumn<T extends Record<string, unknown> = Record<string, unknown>> {
   key: string
   /**
@@ -42,7 +58,7 @@ export interface TableColumn<T extends Record<string, unknown> = Record<string, 
   width?: ColumnWidth
   align?: TableColumnAlign
   verticalAlign?: TableVerticalAlign
-  sortable?: boolean | { sortKey?: string, compare?: (a: T, b: T) => number }
+  sortable?: boolean | TableSortableColumnConfig<T>
   /** Field key used by the filtering plugin. */
   filter?: string
   /** 表头只留给读屏，视觉上留空。 */

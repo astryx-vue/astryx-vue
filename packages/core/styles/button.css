@@ -304,6 +304,8 @@
     width: 16px;
     height: 16px;
     font-size: 16px;
+    /* 图标自己设置 pointer-events: auto 时仍可接管；否则按压落在按钮内容盒上。 */
+    pointer-events: none;
   }
 
   .astryx-button[data-size='lg'] .astryx-button__icon {
