@@ -19,7 +19,7 @@ function mountChart(props: Record<string, unknown>, wrapperDir?: 'ltr' | 'rtl') 
 }
 
 function headerSpans(wrapper: ReturnType<typeof mountChart>): HTMLElement[] {
-  return [...wrapper.element.querySelectorAll<HTMLElement>('.astryx-chart__header .astryx-chart__text-direction')]
+  return Array.from(wrapper.element.querySelectorAll('.astryx-chart__header .astryx-chart__text-direction')) as HTMLElement[]
 }
 
 describe('chart title and subtitle text direction', () => {
@@ -78,7 +78,7 @@ describe('chart title and subtitle text direction', () => {
         ]),
       ]),
     })
-    const [titleSpan, subtitleSpan] = [...wrapper.element.querySelectorAll<HTMLElement>('.astryx-chart__text-direction')]
+    const [titleSpan, subtitleSpan] = Array.from(wrapper.element.querySelectorAll('.astryx-chart__text-direction')) as HTMLElement[]
     expect(titleSpan?.getAttribute('dir')).toBe('ltr')
     expect(subtitleSpan?.getAttribute('dir')).toBe('rtl')
     expect(titleSpan?.textContent).toBe('Monthly growth')

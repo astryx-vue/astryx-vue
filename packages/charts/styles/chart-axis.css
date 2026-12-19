@@ -12,4 +12,21 @@
     fill: var(--astryx-color-text-secondary, #525252);
     font-size: 12px;
   }
+
+  /* 沿用页面方向的混排标签需要按物理边对齐到刻度处。 */
+  .astryx-chart-axis__label--end-right {
+    text-anchor: end;
+  }
+
+  .astryx-chart-axis__label--end-right:dir(rtl) {
+    text-anchor: start;
+  }
+
+  .astryx-chart-axis__label--end-left {
+    text-anchor: start;
+  }
+
+  .astryx-chart-axis__label--end-left:dir(rtl) {
+    text-anchor: end;
+  }
 }

@@ -24,8 +24,8 @@
     unicode-bidi: isolate;
   }
 
-  /* 只覆盖截短标题的估算文字盒，完整标题不增加额外命中层。 */
-  .astryx-chart__axis-title-target {
+  /* 只覆盖截短标题或分类轴标签的估算文字盒，完整文字不增加额外命中层。 */
+  .astryx-chart__truncation-target {
     position: absolute;
     display: block;
   }

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { ChartMargin } from '../types.js'
 import type { AxisTitleFit, AxisTitles, AxisTitleTargetBox } from './axisTitle.js'
-import { Tooltip } from '@astryx-vue/core'
 import { computed } from 'vue'
 import { axisTitleTargetBox } from './axisTitle.js'
+import TruncationTarget from './TruncationTarget.vue'
 
 defineOptions({ name: 'AstryxChartAxisTitleTargets' })
 
@@ -36,32 +36,15 @@ const targets = computed<Target[]>(() => {
   }
   return result
 })
-
-function targetStyle(box: AxisTitleTargetBox): Record<string, string> {
-  return {
-    left: `${box.x}px`,
-    top: `${box.y}px`,
-    width: `${box.width}px`,
-    height: `${box.height}px`,
-  }
-}
 </script>
 
 <template>
-  <Tooltip
+  <TruncationTarget
     v-for="target in targets"
     :key="target.edge"
-    anchors-on-self
-    :content="target.text"
-    :has-hover-indication="false"
-    focus-trigger="never"
-    touch-trigger="tap"
-  >
-    <span
-      class="astryx-chart__axis-title-target"
-      :data-axis="target.edge"
-      :style="targetStyle(target.box)"
-      aria-hidden="true"
-    />
-  </Tooltip>
+    class="astryx-chart__axis-title-target"
+    :data-axis="target.edge"
+    :box="target.box"
+    :text="target.text"
+  />
 </template>

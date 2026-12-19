@@ -58,7 +58,7 @@ describe('chart axis titles', () => {
     const plotGroup = svg.querySelector(':scope > g')!
     expect(plotGroup.getAttribute('transform')).toBe(`translate(${40 + AXIS_TITLE_ALLOWANCE},20)`)
 
-    const titles = [...wrapper.element.querySelectorAll<SVGTextElement>('.astryx-chart__axis-title')]
+    const titles = Array.from(wrapper.element.querySelectorAll('.astryx-chart__axis-title')) as SVGTextElement[]
     expect(titles).toHaveLength(2)
     expect(titles[0]?.textContent).toBe('Month')
     expect(titles[0]?.getAttribute('text-anchor')).toBe('middle')
@@ -133,10 +133,10 @@ describe('chart axis titles', () => {
   })
 
   it('updates truncation when the container resizes', async () => {
-    let callback: ResizeObserverCallback | null = null
+    let notifyResize: ResizeObserverCallback | undefined
     class FakeResizeObserver {
       constructor(cb: ResizeObserverCallback) {
-        callback = cb
+        notifyResize = cb
       }
 
       observe() {}
@@ -153,12 +153,12 @@ describe('chart axis titles', () => {
     expect(wrapper.element.querySelector('.astryx-chart__axis-title')?.textContent).toBe(longBottom)
     expect(wrapper.element.querySelectorAll('.astryx-chart__axis-title-target')).toHaveLength(0)
 
-    callback?.([{ contentRect: { width: 160 } } as ResizeObserverEntry], {} as ResizeObserver)
+    notifyResize?.([{ contentRect: { width: 160 } } as ResizeObserverEntry], {} as ResizeObserver)
     await nextTick()
     expect(wrapper.element.querySelector('.astryx-chart__axis-title')?.textContent?.endsWith('…')).toBe(true)
     expect(wrapper.element.querySelectorAll('.astryx-chart__axis-title-target')).toHaveLength(1)
 
-    callback?.([{ contentRect: { width: 640 } } as ResizeObserverEntry], {} as ResizeObserver)
+    notifyResize?.([{ contentRect: { width: 640 } } as ResizeObserverEntry], {} as ResizeObserver)
     await nextTick()
     expect(wrapper.element.querySelector('.astryx-chart__axis-title')?.textContent).toBe(longBottom)
     expect(wrapper.element.querySelectorAll('.astryx-chart__axis-title-target')).toHaveLength(0)
@@ -172,7 +172,7 @@ describe('chart axis titles', () => {
       width: 180,
       bottomAxisTitle: longBottom,
     })
-    const target = wrapper.element.querySelector<HTMLElement>('.astryx-chart__axis-title-target[data-axis="bottom"]')
+    const target = wrapper.element.querySelector('.astryx-chart__axis-title-target[data-axis="bottom"]') as HTMLElement | null
     expect(target).not.toBeNull()
 
     // Hover reveal
@@ -180,7 +180,7 @@ describe('chart axis titles', () => {
     target!.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }))
     vi.advanceTimersByTime(250)
     await nextTick()
-    const shownHover = [...document.body.querySelectorAll<HTMLElement>('.astryx-tooltip')].find(el => el.style.display !== 'none')
+    const shownHover = (Array.from(document.body.querySelectorAll('.astryx-tooltip')) as HTMLElement[]).find(el => el.style.display !== 'none')
     expect(shownHover?.textContent?.trim()).toBe(longBottom)
 
     target!.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }))
@@ -193,7 +193,7 @@ describe('chart axis titles', () => {
     target!.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 1 }))
     target!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     await nextTick()
-    const shownTap = [...document.body.querySelectorAll<HTMLElement>('.astryx-tooltip')].find(el => el.style.display !== 'none')
+    const shownTap = (Array.from(document.body.querySelectorAll('.astryx-tooltip')) as HTMLElement[]).find(el => el.style.display !== 'none')
     expect(shownTap?.textContent?.trim()).toBe(longBottom)
     wrapper.unmount()
   })

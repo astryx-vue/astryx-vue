@@ -5,6 +5,8 @@ import type { ChartProps, ChartSlots } from './types.js'
 import { Text, useLocale, VisuallyHidden } from '@astryx-vue/core'
 import { cutTextDirection } from '@astryx-vue/core/internal/text-direction'
 import { computed, provide } from 'vue'
+import CategoryLabelTargets from '../ChartAxis/CategoryLabelTargets.vue'
+import { chartLabelRoomKey } from '../ChartAxis/labelRoom.js'
 import ChartLegend from '../ChartLegend/ChartLegend.vue'
 import ChartTooltip from '../ChartTooltip/ChartTooltip.vue'
 import { chartContextKey, chartValueTextKey } from '../context.js'
@@ -51,7 +53,7 @@ function isSideLegend(): boolean {
   return position === 'start' || position === 'end'
 }
 
-const { containerRef, plotRef, svgRef, containerWidth, plotWidth, safeHeight, margin, innerWidth, innerHeight, resolved, seriesCtx, overlayRenderers, chart, handlePointerMove, handlePointerLeave } = useChartFrame(props, isSideLegend)
+const { containerRef, plotRef, svgRef, containerWidth, plotWidth, safeHeight, margin, innerWidth, innerHeight, resolved, seriesCtx, overlayRenderers, chart, labelStore, labelRoom, hasCategoryScale, handlePointerMove, handlePointerLeave } = useChartFrame(props, isSideLegend)
 const { clipId, descId } = useChartIds()
 const axisTitleDescriptionIds = {
   bottom: `${descId}-bottom-axis-title`,
@@ -72,6 +74,7 @@ function setPlotRef(element: unknown): void {
 }
 
 provide(chartContextKey, chart)
+provide(chartLabelRoomKey, labelRoom)
 
 const t = useChartMessages()
 const { locale, calendar } = useLocale()
@@ -278,6 +281,10 @@ defineExpose({ element: containerRef })
             :margin="margin"
             :width="innerWidth"
             :height="innerHeight"
+          />
+          <CategoryLabelTargets
+            v-if="plotWidth !== 0 && hasCategoryScale"
+            :store="labelStore"
           />
           <ChartOverlayHost
             v-for="(renderer, index) in overlayRenderers"
