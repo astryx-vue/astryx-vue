@@ -68,6 +68,12 @@ footer: false
         <td>挂载时是否显示。</td>
       </tr>
       <tr>
+        <td><code>maxWidth</code></td>
+        <td><code>SizeValue | MaybeRefOrGetter</code></td>
+        <td><code>300</code></td>
+        <td>气泡的最大宽度（含内边距），超过后文字换行。接受正有限像素数，或无正负号、无指数的正 CSS 长度（如 <code>'24rem'</code>、<code>'50vw'</code>）。百分比、关键字、<code>calc()</code>/<code>var()</code> 等函数、零负数、无单位字符串以及浏览器不认识的单位都会回退到 <code>300px</code>。</td>
+      </tr>
+      <tr>
         <td><code>onShow</code></td>
         <td><code>() =&gt; void</code></td>
         <td>—</td>
@@ -124,7 +130,7 @@ footer: false
       <tr>
         <td><code>contentStyle</code></td>
         <td><code>ComputedRef&lt;CSSProperties&gt;</code></td>
-        <td>气泡的内联坐标。</td>
+        <td>气泡的内联坐标与解析后的 <code>maxWidth</code>。</td>
       </tr>
       <tr>
         <td><code>resolvedPlacement</code></td>

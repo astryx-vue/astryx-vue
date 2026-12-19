@@ -1,3 +1,5 @@
+import type { SizeValue } from '../Layout/size.js'
+
 export type TooltipPlacement = 'above' | 'below' | 'start' | 'end'
 export type TooltipAlignment = 'start' | 'center' | 'end'
 export type TooltipFocusTrigger = 'auto' | 'always' | 'never'
@@ -47,4 +49,11 @@ export interface TooltipProps {
    * 悬停、聚焦和 `aria-describedby` 都挂到这个元素上。
    */
   anchor?: HTMLElement | null
+  /**
+   * 气泡的最大宽度（含内边距），超过后文字换行。
+   * 数字按像素计；字符串须是无正负号、无指数的正长度（如 `'24rem'`、`'50vw'`）。
+   * 其他值（非正/非有限数、百分比、关键字、`calc()`/`var()`、无单位字符串或浏览器不认识的单位）回退到 `'300px'`。
+   * @default 300
+   */
+  maxWidth?: SizeValue
 }

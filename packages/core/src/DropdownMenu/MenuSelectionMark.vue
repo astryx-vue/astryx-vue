@@ -16,7 +16,7 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <span class="astryx-dropdown-menu-mark">
+  <span class="astryx-dropdown-menu-mark" :data-size="size">
     <CheckboxIndicator
       v-if="kind === 'checkbox'"
       :is-disabled="isDisabled"

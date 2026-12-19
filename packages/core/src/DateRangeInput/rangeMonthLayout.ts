@@ -5,7 +5,7 @@ import { initialCalendarFocus } from '../Calendar/calendarDate.js'
 import { createMonthRows } from '../DateInput/monthRows.js'
 import { isMonthAfter, isMonthBefore, reachableMonths } from '../DateInput/sheetMonths.js'
 import { calendarMonthOf } from '../utils/calendarSystem.js'
-import { plainDateToDate } from '../utils/plainDate.js'
+import { isExistingISODate, plainDateFromISO, plainDateToDate } from '../utils/plainDate.js'
 import { rangeDay } from './rangeDisplay.js'
 
 /**
@@ -31,7 +31,7 @@ export interface SheetMonths {
 }
 
 function isoDate(iso: string | undefined): Date | undefined {
-  return iso == null ? undefined : plainDateToDate(rangeDay(iso))
+  return iso != null && isExistingISODate(iso) ? plainDateToDate(plainDateFromISO(iso)) : undefined
 }
 
 /**
@@ -44,9 +44,12 @@ export function sheetMonths(options: SheetMonthsOptions): SheetMonths {
   const { calendar, columns } = options
   const min = isoDate(options.min)
   const max = isoDate(options.max)
+  const selected = options.value != null && isExistingISODate(options.value.start) && isExistingISODate(options.value.end)
+    ? plainDateToDate(rangeDay(options.value.start))
+    : undefined
   const opening = initialCalendarFocus({
     calendar,
-    selected: isoDate(options.value?.start),
+    selected,
     min,
     max,
     numberOfMonths: columns,

@@ -16,7 +16,7 @@ import { calendarMessages } from '../locale/messages/calendar.js'
 import { dateRangeInputMessages } from '../locale/messages/date-range-input.js'
 import { useCompactDefinition } from '../Theme/compactDefinition.js'
 import { formatCalendarMonthLabel } from '../utils/calendarFormat.js'
-import { plainDateFromDate, plainDateToDate, plainDateToISO } from '../utils/plainDate.js'
+import { isExistingISODate, plainDateFromDate, plainDateFromISO, plainDateToDate, plainDateToISO } from '../utils/plainDate.js'
 import DateRangePresets from './DateRangePresets.vue'
 import { isPresetRangeAllowed } from './presetRules.js'
 import { rangeDay } from './rangeDisplay.js'
@@ -117,7 +117,7 @@ const layout = computed(() => sheetMonths({
 }))
 
 function isoDate(iso: string | undefined): Date | undefined {
-  return iso == null ? undefined : plainDateToDate(rangeDay(iso))
+  return iso != null && isExistingISODate(iso) ? plainDateToDate(plainDateFromISO(iso)) : undefined
 }
 
 const minDate = computed(() => isoDate(props.min))
