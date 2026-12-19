@@ -629,6 +629,11 @@
       "types": "./dist/TopNav/index.d.ts",
       "import": "./dist/TopNav/index.js"
     },
+    "./internal/text-direction": {
+      "source": "./src/internal/text-direction.ts",
+      "types": "./dist/internal/text-direction.d.ts",
+      "import": "./dist/internal/text-direction.js"
+    },
     "./locale": {
       "source": "./src/locale/index.ts",
       "types": "./dist/locale/index.d.ts",
@@ -1195,6 +1200,10 @@
       "./TopNav": {
         "types": "./dist/TopNav/index.d.ts",
         "import": "./dist/TopNav/index.js"
+      },
+      "./internal/text-direction": {
+        "types": "./dist/internal/text-direction.d.ts",
+        "import": "./dist/internal/text-direction.js"
       },
       "./locale": {
         "types": "./dist/locale/index.d.ts",

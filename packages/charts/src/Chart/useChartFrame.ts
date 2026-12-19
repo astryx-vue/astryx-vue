@@ -13,6 +13,7 @@ import { computed, onMounted, onScopeDispose, ref, useId, watch } from 'vue'
 import { computeLayout } from '../layout.js'
 import { isUtilityMarkType } from '../types.js'
 import { useChartColors } from '../useChartColors.js'
+import { addTitleAllowance } from './axisTitle.js'
 import { DEFAULT_MARGIN } from './types.js'
 
 /** 图表根算出来的一切：尺寸、比例尺、点位、配色和指针事件。 */
@@ -95,7 +96,11 @@ export function useChartFrame(props: ChartProps, isSideLegend: () => boolean = (
     }, { flush: 'post' })
   }
 
-  const margin = computed<ChartMargin>(() => ({ ...DEFAULT_MARGIN, ...props.margin }))
+  // 轴标题只在自己的边上增加固定空间；坐标轴标签不参与这里的计算。
+  const margin = computed<ChartMargin>(() => addTitleAllowance(
+    { ...DEFAULT_MARGIN, ...props.margin },
+    { bottom: props.bottomAxisTitle, left: props.leftAxisTitle },
+  ))
   const safeHeight = computed(() => nonNegative(props.height as number))
   const containerWidth = computed(() => measuredWidth.value ?? props.width ?? 0)
   // 服务端渲染和水合那一帧没有可量的元素，沿用容器宽度，两边输出一致；挂载后侧边图例要等绘图区报宽度。
