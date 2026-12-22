@@ -64,6 +64,11 @@
       "types": "./dist/ClickableCard/index.d.ts",
       "import": "./dist/ClickableCard/index.js"
     },
+    "./CodeDiff": {
+      "source": "./src/CodeDiff/index.ts",
+      "types": "./dist/CodeDiff/index.d.ts",
+      "import": "./dist/CodeDiff/index.js"
+    },
     "./CommandPalette": {
       "source": "./src/CommandPalette/index.ts",
       "types": "./dist/CommandPalette/index.d.ts",
@@ -748,6 +753,10 @@
       "./ClickableCard": {
         "types": "./dist/ClickableCard/index.d.ts",
         "import": "./dist/ClickableCard/index.js"
+      },
+      "./CodeDiff": {
+        "types": "./dist/CodeDiff/index.d.ts",
+        "import": "./dist/CodeDiff/index.js"
       },
       "./CommandPalette": {
         "types": "./dist/CommandPalette/index.d.ts",

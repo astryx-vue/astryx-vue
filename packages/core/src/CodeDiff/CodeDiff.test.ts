@@ -160,6 +160,20 @@ describe('codeDiff', () => {
     expect(onEmit).toHaveBeenCalledTimes(1)
   })
 
+  it('fires kebab-case :on-line-number-click prop bound in templates once', async () => {
+    const onProp = vi.fn()
+    const Host = defineComponent({
+      components: { CodeDiff },
+      setup() {
+        return { source: { before: 'a\n', after: 'b\n', path: 'x.txt' }, onProp }
+      },
+      template: '<CodeDiff :source="source" :on-line-number-click="onProp" />',
+    })
+    const wrapper = mount(Host)
+    await wrapper.find('[data-diff-line-button]').trigger('click')
+    expect(onProp).toHaveBeenCalledTimes(1)
+  })
+
   it('supports renderLineAnnotation via prop and scoped slot, hiding empty notes', () => {
     const viaProp = mount(CodeDiff, {
       props: {
@@ -184,6 +198,24 @@ describe('codeDiff', () => {
     const annotations = viaSlot.findAll('.astryx-code-diff__annotation-content')
     expect(annotations).toHaveLength(1)
     expect(annotations[0].text()).toBe('Context note')
+  })
+
+  it('preserves slot VNode annotation content when toggling between unified and split view', async () => {
+    const wrapper = mount(CodeDiff, {
+      props: {
+        source: { before: SAMPLE_BEFORE, after: SAMPLE_AFTER, path: 'src/math.ts' },
+        viewMode: 'unified',
+      },
+      slots: {
+        renderLineAnnotation: (lineRef: { side: string, lineNumber: number }) =>
+          lineRef.side === 'new' && lineRef.lineNumber === 2 ? h('span', 'Keep across toggle') : null,
+      },
+    })
+    expect(wrapper.find('.astryx-code-diff__annotation-content').text()).toBe('Keep across toggle')
+    await wrapper.setProps({ viewMode: 'split' })
+    expect(wrapper.find('.astryx-code-diff__annotation-content').text()).toBe('Keep across toggle')
+    await wrapper.setProps({ viewMode: 'unified' })
+    expect(wrapper.find('.astryx-code-diff__annotation-content').text()).toBe('Keep across toggle')
   })
 
   it('supports endContent via prop and slot and collapsible modes', async () => {

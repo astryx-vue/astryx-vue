@@ -47,7 +47,7 @@ function isSelectedLine(lineRef: CodeDiffLineRef): boolean {
 
 <template>
   <VStack :gap="3">
-    <HStack v-align="center" :gap="2">
+    <HStack align="center" :gap="2">
       <StackItem size="fill">
         <Text type="supporting" color="secondary">
           {{ selected == null ? 'Click a line number to select a line.' : `Selected ${selected.side} line ${selected.lineNumber}` }}

@@ -66,6 +66,10 @@ const innerProps = computed(() => ({
 }))
 
 function relayLineNumberClick(lineRef: CodeDiffLineRef, event: MouseEvent): void {
+  if (props.onLineNumberClick != null) {
+    props.onLineNumberClick(lineRef, event)
+    return
+  }
   emit('lineNumberClick', lineRef, event)
 }
 </script>

@@ -67,9 +67,12 @@ const bodyId = disclosure.regionProps.id
 const folds = useDiffFolds(file, () => props.annotateFn)
 
 function getAnnotation(cell: LineCell | null): VNodeChild | null {
-  if (cell == null)
+  if (cell == null || !folds.notes.value.has(refKey(cell.ref)))
     return null
-  return folds.notes.value.get(refKey(cell.ref)) ?? null
+  // 切换 unified / split 视图时返回新鲜 VNode，避免复用已卸载树中的 VNode 实例导致内容空白。
+  return props.annotateFn != null
+    ? renderedAnnotation(props.annotateFn(cell.ref))
+    : folds.notes.value.get(refKey(cell.ref)) ?? null
 }
 
 const cells = computed(() =>

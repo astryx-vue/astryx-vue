@@ -1462,7 +1462,7 @@ html.dark .component-example {
 }
 
 .component-api-table table,
-:is(.nagi-doc > table, .nagi-doc > div table, .component-detail__body > table, .component-detail__body > :where(.nagi-table) > table) {
+:is(.nagi-doc > table, .nagi-doc > div > table, .component-detail__body > table, .component-detail__body > :where(.nagi-table) > table) {
   display: block;
   width: 100%;
   margin: 18px 0;
@@ -1492,14 +1492,14 @@ html.dark .component-example {
  * 所以只允许在空格处换行，单词内部不断开；属性名和默认值没有空格，照样单行。
  */
 .component-api-table code,
-:is(.nagi-doc > table, .nagi-doc > div table, .component-detail__body > table, .component-detail__body > :where(.nagi-table) > table) code {
+:is(.nagi-doc > table, .nagi-doc > div > table, .component-detail__body > table, .component-detail__body > :where(.nagi-table) > table) code {
   white-space: normal;
   overflow-wrap: normal;
   word-break: normal;
 }
 
 .component-api-table :is(th, td),
-:is(.nagi-doc > table, .nagi-doc > div table, .component-detail__body > table, .component-detail__body > :where(.nagi-table) > table) :is(th, td) {
+:is(.nagi-doc > table, .nagi-doc > div > table, .component-detail__body > table, .component-detail__body > :where(.nagi-table) > table) :is(th, td) {
   box-sizing: border-box;
   padding-block: var(--astryx-spacing-2, 8px);
   padding-inline: var(--astryx-spacing-3, 12px);
@@ -1510,7 +1510,7 @@ html.dark .component-example {
 }
 
 .component-api-table th,
-:is(.nagi-doc > table, .nagi-doc > div table, .component-detail__body > table, .component-detail__body > :where(.nagi-table) > table) th {
+:is(.nagi-doc > table, .nagi-doc > div > table, .component-detail__body > table, .component-detail__body > :where(.nagi-table) > table) th {
   border-bottom: var(--astryx-border-width, 1px) solid var(--astryx-color-border, var(--astryx-line));
   color: var(--astryx-color-text-secondary, var(--astryx-text-muted));
   font-size: var(--astryx-text-label-size, 1rem);
@@ -1519,7 +1519,7 @@ html.dark .component-example {
 }
 
 .component-api-table td,
-:is(.nagi-doc > table, .nagi-doc > div table, .component-detail__body > table, .component-detail__body > :where(.nagi-table) > table) td {
+:is(.nagi-doc > table, .nagi-doc > div > table, .component-detail__body > table, .component-detail__body > :where(.nagi-table) > table) td {
   color: var(--astryx-color-text-primary, var(--astryx-text));
   font-size: var(--astryx-text-body-size, 0.875rem);
   overflow-wrap: break-word;
@@ -1527,13 +1527,13 @@ html.dark .component-example {
 }
 
 .component-api-table tbody tr:not(:last-child) > td,
-:is(.nagi-doc > table, .nagi-doc > div table, .component-detail__body > table, .component-detail__body > :where(.nagi-table) > table) tbody tr:not(:last-child) > td {
+:is(.nagi-doc > table, .nagi-doc > div > table, .component-detail__body > table, .component-detail__body > :where(.nagi-table) > table) tbody tr:not(:last-child) > td {
   border-bottom: var(--astryx-border-width, 1px) solid var(--astryx-color-border, var(--astryx-line));
 }
 
 .component-api-table tbody tr,
-:is(.nagi-doc > table, .nagi-doc > div table, .component-detail__body > table, .component-detail__body > :where(.nagi-table) > table) tbody tr,
-:is(.nagi-doc > table, .nagi-doc > div table, .component-detail__body > table, .component-detail__body > :where(.nagi-table) > table) tbody tr:nth-child(2n) {
+:is(.nagi-doc > table, .nagi-doc > div > table, .component-detail__body > table, .component-detail__body > :where(.nagi-table) > table) tbody tr,
+:is(.nagi-doc > table, .nagi-doc > div > table, .component-detail__body > table, .component-detail__body > :where(.nagi-table) > table) tbody tr:nth-child(2n) {
   border: 0;
   background: transparent;
 }

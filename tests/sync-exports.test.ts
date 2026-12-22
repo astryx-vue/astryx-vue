@@ -69,6 +69,7 @@ const expectedCatalog = [
   { slug: 'code-block', group: 'Content', en: 'Code Block', zh: '代码块' },
   { slug: 'timer', group: 'Content', en: 'Timer', zh: '计时' },
   { slug: 'icon', group: 'Content', en: 'Icon', zh: '图标' },
+  { slug: 'code-diff', group: 'Content', en: 'Code Diff', zh: '代码差异' },
   { slug: 'chart', group: 'Data Visualization', en: 'Chart', zh: '图表', isHiddenFromOverview: true },
   { slug: 'badge', group: 'Feedback & Status', en: 'Badge', zh: '徽标' },
   { slug: 'banner', group: 'Feedback & Status', en: 'Banner', zh: '提示条' },

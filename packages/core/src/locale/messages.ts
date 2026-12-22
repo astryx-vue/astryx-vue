@@ -11,6 +11,7 @@ import type { ChatMessages } from './messages/chat.js'
 import type { CheckboxListMessages } from './messages/checkbox-list.js'
 import type { CitationMessages } from './messages/citation.js'
 import type { CodeBlockMessages } from './messages/code-block.js'
+import type { CodeDiffMessages } from './messages/code-diff.js'
 import type { CommandPaletteMessages } from './messages/command-palette.js'
 import type { CommentComposerMessages } from './messages/comment-composer.js'
 import type { CommentsMessages } from './messages/comments.js'
@@ -75,6 +76,7 @@ import { chatMessages } from './messages/chat.js'
 import { checkboxListMessages } from './messages/checkbox-list.js'
 import { citationMessages } from './messages/citation.js'
 import { codeBlockMessages } from './messages/code-block.js'
+import { codeDiffMessages } from './messages/code-diff.js'
 import { commandPaletteMessages } from './messages/command-palette.js'
 import { commentComposerMessages } from './messages/comment-composer.js'
 import { commentsMessages } from './messages/comments.js'
@@ -140,6 +142,7 @@ export interface AstryxMessages {
   checkboxList: CheckboxListMessages
   citation: CitationMessages
   codeBlock: CodeBlockMessages
+  codeDiff: CodeDiffMessages
   commandPalette: CommandPaletteMessages
   commentComposer: CommentComposerMessages
   comments: CommentsMessages
@@ -207,6 +210,7 @@ export const astryxMessages: Record<AstryxLocale, AstryxMessages> = {
     checkboxList: checkboxListMessages.en,
     citation: citationMessages.en,
     codeBlock: codeBlockMessages.en,
+    codeDiff: codeDiffMessages.en,
     commandPalette: commandPaletteMessages.en,
     commentComposer: commentComposerMessages.en,
     comments: commentsMessages.en,
@@ -272,6 +276,7 @@ export const astryxMessages: Record<AstryxLocale, AstryxMessages> = {
     checkboxList: checkboxListMessages['zh-CN'],
     citation: citationMessages['zh-CN'],
     codeBlock: codeBlockMessages['zh-CN'],
+    codeDiff: codeDiffMessages['zh-CN'],
     commandPalette: commandPaletteMessages['zh-CN'],
     commentComposer: commentComposerMessages['zh-CN'],
     comments: commentsMessages['zh-CN'],

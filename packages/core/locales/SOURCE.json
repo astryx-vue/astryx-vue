@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/meta/astryx",
   "path": "packages/core/locales",
-  "commit": "707b012171ae7ea31a78cc96abcd4a61eec8b6ef",
+  "commit": "fcfe766031194bc9a5e37fbcdb612a54a3593c8a",
   "files": [
     "af-ZA.json",
     "ar-SA.json",

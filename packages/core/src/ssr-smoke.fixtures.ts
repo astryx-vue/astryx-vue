@@ -83,6 +83,7 @@ export const ssrFixtures: Record<string, SsrFixture> = {
   CollapsibleGroup: { slots: { default: text('Sections') } },
   ClickableCard: { props: { label: 'Open' }, slots: { default: text('Card') } },
   CodeBlock: { props: { code: 'const a = 1' } },
+  CodeDiff: { props: { source: { before: 'const a = 1\n', after: 'const a = 2\n' } } },
   CommandPalette: { props: { isOpen: true, searchSource } },
   CommandPaletteGroup: { props: { heading: 'Recent' }, slots: { default: text('Items') } },
   CommandPaletteItem: { props: { value: 'open' }, slots: { default: text('Open') } },
