@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { SideNavHeadingProps, SideNavHeadingSlots } from './types.js'
-import { computed, useAttrs, useSlots } from 'vue'
+import { computed, provide, useAttrs, useSlots } from 'vue'
 import { hasSlotContent } from '../composables/internal/slotContent.js'
+import { holdMenuTouchOutside } from '../layer/inputHold.js'
 import { useLinkComponent } from '../LinkProvider/context.js'
 import { resolveNavRoot, safeNavHref } from '../NavItem/link.js'
+import { navDisclosureTouchOutsideHoldKey } from '../NavMenu/context.js'
 import NavDisclosure from '../NavMenu/NavDisclosure.vue'
 import NavHeadingSurface from '../NavMenu/NavHeadingSurface.vue'
 import Tooltip from '../Tooltip/Tooltip.vue'
@@ -17,6 +19,7 @@ const props = defineProps<SideNavHeadingProps>()
 defineSlots<SideNavHeadingSlots>()
 const slots = useSlots()
 const attrs = useAttrs()
+provide(navDisclosureTouchOutsideHoldKey, holdMenuTouchOutside)
 /** 收起后只有图标的控件保留自己的角色，名字只来自 `heading`。 */
 const collapsedAttrs = computed(() => {
   const { 'role': _role, 'aria-labelledby': _labelledby, 'aria-label': _label, ...rest } = attrs

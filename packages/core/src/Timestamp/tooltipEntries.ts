@@ -1,7 +1,7 @@
 import type { CalendarSystem } from '../utils/calendarSystem.js'
 import type { InstantFormat } from './formatInstant.js'
 import { devWarn } from '../composables/useDevWarning.js'
-import { dateTimeFormatFor, formatInstant } from './formatInstant.js'
+import { dateTimeFormatFor, formatInstant, textDirection } from './formatInstant.js'
 
 export type TimestampTooltipFormat = InstantFormat
 
@@ -19,6 +19,8 @@ export interface TimestampTooltipEntry {
 export interface TimestampTooltipLine {
   label?: string
   value: string
+  /** 这一行文字的书写方向，保证在相反方向的页面上字符顺序不乱。 */
+  dir?: 'ltr' | 'rtl'
   isCopyable: boolean
   /** 这一行时区的完整名字。没有标签的行靠它在描述列表里有名字。 */
   zoneName?: string
@@ -102,6 +104,7 @@ export function formatTooltipLines(
         isTimezoneShown: shouldShowZoneName(format, hasMultipleZones, timeZone != null),
         calendar,
       }),
+      dir: textDirection(format, locale),
     }
   })
 }

@@ -3,27 +3,12 @@ import { getFocusables, isTabStop } from '../layer/focus.js'
 
 /**
  * Controls Tab can land on inside a header or footer, in DOM order.
- *
- * Hidden, `display: none`, and `aria-hidden` controls are skipped, so a field
- * that the layout has put away is not a stop.
  */
 export function tabbablesIn(region: HTMLElement | null): HTMLElement[] {
   if (region == null)
     return []
 
-  return getFocusables(region).filter((element) => {
-    if (!isTabStop(element))
-      return false
-    let node: HTMLElement | null = element
-    while (node != null && node !== region.parentElement) {
-      if (node.hidden || node.getAttribute('aria-hidden') === 'true')
-        return false
-      if (typeof window !== 'undefined' && window.getComputedStyle(node).display === 'none')
-        return false
-      node = node.parentElement
-    }
-    return true
-  })
+  return getFocusables(region).filter(isTabStop)
 }
 
 function focusControl(element: HTMLElement | undefined): boolean {

@@ -309,8 +309,10 @@ export function useChatStreamScroll(options: UseChatStreamScrollOptions): UseCha
       el.addEventListener('wheel', onWheel, { passive: true })
       el.addEventListener('touchmove', onTouchMove, { passive: true })
 
+      // 滚到底部，除非读者在这一帧运行之前就已经从跟随状态滚开了。
+      const lockedAtSchedule = locked
       const initialFrame = requestAnimationFrame(() => {
-        if (el.scrollHeight > el.clientHeight) {
+        if ((locked || !lockedAtSchedule) && el.scrollHeight > el.clientHeight) {
           el.scrollTop = el.scrollHeight - el.clientHeight
           lastScrollTop = el.scrollTop
           initialFillPending = false

@@ -40,6 +40,7 @@ const RAW_OK = new Set([
   'chatComposerContextKey',
   'AvatarStatusLabelContext',
   'navDisclosureTransitionKey',
+  'navDisclosureTouchOutsideHoldKey',
   'navMenuCloseKey',
   'navMenuFocusKey',
   'navMenuLabelKey',

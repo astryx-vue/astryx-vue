@@ -1,8 +1,10 @@
 import type { UseTooltipOptions, UseTooltipReturn } from './useTooltip.js'
-import { mount } from '@vue/test-utils'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { useTooltip } from './useTooltip.js'
+
+enableAutoUnmount(afterEach)
 
 beforeEach(() => {
   vi.useFakeTimers()

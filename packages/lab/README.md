@@ -24,7 +24,6 @@ Or pick single files: `@astryx-vue/lab/styles/stat.css`, `.../log-stream.css`, a
 | --- | --- |
 | `Stat` | KPI/metric display: label, big tabular value, optional sentiment-aware delta, description, trend slot. |
 | `CircularProgress` | Ring-shaped progress indicator, determinate or indeterminate. |
-| `DiffViewer` | Read-only unified or split diff for one file, with inline highlighting. |
 | `CommentComposer` | Controlled comment composer: a growing input, image attach and paste, an emoji picker, and Post. |
 | `CommentThread` | One comment thread: first comment, replies, reactions, edit history, and a reply composer. |
 | `Comments` | A comments panel: threads with replies, activity events, and a composer for new comments. |

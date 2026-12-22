@@ -1,4 +1,5 @@
 import type { MaybeRefOrGetter } from 'vue'
+import type { HoverIntent } from './hoverIntent.js'
 import type { TooltipFocusTrigger, TooltipTouchTrigger } from './types.js'
 import type { UseTooltipOptions, UseTooltipReturn } from './useTooltipTypes.js'
 import { computed, inject, onMounted, onScopeDispose, shallowRef, toValue, watch } from 'vue'
@@ -9,6 +10,7 @@ import { useLayer } from '../composables/useLayer.js'
 import { useHoverLayerDismiss } from '../layer/useHoverLayerDismiss.js'
 import { listenOutside, listenPressEnd } from './documentListeners.js'
 import { createHoverArrival } from './hoverArrival.js'
+import { HoverGestureRecognizer } from './hoverIntent.js'
 import { renderedText } from './renderedText.js'
 import { createFocusGate, opensOnFocus } from './tooltipFocusRules.js'
 import { resolveTooltipMaxWidth } from './tooltipMaxWidth.js'
@@ -19,6 +21,7 @@ export type { UseTooltipOptions, UseTooltipReturn } from './useTooltipTypes.js'
 
 const GAP = 4
 const HOVER_BRIDGE_DELAY = 100 // 指针离开触发器到进入气泡之间的宽限时间。
+const TOOLTIP_HOVER_GROUP = 'tooltip'
 
 /**
  * 对应原版 Astryx 的 `hooks/useTooltip`：悬停和焦点触发的文字提示。
@@ -65,14 +68,21 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
   const focusTriggerMode = (): TooltipFocusTrigger => toValue(options.focusTrigger) ?? 'auto'
   const touchTriggerMode = (): TooltipTouchTrigger => toValue(options.touchTrigger) ?? 'auto'
 
-  let showTimer: ReturnType<typeof setTimeout> | undefined
-  let hideTimer: ReturnType<typeof setTimeout> | undefined
+  const hover = new HoverGestureRecognizer()
 
+  function hoverIntent(): HoverIntent {
+    const wait = toValue(options.hideDelay) ?? 0
+    return {
+      enterMs: toValue(options.delay) ?? 200,
+      exitMs: wait > 0 ? wait : HOVER_BRIDGE_DELAY,
+      group: TOOLTIP_HOVER_GROUP,
+    }
+  }
+
+  // 非悬停计时器引发的开关（键盘聚焦、按压、Escape 等）同时结束这次悬停交接。
   function clearTimers(): void {
-    clearTimeout(showTimer)
-    clearTimeout(hideTimer)
-    showTimer = undefined
-    hideTimer = undefined
+    hover.cancel()
+    hover.closed()
   }
 
   // 应用调用 show() 后气泡被「保持」：悬停离开、触发器失焦都不关，
@@ -126,23 +136,39 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
   }
 
   function scheduleShow(): void {
-    if (!isEnabled() || isControlled.value)
+    if (!isEnabled() || toValue(options.isOpen) === false)
       return
-    clearTimers()
-    showTimer = setTimeout(showNow, toValue(options.delay) ?? 200)
+    const joinsGroup = (): boolean => !isControlled.value && !isHeld.value
+    const doc = bound?.ownerDocument ?? (typeof document !== 'undefined' ? document : null)
+    if (doc == null)
+      return
+    hover.enter(doc, hoverIntent(), {
+      canShow: () => isEnabled() && !isControlled.value,
+      joinsGroup,
+      isOpen: () => layer.isOpen.value,
+      show: () => {
+        if (!isEnabled() || isControlled.value)
+          return
+        layer.show()
+      },
+      hide: () => {
+        if (joinsGroup() && !isControlled.value)
+          layer.hide()
+      },
+    })
   }
 
   function scheduleHide(): void {
     if (toValue(options.isOpen) === true || isHeldOpen())
       return
-    clearTimers()
-    const wait = toValue(options.hideDelay) ?? 0
-    hideTimer = setTimeout(hideNow, wait > 0 ? wait : HOVER_BRIDGE_DELAY)
+    hover.leave(hoverIntent(), () => {
+      if (!isControlled.value)
+        layer.hide()
+    })
   }
 
   function cancelHide(): void {
-    clearTimeout(hideTimer)
-    hideTimer = undefined
+    hover.cancelExit()
   }
 
   function onMouseLeave(event: MouseEvent): void {
@@ -194,8 +220,7 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
     if (touch.handlePointerDown(event)) {
       // 笔在感应范围内就开始了悬停的延时打开，落笔按触屏处理，先取消挂着的打开，
       // 否则提示会在按下期间打开，随后这一下轻点又把它关掉。
-      clearTimeout(showTimer)
-      showTimer = undefined
+      hover.cancelEnter()
       return
     }
     if (isControlled.value)
@@ -269,7 +294,8 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
   }
 
   function show(): void {
-    clearTimers()
+    // 固定已由悬停打开的气泡时保留其组成员身份：移到下一个气泡仍立即打开，且保留这个固定气泡。
+    hover.cancel()
     if (!isEnabled())
       return
     setHeld(true)

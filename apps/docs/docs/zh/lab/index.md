@@ -44,7 +44,6 @@ import '@astryx-vue/lab/lab.css'
 | [CircularProgress](/lab/circular-progress) | 显示确定或不确定的圆环进度。 |
 | [CircleCheckIndicator](/lab/circle-check-indicator) | iOS 的多选圆圈，在主题里映射到 checkbox。 |
 | [DialogHeroHeader](/lab/dialog-hero-header) | 标题上方铺满媒体的对话框页头。 |
-| [DiffViewer](/lab/diff-viewer) | 展示单个文件的统一或分栏 diff。 |
 | [IconNext](/lab/icon-next) | Icon 的实验版：还能画 topoicon 图形，同一个图形能换粗细、变体和像素格。 |
 | [LineClamp](/lab/line-clamp) | 把任意内容截成固定行数，截断时用提示显示全文。 |
 | [LogStream](/lab/log-stream) | 展示可展开、可跟随的日志流。 |

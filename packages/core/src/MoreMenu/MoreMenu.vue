@@ -282,7 +282,7 @@ defineExpose({
   >
     <IconButton
       ref="trigger"
-      :aria-controls="isSheet ? sheetId : menuId"
+      :aria-controls="isOpen ? (isSheet ? sheetId : menuId) : undefined"
       :aria-expanded="isOpen"
       :aria-haspopup="isSheet ? 'dialog' : 'menu'"
       :is-disabled="isDisabled"

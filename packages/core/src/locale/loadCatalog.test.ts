@@ -90,8 +90,8 @@ describe('loadAstryxCatalog', () => {
     expect(loaded.unmapped.some(entry => entry.reason === 'slot-taken')).toBe(false)
     expect(new Set([...mappedKeys, ...unmappedKeys])).toEqual(new Set(keys))
     expect(mappedKeys.length + unmappedKeys.length).toBe(keys.length)
-    // 用还没接入的命名空间举例：DiffViewer 仍在 coverage.mjs 里，表情和评论已经接上。
-    expect(unmappedKeys).toContain('@astryx.diffViewer.label')
+    // CodeDiff 已迁入 core 并接上多语言映射，表情和评论也已经接上。
+    expect(unmappedKeys).not.toContain('@astryx.codeDiff.label')
     expect(unmappedKeys).not.toContain('@astryx.emojiPicker.label')
     expect(unmappedKeys).not.toContain('@astryx.comments.addReaction')
     expect(unmappedKeys).not.toContain('@astryx.commentComposer.placeholder')

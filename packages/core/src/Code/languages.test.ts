@@ -1,6 +1,7 @@
 import type { CodeLanguage } from './grammar.js'
 import { describe, expect, it } from 'vitest'
 import {
+  builtInLanguageForExtension,
   createCodeLanguage,
   isCodeLanguage,
   languageKey,
@@ -131,5 +132,23 @@ describe('language values', () => {
     expect(sameCodeLanguageList([first, second], [first, second])).toBe(true)
     expect(sameCodeLanguageList([first], [first, second])).toBe(false)
     expect(sameCodeLanguageList(undefined, undefined)).toBe(true)
+  })
+
+  it('maps built-in lowercase extensions and ignores prototype keys', () => {
+    expect(builtInLanguageForExtension('ts')).toBe('ts')
+    expect(builtInLanguageForExtension('mts')).toBe('ts')
+    expect(builtInLanguageForExtension('tsx')).toBe('tsx')
+    expect(builtInLanguageForExtension('py')).toBe('python')
+    expect(builtInLanguageForExtension('sh')).toBe('bash')
+    expect(builtInLanguageForExtension('yml')).toBe('yaml')
+    expect(builtInLanguageForExtension('md')).toBe('markdown')
+    expect(builtInLanguageForExtension('rs')).toBe('rust')
+    expect(builtInLanguageForExtension('kt')).toBe('kotlin')
+    expect(builtInLanguageForExtension('go')).toBe('go')
+    expect(builtInLanguageForExtension('TS')).toBeUndefined()
+    expect(builtInLanguageForExtension('unknown')).toBeUndefined()
+    expect(builtInLanguageForExtension('toString')).toBeUndefined()
+    expect(builtInLanguageForExtension('constructor')).toBeUndefined()
+    expect(builtInLanguageForExtension('__proto__')).toBeUndefined()
   })
 })

@@ -307,6 +307,18 @@ export type {
   TokenLine,
   UseSyntaxThemeReturn,
 } from './Code/index.js'
+export { CodeDiff, splitUnifiedDiff } from './CodeDiff/index.js'
+export type {
+  CodeDiffChangeIndicator,
+  CodeDiffEmits,
+  CodeDiffInlineHighlight,
+  CodeDiffLineRef,
+  CodeDiffProps,
+  CodeDiffSlots,
+  CodeDiffSource,
+  CodeDiffViewMode,
+  UnifiedDiffFile,
+} from './CodeDiff/index.js'
 export { Collapsible, CollapsibleGroup, useCollapsible } from './Collapsible/index.js'
 export type {
   CollapsibleChevronPosition,

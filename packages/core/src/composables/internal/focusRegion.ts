@@ -1,4 +1,4 @@
-import { getFocusables } from '../../layer/focus.js'
+import { getFocusables, isDialogShown } from '../../layer/focus.js'
 
 /**
  * 焦点区域（useFocusTrap）找 Tab 落脚点、判断谁来接这次 Tab 用的几个小工具。
@@ -13,20 +13,6 @@ export function precedes(a: Node, b: Node): boolean {
 /** 按文档顺序排好。浏览器的 querySelectorAll 本来就是文档顺序，jsdom 可能按选择器分组返回。 */
 export function inDocumentOrder<T extends Node>(nodes: readonly T[]): T[] {
   return [...nodes].sort((a, b) => (precedes(a, b) ? -1 : 1))
-}
-
-function isShownAsPopover(element: Element): boolean {
-  try {
-    return element.matches(':popover-open')
-  }
-  catch {
-    return false
-  }
-}
-
-/** 对话框在顶层里：打开了，或者作为 popover 显示着。 */
-function isDialogShown(dialog: HTMLDialogElement): boolean {
-  return dialog.open || isShownAsPopover(dialog)
 }
 
 /**
@@ -68,9 +54,9 @@ export function collapseRadioGroups(elements: HTMLElement[], active: Element | n
   })
 }
 
-/** 容器里能被 Tab 走到的元素，按文档顺序，不含藏在关着的对话框里的。 */
+/** 容器里能被 Tab 走到的元素，按文档顺序，由 `getFocusables` 统一过滤不可渲染与禁用的控件。 */
 export function focusablesIn(container: HTMLElement): HTMLElement[] {
-  return inDocumentOrder(getFocusables(container)).filter(element => !isInHiddenClosedDialog(element))
+  return inDocumentOrder(getFocusables(container))
 }
 
 /** 试着聚焦，返回焦点是否真的过去了。被模态层盖住（inert）的元素会拒绝。 */

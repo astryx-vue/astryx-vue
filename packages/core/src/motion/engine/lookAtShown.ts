@@ -8,7 +8,7 @@ import type { MotionProperty } from '../types'
 import type { MotionEngine } from './context'
 import type { Channel, HandleState } from './engineTypes'
 import { LATE_START_MS } from '../frameBlock'
-import { CHANNEL_OF, CHANNELS } from './constants'
+import { CHANNEL_OF, CHANNELS, SAME_VALUE } from './constants'
 import { firstCommitted, frameTime } from './taskClock'
 
 export function installLookAtShown(engine: MotionEngine): void {
@@ -43,24 +43,44 @@ export function installLookAtShown(engine: MotionEngine): void {
         > LATE_START_MS
     const changed: MotionProperty[] = []
     const owners = new Set<HandleState>()
+    const callClocks = new Map(channels)
     for (const [property, entry] of entries) {
       const current = segments.get(property)
       if (
-        !late
-        || current == null
+        current == null
         || current.spring == null
         || current.isFade === true
         || engine.isHeld(current)
       ) {
         continue
       }
-      const screen = engine.shownAt(entry, at)
+      // On time, the curve keeps its call's clock. A later call can sample a
+      // curve that never reached the screen, so it starts again from what the
+      // screen shows at that clock.
+      const start = late ? at : callClocks.get(CHANNEL_OF[property])
+      if (start == null) {
+        continue
+      }
+      const screen = engine.shownAt(entry, start)
+      const velocity
+        = current.handedVelocity
+        // From rest, the call's own start velocity.
+          ?? (entry.segment == null ? current.speed(0) : screen.velocity)
+      if (!late) {
+        const elapsed = Math.max(0, start - current.start)
+        if (
+          Math.abs(current.at(elapsed) - screen.value) <= SAME_VALUE
+          && Math.abs(current.speed(elapsed) - velocity) <= SAME_VALUE
+        ) {
+          continue
+        }
+      }
       const next
         = current.isAdditive === true && entry.segment != null
           ? engine.additiveSegment(
               current.owner,
               property,
-              at,
+              start,
               current.target,
               current.spring,
               engine.shifted(entry.segment, entry.offset),
@@ -68,11 +88,9 @@ export function installLookAtShown(engine: MotionEngine): void {
           : engine.springFrom(
               current.owner,
               property,
-              at,
+              start,
               screen.value,
-              current.handedVelocity
-              // From rest, the call's own start velocity.
-              ?? (entry.segment == null ? current.speed(0) : screen.velocity),
+              velocity,
               current.target,
               current.spring,
             )
@@ -89,7 +107,9 @@ export function installLookAtShown(engine: MotionEngine): void {
         )
       }
       owners.add(current.owner)
-      changed.push(property)
+      if (late) {
+        changed.push(property)
+      }
     }
     const restarted = new Set(changed.map(property => CHANNEL_OF[property]))
     if (restarted.size > 0) {

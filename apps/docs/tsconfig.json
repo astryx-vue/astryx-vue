@@ -104,6 +104,9 @@
       "@astryx-vue/core/Code/languages/toml": [
         "../../packages/core/src/Code/languages/toml/index.ts"
       ],
+      "@astryx-vue/core/CodeDiff": [
+        "../../packages/core/src/CodeDiff/index.ts"
+      ],
       "@astryx-vue/core/Collapsible": [
         "../../packages/core/src/Collapsible/index.ts"
       ],

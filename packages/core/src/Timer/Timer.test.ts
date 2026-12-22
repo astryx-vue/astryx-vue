@@ -66,4 +66,19 @@ describe('timer', () => {
     const html = mount(host).html()
     expect(html).toContain(formatElapsedDuration('ar-EG', [['second', 0]]))
   })
+
+  it('gives an elapsed reading its locale direction on a page of either direction', () => {
+    const mountIn = (locale: string, format: 'elapsed' | 'clock' = 'elapsed', dir?: string) => mount(defineComponent({
+      setup() {
+        provideAstryxLocale(locale)
+        return () => h(Timer, { format, ...(dir ? { dir } : {}) })
+      },
+    })).get('time')
+
+    expect(mountIn('de-DE').attributes('dir')).toBe('ltr')
+    expect(mountIn('ar').attributes('dir')).toBe('rtl')
+    expect(mountIn('he').attributes('dir')).toBe('rtl')
+    expect(mountIn('de-DE', 'clock').attributes('dir')).toBeUndefined()
+    expect(mountIn('ar', 'elapsed', 'auto').attributes('dir')).toBe('auto')
+  })
 })

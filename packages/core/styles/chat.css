@@ -949,6 +949,12 @@
 
   .astryx-chat-composer__body[data-elevation='none']:focus-within {
     border-color: var(--astryx-color-accent);
+  }
+
+  /* 编辑器列表与 ChatComposer.vue 的 editorSelector 保持一致；自定义可编辑区同样不算外部控件。
+     键盘聚焦编辑器时外层共享焦点环已显示（data-keyboard-focus），键盘聚焦非 shadow-root 按钮等控件时
+     由控件自己画环，两种情况都去掉内圈阴影。:has() 看不到 shadow root 内的焦点。 */
+  .astryx-chat-composer__body[data-elevation='none']:focus-within:not([data-keyboard-focus]):not(:has(:focus-visible:not(textarea, [contenteditable="true"], [role="textbox"], [role="combobox"][contenteditable], input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="tel"], input[type="password"], [contenteditable]:not([contenteditable="false"])))) {
     box-shadow: inset 0 0 0 2px var(--astryx-color-accent-muted);
   }
 

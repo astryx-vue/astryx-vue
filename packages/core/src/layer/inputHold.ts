@@ -9,8 +9,10 @@
 
 import type { InputHoldEnd, InputHoldScope, OutsideScope } from './inputHoldState'
 import { registerTouchHold } from '../gestures/touchHold'
+import { UIKIT_PAN } from '../motion/uikit/gestures.js'
 import { parentAcrossShadow, shadowRootsOutward } from '../utils/flatTree'
 import { isDocument, isElement, isNode } from '../utils/nodeType'
+import { noteOutsideDismissal } from './dismissStack.js'
 import { trackPresentation } from './inputHoldEntrance'
 import { isInNestedLayer, makeContentInert, restoreContent } from './inputHoldInert'
 import { pressHoldFor } from './inputHoldPress'
@@ -239,3 +241,31 @@ function holdOutside(
     pressHolds.get(doc)?.sync()
   }
 }
+
+/**
+ * 在 `layer` 显示期间暂挡它外面的触摸输入，并返回释放函数。
+ * `owner` 是打开它的控件，`onOutside` 负责关闭它。
+ */
+export type TouchOutsideHold = (
+  layer: Element,
+  owner: Element | null,
+  onOutside: () => void,
+) => () => void
+
+/**
+ * 手指或笔在菜单外面轻点时，在抬起瞬间关掉菜单，下方响应 click 的控件收不到这一下。
+ * 平移仍会滚动页面；直接在 touch 事件上响应的原生控件（如 range）不受影响。
+ */
+export const holdMenuTouchOutside: TouchOutsideHold = (
+  layer,
+  owner,
+  onOutside,
+) => holdInput(layer, {
+  scope: 'outside',
+  owner,
+  hasPanBegun: (start, point) => Math.max(Math.abs(point.clientX - start.x), Math.abs(point.clientY - start.y)) >= UIKIT_PAN.hysteresis.value,
+  onOutside: () => {
+    noteOutsideDismissal()
+    onOutside()
+  },
+})

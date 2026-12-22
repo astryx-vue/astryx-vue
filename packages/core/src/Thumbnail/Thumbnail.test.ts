@@ -43,7 +43,7 @@ describe('thumbnail', () => {
       props: { label: 'photo.jpg', isDisabled: true, showRemoveOn: 'always' },
       attrs: { onRemove: () => {} },
     })
-    expect(wrapper.get('.astryx-thumbnail').attributes('data-disabled')).toBe('true')
+    expect(wrapper.get('.astryx-thumbnail').attributes('data-disabled')).toBe('disabled')
     const remove = wrapper.get('button[aria-label="Remove photo.jpg"]')
     expect(remove.attributes('aria-disabled')).toBe('true')
     expect(remove.attributes('disabled')).toBeUndefined()
@@ -138,5 +138,52 @@ describe('thumbnail', () => {
     expect(spinner.attributes('aria-hidden')).toBe('true')
     expect(politeRegion()).toBe('Loading')
     wrapper.unmount()
+  })
+
+  it('keeps the group role when a caller passes a role and clears data-disabled when enabled', async () => {
+    const wrapper = mount(Thumbnail, {
+      props: { label: 'photo.png', isDisabled: true },
+      attrs: { role: 'img' },
+    })
+    const group = wrapper.get('.astryx-thumbnail')
+    expect(group.attributes('role')).toBe('group')
+    expect(group.attributes('data-disabled')).toBe('disabled')
+    await wrapper.setProps({ isDisabled: false })
+    expect(group.attributes('data-disabled')).toBeUndefined()
+  })
+
+  it('gives the remove button a centered 24px transparent hit target for every pointer', () => {
+    const coarseIdx = css.indexOf('@media (pointer: coarse)')
+    const afterRule = /\.astryx-thumbnail__remove \.astryx-button::after\s*\{([^}]*)\}/.exec(css)
+    expect(afterRule).not.toBeNull()
+    expect(afterRule!.index).toBeGreaterThan(coarseIdx)
+    const body = afterRule![1]!
+    expect(body).toMatch(/width:\s*24px;/)
+    expect(body).toMatch(/height:\s*24px;/)
+    expect(body).toMatch(/inset-block-start:\s*50%;/)
+    expect(body).toMatch(/inset-inline-start:\s*50%;/)
+    expect(body).toMatch(/margin-block-start:\s*-12px;/)
+    expect(body).toMatch(/margin-inline-start:\s*-12px;/)
+  })
+
+  it('configures label tooltip focus and touch triggers per interactivity', async () => {
+    const interactive = mount(Thumbnail, {
+      props: { label: 'file.png' },
+      attrs: { onClick: () => {} },
+    })
+    const interactiveTip = interactive.findComponent({ name: 'AstryxTooltip' })
+    expect(interactiveTip.props('focusTrigger')).toBe('always')
+    expect(interactiveTip.props('touchTrigger')).toBe('none')
+
+    await interactive.setProps({ isLoading: true })
+    expect(interactiveTip.props('touchTrigger')).toBe('auto')
+
+    const staticThumb = mount(Thumbnail, {
+      props: { label: 'file.png', src: '/a.png' },
+      attrs: { onRemove: () => {} },
+    })
+    const staticTip = staticThumb.findComponent({ name: 'AstryxTooltip' })
+    expect(staticTip.props('focusTrigger')).toBe('always')
+    expect(staticTip.props('touchTrigger')).toBe('auto')
   })
 })

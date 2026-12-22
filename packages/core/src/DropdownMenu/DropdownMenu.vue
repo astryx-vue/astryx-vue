@@ -192,6 +192,16 @@ function isTriggerDisabled(): boolean {
   return control?.matches(':disabled, [aria-disabled="true"]') === true
 }
 
+let focusCycle = 0
+let isUnmounted = false
+
+function cancelInitialFocus(): void {
+  focusCycle += 1
+  shouldFocusOnOpen.value = false
+  focusLastOnOpen.value = false
+  openModality = 'keyboard'
+}
+
 function openMenu(modality: 'keyboard' | 'pointer', pointerType?: MenuPressPointerType): boolean {
   if (isTriggerDisabled() || isOpen.value)
     return false
@@ -200,6 +210,13 @@ function openMenu(modality: 'keyboard' | 'pointer', pointerType?: MenuPressPoint
   openModality = modality
   shouldFocusOnOpen.value = true
   emitOpenChange(true)
+  if (open.value !== undefined) {
+    void nextTick(() => {
+      // 受控模式下父级拒绝打开时，清掉待执行的初始聚焦意图。
+      if (!isUnmounted && !isOpen.value && shouldFocusOnOpen.value)
+        cancelInitialFocus()
+    })
+  }
   return true
 }
 
@@ -225,6 +242,7 @@ const press = useMenuPress({
 function closeMenu(): void {
   if (!isOpen.value)
     return
+  cancelInitialFocus()
   focusReturn.prepareFocusReturn()
   press.cancel()
   emitOpenChange(false)
@@ -242,15 +260,21 @@ function getTriggerControl(): HTMLElement | null {
 async function focusMenuOnOpen(): Promise<void> {
   if (!isOpen.value || !shouldFocusOnOpen.value)
     return
+  const cycle = ++focusCycle
   await nextTick()
-  // 异步 BottomSheet 尚未到达时保留请求，surfaceRef 出现后接着完成。
-  if (surfaceRef.value == null)
+  const surface = surfaceRef.value
+  // 关闭、卸载、重开或节点已断开时丢弃过期回调，不抢走焦点；异步 BottomSheet 尚未到达时保留请求。
+  if (isUnmounted || cycle !== focusCycle || !isOpen.value || !shouldFocusOnOpen.value)
+    return
+  if (surface == null)
+    return
+  if (!surface.isConnected)
     return
   shouldFocusOnOpen.value = false
   const isPointerOpen = openModality === 'pointer'
   // 按住的指针在这一帧之前已经点亮了某一行：那一行留着，它就是指针底下的行。
-  const active = surfaceRef.value.ownerDocument.activeElement
-  const isRowLit = isPointerOpen && active !== surfaceRef.value && surfaceRef.value.contains(active)
+  const active = surface.ownerDocument.activeElement
+  const isRowLit = isPointerOpen && active !== surface && surface.contains(active)
   const hasFocusedRow = isRowLit || (!isPointerOpen && (focusLastOnOpen.value ? focusNav.focusLast() : focusNav.focusFirst()))
   focusLastOnOpen.value = false
   if (!isRowLit && (isPointerOpen || !hasFocusedRow))
@@ -284,13 +308,15 @@ watch(isOpen, async (nowOpen) => {
     return
   }
 
+  cancelInitialFocus()
   resetTypeahead()
   const active = typeof document !== 'undefined' ? document.activeElement : null
   const surface = surfaceRef.value
   const focusWasLost = active == null || active === (typeof document !== 'undefined' ? document.body : null)
   if (focusWasLost || (surface != null && surface.contains(active as Node))) {
     await nextTick()
-    getTriggerControl()?.focus({ preventScroll: true })
+    if (!isUnmounted && !isOpen.value)
+      getTriggerControl()?.focus({ preventScroll: true })
   }
 })
 watch(surfaceRef, () => void focusMenuOnOpen())
@@ -417,6 +443,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  isUnmounted = true
+  cancelInitialFocus()
   detachPosition()
 })
 </script>
@@ -435,7 +463,7 @@ onBeforeUnmount(() => {
       v-else
       v-bind="buttonProps"
       :id="triggerId"
-      :aria-controls="controlsId"
+      :aria-controls="isOpen ? controlsId : undefined"
       :aria-expanded="isOpen"
       :aria-haspopup="popupKind"
       :data-astryx-focus-ring="focusRing"

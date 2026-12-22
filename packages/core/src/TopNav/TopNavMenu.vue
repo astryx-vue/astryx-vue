@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { TopNavMenuEmits, TopNavMenuProps } from './types.js'
-import { inject, ref, useId } from 'vue'
+import { inject, provide, ref, useId } from 'vue'
 import Icon from '../Icon/Icon.vue'
+import { holdMenuTouchOutside } from '../layer/inputHold.js'
 import { useCloseMobileDrawer } from '../MobileNav/closeOnActivate.js'
 import { mobileNavKey } from '../MobileNav/context.js'
+import { navDisclosureTouchOutsideHoldKey } from '../NavMenu/context.js'
 import NavDisclosure from '../NavMenu/NavDisclosure.vue'
 import NavMenu from '../NavMenu/NavMenu.vue'
 import NavMenuItem from '../NavMenu/NavMenuItem.vue'
@@ -21,6 +23,7 @@ const emit = defineEmits<TopNavMenuEmits>()
 const inDrawer = inject(mobileNavKey, false)
 const closeMobileDrawer = useCloseMobileDrawer()
 provideTopNavPick()
+provide(navDisclosureTouchOutsideHoldKey, holdMenuTouchOutside)
 const expanded = ref(false)
 const drawerItemsId = `astryx-top-nav-menu-items-${useId()}`
 </script>

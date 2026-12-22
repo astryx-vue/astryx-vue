@@ -191,16 +191,23 @@ watch(openRowKey, (key) => {
     renderedRowKey.value = key
 })
 
+let focusCycle = 0
+let isUnmounted = false
+
 watch(() => props.isOpen, async (isOpen) => {
   if (!isOpen) {
+    focusCycle += 1
     nav.resetTypeahead()
     openRowKey.value = null
     renderedRowKey.value = null
     return
   }
 
+  const cycle = ++focusCycle
   const focus = props.initialFocus
   await nextTick()
+  if (isUnmounted || cycle !== focusCycle || !props.isOpen || panel.value == null || !panel.value.isConnected)
+    return
   applyInitialFocus(focus)
 }, { immediate: true })
 
@@ -277,6 +284,8 @@ watch(() => [props.isOpen, props.anchor] as const, async ([isOpen]) => {
 }, { immediate: true })
 
 onBeforeUnmount(() => {
+  isUnmounted = true
+  focusCycle += 1
   clearCloseTimer()
   detach()
 })

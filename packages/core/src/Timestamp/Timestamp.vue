@@ -8,7 +8,7 @@ import { useCalendarSystem } from '../locale/calendar.js'
 import { useAstryxLocale, useComponentMessages } from '../locale/context.js'
 import { timestampMessages } from '../locale/messages/timestamp.js'
 import Text from '../Text/Text.vue'
-import { formatInstant } from './formatInstant.js'
+import { formatInstant, textDirection } from './formatInstant.js'
 import { formatRelativeTime } from './formatRelativeTime.js'
 import TimestampHoverCard from './TimestampHoverCard.vue'
 import TimestampLink from './TimestampLink.vue'
@@ -122,7 +122,7 @@ function getLines(): TimestampTooltipLine[] {
   if (!valid.value)
     return []
   if (entries.value == null)
-    return [{ value: formatInstant(date.value, 'full', locale.value, { calendar: calendar.value }), isCopyable: true, zoneName: longZoneName(date.value, locale.value) }]
+    return [{ value: formatInstant(date.value, 'full', locale.value, { calendar: calendar.value }), dir: textDirection('full', locale.value), isCopyable: true, zoneName: longZoneName(date.value, locale.value) }]
   return formatTooltipLines(date.value, entries.value, locale.value, zone.value, calendar.value)
 }
 
@@ -176,6 +176,7 @@ function timeProps(): Record<string, unknown> {
     ...rest,
     'class': 'astryx-timestamp__time',
     'datetime': iso.value,
+    'dir': rest.dir ?? textDirection(effectiveFormat.value, locale.value),
     'aria-label': rest['aria-label'] ?? ariaLabel.value,
     'tabindex': callerTabindex ?? (showTooltip.value && linkHref.value == null ? 0 : undefined),
   }

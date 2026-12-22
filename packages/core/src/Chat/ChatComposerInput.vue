@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { ChatComposerInputEmits, ChatComposerInputHandle, ChatComposerInputProps, ChatComposerToken } from './types.js'
-import { computed, onBeforeUnmount, onMounted, ref, useAttrs, useTemplateRef, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, useAttrs, useTemplateRef, watch } from 'vue'
+import { layerMountKey, provideLayerMountTarget } from '../layer/mount.js'
 import { useComponentMessages } from '../locale/context.js'
 import { chatMessages } from '../locale/messages/chat.js'
 import { withholdCallerHandlers } from '../utils/disabledInteraction.js'
 import { isImeKeyEvent } from '../utils/ime.js'
+import { observeContent } from '../utils/sharedMutationObserver.js'
 import { focusInKeyboardSurface } from './chatKeyboardFocus.js'
 import ChatPastedTextToken from './ChatPastedTextToken.vue'
 import ChatTokenContent from './ChatTokenContent.vue'
@@ -34,6 +36,10 @@ const LINE_HEIGHT = 22
 const messages = useComponentMessages({ chat: chatMessages })
 const attrs = useAttrs()
 const composer = useChatComposerContext()
+const outerLayerMount = inject(layerMountKey, ref(null))
+// 令牌徽章里的浮层（如粘贴预览 HoverCard）挂在编辑区外：对话框内沿用对话框挂载点，其余挂到 body，
+// 避免浮层 DOM 落进 contenteditable 并被序列化进草稿。
+provideLayerMountTarget(computed(() => outerLayerMount.value ?? (typeof document !== 'undefined' ? document.body : null)))
 const editableRef = useTemplateRef<HTMLDivElement>('editable')
 const self = ref<ChatComposerInputHandle | null>(null)
 const isEmpty = ref(true)
@@ -43,6 +49,7 @@ const isEmpty = ref(true)
  */
 const echoes: string[] = []
 const emitVersion = ref(0)
+let lastDraft = '0:'
 
 const submitListened = hasEmitListener('submit')
 const isDisabledPassed = propPassedChecker('isDisabled')
@@ -64,6 +71,10 @@ const historyEnabled = computed(() => props.hasHistory)
 
 function readValue(): string {
   return serializeComposer(editableRef.value ?? document.createElement('div'))
+}
+
+function draftKey(editable: HTMLElement): string {
+  return `${composerHasChip(editable) ? '1' : '0'}:${serializeComposer(editable)}`
 }
 
 const tokens = useChatComposerTokens({
@@ -93,7 +104,10 @@ function publish(next: string): void {
   if (disabled.value)
     return
   const editable = editableRef.value
-  const chips = editable ? composerHasChip(editable) : false
+  const key = editable ? draftKey(editable) : undefined
+  if (key !== undefined)
+    lastDraft = key
+  const chips = key !== undefined ? key.startsWith('1') : false
   const trimmedEmpty = next.trim().length === 0 && !chips
   const value = trimmedEmpty ? '' : next
   queueEcho(value)
@@ -221,7 +235,9 @@ function submitValue(text: string): void {
 function onInput(): void {
   if (disabled.value)
     return
-  publish(readValue())
+  const editable = editableRef.value
+  if (editable && draftKey(editable) !== lastDraft)
+    publish(readValue())
   menu.handleInput()
 }
 
@@ -340,14 +356,32 @@ watch(sourceValue, (next) => {
     if (focused)
       placeCaretAtEnd(editable)
     isEmpty.value = next.length === 0
+    lastDraft = draftKey(editable)
     menu.handleInput()
+  }
+  else {
+    lastDraft = draftKey(editable)
   }
 })
 
-// 禁用时收起菜单；reset 同时取消还在途中的搜索，迟到的结果不会在禁用或重新启用后再把建议打开。
+let stopContentObserver: (() => void) | null = null
+function syncContentObserver(): void {
+  stopContentObserver?.()
+  stopContentObserver = null
+  const editable = editableRef.value
+  if (!editable || disabled.value)
+    return
+  stopContentObserver = observeContent(editable, () => {
+    if (draftKey(editable) !== lastDraft)
+      publish(readValue())
+  })
+}
+
+// 禁用时收起菜单并释放外部变更订阅；reset 同时取消还在途中的搜索，迟到的结果不会在禁用或重新启用后再把建议打开。
 watch(disabled, (isDisabled) => {
   if (isDisabled && menu.state.isActive)
     menu.reset()
+  syncContentObserver()
 })
 
 onMounted(() => {
@@ -359,9 +393,14 @@ onMounted(() => {
     restoreValue(next)
     isEmpty.value = next.length === 0
   }
+  if (editable)
+    lastDraft = draftKey(editable)
+  syncContentObserver()
 })
 
 onBeforeUnmount(() => {
+  stopContentObserver?.()
+  stopContentObserver = null
   if (composer?.inputControl.value?.focus === focusAtEnd)
     composer.inputControl.value = null
 })

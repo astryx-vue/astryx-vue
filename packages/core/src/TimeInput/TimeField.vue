@@ -166,7 +166,7 @@ useBusyAnnouncement(
 )
 
 const shownPlaceholder = computed(() => {
-  if (focused.value && !draft.value)
+  if (focused.value && !props.isDisabled && !draft.value)
     return formatHint.value
   return props.placeholder ?? messages.value.timeInput.placeholder
 })

@@ -10,7 +10,7 @@
     isolation: isolate;
   }
 
-  .astryx-thumbnail[data-disabled='true'] {
+  .astryx-thumbnail[data-disabled='disabled'] {
     opacity: 0.5;
     pointer-events: none;
   }
@@ -170,12 +170,6 @@
     .astryx-thumbnail__remove[data-reveal='hover'] {
       opacity: 1;
     }
-
-    .astryx-thumbnail__remove .astryx-button::after {
-      content: '';
-      position: absolute;
-      inset: -2px;
-    }
   }
 
   .astryx-thumbnail__remove .astryx-button {
@@ -186,5 +180,17 @@
     border-radius: calc(var(--astryx-radius-element, 0.625rem) - var(--astryx-spacing-1, 4px));
     background-color: var(--astryx-color-overlay, light-dark(#00000080, #000000cc));
     color: var(--astryx-color-on-dark, #fff);
+  }
+
+  /* 无论哪种指针，移除按钮都提供居中的 24×24px 透明点击热区（不受按钮边框影响）。 */
+  .astryx-thumbnail__remove .astryx-button::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    width: 24px;
+    height: 24px;
+    margin-block-start: -12px;
+    margin-inline-start: -12px;
   }
 }

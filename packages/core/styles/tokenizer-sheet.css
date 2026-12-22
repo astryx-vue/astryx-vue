@@ -13,6 +13,12 @@
     cursor: default;
   }
 
+  /* 禁用的弹层触发器仍留在 Tab 顺序里：键盘聚焦时仍画焦点环。 */
+  .astryx-tokenizer-control.astryx-tokenizer-sheet-field.is-disabled:has(.astryx-tokenizer-sheet-trigger[aria-disabled='true']:focus-visible) {
+    border-color: var(--astryx-input-status-color, var(--astryx-input-focus, #262626));
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--astryx-input-status-color, var(--astryx-input-focus, #262626)) 15%, transparent);
+  }
+
   /* 框负责聚焦描边，触发器自己不画。有标签时它铺满整个框，点标签或空白处都打开弹层。 */
   .astryx-tokenizer-sheet-trigger {
     appearance: none;
@@ -198,6 +204,10 @@
     .astryx-tokenizer-sheet__row[aria-disabled='true'] .astryx-text {
       border-color: GrayText;
       color: GrayText;
+    }
+
+    .astryx-tokenizer-control.astryx-tokenizer-sheet-field.is-disabled:has(.astryx-tokenizer-sheet-trigger[aria-disabled='true']:focus-visible) {
+      border-color: Highlight;
     }
   }
 }

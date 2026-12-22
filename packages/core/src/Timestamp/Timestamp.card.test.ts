@@ -218,4 +218,30 @@ describe('timestamp hover card formats its rows only when it shows', () => {
       counter.restore()
     }
   })
+
+  it('gives each hover card value the direction of its format', async () => {
+    const wrapper = mount(defineComponent({
+      setup() {
+        provideAstryxLocale('ar')
+        return () => h(Timestamp, {
+          value: VALUE,
+          format: 'relative',
+          tooltipEntries: [
+            { timezoneID: 'UTC', format: 'date_time' },
+            { timezoneID: 'UTC', format: 'system_date_time' },
+            { timezoneID: 'UTC', format: 'unix_seconds' },
+          ],
+        })
+      },
+    }), { attachTo: document.body })
+    await nextTick()
+    const time = wrapper.get('time').element as HTMLTimeElement
+    time.focus()
+    time.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    await nextTick()
+    await nextTick()
+    const card = document.querySelector('.astryx-hover-card') as HTMLElement
+    const dirs = [...card.querySelectorAll('dd .astryx-timestamp__text')].map(el => el.getAttribute('dir'))
+    expect(dirs).toEqual(['rtl', 'ltr', 'ltr'])
+  })
 })

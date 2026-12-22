@@ -371,8 +371,8 @@ export function reportLayoutEdge(
         () => resizeReveals.get(element) === reveal,
         // Anywhere in its box: the content beside it may carry a running
         // motion past where this one starts or ends, and the edge follows.
-        towards =>
-          Math.min(box, Math.max(0, isConceal ? to - towards : -towards)),
+        box,
+        towards => (isConceal ? to - towards : -towards),
         hidden => ({ clipPath: pxClip(edge, hidden, rtl) }),
         (hiddenAt) => {
           reveal.shownAt = t => box - hiddenAt(t)

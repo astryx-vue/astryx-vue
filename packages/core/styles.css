@@ -23,6 +23,7 @@
 @import './styles/citation.css';
 @import './styles/clickable-card.css';
 @import './styles/code.css';
+@import './styles/code-diff.css';
 @import './styles/collapsible.css';
 @import './styles/command-palette.css';
 @import './styles/comment-pin.css';

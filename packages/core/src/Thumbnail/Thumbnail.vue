@@ -95,12 +95,14 @@ function onRemove(event: MouseEvent) {
     :content="label ?? ''"
     :is-enabled="label != null"
     :has-hover-indication="false"
+    focus-trigger="always"
+    :touch-trigger="hasOpen && canOpen ? 'none' : 'auto'"
   >
     <div
       class="astryx-thumbnail"
       :class="$attrs.class"
       :style="$attrs.style"
-      :data-disabled="isDisabled || undefined"
+      :data-disabled="isDisabled ? 'disabled' : undefined"
       role="group"
       :aria-label="accessibleName"
     >

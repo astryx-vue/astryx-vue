@@ -330,6 +330,12 @@ function onClear(event: MouseEvent): void {
 }
 
 function onMenuSelect(id: string): void {
+  if (!menu.hasCurrentRows()) {
+    // 按下期间列表可能刚变成上一查询的残留结果，若焦点落进了弹层则收回输入框。
+    if (listboxRef.value?.contains(document.activeElement))
+      inputRef.value?.focus({ preventScroll: true })
+    return
+  }
   const entry = menu.entries.value.find(item => item.id === id)
   if (entry && !entry.disabled)
     commit(entry.item)

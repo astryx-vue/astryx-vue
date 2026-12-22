@@ -119,4 +119,27 @@ describe('typeahead Enter before the typed text is searched', () => {
     expect(wrapper.emitted('update:modelValue')?.[0]?.[0]).toEqual([{ id: 'kw', label: 'kw' }])
     wrapper.unmount()
   })
+
+  it('ignores a click on stale rows while the next query or focus list waits for its debounce', async () => {
+    vi.useFakeTimers()
+    const wrapper = mountTypeahead()
+    const input = wrapper.get('input[role="combobox"]')
+    await input.trigger('focus')
+    await input.setValue('ap')
+    await settle()
+    const staleOption = document.querySelector<HTMLElement>('[data-option-id="apple"]')!
+    expect(staleOption).not.toBeNull()
+
+    await input.setValue('ban')
+    staleOption.click()
+    await flush()
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+
+    await settle()
+    const currentOption = document.querySelector<HTMLElement>('[data-option-id="banana"]')!
+    currentOption.click()
+    await flush()
+    expect(wrapper.emitted('update:modelValue')?.[0]?.[0]).toEqual(fruits[2])
+    wrapper.unmount()
+  })
 })

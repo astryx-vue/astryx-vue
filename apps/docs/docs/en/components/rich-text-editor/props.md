@@ -17,7 +17,7 @@ footer: false
 | `defaultValue` | `string` | - | Initial content JSON string, read only once on mount. |
 | `placeholder` | `string` | - | Placeholder text shown when content is empty. |
 | `isReadOnly` | `boolean` | `false` | Whether the editor is read-only. Non-editable, text stays clear, and still focusable via Tab. |
-| `isDisabled` | `boolean` | `false` | Whether the editor is disabled. Non-editable, colors fade, and removed from Tab order. Takes precedence when both `isReadOnly` and `isDisabled` are true. |
+| `isDisabled` | `boolean` | `false` | Whether the editor is disabled. Non-editable, dimmed, and announced as disabled. Stays in the tab order and shows the field focus ring on keyboard focus; its links remain inert and out of the tab order. Takes precedence when both `isReadOnly` and `isDisabled` are true. |
 | `status` | `RichTextEditorStatus` | - | Validation status `{ type, message? }`. Sets border color and displays a message below. |
 | `statusVariant` | `'attached' \| 'detached' \| 'tooltip'` | `'attached'` | Display placement of the status message. |
 | `width` | `number \| string` | - | Field width. Numbers are in pixels; strings are CSS lengths. |
