@@ -373,6 +373,71 @@ describe('the one-state edge reveal (spec:AST-105 FR9)', () => {
       'inset(0px 0px 80px 0px)',
     )
   })
+
+  it('adds a keyframe where a clamped edge crosses its bound between frame samples', async () => {
+    document.body.innerHTML = `
+      <div id="area" dir="ltr" style="direction: ltr">
+        <div id="content" dir="ltr" style="direction: ltr">Shipping details</div>
+        <div id="row0">Row 0</div>
+      </div>`
+    const area = document.getElementById('area') as HTMLElement
+    const content = document.getElementById('content') as HTMLElement
+    const row0 = document.getElementById('row0') as HTMLElement
+    let isOpen = false
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      function (this: HTMLElement) {
+        if (this === area) {
+          return DOMRect.fromRect({ x: 0, y: 0, width: 400, height: 600 })
+        }
+        if (this === content) {
+          return DOMRect.fromRect({ x: 0, y: 0, width: 400, height: 80 })
+        }
+        if (this === row0) {
+          // Neighbour shifts by 120 px (> content height 80 px), so the
+          // unclamped hidden length starts past 80 px and crosses 80 px
+          // strictly inside a frame interval.
+          return DOMRect.fromRect({
+            x: 0,
+            y: isOpen ? 120 : 0,
+            width: 400,
+            height: 40,
+          })
+        }
+        return DOMRect.fromRect({ x: 0, y: 0, width: 0, height: 0 })
+      },
+    )
+    const handle = createAnimatedLayout(() => area)
+    const report = reportLayoutChange(handle, () => content)
+    report.measureBefore()
+    isOpen = true
+    report.animate()
+    playLayoutChange(handle, content)
+    await flushMicrotasks()
+
+    const glide = lastOn(row0) as Played
+    const reveal = lastOn(content) as Played
+    expect(reveal.ridden).not.toBeNull()
+    const frames = reveal.ridden as Keyframe[]
+    expect(frames.length).toBeGreaterThan(glide.keyframes.length)
+
+    const gridOffsets = new Set(glide.keyframes.map(f => Number(f.offset)))
+    const extraFrames = frames.filter(f => !gridOffsets.has(Number(f.offset)))
+    expect(extraFrames.length).toBeGreaterThanOrEqual(1)
+    const extraHidden = Number(
+      /inset\(0px 0px ([\d.e+-]+)px 0px\)/.exec(
+        String(extraFrames[0].clipPath),
+      )?.[1],
+    )
+    expect(extraHidden).toBeCloseTo(80, 6)
+    expect(Number(extraFrames[0].opacity)).toBeCloseTo(0, 6)
+
+    // The inserted frame sits strictly between the grid frames that straddle
+    // the crossing, keeping the content fully hidden until the crossing.
+    const idx = frames.indexOf(extraFrames[0])
+    expect(idx).toBeGreaterThan(0)
+    expect(frames[idx - 1].clipPath).toBe('inset(0px 0px 80px 0px)')
+    expect(frames[idx + 1].clipPath).not.toBe('inset(0px 0px 80px 0px)')
+  })
 })
 
 /**
