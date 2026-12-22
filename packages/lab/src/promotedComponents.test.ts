@@ -15,9 +15,13 @@ type LabSelectableCardGroupProps = LabEntry.SelectableCardGroupProps
 type LabTransferListOption = LabEntry.TransferListOption
 // @ts-expect-error Lab 不导出 ListInputProps，它归 Core。
 type LabListInputProps = LabEntry.ListInputProps<unknown>
+// @ts-expect-error Lab 不导出 DiffViewer，它已迁入 Core 并更名为 CodeDiff。
+type LabDiffViewerProps = LabEntry.DiffViewerProps
+// @ts-expect-error Lab 不导出 parseUnifiedDiff，它归 Core 的 CodeDiff 模块。
+type LabDiffViewerFile = LabEntry.DiffViewerFile
 
 describe('lab entry', () => {
-  it.each(['InfoTip', 'CommentPin', 'SelectableCardGroup', 'SelectableCardGroupItem', 'TransferList', 'TransferListSelector', 'ListInput'])(
+  it.each(['InfoTip', 'CommentPin', 'SelectableCardGroup', 'SelectableCardGroupItem', 'TransferList', 'TransferListSelector', 'ListInput', 'DiffViewer', 'parseUnifiedDiff', 'createDiffFile'])(
     'exports no %s, which Core owns',
     (name) => {
       expect(Object.keys(lab)).not.toContain(name)
@@ -31,5 +35,7 @@ describe('lab entry', () => {
     expectTypeOf<LabSelectableCardGroupProps>().toBeAny()
     expectTypeOf<LabTransferListOption>().toBeAny()
     expectTypeOf<LabListInputProps>().toBeAny()
+    expectTypeOf<LabDiffViewerProps>().toBeAny()
+    expectTypeOf<LabDiffViewerFile>().toBeAny()
   })
 })

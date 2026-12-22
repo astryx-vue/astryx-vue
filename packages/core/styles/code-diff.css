@@ -1,0 +1,564 @@
+@layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
+
+@layer astryx.components {
+  /*
+   * 文件级代码差异：顶栏含路径、状态标签、增删行数和折叠开关，主体支持统一表格与分栏 subgrid。
+   * 颜色全部读取 CodeBlock 的语法槽位，同一套 SyntaxTheme 可同时样式化 CodeBlock 和 CodeDiff。
+   */
+  .astryx-code-diff {
+    --_diff-added: var(--astryx-code-syntax-added, color-mix(in srgb, var(--astryx-color-success-muted, #bbf7d0) 25%, transparent));
+    --_diff-removed: var(--astryx-code-syntax-removed, color-mix(in srgb, var(--astryx-color-error-muted, #fecaca) 25%, transparent));
+    --_diff-bar-width: calc(3 * var(--astryx-border-width, 1px));
+
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    /* 固定列的 z-index 仅在组件内部比较，避免遮挡宿主页面的吸顶栏。 */
+    isolation: isolate;
+    border: var(--astryx-border-width, 1px) solid var(--astryx-color-border, light-dark(#00000014, #ffffff1a));
+    border-radius: var(--astryx-radius-element, 0.625rem);
+    background-color: var(--astryx-code-block-background, var(--astryx-color-background-surface, light-dark(#ffffff, #262626)));
+  }
+
+  .astryx-code-diff-header {
+    display: flex;
+    align-items: center;
+    gap: var(--astryx-spacing-2, 8px);
+    min-width: 0;
+    padding-block: var(--astryx-spacing-2, 8px);
+    padding-inline: var(--astryx-spacing-3, 12px);
+    background-color: var(--astryx-color-background-surface, light-dark(#ffffff, #262626));
+    color: var(--astryx-color-text-primary, light-dark(#171717, #fafafa));
+    font-size: var(--astryx-text-supporting-size, 0.75rem);
+    line-height: var(--astryx-text-supporting-leading, 1.6667);
+  }
+
+  .astryx-code-diff-header--divided {
+    border-block-end: var(--astryx-border-width, 1px) solid var(--astryx-color-border, light-dark(#00000014, #ffffff1a));
+  }
+
+  .astryx-code-diff__toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--astryx-spacing-1, 4px);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--astryx-radius-element, 0.625rem);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .astryx-code-diff__toggle:is(:disabled, [aria-disabled='true']),
+  .astryx-code-diff__gutter-button:is(:disabled, [aria-disabled='true']) {
+    cursor: default;
+  }
+
+  .astryx-code-diff__toggle:focus-visible,
+  .astryx-code-diff__gutter-button:focus-visible {
+    outline: 2px solid var(--astryx-color-text-primary, light-dark(#171717, #fafafa));
+    outline-offset: 2px;
+  }
+
+  .astryx-code-diff__chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--astryx-color-icon-secondary, light-dark(#525252, #9e9e9e));
+  }
+
+  /* 折叠时箭头指向行尾：外框在 RTL 下镜像，旋转留在图标自身上。 */
+  [dir='rtl'] .astryx-code-diff__chevron {
+    transform: scaleX(-1);
+  }
+
+  .astryx-code-diff__chevron-icon {
+    transition: transform var(--astryx-duration-fast-max, 165ms) var(--astryx-ease-standard, cubic-bezier(0.24, 1, 0.4, 1));
+  }
+
+  .astryx-code-diff__chevron-icon--expanded {
+    transform: rotate(90deg);
+  }
+
+  .astryx-code-diff-path {
+    min-width: 0;
+    overflow: hidden;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: var(--astryx-font-family-code, monospace);
+    font-weight: var(--astryx-font-weight-medium, 500);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .astryx-code-diff__stats {
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: var(--astryx-spacing-1, 4px);
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: var(--astryx-font-family-code, monospace);
+  }
+
+  .astryx-code-diff__stat-added {
+    color: var(--astryx-color-text-green, light-dark(#0b5615, #a4d6a3));
+  }
+
+  .astryx-code-diff__stat-removed {
+    color: var(--astryx-color-text-red, light-dark(#8a0011, #ffc4be));
+  }
+
+  .astryx-code-diff__end-content {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--astryx-spacing-2, 8px);
+    margin-inline-start: auto;
+  }
+
+  .astryx-code-diff__message {
+    padding-block: var(--astryx-spacing-3, 12px);
+    padding-inline: var(--astryx-spacing-4, 16px);
+    color: var(--astryx-code-syntax-punctuation, #6a6a6a);
+    font-size: var(--astryx-text-supporting-size, 0.75rem);
+    line-height: var(--astryx-text-supporting-leading, 1.6667);
+  }
+
+  /* 代码区在 RTL 页面里也保持从左到右，与代码编辑器一致。 */
+  .astryx-code-diff__viewport {
+    direction: ltr;
+    min-width: 0;
+  }
+
+  .astryx-code-diff__content {
+    min-width: 0;
+  }
+
+  .astryx-code-diff__table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    color: var(--astryx-code-syntax-variable, #111111);
+    font-family: var(--astryx-font-family-code, monospace);
+    font-size: var(--astryx-text-code-size, 0.875rem);
+    line-height: var(--astryx-text-code-leading, 1.4286);
+    tab-size: 2;
+  }
+
+  .astryx-code-diff__table--wrapped {
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .astryx-code-diff__column-header {
+    padding: 0;
+    border: 0;
+  }
+
+  .astryx-code-diff__gutter-col {
+    width: calc(var(--astryx-code-diff-gutter-width, 2ch) + 2 * var(--astryx-spacing-2, 8px));
+  }
+
+  .astryx-code-diff__marker-col {
+    width: calc(1ch + var(--astryx-spacing-1, 4px) + var(--astryx-spacing-2, 8px));
+  }
+
+  .astryx-code-diff__table[data-change-indicator='bars'] .astryx-code-diff__marker-col {
+    width: var(--astryx-spacing-3, 12px);
+  }
+
+  .astryx-code-diff__table[data-change-indicator='none'] .astryx-code-diff__marker-col {
+    width: calc(var(--astryx-spacing-1, 4px) + var(--astryx-spacing-2, 8px));
+  }
+
+  .astryx-code-diff__gutter {
+    padding-block: 0;
+    padding-inline: var(--astryx-spacing-2, 8px);
+    color: var(--astryx-code-syntax-punctuation, #6a6a6a);
+    text-align: end;
+    vertical-align: top;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .astryx-code-diff__gutter-button {
+    display: inline;
+    position: relative;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--astryx-radius-element, 0.625rem);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-decoration-line: none;
+  }
+
+  /* 仅在支持真实悬停的设备上给行号按钮画 hover 下划线，避免触屏粘滞。 */
+  @media (hover: hover) {
+    .astryx-code-diff__gutter-button:hover:where(:not(:disabled, [aria-disabled='true'])) {
+      text-decoration-line: underline;
+    }
+  }
+
+  /* 隐形热区保证窄行号至少有 24px 宽的点击范围，同时保持行高不串行。 */
+  .astryx-code-diff__gutter-button::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: min(0px, calc((100% - 24px) / 2));
+  }
+
+  .astryx-code-diff__marker {
+    position: relative;
+    padding-block: 0;
+    padding-inline-start: var(--astryx-spacing-1, 4px);
+    padding-inline-end: var(--astryx-spacing-2, 8px);
+    color: var(--astryx-code-syntax-punctuation, #6a6a6a);
+    vertical-align: top;
+    white-space: pre;
+    user-select: none;
+  }
+
+  .astryx-code-diff__bar {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    width: var(--_diff-bar-width);
+  }
+
+  .astryx-code-diff__bar--added {
+    background-color: var(--astryx-code-syntax-added-marker, var(--astryx-color-text-green, #0b5615));
+  }
+
+  .astryx-code-diff__bar--removed {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      var(--astryx-code-syntax-removed-marker, var(--astryx-color-text-red, #8a0011)) 0 calc(2 * var(--astryx-border-width, 1px)),
+      transparent calc(2 * var(--astryx-border-width, 1px)) calc(4 * var(--astryx-border-width, 1px))
+    );
+  }
+
+  .astryx-code-diff__bar--forced {
+    display: none;
+  }
+
+  .astryx-code-diff__code {
+    padding-block: 0;
+    padding-inline-start: 0;
+    padding-inline-end: var(--astryx-spacing-4, 16px);
+    text-align: start;
+    vertical-align: top;
+    white-space: pre;
+  }
+
+  .astryx-code-diff__code--wrapped {
+    white-space: pre-wrap;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    --_astryx-text-overflow-wrap: anywhere;
+  }
+
+  /* 不换行时行号与变更标记吸顶在视口左侧，铺一层不透明背景避免滚过的代码透出。 */
+  .astryx-code-diff__table:not(.astryx-code-diff__table--wrapped):not(.astryx-code-diff__pane-table--wrapped) .astryx-code-diff__gutter,
+  .astryx-code-diff__table:not(.astryx-code-diff__table--wrapped):not(.astryx-code-diff__pane-table--wrapped) .astryx-code-diff__marker {
+    position: sticky;
+    z-index: 1;
+    background-color: var(--astryx-code-block-background, var(--astryx-color-background-surface, light-dark(#ffffff, #262626)));
+  }
+
+  .astryx-code-diff__table[data-view-mode='unified'] .astryx-code-diff__gutter--old {
+    inset-inline-start: 0;
+  }
+
+  .astryx-code-diff__table[data-view-mode='unified'] .astryx-code-diff__gutter--new {
+    inset-inline-start: var(--_diff-gutter-cell, 2ch);
+  }
+
+  .astryx-code-diff__table[data-view-mode='unified'][data-has-line-numbers] .astryx-code-diff__marker {
+    inset-inline-start: calc(2 * var(--_diff-gutter-cell, 2ch));
+  }
+
+  .astryx-code-diff__table[data-view-mode='unified']:not([data-has-line-numbers]) .astryx-code-diff__marker {
+    inset-inline-start: 0;
+  }
+
+  .astryx-code-diff__table[data-view-mode='split'] .astryx-code-diff__gutter--old {
+    inset-inline-start: 0;
+  }
+
+  .astryx-code-diff__table[data-view-mode='split'][data-has-line-numbers] .astryx-code-diff__marker {
+    inset-inline-start: var(--_diff-gutter-cell, 2ch);
+  }
+
+  .astryx-code-diff__table[data-view-mode='split']:not([data-has-line-numbers]) .astryx-code-diff__marker {
+    inset-inline-start: 0;
+  }
+
+  .astryx-code-diff__gutter.is-added,
+  .astryx-code-diff__marker.is-added,
+  .astryx-code-diff__code.is-added {
+    background-image: linear-gradient(var(--_diff-added), var(--_diff-added));
+  }
+
+  .astryx-code-diff__gutter.is-removed,
+  .astryx-code-diff__marker.is-removed,
+  .astryx-code-diff__code.is-removed {
+    background-image: linear-gradient(var(--_diff-removed), var(--_diff-removed));
+  }
+
+  .astryx-code-diff__table[data-change-background='false'] .is-added,
+  .astryx-code-diff__table[data-change-background='false'] .is-removed {
+    background-image: none;
+  }
+
+  .astryx-code-diff__gutter.is-added,
+  .astryx-code-diff__marker.is-added {
+    color: var(--astryx-code-syntax-added-marker, var(--astryx-color-text-green, #0b5615));
+  }
+
+  .astryx-code-diff__gutter.is-removed,
+  .astryx-code-diff__marker.is-removed {
+    color: var(--astryx-code-syntax-removed-marker, var(--astryx-color-text-red, #8a0011));
+  }
+
+  .astryx-code-diff__gutter.is-filler,
+  .astryx-code-diff__marker.is-filler,
+  .astryx-code-diff__code.is-filler {
+    background-color: var(--astryx-code-syntax-diff-header, var(--astryx-color-background-muted, #f5f5f5));
+  }
+
+  .astryx-code-diff__hunk {
+    padding-block: var(--astryx-spacing-1, 4px);
+    padding-inline: var(--astryx-spacing-3, 12px);
+    border-block: var(--astryx-border-width, 1px) solid var(--astryx-color-border, light-dark(#00000014, #ffffff1a));
+    background-color: var(--astryx-code-syntax-diff-header, var(--astryx-color-background-muted, #f5f5f5));
+    color: var(--astryx-code-syntax-punctuation, #6a6a6a);
+    text-align: start;
+    white-space: pre;
+  }
+
+  .astryx-code-diff__hunk-text--sticky {
+    position: sticky;
+    inset-inline-start: var(--astryx-spacing-3, 12px);
+  }
+
+  .astryx-code-diff__fold {
+    padding-block: var(--astryx-spacing-2, 8px);
+    padding-inline: var(--astryx-spacing-3, 12px);
+    border-block: var(--astryx-border-width, 1px) solid var(--astryx-color-border, light-dark(#00000014, #ffffff1a));
+    background-color: var(--astryx-code-syntax-diff-header, var(--astryx-color-background-muted, #f5f5f5));
+    color: var(--astryx-code-syntax-punctuation, #6a6a6a);
+    font-family: var(--astryx-font-family-body, Figtree, sans-serif);
+    font-size: var(--astryx-text-supporting-size, 0.75rem);
+    line-height: var(--astryx-text-supporting-leading, 1.6667);
+    text-align: start;
+  }
+
+  .astryx-code-diff__fold-content {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--astryx-spacing-3, 12px);
+  }
+
+  .astryx-code-diff__fold-content--sticky {
+    position: sticky;
+    inset-inline-start: var(--astryx-spacing-3, 12px);
+  }
+
+  /* 分栏视图：左右两个 pane 通过 subgrid 共享行轨道，各自独立横向滚动。 */
+  .astryx-code-diff__split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .astryx-code-diff__pane {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .astryx-code-diff__pane--old {
+    grid-column: 1;
+    border-inline-end: var(--astryx-border-width, 1px) solid var(--astryx-color-border, light-dark(#00000014, #ffffff1a));
+  }
+
+  .astryx-code-diff__pane--new {
+    grid-column: 2;
+  }
+
+  .astryx-code-diff__pane-table {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+  }
+
+  .astryx-code-diff__pane-table--scroll {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .astryx-code-diff__pane-table--wrapped {
+    width: 100%;
+  }
+
+  .astryx-code-diff__pane-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .astryx-code-diff__pane-span {
+    grid-column: 1 / -1;
+  }
+
+  .astryx-code-diff__invisible {
+    visibility: hidden;
+  }
+
+  .astryx-code-diff__sizer {
+    grid-column: -2 / -1;
+    height: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .astryx-code-diff__ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  /* 行内高亮叠加两层同色底，在有无行底色时都清晰可辨。 */
+  .astryx-code-diff__change {
+    border-radius: var(--astryx-radius-inner, 0.375rem);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .astryx-code-diff__change[data-kind='added'] {
+    background-color: var(--_diff-added);
+    background-image: linear-gradient(var(--_diff-added), var(--_diff-added));
+  }
+
+  .astryx-code-diff__change[data-kind='removed'] {
+    background-color: var(--_diff-removed);
+    background-image: linear-gradient(var(--_diff-removed), var(--_diff-removed));
+  }
+
+  .astryx-code-diff__annotation {
+    padding-block: var(--astryx-spacing-2, 8px);
+    padding-inline: var(--astryx-spacing-3, 12px);
+    border-block: var(--astryx-border-width, 1px) solid var(--astryx-color-border, light-dark(#00000014, #ffffff1a));
+    background-color: var(--astryx-color-background-surface, light-dark(#ffffff, #262626));
+    color: var(--astryx-color-text-primary, light-dark(#171717, #fafafa));
+    font-family: var(--astryx-font-family-body, inherit);
+    font-size: var(--astryx-text-body-size, 0.875rem);
+    line-height: var(--astryx-text-body-leading, 1.5);
+    vertical-align: top;
+    white-space: normal;
+  }
+
+  .astryx-code-diff__annotation-content {
+    contain: inline-size;
+    overflow-wrap: anywhere;
+    --_astryx-text-overflow-wrap: anywhere;
+  }
+
+  :dir(rtl) .astryx-code-diff__annotation-content {
+    direction: rtl;
+  }
+
+  /* 语法 token 类名与 CodeBlock 共用，独立引入 code-diff.css 时也能正常着色。 */
+  .astryx-code-diff .astryx-token-keyword {
+    color: var(--astryx-code-syntax-keyword, #6b187c);
+  }
+
+  .astryx-code-diff .astryx-token-string {
+    color: var(--astryx-code-syntax-string, #0b5615);
+  }
+
+  .astryx-code-diff .astryx-token-comment {
+    color: var(--astryx-code-syntax-comment, #6a6a6a);
+  }
+
+  .astryx-code-diff .astryx-token-number {
+    color: var(--astryx-code-syntax-number, #733100);
+  }
+
+  .astryx-code-diff .astryx-token-function {
+    color: var(--astryx-code-syntax-function, #00458c);
+  }
+
+  .astryx-code-diff .astryx-token-type {
+    color: var(--astryx-code-syntax-type, #6b187c);
+  }
+
+  .astryx-code-diff .astryx-token-tag {
+    color: var(--astryx-code-syntax-tag, #8a0011);
+  }
+
+  .astryx-code-diff .astryx-token-attribute {
+    color: var(--astryx-code-syntax-attribute, #584400);
+  }
+
+  .astryx-code-diff .astryx-token-property {
+    color: var(--astryx-code-syntax-property, #005348);
+  }
+
+  .astryx-code-diff .astryx-token-operator {
+    color: var(--astryx-code-syntax-operator, #6a6a6a);
+  }
+
+  .astryx-code-diff .astryx-token-constant {
+    color: var(--astryx-code-syntax-constant, #733100);
+  }
+
+  .astryx-code-diff .astryx-token-punctuation {
+    color: var(--astryx-code-syntax-punctuation, #6a6a6a);
+  }
+
+  .astryx-code-diff .astryx-token-variable {
+    color: var(--astryx-code-syntax-variable, #111111);
+  }
+
+  /* 强制颜色模式会丢掉底色和渐变：竖条改用 CanvasText 边框绘制（新增实线、删除虚线），none 模式也强制显示。 */
+  @media (forced-colors: active) {
+    .astryx-code-diff__bar {
+      border-inline-start-width: var(--_diff-bar-width);
+      border-inline-start-color: CanvasText;
+      background: none;
+    }
+
+    .astryx-code-diff__bar--added {
+      border-inline-start-style: solid;
+    }
+
+    .astryx-code-diff__bar--removed {
+      border-inline-start-style: dashed;
+    }
+
+    .astryx-code-diff__bar--forced {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-code-diff__chevron-icon {
+      transition: none;
+    }
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-code-diff__chevron-icon {
+    transition: none;
+  }
+}

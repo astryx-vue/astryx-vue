@@ -23,10 +23,6 @@ import commentsDemo from './comments.vue'
 import commentsSource from './comments.vue?raw&highlighted'
 import dialogHeroHeaderDemo from './dialog-hero-header.vue'
 import dialogHeroHeaderSource from './dialog-hero-header.vue?raw&highlighted'
-import diffViewerOverviewDemo from './diff-viewer-overview.vue'
-import diffViewerOverviewSource from './diff-viewer-overview.vue?raw&highlighted'
-import diffViewerDemo from './diff-viewer.vue'
-import diffViewerSource from './diff-viewer.vue?raw&highlighted'
 import emojiPickerPopoverDemo from './emoji-picker-popover.vue'
 import emojiPickerPopoverSource from './emoji-picker-popover.vue?raw&highlighted'
 import emojiPickerDemo from './emoji-picker.vue'
@@ -85,10 +81,8 @@ export const labCommentComposer = defineDemo(commentComposerDemo, commentCompose
 export const labCommentComposerEdit = defineDemo(commentComposerEditDemo, commentComposerEditSource, options)
 export const labCommentThread = defineDemo(commentThreadDemo, commentThreadSource, options)
 export const labComments = defineDemo(commentsDemo, commentsSource, options)
-export const labDiffViewer = defineDemo(diffViewerDemo, diffViewerSource, options)
 export const labEmojiPicker = defineDemo(emojiPickerDemo, emojiPickerSource, options)
 export const labEmojiPickerPopover = defineDemo(emojiPickerPopoverDemo, emojiPickerPopoverSource, options)
-export const labDiffViewerOverview = defineDemo(diffViewerOverviewDemo, diffViewerOverviewSource, options)
 export const labIconNext = defineDemo(iconNextDemo, iconNextSource, options)
 export const labIconNextPixelGrid = defineDemo(iconNextPixelGridDemo, iconNextPixelGridSource, options)
 export const labIconNextVariants = defineDemo(iconNextVariantsDemo, iconNextVariantsSource, options)

@@ -44,7 +44,6 @@ import '@astryx-vue/lab/lab.css'
 | [CircularProgress](/en/lab/circular-progress) | Determinate and indeterminate ring progress. |
 | [CircleCheckIndicator](/en/lab/circle-check-indicator) | The iOS multiple-selection circle, mapped to checkbox in a theme. |
 | [DialogHeroHeader](/en/lab/dialog-hero-header) | A Dialog header with full-bleed media above the title. |
-| [DiffViewer](/en/lab/diff-viewer) | Unified or split diff for one file. |
 | [IconNext](/en/lab/icon-next) | Icon plus topoicon glyphs: one drawing that changes weight, variant and pixel grid. |
 | [LineClamp](/en/lab/line-clamp) | Clamps any content to a set number of lines, with the full text in a tooltip. |
 | [LogStream](/en/lab/log-stream) | Expandable logs with an optional live tail. |

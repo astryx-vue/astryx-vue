@@ -23,7 +23,7 @@ export type CodeLanguageTokenize = (
  * A language value: an Astryx module from
  * `@astryx-vue/core/Code/languages/<name>`, or a custom language from
  * `createCodeLanguage`. Pass it as `language`, or list it in `codeLanguages`
- * on Markdown, RichTextEditor and DiffViewer.
+ * on Markdown, RichTextEditor and CodeDiff.
  */
 export interface CodeLanguage {
   /** The identifier the label shows, such as `graphql`; shown verbatim. */
@@ -84,7 +84,7 @@ export type CreateCodeLanguageOptions = CodeLanguageMeta & {
 /**
  * Make a custom language value from your own tokenize function. It works
  * everywhere an Astryx language module does: as `language`, and in
- * `codeLanguages` on Markdown, RichTextEditor and DiffViewer.
+ * `codeLanguages` on Markdown, RichTextEditor and CodeDiff.
  *
  * @example
  * ```
@@ -195,6 +195,59 @@ export function sameCodeLanguageList(
     return false
   }
   return a.every((language, i) => language === b[i])
+}
+
+// 键为小写文件扩展名，值为内置语言标识符。不自动推断独立语言包，
+// 避免未引入对应语法包的应用把语法定义打进产物体积。
+const BUILT_IN_EXTENSION_LANGUAGES: Readonly<Record<string, string>> = {
+  ts: 'ts',
+  mts: 'ts',
+  cts: 'ts',
+  tsx: 'tsx',
+  js: 'js',
+  mjs: 'js',
+  cjs: 'js',
+  jsx: 'jsx',
+  json: 'json',
+  html: 'html',
+  htm: 'html',
+  xml: 'xml',
+  svg: 'svg',
+  css: 'css',
+  scss: 'scss',
+  less: 'less',
+  py: 'python',
+  sh: 'bash',
+  bash: 'bash',
+  zsh: 'zsh',
+  php: 'php',
+  hack: 'hack',
+  yaml: 'yaml',
+  yml: 'yaml',
+  md: 'markdown',
+  markdown: 'markdown',
+  c: 'c',
+  h: 'c',
+  cpp: 'cpp',
+  cc: 'cpp',
+  cxx: 'cpp',
+  hpp: 'cpp',
+  hh: 'cpp',
+  sql: 'sql',
+  rs: 'rust',
+  kt: 'kotlin',
+  kts: 'kotlin',
+  swift: 'swift',
+  go: 'go',
+}
+
+/** 返回小写文件扩展名对应的内置语言标识符；未匹配时返回 `undefined`。 */
+export function builtInLanguageForExtension(
+  extension: string,
+): string | undefined {
+  return Object.hasOwn(BUILT_IN_EXTENSION_LANGUAGES, extension)
+    ? BUILT_IN_EXTENSION_LANGUAGES[extension]
+    : undefined
 }
 
 /** A keyword alternation from a space-separated word list. */

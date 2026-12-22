@@ -105,7 +105,6 @@ export function labSidebar(english: boolean): Sidebar {
         item('CircularProgress', `${prefix}/lab/circular-progress`),
         item('CircleCheckIndicator', `${prefix}/lab/circle-check-indicator`),
         item('DialogHeroHeader', `${prefix}/lab/dialog-hero-header`),
-        item('DiffViewer', `${prefix}/lab/diff-viewer`),
         item('IconNext', `${prefix}/lab/icon-next`),
         item('LineClamp', `${prefix}/lab/line-clamp`),
         item('LogStream', `${prefix}/lab/log-stream`),
