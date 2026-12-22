@@ -3,6 +3,7 @@ import { renderToString } from '@vue/server-renderer'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { createSSRApp, defineComponent, h, nextTick, onUpdated, ref } from 'vue'
+import { provideAstryxLocale } from '../locale/index.js'
 import { formatInstant } from './formatInstant.js'
 import { formatRelativeTime } from './formatRelativeTime.js'
 import Timestamp from './Timestamp.vue'
@@ -233,5 +234,33 @@ describe('timestamp after mount', () => {
     finally {
       wrapper.unmount()
     }
+  })
+})
+
+describe('timestamp text direction', () => {
+  function timeWithDir(locale: string, format: TimestampFormat, dir?: string) {
+    const wrapper = mount(defineComponent({
+      setup() {
+        provideAstryxLocale(locale)
+        return () => h(Timestamp, {
+          value: '2026-03-21T14:51:00Z',
+          format,
+          timezoneID: 'UTC',
+          ...(dir ? { dir } : {}),
+        })
+      },
+    }))
+    return wrapper.get('time')
+  }
+
+  it('gives locale text its locale direction and identifier shapes ltr', () => {
+    expect(timeWithDir('de-DE', 'date').attributes('dir')).toBe('ltr')
+    expect(timeWithDir('en-US', 'time').attributes('dir')).toBe('ltr')
+    expect(timeWithDir('ar', 'date').attributes('dir')).toBe('rtl')
+    expect(timeWithDir('he', 'date_time').attributes('dir')).toBe('rtl')
+    expect(timeWithDir('fa', 'relative').attributes('dir')).toBe('rtl')
+    expect(timeWithDir('ar', 'system_date_time').attributes('dir')).toBe('ltr')
+    expect(timeWithDir('ar', 'unix_seconds').attributes('dir')).toBe('ltr')
+    expect(timeWithDir('ar', 'date', 'auto').attributes('dir')).toBe('auto')
   })
 })

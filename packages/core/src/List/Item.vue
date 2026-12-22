@@ -180,16 +180,18 @@ function handleContentClick(event: MouseEvent): void {
   props.onClick?.(event)
 }
 
+const isDisabledLink = computed(() => safeHref.value != null && !hasParentRole.value && !isDelegate.value && props.isDisabled)
+
 const baseContentAttrs = computed<Record<string, unknown>>(() => {
   const href = safeHref.value
   if (href != null && !hasParentRole.value && !isDelegate.value) {
     // 禁用的链接行没有去处：屏幕阅读器的点击、回车、链接菜单都无处可去，
-    // 保留链接角色，也不走路由链接组件。
+    // 保留链接角色，也不走路由链接组件；调用方显式传的 tabindex 优先于默认的 0。
     if (props.isDisabled) {
       return {
         'role': 'link',
         'aria-disabled': true,
-        'tabindex': 0,
+        'tabindex': attrs.tabindex ?? attrs.tabIndex ?? 0,
         ...pressActionProps,
       }
     }
@@ -362,7 +364,7 @@ const rootClick = computed(() => {
 const rootClass = computed(() => ['astryx-item', swipeHost.value != null && 'astryx-item--swipe', isDelegate.value && 'astryx-item--delegate', attrs.class])
 
 const forwardedAttrs = computed(() => Object.fromEntries(
-  Object.entries(attrs).filter(([key]) => !CONTROLLED_ATTRS.has(key)),
+  Object.entries(attrs).filter(([key]) => !CONTROLLED_ATTRS.has(key) && !(isDisabledLink.value && (key === 'tabindex' || key === 'tabIndex'))),
 ))
 
 function focus(options?: FocusOptions): void {

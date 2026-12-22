@@ -1,5 +1,8 @@
 import type { SearchableItem } from '../composables/useAsyncSource.js'
 import type { TokenizerChange } from './types.js'
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
@@ -378,5 +381,23 @@ describe('tokenizer sheet', () => {
     expect(focus).toHaveBeenCalledTimes(1)
     await openSheet()
     expect(blur).not.toHaveBeenCalled()
+  })
+
+  it('draws a focus ring and forced-colors Highlight border for a keyboard-focused disabled trigger', () => {
+    const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../styles/tokenizer-sheet.css'), 'utf8')
+    const selector = '.astryx-tokenizer-control.astryx-tokenizer-sheet-field.is-disabled:has(.astryx-tokenizer-sheet-trigger[aria-disabled=\'true\']:focus-visible)'
+    const forcedIdx = css.indexOf('@media (forced-colors: active)')
+    const firstIdx = css.indexOf(selector)
+    expect(firstIdx).toBeGreaterThan(-1)
+    expect(firstIdx).toBeLessThan(forcedIdx)
+    const normalBlock = css.slice(firstIdx, css.indexOf('}', firstIdx))
+    expect(normalBlock).toContain('border-color:')
+    expect(normalBlock).toContain('box-shadow: inset 0 0 0 2px')
+
+    const forcedBlock = css.slice(forcedIdx)
+    const forcedSelectorIdx = forcedBlock.indexOf(selector)
+    expect(forcedSelectorIdx).toBeGreaterThan(-1)
+    const forcedRule = forcedBlock.slice(forcedSelectorIdx, forcedBlock.indexOf('}', forcedSelectorIdx))
+    expect(forcedRule).toContain('border-color: Highlight;')
   })
 })

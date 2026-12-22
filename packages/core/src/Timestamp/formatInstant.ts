@@ -1,4 +1,6 @@
 import type { CalendarSystem } from '../utils/calendarSystem.js'
+import type { TimestampFormat } from './types.js'
+import { getLocaleDirection } from '../InternationalizationProvider/direction.js'
 import { labelCalendar } from '../utils/calendarFormat.js'
 
 export type InstantFormat
@@ -100,6 +102,16 @@ function wallClock(date: Date, timeZone: string | undefined): WallClock {
     minute: read('minute'),
     second: read('second'),
   }
+}
+
+/**
+ * 每种时间格式文字的书写方向：`system_*` 和 `unix_seconds` 是跨语言标识符，始终从左到右；
+ * 其余由语言格式化的文字取该语言的方向，避免在相反方向的页面上顺序错乱。
+ */
+export function textDirection(format: TimestampFormat | InstantFormat, locale: string): 'ltr' | 'rtl' {
+  return format.startsWith('system_') || format === 'unix_seconds'
+    ? 'ltr'
+    : getLocaleDirection(locale)
 }
 
 export function formatInstant(

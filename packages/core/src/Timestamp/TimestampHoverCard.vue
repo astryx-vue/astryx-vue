@@ -94,7 +94,7 @@ function copyIcon(key: string): 'check' | 'close' | 'copy' {
             {{ line.zoneName }}
           </dt>
           <dd class="astryx-timestamp__value">
-            <span class="astryx-timestamp__text">{{ line.value }}</span>
+            <span class="astryx-timestamp__text" :dir="line.dir">{{ line.value }}</span>
             <IconButton
               v-if="line.isCopyable"
               class="astryx-timestamp__action"

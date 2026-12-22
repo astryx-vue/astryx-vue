@@ -132,4 +132,19 @@ describe('useTranslator', () => {
     await wrapper.setProps({ locale: 'zh-CN' })
     expect(captured?.('@astryx.dialog.close')).toBe('关闭')
   })
+
+  it('无值消息里的 ICU 单引号转义与字面引号按规则解析', () => {
+    const read = (message: string) => {
+      const overrides: ProviderOverrides = { en: { '@astryx.pagination.next': message } }
+      return renderText(mount(InternationalizationProvider, {
+        props: { locale: 'en', overrides },
+        slots: { default: () => h(Probe, { messageKey: '@astryx.pagination.next' }) },
+      }))
+    }
+    expect(read('Don\'\'t save')).toBe('Don\'t save')
+    expect(read('Use \'{\'braces\'}\' here')).toBe('Use {braces} here')
+    expect(read('Don\'t save')).toBe('Don\'t save')
+    // 带占位符的覆盖落到无参键时跳过，保留原文案。
+    expect(read('Page {page}\'s list')).toBe('Go to next page')
+  })
 })

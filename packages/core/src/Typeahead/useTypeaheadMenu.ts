@@ -66,6 +66,8 @@ export interface TypeaheadMenu<T extends SearchableItem = SearchableItem> {
   menuStatus: ComputedRef<AsyncSourceStatus>
   /** 数据源这次搜到的全部匹配条数，包括被 `maxItems` 截掉没显示的，不含「创建」行。 */
   matchCount: ComputedRef<number>
+  /** 列表里的行是不是当前文字的结果。太短不搜的文字只有从它派生的行，也算。 */
+  hasCurrentRows: () => boolean
   setQuery: (value: string) => void
   /** 输入框还拿着打开时的查询、等第一次打开。 */
   holdsOpeningQuery: () => boolean
@@ -367,6 +369,7 @@ export function useTypeaheadMenu<T extends SearchableItem>(options: UseTypeahead
     isSettled,
     menuStatus,
     matchCount,
+    hasCurrentRows: answersQuery,
     setQuery,
     holdsOpeningQuery: () => holdsOpening,
     dropOpeningQuery: () => {

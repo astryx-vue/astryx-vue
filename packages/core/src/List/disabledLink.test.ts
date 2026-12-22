@@ -62,6 +62,22 @@ describe('item 禁用的链接行', () => {
     wrapper.unmount()
     other.remove()
   })
+
+  it('禁用链接默认留在 Tab 序，调用方传的 tabIndex 优先且不重复挂到外层', () => {
+    const defaultRow = mount(Item, {
+      props: { label: 'Billing', href: '/billing', isDisabled: true },
+      global,
+    })
+    expect(defaultRow.get('.astryx-item__content').attributes('tabindex')).toBe('0')
+
+    const skippedRow = mount(Item, {
+      props: { label: 'Billing', href: '/billing', isDisabled: true },
+      attrs: { tabindex: -1 },
+      global,
+    })
+    expect(skippedRow.get('.astryx-item__content').attributes('tabindex')).toBe('-1')
+    expect(skippedRow.get('.astryx-item').attributes('tabindex')).toBeUndefined()
+  })
 })
 
 describe('tree list 禁用的链接行', () => {

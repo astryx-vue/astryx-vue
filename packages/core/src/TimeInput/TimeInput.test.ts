@@ -1,6 +1,8 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
+import InputGroup from '../InputGroup/InputGroup.vue'
+import InputGroupText from '../InputGroup/InputGroupText.vue'
 import { provideAstryxLocale } from '../locale/index.js'
 import TimeInput from './TimeInput.vue'
 
@@ -100,5 +102,49 @@ describe('time input', () => {
     expect(wrapper.get('input').attributes('readonly')).toBe('')
     await wrapper.get('input').trigger('keydown', { key: 'ArrowUp' })
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
+
+  it('drops the format hint when a focused empty field becomes disabled, and restores it when re-enabled', async () => {
+    const wrapper = mount(TimeInput, {
+      props: { label: 'Time', modelValue: null, isDisabled: false, placeholder: 'Select a time' },
+      attachTo: document.body,
+    })
+    const input = wrapper.get('input')
+    await input.trigger('focus')
+    expect(input.attributes('placeholder')).toBe('e.g., 2:30 PM')
+
+    await wrapper.setProps({ isDisabled: true })
+    expect(input.attributes('placeholder')).toBe('Select a time')
+
+    await wrapper.setProps({ isDisabled: false })
+    expect(input.attributes('placeholder')).toBe('e.g., 2:30 PM')
+    wrapper.unmount()
+  })
+
+  it('describes a grouped field by its own status message under statusVariant="tooltip"', () => {
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(InputGroup, { label: 'Schedule' }, {
+          default: () => [
+            h(InputGroupText, null, { default: () => 'Starts' }),
+            h(TimeInput, {
+              label: 'Start time',
+              isLabelHidden: true,
+              modelValue: '09:00',
+              statusVariant: 'tooltip',
+              status: { type: 'error', message: 'Start time is required' },
+            }),
+          ],
+        })
+      },
+    }), { attachTo: document.body })
+    const input = wrapper.get('input')
+    const describedText = (input.attributes('aria-describedby') ?? '')
+      .split(' ')
+      .filter(Boolean)
+      .map(id => document.getElementById(id)?.textContent?.trim())
+      .join(' ')
+    expect(describedText).toContain('Start time is required')
+    wrapper.unmount()
   })
 })
