@@ -68,4 +68,20 @@ describe('样式', () => {
     expect(rule).toContain('--_astryx-text-overflow-wrap: anywhere;')
     expect(rule).not.toContain('break-all')
   })
+
+  it('禁用态只在编辑区拿到键盘焦点时画焦点环，强制颜色模式下使用 Highlight', () => {
+    const css = read('richtext-editor.css')
+    expect(css).toContain('.astryx-richtext-editor:not([data-disabled=\'true\']):focus-within')
+    const ringSelector = '.astryx-richtext-editor[data-disabled=\'true\']:has([contenteditable][aria-disabled=\'true\']:focus-visible) {'
+    const start = css.indexOf(ringSelector)
+    expect(start).toBeGreaterThan(-1)
+    const rule = css.slice(start, css.indexOf('}', start))
+    expect(rule).toContain('border-color: var(--astryx-color-accent')
+    expect(rule).toContain('box-shadow: inset 0 0 0 2px')
+
+    const forced = css.slice(css.indexOf('@media (forced-colors: active)'))
+    const forcedStart = forced.indexOf(ringSelector)
+    expect(forcedStart).toBeGreaterThan(-1)
+    expect(forced.slice(forcedStart, forced.indexOf('}', forcedStart))).toContain('border-color: Highlight;')
+  })
 })

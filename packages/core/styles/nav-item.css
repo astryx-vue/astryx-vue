@@ -73,7 +73,7 @@
 
   .astryx-nav-item--selected {
     background: var(--astryx-color-neutral);
-    font-weight: var(--astryx-font-weight-medium, 500);
+    font-weight: var(--astryx-font-weight-semibold, 600);
   }
 
   .astryx-nav-item--disabled,

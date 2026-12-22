@@ -172,6 +172,47 @@ describe('useChatStreamScroll', () => {
     await nextTick()
     expect(api.isLocked.value).toBe(false)
   })
+
+  it('leaves a reader who scrolled away from the positioned first fill where they are when the mount frame runs', async () => {
+    const scroller = createScroller()
+    const { api } = mountScroll(scroller)
+    api.scrollIfLocked()
+    expect(scroller.scrollTop).toBe(600)
+
+    scroller.el.scrollTop = 0
+    scroller.el.dispatchEvent(new Event('scroll'))
+    await nextTick()
+    expect(api.isLocked.value).toBe(false)
+
+    await frames()
+    expect(scroller.scrollTop).toBe(0)
+    expect(api.isScrolledUp.value).toBe(true)
+  })
+
+  it('reaches the bottom of content that grew while disabled when re-enabled while following', async () => {
+    const scroller = createScroller()
+    const enabled = ref(true)
+    const scrollRef = ref<HTMLElement | null>(scroller.el)
+    let api!: UseChatStreamScrollReturn
+    mount(defineComponent({
+      setup() {
+        api = useChatStreamScroll({ scrollRef, enabled })
+        return () => null
+      },
+    }))
+    await frames()
+    expect(scroller.scrollTop).toBe(600)
+
+    enabled.value = false
+    await nextTick()
+    scroller.setScrollHeight(1600)
+    enabled.value = true
+    await nextTick()
+    expect(api.isLocked.value).toBe(true)
+
+    await frames()
+    expect(scroller.scrollTop).toBe(1200)
+  })
 })
 
 describe('useChatStreamScroll 滚动锚定', () => {

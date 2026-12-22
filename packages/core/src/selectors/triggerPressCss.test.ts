@@ -39,9 +39,13 @@ describe('选择器控件框的按压样式', () => {
       expect(selector).toContain('[data-trigger-press=\'rest\']')
   })
 
-  it('减少动态效果时缩放直接到位', () => {
-    const media = press.slice(press.indexOf('@media (prefers-reduced-motion: reduce)'))
+  it('减少动态效果时缩放直接到位且按下不缩放，保留按压背景色', () => {
+    const start = press.indexOf('@media (prefers-reduced-motion: reduce)')
+    const media = press.slice(start, press.indexOf(':where([data-astryx-reduced-motion])', start))
     expect(ruleFor(media, '.astryx-selector-press[data-trigger-press] {')).toContain('transition-duration: 0s')
+    const pressed = ruleFor(media, '.astryx-selector-press[data-trigger-press=\'rest\']:is(:active, [data-astryx-press=\'on\']) {')
+    expect(pressed).toContain('transform: none')
+    expect(pressed).not.toContain('background')
   })
 
   it.each([

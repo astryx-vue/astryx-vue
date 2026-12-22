@@ -47,3 +47,22 @@ describe('navIcon 的形状', () => {
     expect(rule).not.toContain('--astryx-radius')
   })
 })
+
+describe('导航与分段控件字重对齐上游', () => {
+  it('选中导航项用 semibold (600)', () => {
+    expect(ruleWith(read('nav-item.css'), '.astryx-nav-item--selected {')).toContain('font-weight: var(--astryx-font-weight-semibold, 600)')
+  })
+
+  it('top-nav 未选中栏链接和菜单触发器用 regular (400)，选中态保持 600', () => {
+    const css = read('top-nav.css')
+    expect(ruleWith(css, '.astryx-top-nav-item:not(.astryx-top-nav-item--drawer) {')).toContain('font-weight: var(--astryx-font-weight-regular, 400)')
+    expect(ruleWith(css, '.astryx-top-nav-menu__trigger {')).toContain('font-weight: var(--astryx-font-weight-regular, 400)')
+    expect(ruleWith(css, '.astryx-top-nav-item.astryx-nav-item--selected {')).toContain('font-weight: var(--astryx-font-weight-semibold, 600)')
+  })
+
+  it('segmentedControl 未选中项用 regular (400)，选中态保持 600', () => {
+    const css = read('segmented-control.css')
+    expect(ruleWith(css, '.astryx-segmented-control-item {')).toContain('font-weight: var(--astryx-font-weight-regular, 400)')
+    expect(ruleWith(css, '\n  .astryx-segmented-control-item[data-selected=\'true\'] {')).toContain('font-weight: var(--astryx-font-weight-semibold, 600)')
+  })
+})

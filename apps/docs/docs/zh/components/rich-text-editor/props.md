@@ -17,7 +17,7 @@ footer: false
 | `defaultValue` | `string` | - | 初始内容 JSON 字符串，仅在挂载时读取一次。 |
 | `placeholder` | `string` | - | 内容为空时的提示文字。 |
 | `isReadOnly` | `boolean` | `false` | 是否只读。不可编辑但文字清晰，仍可通过 Tab 键聚焦。 |
-| `isDisabled` | `boolean` | `false` | 是否禁用。不可编辑、颜色变淡并移出 Tab 顺序；与 `isReadOnly` 均设为 true 时以禁用为准。 |
+| `isDisabled` | `boolean` | `false` | 是否禁用。不可编辑、颜色变淡、读作禁用，但仍留在 Tab 顺序里并在键盘聚焦时显示焦点环（内部链接仍不可点且不入 Tab 顺序）；与 `isReadOnly` 均设为 true 时以禁用为准。 |
 | `status` | `RichTextEditorStatus` | - | 校验状态 `{ type, message? }`，决定边框颜色并在下方提示。 |
 | `statusVariant` | `'attached' \| 'detached' \| 'tooltip'` | `'attached'` | 状态提示的呈现位置。 |
 | `width` | `number \| string` | - | 字段宽度，数字为像素，字符串为 CSS 长度。 |

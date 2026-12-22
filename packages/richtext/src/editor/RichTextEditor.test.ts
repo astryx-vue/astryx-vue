@@ -62,14 +62,14 @@ describe('richTextEditor accessible name and state', () => {
     expect(box.attributes('aria-disabled')).toBeUndefined()
   })
 
-  it('takes a disabled editor out of the tab order and announces it disabled', async () => {
+  it('keeps a disabled editor in the tab order and announces it disabled', async () => {
     const wrapper = mountEditor({ isDisabled: true })
     await nextTick()
     const box = wrapper.get('[role="textbox"]')
     expect(box.attributes('contenteditable')).toBe('false')
     expect(box.attributes('aria-disabled')).toBe('true')
     expect(box.attributes('aria-readonly')).toBeUndefined()
-    expect(box.attributes('tabindex')).toBeUndefined()
+    expect(box.attributes('tabindex')).toBe('0')
   })
 
   it('lets disabled win when both are set', async () => {
@@ -78,6 +78,7 @@ describe('richTextEditor accessible name and state', () => {
     const box = wrapper.get('[role="textbox"]')
     expect(box.attributes('aria-disabled')).toBe('true')
     expect(box.attributes('aria-readonly')).toBeUndefined()
+    expect(box.attributes('tabindex')).toBe('0')
   })
 
   it('follows isReadOnly and isDisabled changes after mount', async () => {
@@ -92,6 +93,11 @@ describe('richTextEditor accessible name and state', () => {
     await nextTick()
     expect(wrapper.get('[role="textbox"]').attributes('contenteditable')).toBe('true')
     expect(wrapper.get('[role="textbox"]').attributes('aria-readonly')).toBeUndefined()
+    await wrapper.setProps({ isDisabled: true })
+    await nextTick()
+    expect(wrapper.get('[role="textbox"]').attributes('contenteditable')).toBe('false')
+    expect(wrapper.get('[role="textbox"]').attributes('aria-disabled')).toBe('true')
+    expect(wrapper.get('[role="textbox"]').attributes('tabindex')).toBe('0')
   })
 
   it('points aria-describedby at the Tab-escape hint, and omits it when read-only', async () => {

@@ -97,4 +97,13 @@ describe('chat.css 无阴影输入区的边框', () => {
     expect(rule('.astryx-chat-composer__body[data-elevation=\'none\']')).toContain('border-color: var(--astryx-color-border-control, light-dark(#848484, #777777))')
     expect(rule('.astryx-chat-composer__body[data-elevation=\'none\']:hover:not(:focus-within)')).toContain('color-mix(in srgb, var(--astryx-color-border-control, light-dark(#848484, #777777)) 30%, transparent)')
   })
+
+  it('无阴影输入区只在非键盘聚焦编辑器且无其他控件 :focus-visible 时画内圈阴影', () => {
+    const borderRule = rule('.astryx-chat-composer__body[data-elevation=\'none\']:focus-within')
+    expect(borderRule).toContain('border-color: var(--astryx-color-accent)')
+    expect(borderRule).not.toContain('box-shadow')
+
+    const insetSelector = '.astryx-chat-composer__body[data-elevation=\'none\']:focus-within:not([data-keyboard-focus]):not(:has(:focus-visible:not(textarea, [contenteditable="true"], [role="textbox"], [role="combobox"][contenteditable], input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="tel"], input[type="password"], [contenteditable]:not([contenteditable="false"]))))'
+    expect(rule(insetSelector)).toContain('box-shadow: inset 0 0 0 2px var(--astryx-color-accent-muted)')
+  })
 })

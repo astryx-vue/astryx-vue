@@ -42,10 +42,13 @@
     background-image: var(--_press-paint-image);
   }
 
-  /* 减少动态效果时直接到位，不做过渡。 */
+  /* 减少动态效果时直接到位，不做过渡，而且按下不缩放，只靠按压色表示按下。 */
   @media (prefers-reduced-motion: reduce) {
     .astryx-selector-press[data-trigger-press] {
       transition-duration: 0s;
+    }
+    .astryx-selector-press[data-trigger-press='rest']:is(:active, [data-astryx-press='on']) {
+      transform: none;
     }
   }
 

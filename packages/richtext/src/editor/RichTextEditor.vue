@@ -62,7 +62,7 @@ const charCount = shallowRef(0)
 // 工具栏插槽渲染出了内容才算有工具栏：`v-if` 落空留下的注释、空字符串、`false` 都不算。
 const hasToolbar = computed(() => isRenderable(slots.toolbar?.() as VNodeChild))
 
-// 编辑器的外框属性：只读和禁用要分开表达。只读仍可聚焦、读作只读；禁用不在 Tab 顺序里、读作禁用。
+// 编辑器的外框属性：只读和禁用要分开表达。两者都留在 Tab 顺序里；只读读作只读，禁用读作禁用。
 const editable = computed(() => !props.isReadOnly && !props.isDisabled)
 
 const tabEscapeHint = computed(() => props.tabEscapeHint ?? t('tabEscapeHint'))
@@ -107,12 +107,12 @@ function syncSurfaceAttributes(root: HTMLElement | null): void {
   setOrRemove(root, 'aria-invalid', props.status?.type === 'error' ? 'true' : null)
   setOrRemove(root, 'aria-placeholder', props.placeholder ?? null)
   // Lexical 把所有不可编辑的编辑器都读作「只读」并移出 Tab 顺序。这里把两种状态分开：
-  // 只读仍可聚焦、读作只读；禁用读作禁用，不在 Tab 顺序里。
+  // 两者都留在 Tab 顺序里；只读读作只读，禁用读作禁用，方便键盘和读屏用户定位并了解原因。
   root.removeAttribute('aria-disabled')
   root.removeAttribute('aria-readonly')
   if (props.isDisabled) {
     root.setAttribute('aria-disabled', 'true')
-    root.removeAttribute('tabindex')
+    root.tabIndex = 0
   }
   else if (props.isReadOnly) {
     root.setAttribute('aria-readonly', 'true')

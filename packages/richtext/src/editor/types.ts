@@ -47,8 +47,8 @@ export interface RichTextEditorProps {
    */
   isReadOnly?: boolean
   /**
-   * 是否禁用：不可编辑、变淡、不在 Tab 顺序里、读屏软件读作「禁用」。
-   * 和 `isReadOnly` 一起设时以它为准。改变后立即生效。
+   * 是否禁用：不可编辑、变淡、读屏软件读作「禁用」，但仍留在 Tab 顺序里并在键盘聚焦时显示焦点环。
+   * 内部链接不可点击且不进 Tab 顺序。和 `isReadOnly` 一起设时以它为准。改变后立即生效。
    * @default false
    */
   isDisabled?: boolean

@@ -289,7 +289,70 @@ describe('chatComposerInput 粘贴成令牌', () => {
     paste.clipboardData = { files: [], getData: () => text }
     editable.dispatchEvent(paste)
     await nextTick()
+    expect(editable.querySelector('.astryx-hover-card')).toBeNull()
     expect(onChange).toHaveBeenCalledTimes(1)
     expect((onChange.mock.calls[0]?.[0] as string).trim()).toBe(text)
+  })
+})
+
+describe('chatComposerInput 外部 DOM 变更同步', () => {
+  it('启用态下未触发 input 事件的外部 DOM 变更也会发出 change，且不重复触发', async () => {
+    const onChange = vi.fn()
+    const wrapper = mount(ChatComposerInput, {
+      attachTo: document.body,
+      props: { onChange },
+    })
+    mounted.push(wrapper)
+    const editable = wrapper.get('.astryx-chat-composer-input__editable').element as HTMLElement
+
+    editable.textContent = 'dictated'
+    await flushPromises()
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith('dictated')
+
+    // 随后的 input 事件发现草稿快照未变，不重复发送。
+    editable.dispatchEvent(new InputEvent('input', { bubbles: true }))
+    await flushPromises()
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('初始禁用不订阅；禁用期间忽略外部变更，重新启用后恢复观测且保留未提交草稿', async () => {
+    const observeSpy = vi.spyOn(MutationObserver.prototype, 'observe')
+    try {
+      const onChange = vi.fn()
+      const wrapper = mount(ChatComposerInput, {
+        attachTo: document.body,
+        props: { isDisabled: true, onChange },
+      })
+      mounted.push(wrapper)
+      const editable = wrapper.get('.astryx-chat-composer-input__editable').element as HTMLElement
+      await nextTick()
+      const observedWhileInitialDisabled = observeSpy.mock.calls.filter(([node]) => node === editable)
+      expect(observedWhileInitialDisabled).toHaveLength(0)
+
+      await wrapper.setProps({ isDisabled: false })
+      await nextTick()
+      editable.textContent = 'kept'
+      await flushPromises()
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(onChange).toHaveBeenCalledWith('kept')
+
+      await wrapper.setProps({ isDisabled: true })
+      await nextTick()
+      editable.textContent = 'ignored-while-disabled'
+      await flushPromises()
+      expect(onChange).toHaveBeenCalledTimes(1)
+
+      await wrapper.setProps({ isDisabled: false })
+      await nextTick()
+      expect(editable.textContent).toBe('ignored-while-disabled')
+      editable.textContent = 'after-reenable'
+      await flushPromises()
+      expect(onChange).toHaveBeenCalledTimes(2)
+      expect(onChange).toHaveBeenLastCalledWith('after-reenable')
+    }
+    finally {
+      observeSpy.mockRestore()
+    }
   })
 })
