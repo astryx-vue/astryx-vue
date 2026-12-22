@@ -65,33 +65,3 @@ Code colors and diff-marking slots reuse `CodeBlock`'s syntax-theme tokens (`--a
   locale="en"
   title="CodeDiff — Viewed files"
 />
-
-## Props
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `source` | `CodeDiffSource` | Required | `{ before, after, path?, oldPath?, contextLines? }` or `{ patch, path?, oldPath? }`. |
-| `viewMode` | `'unified' \| 'split'` | `'unified'` | Single-column unified layout or side-by-side split layout. |
-| `language` | `string \| CodeLanguage` | Inferred | Syntax language; inferred from the file path and `codeLanguages` when omitted. |
-| `codeLanguages` | `ReadonlyArray<CodeLanguage>` | — | Extra language values eligible for file-name/extension inference (later entries win). |
-| `hasLineNumbers` | `boolean` | `true` | Whether to show line-number gutters. |
-| `isWrapped` | `boolean` | `false` | Wrap long lines instead of scrolling horizontally; unwrapped gutters and markers stay pinned. |
-| `changeIndicator` | `'classic' \| 'bars' \| 'none'` | `'classic'` | How changes are marked: `+`/`-` glyphs, solid/dashed bars, or none (forced-colors mode still draws bars, and screen readers keep Added/Removed labels). |
-| `inlineHighlight` | `'word' \| 'char' \| 'none'` | `'word'` | Granularity of inline highlights inside paired removed/added lines. |
-| `hasChangeBackground` | `boolean` | `true` | Whether changed rows are tinted. |
-| `collapsible` | `boolean \| CollapsibleConfig` | `true` | Whether the header toggles the hunk area; pass a config object for controlled state or `false` to disable. |
-| `endContent` | `VNodeChild` | — | Content at the end of the header (also supported via `#endContent` slot). |
-| `renderLineAnnotation` | `(ref: CodeDiffLineRef) => VNodeChild` | — | Annotation row below a line (also supported via `#renderLineAnnotation` scoped slot). |
-| `onLineNumberClick` | `(ref: CodeDiffLineRef, event: MouseEvent) => void` | — | Callback when an anchor line-number button is clicked (also emits `lineNumberClick`). |
-| `maxHeight` | `number \| string` | — | Maximum height of the hunk area before scrolling vertically. |
-| `syntaxTheme` | `SyntaxThemeDefinition` | — | Per-instance syntax theme. |
-
-## Utilities
-
-- `splitUnifiedDiff(text: string): UnifiedDiffFile[]`: splits a multi-file unified diff into entries containing `patch`, `path?`, `oldPath?`, `change` (`'modified' | 'added' | 'deleted' | 'renamed' | 'binary'`), `added`, and `removed`.
-
-## Theme targets
-
-- `.astryx-code-diff` (`visualProps`: `viewMode`)
-- `.astryx-code-diff-header`
-- `.astryx-code-diff-path`

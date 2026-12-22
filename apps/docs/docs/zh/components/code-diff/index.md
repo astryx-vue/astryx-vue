@@ -65,33 +65,3 @@ const files = splitUnifiedDiff(gitDiffOutput)
   locale="zh"
   title="CodeDiff — 已查看文件"
 />
-
-## 属性（Props）
-
-| 属性 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `source` | `CodeDiffSource` | 必填 | `{ before, after, path?, oldPath?, contextLines? }` 或 `{ patch, path?, oldPath? }`。 |
-| `viewMode` | `'unified' \| 'split'` | `'unified'` | 布局方式：单列统一视图或左右分栏视图。 |
-| `language` | `string \| CodeLanguage` | 自动推断 | 语法高亮语言；未传时根据文件路径与 `codeLanguages` 自动推断。 |
-| `codeLanguages` | `ReadonlyArray<CodeLanguage>` | — | 参与按文件名或扩展名推断的额外语言列表，后者优先。 |
-| `hasLineNumbers` | `boolean` | `true` | 是否显示行号列。 |
-| `isWrapped` | `boolean` | `false` | 长行是否自动换行；不换行时行号与变更标记会吸顶在视口左侧。 |
-| `changeIndicator` | `'classic' \| 'bars' \| 'none'` | `'classic'` | 变更标记形式：`classic` 为 `+`/`-` 字符，`bars` 为实线/虚线竖条，`none` 不显示可见标记（强制颜色模式下仍绘制竖条，读屏始终保留标签）。 |
-| `inlineHighlight` | `'word' \| 'char' \| 'none'` | `'word'` | 成对增删行内的差异高亮粒度。 |
-| `hasChangeBackground` | `boolean` | `true` | 是否给新增与删除行铺底色。 |
-| `collapsible` | `boolean \| CollapsibleConfig` | `true` | 顶栏是否可折叠；可传入受控配置对象或 `false` 关闭折叠。 |
-| `endContent` | `VNodeChild` | — | 顶栏末尾内容（也可使用 `#endContent` 插槽）。 |
-| `renderLineAnnotation` | `(ref: CodeDiffLineRef) => VNodeChild` | — | 在指定行下方渲染整行批注（也可使用 `#renderLineAnnotation` 作用域插槽）。 |
-| `onLineNumberClick` | `(ref: CodeDiffLineRef, event: MouseEvent) => void` | — | 点击锚点侧行号按钮时的回调（也支持 `@line-number-click`）。 |
-| `maxHeight` | `number \| string` | — | 差异内容区最大高度，超出后纵向滚动。 |
-| `syntaxTheme` | `SyntaxThemeDefinition` | — | 实例级语法主题。 |
-
-## 工具函数
-
-- `splitUnifiedDiff(text: string): UnifiedDiffFile[]`：把包含多个文件的 unified diff 文本拆分为条目数组，每项含 `patch`、`path?`、`oldPath?`、`change`（`'modified' | 'added' | 'deleted' | 'renamed' | 'binary'`）、`added` 和 `removed`。
-
-## 主题挂点
-
-- `.astryx-code-diff`（`visualProps`: `viewMode`）
-- `.astryx-code-diff-header`
-- `.astryx-code-diff-path`
