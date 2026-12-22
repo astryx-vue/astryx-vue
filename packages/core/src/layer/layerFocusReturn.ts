@@ -1,6 +1,6 @@
 import { focusForLastInput } from '../composables/internal/focusReturn.js'
 import { devWarn } from '../composables/useDevWarning.js'
-import { FOCUSABLE_SELECTOR } from './focus.js'
+import { FOCUSABLE_SELECTOR, isRendered } from './focus.js'
 import { revealReturnTarget } from './revealReturnTarget.js'
 
 /**
@@ -180,13 +180,6 @@ export function isLayerFocusStranded(
     return layer != null && isStranded(layer)
   const active = doc.activeElement
   return isDetached(doc) || (layer != null && active != null && layer.contains(active))
-}
-
-function isRendered(element: Element): boolean {
-  const check = (element as Element & { checkVisibility?: () => boolean }).checkVisibility
-  if (typeof check === 'function')
-    return check.call(element)
-  return element.closest('[hidden]') == null
 }
 
 function qualifies(element: Element | null | undefined, layer: HTMLElement | null): element is HTMLElement {

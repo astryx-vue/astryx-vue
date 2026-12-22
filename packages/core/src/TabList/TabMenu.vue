@@ -6,6 +6,7 @@ import { useListFocus } from '../composables/useListFocus.js'
 import { useMenuPress } from '../composables/useMenuPress.js'
 import { useOverflow } from '../composables/useOverflow.js'
 import Icon from '../Icon/Icon.vue'
+import { holdMenuTouchOutside } from '../layer/inputHold.js'
 import { usePositionedLayer } from '../layer/usePositionedLayer.js'
 import { useTabListContext } from './context.js'
 import '../../styles/tab-list.css'
@@ -87,6 +88,14 @@ useDismiss({
   },
   trigger: anchorRef,
 })
+
+watch([isOpen, surfaceRef], ([open, surface], _, onCleanup) => {
+  if (!open || surface == null)
+    return
+  onCleanup(holdMenuTouchOutside(surface, anchorRef.value, () => {
+    isOpen.value = false
+  }))
+}, { flush: 'post' })
 
 function register(): void {
   if (anchorRef.value == null)

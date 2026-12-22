@@ -5,7 +5,7 @@ import { computed, inject, nextTick, provide, ref, useId, watch } from 'vue'
 import { MENU_HOVER_CLICK_GUARD_MS, MENU_HOVER_REOPEN_SUPPRESS_MS } from '../composables/internal/useMenuHover.js'
 import { useDismiss } from '../composables/useDismiss.js'
 import { usePositionedLayer } from '../layer/usePositionedLayer.js'
-import { navDisclosureTransitionKey, navMenuCloseKey, navMenuFocusKey, navMenuLabelKey } from './context.js'
+import { navDisclosureTouchOutsideHoldKey, navDisclosureTransitionKey, navMenuCloseKey, navMenuFocusKey, navMenuLabelKey } from './context.js'
 import '../../styles/nav-menu.css'
 import '../../styles/layer.css'
 
@@ -38,8 +38,10 @@ const alignment = computed(() => props.alignment)
 const dismissEnabled = computed(() => isOpen.value)
 const overlap = computed(() => props.overlap)
 const panelTransition = inject(navDisclosureTransitionKey, undefined)
-// 弹出层里再嵌的 NavDisclosure 用回默认动效。
+const touchOutsideHold = inject(navDisclosureTouchOutsideHoldKey, undefined)
+// 弹出层里再嵌的 NavDisclosure 用回默认动效，也不继承外层的外点触屏暂挡。
 provide(navDisclosureTransitionKey, undefined)
+provide(navDisclosureTouchOutsideHoldKey, undefined)
 
 const { position } = usePositionedLayer({
   alignment,
@@ -236,6 +238,12 @@ useDismiss({
   onDismiss: () => close(true),
   trigger: anchorRef,
 })
+
+watch([isOpen, surfaceRef], ([open, surface], _, onCleanup) => {
+  if (!open || surface == null || touchOutsideHold == null)
+    return
+  onCleanup(touchOutsideHold(surface, anchorRef.value, () => close(true)))
+}, { flush: 'post' })
 
 provide(navMenuCloseKey, () => close(true))
 provide(navMenuFocusKey, focusRequest)

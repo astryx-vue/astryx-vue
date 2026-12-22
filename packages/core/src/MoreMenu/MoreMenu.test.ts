@@ -51,7 +51,7 @@ describe('moreMenu', () => {
     expect(trigger().getAttribute('aria-label')).toBe('More options')
     expect(trigger().getAttribute('aria-haspopup')).toBe('menu')
     expect(trigger().getAttribute('aria-expanded')).toBe('false')
-    expect(trigger().getAttribute('aria-controls')).toMatch(/^astryx-more-menu-/)
+    expect(trigger().getAttribute('aria-controls')).toBeNull()
     expect(trigger().querySelector('.astryx-icon')).toBeTruthy()
     expect(menu()).toBeNull()
   })

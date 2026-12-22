@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { TopNavHeadingProps, TopNavHeadingSlots } from './types.js'
-import { computed, useSlots } from 'vue'
+import { computed, provide, useSlots } from 'vue'
 import { hasSlotContent } from '../composables/internal/slotContent.js'
+import { holdMenuTouchOutside } from '../layer/inputHold.js'
+import { navDisclosureTouchOutsideHoldKey } from '../NavMenu/context.js'
 import NavHeadingSurface from '../NavMenu/NavHeadingSurface.vue'
 import '../../styles/top-nav.css'
 
@@ -10,6 +12,7 @@ defineOptions({ name: 'AstryxTopNavHeading' })
 const props = defineProps<TopNavHeadingProps>()
 defineSlots<TopNavHeadingSlots>()
 const slots = useSlots()
+provide(navDisclosureTouchOutsideHoldKey, holdMenuTouchOutside)
 
 const headingHref = computed(() => props.headingHref ?? props.href)
 </script>

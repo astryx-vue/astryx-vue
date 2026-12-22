@@ -1,4 +1,5 @@
 import type { InjectionKey, Ref } from 'vue'
+import type { TouchOutsideHold } from '../layer/inputHold.js'
 import { defineLayerScopedKey } from '../layer/scopedProvide.js'
 
 export type NavMenuSize = 'sm' | 'md' | 'lg'
@@ -28,3 +29,9 @@ export const navMenuLabelKey: InjectionKey<Ref<string | undefined>> = Symbol('as
  * NavDisclosure 读到后不再往弹出层内容里传；没人提供时弹出层用共用的缩放进场，关闭时立刻卸载。
  */
 export const navDisclosureTransitionKey: InjectionKey<string | undefined> = Symbol('astryx-nav-disclosure-transition')
+
+/**
+ * 弹出层打开期间是否暂挡外面的触屏轻点。菜单组件提供 `holdMenuTouchOutside`，
+ * NavDisclosure 读取后不再向内层嵌套的弹出层传递。
+ */
+export const navDisclosureTouchOutsideHoldKey: InjectionKey<TouchOutsideHold | undefined> = Symbol('astryx-nav-disclosure-touch-outside-hold')

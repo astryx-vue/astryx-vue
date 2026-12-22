@@ -69,7 +69,7 @@ describe('dropdownMenu', () => {
     expect(trigger.textContent).toContain('Menu')
     expect(trigger.getAttribute('aria-haspopup')).toBe('menu')
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
-    expect(trigger.getAttribute('aria-controls')).toBe(surface.id)
+    expect(trigger.getAttribute('aria-controls')).toBeNull()
     expect(surface.getAttribute('role')).toBe('menu')
     expect(surface.getAttribute('aria-label')).toBe('Menu')
     expect(surface.getAttribute('tabindex')).toBe('-1')
@@ -661,11 +661,15 @@ describe('dropdownMenu', () => {
     expect(surface.style.maxWidth).toBe(LAYER_MAX_INLINE_SIZE)
   })
 
-  it('routes native attributes to the menu surface and keeps aria-controls consistent', () => {
+  it('routes native attributes to the menu surface and keeps aria-controls consistent', async () => {
     const { trigger, surface } = renderMenu({ class: 'my-menu', id: 'project-menu' })
 
     expect(surface.classList.contains('my-menu')).toBe(true)
     expect(surface.id).toBe('project-menu')
+    expect(trigger.getAttribute('aria-controls')).toBeNull()
+
+    trigger.click()
+    await flushPromises()
     expect(trigger.getAttribute('aria-controls')).toBe('project-menu')
   })
 

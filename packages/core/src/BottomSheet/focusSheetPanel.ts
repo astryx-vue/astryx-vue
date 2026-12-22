@@ -1,4 +1,5 @@
 import { focusForLastInput } from '../composables/internal/focusReturn.js'
+import { isRendered } from '../layer/focus.js'
 
 /**
  * 抽屉里第一个可以接住焦点的 `data-autofocus` 元素拿到焦点。
@@ -12,7 +13,7 @@ function focusFirstEligibleAutofocus(panel: HTMLElement): boolean {
     if (
       candidate.closest('dialog') !== dialog
       || candidate.closest('[inert]') != null
-      || (typeof candidate.checkVisibility === 'function' && !candidate.checkVisibility())
+      || !isRendered(candidate)
     ) {
       continue
     }
