@@ -396,4 +396,22 @@ describe('stepper step semantics', () => {
     expect(items[0].text()).not.toContain('unavailable')
     vi.unstubAllGlobals()
   })
+
+  it('does not render on-track rail connectors alongside the bar in vertical separated mode', () => {
+    const separated = mount(Stepper, {
+      props: { activeStep: 1, orientation: 'vertical', indicatorPosition: 'separated' },
+      slots: { default: '<Step :step="0" label="Author" /><Step :step="1" label="Book" /><Step :step="2" label="Submit" />' },
+      global: { components: { Step } },
+    })
+    expect(separated.findAll('.astryx-step-bar')).toHaveLength(3)
+    expect(separated.findAll('.astryx-step-rail')).toHaveLength(0)
+
+    const onTrack = mount(Stepper, {
+      props: { activeStep: 1, orientation: 'vertical', indicatorPosition: 'on-track' },
+      slots: { default: '<Step :step="0" label="Author" /><Step :step="1" label="Book" /><Step :step="2" label="Submit" />' },
+      global: { components: { Step } },
+    })
+    expect(onTrack.findAll('.astryx-step-bar')).toHaveLength(0)
+    expect(onTrack.findAll('.astryx-step-rail')).toHaveLength(3)
+  })
 })
