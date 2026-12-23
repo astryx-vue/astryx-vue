@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { useResizable } from '../composables/useResizable.js'
 import ResizeHandle from '../Resizable/ResizeHandle.vue'
 import { provideLayoutContainer } from './context.js'
@@ -212,5 +212,48 @@ describe('layout', () => {
     })
     const wrapper = mount(Host)
     expect(wrapper.get('.astryx-layout-content').attributes('data-edge-header')).toBe('true')
+  })
+
+  it('mounts and unmounts dynamic v-if named slots when reactive state toggles', async () => {
+    const showStart = ref(false)
+    const showEnd = ref(false)
+    const Host = defineComponent({
+      components: { Layout, LayoutContent, LayoutPanel },
+      setup() {
+        return { showStart, showEnd }
+      },
+      template: `
+        <Layout>
+          <template v-if="showStart" #start>
+            <LayoutPanel :width="260">Rail</LayoutPanel>
+          </template>
+          <template #end>
+            <LayoutPanel v-if="showEnd" :width="260">Help</LayoutPanel>
+          </template>
+          <LayoutContent>Body</LayoutContent>
+        </Layout>
+      `,
+    })
+    const wrapper = mount(Host)
+    expect(wrapper.get('.astryx-layout__inner').attributes('data-panels')).toBe('none')
+    expect(wrapper.find('[data-area="start"]').exists()).toBe(false)
+    expect(wrapper.find('[data-area="end"]').exists()).toBe(false)
+
+    showStart.value = true
+    await nextTick()
+    expect(wrapper.get('.astryx-layout__inner').attributes('data-panels')).toBe('start')
+    expect(wrapper.find('[data-area="start"]').exists()).toBe(true)
+
+    showEnd.value = true
+    await nextTick()
+    expect(wrapper.get('.astryx-layout__inner').attributes('data-panels')).toBe('both')
+    expect(wrapper.find('[data-area="end"]').exists()).toBe(true)
+
+    showStart.value = false
+    showEnd.value = false
+    await nextTick()
+    expect(wrapper.get('.astryx-layout__inner').attributes('data-panels')).toBe('none')
+    expect(wrapper.find('[data-area="start"]').exists()).toBe(false)
+    expect(wrapper.find('[data-area="end"]').exists()).toBe(false)
   })
 })
