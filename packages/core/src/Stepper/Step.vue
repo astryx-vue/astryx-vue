@@ -189,9 +189,9 @@ onUnmounted(() => stepper.unregister(props.step))
         {{ compactStatus }}
       </VisuallyHidden>
     </template>
-    <span v-else-if="orientation === 'vertical'" class="astryx-step-rail">
+    <span v-else-if="isRailMarker" class="astryx-step-rail">
       <span class="astryx-step-connector astryx-step-connector-lead" :data-filled="leadFilled || undefined" :style="fillVars(leadTiming)" />
-      <StepMarker v-if="isRailMarker" :selected="progress === 'in-progress'" :glyph="glyph" :number-label="numberLabel" :status="status" :is-disabled="isDisabled" :progress="progress">
+      <StepMarker :selected="progress === 'in-progress'" :glyph="glyph" :number-label="numberLabel" :status="status" :is-disabled="isDisabled" :progress="progress">
         <template v-if="$slots.icon" #icon>
           <slot name="icon" />
         </template>
