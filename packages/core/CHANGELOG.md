@@ -1,5 +1,11 @@
 # @astryx-vue/core
 
+## 0.59.1
+
+### Patch Changes
+
+- [#788](https://github.com/astryx-vue/astryx-vue/pull/788) [`7cc6fb1`](https://github.com/astryx-vue/astryx-vue/commit/7cc6fb1cc15eb2f0ee3f1af9349865faa4cc26cc) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 修复纵向分离模式（`orientation="vertical"` 且 `indicatorPosition="separated"`）下 `Step` 在进度条旁误渲染轨道连接线 `.astryx-step-rail` 导致左侧出现多余色块的问题。
+
 ## 0.59.0
 
 ### Minor Changes
