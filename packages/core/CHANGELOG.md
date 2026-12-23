@@ -1,5 +1,11 @@
 # @astryx-vue/core
 
+## 0.59.2
+
+### Patch Changes
+
+- [#789](https://github.com/astryx-vue/astryx-vue/pull/789) [`2347493`](https://github.com/astryx-vue/astryx-vue/commit/2347493287191a2149572045709bc2bdd2c82443) Thanks [@ShenQingchuan](https://github.com/ShenQingchuan)! - 修复 `Layout` 在动态插槽（如 `<template v-if="hasRail" #start>`）随响应式状态或视口断点切换时因缓存非响应式 `useSlots()` 导致侧栏区域不更新的问题。
+
 ## 0.59.1
 
 ### Patch Changes
