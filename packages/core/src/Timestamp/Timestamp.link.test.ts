@@ -102,6 +102,27 @@ describe('timestamp href', () => {
     link.element.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
     await nextTick()
     await nextTick()
-    expect(document.querySelector('.astryx-hover-card')).toBeNull()
+    const card = document.querySelector<HTMLElement>('.astryx-hover-card')
+    expect(card == null || card.style.display === 'none').toBe(true)
+  })
+
+  it('clears the pending touch mark on pointercancel so a later keyboard Tab still opens the hover card', async () => {
+    const wrapper = mount(Timestamp, { attachTo: document.body, props: { value: HOURS_AGO(), format: 'relative', href: '/comments/42' } })
+    await nextTick()
+    const link = wrapper.get('a.astryx-timestamp__link')
+    const down = new Event('pointerdown', { bubbles: true })
+    Object.defineProperty(down, 'pointerType', { value: 'touch' })
+    link.element.dispatchEvent(down)
+    link.element.dispatchEvent(new Event('pointercancel', { bubbles: true }))
+
+    // 真实键盘 Tab 会先触发 keydown 再移焦到链接。
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
+    ;(link.element as HTMLAnchorElement).focus()
+    link.element.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    await nextTick()
+    await nextTick()
+    const card = document.querySelector<HTMLElement>('.astryx-hover-card')
+    expect(card).not.toBeNull()
+    expect(card!.style.display).not.toBe('none')
   })
 })

@@ -13,7 +13,8 @@ const props = defineProps<ChatLayoutScrollButtonProps>()
 const emit = defineEmits<ChatLayoutScrollButtonEmits>()
 const messages = useComponentMessages({ chat: chatMessages })
 
-const accessibleLabel = computed(() => props.label || messages.value.chat.scrollToBottom)
+const visibleLabel = computed(() => (props.label?.trim() ? props.label : ''))
+const accessibleLabel = computed(() => visibleLabel.value || messages.value.chat.scrollToBottom)
 </script>
 
 <template>
@@ -21,7 +22,7 @@ const accessibleLabel = computed(() => props.label || messages.value.chat.scroll
     <div
       class="astryx-chat-scroll-button__pill"
       :data-visible="isVisible || undefined"
-      :data-labeled="label ? '' : undefined"
+      :data-labeled="visibleLabel ? '' : undefined"
       :inert="!isVisible"
     >
       <Button
@@ -29,7 +30,7 @@ const accessibleLabel = computed(() => props.label || messages.value.chat.scroll
         :label="accessibleLabel"
         variant="ghost"
         size="md"
-        :is-icon-only="!label"
+        :is-icon-only="!visibleLabel"
         @click="emit('click')"
       >
         <template #icon>

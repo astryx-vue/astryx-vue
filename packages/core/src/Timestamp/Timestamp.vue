@@ -130,21 +130,40 @@ function getLines(): TimestampTooltipLine[] {
 const linkHref = computed(() => props.href != null && props.href !== '' && isSafeUrl(props.href) ? props.href : undefined)
 
 // 触屏或笔轻点链接时记录一次标记；焦点随该轻点落在链接上时不自动打开 hover card。
+// pointercancel 或鼠标按下立即清除；pointerup 仅保留极短窗口供浏览器紧随其后的 focusin 消费，避免残留误伤后续键盘 Tab。
 const isLinkTap = ref(false)
 let isPendingTouchPress = false
+let clearPendingTouchTimer: ReturnType<typeof setTimeout> | undefined
+function clearPendingTouch(): void {
+  clearTimeout(clearPendingTouchTimer)
+  clearPendingTouchTimer = undefined
+  isPendingTouchPress = false
+}
 function onLinkPointerDown(event: PointerEvent): void {
-  isPendingTouchPress = event.pointerType === 'touch' || event.pointerType === 'pen'
+  clearPendingTouch()
+  if (event.pointerType === 'touch' || event.pointerType === 'pen')
+    isPendingTouchPress = true
+}
+function onLinkPointerUp(): void {
+  if (!isPendingTouchPress)
+    return
+  clearTimeout(clearPendingTouchTimer)
+  clearPendingTouchTimer = setTimeout(clearPendingTouch, 50)
+}
+function onLinkPointerCancel(): void {
+  clearPendingTouch()
 }
 function onLinkFocusIn(): void {
   if (isPendingTouchPress) {
     isLinkTap.value = true
-    isPendingTouchPress = false
+    clearPendingTouch()
   }
 }
 function onLinkFocusOut(): void {
-  isPendingTouchPress = false
+  clearPendingTouch()
   isLinkTap.value = false
 }
+onBeforeUnmount(clearPendingTouch)
 
 const textColor = computed<TextColor>(() => props.color === 'disabled' ? 'inherit' : props.color)
 
@@ -224,8 +243,10 @@ function timeProps(): Record<string, unknown> {
         :as="as"
         :target="target"
         :rel="rel"
-        @pointerdown="onLinkPointerDown"
-        @focusin="onLinkFocusIn"
+        @pointerdown.capture="onLinkPointerDown"
+        @pointerup.capture="onLinkPointerUp"
+        @pointercancel.capture="onLinkPointerCancel"
+        @focusin.capture="onLinkFocusIn"
         @focusout="onLinkFocusOut"
       >
         <time ref="time" v-bind="timeProps()">{{ displayText }}</time>
