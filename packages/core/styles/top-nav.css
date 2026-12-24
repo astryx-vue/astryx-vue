@@ -421,18 +421,11 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) and (pointer: coarse) {
+  @media (prefers-reduced-motion: reduce) {
     .astryx-top-nav-mega-enter-active,
     .astryx-top-nav-mega-leave-active {
       transition-duration: var(--_astryx-reduced-motion-fade-duration, 200ms);
       transition-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1));
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) and (not (pointer: coarse)) {
-    .astryx-top-nav-mega-enter-active,
-    .astryx-top-nav-mega-leave-active {
-      transition-duration: 0s;
     }
   }
 

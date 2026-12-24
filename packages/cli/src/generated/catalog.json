@@ -13975,6 +13975,12 @@
                 "description": "Height. Numbers are pixels."
               },
               {
+                "name": "`renderIndicator`",
+                "type": "`(props, details) => VNodeChild`",
+                "default": "Theme indicator",
+                "description": "Renders the decorative indicator at the start of the card (`aria-hidden`). Return `null` to hide it. Defaults to the theme's `RadioIndicator` (radio group) or `CheckboxIndicator` (checkbox/standalone). Use `SelectableCardIndicatorState` inside it to read `isHovered`, `isFocused`, and `index`."
+              },
+              {
                 "name": "`maxWidth`",
                 "type": "`number | string`",
                 "default": "-",
@@ -14042,6 +14048,12 @@
                 "description": "高度。数字按像素。"
               },
               {
+                "name": "`renderIndicator`",
+                "type": "`(props, details) => VNodeChild`",
+                "default": "主题指示器",
+                "description": "自定义卡片起始位置的装饰性指示器（`aria-hidden`），返回 `null` 可隐藏。默认绘制主题的 `RadioIndicator`（单选组）或 `CheckboxIndicator`（复选/独立）。可在其中使用 `SelectableCardIndicatorState` 订阅 `isHovered`、`isFocused` 与 `index`。"
+              },
+              {
                 "name": "`maxWidth`",
                 "type": "`number | string`",
                 "default": "-",
@@ -14095,13 +14107,13 @@
         "en": [
           {
             "heading": "Slots",
-            "text": "The default slot is the card body. Nested buttons and links keep their own activation. Clicking a read-only control inside the card, or pressing Space on it, does not select the card."
+            "text": "The default slot is the card body. Nested buttons and links keep their own activation. Clicking a read-only control inside the card, or pressing Space on it, does not select the card. The <code>indicator</code> scoped slot customizes or hides the start indicator with <code>{ state, isDisabled, inputType, defaultIndicator }</code>."
           }
         ],
         "zh": [
           {
             "heading": "插槽",
-            "text": "默认插槽是卡片内容。里面的按钮和链接仍走自己的点击。点卡片里的只读控件、或在它上面按空格，不会选中卡片。"
+            "text": "默认插槽是卡片内容。里面的按钮和链接仍走自己的点击。点卡片里的只读控件、或在它上面按空格，不会选中卡片。<code>indicator</code> 作用域插槽可接收 <code>{ state, isDisabled, inputType, defaultIndicator }</code> 自定义或隐藏起始指示器。"
           }
         ]
       },
@@ -18064,7 +18076,7 @@
                 "name": "`display`",
                 "type": "`TextDisplay`",
                 "default": "`'inline'`",
-                "description": "Display type: `inline` or `block`."
+                "description": "Display type: `inline` or `block`. Overridden when `hasCapsize` is true or `maxLines > 0`: `hasCapsize` renders `'block'`; otherwise `maxLines` above 1 renders a line-clamp box and `maxLines={1}` renders `'block'`."
               },
               {
                 "name": "`as`",
@@ -18088,7 +18100,7 @@
                 "name": "`maxLines`",
                 "type": "`number`",
                 "default": "`0`",
-                "description": "Maximum lines before truncation. 0 means no truncation. A positive value forces block layout so the ellipsis has a width."
+                "description": "Maximum lines before truncation. 0 means no truncation. When the content is cut off and `hasTruncateTooltip` is not `false`, a tooltip shows the full text on hover or tap."
               }
             ]
           }
@@ -18155,7 +18167,7 @@
                 "name": "`display`",
                 "type": "`TextDisplay`",
                 "default": "`'inline'`",
-                "description": "显示类型：`inline` 或 `block`。"
+                "description": "显示类型：`inline` 或 `block`。当 `hasCapsize` 为 `true` 或 `maxLines > 0` 时会被覆盖：`hasCapsize` 渲染为 `block`；否则 `maxLines > 1` 渲染为 line-clamp 盒，`maxLines={1}` 渲染为 `block`。"
               },
               {
                 "name": "`as`",
@@ -18179,7 +18191,7 @@
                 "name": "`maxLines`",
                 "type": "`number`",
                 "default": "`0`",
-                "description": "最大显示行数，超出部分截断并显示省略号，0 表示不截断。大于 0 时会改成块级，省略号才有宽度可用。"
+                "description": "最大显示行数，超出部分截断并显示省略号，0 表示不截断。内容被截断且 `hasTruncateTooltip` 不为 `false` 时，悬停或轻点会显示全文提示。"
               }
             ]
           }
@@ -25285,7 +25297,7 @@
                 "name": "`label`",
                 "type": "`string`",
                 "default": "—",
-                "description": "Text shown below the spinner. Names the indicator through `aria-labelledby` unless an `aria-label` is set. An empty or blank value gives no name, though it still renders the labelled layout."
+                "description": "Visible content below the spinner. With a label, the outer element is the `progressbar` and the label sits inside it. A string label with text names the progressbar unless an `aria-labelledby` or an `aria-label` with text is set. `null`, `undefined`, `true`, `false`, or an empty or blank string renders as no label."
               }
             ]
           }
@@ -25310,7 +25322,7 @@
                 "name": "`label`",
                 "type": "`string`",
                 "default": "—",
-                "description": "显示在加载态下方的文字。没有设置 `aria-label` 时，通过 `aria-labelledby` 作为无障碍名称。空值或只含空白时不提供名称，但仍渲染带标签的布局。"
+                "description": "显示在加载态下方的可见内容。传入标签时，外层元素即为 `progressbar`，标签位于其中。未设置 `aria-labelledby` 或含文本的 `aria-label` 时，含文本的字符串标签为 `progressbar` 提供名称。`null`、`undefined`、`true`、`false`、空字符串或仅含空白的字符串视为未传入 label。"
               }
             ]
           }
@@ -25434,7 +25446,7 @@
           },
           {
             "guidance": "Recommended",
-            "text": "Use the dot as a supporting signal alongside a visible text label."
+            "text": "Give the status a non-color mark: a visible text label, a different `icon` per status, or the surrounding UI."
           },
           {
             "guidance": "Recommended",
@@ -25456,7 +25468,7 @@
           },
           {
             "guidance": "推荐",
-            "text": "把状态点当作辅助信号，和附近的文字标签搭配使用，用户不必辨认颜色也能读懂状态。"
+            "text": "给状态提供非颜色标记：可见的文字标签、为每种状态设置不同的 `icon`，或借助周边界面上下文说明含义。"
           },
           {
             "guidance": "推荐",
@@ -25505,7 +25517,7 @@
                 "name": "`tooltip`",
                 "type": "`string`",
                 "default": "-",
-                "description": "Tooltip text shown on hover and on keyboard focus, for when the status needs a sentence to explain it."
+                "description": "Tooltip text that explains the status. A standalone dot with a tooltip is a focus stop: hover, focus, or a tap shows the tooltip, and a click passes to the container. Inside an Astryx control, such as a Button, Link, tab, menu item, option, or tree item, the dot adds no focus stop, the tooltip shows on hover, and its text joins the control's accessible name."
               }
             ]
           }
@@ -25542,7 +25554,7 @@
                 "name": "`tooltip`",
                 "type": "`string`",
                 "default": "-",
-                "description": "悬停和键盘聚焦时显示的提示文字，需要一句话解释状态时用。"
+                "description": "解释状态含义的提示文字。独立带 tooltip 的状态点是焦点停靠点：悬停、聚焦或轻点时显示提示，点击仍穿透至容器。在 Astryx 控件（如 Button、Link、tab、菜单项、选项或树节点）内部时，状态点不额外增加焦点停靠点，悬停时显示提示，且提示文案会并入该控件的可访问名称。"
               }
             ]
           }
@@ -30857,8 +30869,8 @@
               {
                 "name": "`size`",
                 "type": "`'sm' | 'md' | 'lg'`",
-                "default": "`'md'`",
-                "description": "Field height. 28, 32, or 36px."
+                "default": "Surrounding `SizeProvider`, else `'md'`",
+                "description": "Field height in input mode (28, 32, or 36px, matching same-size single-line inputs). Dropzone mode keeps its own geometry. Both modes reflect the resolved size as `data-size`."
               },
               {
                 "name": "`status`",
@@ -31008,8 +31020,8 @@
               {
                 "name": "`size`",
                 "type": "`'sm' | 'md' | 'lg'`",
-                "default": "`'md'`",
-                "description": "高度，分别是 28、32、36px。"
+                "default": "外层 `SizeProvider`，否则 `'md'`",
+                "description": "输入模式高度（28、32、36px，与同尺寸单行输入框对齐）。拖放模式保持自身几何；两种模式均通过 `data-size` 反射解析后的尺寸。"
               },
               {
                 "name": "`status`",
@@ -33989,9 +34001,9 @@
             "rows": [
               {
                 "name": "`v-model`",
-                "type": "`string | number`",
+                "type": "`string | number | null`",
                 "default": "—",
-                "description": "Required. The selected value."
+                "description": "Required. The selected value, or `null` when cleared with `isClearable`."
               },
               {
                 "name": "`label`",
@@ -34046,6 +34058,12 @@
                 "type": "`string`",
                 "default": "—",
                 "description": "Why the whole group is disabled. With `isDisabled`, the message shows in a tooltip on hover or keyboard focus and describes each radio."
+              },
+              {
+                "name": "`isClearable`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "Clears the selected radio to `null` on a second click, tap, or Space press. Arrow keys, Enter, and focus never clear."
               },
               {
                 "name": "`isRequired`",
@@ -34115,9 +34133,9 @@
             "rows": [
               {
                 "name": "`v-model`",
-                "type": "`string | number`",
+                "type": "`string | number | null`",
                 "default": "—",
-                "description": "必填。当前选中的值。"
+                "description": "必填。当前选中的值；开启 `isClearable` 清空后为 `null`。"
               },
               {
                 "name": "`label`",
@@ -34172,6 +34190,12 @@
                 "type": "`string`",
                 "default": "—",
                 "description": "整组被禁用的原因。和 `isDisabled` 一起用时，悬停或键盘聚焦会显示这段提示，并用它描述每个单选项。"
+              },
+              {
+                "name": "`isClearable`",
+                "type": "`boolean`",
+                "default": "`false`",
+                "description": "再次点击、轻触或按 Space 激活已选中项时清空为 `null`。方向键、Enter 与获焦不会清空。"
               },
               {
                 "name": "`isRequired`",
@@ -37198,7 +37222,7 @@
                 "name": "`maxlength`",
                 "type": "`number | string`",
                 "default": "—",
-                "description": "可见字符上限，一个 emoji 算一个。可以继续输入，超出后字数变红，接近上限和超出时读屏会播报。不会写进原生 maxlength。"
+                "description": "可见字符上限，一个 emoji 算一个。可以继续输入，计数器位于文本下方的底端尾角（随书写方向），超出后变红；进入剩余 20% 与超出上限时读屏器各播报一次。不会写进原生 maxlength。"
               },
               {
                 "name": "`htmlMaxLength`",
@@ -37354,7 +37378,7 @@
                 "name": "`changeAction`",
                 "type": "`(value: string, event) => void | Promise<void>`",
                 "default": "—",
-                "description": "内容变化后执行的动作。返回 Promise 时，组件会显示加载状态。"
+                "description": "内容变化后执行的动作；若 `change` 事件调用了 `preventDefault()` 则不执行。返回 Promise 时，组件会显示加载状态。"
               },
               {
                 "name": "`isLoading`",
@@ -43118,6 +43142,12 @@
                 "default": "-"
               },
               {
+                "name": "`plugins`",
+                "description": "`plugins`",
+                "type": "`RichTextEditorPlugins`",
+                "default": "-"
+              },
+              {
                 "name": "`hasMarkdownShortcuts`",
                 "description": "`hasMarkdownShortcuts`",
                 "type": "`boolean`",
@@ -43224,6 +43254,12 @@
                 "default": "-"
               },
               {
+                "name": "`plugins`",
+                "description": "`plugins`",
+                "type": "`RichTextViewPlugins`",
+                "default": "-"
+              },
+              {
                 "name": "`namespace`",
                 "description": "`namespace`",
                 "type": "`string`",
@@ -43239,6 +43275,17 @@
                 "description": "`matchers`",
                 "type": "`LinkMatcher[]`",
                 "default": "`DEFAULT_LINK_MATCHERS`"
+              }
+            ]
+          },
+          {
+            "heading": "`<RichTextEditorTablePlugin>` props",
+            "rows": [
+              {
+                "name": "`hasCellMerge`",
+                "description": "`hasCellMerge`",
+                "type": "`boolean`",
+                "default": "`false`"
               }
             ]
           }
@@ -43362,6 +43409,12 @@
                 "default": "-"
               },
               {
+                "name": "`plugins`",
+                "description": "`plugins`",
+                "type": "`RichTextEditorPlugins`",
+                "default": "-"
+              },
+              {
                 "name": "`hasMarkdownShortcuts`",
                 "description": "`hasMarkdownShortcuts`",
                 "type": "`boolean`",
@@ -43468,6 +43521,12 @@
                 "default": "-"
               },
               {
+                "name": "`plugins`",
+                "description": "`plugins`",
+                "type": "`RichTextViewPlugins`",
+                "default": "-"
+              },
+              {
                 "name": "`namespace`",
                 "description": "`namespace`",
                 "type": "`string`",
@@ -43483,6 +43542,17 @@
                 "description": "`matchers`",
                 "type": "`LinkMatcher[]`",
                 "default": "`DEFAULT_LINK_MATCHERS`"
+              }
+            ]
+          },
+          {
+            "heading": "`<RichTextEditorTablePlugin>` 属性",
+            "rows": [
+              {
+                "name": "`hasCellMerge`",
+                "description": "`hasCellMerge`",
+                "type": "`boolean`",
+                "default": "`false`"
               }
             ]
           }
@@ -43524,7 +43594,7 @@
           },
           {
             "heading": "Automatic links and server-side conversion",
-            "text": "Place `RichTextEditorAutoLinkPlugin` in the editor's default slot to turn typed URLs and email addresses into links. Use `matchers` to recognize other patterns: the array replaces the URL and email defaults, so spread `DEFAULT_LINK_MATCHERS` into it to keep them. Text inside a code block is never linked.\n\nTo convert Markdown on the server, import `markdownToEditorStateJSON` and `editorStateJSONToMarkdown` from `@astryx-vue/richtext/markdown`. Neither function requires a browser DOM.\n\nThese Markdown helpers parse no HTML and create no DOM. If your own code parses untrusted HTML with `withDOM` from `@lexical/headless/dom`, which creates a happy-dom window when it runs outside the browser with no global `window`, override happy-dom to 21.0.4 or later in your app's dependencies, because earlier versions have security advisories for untrusted HTML.\n\nSee the [props documentation](/en/components/rich-text-editor/props) for all properties, events, and slots."
+            "text": "Place `RichTextEditorAutoLinkPlugin` in the editor's default slot to turn typed URLs and email addresses into links. Use `matchers` to recognize other patterns: the array replaces the URL and email defaults, so spread `DEFAULT_LINK_MATCHERS` into it to keep them. Text inside a code block is never linked.\n\nTo convert Markdown on the server, import `markdownToEditorStateJSON` and `editorStateJSONToMarkdown` from `@astryx-vue/richtext/markdown`. Neither function requires a browser DOM, parses HTML, or needs `@lexical/headless`.\n\nSee the [props documentation](/en/components/rich-text-editor/props) for all properties, events, and slots."
           },
           {
             "heading": "`<RichTextEditor>` props",
@@ -43541,6 +43611,10 @@
           {
             "heading": "`<RichTextEditorAutoLinkPlugin>` props and events",
             "text": "Render it in the default slot of `<RichTextEditor>`. It turns typed and pasted URLs and email addresses into links, and it must live inside the editor because it reaches the editor through the editor's context. Its links open in a new tab, with `target=\"_blank\"` and `rel=\"noopener noreferrer\"` written into the link node.\n\n- To link another pattern too, pass `:matchers=\"[...DEFAULT_LINK_MATCHERS, myMatcher]\"`; `:matchers=\"[myMatcher]\"` alone links only your pattern.\n- **Events**: `@change=\"(url: string | null, prevUrl: string | null) => void\"` fires when auto-linking creates, updates or removes a link. It gets the new URL, or `null` when the link is removed, and the previous URL."
+          },
+          {
+            "heading": "`<RichTextEditorTablePlugin>` props",
+            "text": "The built-in table plugin used by `RichTextEditor` and `RichTextView`. Pass it through `plugins: { table: h(RichTextEditorTablePlugin, { hasCellMerge: true }) }` to customize table behavior while keeping horizontal scroll scrolling."
           }
         ],
         "zh": [
@@ -43570,7 +43644,7 @@
           },
           {
             "heading": "自动链接与服务端转换",
-            "text": "将 `RichTextEditorAutoLinkPlugin` 放入编辑器默认插槽，可以把输入的网址和邮箱自动转换为链接；通过 `matchers` 可以识别别的写法：传入的数组会替换默认的网址和邮箱匹配，要保留它们就把 `DEFAULT_LINK_MATCHERS` 展开进去。代码块里的文字永远不会被自动链接。\n\n需要在服务端读写 Markdown 时，从 `@astryx-vue/richtext/markdown` 导入 `markdownToEditorStateJSON` 和 `editorStateJSONToMarkdown`。这两个函数不依赖浏览器 DOM。\n\n这些 Markdown 工具不解析 HTML，也不创建 DOM。如果你自己的代码用 `@lexical/headless/dom` 的 `withDOM` 解析不可信的 HTML（它在浏览器之外、没有全局 `window` 时会创建一个 happy-dom 窗口），请在应用的依赖里把 happy-dom 覆盖到 21.0.4 或更高版本，更早的版本在处理不可信 HTML 时有安全公告。\n\n完整的属性、事件和插槽见[属性文档](/components/rich-text-editor/props)。"
+            "text": "将 `RichTextEditorAutoLinkPlugin` 放入编辑器默认插槽，可以把输入的网址和邮箱自动转换为链接；通过 `matchers` 可以识别别的写法：传入的数组会替换默认的网址和邮箱匹配，要保留它们就把 `DEFAULT_LINK_MATCHERS` 展开进去。代码块里的文字永远不会被自动链接。\n\n需要在服务端读写 Markdown 时，从 `@astryx-vue/richtext/markdown` 导入 `markdownToEditorStateJSON` 和 `editorStateJSONToMarkdown`。这两个函数不依赖浏览器 DOM，不解析 HTML，也不再需要 `@lexical/headless`。\n\n完整的属性、事件和插槽见[属性文档](/components/rich-text-editor/props)。"
           },
           {
             "heading": "`<RichTextEditor>` 属性",
@@ -43587,6 +43661,10 @@
           {
             "heading": "`<RichTextEditorAutoLinkPlugin>` 属性与事件",
             "text": "放在 `<RichTextEditor>` 的默认插槽里，输入或粘贴的网址、邮箱会自动变成链接。它要通过编辑器的上下文找到编辑器，所以必须放在编辑器里面。生成的链接在新标签页打开，链接节点里写入了 `target=\"_blank\"` 和 `rel=\"noopener noreferrer\"`。\n\n- 想在网址和邮箱之外再识别别的写法，传 `:matchers=\"[...DEFAULT_LINK_MATCHERS, myMatcher]\"`；只传 `:matchers=\"[myMatcher]\"` 就只链接你的写法。\n- **事件**：`@change=\"(url: string | null, prevUrl: string | null) => void\"` 在自动创建、更新或去掉链接时触发，参数是新网址（去掉链接时为 `null`）和原来的网址。"
+          },
+          {
+            "heading": "`<RichTextEditorTablePlugin>` 属性",
+            "text": "`RichTextEditor` 与 `RichTextView` 默认挂载的表格插件。通过 `plugins: { table: h(RichTextEditorTablePlugin, { hasCellMerge: true }) }` 可保留横向滚动等默认行为并定制合并单元格。"
           }
         ]
       },
@@ -48934,6 +49012,12 @@
                 "type": "`boolean`",
                 "default": "`false`",
                 "description": "`v-model:mobile-nav-open`. The component also emits `mobileNavOpenChange`."
+              },
+              {
+                "name": "`hiddenRegions`",
+                "type": "`ReadonlyArray<'topNav' | 'sideNav'>`",
+                "default": "-",
+                "description": "Hides the top nav or side nav while keeping them mounted (for example, focus mode). Hidden regions take no space, become `inert`, preserve their state, and hand focus inside them to main. On a phone, the drawer omits hidden regions; when nothing visible remains, the drawer closes and its toggle hides without overwriting the app's open state, and revealing a region does not reopen it."
               }
             ]
           },
@@ -49021,6 +49105,12 @@
                 "type": "`boolean`",
                 "default": "`false`",
                 "description": "`v-model:mobile-nav-open`。组件同时发出 `mobileNavOpenChange`。"
+              },
+              {
+                "name": "`hiddenRegions`",
+                "type": "`ReadonlyArray<'topNav' | 'sideNav'>`",
+                "default": "-",
+                "description": "在不卸载的前提下隐藏顶栏或侧栏（例如专注模式）。隐藏区域不占空间、标记为 `inert`、保留内部状态，且焦点在其中时会移至主内容。手机抽屉会排除隐藏区域；没有可显示内容时关闭抽屉并隐藏菜单按钮（不改写应用的打开状态），重新显示区域也不会自动重开。"
               }
             ]
           },
@@ -68424,6 +68514,12 @@
                 "description": "Sort, selection, pagination, column settings, resize, filtering, groups, trees, expansion, sticky columns, row status, and row numbers."
               },
               {
+                "name": "`accessibility`",
+                "type": "`TableAccessibilityModule | null`",
+                "default": "-",
+                "description": "Accessibility module setting the table's ARIA pattern (`{ mode: 'grid' | 'treeGrid', plugin }`). Pass `null` to keep a native table and ignore any plugin default. Only activates in data mode with a flat row model, no row virtualization, no custom `role`, and unique string `idKey` values."
+              },
+              {
                 "name": "`label`",
                 "type": "`string`",
                 "default": "localized “Table”",
@@ -68697,6 +68793,12 @@
                 "description": "排序、选择、分页、列设置、拖宽度、过滤、分组、树、展开、固定列、行状态和行号。"
               },
               {
+                "name": "`accessibility`",
+                "type": "`TableAccessibilityModule | null`",
+                "default": "-",
+                "description": "无障碍模式模块（`{ mode: 'grid' | 'treeGrid', plugin }`），决定表格暴露的 ARIA 模式。传 `null` 强制保持原生表格并忽略插件默认模块。仅在数据模式、扁平行结构、无行虚拟化、无自定义 `role` 且 `idKey` 为唯一字符串时生效。"
+              },
+              {
                 "name": "`label`",
                 "type": "`string`",
                 "default": "本地化的「表格」",
@@ -68930,7 +69032,7 @@
           },
           {
             "heading": "Theming",
-            "text": "Header text uses the label size, semibold weight, and the secondary text color. Body text uses the body size. A selected row uses the accent muted fill. Stripes use the muted background. Hover uses the hover overlay. Inside a card, the scroll area uses the card’s container padding so the first and last cells line up with the heading.\n\nThe header, body and footer sections (`<thead>`, `<tbody>`, `<tfoot>`) carry the `table-header`, `table-body` and `table-footer` theme targets, in data mode and in children mode alike.\n\nThe scroll area carries the `table-scroll-wrapper` theme target. Every body cell carries `table-cell` and every header cell carries `table-header-cell`; both reflect the table's `density` (`compact`, `balanced` or `spacious`), for example `components: { 'table-cell': { 'density:compact': { paddingBlock: '2px' } } }`.\n\nEvery row carries the `table-row` theme target. A data-driven body row has `parity` (`odd` for the first, third, … row, `even` for the others); every row an `isStriped` table may stripe, header rows excepted, has the `striped` state; a row that `useTableSelection` selects has the `selected` state. For example `components: { 'table-row': { 'parity:odd+striped': { backgroundColor: '#f9f9f9' } } }`. A selected row's wash reads `--color-accent-muted`, so set that variable in the `selected` state to recolor it. A row background from the theme also reaches pinned columns.\n\nOn phones and tablets, where the scrollbar shows only while scrolling, a table that scrolls sideways fades each edge that hides content. A pinned column's edge keeps its own shadow instead."
+            "text": "Header text uses the label size, semibold weight, and the secondary text color. Body text uses the body size. A selected row uses the accent muted fill. Stripes use the muted background. Hover uses the hover overlay. Inside a card, the scroll area uses the card’s container padding so the first and last cells line up with the heading.\n\nThe header, body and footer sections (`<thead>`, `<tbody>`, `<tfoot>`) carry the `table-header`, `table-body` and `table-footer` theme targets, in data mode and in children mode alike.\n\nThe scroll area carries the `table-scroll-wrapper` theme target. Every body cell carries `table-cell` and every header cell carries `table-header-cell`; both reflect the table's `density` (`compact`, `balanced` or `spacious`), for example `components: { 'table-cell': { 'density:compact': { paddingBlock: '2px' } } }`.\n\nEvery row carries the `table-row` theme target. A data-driven body row has `parity` (`odd` for the first, third, … row, `even` for the others); every row an `isStriped` table may stripe, header rows excepted, has the `striped` state; a row that `useTableSelection` selects has the `selected` state. For example `components: { 'table-row': { 'parity:odd+striped': { backgroundColor: '#f9f9f9' } } }`. A selected row's wash reads `--color-accent-muted`, so set that variable in the `selected` state to recolor it. A row background from the theme also reaches pinned columns.\n\nA table that scrolls sideways fades each edge that hides content on every device. A pinned column's edge keeps its own shadow instead."
           }
         ],
         "zh": [
@@ -68952,7 +69054,7 @@
           },
           {
             "heading": "主题",
-            "text": "表头用标签字号、半粗字重和次要文字色。表体用正文字号。选中行用强调色的淡底。斑马纹用淡底。悬停用悬停遮罩。放进卡片时，滚动区域会用卡片公布的容器内边距，让首尾单元格和标题对齐。\n\n表头、表体、表尾（`<thead>`、`<tbody>`、`<tfoot>`）分别带 `table-header`、`table-body`、`table-footer` 主题目标，数据模式和手写行列都一样。\n\n滚动区域带 `table-scroll-wrapper` 主题目标。表体的每个格子带 `table-cell`，表头的每个格子带 `table-header-cell`，两者都反映表格的 `density`（`compact`、`balanced` 或 `spacious`），例如 `components: { 'table-cell': { 'density:compact': { paddingBlock: '2px' } } }`。\n\n每一行都带 `table-row` 主题目标。数据模式的表体行带 `parity`（第一、三、五……行是 `odd`，其余是 `even`）；`isStriped` 表格里可能上斑马纹的行（表头行除外）带 `striped` 状态；被 `useTableSelection` 选中的行带 `selected` 状态。例如 `components: { 'table-row': { 'parity:odd+striped': { backgroundColor: '#f9f9f9' } } }`。选中行的底色读 `--color-accent-muted`，在 `selected` 状态里改这个变量就能换色。主题给行设的底色也会带到固定列上。\n\n手机和平板上滚动条只在滚动时出现，表格横向能滚时，藏着内容的那一侧边缘会淡出；固定列所在的一侧保留自己的阴影。"
+            "text": "表头用标签字号、半粗字重和次要文字色。表体用正文字号。选中行用强调色的淡底。斑马纹用淡底。悬停用悬停遮罩。放进卡片时，滚动区域会用卡片公布的容器内边距，让首尾单元格和标题对齐。\n\n表头、表体、表尾（`<thead>`、`<tbody>`、`<tfoot>`）分别带 `table-header`、`table-body`、`table-footer` 主题目标，数据模式和手写行列都一样。\n\n滚动区域带 `table-scroll-wrapper` 主题目标。表体的每个格子带 `table-cell`，表头的每个格子带 `table-header-cell`，两者都反映表格的 `density`（`compact`、`balanced` 或 `spacious`），例如 `components: { 'table-cell': { 'density:compact': { paddingBlock: '2px' } } }`。\n\n每一行都带 `table-row` 主题目标。数据模式的表体行带 `parity`（第一、三、五……行是 `odd`，其余是 `even`）；`isStriped` 表格里可能上斑马纹的行（表头行除外）带 `striped` 状态；被 `useTableSelection` 选中的行带 `selected` 状态。例如 `components: { 'table-row': { 'parity:odd+striped': { backgroundColor: '#f9f9f9' } } }`。选中行的底色读 `--color-accent-muted`，在 `selected` 状态里改这个变量就能换色。主题给行设的底色也会带到固定列上。\n\n表格在所有设备上横向能滚时，藏着内容的那一侧边缘都会淡出；固定列所在的一侧保留自己的阴影。"
           }
         ]
       },
@@ -70105,7 +70207,7 @@
         "en": [
           {
             "heading": "Select every matching row across server pages",
-            "text": "When rows load one server page at a time, the app can keep the selection as \"every matching row, minus the ones the person unticked\", so rows on pages that never loaded count as selected too. The table and the toolbar only show that selection: pass your own `TableSelectionState`, with your own count, instead of the one `useTableSelectionState` returns.\n\n```ts\nconst isAllMatching = ref(false)\nconst picked = ref(new Set<string>()) // chosen one by one\nconst excluded = ref(new Set<string>()) // unticked in all mode\n\nconst isSelected = (row: User) => isAllMatching.value ? !excluded.value.has(row.id) : picked.value.has(row.id)\nconst isPageSelected = computed(() => pageRows.value.every(isSelected))\nconst selectedCount = computed(() => isAllMatching.value ? total.value - excluded.value.size : picked.value.size)\n\nconst selectionPlugin = useTableSelection<User>(() => ({\n  getIsItemSelected: isSelected,\n  // setRows adds to or removes from `excluded` in all mode, `picked` otherwise.\n  onSelectItem: ({ item, isSelected }) => setRows([item], isSelected),\n  onSelectAll: ({ isAllSelected }) => setRows(pageRows.value, isAllSelected),\n  getIsAllSelected: () => isPageSelected.value,\n}))\n\nconst selection = computed<TableSelectionState>(() => ({\n  // Only the loaded rows: the full set is not on the client.\n  selectedKeys: new Set(pageRows.value.filter(isSelected).map(row => row.id)),\n  selectedCount: selectedCount.value,\n  hasSelection: selectedCount.value > 0,\n  clearSelection: () => {\n    isAllMatching.value = false\n    picked.value = new Set()\n    excluded.value = new Set()\n  },\n}))\n```\n\n```vue\n<TableSelectionToolbar :selection=\"selection\">\n  <template #start>\n    <Button label=\"Archive\" variant=\"ghost\" @click=\"archive\" />\n    <!-- Beside the action, not in its place. Once used, the offer stays as the command that undoes it,\n         so focus stays on it and a second press can never run Archive. -->\n    <Button\n      v-if=\"isAllMatching || isPageSelected\"\n      :label=\"isAllMatching ? 'Select only this page' : `Select all ${total} matching`\"\n      variant=\"ghost\"\n      @click=\"toggleAllMatching\"\n    />\n  </template>\n</TableSelectionToolbar>\n```\n\n\"Select only this page\" selects every row on the page, so its label stays true and the focused button stays mounted. For the bulk action, send the server the query and the excluded ids, not a list of selected ids."
+            "text": "When rows load one server page at a time, the app can keep the selection as \"every matching row, minus the ones the person unticked\", so rows on pages that never loaded count as selected too. The table and the toolbar only show that selection: pass your own `TableSelectionState`, with your own count, instead of the one `useTableSelectionState` returns.\n\n```ts\nconst isAllMatching = ref(false)\nconst picked = ref(new Set<string>()) // chosen one by one\nconst excluded = ref(new Set<string>()) // unticked in all mode\n\nconst isSelected = (row: User) => isAllMatching.value ? !excluded.value.has(row.id) : picked.value.has(row.id)\nconst isPageSelected = computed(() => pageRows.value.every(isSelected))\nconst selectedCount = computed(() => isAllMatching.value ? total.value - excluded.value.size : picked.value.size)\n\nconst selectionPlugin = useTableSelection<User>(() => ({\n  getIsItemSelected: isSelected,\n  // setRows adds to or removes from `excluded` in all mode, `picked` otherwise.\n  onSelectItem: ({ item, isSelected }) => setRows([item], isSelected),\n  onSelectAll: ({ isAllSelected }) => setRows(pageRows.value, isAllSelected),\n  getIsAllSelected: () => isPageSelected.value,\n  // A partly selected page shows the header checkbox as partly checked.\n  getIsIndeterminate: () => !isPageSelected.value && pageRows.value.some(isSelected),\n}))\n\nconst selection = computed<TableSelectionState>(() => ({\n  // Only the loaded rows: the full set is not on the client.\n  selectedKeys: new Set(pageRows.value.filter(isSelected).map(row => row.id)),\n  selectedCount: selectedCount.value,\n  hasSelection: selectedCount.value > 0,\n  clearSelection: () => {\n    isAllMatching.value = false\n    picked.value = new Set()\n    excluded.value = new Set()\n  },\n}))\n```\n\n```vue\n<TableSelectionToolbar :selection=\"selection\">\n  <template #label=\"{ count }\">\n    <!-- The app owns this count label. Localize it with plural rules for the counts. -->\n    {{ !isAllMatching ? `${count} selected` : `${count} matching selected` }}\n  </template>\n  <template #start>\n    <Button label=\"Archive\" variant=\"ghost\" @click=\"archive\" />\n    <!-- Beside the action, not in its place. Once used, the offer stays as the command that undoes it,\n         so focus stays on it and a second press can never run Archive. -->\n    <Button\n      v-if=\"isAllMatching || isPageSelected\"\n      :label=\"isAllMatching ? 'Select only this page' : `Select all ${total} matching`\"\n      variant=\"ghost\"\n      @click=\"toggleAllMatching\"\n    />\n  </template>\n</TableSelectionToolbar>\n```\n\n\"Select only this page\" selects every row on the page, so its label stays true and the focused button stays mounted. For the bulk action, send the server the query and the excluded ids, not a list of selected ids."
           },
           {
             "heading": "Events",
@@ -70119,7 +70221,7 @@
         "zh": [
           {
             "heading": "跨服务端分页选中全部匹配行",
-            "text": "行一页一页从服务端加载时，应用可以把选择记成「所有匹配的行，减去被取消勾选的那些」，这样还没加载的页上的行也算选中。表格和工具栏只负责显示：传你自己的 `TableSelectionState` 和自己的计数，不用 `useTableSelectionState` 给的那份。\n\n```ts\nconst isAllMatching = ref(false)\nconst picked = ref(new Set<string>()) // 一行行勾上的\nconst excluded = ref(new Set<string>()) // 全选模式下取消勾选的\n\nconst isSelected = (row: User) => isAllMatching.value ? !excluded.value.has(row.id) : picked.value.has(row.id)\nconst isPageSelected = computed(() => pageRows.value.every(isSelected))\nconst selectedCount = computed(() => isAllMatching.value ? total.value - excluded.value.size : picked.value.size)\n\nconst selectionPlugin = useTableSelection<User>(() => ({\n  getIsItemSelected: isSelected,\n  // setRows 在全选模式下改 excluded，否则改 picked。\n  onSelectItem: ({ item, isSelected }) => setRows([item], isSelected),\n  onSelectAll: ({ isAllSelected }) => setRows(pageRows.value, isAllSelected),\n  getIsAllSelected: () => isPageSelected.value,\n}))\n\nconst selection = computed<TableSelectionState>(() => ({\n  // 只有已加载的行：全部的键不在客户端。\n  selectedKeys: new Set(pageRows.value.filter(isSelected).map(row => row.id)),\n  selectedCount: selectedCount.value,\n  hasSelection: selectedCount.value > 0,\n  clearSelection: () => {\n    isAllMatching.value = false\n    picked.value = new Set()\n    excluded.value = new Set()\n  },\n}))\n```\n\n```vue\n<TableSelectionToolbar :selection=\"selection\">\n  <template #start>\n    <Button label=\"归档\" variant=\"ghost\" @click=\"archive\" />\n    <!-- 放在操作旁边，不占它的位置。用过之后它变成撤销自己的命令，焦点留在它上面，\n         再按一次也不会触发归档。 -->\n    <Button\n      v-if=\"isAllMatching || isPageSelected\"\n      :label=\"isAllMatching ? '只选本页' : `选中全部 ${total} 条匹配`\"\n      variant=\"ghost\"\n      @click=\"toggleAllMatching\"\n    />\n  </template>\n</TableSelectionToolbar>\n```\n\n「只选本页」会选中本页的每一行，所以按钮文字始终属实，获得焦点的按钮也不会被卸掉。执行批量操作时，把查询条件和被排除的 id 发给服务端，不要发选中 id 的列表。"
+            "text": "行一页一页从服务端加载时，应用可以把选择记成「所有匹配的行，减去被取消勾选的那些」，这样还没加载的页上的行也算选中。表格和工具栏只负责显示：传你自己的 `TableSelectionState` 和自己的计数，不用 `useTableSelectionState` 给的那份。\n\n```ts\nconst isAllMatching = ref(false)\nconst picked = ref(new Set<string>()) // 一行行勾上的\nconst excluded = ref(new Set<string>()) // 全选模式下取消勾选的\n\nconst isSelected = (row: User) => isAllMatching.value ? !excluded.value.has(row.id) : picked.value.has(row.id)\nconst isPageSelected = computed(() => pageRows.value.every(isSelected))\nconst selectedCount = computed(() => isAllMatching.value ? total.value - excluded.value.size : picked.value.size)\n\nconst selectionPlugin = useTableSelection<User>(() => ({\n  getIsItemSelected: isSelected,\n  // setRows 在全选模式下改 excluded，否则改 picked。\n  onSelectItem: ({ item, isSelected }) => setRows([item], isSelected),\n  onSelectAll: ({ isAllSelected }) => setRows(pageRows.value, isAllSelected),\n  getIsAllSelected: () => isPageSelected.value,\n  // 当本页只有部分行被选中时，表头复选框显示半选态。\n  getIsIndeterminate: () => !isPageSelected.value && pageRows.value.some(isSelected),\n}))\n\nconst selection = computed<TableSelectionState>(() => ({\n  // 只有已加载的行：全部的键不在客户端。\n  selectedKeys: new Set(pageRows.value.filter(isSelected).map(row => row.id)),\n  selectedCount: selectedCount.value,\n  hasSelection: selectedCount.value > 0,\n  clearSelection: () => {\n    isAllMatching.value = false\n    picked.value = new Set()\n    excluded.value = new Set()\n  },\n}))\n```\n\n```vue\n<TableSelectionToolbar :selection=\"selection\">\n  <template #label=\"{ count }\">\n    <!-- 计数标签由应用自行提供并负责本地化与复数规则。 -->\n    {{ !isAllMatching ? `已选 ${count} 项` : `已选全部 ${count} 条匹配` }}\n  </template>\n  <template #start>\n    <Button label=\"归档\" variant=\"ghost\" @click=\"archive\" />\n    <!-- 放在操作旁边，不占它的位置。用过之后它变成撤销自己的命令，焦点留在它上面，\n         再按一次也不会触发归档。 -->\n    <Button\n      v-if=\"isAllMatching || isPageSelected\"\n      :label=\"isAllMatching ? '只选本页' : `选中全部 ${total} 条匹配`\"\n      variant=\"ghost\"\n      @click=\"toggleAllMatching\"\n    />\n  </template>\n</TableSelectionToolbar>\n```\n\n「只选本页」会选中本页的每一行，所以按钮文字始终属实，获得焦点的按钮也不会被卸掉。执行批量操作时，把查询条件和被排除的 id 发给服务端，不要发选中 id 的列表。"
           },
           {
             "heading": "建议",
@@ -92595,8 +92697,8 @@
         ]
       },
       "body": {
-        "en": "# Motion\n\nDurations come from the Neutral motion scale. The bases are fast 125, medium 300, and slow 700. Neighbors use a 0.75 ratio, and the results are rounded to 5 milliseconds. The standard easing, `--astryx-ease-standard`, is `cubic-bezier(0.24, 1, 0.4, 1)`: quick out of the gate, settling at the end. `--astryx-ease-entrance` and `--astryx-ease-move` time entrances and moves on screen, and equal the standard curve by default. `--astryx-ease-exit` is `cubic-bezier(0.3, 0, 0.6, 0.6)` for things leaving, and `--astryx-duration-exit` follows `--astryx-duration-fast`.\n\n## Tempo and character\n\nA theme's `motion` has two knobs that change the feel without listing durations:\n\n- **`tempo`** scales every duration, from 0.75 to 1.5 (default 1), to the millisecond. Higher is slower. A value outside the range is clamped. Springs such as `useAnimator`'s follow it too.\n- **`character`** picks the entrance and move curves: `'crisp'`, `'expressive'` (a little overshoot), or `'standard'` (the default), which keeps them on the standard curve. Exits are unchanged.\n\n```ts\nconst calm = defineTheme({\n  name: 'calm',\n  motion: { tempo: 1.2, character: 'expressive' },\n})\n```\n\nA duration scale (`fast`, `medium`, `ratio`) wins over `tempo` for the durations it sets, and must supply all three. Explicit `tokens` win over both. A child theme keeps each knob it leaves out, and an adaptation rule can set them. A theme with no `motion` writes no motion token.\n\n## Reduce motion for everyone\n\n`reducedMotion` decides whose Reduce Motion setting the theme follows. `'system'` (the default) follows each person's own setting. `'always'` reduces motion for everyone inside the theme, as if the setting were on, whatever the person chose:\n\n```ts\nconst calm = defineTheme({\n  name: 'calm',\n  motion: { reducedMotion: 'always' },\n})\n```\n\n`Theme` marks its root with `data-astryx-reduced-motion`, and the root theme also marks `<html>`, so dialogs, menus and toasts teleported to `<body>` follow. Every component style that answers Reduce Motion (in core, lab and charts) also answers the mark, and so does every script reader (the animator and its springs, streaming text, chat scroll, Carousel and BottomSheet scrolls, press feedback, MobileNav, TabBar and the 3D chart's auto-rotation): under `'always'` they behave exactly as with the setting on. Turns, slides and a thumb's travel land at once, and on a coarse pointer a layer's entrance fades in as described below. The server renders the mark, so nothing moves at hydration. A nested theme can add `'always'` but never lifts an ancestor's: no value loosens Reduce Motion. `reducedMotion` is theme-wide: a child theme inherits it through `extends`, and an adaptation rule cannot set it.\n\n## Shared keyframes\n\nShared enter and exit keyframes live in `@astryx-vue/core` at `styles/motion.css`. They are available when you import `@astryx-vue/core/styles.css`, or any component sheet that pulls that file in. Existing components still use their own animation names, and these shared utility classes provide reusable motion primitives:\n\n| Class | Keyframes |\n| --- | --- |\n| `astryx-motion-fade-in` / `fade-out` | `astryx-fade-in` / `astryx-fade-out` |\n| `astryx-motion-scale-in` / `scale-out` | `astryx-scale-in` / `astryx-scale-out` |\n| `astryx-motion-slide-in-above` / `out` | from above |\n| `astryx-motion-slide-in-below` / `out` | from below |\n| `astryx-motion-slide-in-start` / `out` | from the start side |\n| `astryx-motion-slide-in-end` / `out` | from the end side |\n\nDistance and scale read `--astryx-motion-offset`, `--astryx-motion-scale-from`, and the opacity variables. When the system asks for reduced motion, those distances and the scale collapse to zero, opacity jumps to the end state, and the shared classes use a duration of `0.01ms`. Component duration tokens are left alone. A layer's entrance (Popover, Tooltip, HoverCard, menus, the Selector list) and a Dialog's entrance stop travelling and scaling: under a coarse primary pointer (a finger) they fade in where they land, in 200ms on ease-in-out; under a mouse they appear at once.\n\nReplay the samples below. With reduced motion on, they sit at the end state.\n\n<TokenReference locale=\"en\" motion :sections=\"['duration', 'ease']\" />\n\n## Motion tokens in your CSS\n\nThe motion tokens are CSS custom properties, so plain CSS reads them with `var()`. For the Web Animations API, read a token's value with `getComputedStyle` first. Time an animation with a `--astryx-duration-*` token and ease it with an `--astryx-ease-*` token, so it follows the theme's motion. Under Reduce Motion, keep the change but drop the travel: nothing moves, scales or clips. With a mouse or trackpad the change happens at once; under a finger it cross-fades, opacity only, in 200ms or less.\n\n```css\n.panel {\n  transition:\n    transform var(--astryx-duration-medium) var(--astryx-ease-entrance),\n    opacity var(--astryx-duration-medium) var(--astryx-ease-entrance);\n}\n.panel[data-hidden] {\n  transform: translateY(16px);\n  opacity: 0;\n  /* Leaving eases on the exit tokens. */\n  transition:\n    transform var(--astryx-duration-exit) var(--astryx-ease-exit),\n    opacity var(--astryx-duration-exit) var(--astryx-ease-exit);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  /* No travel: the panel appears in its final place. */\n  .panel,\n  .panel[data-hidden] {\n    transform: none;\n    transition: none;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) and (pointer: coarse) {\n  /* Under a finger, a short cross-fade instead, both ways. */\n  .panel,\n  .panel[data-hidden] {\n    transition: opacity 200ms linear;\n  }\n}\n```\n\n## Touch entrances and exits\n\nOn a phone or a tablet, where the primary pointer is a finger, a modal layer takes no taps while it enters:\n\n- After Dialog, Drawer and MobileNav open, a finger's or a pen's taps and drags reach neither the page nor the layer until the entrance ends (300ms at most for MobileNav). Keys and assistive technology stay live, and input comes back the moment the entrance ends.\n- Nothing is held where the primary pointer is a mouse, a touchscreen laptop included. A mouse on a touch device still clicks: one that has not moved since presses where it rests.\n- A finger that was already down when the entrance started lifts onto what is beneath it, so a light-dismissing layer still closes.\n- While a BottomSheet slides out, the page stays live. If focus is still inside the sheet (there was nothing to return it to), the sheet's content stays exposed and only Tab works; once focus leaves, the whole sheet stops taking input until it is gone.",
-        "zh": "# 动画与过渡\n\n界面的动效就像演员走位时的节奏感：太快了显得生硬突兀，太慢了又让人觉得卡顿拖沓。astryx-vue 的动效体系沿袭了 Astryx 的标准规范，旨在提供干脆、克制且符合物理规律的交互体验。\n\n## 动画时长梯级（Duration）\n\n动画时长基于 Neutral 预设的运动刻度计算而成。系统划定了三个基础参考档位：\n- **快速交互（fast）：** `125ms`，适合开关、复选框点击、图标翻转等微小的即时反馈。\n- **常规操作（medium）：** `300ms`，适合下拉菜单展开、卡片悬浮浮起等大多数界面过渡。\n- **大型进出场（slow）：** `700ms`，适合大型全屏抽屉、模态弹窗的推入推出。\n\n相邻档位之间按照约 0.75 的步长递增或递减，最终结果四舍五入精确到 5 毫秒，避免出现不规则的零碎时间。\n\n## 缓动曲线（Easing）\n\n核心是一条标准缓动曲线，另外三条各管一种场景：\n- **`--astryx-ease-standard`**：`cubic-bezier(0.24, 1, 0.4, 1)`，起步快、快到终点时慢慢落定，用于状态切换。\n- **`--astryx-ease-entrance`** 和 **`--astryx-ease-move`**：进场和屏幕内移动用的曲线，默认就等于标准曲线。\n- **`--astryx-ease-exit`**：`cubic-bezier(0.3, 0, 0.6, 0.6)`，越走越快，用于东西离开。\n\n收起、关闭这类退场用 `--astryx-duration-exit`，它默认指向 `--astryx-duration-fast`。\n\n## 节奏和性格：tempo 与 character\n\n主题的 `motion` 里有两个旋钮，不用一个个改时长就能换整体手感：\n\n- **`tempo`**：整体快慢，范围 0.75 到 1.5，默认 1。数字越大越慢：`1.2` 表示每个时长都乘以 1.2，再取整到毫秒。超出范围的值会被夹到边界。组件里的弹簧动画（比如 `useAnimator`）也跟着这个节奏走。\n- **`character`**：进场和移动的「性格」。`'crisp'` 干脆利落，`'expressive'` 带一点回弹，`'standard'`（默认）就用标准曲线。退场曲线不受影响。\n\n```ts\nconst calm = defineTheme({\n  name: 'calm',\n  motion: { tempo: 1.2, character: 'expressive' },\n})\n```\n\n几条规则：\n- 写了 `fast`、`medium`、`ratio` 这组时长刻度时，刻度算出的时长优先，`tempo` 只缩放刻度没管到的那些。刻度要写就三个都写全，缺一个会直接报错，而不是悄悄丢掉。\n- `tokens` 里明确写的值永远最优先。\n- 子主题（`extends`）没写的旋钮沿用父主题的。自适应规则（`adaptations`）里也能写这两个旋钮，比如触屏上放慢一点。\n- 不写 `motion` 的主题不会输出任何动效 token，渲染结果和以前完全一样。\n\n## 对所有人减少动效：reducedMotion\n\n`reducedMotion` 决定主题跟谁的「减少动态效果」设置走。`'system'`（默认）跟每个人自己的系统设置；`'always'` 让主题里的所有人都按减少动效来，不管系统里开没开：\n\n```ts\nconst calm = defineTheme({\n  name: 'calm',\n  motion: { reducedMotion: 'always' },\n})\n```\n\n`Theme` 会在自己的根元素上写 `data-astryx-reduced-motion` 标记，根主题还会写到 `<html>` 上，所以传送到 `<body>` 的对话框、菜单、Toast 也跟着走。core、lab、charts 里所有响应「减少动态效果」的组件样式都同样认这个标记，脚本里的读取方（动画器和它的弹簧、流式文字、聊天滚动、Carousel 和 BottomSheet 的滚动、按压反馈、MobileNav、TabBar、3D 图表的自动旋转等）也一样：`'always'` 下的表现和打开系统设置完全相同。旋转、滑动、开关拇指的移动立刻落定；手指操作时浮层进场按下文那样原地淡入。服务端渲染会输出这个标记，水合时不会突然动起来。嵌套主题可以再加上 `'always'`，但取消不了外层主题的：没有哪个值能放松减少动效。`reducedMotion` 是整个主题的设置：子主题通过 `extends` 继承它，自适应规则（`adaptations`）里不能写。\n\n## 共享进出场关键帧\n\n在 `@astryx-vue/core` 的 `styles/motion.css` 中，我们预制了一组通用的进入与退出 CSS 类名。只要你的项目引入了 `@astryx-vue/core/styles.css` 或者使用了带样式的组件，就可以在任何你自己的 HTML 元素或 Vue 过渡（`<Transition>`）中直接复用它们：\n\n| 进场类名 / 出场类名 | 动画视觉效果 |\n| --- | --- |\n| `astryx-motion-fade-in` / `astryx-motion-fade-out` | 纯淡入 / 纯淡出 |\n| `astryx-motion-scale-in` / `astryx-motion-scale-out` | 缩放轻微放大进场 / 缩小退场 |\n| `astryx-motion-slide-in-above` / `out` | 从上方轻微滑入 / 向上滑出 |\n| `astryx-motion-slide-in-below` / `out` | 从下方轻微滑入 / 向下滑出 |\n| `astryx-motion-slide-in-start` / `out` | 从行起始侧（默认左侧）滑入 / 滑出 |\n| `astryx-motion-slide-in-end` / `out` | 从行结束侧（默认右侧）滑入 / 滑出 |\n\n位移距离和缩放比例分别由 `--astryx-motion-offset` 与 `--astryx-motion-scale-from` 变量控制。\n\n## 关爱易眩晕用户：无障碍减少动效支持\n\n如果用户在操作系统的辅助功能中开启了「减少动态效果（prefers-reduced-motion: reduce）」，astryx-vue 会自动做出安全响应：\n- 所有位移距离和缩放比例自动归零。\n- 透明度直接瞬间跳到最终可见状态。\n- 通用共享类的过渡时间自动缩短为极微小的 `0.01ms`，彻底避免画面大幅晃动对晕动症或光敏感用户造成身体不适。\n- 浮层（Popover、Tooltip、HoverCard、菜单、Selector 的列表）和 Dialog 的进场不再移动和缩放：主指针是粗略指针（手指）时原地淡入，200ms、缓入缓出；用鼠标时直接出现。\n\n**注意：** 为了保证关键交互状态不发生破坏性错位，组件自身特定的内部时长 token 保持原值，无障碍规则主要通过限制大幅位移与缩放来保障体验。\n\n## 在自己的 CSS 里用动效 token\n\n动效 token 都是 CSS 自定义属性，普通 CSS 直接用 `var()` 读。用 Web Animations API 时，先用 `getComputedStyle` 读出 token 的值。动画的时长用 `--astryx-duration-*`，缓动用 `--astryx-ease-*`，这样它会跟着主题的动效走。开启「减少动态效果」时，保留状态变化，去掉位移：不移动、不缩放、不裁切。鼠标和触控板下变化立即发生；手指下只做透明度的交叉淡入，不超过 200ms。\n\n```css\n.panel {\n  transition:\n    transform var(--astryx-duration-medium) var(--astryx-ease-entrance),\n    opacity var(--astryx-duration-medium) var(--astryx-ease-entrance);\n}\n.panel[data-hidden] {\n  transform: translateY(16px);\n  opacity: 0;\n  /* 离开时用退场 token。 */\n  transition:\n    transform var(--astryx-duration-exit) var(--astryx-ease-exit),\n    opacity var(--astryx-duration-exit) var(--astryx-ease-exit);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  /* 不位移：面板直接出现在最终位置。 */\n  .panel,\n  .panel[data-hidden] {\n    transform: none;\n    transition: none;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) and (pointer: coarse) {\n  /* 手指下改成一小段交叉淡入，进出都一样。 */\n  .panel,\n  .panel[data-hidden] {\n    transition: opacity 200ms linear;\n  }\n}\n```\n\n## 手指下的进场和退场\n\n在手机、平板这类主指针是手指的设备上，模态浮层进场的那一小段时间里，点哪里都不算：\n\n- Dialog、Drawer、MobileNav 打开后，进场动画播完之前，手指和笔的点击、拖动都到不了页面和浮层（MobileNav 最多挡 300ms）。键盘和读屏软件不受影响，进场一结束就恢复。\n- 主指针是鼠标的设备（包括带触屏的笔记本）上什么都不挡。触屏上接着的鼠标照样能点：鼠标停着不动时，它所在的那一点也能直接按下去。\n- 进场开始前就按在屏幕上的手指，抬起时照常落到它下面的东西上，会被轻触关闭的浮层照样关。\n- BottomSheet 关闭滑出期间，页面照常可点。焦点还留在抽屉里时（打开前没有焦点可还），抽屉内容不藏起来，但只有 Tab 能用；焦点一离开，抽屉整个变成不可操作，直到滑出结束。\n\n## 动态效果预览\n\n点击下方的重播按钮，可以实时观察不同动画档位的过渡节奏（如果你在系统设置里开启了减少动态效果，方块会直接停留在最终位置）：\n\n<TokenReference locale=\"zh\" motion :sections=\"['duration', 'ease']\" />"
+        "en": "# Motion\n\nDurations come from the Neutral motion scale. The bases are fast 125, medium 300, and slow 700. Neighbors use a 0.75 ratio, and the results are rounded to 5 milliseconds. The standard easing, `--astryx-ease-standard`, is `cubic-bezier(0.24, 1, 0.4, 1)`: quick out of the gate, settling at the end. `--astryx-ease-entrance` and `--astryx-ease-move` time entrances and moves on screen, and equal the standard curve by default. `--astryx-ease-exit` is `cubic-bezier(0.3, 0, 0.6, 0.6)` for things leaving, and `--astryx-duration-exit` follows `--astryx-duration-fast`.\n\n## Tempo and character\n\nA theme's `motion` has two knobs that change the feel without listing durations:\n\n- **`tempo`** scales every duration, from 0.75 to 1.5 (default 1), to the millisecond. Higher is slower. A value outside the range is clamped. Springs such as `useAnimator`'s follow it too.\n- **`character`** picks the entrance and move curves: `'crisp'`, `'expressive'` (a little overshoot), or `'standard'` (the default), which keeps them on the standard curve. Exits are unchanged.\n\n```ts\nconst calm = defineTheme({\n  name: 'calm',\n  motion: { tempo: 1.2, character: 'expressive' },\n})\n```\n\nA duration scale (`fast`, `medium`, `ratio`) wins over `tempo` for the durations it sets, and must supply all three. Explicit `tokens` win over both. A child theme keeps each knob it leaves out, and an adaptation rule can set them. A theme with no `motion` writes no motion token.\n\n## Reduce motion for everyone\n\n`reducedMotion` decides whose Reduce Motion setting the theme follows. `'system'` (the default) follows each person's own setting. `'always'` reduces motion for everyone inside the theme, as if the setting were on, whatever the person chose:\n\n```ts\nconst calm = defineTheme({\n  name: 'calm',\n  motion: { reducedMotion: 'always' },\n})\n```\n\n`Theme` marks its root with `data-astryx-reduced-motion`, and the root theme also marks `<html>`, so dialogs, menus and toasts teleported to `<body>` follow. Every component style that answers Reduce Motion (in core, lab and charts) also answers the mark, and so does every script reader (the animator and its springs, streaming text, chat scroll, Carousel and BottomSheet scrolls, press feedback, MobileNav, TabBar and the 3D chart's auto-rotation): under `'always'` they behave exactly as with the setting on. Turns, slides and a thumb's travel land at once, and a layer's entrance fades in as described below. The server renders the mark, so nothing moves at hydration. A nested theme can add `'always'` but never lifts an ancestor's: no value loosens Reduce Motion. `reducedMotion` is theme-wide: a child theme inherits it through `extends`, and an adaptation rule cannot set it.\n\n## Shared keyframes\n\nShared enter and exit keyframes live in `@astryx-vue/core` at `styles/motion.css`. They are available when you import `@astryx-vue/core/styles.css`, or any component sheet that pulls that file in. Existing components still use their own animation names, and these shared utility classes provide reusable motion primitives:\n\n| Class | Keyframes |\n| --- | --- |\n| `astryx-motion-fade-in` / `fade-out` | `astryx-fade-in` / `astryx-fade-out` |\n| `astryx-motion-scale-in` / `scale-out` | `astryx-scale-in` / `astryx-scale-out` |\n| `astryx-motion-slide-in-above` / `out` | from above |\n| `astryx-motion-slide-in-below` / `out` | from below |\n| `astryx-motion-slide-in-start` / `out` | from the start side |\n| `astryx-motion-slide-in-end` / `out` | from the end side |\n\nDistance and scale read `--astryx-motion-offset`, `--astryx-motion-scale-from`, and the opacity variables. When the system asks for reduced motion, those distances and the scale collapse to zero, opacity jumps to the end state, and the shared classes use a duration of `0.01ms`. Component duration tokens are left alone. A layer's entrance (Popover, Tooltip, HoverCard, menus, the Selector list) and a Dialog's entrance stop travelling and scaling, and fade in where they land under every pointer: opacity only, in 200ms on ease-in-out.\n\nReplay the samples below. With reduced motion on, they sit at the end state.\n\n<TokenReference locale=\"en\" motion :sections=\"['duration', 'ease']\" />\n\n## Motion tokens in your CSS\n\nThe motion tokens are CSS custom properties, so plain CSS reads them with `var()`. For the Web Animations API, read a token's value with `getComputedStyle` first. Time an animation with a `--astryx-duration-*` token and ease it with an `--astryx-ease-*` token, so it follows the theme's motion. Under Reduce Motion, keep the change but drop the travel: nothing moves, scales or clips. On every pointer it cross-fades, opacity only, in 200ms or less.\n\n```css\n.panel {\n  transition:\n    transform var(--astryx-duration-medium) var(--astryx-ease-entrance),\n    opacity var(--astryx-duration-medium) var(--astryx-ease-entrance);\n}\n.panel[data-hidden] {\n  transform: translateY(16px);\n  opacity: 0;\n  /* Leaving eases on the exit tokens. */\n  transition:\n    transform var(--astryx-duration-exit) var(--astryx-ease-exit),\n    opacity var(--astryx-duration-exit) var(--astryx-ease-exit);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  /* No travel: a short cross-fade in the final place, both ways. */\n  .panel,\n  .panel[data-hidden] {\n    transform: none;\n    transition: opacity 200ms linear;\n  }\n}\n```\n\n## Touch entrances and exits\n\nOn a phone or a tablet, where the primary pointer is a finger, a modal layer takes no taps while it enters:\n\n- After Dialog, Drawer and MobileNav open, a finger's or a pen's taps and drags reach neither the page nor the layer until the entrance ends (300ms at most for MobileNav). Keys and assistive technology stay live, and input comes back the moment the entrance ends.\n- Nothing is held where the primary pointer is a mouse, a touchscreen laptop included. A mouse on a touch device still clicks: one that has not moved since presses where it rests.\n- A finger that was already down when the entrance started lifts onto what is beneath it, so a light-dismissing layer still closes.\n- While a BottomSheet slides out, the page stays live. If focus is still inside the sheet (there was nothing to return it to), the sheet's content stays exposed and only Tab works; once focus leaves, the whole sheet stops taking input until it is gone.",
+        "zh": "# 动画与过渡\n\n界面的动效就像演员走位时的节奏感：太快了显得生硬突兀，太慢了又让人觉得卡顿拖沓。astryx-vue 的动效体系沿袭了 Astryx 的标准规范，旨在提供干脆、克制且符合物理规律的交互体验。\n\n## 动画时长梯级（Duration）\n\n动画时长基于 Neutral 预设的运动刻度计算而成。系统划定了三个基础参考档位：\n- **快速交互（fast）：** `125ms`，适合开关、复选框点击、图标翻转等微小的即时反馈。\n- **常规操作（medium）：** `300ms`，适合下拉菜单展开、卡片悬浮浮起等大多数界面过渡。\n- **大型进出场（slow）：** `700ms`，适合大型全屏抽屉、模态弹窗的推入推出。\n\n相邻档位之间按照约 0.75 的步长递增或递减，最终结果四舍五入精确到 5 毫秒，避免出现不规则的零碎时间。\n\n## 缓动曲线（Easing）\n\n核心是一条标准缓动曲线，另外三条各管一种场景：\n- **`--astryx-ease-standard`**：`cubic-bezier(0.24, 1, 0.4, 1)`，起步快、快到终点时慢慢落定，用于状态切换。\n- **`--astryx-ease-entrance`** 和 **`--astryx-ease-move`**：进场和屏幕内移动用的曲线，默认就等于标准曲线。\n- **`--astryx-ease-exit`**：`cubic-bezier(0.3, 0, 0.6, 0.6)`，越走越快，用于东西离开。\n\n收起、关闭这类退场用 `--astryx-duration-exit`，它默认指向 `--astryx-duration-fast`。\n\n## 节奏和性格：tempo 与 character\n\n主题的 `motion` 里有两个旋钮，不用一个个改时长就能换整体手感：\n\n- **`tempo`**：整体快慢，范围 0.75 到 1.5，默认 1。数字越大越慢：`1.2` 表示每个时长都乘以 1.2，再取整到毫秒。超出范围的值会被夹到边界。组件里的弹簧动画（比如 `useAnimator`）也跟着这个节奏走。\n- **`character`**：进场和移动的「性格」。`'crisp'` 干脆利落，`'expressive'` 带一点回弹，`'standard'`（默认）就用标准曲线。退场曲线不受影响。\n\n```ts\nconst calm = defineTheme({\n  name: 'calm',\n  motion: { tempo: 1.2, character: 'expressive' },\n})\n```\n\n几条规则：\n- 写了 `fast`、`medium`、`ratio` 这组时长刻度时，刻度算出的时长优先，`tempo` 只缩放刻度没管到的那些。刻度要写就三个都写全，缺一个会直接报错，而不是悄悄丢掉。\n- `tokens` 里明确写的值永远最优先。\n- 子主题（`extends`）没写的旋钮沿用父主题的。自适应规则（`adaptations`）里也能写这两个旋钮，比如触屏上放慢一点。\n- 不写 `motion` 的主题不会输出任何动效 token，渲染结果和以前完全一样。\n\n## 对所有人减少动效：reducedMotion\n\n`reducedMotion` 决定主题跟谁的「减少动态效果」设置走。`'system'`（默认）跟每个人自己的系统设置；`'always'` 让主题里的所有人都按减少动效来，不管系统里开没开：\n\n```ts\nconst calm = defineTheme({\n  name: 'calm',\n  motion: { reducedMotion: 'always' },\n})\n```\n\n`Theme` 会在自己的根元素上写 `data-astryx-reduced-motion` 标记，根主题还会写到 `<html>` 上，所以传送到 `<body>` 的对话框、菜单、Toast 也跟着走。core、lab、charts 里所有响应「减少动态效果」的组件样式都同样认这个标记，脚本里的读取方（动画器和它的弹簧、流式文字、聊天滚动、Carousel 和 BottomSheet 的滚动、按压反馈、MobileNav、TabBar、3D 图表的自动旋转等）也一样：`'always'` 下的表现和打开系统设置完全相同。旋转、滑动、开关拇指的移动立刻落定；浮层进场按下文那样原地淡入。服务端渲染会输出这个标记，水合时不会突然动起来。嵌套主题可以再加上 `'always'`，但取消不了外层主题的：没有哪个值能放松减少动效。`reducedMotion` 是整个主题的设置：子主题通过 `extends` 继承它，自适应规则（`adaptations`）里不能写。\n\n## 共享进出场关键帧\n\n在 `@astryx-vue/core` 的 `styles/motion.css` 中，我们预制了一组通用的进入与退出 CSS 类名。只要你的项目引入了 `@astryx-vue/core/styles.css` 或者使用了带样式的组件，就可以在任何你自己的 HTML 元素或 Vue 过渡（`<Transition>`）中直接复用它们：\n\n| 进场类名 / 出场类名 | 动画视觉效果 |\n| --- | --- |\n| `astryx-motion-fade-in` / `astryx-motion-fade-out` | 纯淡入 / 纯淡出 |\n| `astryx-motion-scale-in` / `astryx-motion-scale-out` | 缩放轻微放大进场 / 缩小退场 |\n| `astryx-motion-slide-in-above` / `out` | 从上方轻微滑入 / 向上滑出 |\n| `astryx-motion-slide-in-below` / `out` | 从下方轻微滑入 / 向下滑出 |\n| `astryx-motion-slide-in-start` / `out` | 从行起始侧（默认左侧）滑入 / 滑出 |\n| `astryx-motion-slide-in-end` / `out` | 从行结束侧（默认右侧）滑入 / 滑出 |\n\n位移距离和缩放比例分别由 `--astryx-motion-offset` 与 `--astryx-motion-scale-from` 变量控制。\n\n## 关爱易眩晕用户：无障碍减少动效支持\n\n如果用户在操作系统的辅助功能中开启了「减少动态效果（prefers-reduced-motion: reduce）」，astryx-vue 会自动做出安全响应：\n- 所有位移距离和缩放比例自动归零。\n- 透明度直接瞬间跳到最终可见状态。\n- 通用共享类的过渡时间自动缩短为极微小的 `0.01ms`，彻底避免画面大幅晃动对晕动症或光敏感用户造成身体不适。\n- 浮层（Popover、Tooltip、HoverCard、菜单、Selector 的列表）和 Dialog 的进场不再移动和缩放，在所有指针下都原地淡入：仅透明度变化，200ms、缓入缓出。\n\n**注意：** 为了保证关键交互状态不发生破坏性错位，组件自身特定的内部时长 token 保持原值，无障碍规则主要通过限制大幅位移与缩放来保障体验。\n\n## 在自己的 CSS 里用动效 token\n\n动效 token 都是 CSS 自定义属性，普通 CSS 直接用 `var()` 读。用 Web Animations API 时，先用 `getComputedStyle` 读出 token 的值。动画的时长用 `--astryx-duration-*`，缓动用 `--astryx-ease-*`，这样它会跟着主题的动效走。开启「减少动态效果」时，保留状态变化，去掉位移：不移动、不缩放、不裁切。所有指针下都只做透明度的交叉淡入，不超过 200ms。\n\n```css\n.panel {\n  transition:\n    transform var(--astryx-duration-medium) var(--astryx-ease-entrance),\n    opacity var(--astryx-duration-medium) var(--astryx-ease-entrance);\n}\n.panel[data-hidden] {\n  transform: translateY(16px);\n  opacity: 0;\n  /* 离开时用退场 token。 */\n  transition:\n    transform var(--astryx-duration-exit) var(--astryx-ease-exit),\n    opacity var(--astryx-duration-exit) var(--astryx-ease-exit);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  /* 不位移：在最终位置做一小段交叉淡入，进出都一样。 */\n  .panel,\n  .panel[data-hidden] {\n    transform: none;\n    transition: opacity 200ms linear;\n  }\n}\n```\n\n## 手指下的进场和退场\n\n在手机、平板这类主指针是手指的设备上，模态浮层进场的那一小段时间里，点哪里都不算：\n\n- Dialog、Drawer、MobileNav 打开后，进场动画播完之前，手指和笔的点击、拖动都到不了页面和浮层（MobileNav 最多挡 300ms）。键盘和读屏软件不受影响，进场一结束就恢复。\n- 主指针是鼠标的设备（包括带触屏的笔记本）上什么都不挡。触屏上接着的鼠标照样能点：鼠标停着不动时，它所在的那一点也能直接按下去。\n- 进场开始前就按在屏幕上的手指，抬起时照常落到它下面的东西上，会被轻触关闭的浮层照样关。\n- BottomSheet 关闭滑出期间，页面照常可点。焦点还留在抽屉里时（打开前没有焦点可还），抽屉内容不藏起来，但只有 Tab 能用；焦点一离开，抽屉整个变成不可操作，直到滑出结束。\n\n## 动态效果预览\n\n点击下方的重播按钮，可以实时观察不同动画档位的过渡节奏（如果你在系统设置里开启了减少动态效果，方块会直接停留在最终位置）：\n\n<TokenReference locale=\"zh\" motion :sections=\"['duration', 'ease']\" />"
       },
       "docsUrl": {
         "en": "https://astryx-vue.pages.dev/en/guide/motion",

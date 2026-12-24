@@ -115,8 +115,8 @@
  * 任何一帧都不会盖到锚点。用它的浮层要写
  * `transform-origin: var(--_astryx-layer-enter-origin, 50% 50%)`。
  *
- * 减少动效时，主指针是粗略指针（手指）就改用 astryx-layer-fade-in 只淡入（motion.css
- * 的减少动效时长和曲线），其余指针直接出现。
+ * 减少动效时，所有指针下都改用 astryx-layer-fade-in 只淡入（motion.css
+ * 的减少动效时长和曲线）。
  */
 @keyframes astryx-layer-enter {
   from {

@@ -387,7 +387,8 @@
     }
   }
 
-  :where([data-astryx-reduced-motion]) :is(.astryx-tab, .astryx-tab-menu) {
+  :where([data-astryx-reduced-motion]) .astryx-tab,
+  :where([data-astryx-reduced-motion]) .astryx-tab-menu {
     transition-duration: 0s;
   }
 

@@ -639,6 +639,11 @@
       "types": "./dist/internal/text-direction.d.ts",
       "import": "./dist/internal/text-direction.js"
     },
+    "./internal/characters": {
+      "source": "./src/internal/characters.ts",
+      "types": "./dist/internal/characters.d.ts",
+      "import": "./dist/internal/characters.js"
+    },
     "./locale": {
       "source": "./src/locale/index.ts",
       "types": "./dist/locale/index.d.ts",
@@ -1213,6 +1218,10 @@
       "./internal/text-direction": {
         "types": "./dist/internal/text-direction.d.ts",
         "import": "./dist/internal/text-direction.js"
+      },
+      "./internal/characters": {
+        "types": "./dist/internal/characters.d.ts",
+        "import": "./dist/internal/characters.js"
       },
       "./locale": {
         "types": "./dist/locale/index.d.ts",

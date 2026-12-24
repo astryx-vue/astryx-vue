@@ -50,10 +50,12 @@ export function useSheetIntent(options: {
   let cancelIdle: (() => void) | null = null
 
   function start(): void {
-    if (!options.isEnabled())
+    if (!options.isEnabled() || hasIntent.value)
       return
     hasIntent.value = true
-    void preloadBottomSheet()
+    // 打开时即将挂载的 LazyBottomSheet 会自行加载并上报失败；此处只在打开前预热。
+    if (!options.isOpen())
+      void preloadBottomSheet()
   }
 
   function onPointerEnter(event: PointerEvent): void {

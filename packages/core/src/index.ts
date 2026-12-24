@@ -1199,9 +1199,14 @@ export type {
   SegmentedControlSize,
   SegmentedControlSlots,
 } from './SegmentedControl/index.js'
-export { SelectableCard } from './SelectableCard/index.js'
+export { SelectableCard, SelectableCardIndicatorState } from './SelectableCard/index.js'
 export type {
   SelectableCardEmits,
+  SelectableCardIndicatorDetails,
+  SelectableCardIndicatorProps,
+  SelectableCardIndicatorSlotProps,
+  SelectableCardIndicatorStateSlots,
+  SelectableCardIndicatorStateValue,
   SelectableCardInput,
   SelectableCardMemberProps,
   SelectableCardProps,
@@ -1381,6 +1386,8 @@ export type {
   PixelWidth,
   ProportionalWidth,
   StickySide,
+  TableAccessibilityMode,
+  TableAccessibilityModule,
   TableCellPatch,
   TableCellProps,
   TableColumn,
@@ -1402,6 +1409,7 @@ export type {
   TablePaginationVariant,
   TablePanelPatch,
   TablePlugin,
+  TablePluginAccessibility,
   TableProps,
   TableRowContext,
   TableRowListeners,

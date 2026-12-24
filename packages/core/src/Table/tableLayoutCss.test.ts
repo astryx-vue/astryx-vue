@@ -125,13 +125,11 @@ describe('table stylesheet', () => {
       ))
     })
 
-    it('changes the pinned edge shadow at once with a fine pointer and keeps its short fade on touch', () => {
+    it('keeps the pinned edge shadow short fade on every pointer under reduced motion', () => {
       expect(rule('.astryx-table__sticky--start::after,\n  .astryx-table__sticky--end::after')).toMatch(/transition:\s*opacity 150ms ease/)
       expect(instantSelectors(mediaBlock('(prefers-reduced-motion: reduce)'))).not.toEqual(expect.arrayContaining([edgeShadows[0]]))
-      expect(instantSelectors(mediaBlock('(prefers-reduced-motion: reduce) and (not (pointer: coarse))'))).toEqual(edgeShadows)
-      expect(instantSelectors(mediaBlock('not (pointer: coarse)'))).toEqual(
-        edgeShadows.map(selector => `:where([data-astryx-reduced-motion]) ${selector}`),
-      )
+      expect(css).not.toContain('(prefers-reduced-motion: reduce) and (not (pointer: coarse))')
+      expect(css).not.toContain('@media not (pointer: coarse)')
     })
   })
 })

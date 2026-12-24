@@ -171,7 +171,7 @@ describe('side-nav rail motion', () => {
     expect(played).toHaveLength(0)
   })
 
-  it('lands at once under Reduce Motion with a fine pointer', async () => {
+  it('only cross-fades under Reduce Motion with a fine pointer too', async () => {
     media['(prefers-reduced-motion: reduce)'] = true
     const { wrapper } = mountRail()
     await settle()
@@ -180,7 +180,12 @@ describe('side-nav rail motion', () => {
     await wrapper.get('[aria-label="Collapse sidebar"]').trigger('click')
     await settle()
 
-    expect(wrapper.get('nav').attributes('data-collapsed')).toBe('true')
+    expect(realNav(wrapper).attributes('data-collapsed')).toBe('true')
+    expect(played.length).toBeGreaterThan(0)
     expect(played.some(entry => entry.keyframes.some(frame => frame.clipPath != null))).toBe(false)
+    for (const entry of played) {
+      for (const frame of entry.keyframes)
+        expect(Object.keys(frame).filter(key => key !== 'offset')).toEqual(['opacity'])
+    }
   })
 })

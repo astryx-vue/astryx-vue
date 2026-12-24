@@ -133,8 +133,15 @@
     --_container-corner-end-end: var(--_container-radius-end-end, var(--_container-radius-bottom-left, var(--_container-radius)));
   }
 
+  /* Safari 在展开态 iPhone Duo 下虽已从紧凑顶栏下方开始排版，仍上报 env(safe-area-inset-top)，这里按媒体查询归零。 */
+  @media (min-aspect-ratio: 7/10) and (max-aspect-ratio: 19/10) and (min-device-width: 440px) and (max-device-width: 700px) and (min-device-height: 600px) and (max-device-height: 700px) {
+    .astryx-dialog--fullscreen:not([data-padded]) > .astryx-dialog__inner {
+      --_is-unfolded-duo: 1;
+    }
+  }
+
   .astryx-dialog--fullscreen:not([data-padded]) > .astryx-dialog__inner {
-    --_dialog-pad-block-start: max(var(--astryx-spacing-4, 1rem), env(safe-area-inset-top, 0px));
+    --_dialog-pad-block-start: max(var(--astryx-spacing-4, 1rem), calc(env(safe-area-inset-top, 0px) * (1 - var(--_is-unfolded-duo, 0))));
     --_dialog-pad-block-end: max(var(--astryx-spacing-4, 1rem), env(safe-area-inset-bottom, 0px));
     --_dialog-pad-inline-start: max(var(--astryx-spacing-4, 1rem), env(safe-area-inset-left, 0px));
     --_dialog-pad-inline-end: max(var(--astryx-spacing-4, 1rem), env(safe-area-inset-right, 0px));
@@ -147,14 +154,8 @@
     display: contents;
   }
 
-  /* 减少动效时对话框不移动也不缩放：触屏上原地淡入（200ms 以内），用鼠标时直接出现。 */
-  @media (prefers-reduced-motion: reduce) and (not (pointer: coarse)) {
-    .astryx-dialog[open] {
-      animation: none;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) and (pointer: coarse) {
+  /* 减少动效时对话框不移动也不缩放：所有指针下都原地淡入（200ms 以内）。 */
+  @media (prefers-reduced-motion: reduce) {
     .astryx-dialog[open] {
       animation: astryx-dialog-fade-in var(--_astryx-reduced-motion-fade-duration, 200ms) var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1)) backwards;
     }

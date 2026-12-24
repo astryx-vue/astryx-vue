@@ -69,8 +69,8 @@
   },
   "upstream": {
     "repository": "https://github.com/meta/astryx",
-    "version": "0.7.32",
-    "syncedTo": "v0.7.32",
-    "commit": "fcfe766031194bc9a5e37fbcdb612a54a3593c8a"
+    "version": "0.7.34",
+    "syncedTo": "v0.7.34",
+    "commit": "1eb143225d6ec5dfd79a9406f88b8f8d599a53b8"
   }
 }

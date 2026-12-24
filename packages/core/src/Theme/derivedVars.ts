@@ -64,6 +64,18 @@ export const DERIVED_VARS: Readonly<Record<string, readonly DerivedVarEntry[]>> 
     { property: 'borderRadius', vars: ['--_dialog-radius'], corners: true },
     { property: 'padding', expand: 'container' },
   ],
+  'divider': [
+    'backgroundColor',
+    'background-color',
+    'background',
+    'backgroundImage',
+    'background-image',
+    'boxShadow',
+    'box-shadow',
+  ].map(property => ({
+    property,
+    vars: ['--_divider-root-paint'],
+  })),
   'drawer': [{ property: 'padding', expand: 'container' }],
   'dropdown-menu': [
     { property: 'borderRadius', vars: ['--_dropdown-menu-radius'] },

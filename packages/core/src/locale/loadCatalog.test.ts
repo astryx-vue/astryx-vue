@@ -119,6 +119,12 @@ describe('loadAstryxCatalog', () => {
     expect(loaded.messages.numberInput.increment('Name')).toBe('Increment Name')
   })
 
+  // 上游 v0.7.34 新增到 en.json、尚未下发其余 30 个语言译文的键（运行时回退英文）。
+  const PENDING_UPSTREAM_TRANSLATION = [
+    '@astryx.list.reorderHintKeyboard',
+    '@astryx.list.reorderNotMoved',
+  ]
+
   it('loads Japanese and Arabic without dropping keys', () => {
     for (const tag of tags) {
       const catalog = readCatalog(tag)
@@ -135,7 +141,7 @@ describe('loadAstryxCatalog', () => {
     expect(japanese.messages.pagination.previous).toBe('前のページへ')
     expect(japanese.messages.calendar.previousMonth).toBe('前月')
     expect(japanese.messages.selector.resultCount(1)).toBe('1 件の結果')
-    expect(japanese.missingKeys).toEqual([])
+    expect(japanese.missingKeys).toEqual(PENDING_UPSTREAM_TRANSLATION)
 
     const arabic = loadAstryxCatalog('ar-SA', readCatalog('ar-SA'))
     expect(arabic.messages.selector.resultCount(1)).toContain('نتيجة')
@@ -143,8 +149,10 @@ describe('loadAstryxCatalog', () => {
   })
 
   it('finds every upstream key in every vendored catalog', () => {
-    for (const tag of tags)
-      expect(loadAstryxCatalog(tag, readCatalog(tag)).missingKeys, tag).toEqual([])
+    for (const tag of tags) {
+      const expected = tag === 'en' ? [] : PENDING_UPSTREAM_TRANSLATION
+      expect(loadAstryxCatalog(tag, readCatalog(tag)).missingKeys, tag).toEqual(expected)
+    }
   })
 
   it('provides loaded messages and a locale-aware collator', () => {

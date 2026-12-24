@@ -27,8 +27,4 @@ export const reducedMotionFadeConsts = {
  */
 export const reducedMotionKeys = {
   reduce: '@media (prefers-reduced-motion: reduce)',
-  /** @deprecated 兼容尚未迁移的外部测试；新样式统一使用 `reduce`。 */
-  fade: '@media (prefers-reduced-motion: reduce) and (pointer: coarse)',
-  /** @deprecated 兼容尚未迁移的外部测试；新样式统一使用 `reduce`。 */
-  instant: '@media (prefers-reduced-motion: reduce) and (not (pointer: coarse))',
 } as const

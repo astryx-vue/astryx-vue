@@ -956,25 +956,11 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) and (not (pointer: coarse)) {
-    .astryx-table__sticky--start::after,
-    .astryx-table__sticky--end::after {
-      transition: none;
-    }
-  }
-
-  /* 主题设了 motion.reducedMotion: 'always' 时同上。 */
+  /* 主题设了 motion.reducedMotion: 'always' 时同上。固定列边缘阴影保留短淡入淡出。 */
   :where([data-astryx-reduced-motion]) .astryx-table[data-hover='true'] tbody tr,
   :where([data-astryx-reduced-motion]) .astryx-table__expander--column,
   :where([data-astryx-reduced-motion]) .astryx-table__chevron-icon,
   :where([data-astryx-reduced-motion]) .astryx-table__sticky::before {
     transition: none;
-  }
-
-  @media not (pointer: coarse) {
-    :where([data-astryx-reduced-motion]) .astryx-table__sticky--start::after,
-    :where([data-astryx-reduced-motion]) .astryx-table__sticky--end::after {
-      transition: none;
-    }
   }
 }
