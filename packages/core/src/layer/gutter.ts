@@ -12,6 +12,19 @@ export interface LayerGutter {
  */
 export const LAYER_BASE_GUTTER = 16
 
+/**
+ * Safari 在展开态 iPhone Duo 下仍会上报顶部安全区（页面实际已从紧凑顶栏下方开始排版）。
+ * 与 `app-shell.css` 中的 `--_is-unfolded-duo` 媒体查询保持一致。
+ */
+export const UNFOLDED_DUO_MEDIA_QUERY
+  = '(min-aspect-ratio: 7/10) and (max-aspect-ratio: 19/10) and (min-device-width: 440px) and (max-device-width: 700px) and (min-device-height: 600px) and (max-device-height: 700px)'
+
+function isUnfoldedDuo(): boolean {
+  return typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia(UNFOLDED_DUO_MEDIA_QUERY).matches
+}
+
 export const ZERO_GUTTER: LayerGutter = {
   blockStart: 0,
   blockEnd: 0,
@@ -96,7 +109,7 @@ function measureSafeArea(): LayerGutter {
   document.body.appendChild(probe)
   const style = getComputedStyle(probe)
   const measured: LayerGutter = {
-    blockStart: toPx(style.paddingTop),
+    blockStart: isUnfoldedDuo() ? 0 : toPx(style.paddingTop),
     blockEnd: toPx(style.paddingBottom),
     inlineStart: toPx(style.paddingLeft),
     inlineEnd: toPx(style.paddingRight),

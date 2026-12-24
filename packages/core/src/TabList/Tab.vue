@@ -130,6 +130,7 @@ watch(() => props.disabled, (disabled) => {
     :aria-label="isLabelHidden ? label : undefined"
     :tabindex="tabIndex"
     :disabled="isLink ? undefined : disabled"
+    :data-disabled="disabled || undefined"
     :data-selected="isSelected ? 'selected' : undefined"
     :data-tab-value="value"
     v-bind="disabled ? {} : pressableProps"

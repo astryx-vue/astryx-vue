@@ -20,6 +20,8 @@ export interface AppShellMobileNav {
   defaultIsMobile?: boolean
 }
 
+export type AppShellHiddenRegion = 'topNav' | 'sideNav'
+
 export interface AppShellProps {
   /** @default 'elevated' */
   variant?: AppShellVariant
@@ -32,6 +34,11 @@ export interface AppShellProps {
    * 自定义抽屉用 mobileNav 插槽。
    */
   mobileNav?: false | AppShellMobileNav
+  /**
+   * 在不卸载的前提下隐藏导航区域（例如专注模式）。
+   * 隐藏区域不占空间、标记为 `inert` 且保留内部状态；焦点在其中时移至主内容。
+   */
+  hiddenRegions?: ReadonlyArray<AppShellHiddenRegion>
 }
 
 export interface AppShellSlots {

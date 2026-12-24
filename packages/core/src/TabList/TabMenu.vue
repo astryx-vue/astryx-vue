@@ -5,6 +5,7 @@ import { useDismiss } from '../composables/useDismiss.js'
 import { useListFocus } from '../composables/useListFocus.js'
 import { useMenuPress } from '../composables/useMenuPress.js'
 import { useOverflow } from '../composables/useOverflow.js'
+import { takeMenuActivationKey } from '../DropdownMenu/menuItemRoles.js'
 import Icon from '../Icon/Icon.vue'
 import { holdMenuTouchOutside } from '../layer/inputHold.js'
 import { usePositionedLayer } from '../layer/usePositionedLayer.js'
@@ -163,8 +164,8 @@ function onMenuKeyDown(event: KeyboardEvent): void {
 function onItemKeyDown(event: KeyboardEvent, value: string): void {
   if (event.key !== 'Enter' && event.key !== ' ')
     return
-  event.preventDefault()
-  select(value)
+  if (takeMenuActivationKey(event))
+    select(value)
 }
 
 watch(surfaceRef, (element) => {

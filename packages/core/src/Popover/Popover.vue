@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PopoverProps } from './types.js'
-import { computed, nextTick, onMounted, onUpdated, ref, useId, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useId, watch } from 'vue'
 import { Button } from '../Button/index.js'
 import { useResolvedLayerTeleport } from '../composables/useLayerMountTarget.js'
 import { useMergedRefs } from '../composables/useMergedRefs.js'
@@ -150,12 +150,54 @@ watch(() => props.anchor, () => {
   void nextTick(syncTrigger)
 })
 
+function onTriggerPointerEnter(event: PointerEvent): void {
+  if (event.pointerType !== 'touch')
+    sheet.startSheetLoad()
+}
+
+function onTriggerIntent(): void {
+  sheet.startSheetLoad()
+}
+
+let stopIntentListeners: (() => void) | null = null
+
+function bindAnchorIntent(anchor: HTMLElement | null): void {
+  stopIntentListeners?.()
+  stopIntentListeners = null
+  if (anchor == null || props.presentation === 'popover')
+    return
+  anchor.addEventListener('pointerenter', onTriggerPointerEnter)
+  anchor.addEventListener('pointerdown', onTriggerIntent)
+  anchor.addEventListener('focusin', onTriggerIntent)
+  stopIntentListeners = () => {
+    anchor.removeEventListener('pointerenter', onTriggerPointerEnter)
+    anchor.removeEventListener('pointerdown', onTriggerIntent)
+    anchor.removeEventListener('focusin', onTriggerIntent)
+  }
+}
+
+watch([() => props.anchor, () => props.presentation], ([anchor]) => {
+  bindAnchorIntent(anchor ?? null)
+}, { immediate: true })
+
+onBeforeUnmount(() => {
+  stopIntentListeners?.()
+  stopIntentListeners = null
+})
+
 onMounted(syncTrigger)
 onUpdated(syncTrigger)
 </script>
 
 <template>
-  <span v-if="!anchor" ref="wrapperRef" class="astryx-popover-trigger">
+  <span
+    v-if="!anchor"
+    ref="wrapperRef"
+    class="astryx-popover-trigger"
+    @pointerenter="onTriggerPointerEnter"
+    @pointerdown="onTriggerIntent"
+    @focusin="onTriggerIntent"
+  >
     <slot />
   </span>
   <slot v-else />
@@ -179,7 +221,7 @@ onUpdated(syncTrigger)
     </div>
   </Teleport>
   <PopoverSheet
-    v-if="sheet.isMounted.value"
+    v-if="sheet.isMounted.value && sheet.hasIntent.value"
     :id="sheetId"
     :is-open="sheet.isOpen.value"
     :label="label ?? sheet.triggerText.value"

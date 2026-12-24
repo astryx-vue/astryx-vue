@@ -178,6 +178,7 @@ onUnmounted(() => stepper.unregister(props.step))
       v-if="indicatorPosition === 'separated' || collapsed"
       class="astryx-step-bar"
       :data-filled="leadFilled || undefined"
+      :data-disabled="isDisabled || undefined"
       :style="fillVars(barTiming)"
     />
     <template v-if="collapsed">

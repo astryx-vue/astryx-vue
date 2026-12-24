@@ -117,12 +117,12 @@
     );
   }
 
-  /* 箭头只给能悬停的指针用。键盘和读屏用方向键走，焦点项会自己滚进来。 */
+  /* 箭头在所有设备（含触屏）上显示；悬停变色仅在可悬停指针下生效。 */
   .astryx-tab-scroll-button {
     position: absolute;
     z-index: 1;
     inset-block-start: 0;
-    display: none;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     width: var(--astryx-size-element-md, 32px);
@@ -137,10 +137,6 @@
   }
 
   @media (hover: hover) {
-    .astryx-tab-scroll-button {
-      display: inline-flex;
-    }
-
     .astryx-tab-scroll-button:hover {
       color: var(--astryx-color-text-primary, #171717);
     }
@@ -377,5 +373,25 @@
     flex: none;
     align-items: center;
     gap: inherit;
+  }
+
+  /* 减动效下标签文字和悬停/按压底色立即切换，选中指示线保留 ≤ 200ms 交叉淡入淡出。 */
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-tab,
+    .astryx-tab-menu {
+      transition-duration: 0s;
+    }
+
+    .astryx-tab__indicator {
+      transition-duration: min(var(--astryx-duration-fast, 130ms), 200ms);
+    }
+  }
+
+  :where([data-astryx-reduced-motion]) :is(.astryx-tab, .astryx-tab-menu) {
+    transition-duration: 0s;
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-tab__indicator {
+    transition-duration: min(var(--astryx-duration-fast, 130ms), 200ms);
   }
 }

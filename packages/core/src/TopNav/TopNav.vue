@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VNode } from 'vue'
 import type { TopNavProps, TopNavSlots } from './types.js'
-import { computed, ref, Text, useId, useSlots } from 'vue'
+import { computed, getCurrentInstance, ref, Text, useId, useSlots } from 'vue'
 import { hasSlotContent } from '../composables/internal/slotContent.js'
 import { useAppShellMobile } from '../composables/useAppShellMobile.js'
 import { useMediaQuery } from '../composables/useMediaQuery.js'
@@ -12,6 +12,8 @@ import MobileNavDrawer from '../MobileNav/MobileNavDrawer.vue'
 import MobileNavScope from '../MobileNav/MobileNavScope.vue'
 import MobileNavToggle from '../MobileNav/MobileNavToggle.vue'
 import { CUT_TEXT_PAGE_ALIGN_CLASS, cutTextDirection, plainSlotText } from '../utils/textDirection.js'
+import { markTopNavType } from './topNavDrawerItems.js'
+import { useTopNavHiddenRegions } from './TopNavMobileContentContext.js'
 import '../../styles/cut-text.css'
 import '../../styles/top-nav.css'
 
@@ -19,11 +21,17 @@ defineOptions({ name: 'AstryxTopNav' })
 
 const props = defineProps<TopNavProps>()
 defineSlots<TopNavSlots>()
+const currentType = getCurrentInstance()?.type
+if (typeof currentType === 'object' && currentType != null)
+  markTopNavType(currentType)
 const slots = useSlots()
 const messages = useComponentMessages({ nav: navMessages })
 const drawerId = `astryx-top-nav-${useId()}`
 const mobileOpen = ref(false)
 const shell = useAppShellMobile()
+const hiddenRegions = useTopNavHiddenRegions()
+const isOwnContentHidden = computed(() => hiddenRegions?.value.isOwnContentHidden ?? false)
+const isSideNavHidden = computed(() => hiddenRegions?.value.isContentHidden ?? false)
 const queryMatches = props.mobileQuery ? useMediaQuery(props.mobileQuery) : ref(false)
 const shellCompact = computed(() => shell.isMobile && shell.isMobileNavEnabled)
 const isCompact = computed(() => shellCompact.value || (Boolean(props.mobileQuery) && queryMatches.value))
@@ -59,7 +67,9 @@ function headingTextDirection(): { dir?: 'ltr' | 'rtl', class?: string } {
   return dir == null ? {} : { dir, class: CUT_TEXT_PAGE_ALIGN_CLASS }
 }
 function showShellToggle(): boolean {
-  return shellCompact.value && shell.hasAutoToggle && (hasDrawer() || shell.hasSideNav)
+  const showsOwn = hasDrawer() && !isOwnContentHidden.value
+  const showsSide = shell.hasSideNav && !isSideNavHidden.value
+  return shellCompact.value && shell.hasAutoToggle && (showsOwn || showsSide)
 }
 
 function setShellOpen(next: boolean) {
@@ -107,7 +117,11 @@ const label = computed(() => props.label || messages.value.nav.topNav)
   <!-- 外壳的抽屉加载完才有投放点：加载前抽屉位只是空的占位 dialog。 -->
   <Teleport v-if="shellCompact && hasDrawer() && loadedMobileNav" defer :to="`#${shell.mobileNavId}-items`">
     <MobileNavScope :close="shell.closeMobileNav">
-      <div class="astryx-top-nav__drawer">
+      <div
+        class="astryx-top-nav__drawer"
+        :hidden="isOwnContentHidden || undefined"
+        :inert="isOwnContentHidden || undefined"
+      >
         <slot name="start" />
         <slot />
         <slot name="center" />

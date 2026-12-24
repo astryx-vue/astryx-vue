@@ -1,5 +1,6 @@
 import type { Ref } from 'vue'
 import { activateMenuItem } from '../composables/internal/menuActivation.js'
+import { takeMenuActivationKey } from '../DropdownMenu/menuItemRoles.js'
 import { isImeKeyEvent } from '../utils/ime.js'
 
 /**
@@ -209,8 +210,7 @@ export function useMenuNav(options: MenuNavOptions): MenuNav {
       return
 
     if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      if (event.repeat)
+      if (!takeMenuActivationKey(event))
         return
       const active = menuRef.value?.ownerDocument.activeElement
       if (active instanceof HTMLElement && MENU_ITEM_ROLES.has(active.getAttribute('role') ?? ''))

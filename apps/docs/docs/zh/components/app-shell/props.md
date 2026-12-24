@@ -43,6 +43,12 @@ footer: false
         <td><code>false</code></td>
         <td><code>v-model:mobile-nav-open</code>。组件同时发出 <code>mobileNavOpenChange</code>。</td>
       </tr>
+      <tr>
+        <td><code>hiddenRegions</code></td>
+        <td><code>ReadonlyArray&lt;'topNav' | 'sideNav'&gt;</code></td>
+        <td>-</td>
+        <td>在不卸载的前提下隐藏顶栏或侧栏（例如专注模式）。隐藏区域不占空间、标记为 <code>inert</code>、保留内部状态，且焦点在其中时会移至主内容。手机抽屉会排除隐藏区域；没有可显示内容时关闭抽屉并隐藏菜单按钮（不改写应用的打开状态），重新显示区域也不会自动重开。</td>
+      </tr>
     </tbody>
   </table>
 </div>

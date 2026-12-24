@@ -1,5 +1,6 @@
-import type { MaybeRefOrGetter } from 'vue'
-import { onMounted, onScopeDispose, toValue } from 'vue'
+import type { ComponentInternalInstance, MaybeRefOrGetter } from 'vue'
+import { getCurrentInstance, onMounted, onScopeDispose, toValue } from 'vue'
+import { isModalDialog, topModalLayerContainer } from '../layer/dismissStack.js'
 import { isImeKeyEvent } from '../utils/ime.js'
 import { isApplePlatform } from './internal/platform.js'
 
@@ -124,17 +125,53 @@ function matchesCombo(keys: string, event: KeyboardEvent, isApple: boolean): boo
     && event.code === physicalKeyCode(expected)
 }
 
+function elementOf(instance: ComponentInternalInstance): Element | null {
+  const proxyEl = (instance.proxy as { $el?: unknown } | null)?.$el
+  if (proxyEl instanceof Element)
+    return proxyEl
+  if (proxyEl instanceof Node && proxyEl.parentElement != null)
+    return proxyEl.parentElement
+  const vnodeEl = instance.vnode.el
+  if (vnodeEl instanceof Element)
+    return vnodeEl
+  if (vnodeEl instanceof Node && vnodeEl.parentElement != null)
+    return vnodeEl.parentElement
+  return null
+}
+
+/**
+ * 调用方组件是否位于当前最顶层模态对话框 `modal` 内部。
+ * 若组件位于某个已打开的非模态对话框（如无遮罩 Drawer/BottomSheet）内，则沿组件树继续向上找。
+ */
+function isInstanceInsideModal(instance: ComponentInternalInstance | null, modal: Element): boolean {
+  if (instance == null)
+    return false
+  const el = elementOf(instance)
+  if (el != null && modal.contains(el))
+    return true
+  if (el != null) {
+    const enclosingDialog = el.closest('dialog')
+    if (enclosingDialog != null && enclosingDialog !== modal && enclosingDialog.open && !isModalDialog(enclosingDialog))
+      return isInstanceInsideModal(instance.parent, modal)
+  }
+  return false
+}
+
 /**
  * 对应原版 Astryx 的 `hooks/useHotkeys`。
  *
  * 一个实例只在 window 上挂一个 keydown。快捷键列表放在调用方，
  * 重新渲染不会反复订阅。已经 preventDefault 的事件、输入法组合中的事件会跳过。
  * 焦点在输入控件里时默认不触发，除非那一条写了 `allowInInputs`。
+ * 模态层（原生 `showModal()` 打开的 Dialog、带遮罩的 Drawer/BottomSheet、Lightbox、
+ * MobileNav、底部弹层形式的菜单或 Popover）打开时，只触发登记在最顶层模态层内部的快捷键；
+ * 锚定的非模态浮层不拦截页面级快捷键。
  *
  * 单个没有修饰键的字符（例如 `c`、`/`）很容易被语音输入误触。
  * 如果注册这种快捷键，调用方需要提供关闭、改键，或只在组件有焦点时生效。
  */
 export function useHotkeys(hotkeys: MaybeRefOrGetter<readonly Hotkey[]>): void {
+  const callerInstance = getCurrentInstance()
   let stop: (() => void) | null = null
 
   function start(): void {
@@ -144,6 +181,10 @@ export function useHotkeys(hotkeys: MaybeRefOrGetter<readonly Hotkey[]>): void {
 
     function handleKeyDown(event: KeyboardEvent): void {
       if (event.defaultPrevented || (isImeKeyEvent(event) && !isOptionDeadKey(event)))
+        return
+      const target = event.target as Node | null
+      const modal = topModalLayerContainer(target?.ownerDocument ?? document)
+      if (modal != null && !isInstanceInsideModal(callerInstance, modal))
         return
       const isTyping = isTypingTarget(event.target)
       for (const hotkey of toValue(hotkeys)) {

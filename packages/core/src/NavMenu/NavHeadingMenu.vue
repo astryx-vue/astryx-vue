@@ -5,6 +5,7 @@ import { useListFocus } from '../composables/useListFocus.js'
 import { useMenuPress } from '../composables/useMenuPress.js'
 import { useOverflow } from '../composables/useOverflow.js'
 import { useTypeahead } from '../composables/useTypeahead.js'
+import { takeMenuActivationKey } from '../DropdownMenu/menuItemRoles.js'
 import { navMenuCloseKey, navMenuFocusKey, navMenuKey, navMenuLabelKey } from './context.js'
 import '../../styles/nav-menu.css'
 
@@ -103,8 +104,8 @@ function navigate(event: KeyboardEvent): void {
   if (event.key === 'Enter' || event.key === ' ') {
     const focused = document.activeElement
     if (focused instanceof HTMLElement && focused.getAttribute('role') === 'menuitem') {
-      event.preventDefault()
-      focused.click()
+      if (takeMenuActivationKey(event))
+        focused.click()
       return
     }
   }
