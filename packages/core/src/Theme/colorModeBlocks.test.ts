@@ -49,6 +49,7 @@ describe('color-mode blocks', () => {
 
   it('carry pseudo-class overrides inside the block', () => {
     const out = css({ button: { base: { '@dark': { 'color': 'white', ':hover': { color: 'yellow' } } } } })
+    expect(out).toContain('@media (hover: hover) {')
     expect(out).toContain('color: yellow;')
     expect(out).toMatch(/\.astryx-button\)[^{]*:hover:where\(/)
   })

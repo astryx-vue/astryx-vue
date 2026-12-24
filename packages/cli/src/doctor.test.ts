@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { catalog } from './catalog.ts'
 import { runCli } from './cli.ts'
+import { pageColorSchemeCheck } from './doctor-page-color.ts'
 import { assertResponse, parseResponse } from './envelope.ts'
 
 interface DoctorData {
@@ -384,6 +385,31 @@ describe('doctor', () => {
     finally {
       await rm(noReset, { recursive: true, force: true })
       await rm(unreadable, { recursive: true, force: true })
+    }
+  })
+
+  it('checks page color-scheme when a two-mode theme stylesheet sets light dark without reset.css', async () => {
+    const cwd = await project({
+      'node_modules/@astryx-vue/themes/neutral/base.css': ':root {\n  color-scheme: light dark;\n}\n',
+      'node_modules/@astryx-vue/themes/gothic/base.css': ':root {\n  color-scheme: dark;\n}\n',
+    })
+    try {
+      const twoMode = pageColorSchemeCheck([
+        { path: 'src/main.ts', text: 'import \'@astryx-vue/themes/neutral.css\'\n' },
+        { path: 'src/app.css', text: ':root { --surface: #ffffff; }\n' },
+      ], false, 'en', { cwd })
+      expect(twoMode?.status).toBe('warn')
+      expect(twoMode?.detail).toContain('@astryx-vue/themes/neutral.css')
+      expect(twoMode?.detail).toContain('fixed light colors')
+
+      const darkOnly = pageColorSchemeCheck([
+        { path: 'src/main.ts', text: 'import \'@astryx-vue/themes/gothic.css\'\n' },
+        { path: 'src/app.css', text: ':root { --surface: #ffffff; }\n' },
+      ], false, 'en', { cwd })
+      expect(darkOnly).toBeNull()
+    }
+    finally {
+      await rm(cwd, { recursive: true, force: true })
     }
   })
 

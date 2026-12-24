@@ -22,6 +22,7 @@ footer: false
       <tr><td><code>padding</code></td><td><code>SpacingStep</code></td><td>-</td><td>传给 <code>Card</code> 的内边距。</td></tr>
       <tr><td><code>width</code></td><td><code>number | string</code></td><td>-</td><td>宽度。数字按像素。</td></tr>
       <tr><td><code>height</code></td><td><code>number | string</code></td><td>-</td><td>高度。数字按像素。</td></tr>
+      <tr><td><code>renderIndicator</code></td><td><code>(props, details) =&gt; VNodeChild</code></td><td>主题指示器</td><td>自定义卡片起始位置的装饰性指示器（<code>aria-hidden</code>），返回 <code>null</code> 可隐藏。默认绘制主题的 <code>RadioIndicator</code>（单选组）或 <code>CheckboxIndicator</code>（复选/独立）。可在其中使用 <code>SelectableCardIndicatorState</code> 订阅 <code>isHovered</code>、<code>isFocused</code> 与 <code>index</code>。</td></tr>
       <tr><td><code>maxWidth</code></td><td><code>number | string</code></td><td>-</td><td>最大宽度。</td></tr>
     </tbody>
   </table>
@@ -43,4 +44,4 @@ footer: false
 
 ## 插槽
 
-默认插槽是卡片内容。里面的按钮和链接仍走自己的点击。点卡片里的只读控件、或在它上面按空格，不会选中卡片。
+默认插槽是卡片内容。里面的按钮和链接仍走自己的点击。点卡片里的只读控件、或在它上面按空格，不会选中卡片。<code>indicator</code> 作用域插槽可接收 <code>{ state, isDisabled, inputType, defaultIndicator }</code> 自定义或隐藏起始指示器。

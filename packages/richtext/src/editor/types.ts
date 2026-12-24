@@ -1,7 +1,25 @@
 import type { CodeLanguage } from '@astryx-vue/core'
 import type { Transformer } from '@lexical/markdown'
 import type { AnyLexicalExtensionArgument, EditorState, Klass, LexicalEditor, LexicalNode } from 'lexical'
+import type { VNodeChild } from 'vue'
 import type { RichTextMarkdownExtension } from '../markdownExtensions.js'
+
+export interface RichTextEditorPlugins {
+  /** 替换内置撤销/重做历史插件；传 `h(Fragment)` 可关闭。 */
+  history?: VNodeChild
+  /** 替换内置列表与任务列表插件；传 `h(Fragment)` 可关闭。 */
+  list?: VNodeChild
+  /** 替换内置链接插件；传 `h(Fragment)` 可关闭。 */
+  link?: VNodeChild
+  /** 替换内置 Markdown 快捷输入插件；传 `h(Fragment)` 可关闭。 */
+  markdownShortcuts?: VNodeChild
+  /** 替换内置表格插件（如传入 `RichTextEditorTablePlugin` 开启 `hasCellMerge`）；传 `h(Fragment)` 可关闭。 */
+  table?: VNodeChild
+  /** 替换内置 Tab 缩进插件；传 `h(Fragment)` 可关闭。 */
+  tabIndentation?: VNodeChild
+  /** 其余自定义插件键，会在内置插件之后按对象键顺序渲染。 */
+  [name: string]: VNodeChild
+}
 
 export type RichTextEditorStatusType = 'warning' | 'error' | 'success'
 export type RichTextEditorSize = 'sm' | 'md' | 'lg'
@@ -93,7 +111,14 @@ export interface RichTextEditorProps {
    */
   codeLanguages?: ReadonlyArray<CodeLanguage>
   /**
+   * 命名插件对象：键为 `history`、`list`、`link`、`markdownShortcuts`、`table`、`tabIndentation`
+   * 时替换对应内置插件（传 `h(Fragment)` 可关闭；缺失、`null`、`false` 保留内置插件）。
+   * 其余键按对象键顺序渲染在内置插件之后。
+   */
+  plugins?: RichTextEditorPlugins
+  /**
    * 是否开启 Markdown 快捷输入（输入 `# ` 变标题、`- ` 变列表）。
+   * @deprecated 请改用 `plugins: { markdownShortcuts: h(Fragment) }` 关闭或替换；两者同时设置时 `plugins.markdownShortcuts` 优先。
    * @default true
    */
   hasMarkdownShortcuts?: boolean

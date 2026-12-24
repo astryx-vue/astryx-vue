@@ -67,7 +67,9 @@
     }
   }
 
-  .astryx-selector-field:focus-within,
+  .astryx-selector:not(.status-error, .status-warning, .status-success) .astryx-selector-field:focus-within,
+  .astryx-selector:is(.status-error, .status-warning, .status-success) .astryx-selector-field:not([data-astryx-focus-owner~='field-box']):focus-within,
+  .astryx-selector:is(.status-error, .status-warning, .status-success) .astryx-selector-field[data-astryx-focus-owner~='field-box']:is(:has([data-astryx-focus-owner~='field-editor']:focus-within):not(:has([data-astryx-focus-owner~='field-box'] [data-astryx-focus-owner~='field-editor']:focus-within)), [data-astryx-focus-owner~='field-editor']:focus),
   .astryx-selector-field.is-open {
     border-color: var(--astryx-input-status-color, var(--astryx-input-focus, #262626));
     box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--astryx-input-status-color, var(--astryx-input-focus, #262626)) 15%, transparent);
@@ -578,7 +580,9 @@
 /* 强制颜色下焦点只剩边框能表达：聚焦（含可聚焦的禁用字段）的边框取系统 Highlight 色。 */
 @layer astryx.components {
   @media (forced-colors: active) {
-    .astryx-selector-field:focus-within,
+    .astryx-selector:not(.status-error, .status-warning, .status-success) .astryx-selector-field:focus-within,
+    .astryx-selector:is(.status-error, .status-warning, .status-success) .astryx-selector-field:not([data-astryx-focus-owner~='field-box']):focus-within,
+    .astryx-selector:is(.status-error, .status-warning, .status-success) .astryx-selector-field[data-astryx-focus-owner~='field-box']:is(:has([data-astryx-focus-owner~='field-editor']:focus-within):not(:has([data-astryx-focus-owner~='field-box'] [data-astryx-focus-owner~='field-editor']:focus-within)), [data-astryx-focus-owner~='field-editor']:focus),
     .astryx-selector-field.is-open {
       border-color: Highlight;
     }

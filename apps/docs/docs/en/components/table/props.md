@@ -76,6 +76,12 @@ footer: false
         <td>Sort, selection, pagination, column settings, resize, filtering, groups, trees, expansion, sticky columns, row status, and row numbers.</td>
       </tr>
       <tr>
+        <td><code>accessibility</code></td>
+        <td><code>TableAccessibilityModule | null</code></td>
+        <td>-</td>
+        <td>Accessibility module setting the table's ARIA pattern (<code>{ mode: 'grid' | 'treeGrid', plugin }</code>). Pass <code>null</code> to keep a native table and ignore any plugin default. Only activates in data mode with a flat row model, no row virtualization, no custom <code>role</code>, and unique string <code>idKey</code> values.</td>
+      </tr>
+      <tr>
         <td><code>label</code></td>
         <td><code>string</code></td>
         <td>localized “Table”</td>
@@ -189,4 +195,4 @@ The scroll area carries the `table-scroll-wrapper` theme target. Every body cell
 
 Every row carries the `table-row` theme target. A data-driven body row has `parity` (`odd` for the first, third, … row, `even` for the others); every row an `isStriped` table may stripe, header rows excepted, has the `striped` state; a row that `useTableSelection` selects has the `selected` state. For example `components: { 'table-row': { 'parity:odd+striped': { backgroundColor: '#f9f9f9' } } }`. A selected row's wash reads `--color-accent-muted`, so set that variable in the `selected` state to recolor it. A row background from the theme also reaches pinned columns.
 
-On phones and tablets, where the scrollbar shows only while scrolling, a table that scrolls sideways fades each edge that hides content. A pinned column's edge keeps its own shadow instead.
+A table that scrolls sideways fades each edge that hides content on every device. A pinned column's edge keeps its own shadow instead.

@@ -13,9 +13,8 @@ import {
   createMarkdownPlugin,
 
 } from '@astryx-vue/core/Markdown/plugins'
-import { createHeadlessEditor } from '@lexical/headless'
 import { $generateHtmlFromNodes, $generateNodesFromDOM } from '@lexical/html'
-import { $getRoot, $insertNodes, $isTextNode } from 'lexical'
+import { $getRoot, $insertNodes, $isTextNode, createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NODES } from './editorNodes.js'
 import {
@@ -466,7 +465,7 @@ describe('source authority (spec:AST-064 FR10, FR11)', () => {
   })
 
   it('rewrites nothing in a node when the text beside it changes, and moves its bytes with it', () => {
-    const editor = createHeadlessEditor({
+    const editor = createEditor({
       nodes: [...DEFAULT_NODES],
       onError(error) {
         throw error
@@ -501,7 +500,7 @@ function editAndExport(
   find: string,
   replace: string,
 ): string {
-  const editor = createHeadlessEditor({
+  const editor = createEditor({
     nodes: [...DEFAULT_NODES],
     onError(error) {
       throw error
@@ -636,7 +635,7 @@ describe('nodes inside marks (spec:AST-064 FR5, FR10)', () => {
 
 describe('a mark on a node alone (spec:AST-064 FR10)', () => {
   it('exports when only the node changes, and reads back inside the mark', () => {
-    const editor = createHeadlessEditor({
+    const editor = createEditor({
       nodes: [...DEFAULT_NODES],
       onError(error) {
         throw error
@@ -724,7 +723,7 @@ describe('placement cost', () => {
 describe('plugin nodes as HTML (spec:AST-064 FR7)', () => {
   it('come back as the same nodes, with the same source, from the HTML they copy as', () => {
     const editorWith = () =>
-      createHeadlessEditor({
+      createEditor({
         nodes: [...DEFAULT_NODES],
         onError(error) {
           throw error

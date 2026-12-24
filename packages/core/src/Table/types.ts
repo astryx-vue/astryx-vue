@@ -247,6 +247,26 @@ export interface TableColumnResizeContribution {
  */
 export type TableRowModel = 'flat' | 'tree' | 'grouped' | 'detail' | 'custom'
 
+/** 表格无障碍模式。未激活模块时为 `'default'`（原生表格）。 */
+export type TableAccessibilityMode = 'default' | 'grid' | 'treeGrid'
+
+/**
+ * 单个表格无障碍模式模块：由 `Table` 按结构接受的纯对象。
+ * `plugin` 为该模式的运行时函数，在 `Table` 初始化时调用并返回插件补丁。
+ */
+export interface TableAccessibilityModule {
+  readonly mode: 'grid' | 'treeGrid'
+  readonly plugin: <T extends Record<string, unknown>>() => TablePlugin<T>
+}
+
+/** 插件向 `Table` 无障碍插槽提供的信息。 */
+export interface TablePluginAccessibility {
+  /** 未传 `accessibility` prop 时生效的默认模块。 */
+  readonly defaultModule?: TableAccessibilityModule
+  /** 该插件的行是否允许多选。 */
+  readonly multiselectable?: boolean
+}
+
 /** 窗口化插件交给表格的几何意图，数据、列和渲染仍由表格负责。 */
 export interface TableVirtualizationContribution {
   /** 行窗口化：行高和首帧视口高度，CSS 像素。 */
@@ -277,6 +297,8 @@ export interface TableExternalWindow {
 export interface TablePlugin<T extends Record<string, unknown> = Record<string, unknown>> {
   /** 见 `TableRowModel`。 */
   rowModel?: TableRowModel
+  /** 插件向无障碍插槽提供的默认模块与多选能力声明。 */
+  readonly accessibility?: TablePluginAccessibility
   /** 行、列窗口化插件用。 */
   virtualization?: TableVirtualizationContribution
   /** 固定在两端的列，列窗口化让它们一直挂着。 */
@@ -334,6 +356,11 @@ export interface TableProps<T extends Record<string, unknown> = Record<string, u
    */
   textOverflow?: TableTextOverflow
   plugins?: Record<string, TablePlugin<T> | undefined>
+  /**
+   * 无障碍模式模块，决定表格暴露的 ARIA 模式。
+   * 传 `null` 强制保持原生表格并忽略插件默认模块；不传时采用插件默认模块，否则原生表格。
+   */
+  accessibility?: TableAccessibilityModule | null
   label?: string
 }
 

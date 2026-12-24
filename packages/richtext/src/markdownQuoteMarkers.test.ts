@@ -2,19 +2,8 @@
 
 import type { LexicalEditor } from 'lexical'
 import { parseMarkdownAst } from '@astryx-vue/core/Markdown/parser'
-import { createHeadlessEditor } from '@lexical/headless'
 import { registerMarkdownShortcuts } from '@lexical/markdown'
-import {
-  $createLineBreakNode,
-  $createParagraphNode,
-  $createTextNode,
-  $getRoot,
-  $getSelection,
-  $isRangeSelection,
-  $isTextNode,
-  KEY_ENTER_COMMAND,
-
-} from 'lexical'
+import { $createLineBreakNode, $createParagraphNode, $createTextNode, $getRoot, $getSelection, $isRangeSelection, $isTextNode, createEditor, KEY_ENTER_COMMAND } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NODES } from './editorNodes.js'
 import { markdownToEditorStateJSON } from './markdownSerializers.js'
@@ -62,7 +51,7 @@ describe('a block quote marker reads as core reads it', () => {
   })
 
   it('writes an edited quote back as one that reads as a quote', () => {
-    const editor = createHeadlessEditor({
+    const editor = createEditor({
       nodes: [...DEFAULT_NODES],
       onError(error) {
         throw error
@@ -88,7 +77,7 @@ describe('a block quote marker reads as core reads it', () => {
 
 /** A headless editor with the default typing shortcuts, caret in an empty paragraph. */
 function shortcutEditor(): LexicalEditor {
-  const editor = createHeadlessEditor({
+  const editor = createEditor({
     nodes: [...DEFAULT_NODES],
     onError(error) {
       throw error
@@ -158,7 +147,7 @@ describe('a paragraph line that starts like a quote marker stays text', () => {
     exported: string
     blocks: string[]
   } {
-    const editor = createHeadlessEditor({
+    const editor = createEditor({
       nodes: [...DEFAULT_NODES],
       onError(error) {
         throw error

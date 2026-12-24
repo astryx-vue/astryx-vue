@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { VNodeChild, VNodeRef } from 'vue'
-import type { TableColumn, TablePlugin, TableRowContext, TableRowMenuItem, TableRowPatch } from './types.js'
+import type { TableAccessibilityModule, TableColumn, TablePlugin, TableRowContext, TableRowMenuItem, TableRowPatch } from './types.js'
 import { computed, onBeforeUnmount, ref, useAttrs, useId } from 'vue'
 import CheckboxInput from '../CheckboxInput/CheckboxInput.vue'
 import { useComponentMessages } from '../locale/context.js'
@@ -31,6 +31,7 @@ const props = defineProps<{
   rows: readonly Record<string, unknown>[]
   columns: readonly TableColumn[]
   plugins: TablePlugin[]
+  accessibilityModule?: TableAccessibilityModule | null
   idKey: string | ((row: Record<string, unknown>) => string)
   label: string
   density: string
@@ -59,6 +60,9 @@ const bodyEl = ref<HTMLTableSectionElement | null>(null)
 const menu = ref<{ x: number, y: number, items: readonly TableRowMenuItem[] } | null>(null)
 const scrollStyle = computed(() => splitStyleMinWidth(attrs.style).style)
 
+const modulePlugin = props.accessibilityModule?.plugin() ?? null
+const allPlugins = computed(() => modulePlugin ? [...props.plugins, modulePlugin] : props.plugins)
+
 const {
   layoutColumns,
   selection,
@@ -71,11 +75,11 @@ const {
   widthOverride,
   bodyStyle,
   selectCellPatch,
-} = useTableDataModel({ columns: () => props.columns, plugins: () => props.plugins })
+} = useTableDataModel({ columns: () => props.columns, plugins: () => allPlugins.value })
 
 const windowing = useTableWindowing({
   rows: () => props.rows,
-  plugins: () => props.plugins,
+  plugins: () => allPlugins.value,
   idKey: () => props.idKey,
   textOverflow: () => props.textOverflow,
   rowIndexStart: () => props.rowIndexStart,
@@ -107,13 +111,13 @@ const minRowHeight = windowing.rows.minRowHeight
 const columnWindow = windowing.columns
 
 const { startResize, onResizeKeydown, resizeLabel } = useTableColumnResizeSession({
-  plugins: () => props.plugins,
+  plugins: () => allPlugins.value,
   contributions: () => resizeContributions.value,
   resizeColumnLabel: header => messages.value.table.resizeColumn(header),
 })
 const resizeAria = useColumnResizeAria(width => messages.value.table.columnWidthValue(width))
 /** 插件给的外部窗口：表格只渲染给它的那一段，视口只裁剪不滚动。 */
-const externalWindow = computed(() => resolveExternalWindow(props.plugins))
+const externalWindow = computed(() => resolveExternalWindow(allPlugins.value))
 const viewportProps = computed(() => externalWindow.value == null
   ? { label: props.label, hasBlockViewport: hasBlockViewport.value }
   : { external: externalWindow.value })
@@ -133,7 +137,7 @@ const columnCount = computed(() => layoutColumns.value.length)
 const trackRows = computed(() => props.rowCount != null || props.rowIndexStart != null)
 
 function bindScroll(element: HTMLElement | null): void {
-  for (const plugin of props.plugins)
+  for (const plugin of allPlugins.value)
     plugin.bindScrollRoot?.(element)
 }
 
@@ -199,7 +203,7 @@ function rowRefBinding(patch: TableRowPatch): VNodeRef | undefined {
   }
 }
 
-const rowKind = computed<TableRowContext['kind']>(() => resolveRowModel(props.plugins) === 'flat' ? 'product' : 'unknown')
+const rowKind = computed<TableRowContext['kind']>(() => resolveRowModel(allPlugins.value) === 'flat' ? 'product' : 'unknown')
 
 /** 要渲染的行：窗口化时只有挂载的行，中间夹着占位行。 */
 const entries = computed(() => {
@@ -211,7 +215,7 @@ const entries = computed(() => {
     const index = slot.index
     const row = props.rows[index]!
     const key = rowKey(row, index)
-    const patch = mergeRowPatches(props.plugins, row, index, columnCount.value, { key, kind: rowKind.value })
+    const patch = mergeRowPatches(allPlugins.value, row, index, columnCount.value, { key, kind: rowKind.value })
     let rowIndex = rowAriaIndex(index)
     if (trackRows.value && !patch.skipRowIndex) {
       rowIndex = start + ordinal
@@ -243,7 +247,7 @@ function isSelected(row: Record<string, unknown>): boolean {
 }
 
 /** 有插件正在加载下一批时，空表格不显示默认的空状态。 */
-const isLoadingRows = computed(() => props.plugins.some(plugin => plugin.loadingState?.().isLoading === true))
+const isLoadingRows = computed(() => allPlugins.value.some(plugin => plugin.loadingState?.().isLoading === true))
 
 function isEnabled(row: Record<string, unknown>): boolean {
   return selection.value?.isEnabled?.(row) ?? true
@@ -253,7 +257,7 @@ function isEnabled(row: Record<string, unknown>): boolean {
 <template>
   <TableExternalFrame :external="externalWindow">
     <component :is="externalWindow ? TableExternalViewport : TableScroll" :class="attrs.class" :style="scrollStyle" v-bind="viewportProps" @viewport="onViewport">
-      <PluginFooter v-for="(plugin, index) in plugins.filter(item => item.above)" :key="`above-${index}`" :plugin="plugin" place="above" />
+      <PluginFooter v-for="(plugin, index) in allPlugins.filter(item => item.above)" :key="`above-${index}`" :plugin="plugin" place="above" />
       <table
         ref="tableEl"
         class="astryx-table"
@@ -317,7 +321,7 @@ function isEnabled(row: Record<string, unknown>): boolean {
               >
                 <div :id="headerContentId(slot.position)" class="astryx-table__header">
                   <div class="astryx-table__header-line">
-                    <HeaderAddon :column="slot.column" :plugins="plugins" />
+                    <HeaderAddon :column="slot.column" :plugins="allPlugins" />
                     <TableSortHeader
                       v-if="sortFor(slot.column)"
                       :column="slot.column"
@@ -463,7 +467,7 @@ function isEnabled(row: Record<string, unknown>): boolean {
           </template>
         </tbody>
       </table>
-      <PluginFooter v-for="(plugin, index) in plugins.filter(item => item.below)" :key="`below-${index}`" :plugin="plugin" place="below" />
+      <PluginFooter v-for="(plugin, index) in allPlugins.filter(item => item.below)" :key="`below-${index}`" :plugin="plugin" place="below" />
       <TableRowMenu
         v-if="menu"
         :x="menu.x"

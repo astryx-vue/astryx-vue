@@ -14,6 +14,7 @@ import type { PowerSearchLookup } from './config.js'
 import type { DraftReport } from './sheetDraftEdits.js'
 import type { PowerSearchComponents, PowerSearchConfig, PowerSearchFilter, PowerSearchItem, PowerSearchSize, PowerSearchTokenProps } from './types.js'
 import { ref, useTemplateRef, watch } from 'vue'
+import { fieldBoxProps, fieldEditorProps } from '../Field/focusOwner.js'
 import PowerSearchBottomSheet from './PowerSearchBottomSheet.vue'
 import PowerSearchFilterToken from './PowerSearchFilterToken.vue'
 import '../../styles/power-search-sheet.css'
@@ -137,6 +138,7 @@ defineExpose({
   <!-- eslint-disable-next-line vue-a11y/click-events-have-key-events, vue-a11y/no-static-element-interactions -- 点空白处和标签只是转给触发器；键盘直接操作触发器。 -->
   <div
     ref="boxRef"
+    v-bind="fieldBoxProps"
     class="astryx-power-search-control astryx-power-search-sheet-field"
     :class="[controlClass, { 'is-disabled': isDisabled, 'has-tokens': filters.length > 0, 'is-open': isOpen }]"
     :style="controlStyle as never"
@@ -169,7 +171,7 @@ defineExpose({
         </PowerSearchFilterToken>
       </span>
       <button
-        v-bind="$attrs"
+        v-bind="{ ...$attrs, ...fieldEditorProps }"
         :id="inputId"
         ref="triggerRef"
         type="button"

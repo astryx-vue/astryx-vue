@@ -28,7 +28,8 @@ footer: false
 | `extensions` | `ReadonlyArray<AnyLexicalExtensionArgument>` | - | Additional Lexical extension plugin array. |
 | `markdownExtensions` | `ReadonlyArray<RichTextMarkdownExtension>` | - | Markdown extension plugins to recognize. Each is a plain `{ name, plugin }` object, made with `createRichTextExtension` or written by hand; a plugin that declares a `transform` is refused. |
 | `codeLanguages` | `ReadonlyArray<CodeLanguage>` | - | Language values a code fence may name. A fence whose language word is one of a value's identifiers is coloured with that value and shows its name in the header, ahead of a built-in with the same identifier; a later entry wins. |
-| `hasMarkdownShortcuts` | `boolean` | `true` | Whether to enable Markdown shortcuts (such as `# ` for headings). |
+| `plugins` | `RichTextEditorPlugins` | - | Named plugin object. Entries keyed `history`, `list`, `link`, `markdownShortcuts`, `table`, or `tabIndentation` replace that built-in plugin (pass `h(Fragment)` to turn it off; absent, `null`, or `false` keeps the built-in). Other entries render after built-in plugins in key order. |
+| `hasMarkdownShortcuts` | `boolean` | `true` | **(Deprecated)** Whether to enable Markdown shortcuts (such as `# ` for headings). Prefer `plugins: { markdownShortcuts: h(Fragment) }`; a `markdownShortcuts` entry wins when both are set. |
 | `transformers` | `ReadonlyArray<Transformer>` | Default transformers | Custom Markdown transformation rules. |
 | `hasAutoFocus` | `boolean` | `false` | Whether to automatically focus the editing area on mount. |
 | `tabEscapeHint` | `string` | Localized text | Screen reader hint to press Escape then Tab to leave; pass `""` to hide. |
@@ -62,6 +63,7 @@ footer: false
 | `nodes` | `ReadonlyArray<Klass<LexicalNode>>` | - | Additional Lexical nodes to register, matching those used when saving. |
 | `markdownExtensions` | `ReadonlyArray<RichTextMarkdownExtension>` | - | Markdown extension plugins to recognize. Each is a plain `{ name, plugin }` object, made with `createRichTextExtension` or written by hand; a plugin that declares a `transform` is refused. |
 | `codeLanguages` | `ReadonlyArray<CodeLanguage>` | - | Language values a code fence may name. A fence whose language word is one of a value's identifiers is coloured with that value and shows its name in the header, ahead of a built-in with the same identifier; a later entry wins. |
+| `plugins` | `RichTextViewPlugins` | - | Named plugin object. An entry keyed `table` replaces the built-in table plugin (pass `h(Fragment)` to turn it off). Other entries render after built-in plugins in key order. |
 | `namespace` | `string` | `'astryx-view'` | Namespace for the underlying Lexical instance. |
 
 - **Events**: `@parseError="(error: Error) => void"` fires when parsing content fails.
@@ -80,3 +82,11 @@ Render it in the default slot of `<RichTextEditor>`. It turns typed and pasted U
 
 - To link another pattern too, pass `:matchers="[...DEFAULT_LINK_MATCHERS, myMatcher]"`; `:matchers="[myMatcher]"` alone links only your pattern.
 - **Events**: `@change="(url: string | null, prevUrl: string | null) => void"` fires when auto-linking creates, updates or removes a link. It gets the new URL, or `null` when the link is removed, and the previous URL.
+
+### `<RichTextEditorTablePlugin>` props
+
+The built-in table plugin used by `RichTextEditor` and `RichTextView`. Pass it through `plugins: { table: h(RichTextEditorTablePlugin, { hasCellMerge: true }) }` to customize table behavior while keeping horizontal scroll scrolling.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `hasCellMerge` | `boolean` | `false` | Whether to allow merged cells (`colspan` / `rowspan`). Disabled by default to match GFM tables. |

@@ -1,0 +1,42 @@
+@layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
+
+@layer astryx.overrides {
+  :where(:root) .astryx-calendar-cell:not(.is-disabled, [aria-disabled='true'], :disabled, .is-in-range, .is-selected):not(:where([data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
+  [data-astryx-theme='neutral'] .astryx-calendar-cell:not(.is-disabled, [aria-disabled='true'], :disabled, .is-in-range, .is-selected) {
+    color: var(--astryx-color-text-secondary);
+  }
+
+  @media (hover: hover) {
+    :where(:root) .astryx-calendar-cell:hover:not(.is-disabled, [aria-disabled='true'], :disabled, .is-selected):not(:where([data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
+    [data-astryx-theme='neutral'] .astryx-calendar-cell:hover:not(.is-disabled, [aria-disabled='true'], :disabled, .is-selected) {
+      color: var(--astryx-color-text-primary);
+      font-weight: var(--astryx-font-weight-semibold);
+    }
+  }
+
+  :where(:root) .astryx-calendar-cell.is-in-range:not(.is-disabled, [aria-disabled='true'], :disabled):not(:where([data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
+  [data-astryx-theme='neutral'] .astryx-calendar-cell.is-in-range:not(.is-disabled, [aria-disabled='true'], :disabled),
+  :where(:root) .astryx-calendar-cell.is-selected:not(.is-disabled, [aria-disabled='true'], :disabled):not(:where([data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
+  [data-astryx-theme='neutral'] .astryx-calendar-cell.is-selected:not(.is-disabled, [aria-disabled='true'], :disabled) {
+    font-weight: var(--astryx-font-weight-semibold);
+  }
+
+  :where(:root) .astryx-date-range-preset:not(:where([data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
+  [data-astryx-theme='neutral'] .astryx-date-range-preset {
+    font-weight: var(--astryx-font-weight-normal);
+  }
+
+  @media (hover: hover) {
+    :where(:root) .astryx-date-range-preset:hover:not(:disabled, [aria-disabled='true']):not(:where([data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
+    [data-astryx-theme='neutral'] .astryx-date-range-preset:hover:not(:disabled, [aria-disabled='true']) {
+      color: var(--astryx-color-text-primary);
+      /* 用描边式阴影加强字重观感，避免悬停时预设宽度抖动。 */
+      text-shadow: -0.017em 0 currentColor, 0.017em 0 currentColor;
+    }
+  }
+
+  :where(:root) .astryx-date-range-preset[aria-current='true']:not(:disabled, [aria-disabled='true']):not(:where([data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
+  [data-astryx-theme='neutral'] .astryx-date-range-preset[aria-current='true']:not(:disabled, [aria-disabled='true']) {
+    text-shadow: -0.017em 0 currentColor, 0.017em 0 currentColor;
+  }
+}

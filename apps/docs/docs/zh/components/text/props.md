@@ -71,7 +71,7 @@ footer: false
         <td><code>display</code></td>
         <td><code>TextDisplay</code></td>
         <td><code>'inline'</code></td>
-        <td>显示类型：<code>inline</code> 或 <code>block</code>。</td>
+        <td>显示类型：<code>inline</code> 或 <code>block</code>。当 <code>hasCapsize</code> 为 <code>true</code> 或 <code>maxLines &gt; 0</code> 时会被覆盖：<code>hasCapsize</code> 渲染为 <code>block</code>；否则 <code>maxLines &gt; 1</code> 渲染为 line-clamp 盒，<code>maxLines={1}</code> 渲染为 <code>block</code>。</td>
       </tr>
       <tr>
         <td><code>as</code></td>
@@ -95,7 +95,7 @@ footer: false
         <td><code>maxLines</code></td>
         <td><code>number</code></td>
         <td><code>0</code></td>
-        <td>最大显示行数，超出部分截断并显示省略号，0 表示不截断。大于 0 时会改成块级，省略号才有宽度可用。</td>
+        <td>最大显示行数，超出部分截断并显示省略号，0 表示不截断。内容被截断且 <code>hasTruncateTooltip</code> 不为 <code>false</code> 时，悬停或轻点会显示全文提示。</td>
       </tr>
     </tbody>
   </table>

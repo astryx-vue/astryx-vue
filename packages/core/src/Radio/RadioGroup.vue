@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import type { CSSProperties, StyleValue } from 'vue'
 import type { RadioChangeEvent, RadioGroupEmits, RadioGroupProps, RadioGroupSlots, RadioValue } from './types.js'
-import { computed, provide, useAttrs, useId, useTemplateRef } from 'vue'
+import { computed, provide, useAttrs, useId, useTemplateRef, watch } from 'vue'
+import { keepFirstRadioInTabOrder, useRadioGroupTabStop } from '../composables/internal/radioGroupTabStop.js'
 import Field from '../Field/Field.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
 import { useAriaRequired } from '../FormLayout/context.js'
 import Tooltip from '../Tooltip/Tooltip.vue'
+import { isElement } from '../utils/nodeType.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
 import Radio from './Radio.vue'
 import { radioContextKey } from './types.js'
@@ -14,6 +16,7 @@ import '../../styles/radio.css'
 defineOptions({ name: 'AstryxRadioGroup', inheritAttrs: false })
 const props = withDefaults(defineProps<Omit<RadioGroupProps, 'modelValue'>>(), {
   statusVariant: 'detached',
+  isClearable: false,
 })
 const emit = defineEmits<RadioGroupEmits>()
 defineSlots<RadioGroupSlots>()
@@ -24,7 +27,7 @@ const parts = useFieldPartStyling({
   attrs,
   reservedAttrs: ['aria-labelledby', 'aria-describedby', 'aria-invalid', 'aria-required'],
 })
-const model = defineModel<RadioValue>({ required: true })
+const model = defineModel<RadioValue | null>({ required: true })
 const ariaRequired = useAriaRequired(props)
 const generatedName = `astryx-radio-${useId()}`
 const groupName = computed(() => props.name ?? generatedName)
@@ -51,10 +54,54 @@ function select(value: RadioValue, event: Event): void {
   emit('change', value, changeEvent)
 }
 
+let clearPending = false
+const isCleared = computed(() => model.value == null || model.value === '')
+watch(isCleared, (cleared) => {
+  if (!cleared || !clearPending || group.value == null)
+    return
+  clearPending = false
+  keepFirstRadioInTabOrder(group.value, groupName.value)
+}, { flush: 'post' })
+
+function clear(event: Event): void {
+  if (!props.isClearable || props.isDisabled || props.isReadOnly)
+    return
+  clearPending = true
+  const changeEvent: RadioChangeEvent = new CustomEvent('change', { cancelable: true, detail: { value: null, originalEvent: event } })
+  model.value = null
+  emit('change', null, changeEvent)
+}
+
+const tabStop = useRadioGroupTabStop(() => groupName.value)
+
+/**
+ * Chromium 在空值单选组中会记住上次聚焦的项，下次 Tab/Shift+Tab 进入会跳回该项。
+ * 焦点离开空值组时重写单选框的 name 清除该记忆，使 Tab 落在首项、Shift+Tab 落在末项。
+ */
+function clearRadioFocusMemory(event: FocusEvent): void {
+  const current = event.currentTarget
+  const next = event.relatedTarget
+  if (!isCleared.value || !isElement(current) || (isElement(next) && current.contains(next)))
+    return
+  const radios = Array.from(current.querySelectorAll<HTMLInputElement>('input[type="radio"]'))
+    .filter(radio => radio.name === groupName.value)
+  if (radios.some(radio => radio.checked))
+    return
+  for (const radio of radios)
+    radio.name = groupName.value
+}
+
+function onGroupFocusOut(event: FocusEvent): void {
+  tabStop.onBlur()
+  clearRadioFocusMemory(event)
+}
+
 provide(radioContextKey, {
   name: groupName,
   selectedValue: model,
   select,
+  clear,
+  isClearable: computed(() => props.isClearable),
   isGroupDisabled: computed(() => props.isDisabled ?? false),
   isGroupReadOnly: computed(() => props.isReadOnly ?? false),
   isRequired: computed(() => (props.isRequired && !props.isOptional) ?? false),
@@ -78,7 +125,7 @@ provide(radioContextKey, {
     </template>
     <template #default="field">
       <Tooltip :content="disabledMessage" :is-enabled="disabledMessage != null" focus-trigger="always" placement="above">
-        <div ref="group" class="astryx-radio-group-list" :class="controlClass" :style="controlStyle" role="radiogroup" v-bind="parts.forwardedAttrs()" :aria-labelledby="[field.labelledBy, attrs['aria-labelledby']].filter(Boolean).join(' ') || undefined" :aria-describedby="groupDescribedBy(field.describedBy)" :aria-disabled="isDisabled || undefined" :aria-invalid="status?.type === 'error' ? true : undefined" :aria-required="ariaRequired">
+        <div ref="group" class="astryx-radio-group-list" :class="controlClass" :style="controlStyle" role="radiogroup" v-bind="parts.forwardedAttrs()" :aria-labelledby="[field.labelledBy, attrs['aria-labelledby']].filter(Boolean).join(' ') || undefined" :aria-describedby="groupDescribedBy(field.describedBy)" :aria-disabled="isDisabled || undefined" :aria-invalid="status?.type === 'error' ? true : undefined" :aria-required="ariaRequired" @keydown="tabStop.onKeyDown" @focusout="onGroupFocusOut">
           <Radio
             v-for="option in options" :key="option.value"
             :value="option.value" :label="option.label" :description="option.description"

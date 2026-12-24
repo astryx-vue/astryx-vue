@@ -330,4 +330,23 @@ describe('useHoverCard', () => {
     expect(trigger.getAttribute('aria-haspopup')).toBe('menu')
     expect(trigger.getAttribute('aria-controls')).toBe('existing-menu')
   })
+
+  it('escape 关闭时若触发器不可聚焦，不吞掉下一次正常获焦', async () => {
+    const { card, trigger, content } = setupHoverCard({ isDefaultOpen: true, label: 'Details' })
+    await nextTick()
+
+    const inside = document.createElement('button')
+    content.append(inside)
+    inside.focus()
+
+    trigger.setAttribute('disabled', '')
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    expect(card.isOpen.value).toBe(false)
+
+    trigger.removeAttribute('disabled')
+    trigger.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    await nextTick()
+    expect(card.isOpen.value).toBe(true)
+  })
 })

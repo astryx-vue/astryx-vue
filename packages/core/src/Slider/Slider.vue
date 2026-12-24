@@ -164,6 +164,13 @@ defineExpose({ element, focus, blur })
           @pointerdown="onPointerDown" @pointermove="onPointerMove" @pointerup="onPointerEnd" @pointercancel="onPointerEnd" @lostpointercapture="onPointerEnd"
           @pointerenter="tooltip.onPointerEnter" @pointerleave="tooltip.onPointerLeave" @focusin="tooltip.onTooltipPointerEnter" @focusout="tooltip.onBlur" @keydown.esc="tooltip.hideImmediately"
         >
+          <div v-if="orientation !== 'vertical'" aria-hidden="true" class="astryx-slider-row-sizer">
+            <input
+              size="20" disabled tabindex="-1" autocomplete="off"
+              :form="`${inputId}-sizer-no-form`"
+              class="astryx-slider-row-sizer-box"
+            >
+          </div>
           <div class="astryx-slider-travel">
             <div class="astryx-slider-track" aria-hidden="true" />
             <div class="astryx-slider-fill-clip" :style="fillStyle" aria-hidden="true">

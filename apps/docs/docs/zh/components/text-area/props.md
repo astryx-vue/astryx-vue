@@ -16,7 +16,7 @@ footer: false
 <tr><td><code>rows</code></td><td><code>number</code></td><td>—</td><td>原生 textarea 的 rows 属性。</td></tr>
 <tr><td><code>cols</code></td><td><code>number</code></td><td>—</td><td>原生 textarea 的 cols 属性。</td></tr>
 <tr><td><code>minlength</code></td><td><code>number | string</code></td><td>—</td><td>原生 textarea 的 minlength 属性。</td></tr>
-<tr><td><code>maxlength</code></td><td><code>number | string</code></td><td>—</td><td>可见字符上限，一个 emoji 算一个。可以继续输入，超出后字数变红，接近上限和超出时读屏会播报。不会写进原生 maxlength。</td></tr>
+<tr><td><code>maxlength</code></td><td><code>number | string</code></td><td>—</td><td>可见字符上限，一个 emoji 算一个。可以继续输入，计数器位于文本下方的底端尾角（随书写方向），超出后变红；进入剩余 20% 与超出上限时读屏器各播报一次。不会写进原生 maxlength。</td></tr>
 <tr><td><code>htmlMaxLength</code></td><td><code>number</code></td><td>—</td><td>原生 <code>maxlength</code>：输入达到这么多个 UTF-16 码元后浏览器不再接受输入（一个 emoji 可能占两个或更多）。独立于 <code>maxlength</code> 那个按可见字符计数的软计数器：不显示也不改变计数器，组件自己也不截断。</td></tr>
 <tr><td><code>wrap</code></td><td><code>&#x27;soft&#x27; | &#x27;hard&#x27;</code></td><td>soft</td><td>原生 textarea 的 wrap 属性。</td></tr>
 <tr><td><code>resize</code></td><td><code>&#x27;none&#x27; | &#x27;both&#x27; | &#x27;horizontal&#x27; | &#x27;vertical&#x27;</code></td><td>vertical</td><td>原生 resize 样式，控制可拖拽调整的方向。默认 vertical，只允许垂直拖动。</td></tr>
@@ -42,7 +42,7 @@ footer: false
 <tr><td><code>form</code></td><td><code>string</code></td><td>—</td><td>原生 form 属性，通过 ID 关联所属表单。</td></tr>
 <tr><td><code>status</code></td><td><code>FieldStatusInput</code></td><td>—</td><td>设置字段的错误、警告或成功校验状态，可附带消息。</td></tr>
 <tr><td><code>statusVariant</code></td><td><code>&#x27;attached&#x27; | &#x27;detached&#x27; | &#x27;tooltip&#x27;</code></td><td>detached</td><td>状态消息的展示方式。文本域默认为 detached，消息显示在控件下方。</td></tr>
-<tr><td><code>changeAction</code></td><td><code>(value: string, event) =&gt; void | Promise&lt;void&gt;</code></td><td>—</td><td>内容变化后执行的动作。返回 Promise 时，组件会显示加载状态。</td></tr>
+<tr><td><code>changeAction</code></td><td><code>(value: string, event) =&gt; void | Promise&lt;void&gt;</code></td><td>—</td><td>内容变化后执行的动作；若 <code>change</code> 事件调用了 <code>preventDefault()</code> 则不执行。返回 Promise 时，组件会显示加载状态。</td></tr>
 <tr><td><code>isLoading</code></td><td><code>boolean</code></td><td>false</td><td>控制加载指示器的显示。</td></tr>
 <tr><td><code>hasClear</code></td><td><code>boolean</code></td><td>false</td><td>在有内容且可编辑时显示清空按钮，点击后清空内容。</td></tr>
 <tr><td><code>hasAutoFocus</code></td><td><code>boolean</code></td><td>false</td><td>组件挂载后自动聚焦文本域。</td></tr>

@@ -1,15 +1,9 @@
 // Copyright (c) Meta Platforms, Inc. and affiliates.
 
 import { parseMarkdown } from '@astryx-vue/core/Markdown/parser'
-import { createHeadlessEditor } from '@lexical/headless'
 import { $isListItemNode, registerList } from '@lexical/list'
 import { registerRichText } from '@lexical/rich-text'
-import {
-  $getRoot,
-  $getSelection,
-  $isRangeSelection,
-  INSERT_PARAGRAPH_COMMAND,
-} from 'lexical'
+import { $getRoot, $getSelection, $isRangeSelection, createEditor, INSERT_PARAGRAPH_COMMAND } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NODES } from './editorNodes.js'
 import {
@@ -95,7 +89,7 @@ function topLevelTypes(markdown: string): Array<string> {
 }
 
 function editAndExport(markdown: string, edit: () => void): string {
-  const editor = createHeadlessEditor({
+  const editor = createEditor({
     namespace: 'astryx-task-list-test',
     nodes: [...DEFAULT_NODES],
     onError(error: Error) {
@@ -225,7 +219,7 @@ describe('task lists (spec:AST-061 FR5)', () => {
         typed = '',
       }: { offset?: number, presses?: number, typed?: string } = {},
     ): string => {
-      const editor = createHeadlessEditor({
+      const editor = createEditor({
         namespace: 'astryx-task-enter',
         nodes: [...DEFAULT_NODES],
         onError(error: Error) {

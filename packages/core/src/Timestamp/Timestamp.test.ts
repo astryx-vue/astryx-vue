@@ -264,3 +264,16 @@ describe('timestamp text direction', () => {
     expect(timeWithDir('ar', 'date', 'auto').attributes('dir')).toBe('auto')
   })
 })
+
+describe('relative calendar days', () => {
+  it('says "yesterday" only for the previous local calendar day and keeps narrow numeric', async () => {
+    const { formatRelativeTime } = await import('./formatRelativeTime.js')
+    const now = new Date(2026, 11, 14, 11, 41, 55)
+    // 47h56m 前，但跨了两个自然日
+    expect(formatRelativeTime(new Date(2026, 11, 12, 11, 45, 38), now, 'en-US', 'long')).toBe('2 days ago')
+    // 25h 前，在前一个自然日
+    expect(formatRelativeTime(new Date(2026, 11, 13, 10, 41, 55), now, 'en-US', 'long')).toBe('yesterday')
+    // 紧凑格式保持数字
+    expect(formatRelativeTime(new Date(2026, 11, 12, 11, 45, 38), now, 'en-US', 'narrow')).toBe('1d ago')
+  })
+})

@@ -248,4 +248,27 @@ describe('slider', () => {
     expect(html).toContain('aria-valuenow="80"')
     expect(html).toContain('name="price"')
   })
+
+  it('rounds decimal range gap limits without float drift', () => {
+    const wrapper = mount(Slider, {
+      props: { label: 'Range', modelValue: [0.6, 0.7], min: 0, max: 1, step: 0.1, minStepsBetweenThumbs: 2 },
+    })
+    const thumbs = wrapper.findAll('[role="slider"]')
+    expect(thumbs[0]!.attributes('aria-valuenow')).toBe('0.5')
+    expect(thumbs[0]!.attributes('aria-valuemax')).toBe('0.5')
+    expect(thumbs[1]!.attributes('aria-valuemin')).toBe('0.7')
+  })
+
+  it('renders a hidden detached sizer input on horizontal sliders for preferred width', () => {
+    const horizontal = mount(Slider, { props: { label: 'Volume', modelValue: 50, id: 'vol' } })
+    const sizer = horizontal.find('.astryx-slider-row-sizer-box')
+    expect(sizer.exists()).toBe(true)
+    expect(sizer.attributes('size')).toBe('20')
+    expect(sizer.attributes('disabled')).toBeDefined()
+    expect(sizer.attributes('tabindex')).toBe('-1')
+    expect(sizer.attributes('form')).toBe('vol-sizer-no-form')
+
+    const vertical = mount(Slider, { props: { label: 'Volume', modelValue: 50, orientation: 'vertical' } })
+    expect(vertical.find('.astryx-slider-row-sizer-box').exists()).toBe(false)
+  })
 })

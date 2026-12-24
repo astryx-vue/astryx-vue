@@ -23,10 +23,14 @@ describe('a theme that reduces motion for everyone', () => {
     expect(rule).toContain('transition-duration: 0.01s')
   })
 
-  it('lands a toast\'s slide and its row at once', () => {
-    const rule = ruleFor('toast.css', ':where([data-astryx-reduced-motion]) .astryx-toast-viewport__row,')
-    expect(rule).toContain('.astryx-toast {')
-    expect(rule).toContain('transition-duration: 0.01ms')
+  it('cross-fades a toast in place and collapses its row after the fade', () => {
+    const row = ruleFor('toast.css', ':where([data-astryx-reduced-motion]) .astryx-toast-viewport__row {')
+    expect(row).toContain('transition-duration: 0.01ms')
+    const rowExit = ruleFor('toast.css', ':where([data-astryx-reduced-motion]) .astryx-toast-viewport__row--exiting {')
+    expect(rowExit).toContain('transition-delay: var(--_astryx-reduced-motion-fade-duration, 200ms)')
+    const toast = ruleFor('toast.css', ':where([data-astryx-reduced-motion]) .astryx-toast {')
+    expect(toast).toContain('transition-property: opacity;')
+    expect(toast).toContain('transition-duration: var(--_astryx-reduced-motion-fade-duration, 200ms);')
   })
 
   it('turns a collapsible\'s chevron at once', () => {

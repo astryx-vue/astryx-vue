@@ -4,7 +4,7 @@ import type { ValueTextContext } from '../valueText.js'
 import type { ChartProps, ChartSlots } from './types.js'
 import { Text, useLocale, VisuallyHidden } from '@astryx-vue/core'
 import { cutTextDirection } from '@astryx-vue/core/internal/text-direction'
-import { computed, provide } from 'vue'
+import { computed, provide, useSlots } from 'vue'
 import CategoryLabelTargets from '../ChartAxis/CategoryLabelTargets.vue'
 import { chartLabelRoomKey } from '../ChartAxis/labelRoom.js'
 import ChartLegend from '../ChartLegend/ChartLegend.vue'
@@ -43,7 +43,8 @@ const props = withDefaults(defineProps<ChartProps>(), {
   leftAxisTitle: undefined,
 })
 
-defineSlots<ChartSlots>()
+const slots = defineSlots<ChartSlots>()
+const rawSlots = useSlots()
 
 /** 图例摆在左右两侧时，绘图区按自己量到的宽度定尺寸。 */
 function isSideLegend(): boolean {
@@ -53,7 +54,16 @@ function isSideLegend(): boolean {
   return position === 'start' || position === 'end'
 }
 
-const { containerRef, plotRef, svgRef, containerWidth, plotWidth, safeHeight, margin, innerWidth, innerHeight, resolved, seriesCtx, overlayRenderers, chart, labelStore, labelRoom, hasCategoryScale, handlePointerMove, handlePointerLeave } = useChartFrame(props, isSideLegend)
+function isStartLegend(): boolean {
+  if (!props.legend || props.legend === true)
+    return false
+  return props.legend.position === 'start'
+}
+
+const { containerRef, plotRef, svgRef, titleRef, containerWidth, plotWidth, safeHeight, margin, innerWidth, innerHeight, resolved, seriesCtx, overlayRenderers, chart, labelStore, labelRoom, hasCategoryScale, handlePointerMove, handlePointerLeave } = useChartFrame(props, isSideLegend, {
+  hasAxes: () => Boolean(slots.axes || rawSlots.axes),
+  isStartLegend,
+})
 const { clipId, descId } = useChartIds()
 const axisTitleDescriptionIds = {
   bottom: `${descId}-bottom-axis-title`,
@@ -71,6 +81,10 @@ function setContainerRef(element: unknown): void {
 
 function setPlotRef(element: unknown): void {
   plotRef.value = (element as HTMLElement | null) ?? null
+}
+
+function setTitleRef(element: unknown): void {
+  titleRef.value = (element as HTMLElement | null) ?? null
 }
 
 provide(chartContextKey, chart)
@@ -166,6 +180,7 @@ defineExpose({ element: containerRef })
     <template v-if="containerWidth !== 0">
       <div
         v-if="title || subtitle"
+        :ref="setTitleRef"
         class="astryx-chart__header"
       >
         <Text

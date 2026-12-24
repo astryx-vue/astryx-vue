@@ -7,10 +7,11 @@ withDefaults(defineProps<Omit<RadioGroupProps, 'modelValue'>>(), {
   size: 'md',
   orientation: 'vertical',
   statusVariant: 'detached',
+  isClearable: false,
 })
 const emit = defineEmits<RadioGroupEmits>()
 defineSlots<RadioGroupSlots>()
-const model = defineModel<RadioValue>({ required: true })
+const model = defineModel<RadioValue | null>({ required: true })
 </script>
 
 <template>
@@ -21,7 +22,7 @@ const model = defineModel<RadioValue>({ required: true })
     :disabled-message="disabledMessage"
     :label-icon="labelIcon" :label-tooltip="labelTooltip" :optional-label="optionalLabel" :required-label="requiredLabel"
     :status="status" :status-variant="statusVariant" :name="name" :options="options"
-    :size="size" :orientation="orientation"
+    :size="size" :orientation="orientation" :is-clearable="isClearable"
     :container-class="containerClass" :container-style="containerStyle"
     :control-class="controlClass" :control-style="controlStyle"
     @change="(value, event) => emit('change', value, event)"

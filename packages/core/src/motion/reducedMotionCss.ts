@@ -15,19 +15,20 @@
  */
 
 export const reducedMotionFadeConsts = {
-  /** The cross-fade under Reduce Motion on a coarse pointer. */
+  /** The cross-fade under Reduce Motion, on every pointer. */
   duration: '200ms',
   /** Core Animation's easeInOut. */
   easing: 'cubic-bezier(0.42, 0, 0.58, 1)',
 } as const
 
 /**
- * The two Reduce Motion media queries, spelled once: under Reduce Motion a
- * coarse primary pointer fades and any other completes at once. Component CSS
- * spells them literally; reducedMotionCss.test.ts holds every one in core to
- * these, exactly.
+ * The Reduce Motion media query, spelled once: under Reduce Motion every
+ * pointer fades. Component CSS spells it literally.
  */
 export const reducedMotionKeys = {
+  reduce: '@media (prefers-reduced-motion: reduce)',
+  /** @deprecated 兼容尚未迁移的外部测试；新样式统一使用 `reduce`。 */
   fade: '@media (prefers-reduced-motion: reduce) and (pointer: coarse)',
+  /** @deprecated 兼容尚未迁移的外部测试；新样式统一使用 `reduce`。 */
   instant: '@media (prefers-reduced-motion: reduce) and (not (pointer: coarse))',
 } as const

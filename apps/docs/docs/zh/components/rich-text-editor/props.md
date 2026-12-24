@@ -28,7 +28,8 @@ footer: false
 | `extensions` | `ReadonlyArray<AnyLexicalExtensionArgument>` | - | 额外的 Lexical 扩展插件数组。 |
 | `markdownExtensions` | `ReadonlyArray<RichTextMarkdownExtension>` | - | 要识别的 Markdown 插件扩展数组。每一项是普通对象 `{ name, plugin }`，用 `createRichTextExtension` 做，或者自己手写；声明了 `transform` 的插件会被拒绝。 |
 | `codeLanguages` | `ReadonlyArray<CodeLanguage>` | - | 代码围栏可以写的语言值。围栏的语言词是某个值的标识符时，用这个值上色，标题栏显示它的名字，优先于同名的内置语言；后面的条目优先。 |
-| `hasMarkdownShortcuts` | `boolean` | `true` | 是否开启 Markdown 快捷输入（如 `# ` 变标题）。 |
+| `plugins` | `RichTextEditorPlugins` | - | 命名插件对象。键为 `history`、`list`、`link`、`markdownShortcuts`、`table`、`tabIndentation` 时替换对应内置插件（传 `h(Fragment)` 可关闭；缺失、`null`、`false` 保留内置插件）。其余键按对象键顺序渲染在内置插件之后。 |
+| `hasMarkdownShortcuts` | `boolean` | `true` | **（已弃用）** 是否开启 Markdown 快捷输入（如 `# ` 变标题）。请改用 `plugins: { markdownShortcuts: h(Fragment) }`；两者同时设置时 `plugins.markdownShortcuts` 优先。 |
 | `transformers` | `ReadonlyArray<Transformer>` | 默认转换器 | 自定义 Markdown 转换规则。 |
 | `hasAutoFocus` | `boolean` | `false` | 挂载后是否自动聚焦编辑区。 |
 | `tabEscapeHint` | `string` | 本地化文案 | 读屏提示：按 Escape 再按 Tab 移出焦点；传 `""` 可隐藏。 |
@@ -62,6 +63,7 @@ footer: false
 | `nodes` | `ReadonlyArray<Klass<LexicalNode>>` | - | 额外注册的 Lexical 节点，需与写入时一致。 |
 | `markdownExtensions` | `ReadonlyArray<RichTextMarkdownExtension>` | - | 要识别的 Markdown 插件扩展数组。每一项是普通对象 `{ name, plugin }`，用 `createRichTextExtension` 做，或者自己手写；声明了 `transform` 的插件会被拒绝。 |
 | `codeLanguages` | `ReadonlyArray<CodeLanguage>` | - | 代码围栏可以写的语言值。围栏的语言词是某个值的标识符时，用这个值上色，标题栏显示它的名字，优先于同名的内置语言；后面的条目优先。 |
+| `plugins` | `RichTextViewPlugins` | - | 命名插件对象。键为 `table` 时替换内置表格插件（传 `h(Fragment)` 可关闭）。其余键按对象键顺序渲染在内置插件之后。 |
 | `namespace` | `string` | `'astryx-view'` | 底层 Lexical 实例命名空间。 |
 
 - **事件**：`@parseError="(error: Error) => void"` 在内容解析失败时触发。
@@ -80,3 +82,11 @@ footer: false
 
 - 想在网址和邮箱之外再识别别的写法，传 `:matchers="[...DEFAULT_LINK_MATCHERS, myMatcher]"`；只传 `:matchers="[myMatcher]"` 就只链接你的写法。
 - **事件**：`@change="(url: string | null, prevUrl: string | null) => void"` 在自动创建、更新或去掉链接时触发，参数是新网址（去掉链接时为 `null`）和原来的网址。
+
+### `<RichTextEditorTablePlugin>` 属性
+
+`RichTextEditor` 与 `RichTextView` 默认挂载的表格插件。通过 `plugins: { table: h(RichTextEditorTablePlugin, { hasCellMerge: true }) }` 可保留横向滚动等默认行为并定制合并单元格。
+
+| 属性名 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `hasCellMerge` | `boolean` | `false` | 是否允许合并单元格（`colspan` / `rowspan`）。默认关闭以对齐 GFM 表格。 |

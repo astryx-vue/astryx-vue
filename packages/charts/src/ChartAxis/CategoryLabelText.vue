@@ -1,13 +1,7 @@
 <script setup lang="ts">
-import type { AxisEdge, CategoryLabelDirection } from './categoryLabelFit.js'
+import type { AxisEdge, CategoryLabelDirection, LabelMetrics } from './categoryLabelFit.js'
 import { computed } from 'vue'
-import {
-  categoryLabelTextAnchor,
-  FLAT_BASELINE,
-  LABEL_LINE_HEIGHT,
-  LABEL_OFFSET,
-  TOP_BASELINE,
-} from './categoryLabelFit.js'
+import { categoryLabelTextAnchor } from './categoryLabelFit.js'
 
 defineOptions({ name: 'AstryxChartCategoryLabelText' })
 
@@ -16,6 +10,7 @@ const props = defineProps<{
   position: AxisEdge
   angle: number
   direction: CategoryLabelDirection
+  metrics: LabelMetrics
 }>()
 
 const physicalEnd = computed<'left' | 'right' | null>(() => {
@@ -40,23 +35,26 @@ const anchorClass = computed(() => {
     : 'astryx-chart-axis__label--end-left'
 })
 
+const isSide = computed(() => props.position === 'left' || props.position === 'right')
+const span = computed(() => (props.lines.length - 1) * props.metrics.lineHeight)
+
 const rotatedTransform = computed(() => (props.position === 'bottom'
-  ? `translate(0,${LABEL_OFFSET}) rotate(${-props.angle})`
-  : `translate(0,${-LABEL_OFFSET}) rotate(${props.angle})`))
+  ? `translate(0,${props.metrics.gap}) rotate(${-props.angle})`
+  : `translate(0,${-props.metrics.gap}) rotate(${props.angle})`))
 
-const flatHorizontalY = computed(() => (props.position === 'bottom'
-  ? FLAT_BASELINE
-  : -(TOP_BASELINE + (props.lines.length - 1) * LABEL_LINE_HEIGHT)))
+const flatHorizontalY = computed(() => (props.position === 'top'
+  ? -props.metrics.gap - span.value
+  : props.metrics.gap))
 
-const sideX = computed(() => (props.position === 'left' ? -LABEL_OFFSET : LABEL_OFFSET))
-const sideY = computed(() => (-(props.lines.length - 1) * LABEL_LINE_HEIGHT) / 2)
+const sideX = computed(() => (props.position === 'left' ? -props.metrics.gap : props.metrics.gap))
+const sideY = computed(() => -span.value / 2)
 </script>
 
 <template>
   <text
     v-if="angle > 0"
     :transform="rotatedTransform"
-    dy="0.32em"
+    dominant-baseline="central"
     :text-anchor="textAnchor"
     :direction="direction"
     class="astryx-chart-axis__label"
@@ -65,8 +63,9 @@ const sideY = computed(() => (-(props.lines.length - 1) * LABEL_LINE_HEIGHT) / 2
     {{ lines[0] }}
   </text>
   <text
-    v-else-if="position === 'bottom' || position === 'top'"
+    v-else-if="!isSide"
     :y="flatHorizontalY"
+    :dominant-baseline="position === 'top' ? 'text-after-edge' : 'text-before-edge'"
     text-anchor="middle"
     :direction="direction"
     class="astryx-chart-axis__label"
@@ -79,7 +78,7 @@ const sideY = computed(() => (-(props.lines.length - 1) * LABEL_LINE_HEIGHT) / 2
         v-for="(line, index) in lines"
         :key="index"
         x="0"
-        :dy="index === 0 ? undefined : LABEL_LINE_HEIGHT"
+        :dy="index === 0 ? undefined : metrics.lineHeight"
       >
         {{ line }}
       </tspan>
@@ -89,7 +88,7 @@ const sideY = computed(() => (-(props.lines.length - 1) * LABEL_LINE_HEIGHT) / 2
     v-else
     :x="sideX"
     :y="sideY"
-    :dy="lines.length === 1 ? '0.32em' : undefined"
+    dominant-baseline="central"
     :text-anchor="textAnchor"
     :direction="direction"
     class="astryx-chart-axis__label"
@@ -103,7 +102,7 @@ const sideY = computed(() => (-(props.lines.length - 1) * LABEL_LINE_HEIGHT) / 2
         v-for="(line, index) in lines"
         :key="index"
         :x="sideX"
-        :dy="index === 0 ? '0.32em' : LABEL_LINE_HEIGHT"
+        :dy="index === 0 ? undefined : metrics.lineHeight"
       >
         {{ line }}
       </tspan>

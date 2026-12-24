@@ -415,10 +415,15 @@ describe('one shared motion (spec:AST-105 FR4)', () => {
     }
   })
 
-  it('changes at once under Reduce Motion on a fine pointer', async () => {
+  it('cross-fades with no travel under Reduce Motion on a fine pointer', async () => {
     media['(prefers-reduced-motion: reduce)'] = true
     await changeOnce()
-    expect(played).toEqual([])
+    expect(played).toHaveLength(2)
+    for (const entry of played) {
+      expect(entry.keyframes[0].translate).toBeUndefined()
+      expect(entry.keyframes[0].opacity).toBe(0)
+      expect(Number(entry.options.duration)).toBeLessThanOrEqual(200)
+    }
   })
 
   it('retargets an element already gliding: one glide, started from where it is on screen', async () => {
@@ -753,9 +758,10 @@ describe('the changed element exits (spec:AST-105 FR4)', () => {
     const { content, layout } = exitSetUp()
     expect(holdLayoutExit(null, content, vi.fn())).toBe(false)
     media['(prefers-reduced-motion: reduce)'] = true
-    expect(holdLayoutExit(layout, content, vi.fn())).toBe(false)
-    expect(content.style.getPropertyValue('margin-block-end')).toBe('')
-    expect(played).toEqual([])
+    expect(holdLayoutExit(layout, content, vi.fn())).toBe(true)
+    const exit = played.find(p => p.element === content)
+    expect(exit?.keyframes.map(k => k.opacity)).toEqual([1, 0])
+    expect(exit?.keyframes[0].clipPath).toBeUndefined()
   })
 
   it('lands at once where no end margin frees its space (a grid track)', () => {

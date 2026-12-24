@@ -33,7 +33,7 @@ const calm = defineTheme({
 })
 ```
 
-`Theme` marks its root with `data-astryx-reduced-motion`, and the root theme also marks `<html>`, so dialogs, menus and toasts teleported to `<body>` follow. Every component style that answers Reduce Motion (in core, lab and charts) also answers the mark, and so does every script reader (the animator and its springs, streaming text, chat scroll, Carousel and BottomSheet scrolls, press feedback, MobileNav, TabBar and the 3D chart's auto-rotation): under `'always'` they behave exactly as with the setting on. Turns, slides and a thumb's travel land at once, and on a coarse pointer a layer's entrance fades in as described below. The server renders the mark, so nothing moves at hydration. A nested theme can add `'always'` but never lifts an ancestor's: no value loosens Reduce Motion. `reducedMotion` is theme-wide: a child theme inherits it through `extends`, and an adaptation rule cannot set it.
+`Theme` marks its root with `data-astryx-reduced-motion`, and the root theme also marks `<html>`, so dialogs, menus and toasts teleported to `<body>` follow. Every component style that answers Reduce Motion (in core, lab and charts) also answers the mark, and so does every script reader (the animator and its springs, streaming text, chat scroll, Carousel and BottomSheet scrolls, press feedback, MobileNav, TabBar and the 3D chart's auto-rotation): under `'always'` they behave exactly as with the setting on. Turns, slides and a thumb's travel land at once, and a layer's entrance fades in as described below. The server renders the mark, so nothing moves at hydration. A nested theme can add `'always'` but never lifts an ancestor's: no value loosens Reduce Motion. `reducedMotion` is theme-wide: a child theme inherits it through `extends`, and an adaptation rule cannot set it.
 
 ## Shared keyframes
 
@@ -48,7 +48,7 @@ Shared enter and exit keyframes live in `@astryx-vue/core` at `styles/motion.css
 | `astryx-motion-slide-in-start` / `out` | from the start side |
 | `astryx-motion-slide-in-end` / `out` | from the end side |
 
-Distance and scale read `--astryx-motion-offset`, `--astryx-motion-scale-from`, and the opacity variables. When the system asks for reduced motion, those distances and the scale collapse to zero, opacity jumps to the end state, and the shared classes use a duration of `0.01ms`. Component duration tokens are left alone. A layer's entrance (Popover, Tooltip, HoverCard, menus, the Selector list) and a Dialog's entrance stop travelling and scaling: under a coarse primary pointer (a finger) they fade in where they land, in 200ms on ease-in-out; under a mouse they appear at once.
+Distance and scale read `--astryx-motion-offset`, `--astryx-motion-scale-from`, and the opacity variables. When the system asks for reduced motion, those distances and the scale collapse to zero, opacity jumps to the end state, and the shared classes use a duration of `0.01ms`. Component duration tokens are left alone. A layer's entrance (Popover, Tooltip, HoverCard, menus, the Selector list) and a Dialog's entrance stop travelling and scaling, and fade in where they land under every pointer: opacity only, in 200ms on ease-in-out.
 
 Replay the samples below. With reduced motion on, they sit at the end state.
 
@@ -56,7 +56,7 @@ Replay the samples below. With reduced motion on, they sit at the end state.
 
 ## Motion tokens in your CSS
 
-The motion tokens are CSS custom properties, so plain CSS reads them with `var()`. For the Web Animations API, read a token's value with `getComputedStyle` first. Time an animation with a `--astryx-duration-*` token and ease it with an `--astryx-ease-*` token, so it follows the theme's motion. Under Reduce Motion, keep the change but drop the travel: nothing moves, scales or clips. With a mouse or trackpad the change happens at once; under a finger it cross-fades, opacity only, in 200ms or less.
+The motion tokens are CSS custom properties, so plain CSS reads them with `var()`. For the Web Animations API, read a token's value with `getComputedStyle` first. Time an animation with a `--astryx-duration-*` token and ease it with an `--astryx-ease-*` token, so it follows the theme's motion. Under Reduce Motion, keep the change but drop the travel: nothing moves, scales or clips. On every pointer it cross-fades, opacity only, in 200ms or less.
 
 ```css
 .panel {
@@ -74,18 +74,10 @@ The motion tokens are CSS custom properties, so plain CSS reads them with `var()
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* No travel: the panel appears in its final place. */
+  /* No travel: a short cross-fade in the final place, both ways. */
   .panel,
   .panel[data-hidden] {
     transform: none;
-    transition: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) and (pointer: coarse) {
-  /* Under a finger, a short cross-fade instead, both ways. */
-  .panel,
-  .panel[data-hidden] {
     transition: opacity 200ms linear;
   }
 }

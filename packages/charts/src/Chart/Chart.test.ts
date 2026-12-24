@@ -1,10 +1,11 @@
 import type { Component } from 'vue'
 import { InternationalizationProvider } from '@astryx-vue/core'
 import { mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import { attr, byRole, queryByRole } from '../../test-support/a11y.js'
 import { mountChart, stubResizeObserver } from '../../test-support/chart.js'
+import { ChartAxis } from '../ChartAxis/index.js'
 import { bar } from '../marks/bar.js'
 import { line } from '../marks/line.js'
 import Chart from './Chart.vue'
@@ -117,6 +118,97 @@ describe('chart data table fallback', () => {
     }))
     const { container } = mountChart({ data: big, xKey: 'month', series: [bar('revenue')] })
     expect(queryByRole('table', container)).toBeNull()
+  })
+})
+
+describe('chart heading and numeric Y label inset alignment', () => {
+  const LEFT = 40
+  const WIDTH = 600
+  const LABEL_GAP = 8
+  const LABEL_WIDTH = 80
+
+  beforeEach(() => {
+    const readStyle = window.getComputedStyle.bind(window)
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((node, pseudo) => {
+      if (node instanceof Element && node.classList.contains('astryx-chart__header')) {
+        return {
+          direction: node.closest('[dir]')?.getAttribute('dir') ?? 'ltr',
+        } as CSSStyleDeclaration
+      }
+      return readStyle(node, pseudo)
+    })
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (this.localName === 'text') {
+        const axis = this.closest('[data-astryx-chart-axis-edge]')
+        const svg = this.closest('svg')
+        const plot = svg?.querySelector('g[transform]')
+        const plotLeft = Number(plot?.getAttribute('transform')?.match(/translate\(([\d.]+)/)?.[1] ?? 0)
+        const width = this.textContent?.trim() === 'Wide tick label' ? LABEL_WIDTH : 12
+        if (axis?.getAttribute('data-astryx-chart-axis-edge') === 'right') {
+          const plotWidth = Number(axis.getAttribute('transform')?.match(/translate\(([\d.]+)/)?.[1] ?? 0)
+          return DOMRect.fromRect({ x: LEFT + plotLeft + plotWidth + LABEL_GAP, width })
+        }
+        return DOMRect.fromRect({ x: LEFT + plotLeft - LABEL_GAP - width, width })
+      }
+      return DOMRect.fromRect({ x: LEFT, width: WIDTH })
+    })
+  })
+
+  afterEach(() => vi.restoreAllMocks())
+
+  it.each(['ltr', 'rtl'] as const)('aligns the widest numeric side tick label with the heading in %s', async (dir) => {
+    const right = dir === 'rtl'
+    const { container } = mountChart(
+      {
+        dir,
+        title: 'Revenue',
+        data,
+        xKey: 'month',
+        series: [bar('revenue')],
+        width: WIDTH,
+      },
+      {
+        axes: () => [
+          h(ChartAxis, {
+            position: right ? 'right' : 'left',
+            formatTick: (value: unknown) => (value === 100 ? 'Wide tick label' : 'x'),
+          }),
+        ],
+      },
+    )
+    await nextTick()
+    await nextTick()
+    const plot = container.querySelector('svg > g')!
+    expect(plot.getAttribute('transform')).toBe(`translate(${right ? 48 : LABEL_WIDTH + LABEL_GAP},24)`)
+  })
+
+  it.each([
+    [{ margin: { left: 72 } }, 72],
+    [{ leftAxisTitle: 'US dollars' }, 48 + 24],
+    [{ height: 80 }, 48],
+  ] as const)('preserves explicit margins, axis titles, and avoids reflow when Y labels may thin', async (extraProps, expectedLeft) => {
+    const { container } = mountChart(
+      {
+        title: 'Revenue',
+        data,
+        xKey: 'month',
+        series: [bar('revenue')],
+        width: WIDTH,
+        ...extraProps,
+      },
+      {
+        axes: () => [
+          h(ChartAxis, {
+            position: 'left',
+            formatTick: () => 'Wide tick label',
+          }),
+        ],
+      },
+    )
+    await nextTick()
+    await nextTick()
+    const plot = container.querySelector('svg > g')!
+    expect(plot.getAttribute('transform')).toBe(`translate(${expectedLeft},24)`)
   })
 })
 

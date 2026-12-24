@@ -9,7 +9,7 @@ footer: false
 
 <div class="component-api-table" role="region" aria-label="RadioList props" tabindex="0">
 <table><thead><tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>v-model</code></td><td><code>string | number</code></td><td>—</td><td>Required. The selected value.</td></tr>
+<tr><td><code>v-model</code></td><td><code>string | number | null</code></td><td>—</td><td>Required. The selected value, or <code>null</code> when cleared with <code>isClearable</code>.</td></tr>
 <tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>Required accessible name of the group.</td></tr>
 <tr><td><code>options</code></td><td><code>RadioOption[]</code></td><td>—</td><td>Plain options. Use items when a row needs an end slot.</td></tr>
 <tr><td><code>orientation</code></td><td><code>'vertical' | 'horizontal'</code></td><td><code>'vertical'</code></td><td>Stack the rows, or place them in a row.</td></tr>
@@ -19,6 +19,7 @@ footer: false
 <tr><td><code>statusVariant</code></td><td><code>'attached' | 'detached' | 'tooltip'</code></td><td><code>'detached'</code></td><td>Where the status message sits.</td></tr>
 <tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables the group. The radios stay focusable with <code>aria-disabled</code>, so keyboard users can still reach the group, and selection is blocked. A row disabled on its own is natively disabled.</td></tr>
 <tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>Why the whole group is disabled. With <code>isDisabled</code>, the message shows in a tooltip on hover or keyboard focus and describes each radio.</td></tr>
+<tr><td><code>isClearable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Clears the selected radio to <code>null</code> on a second click, tap, or Space press. Arrow keys, Enter, and focus never clear.</td></tr>
 <tr><td><code>isRequired</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Marks the group required.</td></tr>
 <tr><td><code>containerClass</code></td><td><code>string</code></td><td>—</td><td>Class on the field shell. It has no effect inside a horizontal-labels form.</td></tr>
 <tr><td><code>containerStyle</code></td><td><code>StyleValue</code></td><td>—</td><td>Inline style on the field shell.</td></tr>

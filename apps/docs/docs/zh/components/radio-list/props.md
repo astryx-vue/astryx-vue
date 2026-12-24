@@ -9,7 +9,7 @@ footer: false
 
 <div class="component-api-table" role="region" aria-label="RadioList 属性" tabindex="0">
 <table><thead><tr><th>名称</th><th>类型</th><th>默认值</th><th>说明</th></tr></thead><tbody>
-<tr><td><code>v-model</code></td><td><code>string | number</code></td><td>—</td><td>必填。当前选中的值。</td></tr>
+<tr><td><code>v-model</code></td><td><code>string | number | null</code></td><td>—</td><td>必填。当前选中的值；开启 <code>isClearable</code> 清空后为 <code>null</code>。</td></tr>
 <tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>必填。这一组的无障碍名称。</td></tr>
 <tr><td><code>options</code></td><td><code>RadioOption[]</code></td><td>—</td><td>纯文本选项。行尾需要内容时改用子项。</td></tr>
 <tr><td><code>orientation</code></td><td><code>'vertical' | 'horizontal'</code></td><td><code>'vertical'</code></td><td>纵向排列，或排成一行。</td></tr>
@@ -19,6 +19,7 @@ footer: false
 <tr><td><code>statusVariant</code></td><td><code>'attached' | 'detached' | 'tooltip'</code></td><td><code>'detached'</code></td><td>状态消息的位置。</td></tr>
 <tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用整组。各个单选项带 <code>aria-disabled</code> 保持可聚焦，键盘用户仍能进入这一组，但选不中。单独禁用的行用原生 disabled。</td></tr>
 <tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>整组被禁用的原因。和 <code>isDisabled</code> 一起用时，悬停或键盘聚焦会显示这段提示，并用它描述每个单选项。</td></tr>
+<tr><td><code>isClearable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>再次点击、轻触或按 Space 激活已选中项时清空为 <code>null</code>。方向键、Enter 与获焦不会清空。</td></tr>
 <tr><td><code>isRequired</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标记为必填。</td></tr>
 <tr><td><code>containerClass</code></td><td><code>string</code></td><td>—</td><td>加到字段外壳上的 class。横向标签的表单里没有外壳，这时不生效。</td></tr>
 <tr><td><code>containerStyle</code></td><td><code>StyleValue</code></td><td>—</td><td>加到字段外壳上的行内样式。</td></tr>

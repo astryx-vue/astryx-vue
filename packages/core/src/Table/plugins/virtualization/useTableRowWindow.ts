@@ -22,6 +22,8 @@ export interface UseTableRowWindowOptions {
 }
 
 export interface TableRowWindow {
+  /** 存在合法行窗口化配置（含回退到全量渲染时，表格仍保持父容器给定高度并在内部滚动）。 */
+  hasValidConfig: ComputedRef<boolean>
   /** 行窗口化放行了（表格在父元素给的高度里滚动，行定高）。 */
   isActive: ComputedRef<boolean>
   isWindowed: ComputedRef<boolean>
@@ -85,6 +87,7 @@ export function useTableRowWindow(options: UseTableRowWindowOptions): TableRowWi
     && rejection.value.keys === options.keys()
     && rejection.value.config === declared.value)
   const isActive = computed(() => declared.value != null && reason.value == null && !isRejected.value)
+  const hasValidConfig = computed(() => declared.value != null && hasValidGeometry(declared.value, options.keys().length))
 
   const pitch = computed(() => {
     const config = declared.value
@@ -140,7 +143,36 @@ export function useTableRowWindow(options: UseTableRowWindowOptions): TableRowWi
       devWarn('Table', `Rows measure ${round(check.pitch)}px, not rowHeight ${round(config.rowHeight)}px. Windowing uses the measured height.`)
   }, { flush: 'post' })
 
+  const UNBOUNDED_PARENT_MESSAGE
+    = 'Row virtualization has no bounded parent height, so every row renders at once. Give the Table parent a height (for example height, maxHeight, or a flex layout).'
+  let warnedUnbounded = false
+  watch([window.isWindowed, () => options.geometry().revision, () => options.geometry().viewportHeight], () => {
+    if (warnedUnbounded || !window.isWindowed.value)
+      return
+    const snapshot = options.geometry()
+    const totalHeight = options.keys().length * (pitch.value?.rowHeight ?? 0)
+    const showsEveryRow = snapshot.isMeasured
+      && Number.isFinite(snapshot.viewportHeight)
+      && snapshot.viewportHeight > 0
+      && snapshot.viewportHeight + 1 >= snapshot.startOffset + totalHeight
+    if (!showsEveryRow)
+      return
+    const area = options.viewport()
+    const content = area?.firstElementChild as HTMLElement | null | undefined
+    const first = content?.firstElementChild
+    const last = content?.lastElementChild
+    if (area == null || content == null || first == null || last == null || content.offsetHeight === 0)
+      return
+    const scale = content.getBoundingClientRect().height / content.offsetHeight
+    const held = Math.round((last.getBoundingClientRect().bottom - first.getBoundingClientRect().top) / scale)
+    if (held === area.clientHeight) {
+      warnedUnbounded = true
+      devWarn('Table', UNBOUNDED_PARENT_MESSAGE)
+    }
+  }, { flush: 'post' })
+
   return {
+    hasValidConfig,
     isActive,
     isWindowed: window.isWindowed,
     segments: window.segments,

@@ -18,6 +18,7 @@ import { useComponentMessages } from '../locale/context.js'
 import { fileInputMessages } from '../locale/messages/file-input.js'
 import { spinnerMessages } from '../locale/messages/spinner.js'
 import { useListFormatter } from '../locale/useListFormatter.js'
+import { useSize } from '../SizeContext/SizeContext.js'
 import Spinner from '../Spinner/Spinner.vue'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
 import '../../styles/bordered-control.css'
@@ -28,12 +29,12 @@ defineOptions({ name: 'AstryxFileInput', inheritAttrs: false })
 const props = withDefaults(defineProps<Omit<FileInputProps, 'modelValue'>>(), {
   modelValue: null,
   mode: 'input',
-  size: 'md',
   isMultiple: false,
 })
 
 const emit = defineEmits<FileInputEmits>()
 const model = defineModel<FileInputValue>({ default: null })
+const size = useSize(() => props.size, 'md')
 const attrs = useAttrs()
 const parts = useFieldPartStyling({
   component: 'FileInput',

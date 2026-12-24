@@ -13,6 +13,7 @@ import PassThrough from '../DateInput/DateInputPassThrough.js'
 import Field from '../Field/Field.vue'
 import FieldIcon from '../Field/FieldIcon.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
+import { fieldBoxProps, fieldEditorProps } from '../Field/focusOwner.js'
 import { useAriaRequired } from '../FormLayout/context.js'
 import Icon from '../Icon/Icon.vue'
 import IconButton from '../IconButton/IconButton.vue'
@@ -274,6 +275,7 @@ function onTriggerClick(event: MouseEvent): void {
         <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -- 字段外框只监听里面按钮的意图（移入、按下、聚焦、Escape），预加载月历；操作都在按钮上。 -->
         <div
           ref="containerRef"
+          v-bind="fieldBoxProps"
           class="astryx-date-range-input astryx-bordered-control" :class="parts.controlClass()" :style="parts.controlStyle()" :data-size="size"
           :data-status="status?.type" :data-disabled="locked || undefined"
           @pointerenter="onFieldPointerEnter"
@@ -284,7 +286,7 @@ function onTriggerClick(event: MouseEvent): void {
           @pointerleave="disabledTooltip.onPointerLeave"
         >
           <button
-            v-bind="triggerAttrs()"
+            v-bind="{ ...triggerAttrs(), ...fieldEditorProps }"
             :id="inputId"
             type="button" class="astryx-date-range-trigger"
             :aria-describedby="[attrs['aria-describedby'], field.describedBy, showsDisabledMessage ? disabledMessageId : undefined].filter(Boolean).join(' ') || undefined"

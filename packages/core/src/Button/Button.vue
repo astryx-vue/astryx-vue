@@ -242,6 +242,11 @@ const ariaDescribedBy = computed(() => {
   return descriptions.length > 0 ? descriptions.join(' ') : undefined
 })
 
+const ariaPressed = computed(() => {
+  const value = attrs['aria-pressed']
+  return value == null ? undefined : String(value)
+})
+
 const controlledAttrs = new Set([
   'aria-busy',
   'aria-describedby',
@@ -327,6 +332,7 @@ defineExpose({
     :data-delay-spinner="isLoadingState && delaySpinner || undefined"
     :data-elevation="group == null ? elevation : 'none'"
     :data-icon-only="isIconOnly || undefined"
+    :data-is-pressed="ariaPressed"
     :data-size="effectiveSize"
     :data-variant="variant"
     :form="renderAsLink ? undefined : form"

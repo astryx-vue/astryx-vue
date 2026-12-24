@@ -35,7 +35,7 @@ const rootStyle = computed<SkeletonStyle>(() => ({
 </script>
 
 <template>
-  <div
+  <span
     aria-hidden="true"
     class="astryx-skeleton"
     :data-radius="radius"

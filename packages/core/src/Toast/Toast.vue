@@ -7,7 +7,7 @@ import IconButton from '../IconButton/IconButton.vue'
 import { useComponentMessages } from '../locale/context.js'
 import { toastMessages } from '../locale/messages/toast.js'
 import { surfaceSideOf } from '../Theme/invertedSurfaceSide.js'
-import MediaTheme from '../Theme/MediaTheme.vue'
+import MediaThemeSurface from '../Theme/MediaThemeSurface.vue'
 import { useTheme } from '../Theme/useTheme.js'
 import { TOAST_VIEWPORT_KEY } from './context.js'
 import { resolveAutoHide, resolveAutoHideDuration } from './options.js'
@@ -236,7 +236,7 @@ onUnmounted(() => {
     @pointercancel="gesture.onPointerCancel"
     @lostpointercapture="gesture.onPointerCancel"
   >
-    <MediaTheme mode="auto" :fallback="mediaFallback" class="astryx-toast__surface">
+    <MediaThemeSurface :side="mediaFallback" class="astryx-toast__surface">
       <slot v-if="$slots.content" name="content" v-bind="contentScope" />
       <template v-else>
         <div class="astryx-toast__inner">
@@ -259,6 +259,6 @@ onUnmounted(() => {
           </div>
         </div>
       </template>
-    </MediaTheme>
+    </MediaThemeSurface>
   </div>
 </template>

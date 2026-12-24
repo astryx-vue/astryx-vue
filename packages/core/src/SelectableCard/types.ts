@@ -1,5 +1,34 @@
-import type { VNode } from 'vue'
+import type { VNode, VNodeChild } from 'vue'
 import type { CardElevation, CardProps, CardVariant } from '../Card/types.js'
+import type { IndicatorState } from '../Indicator/types.js'
+
+/** `renderIndicator` 第一个参数：与 `RadioIndicator` / `CheckboxIndicator` 一致的属性。 */
+export interface SelectableCardIndicatorProps {
+  state: IndicatorState<'singleSelection'>
+  isDisabled: boolean
+}
+
+/** `renderIndicator` 第二个参数：输入类型与默认主题指示器。 */
+export interface SelectableCardIndicatorDetails {
+  inputType: 'radio' | 'checkbox'
+  defaultIndicator: VNode
+}
+
+/** `SelectableCardIndicatorState` 作用域插槽暴露的状态。 */
+export interface SelectableCardIndicatorStateValue {
+  /** 鼠标或手写笔是否悬停在卡片上（触屏不触发）。 */
+  isHovered: boolean
+  /** 卡片内部原生 input 是否获焦。 */
+  isFocused: boolean
+  /** 在组内按 DOM 顺序计算的 0 基下标；独立卡片或挂载前为 `undefined`。 */
+  index: number | undefined
+}
+
+export interface SelectableCardIndicatorStateSlots {
+  default?: (state: SelectableCardIndicatorStateValue) => VNodeChild
+}
+
+export interface SelectableCardIndicatorSlotProps extends SelectableCardIndicatorProps, SelectableCardIndicatorDetails {}
 
 export interface SelectableCardProps extends Pick<CardProps, 'padding' | 'width' | 'height' | 'maxWidth'> {
   /**
@@ -27,6 +56,14 @@ export interface SelectableCardProps extends Pick<CardProps, 'padding' | 'width'
    * @default false
    */
   isDisabled?: boolean
+  /**
+   * 自定义卡片起始位置的装饰性指示器（`aria-hidden`），传入 `() => null` 可隐藏。
+   * 未传时默认绘制主题的 `RadioIndicator`（单选组）或 `CheckboxIndicator`（复选/独立）。
+   */
+  renderIndicator?: (
+    props: SelectableCardIndicatorProps,
+    details: SelectableCardIndicatorDetails,
+  ) => VNodeChild
   /**
    * Background variant, forwarded to `Card`.
    * @default 'default'
@@ -62,4 +99,6 @@ export interface SelectableCardEmits {
 export interface SelectableCardSlots {
   /** Card body. Nested buttons and links keep their own activation. */
   default?: () => VNode[]
+  /** 自定义起始位置指示器，作用同 `renderIndicator`。 */
+  indicator?: (props: SelectableCardIndicatorSlotProps) => VNodeChild
 }

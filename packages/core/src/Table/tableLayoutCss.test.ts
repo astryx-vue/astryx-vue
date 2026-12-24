@@ -73,8 +73,10 @@ describe('table stylesheet', () => {
     expect(css).toMatch(/\.astryx-table__expander:not\(\.astryx-table__expander--column\):focus-visible \{\s*outline:/)
   })
 
-  it('fades a hidden edge only under a coarse pointer', () => {
-    expect(css).toMatch(/@media \(pointer: coarse\) \{\s*\.astryx-table-scroll\[data-scrollable-inline='true'\]:not\(:focus-visible\) \{\s*mask-image:/)
+  it('fades a hidden edge on every device except under focus or forced colors', () => {
+    expect(css).toMatch(/\.astryx-table-scroll\[data-scrollable-inline='true'\]:not\(:focus-visible\) \{\s*mask-image:/)
+    expect(css).not.toMatch(/@media \(pointer: coarse\) \{\s*\.astryx-table-scroll\[data-scrollable-inline='true'\]/)
+    expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.astryx-table-scroll \{\s*mask-image: none;/)
   })
 
   it('lets a theme\'s table-row background reach a pinned column', () => {

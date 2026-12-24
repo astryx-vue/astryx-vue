@@ -12,6 +12,7 @@ import { useOverflow } from '../composables/useOverflow.js'
 import { useResolvedLabelHidden } from '../composables/useResolvedLabelHidden.js'
 import Field from '../Field/Field.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
+import { fieldBoxProps, fieldEditorProps } from '../Field/focusOwner.js'
 import { useInputGroupContext, useInputGroupDisabled } from '../InputGroup/context.js'
 import { useComponentMessages } from '../locale/context.js'
 import { tokenizerMessages } from '../locale/messages/tokenizer.js'
@@ -31,6 +32,7 @@ import { useTokenizerOpeningQuery } from './useTokenizerOpeningQuery.js'
 import { useTokenizerPresentation } from './useTokenizerPresentation.js'
 import { useTokenizerSelection } from './useTokenizerSelection.js'
 import '../../styles/typeahead.css'
+import '../../styles/bordered-control.css'
 import '../../styles/tokenizer.css'
 import '../../styles/visually-hidden-utility.css'
 import '../../styles/layer.css'
@@ -356,8 +358,7 @@ defineExpose({
       <div v-if="floating" class="astryx-tokenizer-placeholder" :style="{ height: `${placeholderHeight}px` }" />
       <!-- eslint-disable-next-line vue-a11y/click-events-have-key-events, vue-a11y/no-static-element-interactions -- 点空白处只是把焦点交给输入框；方向键和删除由输入框与标签处理。 -->
       <div
-        ref="anchorRef"
-        class="astryx-tokenizer-control"
+        ref="anchorRef" v-bind="fieldBoxProps" class="astryx-tokenizer-control"
         :class="[parts.controlClass(), inGroup ? undefined : `status-${props.status}`, { 'is-open': menu.combobox.isOpen.value, 'is-disabled': isDisabled, 'is-floating': floating, 'has-tokens': values.length > 0 }]"
         :style="parts.controlStyle()"
         @click="onFieldClick"
@@ -400,7 +401,7 @@ defineExpose({
             <span class="astryx-tokenizer-more" data-overflow-indicator>{{ measureMoreLabel }}</span>
           </span>
           <input
-            v-bind="pickInputAttrs(attrs)"
+            v-bind="{ ...pickInputAttrs(attrs), ...fieldEditorProps }"
             :id="inputId"
             ref="inputRef"
             class="astryx-tokenizer-input"

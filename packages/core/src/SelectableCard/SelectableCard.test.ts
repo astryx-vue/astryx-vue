@@ -2,10 +2,11 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { computed, defineComponent, h, ref } from 'vue'
+import { computed, defineComponent, h, nextTick, ref } from 'vue'
 import CheckboxInput from '../CheckboxInput/CheckboxInput.vue'
 import SelectableCardGroup from '../SelectableCardGroup/SelectableCardGroup.vue'
 import SelectableCard from './SelectableCard.vue'
+import SelectableCardIndicatorState from './SelectableCardIndicatorState.vue'
 import { selectableCardInputKey } from './selectableCardInput.js'
 
 const Harness = defineComponent({
@@ -231,6 +232,78 @@ describe('selectable card: a read-only control inside', () => {
     for (const target of targets(wrapper))
       await target.trigger('click')
     expect(onChange).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+})
+
+describe('selectableCard start indicator and SelectableCardIndicatorState', () => {
+  it('draws a decorative theme indicator by default and hides it when renderIndicator returns null', () => {
+    const withDefault = mount(SelectableCard, {
+      props: { label: 'Pro', isSelected: true },
+      slots: { default: () => 'Pro' },
+    })
+    const indicator = withDefault.find('.astryx-selectable-card__indicator')
+    expect(indicator.exists()).toBe(true)
+    expect(indicator.attributes('aria-hidden')).toBe('true')
+    expect(withDefault.find('.astryx-checkbox-indicator').exists()).toBe(true)
+
+    const radioGroup = mount(SelectableCardGroup, {
+      props: { label: 'Plans', modelValue: 'pro' },
+      slots: { default: () => h(SelectableCard, { value: 'pro', label: 'Pro' }, { default: () => 'Pro' }) },
+    })
+    expect(radioGroup.find('.astryx-radio-indicator').exists()).toBe(true)
+
+    const hidden = mount(SelectableCard, {
+      props: { label: 'Pro', isSelected: false, renderIndicator: () => null },
+      slots: { default: () => 'Pro' },
+    })
+    expect(hidden.find('.astryx-selectable-card__indicator').exists()).toBe(false)
+  })
+
+  it('tracks mouse/pen hover, focus, and DOM index through SelectableCardIndicatorState', async () => {
+    const wrapper = mount(SelectableCardGroup, {
+      attachTo: document.body,
+      props: { label: 'Plans', modelValue: 'a' },
+      slots: {
+        default: () => [
+          h(SelectableCard, {
+            value: 'a',
+            label: 'A',
+            renderIndicator: () => h(SelectableCardIndicatorState, null, {
+              default: ({ isHovered, isFocused, index }: { isHovered: boolean, isFocused: boolean, index: number | undefined }) =>
+                h('span', { class: 'probe' }, `${index}:${isHovered}:${isFocused}`),
+            }),
+          }),
+          h(SelectableCard, {
+            value: 'b',
+            label: 'B',
+            renderIndicator: () => h(SelectableCardIndicatorState, null, {
+              default: ({ index }: { index: number | undefined }) => h('span', { class: 'probe-b' }, `${index}`),
+            }),
+          }),
+        ],
+      },
+    })
+    await Promise.resolve()
+    const cardA = wrapper.findAll('.astryx-selectable-card')[0]!
+    expect(wrapper.get('.probe').text()).toBe('0:false:false')
+    expect(wrapper.get('.probe-b').text()).toBe('1')
+
+    cardA.element.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch', pointerId: 1 }))
+    await Promise.resolve()
+    expect(wrapper.get('.probe').text()).toBe('0:false:false')
+
+    cardA.element.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse', pointerId: 2 }))
+    await nextTick()
+    expect(wrapper.get('.probe').text()).toBe('0:true:false')
+
+    const inputA = cardA.get('input')
+    await inputA.trigger('focus')
+    expect(wrapper.get('.probe').text()).toBe('0:true:true')
+
+    cardA.element.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse', pointerId: 2 }))
+    await inputA.trigger('blur')
+    expect(wrapper.get('.probe').text()).toBe('0:false:false')
     wrapper.unmount()
   })
 })

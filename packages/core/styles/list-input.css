@@ -56,15 +56,14 @@
   }
 
   /*
-   * 粗指针下行首手柄在自己的轨道里居中：core 的手柄离记录的边留出手指的范围减去它读到的内缩，
-   * 内缩取那段范围的一半，手柄就居中，手指的热区朝第一个字段伸得和行尾手柄朝删除按钮一样远。
-   * 居中的手柄的热区伸到记录前面这么远，整组留出这块位置，能借容器内边距多少借多少。
+   * 粗指针下行首手柄在自己的轨道里居中，同时给轨道留出完整的触控目标宽度，避免第一个字段盖住热区边缘。
    */
   @media (pointer: coarse) {
     .astryx-list-input[data-reorderable] {
       --_list-input-handle-room: calc(1rem + (44px - 1rem) / 2);
       --_list-input-touch-centre: calc((44px - 1rem) / 4);
       --_list-input-touch-start-reach: min(var(--_list-input-touch-centre), var(--container-padding-inline-start, 0px));
+      --_list-input-touch-start-track: max(var(--_list-input-handle-room), calc(var(--_list-input-handle-room) + var(--_list-input-touch-centre) - var(--astryx-spacing-1, 4px)));
     }
 
     .astryx-list-input[data-handle-placement='start'] .astryx-list-reorder-handle[data-placement='start'] {
@@ -138,16 +137,16 @@
     }
 
     .astryx-list-input__cell-content[data-handle-cell] {
-      grid-template-columns: var(--_list-input-handle-room) minmax(0, 1fr);
+      grid-template-columns: var(--_list-input-touch-start-track) minmax(0, 1fr);
       column-gap: var(--astryx-spacing-1, 4px);
     }
 
     .astryx-list-input__column-label[data-after-handle] {
-      padding-inline-start: calc(var(--_list-input-handle-room) + var(--astryx-spacing-1, 4px));
+      padding-inline-start: calc(var(--_list-input-touch-start-track) + var(--astryx-spacing-1, 4px));
     }
 
     .astryx-list-input__item-status[data-after-handle] {
-      margin-inline-start: calc(var(--_list-input-handle-room) + var(--astryx-spacing-1, 4px));
+      margin-inline-start: calc(var(--_list-input-touch-start-track) + var(--astryx-spacing-1, 4px));
     }
   }
 
@@ -279,7 +278,7 @@
   @media (pointer: coarse) {
     @container list-input (max-width: 640px) {
       .astryx-list-input__cell[data-past-handle] {
-        padding-inline-start: calc(var(--_list-input-handle-room) + var(--astryx-spacing-1, 4px));
+        padding-inline-start: calc(var(--_list-input-touch-start-track) + var(--astryx-spacing-1, 4px));
       }
     }
   }

@@ -425,6 +425,21 @@ describe('dateInput', () => {
     await input.trigger('change')
     expect(wrapper.text()).not.toContain('Enter an available date')
   })
+
+  it('opens the bottom sheet on a tap anywhere on the closed field box, keeping clear independent', async () => {
+    const wrapper = mount(DateInput, {
+      attachTo: document.body,
+      props: { label: 'Date', modelValue: new Date(2026, 2, 20), clearable: true, presentation: 'bottom-sheet' },
+    })
+    const box = wrapper.get('.astryx-date-input-wrapper')
+    expect(box.attributes('data-pressable-container')).toBe('true')
+    await wrapper.get('.astryx-date-input-clear').trigger('click')
+    expect(wrapper.vm.isOpen).toBe(false)
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([null])
+    await box.trigger('click')
+    expect(wrapper.vm.isOpen).toBe(true)
+    wrapper.unmount()
+  })
 })
 
 afterEach(() => {

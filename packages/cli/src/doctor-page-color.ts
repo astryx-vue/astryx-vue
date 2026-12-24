@@ -1,9 +1,13 @@
 import type { DoctorCheck } from './commands/doctor.ts'
 import type { SourceFile } from './project.ts'
+import { readFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 
 const RESET_STYLESHEET = /@astryx-vue\/core(?:\/(?:src|dist))?\/reset\.css(?:[?#)"'\s]|$)/
+const THEME_STYLESHEET = /@astryx-vue\/themes\/([a-z0-9-]+)\.css(?:[?#)"'\s]|$)/g
 const DARK_CLASS = /\.dark(?![\w-])|\[data-(?:theme|mode|color-scheme|color-mode|astryx-color-mode)\s*=\s*["']?dark["'\]\s]/i
 const FIXED_SCHEME = /^(?:only\s+)?(?:light|dark)(?:\s+only)?$/i
+const TWO_MODE_SCHEME = /color-scheme\s*:\s*light\s+dark\b/i
 const GENERATED_STYLESHEET = /@generated|do not edit|sourceMappingURL/i
 
 interface Place {
@@ -18,14 +22,68 @@ interface PageColorSignals {
   lightSurface: Place | null
 }
 
+export interface PageColorSchemeOptions {
+  /** 项目根目录；未加载 reset.css 时，用来读取已安装的 `@astryx-vue/themes` CSS 判断是否为双模主题。 */
+  cwd?: string
+}
+
+function readInstalledThemeCss(cwd: string, slug: string): string {
+  let dir = resolve(cwd)
+  for (;;) {
+    for (const candidate of [
+      join(dir, 'node_modules', '@astryx-vue', 'themes', slug, 'base.css'),
+      join(dir, 'node_modules', '@astryx-vue', 'themes', `${slug}.css`),
+    ]) {
+      try {
+        return readFileSync(candidate, 'utf8')
+      }
+      catch {
+        // 文件不存在或不可读，继续查下一个候选或上一级目录。
+      }
+    }
+    const parent = dirname(dir)
+    if (parent === dir)
+      return ''
+    dir = parent
+  }
+}
+
+function findTwoModeThemeLoad(files: readonly SourceFile[], cwd: string | undefined): { path: string, spec: string } | null {
+  if (!cwd)
+    return null
+  const checked = new Map<string, boolean>()
+  for (const file of files) {
+    for (const match of file.text.matchAll(new RegExp(THEME_STYLESHEET.source, 'g'))) {
+      const slug = match[1]!
+      let isTwoMode = checked.get(slug)
+      if (isTwoMode === undefined) {
+        isTwoMode = TWO_MODE_SCHEME.test(readInstalledThemeCss(cwd, slug))
+        checked.set(slug, isTwoMode)
+      }
+      if (isTwoMode)
+        return { path: file.path, spec: `@astryx-vue/themes/${slug}.css` }
+    }
+  }
+  return null
+}
+
 /**
- * A heuristic check for the mismatch between reset.css following the OS and
- * an application painting fixed light colors or switching on a dark class.
+ * A heuristic check for the mismatch between reset.css (or a two-mode theme
+ * stylesheet declaring `color-scheme: light dark`) following the OS and an
+ * application painting fixed light colors or switching on a dark class.
  * Only plain, hand-written CSS is inspected; ambiguous sources stay quiet.
  */
-export function pageColorSchemeCheck(files: readonly SourceFile[], truncated: boolean, locale: 'en' | 'zh'): DoctorCheck | null {
+export function pageColorSchemeCheck(
+  files: readonly SourceFile[],
+  truncated: boolean,
+  locale: 'en' | 'zh',
+  options?: PageColorSchemeOptions,
+): DoctorCheck | null {
   const reset = files.find(file => RESET_STYLESHEET.test(file.text))
-  if (!reset)
+  const loader = reset
+    ? { path: reset.path, spec: 'reset.css' }
+    : findTwoModeThemeLoad(files, options?.cwd)
+  if (!loader)
     return null
   const zh = locale === 'zh'
   if (truncated) {
@@ -33,15 +91,15 @@ export function pageColorSchemeCheck(files: readonly SourceFile[], truncated: bo
       id: 'page-color-scheme',
       status: 'info',
       detail: zh
-        ? '找到了 reset.css，但源码文件太多，无法完整判断页面的 color-scheme。'
-        : 'reset.css is loaded, but there are too many source files to judge the page color-scheme reliably.',
+        ? `找到了 ${loader.spec}，但源码文件太多，无法完整判断页面的 color-scheme。`
+        : `${loader.spec} is loaded, but there are too many source files to judge the page color-scheme reliably.`,
     }
   }
 
   const signals = readPageColorSignals(files)
   const resetText = zh
-    ? `${reset.path} 加载了 reset.css，页面默认跟随系统的明暗设置。`
-    : `${reset.path} loads reset.css, so the page follows the OS light/dark setting.`
+    ? `${loader.path} 加载了 ${loader.spec}，页面默认跟随系统的明暗设置。`
+    : `${loader.path} loads ${loader.spec}, so the page follows the OS light/dark setting.`
   if (signals.scheme) {
     return {
       id: 'page-color-scheme',

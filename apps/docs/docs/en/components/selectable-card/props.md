@@ -22,6 +22,7 @@ footer: false
       <tr><td><code>padding</code></td><td><code>SpacingStep</code></td><td>-</td><td>Padding forwarded to <code>Card</code>.</td></tr>
       <tr><td><code>width</code></td><td><code>number | string</code></td><td>-</td><td>Width. Numbers are pixels.</td></tr>
       <tr><td><code>height</code></td><td><code>number | string</code></td><td>-</td><td>Height. Numbers are pixels.</td></tr>
+      <tr><td><code>renderIndicator</code></td><td><code>(props, details) =&gt; VNodeChild</code></td><td>Theme indicator</td><td>Renders the decorative indicator at the start of the card (<code>aria-hidden</code>). Return <code>null</code> to hide it. Defaults to the theme's <code>RadioIndicator</code> (radio group) or <code>CheckboxIndicator</code> (checkbox/standalone). Use <code>SelectableCardIndicatorState</code> inside it to read <code>isHovered</code>, <code>isFocused</code>, and <code>index</code>.</td></tr>
       <tr><td><code>maxWidth</code></td><td><code>number | string</code></td><td>-</td><td>Maximum width.</td></tr>
     </tbody>
   </table>
@@ -43,4 +44,4 @@ footer: false
 
 ## Slots
 
-The default slot is the card body. Nested buttons and links keep their own activation. Clicking a read-only control inside the card, or pressing Space on it, does not select the card.
+The default slot is the card body. Nested buttons and links keep their own activation. Clicking a read-only control inside the card, or pressing Space on it, does not select the card. The <code>indicator</code> scoped slot customizes or hides the start indicator with <code>{ state, isDisabled, inputType, defaultIndicator }</code>.

@@ -67,6 +67,7 @@ const membership = computed<SelectableCardInput>(() => ({
   submitName: submitName.value,
   isDisabled: props.isDisabled,
   isClearable: props.type === 'singleClearable',
+  rootRef: groupRef,
   isSelected: value => selectedValues.value.includes(value),
   onMemberChange: (value, isSelected) => {
     if (isMultiple.value) {

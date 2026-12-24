@@ -76,6 +76,8 @@ export interface TableInfinityScroll {
   navigate: (next: Axes<ScrollPosition>) => boolean
   navigateAxis: (axis: Axis, next: ScrollPosition) => boolean
   moveAxis: (axis: Axis, delta: number) => boolean
+  /** 按物理像素平移视口（手指/笔拖动手势）；正 dx 在 LTR 中向右滚、RTL 中向左滚。 */
+  panBy: (deltaX: number, deltaY: number) => boolean
   readPosition: (axis: Axis) => ScrollPosition
   readInlineSign: () => number
   isRowAtEnd: () => boolean
@@ -303,6 +305,10 @@ export function useTableInfinityScroll(
     navigate,
     navigateAxis,
     moveAxis: (axis, delta) => navigateAxis(axis, movePosition(axes.value[axis], position[axis], delta)),
+    panBy: (deltaX, deltaY) => navigate({
+      row: movePosition(axes.value.row, position.row, deltaY),
+      column: movePosition(axes.value.column, position.column, deltaX * inlineSign),
+    }),
     readPosition: axis => position[axis],
     readInlineSign: () => inlineSign,
     isRowAtEnd: () => isAtEnd(axes.value.row, position.row),

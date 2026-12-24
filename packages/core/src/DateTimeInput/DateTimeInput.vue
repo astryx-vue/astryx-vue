@@ -14,6 +14,7 @@ import { useCalendarPresentation } from '../DateInput/useCalendarPresentation.js
 import Field from '../Field/Field.vue'
 import FieldIcon from '../Field/FieldIcon.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
+import { fieldBoxProps } from '../Field/focusOwner.js'
 import IconButton from '../IconButton/IconButton.vue'
 import { useInputGroupDisabled } from '../InputGroup/context.js'
 import { getLocaleDirection } from '../InternationalizationProvider/direction.js'
@@ -209,6 +210,7 @@ watch(model, (value) => {
     <template #default="field">
       <div
         ref="container"
+        v-bind="fieldBoxProps"
         class="astryx-date-time-input"
         :class="parts.controlClass()"
         :style="parts.controlStyle()"

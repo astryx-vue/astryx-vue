@@ -71,6 +71,7 @@ describe('主题给 tab 设行内内边距', () => {
       },
       'tab-menu': { base: { paddingInline: '24px' } },
     })
+    expect(css).toContain('@media (hover: hover) {')
     expect(css).toContain('--_tab-inset-inline-start: 18px;')
     expect(css).toContain('--_tab-inset-inline-start: 8px;')
     expect(css).toContain('--_tab-inset-inline-start: 24px;')

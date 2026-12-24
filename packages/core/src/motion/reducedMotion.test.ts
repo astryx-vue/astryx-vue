@@ -9,14 +9,13 @@
  * @position Testing for /packages/core/src/motion/reducedMotion.ts
  */
 
-import { readdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fakeAnimate } from './__tests__/fakeWebAnimation'
 import {
   playReducedMotionDip,
-  REDUCED_MOTION_FADE_QUERY,
-  REDUCED_MOTION_INSTANT_QUERY,
+  REDUCE_MOTION_SETTING_QUERY,
   reducedMotionFade,
 } from './reducedMotion'
 import {
@@ -47,23 +46,20 @@ describe('reducedMotionFade', () => {
     expect(reducedMotionFade(null)).toBeNull()
   })
 
-  it('fades 200 ms at most on easeInOut on a coarse pointer', () => {
-    settings(true, true)
-    const fade = reducedMotionFade(null)
-    expect(fade).toEqual({
-      duration: timing.reducedMotionCrossFadeMs,
-      easing: 'cubic-bezier(0.42, 0, 0.58, 1)',
-    })
-    expect(fade?.duration).toBeGreaterThan(0)
-    expect(fade?.duration).toBeLessThanOrEqual(200)
-  })
-
-  it('completes at once on any other pointer, unless a touch release started it', () => {
-    settings(true, false)
-    expect(reducedMotionFade(null)).toEqual({ duration: 0, easing: 'linear' })
-    expect(reducedMotionFade(null, { touchRelease: true })?.duration).toBe(
-      timing.reducedMotionCrossFadeMs,
-    )
+  it('fades 200 ms at most on easeInOut on every pointer', () => {
+    for (const coarse of [true, false]) {
+      settings(true, coarse)
+      const fade = reducedMotionFade(null)
+      expect(fade).toEqual({
+        duration: timing.reducedMotionCrossFadeMs,
+        easing: 'cubic-bezier(0.42, 0, 0.58, 1)',
+      })
+      expect(fade?.duration).toBeGreaterThan(0)
+      expect(fade?.duration).toBeLessThanOrEqual(200)
+      expect(reducedMotionFade(null, { touchRelease: true })?.duration).toBe(
+        timing.reducedMotionCrossFadeMs,
+      )
+    }
   })
 })
 
@@ -190,44 +186,16 @@ describe('the CSS side of the policy', () => {
     )
   })
 
-  it('spells the two media keys from the queries', () => {
-    expect(reducedMotionKeys.fade).toBe(`@media ${REDUCED_MOTION_FADE_QUERY}`)
-    expect(reducedMotionKeys.instant).toBe(
-      `@media ${REDUCED_MOTION_INSTANT_QUERY}`,
-    )
+  it('spells the media key from the query', () => {
+    expect(reducedMotionKeys.reduce).toBe(`@media ${REDUCE_MOTION_SETTING_QUERY}`)
   })
 
-  it('every media query that splits Reduce Motion by pointer is one of the two constants, spelled exactly', () => {
-    const allowed = new Set<string>([
-      reducedMotionKeys.fade,
-      reducedMotionKeys.instant,
-    ])
+  it('toast and tooltip stylesheets use the unified reduce query without pointer splits', () => {
     const core = resolve(__dirname, '../..')
-    const offenders: string[] = []
-    const walk = (dir: string) => {
-      for (const entry of readdirSync(dir, { withFileTypes: true })) {
-        const path = join(dir, entry.name)
-        if (entry.isDirectory()) {
-          if (entry.name !== 'node_modules' && entry.name !== '__tests__') {
-            walk(path)
-          }
-        }
-        else if (/\.(?:vue|css)$/.test(entry.name)) {
-          // Comments stripped; a comma (or) query does not split by pointer.
-          const source = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
-          for (const match of source.matchAll(
-            /@media\s*\(prefers-reduced-motion: reduce\)\s*and[^{,]*pointer[^{,]*/g,
-          )) {
-            const query = match[0].trim()
-            if (!allowed.has(query)) {
-              offenders.push(`${path.slice(core.length)}: ${query}`)
-            }
-          }
-        }
-      }
+    for (const rel of ['styles/toast.css', 'styles/tooltip.css']) {
+      const source = readFileSync(join(core, rel), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+      expect(source).not.toMatch(/@media\s*\(prefers-reduced-motion: reduce\)\s*and[^{,]*pointer/)
+      expect(source).toContain(reducedMotionKeys.reduce)
     }
-    walk(join(core, 'src'))
-    walk(join(core, 'styles'))
-    expect(offenders).toEqual([])
   })
 })

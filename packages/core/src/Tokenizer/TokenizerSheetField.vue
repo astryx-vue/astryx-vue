@@ -16,6 +16,7 @@ import type { SearchableItem, SearchSource } from '../composables/useAsyncSource
 import type { TokenizerSize } from './types.js'
 import { computed, ref, useId, useTemplateRef, watch } from 'vue'
 import { hasInteractiveAncestor } from '../composables/useClickableContainer.js'
+import { fieldBoxProps, fieldEditorProps } from '../Field/focusOwner.js'
 import { useComponentMessages } from '../locale/context.js'
 import { tokenizerMessages } from '../locale/messages/tokenizer.js'
 import Token from '../Token/Token.vue'
@@ -165,6 +166,7 @@ defineExpose({
   <!-- eslint-disable-next-line vue-a11y/click-events-have-key-events, vue-a11y/no-static-element-interactions -- 点空白处只是转给触发器；键盘直接操作触发器。 -->
   <div
     ref="boxRef"
+    v-bind="fieldBoxProps"
     class="astryx-tokenizer-control astryx-tokenizer-sheet-field"
     :class="[controlClass, { 'is-disabled': isDisabled, 'has-tokens': values.length > 0, 'is-open': isOpen }]"
     :style="controlStyle as never"
@@ -177,7 +179,7 @@ defineExpose({
     </span>
     <span class="astryx-tokenizer-tokens">
       <button
-        v-bind="$attrs"
+        v-bind="{ ...$attrs, ...fieldEditorProps }"
         :id="inputId"
         ref="triggerRef"
         type="button"

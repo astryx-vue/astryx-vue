@@ -1,14 +1,6 @@
 // Copyright (c) Meta Platforms, Inc. and affiliates.
 
-import { createHeadlessEditor } from '@lexical/headless'
-import {
-  $createNodeSelection,
-  $createParagraphNode,
-  $createRangeSelection,
-  $createTextNode,
-  $getRoot,
-  $setSelection,
-} from 'lexical'
+import { $createNodeSelection, $createParagraphNode, $createRangeSelection, $createTextNode, $getRoot, $setSelection, createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NODES } from './editorNodes.js'
 import {
@@ -18,7 +10,7 @@ import {
 
 describe('$selectedExtensionNodesOnly', () => {
   it('returns the plugin nodes a range selects when it selects no text', () => {
-    const editor = createHeadlessEditor({
+    const editor = createEditor({
       nodes: [...DEFAULT_NODES],
       onError(error) {
         throw error
@@ -65,7 +57,7 @@ describe('$selectedExtensionNodesOnly', () => {
   })
 
   it('returns the plugin nodes a node selection holds when it holds nothing else', () => {
-    const editor = createHeadlessEditor({
+    const editor = createEditor({
       nodes: [...DEFAULT_NODES],
       onError(error) {
         throw error

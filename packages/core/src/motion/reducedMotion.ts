@@ -37,7 +37,6 @@
  * `reducedMotionKeys`, exactly.
  */
 
-import { defaultIsCoarsePointer } from './animator'
 import { quietFinished } from './quietFinished'
 import { reducesMotion } from './reducedMotionMark'
 import { resolveMotion } from './resolveMotion'
@@ -46,17 +45,12 @@ import {
   registerReducedMotionCrossFade,
 } from './uikit/timing'
 
-/** Reduce Motion on a coarse primary pointer: an opacity-only cross-fade. */
-export const REDUCED_MOTION_FADE_QUERY
-  = '(prefers-reduced-motion: reduce) and (pointer: coarse)'
-
-/** Reduce Motion on any other primary pointer: the change completes at once. */
-export const REDUCED_MOTION_INSTANT_QUERY
-  = '(prefers-reduced-motion: reduce) and (not (pointer: coarse))'
+/** Reduce Motion: an opacity-only cross-fade, on every pointer. */
+export const REDUCE_MOTION_SETTING_QUERY = '(prefers-reduced-motion: reduce)'
 
 /**
- * The fade to play under Reduce Motion. `duration` 0 means the change
- * completes at once; `easing` is a CSS timing function.
+ * The fade to play under Reduce Motion: `duration` in milliseconds, and
+ * `easing` as a CSS timing function.
  */
 export interface ReducedMotionFade {
   readonly duration: number
@@ -69,24 +63,20 @@ export { reducesMotion }
  * The Reduced Motion fade for a change to `element` now, for motion the
  * animator does not drive (two titles cross-fading with Web Animations):
  * null when motion is not reduced (play the normal motion), else an
- * opacity-only fade of 200 ms on a coarse pointer or for a touch release, or
- * duration 0 (at once) on any other pointer, on Core Animation's easeInOut;
- * the length is fixed.
+ * opacity-only fade of 200 ms on Core Animation's easeInOut, on every
+ * pointer; the length is fixed. `touchRelease` is accepted from callers that
+ * name a touch drag's release; every change fades the same way.
  */
 export function reducedMotionFade(
   element?: Element | null,
-  options: {
-    /** The change starts from the release of a touch drag (DR2). */
+  _options: {
+    /** The change starts from the release of a touch drag. */
     touchRelease?: boolean
   } = {},
 ): ReducedMotionFade | null {
   // A theme that reduces motion for everyone counts as the setting.
   if (!reducesMotion(element)) {
     return null
-  }
-  const fades = options.touchRelease === true || defaultIsCoarsePointer()
-  if (!fades) {
-    return { duration: 0, easing: 'linear' }
   }
   if (element != null) {
     registerReducedMotionCrossFade()

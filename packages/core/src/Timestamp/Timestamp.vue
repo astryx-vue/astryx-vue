@@ -129,6 +129,42 @@ function getLines(): TimestampTooltipLine[] {
 /** 通过导航规则的地址才让时间变成链接；被拒的地址不渲染链接，时间自己留着 Tab 停靠点。 */
 const linkHref = computed(() => props.href != null && props.href !== '' && isSafeUrl(props.href) ? props.href : undefined)
 
+// 触屏或笔轻点链接时记录一次标记；焦点随该轻点落在链接上时不自动打开 hover card。
+// pointercancel 或鼠标按下立即清除；pointerup 仅保留极短窗口供浏览器紧随其后的 focusin 消费，避免残留误伤后续键盘 Tab。
+const isLinkTap = ref(false)
+let isPendingTouchPress = false
+let clearPendingTouchTimer: ReturnType<typeof setTimeout> | undefined
+function clearPendingTouch(): void {
+  clearTimeout(clearPendingTouchTimer)
+  clearPendingTouchTimer = undefined
+  isPendingTouchPress = false
+}
+function onLinkPointerDown(event: PointerEvent): void {
+  clearPendingTouch()
+  if (event.pointerType === 'touch' || event.pointerType === 'pen')
+    isPendingTouchPress = true
+}
+function onLinkPointerUp(): void {
+  if (!isPendingTouchPress)
+    return
+  clearTimeout(clearPendingTouchTimer)
+  clearPendingTouchTimer = setTimeout(clearPendingTouch, 50)
+}
+function onLinkPointerCancel(): void {
+  clearPendingTouch()
+}
+function onLinkFocusIn(): void {
+  if (isPendingTouchPress) {
+    isLinkTap.value = true
+    clearPendingTouch()
+  }
+}
+function onLinkFocusOut(): void {
+  clearPendingTouch()
+  isLinkTap.value = false
+}
+onBeforeUnmount(clearPendingTouch)
+
 const textColor = computed<TextColor>(() => props.color === 'disabled' ? 'inherit' : props.color)
 
 function liveInterval(seconds: number): number {
@@ -200,8 +236,19 @@ function timeProps(): Record<string, unknown> {
       v-if="showTooltip"
       :get-lines="getLines"
       :label="messages.timestamp.detailsLabel"
+      :is-link-tap="isLinkTap"
     >
-      <TimestampLink :href="linkHref" :as="as" :target="target" :rel="rel">
+      <TimestampLink
+        :href="linkHref"
+        :as="as"
+        :target="target"
+        :rel="rel"
+        @pointerdown.capture="onLinkPointerDown"
+        @pointerup.capture="onLinkPointerUp"
+        @pointercancel.capture="onLinkPointerCancel"
+        @focusin.capture="onLinkFocusIn"
+        @focusout="onLinkFocusOut"
+      >
         <time ref="time" v-bind="timeProps()">{{ displayText }}</time>
       </TimestampLink>
     </TimestampHoverCard>

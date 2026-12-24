@@ -169,4 +169,12 @@ describe('dialogHeader', () => {
     const divided = mount(DialogHeader, { props: { title: 'Title', hasDivider: true } })
     expect(divided.get('.astryx-dialog-header').classes()).toContain('astryx-dialog-header--divider')
   })
+
+  it('keeps single padding directly inside a Dialog without adding layout header padding', () => {
+    const wrapper = mount(Dialog, {
+      props: { isOpen: true, isInline: true },
+      slots: { default: () => h(DialogHeader, { title: 'Direct', hasCloseButton: true }) },
+    })
+    expect(wrapper.get('.astryx-dialog-header').attributes('data-layout-header')).toBeUndefined()
+  })
 })

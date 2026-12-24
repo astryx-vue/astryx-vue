@@ -37,16 +37,25 @@ function hasText(value: unknown): value is string {
   return typeof value === 'string' && value.trim() !== ''
 }
 
-// 传了 label（哪怕是空串）就用带标签的布局。
-const hasLabel = computed(() => props.label != null || Boolean(slots.label))
+// 空标签（null、undefined、布尔值、空串或纯空白串）视为没有标签。
+const hasLabel = computed(() => {
+  if (slots.label)
+    return true
+  const label: unknown = props.label
+  if (label == null || typeof label === 'boolean')
+    return false
+  return typeof label !== 'string' || hasText(label)
+})
 // 空串或只有空白的名字等于没给，按顺序轮到下一个来源。
 const ariaLabel = computed(() => (hasText(attrs['aria-label']) ? attrs['aria-label'] : undefined))
+const callerLabelledBy = computed(() => (hasText(attrs['aria-labelledby']) ? attrs['aria-labelledby'] : undefined))
 const stringLabel = computed(() => (hasText(props.label) ? props.label : undefined))
-// 可见的字符串标签通过 aria-labelledby 命名，不再重复成 aria-label，免得读屏念两遍。
-const namedByVisibleLabel = computed(() => stringLabel.value != null && ariaLabel.value == null)
-const ringLabelledBy = computed(() => (namedByVisibleLabel.value ? labelId : undefined))
+// 名称优先级：调用方 aria-labelledby -> 含文本的 aria-label -> 含文本的字符串 label -> 本地化默认「Loading」。
 const resolvedName = computed(() => ariaLabel.value ?? stringLabel.value ?? messages.value.spinner.loading)
-const ringAriaLabel = computed(() => (namedByVisibleLabel.value ? undefined : resolvedName.value))
+// 字符串标签充当 progressbar 名称时，对辅助技术隐藏可见副本，避免 Chromium 重复播报。
+const isNamedByLabel = computed(() =>
+  stringLabel.value != null && ariaLabel.value == null && callerLabelledBy.value == null,
+)
 // 调用方写了别的角色（比如 img）就照它来，并且保持安静；默认是 progressbar。
 const ringRole = computed(() => (attrs.role as string | undefined) ?? 'progressbar')
 const rootAttrs = computed(() => Object.fromEntries(
@@ -81,22 +90,25 @@ const rootStyle = computed(() => [callerStyle.value, hasLabel.value ? undefined 
   <div
     v-if="hasLabel"
     v-bind="rootAttrs"
+    ref="ring"
     class="astryx-spinner astryx-spinner-group"
+    :role="ringRole"
+    :aria-label="resolvedName"
     :data-size="size"
     :data-shade="shade"
     :style="callerStyle"
   >
     <span
-      ref="ring"
       class="astryx-spinner-box"
-      :role="ringRole"
-      :aria-label="ringAriaLabel"
-      :aria-labelledby="ringLabelledBy"
       :style="boxStyle"
     >
       <SpinnerRing :frame-size="frameSize" :diameter="geometry.diameter" :stroke="geometry.stroke" :arc-length="arcLength" :gap-length="gapLength" />
     </span>
-    <span :id="labelId" class="astryx-spinner-label">
+    <span
+      :id="labelId"
+      class="astryx-spinner-label"
+      :aria-hidden="isNamedByLabel || undefined"
+    >
       <slot name="label">{{ label }}</slot>
     </span>
   </div>
@@ -108,7 +120,7 @@ const rootStyle = computed(() => [callerStyle.value, hasLabel.value ? undefined 
     :role="ringRole"
     :data-size="size"
     :data-shade="shade"
-    :aria-label="ringAriaLabel"
+    :aria-label="resolvedName"
     :style="rootStyle"
   >
     <SpinnerRing :frame-size="frameSize" :diameter="geometry.diameter" :stroke="geometry.stroke" :arc-length="arcLength" :gap-length="gapLength" />

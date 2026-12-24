@@ -41,7 +41,8 @@ function isShown(element: HTMLElement): boolean {
 }
 
 function isDocumentLoaded(element: HTMLElement): boolean {
-  return element.ownerDocument.readyState === 'complete'
+  const doc = element.ownerDocument ?? (typeof document === 'undefined' ? null : document)
+  return doc != null && doc.readyState === 'complete'
 }
 
 /**

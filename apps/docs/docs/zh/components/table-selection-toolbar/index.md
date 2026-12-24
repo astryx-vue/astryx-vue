@@ -40,6 +40,8 @@ const selectionPlugin = useTableSelection<User>(() => ({
   onSelectItem: ({ item, isSelected }) => setRows([item], isSelected),
   onSelectAll: ({ isAllSelected }) => setRows(pageRows.value, isAllSelected),
   getIsAllSelected: () => isPageSelected.value,
+  // 当本页只有部分行被选中时，表头复选框显示半选态。
+  getIsIndeterminate: () => !isPageSelected.value && pageRows.value.some(isSelected),
 }))
 
 const selection = computed<TableSelectionState>(() => ({
@@ -57,6 +59,10 @@ const selection = computed<TableSelectionState>(() => ({
 
 ```vue
 <TableSelectionToolbar :selection="selection">
+  <template #label="{ count }">
+    <!-- 计数标签由应用自行提供并负责本地化与复数规则。 -->
+    {{ !isAllMatching ? `已选 ${count} 项` : `已选全部 ${count} 条匹配` }}
+  </template>
   <template #start>
     <Button label="归档" variant="ghost" @click="archive" />
     <!-- 放在操作旁边，不占它的位置。用过之后它变成撤销自己的命令，焦点留在它上面，
