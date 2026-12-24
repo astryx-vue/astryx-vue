@@ -1,6 +1,7 @@
 import type { LexicalEditor } from 'lexical'
+import { $createAutoLinkNode, $isAutoLinkNode } from '@lexical/link'
 import { mount } from '@vue/test-utils'
-import { $createParagraphNode, $createTextNode, $getRoot, $getSelection } from 'lexical'
+import { $createParagraphNode, $createTextNode, $getRoot, $getSelection, $isRangeSelection, $setSelection } from 'lexical'
 import { afterEach, describe, expect, it } from 'vitest'
 import { h, nextTick } from 'vue'
 import RichTextEditor from './RichTextEditor.vue'
@@ -308,5 +309,149 @@ describe('richTextEditorToolbar link popover', () => {
     expect(isPopoverOpen()).toBe(true)
     expect(linkButton(wrapper).attributes('aria-expanded')).toBe('true')
     expect(document.activeElement).toBe(urlInput())
+  })
+
+  function stubHighlights(): () => void {
+    const globals = globalThis as Record<string, unknown>
+    const previousCssDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'CSS')
+    const previousCss = globals.CSS
+    const previousHighlightDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'Highlight')
+    class FakeHighlight {
+      readonly ranges: Range[]
+      constructor(...ranges: Range[]) {
+        this.ranges = ranges
+      }
+    }
+    Object.defineProperty(globalThis, 'Highlight', {
+      configurable: true,
+      writable: true,
+      value: FakeHighlight,
+    })
+    Object.defineProperty(globalThis, 'CSS', {
+      configurable: true,
+      writable: true,
+      value: {
+        ...(typeof previousCss === 'object' && previousCss !== null ? previousCss : {}),
+        highlights: new Map<string, FakeHighlight>(),
+      },
+    })
+    return () => {
+      if (previousCssDescriptor)
+        Object.defineProperty(globalThis, 'CSS', previousCssDescriptor)
+      else
+        delete globals.CSS
+      if (previousHighlightDescriptor)
+        Object.defineProperty(globalThis, 'Highlight', previousHighlightDescriptor)
+      else
+        delete globals.Highlight
+    }
+  }
+
+  function highlightedText(): string[] {
+    const registry = (globalThis as unknown as { CSS: { highlights: Map<string, { ranges: Range[] }> } }).CSS.highlights
+    const highlight = registry.get('astryx-richtext-link-selection')
+    return (highlight?.ranges ?? []).map(range => range.toString())
+  }
+
+  it('marks the target text while the link URL popover is open and clears it on cancel', async () => {
+    const restore = stubHighlights()
+    try {
+      const wrapper = mountEditor()
+      await ready(wrapper, 'Ship', [0, 4])
+      await openFromButton(wrapper)
+      expect(highlightedText()).toEqual(['Ship'])
+
+      popoverButton('Cancel')!.click()
+      await settle()
+      expect(highlightedText()).toEqual([])
+    }
+    finally {
+      restore()
+    }
+  })
+
+  it('marks the saved selection even after the editor selection is cleared', async () => {
+    const restore = stubHighlights()
+    try {
+      const wrapper = mountEditor()
+      await ready(wrapper, 'Ship', [0, 4])
+      await new Promise<void>(resolve => editorOf(wrapper).update(() => {
+        $setSelection(null)
+      }, { onUpdate: resolve }))
+      await nextTick()
+      await openFromButton(wrapper)
+      expect(highlightedText()).toEqual(['Ship'])
+    }
+    finally {
+      restore()
+    }
+  })
+
+  it('marks the whole link when a caret sits inside it, and nothing for a caret outside a link', async () => {
+    const restore = stubHighlights()
+    try {
+      const wrapper = mountEditor()
+      await ready(wrapper, 'hello world', [2, 2])
+      await openFromButton(wrapper)
+      expect(highlightedText()).toEqual([])
+      popoverButton('Cancel')!.click()
+      await settle()
+
+      await seed(wrapper, 'site', [0, 4])
+      await openFromButton(wrapper)
+      await apply('https://example.com')
+      await putCaretInside(wrapper)
+      await openFromButton(wrapper)
+      expect(highlightedText()).toEqual(['site'])
+    }
+    finally {
+      restore()
+    }
+  })
+
+  it('turns an unlinked auto-link into a live link when applying a valid URL at a caret or over a range', async () => {
+    const wrapper = mountEditor()
+    await nextTick()
+    const editor = editorOf(wrapper)
+    await new Promise<void>(resolve => editor.update(() => {
+      const auto = $createAutoLinkNode('https://example.com')
+      auto.setIsUnlinked(true)
+      const text = $createTextNode('example.com')
+      auto.append(text)
+      $getRoot().clear().append($createParagraphNode().append(auto))
+      text.select(2, 2)
+    }, { onUpdate: resolve }))
+    await nextTick()
+
+    await openFromButton(wrapper)
+    await apply('https://example.org')
+    const isNowRegularLink = editor.getEditorState().read(() => {
+      const links = $getRoot().getAllTextNodes().map(n => n.getParent())
+      return links.length === 1 && !$isAutoLinkNode(links[0]) && links[0]?.getType() === 'link'
+    })
+    expect(isNowRegularLink).toBe(true)
+    expect(wrapper.get('[role="textbox"] a').attributes('href')).toBe('https://example.org/')
+
+    // Range selection across an unlinked auto-link + surrounding text links the whole range.
+    await new Promise<void>(resolve => editor.update(() => {
+      const before = $createTextNode('go ')
+      const auto = $createAutoLinkNode('https://example.com')
+      auto.setIsUnlinked(true)
+      const middle = $createTextNode('now')
+      auto.append(middle)
+      $getRoot().clear().append($createParagraphNode().append(before, auto))
+      const sel = $getSelection()
+      if ($isRangeSelection(sel)) {
+        before.select(0, 3)
+        const next = $getSelection()
+        if ($isRangeSelection(next))
+          next.focus.set(middle.getKey(), 3, 'text')
+      }
+    }, { onUpdate: resolve }))
+    await nextTick()
+    await openFromButton(wrapper)
+    await apply('https://example.net')
+    expect(wrapper.get('[role="textbox"] a').text()).toBe('go now')
+    expect(wrapper.get('[role="textbox"] a').attributes('href')).toBe('https://example.net/')
   })
 })

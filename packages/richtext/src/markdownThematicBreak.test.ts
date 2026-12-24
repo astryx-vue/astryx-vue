@@ -1,8 +1,7 @@
 // Copyright (c) Meta Platforms, Inc. and affiliates.
 
 import { $createHorizontalRuleNode } from '@lexical/extension'
-import { createHeadlessEditor } from '@lexical/headless'
-import { $getRoot } from 'lexical'
+import { $getRoot, createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NODES } from './editorNodes.js'
 import {
@@ -102,7 +101,7 @@ describe('thematic breaks (spec:AST-061 FR5)', () => {
       markdown,
     )
     const edit = (needle: string, suffix: string): string => {
-      const editor = createHeadlessEditor({
+      const editor = createEditor({
         namespace: 'astryx-thematic-break-edit',
         nodes: [...DEFAULT_NODES],
         onError(error: Error) {
@@ -139,7 +138,7 @@ describe('thematic breaks (spec:AST-061 FR5)', () => {
         markdownToEditorStateJSON('Before\n\n* * *\n\nAfter'),
       ),
     ).toBe('Before\n\n* * *\n\nAfter')
-    const editor = createHeadlessEditor({
+    const editor = createEditor({
       namespace: 'astryx-thematic-break-test',
       nodes: [...DEFAULT_NODES],
       onError(error: Error) {

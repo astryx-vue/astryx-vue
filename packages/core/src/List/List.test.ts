@@ -581,4 +581,31 @@ describe('item row click: clicks that belong to something else', () => {
     expect(onClick).not.toHaveBeenCalled()
     wrapper.unmount()
   })
+
+  it('follows a List link row from its padding or non-interactive end content with modifier keys and marks pressable container', async () => {
+    const clicked: MouseEvent[] = []
+    const wrapper = mount(List, {
+      attachTo: document.body,
+      slots: {
+        default: () => h(ListItem, { href: '/docs', label: 'Docs' }, {
+          endContent: () => h('span', { class: 'trailing-meta' }, '2m ago'),
+        }),
+      },
+    })
+    const row = wrapper.get('.astryx-list-item')
+    expect(row.attributes('data-pressable-container')).toBe('true')
+    const anchor = wrapper.get('a.astryx-item__content')
+    anchor.element.addEventListener('click', (event) => {
+      event.preventDefault()
+      clicked.push(event as MouseEvent)
+    })
+
+    row.element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, metaKey: true }))
+    expect(clicked).toHaveLength(1)
+    expect(clicked[0]!.metaKey).toBe(true)
+
+    wrapper.get('.trailing-meta').element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
+    expect(clicked).toHaveLength(2)
+    wrapper.unmount()
+  })
 })

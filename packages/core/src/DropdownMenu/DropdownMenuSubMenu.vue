@@ -23,7 +23,7 @@ import { useDropdownMenuContext } from './context.js'
 import DropdownMenuBackRow from './DropdownMenuBackRow.vue'
 import DropdownMenuBranch from './DropdownMenuBranch.vue'
 import { readMenuDirection, submenuCloseKey, submenuOpenKey } from './menuDirection.js'
-import { activateFocusedMenuItem } from './menuItemRoles.js'
+import { activateFocusedMenuItem, takeMenuActivationKey } from './menuItemRoles.js'
 import { useMenuFocus } from './useMenuFocus.js'
 import { useMenuRegions } from './useMenuRegions.js'
 import { useSubmenuMode } from './useSubmenuMode.js'
@@ -250,9 +250,8 @@ function handleLevelKeydown(event: KeyboardEvent, rows: MenuFocus): void {
     return
   }
   if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault()
     event.stopPropagation()
-    if (event.repeat)
+    if (!takeMenuActivationKey(event))
       return
     activateFocusedMenuItem(event)
     return

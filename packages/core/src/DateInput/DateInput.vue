@@ -16,6 +16,7 @@ import { useResolvedLabelHidden } from '../composables/useResolvedLabelHidden.js
 import Field from '../Field/Field.vue'
 import FieldIcon from '../Field/FieldIcon.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
+import { fieldBoxProps, fieldEditorProps } from '../Field/focusOwner.js'
 import { useAriaRequired, useEntryErrorBehavior } from '../FormLayout/context.js'
 import Icon from '../Icon/Icon.vue'
 import { useInputGroupContext, useInputGroupDisabled } from '../InputGroup/context.js'
@@ -33,6 +34,7 @@ import NativeDateField from './NativeDateField.vue'
 import TouchDateSheet from './TouchDateSheet.vue'
 import { useCalendarDismiss } from './useCalendarDismiss.js'
 import { useCalendarFieldText, useCalendarPresentation } from './useCalendarPresentation.js'
+import { useTouchFieldBox } from './useTouchFieldBox.js'
 import { useTypedDateEntry } from './useTypedDateEntry.js'
 import '../../styles/date-input.css'
 
@@ -49,7 +51,6 @@ const props = withDefaults(defineProps<DateInputProps>(), {
 })
 
 const emit = defineEmits<DateInputEmits>()
-
 defineSlots<DateInputSlots>()
 
 // 显式 size > 外层 SizeContext（Toolbar、InputGroup 等）> 'md'。
@@ -75,6 +76,7 @@ const resolvedClearLabel = computed(() => props.clearLabel ?? messages.value.dat
 const dialogLabel = computed(() => props.label || messages.value.dateInput.dialogLabel)
 const inputRef = useTemplateRef<HTMLInputElement>('inputRef')
 const containerRef = useTemplateRef<HTMLDivElement>('containerRef')
+const wrapperRef = useTemplateRef<HTMLDivElement>('wrapperRef')
 const isOpen = ref(false)
 const disabledMessageId = `${generatedId}-disabled`
 
@@ -240,6 +242,12 @@ function openCalendar(): void {
     isOpen.value = true
 }
 
+const touchBox = useTouchFieldBox({
+  boxRef: wrapperRef,
+  isEnabled: () => useSheet.value && !locked.value && !isOpen.value,
+  onOpen: openCalendar,
+})
+
 function onToggleClick(event: MouseEvent): void {
   if (locked.value) {
     event.preventDefault()
@@ -279,15 +287,6 @@ function onCalendarChange(date: Date | null): void {
   }
 }
 
-function onSheetSave(): void {
-  isOpen.value = false
-}
-
-function onSheetReset(): void {
-  entry.reset()
-  modelValueRef.value = null
-}
-
 function onClear(event: Event): void {
   event.stopPropagation()
   entry.reset()
@@ -300,13 +299,7 @@ function onToggleKeyDown(event: KeyboardEvent): void {
     disabledTooltip.hideImmediately()
 }
 
-defineExpose({
-  inputValue,
-  isOpen,
-  onCalendarChange,
-  onClear,
-  parseDate,
-})
+defineExpose({ inputValue, isOpen, onCalendarChange, onClear, parseDate })
 </script>
 
 <template>
@@ -374,7 +367,7 @@ defineExpose({
           :label="dialogLabel"
           @open-change="onOpenChange"
         >
-          <div class="astryx-date-input-wrapper" :data-disabled="isDisabled ? 'true' : undefined" :data-busy="busy || undefined" :data-size="size" :data-status="statusType">
+          <div ref="wrapperRef" v-bind="fieldBoxProps" class="astryx-date-input-wrapper" :data-disabled="isDisabled ? 'true' : undefined" :data-busy="busy || undefined" :data-size="size" :data-status="statusType" :data-pressable-container="useSheet ? 'true' : undefined" @click="touchBox.onClick">
             <span v-if="$slots.prefix" class="astryx-date-input-prefix">
               <slot name="prefix" />
             </span>
@@ -390,7 +383,7 @@ defineExpose({
               <Icon icon="calendar" size="sm" />
             </button>
             <input
-              v-bind="inputAttrs()"
+              v-bind="{ ...inputAttrs(), ...fieldEditorProps }"
               :id="inputId"
               ref="inputRef"
               type="text"
@@ -467,8 +460,8 @@ defineExpose({
               :calendar="calendar"
               :is-disabled="isDisabled"
               @pick="onCalendarChange"
-              @save="onSheetSave"
-              @reset="onSheetReset"
+              @save="isOpen = false"
+              @reset="entry.reset(); modelValueRef = null"
             />
           </div>
         </BottomSheet>

@@ -41,7 +41,7 @@ footer: false
         <td><code>tooltip</code></td>
         <td><code>string</code></td>
         <td>-</td>
-        <td>Tooltip text shown on hover and on keyboard focus, for when the status needs a sentence to explain it.</td>
+        <td>Tooltip text that explains the status. A standalone dot with a tooltip is a focus stop: hover, focus, or a tap shows the tooltip, and a click passes to the container. Inside an Astryx control, such as a Button, Link, tab, menu item, option, or tree item, the dot adds no focus stop, the tooltip shows on hover, and its text joins the control's accessible name.</td>
       </tr>
     </tbody>
   </table>

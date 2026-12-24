@@ -1893,7 +1893,7 @@ describe('review fixes', () => {
     )
   })
 
-  it('under Reduced Motion on a fine pointer, a move leaves a running fade alone', async () => {
+  it('under Reduced Motion on a fine pointer, a move cross-fades and lands after the dip', async () => {
     const { animator } = setup({
       reduced: true,
       coarse: false,
@@ -1903,6 +1903,7 @@ describe('review fixes', () => {
     await advance(10_000)
     animator.animate({ x: 40 }, { spring: springs.settle })
     expect(animator.get('opacity')).toBe(1)
+    await advance(200)
     expect(animator.get('x')).toBe(40)
   })
 })
@@ -4852,13 +4853,14 @@ describe('reduced Motion (design:reduced-motion)', () => {
     expect(animator.get('x')).toBe(40)
   })
 
-  it('completes at once on a fine pointer, opacity included', () => {
+  it('cross-fades on a fine pointer too, opacity included', async () => {
     const { animator } = reduced(false)
     animator.animate({ x: 100, opacity: 0.5 }, { spring: springs.navigationPush })
     animator.play({
       y: { duration: 0.4, at: t => 100 * t, velocity: () => 100 },
     })
-    expect(recorded).toHaveLength(0)
+    expect(recorded.length).toBeGreaterThan(0)
+    await advance(fade)
     expect(animator.get('x')).toBe(100)
     expect(animator.get('opacity')).toBe(0.5)
     expect(animator.get('y')).toBeCloseTo(40, 9)
@@ -4896,7 +4898,7 @@ describe('reduced Motion (design:reduced-motion)', () => {
   it('says what it makes of a call, for feedback with no fade of its own', () => {
     expect(setup().animator.reducedMotion()).toBe('off')
     expect(reduced().animator.reducedMotion()).toBe('crossfade')
-    expect(reduced(false).animator.reducedMotion()).toBe('instant')
+    expect(reduced(false).animator.reducedMotion()).toBe('crossfade')
     expect(reduced(false).animator.reducedMotion({ touchRelease: true })).toBe(
       'crossfade',
     )
@@ -5614,10 +5616,11 @@ describe('a theme\'s reduced-motion mark', () => {
     return { theme, animator }
   }
 
-  it('counts as the Reduce Motion setting: a move lands at once on a fine pointer', () => {
+  it('counts as the Reduce Motion setting: a move cross-fades on a fine pointer too', async () => {
     const { theme, animator } = underMark(true)
     animator.animate({ x: 100 }, { spring: springs.navigationPush })
-    expect(recorded).toHaveLength(0)
+    expect(recorded.length).toBeGreaterThan(0)
+    await advance(200)
     expect(animator.get('x')).toBe(100)
     theme.remove()
   })

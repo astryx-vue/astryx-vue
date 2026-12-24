@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import RadioList from '../Radio/RadioList.vue'
 import RadioListItem from './RadioListItem.vue'
 
@@ -91,5 +91,44 @@ describe('radio list', () => {
     expect(pro.attributes('disabled')).toBe('')
     expect(pro.attributes('aria-disabled')).toBeUndefined()
     expect(pro.attributes('aria-describedby')).toBeUndefined()
+  })
+
+  it('clears the checked radio on click and Space when isClearable is set, ignoring repeat and Enter', async () => {
+    const wrapper = mount(RadioList, {
+      props: { label: 'Plan', modelValue: 'pro', isClearable: true },
+      slots: { default: '<RadioListItem label="Free" value="free" /><RadioListItem label="Pro" value="pro" />' },
+      global: { components: { RadioListItem } },
+    })
+    const radios = wrapper.findAll('input[type="radio"]')
+    const pro = radios[1]!
+    await pro.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+
+    const repeat = new KeyboardEvent('keydown', { key: ' ', repeat: true, cancelable: true })
+    pro.element.dispatchEvent(repeat)
+    expect(repeat.defaultPrevented).toBe(true)
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+
+    await pro.trigger('click')
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([null])
+  })
+
+  it('keeps single Tab stop after clearing and resets name memory on leaving an empty group', async () => {
+    const wrapper = mount(RadioList, {
+      attachTo: document.body,
+      props: { label: 'Plan', modelValue: 'pro', isClearable: true },
+      slots: { default: '<RadioListItem label="Free" value="free" /><RadioListItem label="Pro" value="pro" />' },
+      global: { components: { RadioListItem } },
+    })
+    const radios = wrapper.findAll('input[type="radio"]')
+    await radios[1]!.trigger('click')
+    await wrapper.setProps({ modelValue: null })
+    expect(radios[0]!.attributes('tabindex')).toBeUndefined()
+    expect(radios[1]!.attributes('tabindex')).toBe('-1')
+
+    const setter = vi.spyOn(radios[0]!.element as HTMLInputElement, 'name', 'set')
+    await wrapper.get('[role="radiogroup"]').trigger('focusout', { relatedTarget: document.body })
+    expect(setter).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
   })
 })

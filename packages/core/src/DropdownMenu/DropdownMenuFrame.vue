@@ -27,7 +27,7 @@ onMounted(() => {
 
 <template>
   <MenuBottomSheet
-    v-if="frame.isSheet && isClient"
+    v-if="frame.isSheet && frame.hasSheetIntent && isClient"
     v-model:is-open="frame.sheetOpen"
     height="hug"
     :label="frame.sheetLabel"

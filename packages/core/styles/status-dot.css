@@ -33,6 +33,17 @@
     background-color: var(--astryx-status-dot-error-background, #e33f4a);
   }
 
+  .astryx-status-dot[tabindex='0']:focus-visible {
+    outline: var(--astryx-focus-outline-width, 2px) var(--astryx-focus-outline-style, solid) var(--astryx-focus-outline-color, var(--astryx-color-accent, #0074e2));
+    outline-offset: var(--astryx-focus-outline-offset, 2px);
+  }
+
+  /* Button 等控件的图标槽默认禁用了指针事件；控件内带 tooltip 的圆点重新启用指针事件，
+     使悬停仍能预览提示，点击照常冒泡给控件。 */
+  .astryx-status-dot--hosted {
+    pointer-events: auto;
+  }
+
   .astryx-status-dot__icon {
     display: flex;
     align-items: center;

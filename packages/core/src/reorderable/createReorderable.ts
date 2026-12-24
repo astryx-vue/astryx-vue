@@ -7,8 +7,10 @@
  * @position Public factory, re-exported by composables/createReorderable.ts
  */
 import type { ListReorderOptions, ReorderableInternals } from '../List/reorder/reorderTypes.js'
+import type { ReorderableAttachOptions } from './attachReorderable.js'
 import { listReorderEngine } from '../List/reorder/listReorderEngine.js'
 import { REORDER_ENGINE } from '../List/reorder/reorderTypes.js'
+import { attachReorderable, startAttachedReorderable } from './attachReorderable.js'
 
 /** One committed move: the item's key and where it goes. */
 export interface ReorderMove<TKey extends string | number = string | number, TTo = number> {
@@ -72,6 +74,26 @@ export interface Reorderable<TKey extends string | number = string | number, TTo
   // 方法写法让 `Reorderable<string>` 也能交给只认 `Reorderable` 的 List。
   // eslint-disable-next-line ts/method-signature-style
   start(key: TKey): void
+  /**
+   * Makes plain elements inside `container` reorderable by keyboard without
+   * a collection component. `items()` returns each item's `{ key, element, handle }`
+   * in order and is re-read after each move. A move commits when `items()`
+   * reports the moved key at its new index by the end of the task that ran
+   * `onReorder`; otherwise it is refused and announced.
+   */
+  // eslint-disable-next-line ts/method-signature-style
+  attach(
+    container: HTMLElement,
+    options: {
+      items: () => ReadonlyArray<{
+        readonly key: TKey
+        readonly element: HTMLElement
+        readonly handle: HTMLElement
+      }>
+    },
+  ): {
+    detach: () => void
+  }
 }
 
 /**
@@ -93,10 +115,16 @@ export interface Reorderable<TKey extends string | number = string | number, TTo
 export function createReorderable<TKey extends string | number = string | number, TTo = number>(
   options: ReorderableOptions<TKey, TTo>,
 ): Reorderable<TKey, TTo> {
-  const internals: ReorderableInternals = {
+  const internals: ReorderableInternals & {
+    attach: (container: HTMLElement, attachOptions: ReorderableAttachOptions) => { detach: () => void }
+  } = {
     options: options as unknown as ListReorderOptions,
     [REORDER_ENGINE]: listReorderEngine,
-    start: key => listReorderEngine.start(internals.options, key),
+    start: (key) => {
+      if (!startAttachedReorderable(internals.options, key))
+        listReorderEngine.start(internals.options, key)
+    },
+    attach: (container, attachOptions) => attachReorderable(internals.options, container, attachOptions),
   }
   return internals as unknown as Reorderable<TKey, TTo>
 }

@@ -69,12 +69,13 @@ describe('精选面板的进场与退场（样式）', () => {
     expect(rule(reduced, '.astryx-top-nav-mega-enter-active')).toContain('transition-property: opacity;')
   })
 
-  it('系统减少动态效果时，触屏上 200ms 淡入淡出，鼠标上立刻出现', () => {
-    const coarse = rule(media('(prefers-reduced-motion: reduce) and (pointer: coarse)'), '.astryx-top-nav-mega-enter-active')
-    expect(coarse).toContain('transition-duration: var(--_astryx-reduced-motion-fade-duration, 200ms)')
-    expect(coarse).toContain('transition-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1))')
-    const fine = rule(media('(prefers-reduced-motion: reduce) and (not (pointer: coarse))'), '.astryx-top-nav-mega-enter-active')
-    expect(fine).toContain('transition-duration: 0s')
+  it('系统减少动态效果时，所有指针上都 200ms 淡入淡出', () => {
+    const reduced = media('(prefers-reduced-motion: reduce)')
+    const active = rule(reduced, '.astryx-top-nav-mega-enter-active')
+    expect(active).toContain('transition-duration: var(--_astryx-reduced-motion-fade-duration, 200ms)')
+    expect(active).toContain('transition-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1))')
+    expect(css).not.toContain('prefers-reduced-motion: reduce) and (pointer: coarse)')
+    expect(css).not.toContain('prefers-reduced-motion: reduce) and (not (pointer: coarse))')
   })
 })
 

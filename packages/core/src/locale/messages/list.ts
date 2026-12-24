@@ -11,6 +11,8 @@ export interface ListMessages {
   reorderHandleAt: (position: number) => string
   /** 每个手柄的说明：怎么拖，怎么用键盘一格一格挪。 */
   reorderHint: string
+  /** 仅键盘重排（`createReorderable().attach`）手柄的说明。 */
+  reorderHintKeyboard: string
   /** 重排模式里每挪一次的播报：名字、位置、总数，前后两行的名字。 */
   reorderPlace: (label: string, position: number, total: number, previous: string, next: string) => string
   /** 挪到第一位时的播报。 */
@@ -19,6 +21,8 @@ export interface ListMessages {
   reorderPlaceEnd: (label: string, position: number, total: number, previous: string) => string
   /** 方向键想越过一行固定不动的行，被拒时的播报。 */
   reorderRefused: (label: string) => string
+  /** `attach` 模式下应用在本轮任务结束前没有按新顺序更新时的播报。 */
+  reorderNotMoved: (label: string) => string
   /** 行没有文字时，播报里怎么称呼它。 */
   reorderItemAt: (position: number) => string
   /** 重排模式提示里「上移」按钮的名字。 */
@@ -44,6 +48,8 @@ export const listMessages: Record<AstryxLocale, ListMessages> = {
     reorderHandleAt: position => `Reorder item ${formatCount(position, 'en')}`,
     reorderHint:
       'Drag to move this item, or press Space or Enter, then the arrow keys to move it one place at a time. Press Escape when you are done.',
+    reorderHintKeyboard:
+      'Press Space or Enter, then the arrow keys to move this item one place at a time. Press Escape when you are done.',
     reorderPlace: (label, position, total, previous, next) =>
       `${label}, position ${formatCount(position, 'en')} of ${formatCount(total, 'en')}, after ${previous}, before ${next}`,
     reorderPlaceTop: (label, position, total, next) =>
@@ -51,6 +57,7 @@ export const listMessages: Record<AstryxLocale, ListMessages> = {
     reorderPlaceEnd: (label, position, total, previous) =>
       `${label}, position ${formatCount(position, 'en')} of ${formatCount(total, 'en')}, after ${previous}, at the end`,
     reorderRefused: label => `Can't move past ${label}`,
+    reorderNotMoved: label => `Can't move ${label}`,
     reorderItemAt: position => `Item ${formatCount(position, 'en')}`,
     reorderMoveUp: 'Move up',
     reorderMoveDown: 'Move down',
@@ -69,6 +76,7 @@ export const listMessages: Record<AstryxLocale, ListMessages> = {
     reorderHandleVerb: '调整顺序',
     reorderHandleAt: position => `调整第 ${formatCount(position, 'zh-CN')} 项的顺序`,
     reorderHint: '拖动可以移动这一项；也可以按空格键或回车键，再用方向键一次挪一格。挪好后按 Escape 结束。',
+    reorderHintKeyboard: '按空格键或回车键，再用方向键一次挪一格。挪好后按 Escape 结束。',
     reorderPlace: (label, position, total, previous, next) =>
       `${label}，第 ${formatCount(position, 'zh-CN')} 项，共 ${formatCount(total, 'zh-CN')} 项，在${previous}之后，${next}之前`,
     reorderPlaceTop: (label, position, total, next) =>
@@ -76,6 +84,7 @@ export const listMessages: Record<AstryxLocale, ListMessages> = {
     reorderPlaceEnd: (label, position, total, previous) =>
       `${label}，第 ${formatCount(position, 'zh-CN')} 项，共 ${formatCount(total, 'zh-CN')} 项，在${previous}之后，在最后面`,
     reorderRefused: label => `不能越过${label}`,
+    reorderNotMoved: label => `无法移动「${label}」`,
     reorderItemAt: position => `第 ${formatCount(position, 'zh-CN')} 项`,
     reorderMoveUp: '上移',
     reorderMoveDown: '下移',

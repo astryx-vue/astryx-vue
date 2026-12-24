@@ -70,11 +70,11 @@ describe('reducedMotionFade under the mark', () => {
     )
   })
 
-  it('completes at once on a fine pointer', () => {
+  it('fades on a fine pointer too', () => {
     settings(false)
     expect(reducedMotionFade(inTheme(true))).toEqual({
-      duration: 0,
-      easing: 'linear',
+      duration: timing.reducedMotionCrossFadeMs,
+      easing: 'cubic-bezier(0.42, 0, 0.58, 1)',
     })
   })
 })

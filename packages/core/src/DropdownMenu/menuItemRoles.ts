@@ -26,6 +26,19 @@ export const MENU_ROW_SELECTOR: string = [...MENU_ITEM_ROLES]
 /** Scopes item collection and key handling to one menu level. */
 export const MENU_BOUNDARY_SELECTOR = '[role="menu"]'
 
+/**
+ * Handles an Enter or Space keydown on a menu row. Always cancels the key's
+ * default and returns whether the key activates the row. A held key
+ * auto-repeats, and a repeat never activates.
+ */
+export function takeMenuActivationKey(event: {
+  repeat: boolean
+  preventDefault: () => void
+}): boolean {
+  event.preventDefault()
+  return !event.repeat
+}
+
 /** Keyboard-activate the focused element when it is a menu row. */
 export function activateFocusedMenuItem(key: MenuClickModifiers): void {
   const focused = typeof document !== 'undefined' ? document.activeElement : null

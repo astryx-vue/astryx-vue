@@ -1,5 +1,6 @@
+import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { mountComposable } from './testing/mountComposable.js'
 import { useHotkeys } from './useHotkeys.js'
 
@@ -12,6 +13,12 @@ function press(key: string, extra: KeyboardEventInit = {}, target: EventTarget =
   const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key, ...extra })
   target.dispatchEvent(event)
   return event
+}
+
+function mockModalDialog(dialog: HTMLDialogElement, modal: boolean): void {
+  const nativeMatches = dialog.matches.bind(dialog)
+  dialog.matches = ((selector: string) => selector === ':modal' ? modal : nativeMatches(selector)) as typeof dialog.matches
+  dialog.open = modal
 }
 
 describe('useHotkeys', () => {
@@ -149,7 +156,7 @@ describe('useHotkeys：macOS 上 Option 改写了敲出的字符', () => {
     ])
     press('¡', { code: 'Digit1', altKey: true })
     press('¿', { code: 'Slash', altKey: true, shiftKey: true })
-    press(' ', { code: 'Space', altKey: true })
+    press('\u00A0', { code: 'Space', altKey: true })
     expect(onDigit).toHaveBeenCalledOnce()
     expect(onSlash).toHaveBeenCalledOnce()
     expect(onSpace).toHaveBeenCalledOnce()
@@ -197,6 +204,56 @@ describe('useHotkeys：macOS 上 Option 改写了敲出的字符', () => {
     press('ą', { code: 'KeyA', altKey: true, ctrlKey: true })
     press('å', { code: 'KeyA', altKey: true })
     expect(onPress).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+})
+
+describe('useHotkeys modal layer pause', () => {
+  afterEach(() => {
+    document.body.innerHTML = ''
+    vi.restoreAllMocks()
+  })
+
+  it('pauses page shortcuts while a modal dialog is open and keeps shortcuts inside that modal working', async () => {
+    const pagePress = vi.fn()
+    const modalPress = vi.fn()
+
+    const ModalContent = defineComponent({
+      setup() {
+        useHotkeys([{ keys: 'k', onPress: modalPress }])
+        return () => h('button', { class: 'inside' }, 'Inside')
+      },
+    })
+
+    const Page = defineComponent({
+      setup() {
+        useHotkeys([{ keys: 'j', onPress: pagePress }])
+        return () => h('div', { class: 'page' }, [
+          h('button', { class: 'outside' }, 'Outside'),
+          h('dialog', { class: 'modal' }, [h(ModalContent)]),
+        ])
+      },
+    })
+
+    const wrapper = mount(Page, { attachTo: document.body })
+    const dialog = wrapper.get('dialog.modal').element as HTMLDialogElement
+    const outside = wrapper.get('button.outside').element as HTMLButtonElement
+    const inside = wrapper.get('button.inside').element as HTMLButtonElement
+
+    outside.dispatchEvent(new KeyboardEvent('keydown', { key: 'j', bubbles: true, cancelable: true }))
+    expect(pagePress).toHaveBeenCalledTimes(1)
+
+    mockModalDialog(dialog, true)
+    await nextTick()
+    inside.dispatchEvent(new KeyboardEvent('keydown', { key: 'j', bubbles: true, cancelable: true }))
+    expect(pagePress).toHaveBeenCalledTimes(1)
+    inside.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', bubbles: true, cancelable: true }))
+    expect(modalPress).toHaveBeenCalledTimes(1)
+
+    mockModalDialog(dialog, false)
+    outside.dispatchEvent(new KeyboardEvent('keydown', { key: 'j', bubbles: true, cancelable: true }))
+    expect(pagePress).toHaveBeenCalledTimes(2)
+
     wrapper.unmount()
   })
 })

@@ -1,7 +1,6 @@
 import type { LexicalNode } from 'lexical'
-import { createHeadlessEditor } from '@lexical/headless'
 import { $createListItemNode, $createListNode } from '@lexical/list'
-import { $createLineBreakNode, $createParagraphNode, $createTextNode, $getRoot } from 'lexical'
+import { $createLineBreakNode, $createParagraphNode, $createTextNode, $getRoot, createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NODES } from './editorNodes.js'
 import { markdownToEditorStateJSON } from './markdownSerializers.js'
@@ -10,8 +9,8 @@ import { DEFAULT_TRANSFORMERS } from './markdownTable.js'
 
 interface Json { type: string, text?: string, children?: Json[] }
 
-function newEditor(): ReturnType<typeof createHeadlessEditor> {
-  return createHeadlessEditor({
+function newEditor(): ReturnType<typeof createEditor> {
+  return createEditor({
     nodes: [...DEFAULT_NODES],
     onError(error) {
       throw error

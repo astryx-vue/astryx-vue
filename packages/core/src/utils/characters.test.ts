@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { characterCount, firstCharacter, truncateCharacters } from './characters.js'
+import {
+  characterCount,
+  firstCharacter,
+  hasGraphemeSegmenter,
+  splitCharacters,
+  truncateCharacters,
+} from './characters.js'
 
 // Multi-code-unit fixtures: an emoji surrogate pair (2 units), a flag
 // sequence (4 units), a ZWJ family (11 units), and a combining mark (2 units).
@@ -129,6 +135,15 @@ describe('code-point fallback (no Intl.Segmenter)', () => {
     // Documented degradation: a flag sequence splits into its two
     // regional-indicator code points under the fallback.
     expect(fallback.characterCount(FLAG)).toBe(2)
+    expect(fallback.hasGraphemeSegmenter).toBe(false)
+    expect(fallback.splitCharacters(FLAG)).toEqual(['\u{1F1F9}', '\u{1F1F7}'])
+    expect(fallback.splitCharacters(FLAG, 'whole')).toEqual([FLAG])
+    expect(fallback.splitCharacters('', 'whole')).toEqual([])
+  })
+
+  it('splits by grapheme when Intl.Segmenter is available, regardless of fallback', () => {
+    expect(hasGraphemeSegmenter).toBe(true)
+    expect(splitCharacters(`a${FLAG}${FAMILY}`, 'whole')).toEqual(['a', FLAG, FAMILY])
   })
 })
 

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import FormLayout from '../FormLayout/FormLayout.vue'
 import InternationalizationProvider from '../InternationalizationProvider/InternationalizationProvider.vue'
+import { SizeProvider } from '../SizeContext/index.js'
 import FileInput from './FileInput.vue'
 
 function file(name: string, type: string, size = 8): File {
@@ -300,5 +301,21 @@ describe('file input focus, aria and status', () => {
     expect(wrapper.find('.astryx-field-info-tip').exists()).toBe(true)
     await wrapper.setProps({ isLoading: true })
     expect(wrapper.find('.astryx-field-info-tip').exists()).toBe(true)
+  })
+
+  it('inherits size from SizeProvider and reflects data-size in both modes', () => {
+    const input = mount({
+      render: () => h(SizeProvider, { value: 'sm' }, {
+        default: () => h(FileInput, { label: 'Resume', modelValue: null }),
+      }),
+    })
+    expect(input.get('.astryx-file-input').attributes('data-size')).toBe('sm')
+
+    const explicit = mount({
+      render: () => h(SizeProvider, { value: 'sm' }, {
+        default: () => h(FileInput, { label: 'Resume', modelValue: null, size: 'lg', mode: 'dropzone' }),
+      }),
+    })
+    expect(explicit.get('.astryx-file-input').attributes('data-size')).toBe('lg')
   })
 })

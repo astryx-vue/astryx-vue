@@ -2,6 +2,9 @@
 import type { StyleValue } from 'vue'
 import type { AppShellEmits, AppShellProps, AppShellSlots } from './types.js'
 import { computed, getCurrentInstance, inject, onMounted, provide, reactive, ref, useAttrs, useId, useSlots, useTemplateRef, watch } from 'vue'
+import { isDevBuild } from '../composables/internal/devBuild.js'
+import { createDevWarnings } from '../composables/internal/devWarnings.js'
+import { focusForLastInputTemporarily } from '../composables/internal/focusReturn.js'
 import { observeMainOverflow } from '../composables/internal/mainOverflow.js'
 import { isModifiedClick } from '../composables/internal/menuActivation.js'
 import { attachScrollKeyboardDelegation } from '../composables/internal/scrollKeyboardDelegation.js'
@@ -20,8 +23,13 @@ import { sideNavShellKey } from '../SideNav/context.js'
 import SideNavRenderMode from '../SideNav/SideNavRenderMode.vue'
 import { DEFAULT_WIDTH_BREAKPOINTS } from '../Theme/adaptationTypes.js'
 import { themeContextKey } from '../Theme/context.js'
+import { topNavHasDrawerItems } from '../TopNav/topNavDrawerItems.js'
+import { topNavMobileContentKey } from '../TopNav/TopNavMobileContentContext.js'
+import { deepActiveElement } from '../utils/flatTree.js'
+import { appShellDrawerFocusKey } from './appShellDrawerFocus.js'
 import { provideAppShellNesting, useAppShellMainId } from './useAppShellMainId.js'
 import { useAppShellRail } from './useAppShellRail.js'
+import { useHiddenRegionMotion } from './useHiddenRegionMotion.js'
 import '../../styles/app-shell.css'
 
 defineOptions({
@@ -33,6 +41,7 @@ const props = withDefaults(defineProps<AppShellProps>(), {
   variant: 'elevated',
   height: 'fill',
   mobileNav: undefined,
+  hiddenRegions: undefined,
 })
 
 const emit = defineEmits<AppShellEmits>()
@@ -40,8 +49,11 @@ defineSlots<AppShellSlots>()
 
 const attrs = useAttrs()
 const slots = useSlots()
+const warn = createDevWarnings()
 const messages = useComponentMessages({ layout: layoutMessages, nav: navMessages })
 const root = useTemplateRef<HTMLDivElement>('root')
+const topNavRegion = useTemplateRef<HTMLDivElement>('topNavRegion')
+const mobileBar = useTemplateRef<HTMLDivElement>('mobileBar')
 const { mainId } = useAppShellMainId()
 provideAppShellNesting()
 // AppShell 是布局的根：外层 Layout 传下来的区域、槽位和分隔线默认值到此为止。
@@ -78,18 +90,62 @@ onMounted(() => {
   hasReadWindow.value = true
 })
 
+const requestedOpen = computed(() =>
+  typeof props.mobileNav === 'object' && props.mobileNav.isOpen != null ? props.mobileNav.isOpen : uncontrolledOpen.value,
+)
+
+const hasTopNav = computed(() => slots.topNav != null)
+const hasSideNav = computed(() => slots.sideNav != null)
+const hasCustomDrawer = computed(() => slots.mobileNav != null)
+
+watch(() => props.hiddenRegions, (regions) => {
+  if (!isDevBuild() || !regions)
+    return
+  for (const region of regions) {
+    if (region !== 'topNav' && region !== 'sideNav')
+      warn('AppShell', `hiddenRegions ignores "${String(region)}": only 'topNav' and 'sideNav' can be hidden.`, `hiddenRegions.${String(region)}`)
+  }
+}, { immediate: true })
+
+const isTopNavHidden = computed(() => hasTopNav.value && props.hiddenRegions?.includes('topNav') === true)
+const isSideNavHidden = computed(() => hasSideNav.value && props.hiddenRegions?.includes('sideNav') === true)
+const showsTopNav = computed(() => hasTopNav.value && !isTopNavHidden.value)
+const showsSideNav = computed(() => hasSideNav.value && !isSideNavHidden.value)
+
+// 隐藏区域时，手机抽屉排除隐藏项；若没有可显示内容，则关闭并禁用菜单按钮（不改写调用方的 open 状态）。
+const drawerHasContent = computed(() =>
+  !(isTopNavHidden.value || isSideNavHidden.value)
+  || hasCustomDrawer.value
+  || showsSideNav.value
+  || (showsTopNav.value && topNavHasDrawerItems(slots.topNav?.())),
+)
+
+// 抽屉打开时若某区域变为隐藏，保持抽屉关闭直到应用再次主动打开；重新显示区域不会自动重开。
+const isDrawerHeldShut = ref(false)
+watch([isTopNavHidden, isSideNavHidden], ([topH, sideH], [prevTopH, prevSideH]) => {
+  const newlyHidden = (topH && !prevTopH) || (sideH && !prevSideH)
+  if (newlyHidden && requestedOpen.value)
+    isDrawerHeldShut.value = true
+})
+watch([requestedOpen, drawerHasContent], ([reqOpen, hasContent]) => {
+  if (!reqOpen)
+    isDrawerHeldShut.value = false
+  else if (!hasContent)
+    isDrawerHeldShut.value = true
+}, { immediate: true })
+
 const open = computed({
-  get: () => typeof props.mobileNav === 'object' && props.mobileNav.isOpen != null ? props.mobileNav.isOpen : uncontrolledOpen.value,
+  get: () => requestedOpen.value && drawerHasContent.value && !isDrawerHeldShut.value,
   set: (next: boolean) => {
+    if (next)
+      isDrawerHeldShut.value = false
     uncontrolledOpen.value = next
     emit('mobileNavOpenChange', next)
   },
 })
 
-const hasTopNav = computed(() => slots.topNav != null)
-const hasSideNav = computed(() => slots.sideNav != null)
-const hasCustomDrawer = computed(() => slots.mobileNav != null)
-const mobileEnabled = computed(() => props.mobileNav !== false && (hasTopNav.value || hasSideNav.value) && !hasCustomDrawer.value)
+const mobileShellActive = computed(() => props.mobileNav !== false && (hasTopNav.value || hasSideNav.value) && !hasCustomDrawer.value)
+const mobileEnabled = computed(() => mobileShellActive.value && drawerHasContent.value)
 /** 读到窗口之前，标准断点下的顶栏用 CSS 先把起始和中间内容在手机上藏起来，和读完窗口后的手机条一致。 */
 const unreadBreakpoint = computed(() => {
   if (windowRead.value || !mobileEnabled.value || breakpoint.value === 'none' || breakpointWidth.value !== DEFAULT_WIDTH_BREAKPOINTS[breakpoint.value])
@@ -97,9 +153,15 @@ const unreadBreakpoint = computed(() => {
   return breakpoint.value
 })
 const hasAutoToggle = computed(() => (typeof props.mobileNav !== 'object' || props.mobileNav.hasToggle !== false) && !hasCustomDrawer.value)
-const showSideInline = computed(() => hasSideNav.value && !(isBelow.value && mobileEnabled.value))
-const elevate = computed(() => props.variant === 'elevated' && hasTopNav.value && showSideInline.value)
-const showMobileBar = computed(() => isBelow.value && mobileEnabled.value && hasAutoToggle.value && hasSideNav.value && !hasTopNav.value)
+const showSideInline = computed(() => hasSideNav.value && !(isBelow.value && mobileShellActive.value))
+const elevate = computed(() => props.variant === 'elevated' && showsTopNav.value && showsSideNav.value && !(isBelow.value && mobileShellActive.value))
+const showMobileBar = computed(() => isBelow.value && mobileShellActive.value && hasAutoToggle.value && hasSideNav.value && !hasTopNav.value)
+
+provide(topNavMobileContentKey, computed(() => ({
+  isOwnContentHidden: isTopNavHidden.value,
+  isContentHidden: isSideNavHidden.value,
+  isShellActive: isBelow.value && mobileShellActive.value,
+})))
 
 watch(query, (value, _previous, onCleanup) => {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function')
@@ -195,6 +257,42 @@ provide(sideNavShellKey, useAppShellRail({
   backdrop: computed(() => backdrop.value),
 }))
 
+provide(appShellDrawerFocusKey, {
+  main: () => content.value?.element ?? null,
+  isDrawerEmpty: () => !drawerHasContent.value,
+})
+
+useHiddenRegionMotion({
+  root: computed(() => root.value),
+  topNavRegion: computed(() => topNavRegion.value),
+  mobileBar: computed(() => mobileBar.value),
+  sideNav: computed(() => rail.value?.element ?? null),
+  isTopNavHidden,
+  isSideNavHidden,
+})
+
+// 焦点位于刚刚被隐藏的区域内时，把焦点交给主内容区。
+function handFocusToMainIfInside(region: HTMLElement | null | undefined): void {
+  const main = content.value?.element
+  if (region == null || main == null)
+    return
+  const active = deepActiveElement(region.ownerDocument)
+  if (active != null && region.contains(active))
+    focusForLastInputTemporarily(main)
+}
+
+watch(isTopNavHidden, (hidden, prev) => {
+  if (hidden && !prev)
+    handFocusToMainIfInside(topNavRegion.value)
+}, { flush: 'pre' })
+
+watch(isSideNavHidden, (hidden, prev) => {
+  if (hidden && !prev) {
+    handFocusToMainIfInside(rail.value?.element)
+    handFocusToMainIfInside(mobileBar.value)
+  }
+}, { flush: 'pre' })
+
 /**
  * 只靠锚点跳转并不是每个浏览器都会移动焦点，所以跳过链接自己聚焦主区域（它有 tabindex=-1）。
  * 普通的激活不跟随 href：哈希路由会把新的哈希当成路由，离开当前页面。href 留给没有脚本的页面，
@@ -231,19 +329,35 @@ function onMainFocusOut(event: FocusEvent) {
     </a>
     <Layout :height="height" :padding="0">
       <template v-if="hasTopNav || slots.banner || showMobileBar" #header>
-        <div v-if="hasTopNav || slots.banner" class="astryx-app-shell__header" role="banner" :data-variant="variant">
-          <LayoutHeader :padding="0" :has-divider="variant === 'section' && hasTopNav">
+        <div
+          v-if="hasTopNav || slots.banner"
+          class="astryx-app-shell__header"
+          :role="showsTopNav || slots.banner ? 'banner' : undefined"
+          :data-variant="variant"
+        >
+          <LayoutHeader :padding="0" :has-divider="variant === 'section' && showsTopNav">
             <div v-if="slots.banner" class="astryx-app-shell__banner">
               <slot name="banner" />
             </div>
-            <slot name="topNav" />
+            <div
+              v-if="hasTopNav"
+              ref="topNavRegion"
+              class="astryx-app-shell__top-nav-region"
+              :data-hidden="isTopNavHidden || undefined"
+              :inert="isTopNavHidden || undefined"
+            >
+              <slot name="topNav" />
+            </div>
           </LayoutHeader>
         </div>
         <div
           v-if="showMobileBar"
+          ref="mobileBar"
           class="astryx-app-shell__mobile-bar"
-          role="banner"
+          :role="isSideNavHidden ? undefined : 'banner'"
           :data-variant="variant"
+          :data-hidden="isSideNavHidden || undefined"
+          :inert="isSideNavHidden || undefined"
         >
           <nav class="astryx-app-shell__mobile-nav" :aria-label="messages.layout.mobileNavigation">
             <SideNavRenderMode mode="topbar">
@@ -254,8 +368,18 @@ function onMainFocusOut(event: FocusEvent) {
         </div>
       </template>
       <template v-if="showSideInline" #start>
-        <LayoutPanel ref="rail" class="astryx-app-shell__sidenav" :padding="0" :has-divider="variant === 'section'" :is-scrollable="height === 'fill'" :data-variant="variant">
-          <slot name="sideNav" />
+        <LayoutPanel
+          ref="rail"
+          class="astryx-app-shell__sidenav"
+          :padding="0"
+          :has-divider="variant === 'section' && !isSideNavHidden"
+          :is-scrollable="height === 'fill'"
+          :data-variant="variant"
+          :data-hidden="isSideNavHidden || undefined"
+        >
+          <div class="astryx-app-shell__sidenav-content" :inert="isSideNavHidden || undefined">
+            <slot name="sideNav" />
+          </div>
         </LayoutPanel>
       </template>
       <div class="astryx-app-shell__main" :data-elevated="elevate || undefined">
@@ -280,15 +404,25 @@ function onMainFocusOut(event: FocusEvent) {
     </Layout>
     <slot v-if="hasCustomDrawer" name="mobileNav" />
     <MobileNavDrawer
-      v-else-if="isBelow && mobileEnabled"
+      v-else-if="isBelow && mobileShellActive"
       :id="mobileNavId"
       v-model:is-open="open"
       :label="messages.layout.mobileNavigation"
     >
-      <div :id="`${mobileNavId}-items`" />
-      <SideNavRenderMode mode="drawer-content">
-        <slot name="sideNav" />
-      </SideNavRenderMode>
+      <div
+        :id="`${mobileNavId}-items`"
+        :class="{ 'astryx-app-shell__drawer-content--hidden': isTopNavHidden }"
+        :inert="isTopNavHidden || undefined"
+      />
+      <div
+        class="astryx-app-shell__drawer-content"
+        :class="{ 'astryx-app-shell__drawer-content--hidden': isSideNavHidden }"
+        :inert="isSideNavHidden || undefined"
+      >
+        <SideNavRenderMode mode="drawer-content">
+          <slot name="sideNav" />
+        </SideNavRenderMode>
+      </div>
     </MobileNavDrawer>
   </div>
 </template>

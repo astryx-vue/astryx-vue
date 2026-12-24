@@ -1,8 +1,9 @@
-import type { ElementNode } from 'lexical'
+import type { AnyLexicalExtensionArgument, ElementNode, Klass, LexicalNode } from 'lexical'
 import type { ProtectedMarkdown, StandIn } from './markdownStandIns.js'
 import { parseInlineAst } from '@astryx-vue/core/Markdown/parser'
-import { $isLinkNode } from '@lexical/link'
+import { $isAutoLinkNode, $isLinkNode, LinkNode } from '@lexical/link'
 import { $dfs } from '@lexical/utils'
+import { defineExtension } from 'lexical'
 import { codeRanges } from './markdownCodeRanges.js'
 import { absentCharacters } from './markdownStandIns.js'
 
@@ -233,6 +234,48 @@ export function $unwrapRefusedLinks(node: ElementNode): void {
       descendant.remove()
     }
   }
+}
+
+/**
+ * Lexical 扩展：为 `LinkNode` 及传入节点列表中的所有子类注册节点转换，
+ * 无论链接经由初始值、更新、粘贴、拖放还是自动链接进入编辑器或视图，
+ * 只要目标地址被 core Markdown 拒绝，就降级为纯文本。
+ * AutoLinkNode 改为标记为 unlinked 并清空地址（仅在变更时写入，避免死循环）。
+ */
+export function refusedLinksExtension(
+  nodes: ReadonlyArray<Klass<LexicalNode>>,
+): AnyLexicalExtensionArgument {
+  const linkClasses = nodes.filter(
+    (klass): klass is Klass<LinkNode> =>
+      typeof klass === 'function'
+      && (klass === LinkNode || klass.prototype instanceof LinkNode),
+  )
+  return defineExtension({
+    name: '@astryx-vue/richtext/RefusedLinks',
+    register(editor) {
+      const unregister = linkClasses.map(klass =>
+        editor.registerNodeTransform(klass, (link) => {
+          const isClearedAutoLink = $isAutoLinkNode(link) && link.getURL() === ''
+          if (!isClearedAutoLink && !coreRefusesUrl(link.getURL()))
+            return
+          if ($isAutoLinkNode(link)) {
+            if (!link.getIsUnlinked())
+              link.setIsUnlinked(true)
+            if (link.getURL() !== '')
+              link.setURL('')
+            return
+          }
+          for (const child of link.getChildren())
+            link.insertBefore(child)
+          link.remove()
+        }),
+      )
+      return () => {
+        for (const stop of unregister)
+          stop()
+      }
+    },
+  })
 }
 
 /**

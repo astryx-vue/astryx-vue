@@ -1,14 +1,8 @@
 // Copyright (c) Meta Platforms, Inc. and affiliates.
 
 import { parseInlineAst } from '@astryx-vue/core/Markdown/parser'
-import { createHeadlessEditor } from '@lexical/headless'
 import { $createLinkNode } from '@lexical/link'
-import {
-  $createParagraphNode,
-  $createTextNode,
-  $getRoot,
-  $isTextNode,
-} from 'lexical'
+import { $createParagraphNode, $createTextNode, $getRoot, $isTextNode, createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NODES } from './editorNodes.js'
 import { coreRefusesUrl } from './markdownCharacterReferences.js'
@@ -56,7 +50,7 @@ function coreUrls(markdown: string): string[] {
 }
 
 function newEditor() {
-  return createHeadlessEditor({
+  return createEditor({
     nodes: [...DEFAULT_NODES],
     onError(error) {
       throw error

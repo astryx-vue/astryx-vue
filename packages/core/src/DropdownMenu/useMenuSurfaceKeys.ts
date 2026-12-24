@@ -1,7 +1,7 @@
 import type { MenuFocus } from './useMenuFocus.js'
 import type { MenuRegions } from './useMenuRegions.js'
 import { useTypeahead } from '../composables/useTypeahead.js'
-import { activateFocusedMenuItem } from './menuItemRoles.js'
+import { activateFocusedMenuItem, takeMenuActivationKey } from './menuItemRoles.js'
 
 export interface MenuSurfaceKeysOptions {
   focusNav: MenuFocus
@@ -41,8 +41,7 @@ export function useMenuSurfaceKeys(options: MenuSurfaceKeysOptions): MenuSurface
       return
     }
     if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      if (event.repeat)
+      if (!takeMenuActivationKey(event))
         return
       activateFocusedMenuItem(event)
       return

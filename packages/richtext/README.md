@@ -6,7 +6,7 @@ Astryx 富文本（`@astryxdesign/richtext`）的 Vue 3 移植版：基于 Lexic
 
 ```sh
 pnpm add @astryx-vue/richtext
-pnpm add lexical @lexical/code @lexical/extension @lexical/headless @lexical/history @lexical/html @lexical/link @lexical/list @lexical/markdown @lexical/rich-text @lexical/selection @lexical/table @lexical/utils
+pnpm add lexical @lexical/code @lexical/extension @lexical/history @lexical/html @lexical/link @lexical/list @lexical/markdown @lexical/rich-text @lexical/selection @lexical/table @lexical/utils
 ```
 
 `vue` 和 `@astryx-vue/core` 是同级的必需依赖。Lexical 那一组是可选 peer 依赖，版本和上游锁在同一个次版本（现在是 `^0.52.0`），只有用到编辑器的部分才需要。
@@ -16,8 +16,6 @@ pnpm add lexical @lexical/code @lexical/extension @lexical/headless @lexical/his
 ```ts
 import '@astryx-vue/richtext/richtext.css'
 ```
-
-> `@lexical/headless` 自己带 `happy-dom` 依赖，所以为了服务端转换装它也会装 `happy-dom`。这是 Lexical 的选择，上游也一样。
 
 ## 用法
 

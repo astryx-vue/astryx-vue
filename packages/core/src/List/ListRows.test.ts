@@ -33,7 +33,7 @@ describe('row touch target', () => {
     expect(cssRule('.astryx-list > .astryx-list-item.astryx-touch-hit-area-band::after')).toContain('z-index: 1')
   })
 
-  it('forwards a click on the link row\'s own box to its link only for a coarse pointer or the band', () => {
+  it('forwards any real pointer click on the link row\'s own box or band to its link with modifiers', () => {
     const wrapper = mount(List, {
       attachTo: document.body,
       slots: { default: () => h(ListItem, { label: 'Link', href: '/a' }) },
@@ -45,14 +45,14 @@ describe('row touch target', () => {
     row.getBoundingClientRect = () => ({ left: 10, top: 10, right: 110, bottom: 30, width: 100, height: 20, x: 10, y: 10, toJSON: () => ({}) })
 
     row.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: 50, clientY: 20 }))
-    expect(onAnchor).not.toHaveBeenCalled()
+    expect(onAnchor).toHaveBeenCalledTimes(1)
 
     row.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: 5, clientY: 20, ctrlKey: true }))
-    expect(onAnchor).toHaveBeenCalledTimes(1)
-    expect((onAnchor.mock.calls[0]![0] as MouseEvent).ctrlKey).toBe(true)
+    expect(onAnchor).toHaveBeenCalledTimes(2)
+    expect((onAnchor.mock.calls[1]![0] as MouseEvent).ctrlKey).toBe(true)
 
     row.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0, clientX: 5, clientY: 20 }))
-    expect(onAnchor).toHaveBeenCalledTimes(1)
+    expect(onAnchor).toHaveBeenCalledTimes(2)
     wrapper.unmount()
   })
 })

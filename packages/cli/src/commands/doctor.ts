@@ -103,7 +103,7 @@ async function runChecks(args: CommandArgs): Promise<DoctorReport> {
     docsUrl: topicUrl('themes/index', locale),
   })
 
-  const pageColor = pageColorSchemeCheck(files, files.length >= SOURCE_FILE_LIMIT, locale)
+  const pageColor = pageColorSchemeCheck(files, files.length >= SOURCE_FILE_LIMIT, locale, { cwd: args.cwd })
   if (pageColor) {
     checks.push({
       ...pageColor,

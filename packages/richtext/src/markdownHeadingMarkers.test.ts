@@ -2,16 +2,8 @@
 
 import type { LexicalEditor } from 'lexical'
 import { parseMarkdownAst } from '@astryx-vue/core/Markdown/parser'
-import { createHeadlessEditor } from '@lexical/headless'
 import { registerMarkdownShortcuts } from '@lexical/markdown'
-import {
-  $createParagraphNode,
-  $createTextNode,
-  $getRoot,
-  $getSelection,
-  $isRangeSelection,
-
-} from 'lexical'
+import { $createParagraphNode, $createTextNode, $getRoot, $getSelection, $isRangeSelection, createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NODES } from './editorNodes.js'
 import { markdownToEditorStateJSON } from './markdownSerializers.js'
@@ -49,7 +41,7 @@ function coreBlocks(markdown: string): string[] {
 }
 
 function newEditor(): LexicalEditor {
-  return createHeadlessEditor({
+  return createEditor({
     nodes: [...DEFAULT_NODES],
     onError(error) {
       throw error

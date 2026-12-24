@@ -76,6 +76,12 @@ footer: false
         <td>排序、选择、分页、列设置、拖宽度、过滤、分组、树、展开、固定列、行状态和行号。</td>
       </tr>
       <tr>
+        <td><code>accessibility</code></td>
+        <td><code>TableAccessibilityModule | null</code></td>
+        <td>-</td>
+        <td>无障碍模式模块（<code>{ mode: 'grid' | 'treeGrid', plugin }</code>），决定表格暴露的 ARIA 模式。传 <code>null</code> 强制保持原生表格并忽略插件默认模块。仅在数据模式、扁平行结构、无行虚拟化、无自定义 <code>role</code> 且 <code>idKey</code> 为唯一字符串时生效。</td>
+      </tr>
+      <tr>
         <td><code>label</code></td>
         <td><code>string</code></td>
         <td>本地化的「表格」</td>
@@ -189,4 +195,4 @@ footer: false
 
 每一行都带 `table-row` 主题目标。数据模式的表体行带 `parity`（第一、三、五……行是 `odd`，其余是 `even`）；`isStriped` 表格里可能上斑马纹的行（表头行除外）带 `striped` 状态；被 `useTableSelection` 选中的行带 `selected` 状态。例如 `components: { 'table-row': { 'parity:odd+striped': { backgroundColor: '#f9f9f9' } } }`。选中行的底色读 `--color-accent-muted`，在 `selected` 状态里改这个变量就能换色。主题给行设的底色也会带到固定列上。
 
-手机和平板上滚动条只在滚动时出现，表格横向能滚时，藏着内容的那一侧边缘会淡出；固定列所在的一侧保留自己的阴影。
+表格在所有设备上横向能滚时，藏着内容的那一侧边缘都会淡出；固定列所在的一侧保留自己的阴影。

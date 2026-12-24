@@ -746,4 +746,17 @@ describe('button', () => {
     expect(wrapper.element.tagName).toBe('A')
     expect(wrapper.attributes('href')).toBeUndefined()
   })
+
+  it.each(['true', 'false', 'mixed'] as const)('reflects aria-pressed="%s" as data-is-pressed', (pressed) => {
+    const wrapper = mount(Button, {
+      props: { label: 'Toggle' },
+      attrs: { 'aria-pressed': pressed },
+    })
+    expect(wrapper.attributes('data-is-pressed')).toBe(pressed)
+  })
+
+  it('omits data-is-pressed when aria-pressed is not provided', () => {
+    const wrapper = mount(Button, { props: { label: 'Save' } })
+    expect(wrapper.attributes('data-is-pressed')).toBeUndefined()
+  })
 })

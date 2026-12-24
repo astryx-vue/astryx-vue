@@ -1,8 +1,7 @@
 // Copyright (c) Meta Platforms, Inc. and affiliates.
 
 import { parseInlineAst, parseMarkdownAst } from '@astryx-vue/core/Markdown/parser'
-import { createHeadlessEditor } from '@lexical/headless'
-import { $getRoot, $isTextNode } from 'lexical'
+import { $getRoot, $isTextNode, createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NODES } from './editorNodes.js'
 import { protectCodeSpans } from './markdownCodeSpans.js'
@@ -105,7 +104,7 @@ describe('code spans read before the marks around them (CommonMark 0.31 §6.1)',
   })
 
   it('keeps the marks around code through an edit', () => {
-    const editor = createHeadlessEditor({
+    const editor = createEditor({
       nodes: [...DEFAULT_NODES],
       onError(error) {
         throw error
@@ -219,7 +218,7 @@ function editedTargets(markdown: string): {
   exported: string
   targets: Array<{ url: string, title: string | null }>
 } {
-  const editor = createHeadlessEditor({
+  const editor = createEditor({
     nodes: [...DEFAULT_NODES],
     onError(error) {
       throw error

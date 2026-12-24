@@ -12,7 +12,7 @@ import { expand } from './cssValues'
 import { callTime } from './taskClock'
 
 export function installAnimate(engine: MotionEngine): void {
-  const { animator, isCoarsePointer, lastSpring, now, resting, segments } = engine
+  const { animator, lastSpring, now, resting, segments } = engine
 
   animator.animate = (to, transition, animateOptions = {}) => {
     engine.syncPending()
@@ -34,7 +34,7 @@ export function installAnimate(engine: MotionEngine): void {
         time,
         targets,
         properties,
-        isCoarsePointer() || animateOptions.touchRelease === true,
+        true,
         animateOptions.crossfadeAs,
       )
       Object.assign(next, plan.next)

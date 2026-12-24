@@ -1,8 +1,7 @@
 // Copyright (c) Meta Platforms, Inc. and affiliates.
 
 import { parseInline, parseMarkdown } from '@astryx-vue/core/Markdown/parser'
-import { createHeadlessEditor } from '@lexical/headless'
-import { $getRoot } from 'lexical'
+import { $getRoot, createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NODES } from './editorNodes.js'
 import {
@@ -175,7 +174,7 @@ describe('character references (spec:AST-061 FR7, DEC-5)', () => {
     expect(editorStateJSONToMarkdown(markdownToEditorStateJSON(markdown))).toBe(
       markdown,
     )
-    const editor = createHeadlessEditor({
+    const editor = createEditor({
       namespace: 'astryx-character-reference-test',
       nodes: [...DEFAULT_NODES],
       onError(error: Error) {

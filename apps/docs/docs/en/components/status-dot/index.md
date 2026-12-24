@@ -32,7 +32,7 @@ import { StatusDot } from '@astryx-vue/core/StatusDot'
 | Guidance | Practice |
 | --- | --- |
 | <Badge variant="success">Recommended</Badge> | Always provide `label`; screen readers announce it via `aria-label`. |
-| <Badge variant="success">Recommended</Badge> | Use the dot as a supporting signal alongside a visible text label. |
+| <Badge variant="success">Recommended</Badge> | Give the status a non-color mark: a visible text label, a different `icon` per status, or the surrounding UI. |
 | <Badge variant="success">Recommended</Badge> | Use `isPulsing` for live, ongoing activity such as streaming or syncing. |
 | <Badge variant="error">Don't</Badge> | Rely on color alone for critical status. Color is not perceivable by everyone. |
 | <Badge variant="error">Don't</Badge> | Use many pulsing dots on the same screen; it creates visual noise. |

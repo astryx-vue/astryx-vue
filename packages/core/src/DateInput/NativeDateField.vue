@@ -10,6 +10,7 @@ import { useBusyAnnouncement } from '../composables/internal/busyAnnouncement.js
 import { usePendingChange } from '../composables/usePendingChange.js'
 import Field from '../Field/Field.vue'
 import FieldIcon from '../Field/FieldIcon.vue'
+import { fieldBoxProps, fieldEditorProps } from '../Field/focusOwner.js'
 import { useGroupRejectionMessage } from '../Field/groupRejectionMessage.js'
 import { useAriaRequired } from '../FormLayout/context.js'
 import Icon from '../Icon/Icon.vue'
@@ -278,6 +279,7 @@ watch(nativeValue, (value) => {
         @pointerleave="disabledTooltip.onPointerLeave"
       >
         <div
+          v-bind="fieldBoxProps"
           class="astryx-date-input-wrapper"
           :data-disabled="disabled ? 'true' : undefined"
           :data-busy="busy || undefined"
@@ -297,7 +299,7 @@ watch(nativeValue, (value) => {
           </button>
           <span class="astryx-date-input-native">
             <input
-              v-bind="attrs"
+              v-bind="{ ...attrs, ...fieldEditorProps }"
               :id="inputId"
               ref="input"
               class="astryx-date-input-field"

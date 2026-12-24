@@ -10,7 +10,39 @@
 
   .astryx-chart-axis__label {
     fill: var(--astryx-color-text-secondary, #525252);
-    font-size: 12px;
+    font-size: var(--astryx-text-supporting-size, 12px);
+    font-weight: var(--astryx-text-supporting-weight, 400);
+    line-height: var(--astryx-text-supporting-leading, 1.6667);
+  }
+
+  .astryx-chart-axis__label--gap-top {
+    transform: translateY(calc(-1 * var(--astryx-spacing-2, 8px)));
+  }
+
+  .astryx-chart-axis__label--gap-bottom {
+    transform: translateY(var(--astryx-spacing-2, 8px));
+  }
+
+  .astryx-chart-axis__label--gap-left {
+    transform: translateX(calc(-1 * var(--astryx-spacing-2, 8px)));
+  }
+
+  .astryx-chart-axis__label--gap-right {
+    transform: translateX(var(--astryx-spacing-2, 8px));
+  }
+
+  .astryx-chart-axis__metric-probe {
+    visibility: hidden;
+  }
+
+  .astryx-chart-axis__metric-gap {
+    width: var(--astryx-spacing-2, 8px);
+    height: 1lh;
+  }
+
+  .astryx-chart-axis__metric-font {
+    width: 1em;
+    height: 1px;
   }
 
   /* 沿用页面方向的混排标签需要按物理边对齐到刻度处。 */

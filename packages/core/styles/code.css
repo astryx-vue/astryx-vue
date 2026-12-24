@@ -12,8 +12,9 @@
     font-size: var(--astryx-text-code-size, 0.875rem);
     line-height: inherit;
     /* Long identifiers wrap instead of forcing the surrounding prose wider. */
-    overflow-wrap: break-word;
-    word-break: break-word;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    --_astryx-text-overflow-wrap: anywhere;
   }
 
   .astryx-code[data-color='secondary'] {
@@ -236,8 +237,8 @@
   }
 
   /*
-   * 手机、平板的滚动条只在滚动时出现，横向藏着内容的那一侧边缘淡出，提示还能滑。
-   * 鼠标和触控板看不到淡出；键盘焦点环画在视口里面，所以获得焦点时也不淡出。
+   * 横向藏着内容的那一侧边缘淡出，提示还能滑。
+   * 键盘焦点环画在视口里面，所以获得焦点时也不淡出。
    */
   .astryx-code-block__scroll[data-scrollable-inline='true'] {
     --_scroll-fade-start: 0px;
@@ -252,11 +253,9 @@
     --_scroll-fade-end: var(--_scroll-fade-length, var(--astryx-spacing-8, 32px));
   }
 
-  @media (pointer: coarse) {
-    .astryx-code-block__scroll[data-scrollable-inline='true']:not(:focus-visible) {
-      mask-image: linear-gradient(to right, transparent 0, black var(--_scroll-fade-start), black calc(100% - var(--_scroll-fade-end)), transparent 100%);
-      scroll-padding-inline: var(--_scroll-fade-start) var(--_scroll-fade-end);
-    }
+  .astryx-code-block__scroll[data-scrollable-inline='true']:not(:focus-visible) {
+    mask-image: linear-gradient(to right, transparent 0, black var(--_scroll-fade-start), black calc(100% - var(--_scroll-fade-end)), transparent 100%);
+    scroll-padding-inline: var(--_scroll-fade-start) var(--_scroll-fade-end);
   }
 
   @media (forced-colors: active) {

@@ -1,11 +1,11 @@
-import { createHeadlessEditor } from '@lexical/headless'
+import { createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NODES } from './editorNodes.js'
 import { factsFrom, RichTextExtensionNode } from './markdownExtensionNode.js'
 
 /** Runs `work` in an editor that registers this package's default nodes. */
 function inEditor<T>(work: () => T): T {
-  const editor = createHeadlessEditor({
+  const editor = createEditor({
     nodes: [...DEFAULT_NODES],
     onError(error) {
       throw error

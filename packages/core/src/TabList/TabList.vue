@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { TabListEdge, TabListProps, TabListTab } from './types.js'
-import { computed, provide, reactive, ref } from 'vue'
+import { computed, onScopeDispose, provide, reactive, ref, watch } from 'vue'
 
+import { isDevBuild } from '../composables/internal/devBuild.js'
+import { createDevWarnings } from '../composables/internal/devWarnings.js'
 import { useDevWarning } from '../composables/useDevWarning.js'
 import Icon from '../Icon/Icon.vue'
 import { useComponentMessages } from '../locale/context.js'
@@ -61,6 +63,53 @@ const {
 /** `role="tablist"` switches the strip from a nav landmark to the tabs pattern. */
 const isTabsPattern = computed(() => props.role === 'tablist')
 const rootTag = computed(() => (props.role == null ? 'nav' : 'div'))
+
+// 开发期检查：role="tablist" 只允许直接包含 role="tab" 的子元素，
+// 用 MutationObserver 捕获子组件内部无 TabList 重渲染引起的变化。
+const warn = createDevWarnings()
+const stripEl = ref<HTMLElement | null>(null)
+let stripObserver: MutationObserver | null = null
+
+function checkStripChildren(strip: HTMLElement | null): void {
+  if (!isDevBuild() || !isTabsPattern.value || strip == null)
+    return
+  const stranger = Array.from(strip.children).find(child => child.getAttribute('role') !== 'tab')
+  if (stranger != null) {
+    warn(
+      'TabList',
+      `role="tablist" owns only tabs, but the strip contains a <${stranger.tagName.toLowerCase()}> that is not one. Render menus and other controls outside the strip, or drop the role for the navigation pattern.`,
+      'content',
+    )
+  }
+}
+
+function syncStripObserver(): void {
+  stripObserver?.disconnect()
+  stripObserver = null
+  const strip = stripEl.value
+  if (!isDevBuild() || !isTabsPattern.value || strip == null)
+    return
+  checkStripChildren(strip)
+  if (typeof MutationObserver === 'undefined')
+    return
+  stripObserver = new MutationObserver(() => checkStripChildren(strip))
+  stripObserver.observe(strip, { childList: true, subtree: true, attributeFilter: ['role'] })
+}
+
+function bindStripNode(node: unknown): void {
+  bindStrip(node)
+  const next = node instanceof HTMLElement ? node : null
+  if (stripEl.value === next)
+    return
+  stripEl.value = next
+  syncStripObserver()
+}
+
+watch(isTabsPattern, syncStripObserver)
+onScopeDispose(() => {
+  stripObserver?.disconnect()
+  stripObserver = null
+})
 
 const messages = useComponentMessages({ tabList: tabListMessages })
 /** 导航模式的标签条是个 landmark，没有名字读屏没法区分；调用方用 `aria-label` 覆盖。 */
@@ -162,7 +211,7 @@ provide(tabListContextKey, {
     @focusout="onStripFocusOut"
   >
     <div
-      :ref="bindStrip"
+      :ref="bindStripNode"
       class="astryx-tab-list__strip"
       :class="{
         'astryx-tab-list__strip--scroll': scrolls,

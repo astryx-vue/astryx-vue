@@ -2,7 +2,6 @@
 
 import type { Transformer } from '@lexical/markdown'
 import type { SerializedLexicalNode } from 'lexical'
-import { createHeadlessEditor } from '@lexical/headless'
 import {
   $convertFromMarkdownString,
   BOLD_STAR,
@@ -10,14 +9,7 @@ import {
 
   UNORDERED_LIST,
 } from '@lexical/markdown'
-import {
-  $createParagraphNode,
-  $createTextNode,
-  $getRoot,
-  $isElementNode,
-  $parseSerializedNode,
-
-} from 'lexical'
+import { $createParagraphNode, $createTextNode, $getRoot, $isElementNode, $parseSerializedNode, createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NODES } from './editorNodes.js'
 import {
@@ -122,7 +114,7 @@ function editAndExport(
   edit: () => void,
   transformers?: Array<Transformer>,
 ): string {
-  const editor = createHeadlessEditor({
+  const editor = createEditor({
     namespace: 'astryx-markdown-source-test',
     nodes: [...DEFAULT_NODES],
     onError(error: Error) {
@@ -422,7 +414,7 @@ describe('markdown source preservation (spec:AST-062)', () => {
       JSON.parse(json, (key, value: unknown) =>
         key === '$' ? undefined : value)
     const wholeDocument = (markdown: string): string => {
-      const editor = createHeadlessEditor({
+      const editor = createEditor({
         namespace: 'astryx-markdown-source-whole',
         nodes: [...DEFAULT_NODES],
         onError(error: Error) {
@@ -532,7 +524,7 @@ describe('markdown source preservation (spec:AST-062)', () => {
     const lf = 'One\n\nTwo\n'
     const crlf = 'Uno\r\n\r\nDos\r\nmismo\r\n'
     const moveFirstBlock = (from: string, to: string): string => {
-      const source = createHeadlessEditor({
+      const source = createEditor({
         namespace: 'astryx-markdown-source-from',
         nodes: [...DEFAULT_NODES],
         onError(error: Error) {

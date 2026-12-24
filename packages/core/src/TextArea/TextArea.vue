@@ -13,6 +13,7 @@ import { useInputContainer } from '../composables/useInputContainer.js'
 import Field from '../Field/Field.vue'
 import FieldInfoTip from '../Field/FieldInfoTip.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
+import { fieldBoxProps, fieldEditorProps } from '../Field/focusOwner.js'
 import InputClearButton from '../Field/InputClearButton.vue'
 import { textEntryTraitAttributes } from '../Field/textEntryTraits.js'
 import { useAriaRequired } from '../FormLayout/context.js'
@@ -199,14 +200,14 @@ onMounted(() => {
     </template>
     <template #default="field">
       <div
-        ref="container" class="astryx-text-area" :class="parts.controlClass()" :style="parts.controlStyle()"
+        ref="container" v-bind="fieldBoxProps" class="astryx-text-area" :class="parts.controlClass()" :style="parts.controlStyle()"
         :data-size="size" :data-status="status?.type" :data-disabled="isDisabled || undefined" :data-readonly="isReadOnly || undefined"
         @click="inputContainer.onClick" @mouseup="inputContainer.onMouseUp"
         @pointerenter="disabledTooltip.onPointerEnter" @pointerleave="disabledTooltip.onPointerLeave"
       >
         <span v-if="$slots.icon || icon || iconName" class="astryx-text-area-icon" aria-hidden="true"><slot name="icon"><Icon v-if="iconName" :icon="iconName" size="sm" /><component :is="icon" v-else-if="icon" /></slot></span>
         <textarea
-          v-bind="{ ...inputAttrs(), ...entryAttrs }" :id="inputId" ref="input" class="astryx-text-area-control"
+          v-bind="{ ...inputAttrs(), ...entryAttrs, ...fieldEditorProps }" :id="inputId" ref="input" class="astryx-text-area-control"
           :value="action.value.value" :placeholder="placeholder" :name="isDisabled ? undefined : (htmlName ?? inputAttrs().name)"
           :style="{ '--astryx-text-area-resize': resize }"
           :rows="rows" :cols="cols" :minlength="minlength" :maxlength="htmlMaxLength" :wrap="wrap"

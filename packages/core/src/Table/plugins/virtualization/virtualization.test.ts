@@ -118,6 +118,12 @@ describe('useTableRowsVirtualization', () => {
     expect(wrapper.get('.astryx-table-scroll').attributes('data-block-viewport')).toBeDefined()
   })
 
+  it('行窗口化因 textOverflow=wrap 回退全量渲染时仍保留父容器滚动盒', () => {
+    const wrapper = mountTable({ props: { textOverflow: 'wrap' } })
+    expect(wrapper.find('tbody tr[data-window-gap]').exists()).toBe(false)
+    expect(wrapper.get('.astryx-table-scroll').attributes('data-block-viewport')).toBeDefined()
+  })
+
   it('滚动之后换成视口里的行', async () => {
     const wrapper = mountTable()
     const viewport = stubViewport(wrapper)

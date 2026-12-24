@@ -15,8 +15,8 @@ import type { ComputedRef, Ref } from 'vue'
 import type { BottomSheetMotion } from '../BottomSheet/types.js'
 import type { AdaptivePresentation } from '../composables/internal/presentation.js'
 import { computed, shallowRef, watch } from 'vue'
-import { preloadBottomSheet } from '../BottomSheet/lazyBottomSheet.js'
 import { useAdaptivePresentation } from '../composables/internal/presentation.js'
+import { useSheetIntent } from '../DropdownMenu/lazyMenuBottomSheet.js'
 
 type Surface = 'popover' | 'bottom-sheet'
 
@@ -35,12 +35,16 @@ export interface PopoverSheet {
   isOpen: ComputedRef<boolean>
   /** 底部弹层挂着：内容在它里面。 */
   isMounted: ComputedRef<boolean>
+  /** 首次意图或空闲预热后才挂载并下载底部弹层。 */
+  hasIntent: Ref<boolean>
   /** 底部弹层没打开时，没写名字的弹层用触发器的文字命名。 */
   triggerText: Ref<string>
   /** 交给锚定浮层的受控 `isOpen`：受控并且选中了浮层时才为 true。 */
   popoverControlledOpen: () => boolean | undefined
   /** 底部弹层请求开关（遮罩、下滑、Escape、后备关闭按钮）。 */
   setOpen: (open: boolean) => void
+  /** 标记触发器出现首次交互意图，按需加载底部弹层。 */
+  startSheetLoad: () => void
   /** 触发器被按下：底部弹层接管时返回 true。 */
   onTriggerPress: (trigger: HTMLElement | null) => boolean
   /** 接到 BottomSheet 的 `motionComplete` 上。 */
@@ -71,6 +75,11 @@ export function usePopoverSheet(options: PopoverSheetOptions): PopoverSheet {
     ? options.controlledOpen() === true && controlledSurface.value === 'bottom-sheet'
     : openState.value)
 
+  const sheetIntent = useSheetIntent({
+    isEnabled: () => options.presentation() !== 'popover',
+    isOpen: () => isOpen.value,
+  })
+
   watch(isOpen, (open) => {
     if (open)
       hasBeenOpen.value = true
@@ -79,12 +88,6 @@ export function usePopoverSheet(options: PopoverSheetOptions): PopoverSheet {
   const isMounted = computed(() => isOpen.value
     || hasBeenOpen.value
     || (live.value === 'bottom-sheet' && !options.isPopoverOpen()))
-
-  // 底部弹层可能成为呈现方式时先把它加载好，打开时立刻就有。
-  watch(live, (surface) => {
-    if (surface === 'bottom-sheet')
-      preloadBottomSheet()
-  }, { immediate: true })
 
   function setOpen(open: boolean): void {
     if (!isControlled())
@@ -95,16 +98,19 @@ export function usePopoverSheet(options: PopoverSheetOptions): PopoverSheet {
   return {
     isOpen,
     isMounted,
+    hasIntent: sheetIntent.hasIntent,
     triggerText,
     popoverControlledOpen: () => {
       const open = options.controlledOpen()
       return open === undefined ? undefined : open && controlledSurface.value === 'popover'
     },
     setOpen,
+    startSheetLoad: sheetIntent.start,
     onTriggerPress(trigger) {
       // 打开时选定呈现；开着的浮层按浮层关闭。
       if (!isOpen.value && (options.isPopoverOpen() || live.value !== 'bottom-sheet'))
         return false
+      sheetIntent.start()
       if (trigger != null)
         triggerText.value = readTriggerText(trigger)
       setOpen(!isOpen.value)

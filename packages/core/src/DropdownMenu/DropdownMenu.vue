@@ -18,6 +18,7 @@ import { usePositionedLayer } from '../layer/usePositionedLayer.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import DropdownMenuFrame from './DropdownMenuFrame.vue'
 import { dropdownMenuFrameKey } from './frame.js'
+import { useSheetIntent } from './lazyMenuBottomSheet.js'
 import { readMenuDirection } from './menuDirection.js'
 import { menuSurfaceStyle } from './menuSurfaceStyle.js'
 import { createPressAdoption } from './pressAdoption.js'
@@ -76,6 +77,14 @@ const hasRegions = computed(() => slots.header != null || slots.footer != null)
 const { drillIn, host, isDrilled } = useMenuDrillIn(isOpen)
 const positionedEl = computed(() => (hasRegions.value ? popoverRef.value : surfaceRef.value))
 const { isSheet, settle: onSheetSettled } = useHeldPresentation(() => props.presentation ?? 'popover', isOpen)
+const sheetIntent = useSheetIntent({
+  isEnabled: () => props.presentation !== 'popover',
+  isOpen: () => isOpen.value && isSheet.value,
+})
+const hasSheetIntent = sheetIntent.hasIntent
+const startSheetLoad = sheetIntent.start
+const onTriggerPointerEnter = sheetIntent.onPointerEnter
+
 const sheetOpen = computed({
   get: () => isSheet.value && isOpen.value,
   set: (open: boolean) => {
@@ -396,6 +405,7 @@ const menuBindings = computed(() => ({
 
 provide(dropdownMenuFrameKey, reactive({
   isSheet,
+  hasSheetIntent,
   onSheetSettled,
   sheetOpen,
   sheetLabel,
@@ -455,8 +465,9 @@ onBeforeUnmount(() => {
     class="astryx-dropdown-menu-trigger"
     :data-open="isOpen ? 'true' : undefined"
     @contextmenu="press.triggerProps.onContextmenu"
-    @focusin="focusReturn.onFocusReturnTargetFocus"
-    @pointerdown="touchGrow.onTriggerPointerDown($event); press.triggerProps.onPointerdown($event)"
+    @focusin="startSheetLoad(); focusReturn.onFocusReturnTargetFocus()"
+    @pointerdown="startSheetLoad(); touchGrow.onTriggerPointerDown($event); press.triggerProps.onPointerdown($event)"
+    @pointerenter="onTriggerPointerEnter"
   >
     <slot v-if="slots.trigger" name="trigger" v-bind="triggerProps" />
     <Button

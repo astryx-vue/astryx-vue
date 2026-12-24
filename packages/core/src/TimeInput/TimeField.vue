@@ -13,6 +13,7 @@ import { useBusyAnnouncement } from '../composables/internal/busyAnnouncement.js
 import { useMediaQuery } from '../composables/useMediaQuery.js'
 import { formatDisplayTime, isTimeInRange, parseDisplayTime, resolveTimeSurface, shiftTime } from '../composables/useTimeValue.js'
 import FieldIcon from '../Field/FieldIcon.vue'
+import { fieldBoxProps, fieldEditorProps } from '../Field/focusOwner.js'
 import { useAriaRequired, useEntryErrorBehavior } from '../FormLayout/context.js'
 import Icon from '../Icon/Icon.vue'
 import IconButton from '../IconButton/IconButton.vue'
@@ -340,6 +341,7 @@ function onInputClick(): void {
   <!-- eslint-disable-next-line vue-a11y/click-events-have-key-events, vue-a11y/no-static-element-interactions -- 点控件空白处把焦点交给输入框，键盘交互由输入框自己处理。 -->
   <div
     ref="container"
+    v-bind="fieldBoxProps"
     class="astryx-time-input astryx-bordered-control"
     :class="controlClass"
     :style="controlStyle"
@@ -353,7 +355,7 @@ function onInputClick(): void {
     <Icon class="astryx-time-input-icon" icon="clock" size="sm" />
     <input
       v-if="surface === 'native'"
-      v-bind="attrs"
+      v-bind="{ ...attrs, ...fieldEditorProps }"
       :id="inputId" :dir="textDir" class="astryx-time-input-control" :class="CUT_TEXT_PAGE_ALIGN_CLASS" type="time"
       :value="model ?? ''" :min="min" :max="max" :step="hasSeconds ? 1 : increment * 60"
       :readonly="isReadOnly || busy || isDisabled"
@@ -365,7 +367,7 @@ function onInputClick(): void {
     >
     <input
       v-else-if="surface === 'sheet'"
-      v-bind="attrs"
+      v-bind="{ ...attrs, ...fieldEditorProps }"
       :id="inputId" :dir="textDir" class="astryx-time-input-control" :class="CUT_TEXT_PAGE_ALIGN_CLASS" type="text" readonly inputmode="none" autocomplete="off"
       role="combobox" aria-haspopup="dialog" :aria-expanded="sheetOpen" :aria-controls="sheetId"
       :value="draft" :placeholder="shownPlaceholder"
@@ -377,7 +379,7 @@ function onInputClick(): void {
     >
     <input
       v-else
-      v-bind="attrs"
+      v-bind="{ ...attrs, ...fieldEditorProps }"
       :id="inputId" :dir="textDir" class="astryx-time-input-control" :class="CUT_TEXT_PAGE_ALIGN_CLASS" type="text" inputmode="text" autocomplete="off"
       :value="draft" :placeholder="shownPlaceholder"
       :readonly="isReadOnly || busy || isDisabled"

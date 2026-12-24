@@ -43,6 +43,12 @@ footer: false
         <td><code>false</code></td>
         <td><code>v-model:mobile-nav-open</code>. The component also emits <code>mobileNavOpenChange</code>.</td>
       </tr>
+      <tr>
+        <td><code>hiddenRegions</code></td>
+        <td><code>ReadonlyArray&lt;'topNav' | 'sideNav'&gt;</code></td>
+        <td>-</td>
+        <td>Hides the top nav or side nav while keeping them mounted (for example, focus mode). Hidden regions take no space, become <code>inert</code>, preserve their state, and hand focus inside them to main. On a phone, the drawer omits hidden regions; when nothing visible remains, the drawer closes and its toggle hides without overwriting the app's open state, and revealing a region does not reopen it.</td>
+      </tr>
     </tbody>
   </table>
 </div>

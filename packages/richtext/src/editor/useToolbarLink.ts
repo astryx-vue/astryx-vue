@@ -1,8 +1,9 @@
-import type { LexicalEditor } from 'lexical'
+import type { AutoLinkNode } from '@lexical/link'
+import type { LexicalEditor, RangeSelection } from 'lexical'
 import type { Ref } from 'vue'
 import type { RichTextTranslator } from './messages.js'
 import type { ToolbarState } from './useToolbarState.js'
-import { $createLinkNode, $isLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link'
+import { $createLinkNode, $isAutoLinkNode, $isLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link'
 import { $createTextNode, $getSelection, $isRangeSelection, $setSelection } from 'lexical'
 import { shallowRef } from 'vue'
 import { toLinkHref } from './linkEditing.js'
@@ -23,6 +24,9 @@ export interface ToolbarLinkOptions {
 }
 
 export interface ToolbarLink {
+  editor: LexicalEditor
+  /** 弹出层打开时要链接的 Lexical 选区（用于绘制系统选区颜色高亮）。 */
+  targetSelection: Ref<RangeSelection | null>
   isOpen: Ref<boolean>
   /** 当前是在编辑已有的链接，还是新插入。 */
   isEditing: Ref<boolean>
@@ -77,6 +81,28 @@ export function useToolbarLink(options: ToolbarLinkOptions): ToolbarLink {
       if (saved !== null)
         $setSelection(saved.clone())
       const selection = $getSelection()
+      if ($isRangeSelection(selection)) {
+        // 已取消链接的 AutoLinkNode 在只改 URL 时仍保持 unlinked：
+        // 光标在其中时直接替换为普通 LinkNode；跨范围时先解开为纯文本再统一加链。
+        const unlinkedAutoLinks = new Set<AutoLinkNode>()
+        for (const node of selection.getNodes()) {
+          const autoLink = $isAutoLinkNode(node) ? node : node.getParent()
+          if ($isAutoLinkNode(autoLink) && autoLink.getIsUnlinked())
+            unlinkedAutoLinks.add(autoLink)
+        }
+        if (selection.isCollapsed()) {
+          const [autoLink] = unlinkedAutoLinks
+          if (autoLink != null) {
+            autoLink.replace($createLinkNode(safe, attributes), true)
+            return
+          }
+        }
+        for (const autoLink of unlinkedAutoLinks) {
+          for (const child of autoLink.getChildren())
+            autoLink.insertBefore(child)
+          autoLink.remove()
+        }
+      }
       if ($isRangeSelection(selection) && selection.isCollapsed()) {
         const node = selection.anchor.getNode()
         // 光标在链接外：没有文字可链，网址本身就是链接文字。
@@ -169,5 +195,5 @@ export function useToolbarLink(options: ToolbarLinkOptions): ToolbarLink {
     closeToEditor()
   }
 
-  return { isOpen, isEditing, url, error, open, toggle, onOpenChange, onUrlChange, apply, remove, cancel }
+  return { editor, targetSelection: state.savedSelection, isOpen, isEditing, url, error, open, toggle, onOpenChange, onUrlChange, apply, remove, cancel }
 }

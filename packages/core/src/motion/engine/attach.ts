@@ -9,15 +9,10 @@ import type { Channel } from './engineTypes'
 import { CHANNELS, IDENTITY, PROPERTIES } from './constants'
 
 export function installAttach(engine: MotionEngine): void {
-  const { animator, heldForFrame, isCoarsePointer, landings, now, pseudoElement, restWaits, resting, retireFrames, retireLooks, retireTimers, running, segments } = engine
+  const { animator, heldForFrame, landings, now, pseudoElement, restWaits, resting, retireFrames, retireLooks, retireTimers, running, segments } = engine
 
-  animator.reducedMotion = (reducedOptions = {}) => {
-    if (!engine.prefersReducedMotion()) {
-      return 'off'
-    }
-    return isCoarsePointer() || reducedOptions.touchRelease === true
-      ? 'crossfade'
-      : 'instant'
+  animator.reducedMotion = () => {
+    return engine.prefersReducedMotion() ? 'crossfade' : 'off'
   }
 
   animator.attach = (next) => {

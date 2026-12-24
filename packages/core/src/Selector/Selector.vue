@@ -10,6 +10,7 @@ import { useDismiss } from '../composables/useDismiss.js'
 import { useFieldControlState } from '../composables/useFieldControlState.js'
 import Field from '../Field/Field.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
+import { fieldBoxProps, fieldEditorProps } from '../Field/focusOwner.js'
 import StatusGlyph from '../Field/StatusGlyph.vue'
 import { fieldStatusPlacement } from '../Field/statusPlacement.js'
 import Icon from '../Icon/Icon.vue'
@@ -333,7 +334,7 @@ const listboxStyle = useListboxStyle({ fieldRef, isOpen: combobox.isOpen, isShee
   >
     <div
       ref="fieldRef"
-      v-bind="pressProps"
+      v-bind="{ ...pressProps, ...fieldBoxProps }"
       class="astryx-selector-field"
       :class="[parts.controlClass(), {
         'is-open': combobox.isOpen.value,
@@ -349,7 +350,7 @@ const listboxStyle = useListboxStyle({ fieldRef, isOpen: combobox.isOpen, isShee
     >
       <SelectorIcon v-if="props.startIcon" class="astryx-selector-start-icon" :icon="props.startIcon" color="secondary" />
       <button
-        v-bind="parts.forwardedAttrs()"
+        v-bind="{ ...parts.forwardedAttrs(), ...fieldEditorProps }"
         :id="selectorId"
         type="button"
         class="astryx-selector-trigger"

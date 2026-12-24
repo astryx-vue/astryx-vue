@@ -12,7 +12,7 @@ import { expandList } from './cssValues'
 import { callTime } from './taskClock'
 
 export function installPlay(engine: MotionEngine): void {
-  const { animator, isCoarsePointer, now, resting, segments } = engine
+  const { animator, now, resting, segments } = engine
 
   animator.play = (curves, playOptions = {}) => {
     engine.syncPending()
@@ -55,7 +55,7 @@ export function installPlay(engine: MotionEngine): void {
           time,
           targets,
           properties,
-          isCoarsePointer() || playOptions.touchRelease === true,
+          true,
           playOptions.crossfadeAs,
         )
       : null

@@ -11,4 +11,28 @@
     flex-direction: column;
     flex-wrap: nowrap;
   }
+
+  .astryx-selectable-card__with-indicator {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--astryx-spacing-2, 8px);
+  }
+
+  .astryx-selectable-card__indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: var(--astryx-spacing-6, 24px);
+    min-height: var(--astryx-spacing-6, 24px);
+  }
+
+  .astryx-selectable-card__indicator-state {
+    display: contents;
+  }
+
+  .astryx-selectable-card__content {
+    flex-grow: 1;
+    min-width: 0;
+  }
 }

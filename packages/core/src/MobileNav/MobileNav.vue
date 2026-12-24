@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { MobileNavEmits, MobileNavProps, MobileNavSlots } from './types.js'
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, useAttrs, useId, useSlots, useTemplateRef, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, useAttrs, useId, useSlots, useTemplateRef, watch } from 'vue'
+import { appShellDrawerFocusKey } from '../AppShell/appShellDrawerFocus.js'
+import { focusForLastInputTemporarily, isFocusDetached } from '../composables/internal/focusReturn.js'
 import { useScrollLock } from '../composables/internal/scrollLock.js'
 import { useFocusTrap } from '../composables/useFocusTrap.js'
-import { useRestoreFocus } from '../composables/useRestoreFocus.js'
 import { holdEntranceInput } from '../layer/holdEntranceInput.js'
 import { provideLayerDepth } from '../layer/layerDepth.js'
 import { resetLayerScopedContext } from '../layer/scopedProvide.js'
@@ -11,6 +12,7 @@ import { useComponentMessages } from '../locale/context.js'
 import { navMessages } from '../locale/messages/nav.js'
 import { reducesMotion } from '../motion/reducedMotionMark.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
+import { deepActiveElement } from '../utils/flatTree.js'
 import { resolveAutoSide } from './autoSide.js'
 import { mobileNavCloseKey, mobileNavKey } from './context.js'
 import { useMobileNavLayer } from './useMobileNavLayer.js'
@@ -60,12 +62,48 @@ function releaseEntranceHold(): void {
   releaseEntrance = null
 }
 
+const shellFocus = inject(appShellDrawerFocusKey, null)
+let openerEl: HTMLElement | null = null
+
 useScrollLock(isOpen)
-// 启用开关要一直开着。关掉时 shouldRestore 变 false，启用开关如果跟着一起关，焦点就回不去。
-useRestoreFocus({ isEnabled: computed(() => true), shouldRestore: trapEnabled })
 useFocusTrap({ container: dialogRef, isEnabled: trapEnabled })
 provide(mobileNavKey, true)
 provide(mobileNavCloseKey, () => setOpen(false))
+
+function isFocusLostAfterClose(dialog: HTMLDialogElement, doc: Document): boolean {
+  const active = doc.activeElement
+  return isFocusDetached(doc) || (active != null && dialog.contains(active))
+}
+
+/**
+ * 关闭抽屉并归还焦点。
+ * 触发按钮仍连接且可见时优先还给它；若它被隐藏、禁用、移除，
+ * 或在 AppShell 内因隐藏区域导致抽屉变空且没有可聚焦的打开者，则将焦点移至主内容区。
+ */
+function closeAndRestoreFocus(dialog: HTMLDialogElement): void {
+  if (typeof dialog.close === 'function' && dialog.open)
+    dialog.close()
+  else
+    dialog.removeAttribute('open')
+  const opener = openerEl
+  openerEl = null
+  const doc = dialog.ownerDocument
+  const isConnected = opener != null && opener !== doc.body && opener.isConnected
+  if (
+    isConnected
+      ? opener.closest('[inert]') == null && opener.checkVisibility?.({ visibilityProperty: true }) !== false
+      : shellFocus?.isDrawerEmpty() !== true
+  ) {
+    if (!isConnected)
+      return
+    opener.focus()
+    if (!isFocusLostAfterClose(dialog, opener.ownerDocument))
+      return
+  }
+  const main = shellFocus?.main() ?? doc.querySelector<HTMLElement>('[role="main"], main')
+  if (main != null)
+    focusForLastInputTemporarily(main)
+}
 
 const layer = useMobileNavLayer({
   getContainer: () => dialogRef.value,
@@ -88,10 +126,7 @@ function clearCloseTimer(): void {
 
 function finishClose(dialog: HTMLDialogElement): void {
   clearCloseTimer()
-  if (typeof dialog.close === 'function' && dialog.open)
-    dialog.close()
-  else
-    dialog.removeAttribute('open')
+  closeAndRestoreFocus(dialog)
   closing.value = false
 }
 
@@ -103,10 +138,13 @@ function syncDialog(open: boolean): void {
   if (open) {
     clearCloseTimer()
     closing.value = false
-    if (typeof dialog.showModal === 'function' && !dialog.open)
-      dialog.showModal()
-    else
-      dialog.setAttribute('open', '')
+    if (!dialog.open) {
+      openerEl = deepActiveElement(dialog.ownerDocument) as HTMLElement | null
+      if (typeof dialog.showModal === 'function')
+        dialog.showModal()
+      else
+        dialog.setAttribute('open', '')
+    }
     releaseEntrance = holdEntranceInput(dialog, {
       entrance: dialog.querySelector('.astryx-mobile-nav__drawer'),
       capMs: CLOSE_DELAY_MS,
@@ -165,8 +203,8 @@ onBeforeUnmount(() => {
   releaseEntranceHold()
   clearCloseTimer()
   const dialog = dialogRef.value
-  if (dialog?.open && typeof dialog.close === 'function')
-    dialog.close()
+  if (dialog?.open)
+    closeAndRestoreFocus(dialog)
   closing.value = false
 })
 </script>

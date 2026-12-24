@@ -13,7 +13,6 @@ import { readLayerScoped } from '../layer/scopedProvide.js'
 import { linkRel } from '../Link/linkRel.js'
 import { useLinkComponent } from '../LinkProvider/context.js'
 import SwipeActionsLayer from '../Swipe/SwipeActionsLayer.vue'
-import { isCoarsePointer } from '../utils/coarsePointer.js'
 import { disabledInteractionProps } from '../utils/disabledInteraction.js'
 import { isSafeUrl } from '../utils/safeUrl.js'
 import { itemDescriptionContextKey, itemListRowKey } from './context.js'
@@ -240,16 +239,23 @@ function hasTextSelection(node: HTMLElement): boolean {
   )
 }
 
-/** 点按落在行的内边距或粗指针的热区上时，转给行里的链接（带着修饰键，Cmd/Ctrl 点击照样新开标签页）。 */
+const isLinkRow = computed(() => isListRow && props.onClick == null && safeHref.value != null)
+const isLinkRoot = computed(() => typeof props.as !== 'string' && !hasParentRole.value)
+
+/** 任意指针点按落在行的内边距或非交互尾部内容上时，转给行里的链接（保留修饰键，Cmd/Ctrl 点击照样新开标签页）。 */
 function followRowLink(event: MouseEvent): void {
   const row = event.currentTarget as HTMLElement
   const anchor = row.querySelector<HTMLElement>('a.astryx-item__content, .astryx-item__content[role="link"]')
-  if (anchor == null || event.target !== row || event.detail === 0)
+  const target = event.target
+  if (anchor == null || event.detail === 0 || !(target instanceof Element))
     return
-  // 主指针是手指时整行都跟着走；鼠标只有点在盒子外的热区才算（盒子里的内边距不算）。
-  const box = row.getBoundingClientRect()
-  const isInBand = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom
-  if (!isInBand && !isCoarsePointer(row.ownerDocument.defaultView))
+  if (target === anchor || anchor.contains(target))
+    return
+  if (target.closest(NATIVE_CONTROL_SELECTOR) != null)
+    return
+  if (!row.contains(target) || (target !== row && hasInteractiveAncestor(target, row)))
+    return
+  if (isInControlLabel(target, row) || isInLayerSurface(target, row))
     return
   anchor.dispatchEvent(new MouseEvent('click', {
     altKey: event.altKey,
@@ -268,7 +274,7 @@ function handleContainerClick(event: MouseEvent): void {
 
   const target = event.target
 
-  if (isListRow && props.onClick == null && safeHref.value != null) {
+  if (isLinkRow.value) {
     followRowLink(event)
     return
   }
@@ -361,7 +367,7 @@ const rootClick = computed(() => {
   return isInteractive.value ? handleContainerClick : undefined
 })
 
-const rootClass = computed(() => ['astryx-item', swipeHost.value != null && 'astryx-item--swipe', isDelegate.value && 'astryx-item--delegate', attrs.class])
+const rootClass = computed(() => ['astryx-item', swipeHost.value != null && 'astryx-item--swipe', isDelegate.value && 'astryx-item--delegate', isLinkRoot.value && 'astryx-item--link-root', attrs.class])
 
 const forwardedAttrs = computed(() => Object.fromEntries(
   Object.entries(attrs).filter(([key]) => !CONTROLLED_ATTRS.has(key) && !(isDisabledLink.value && (key === 'tabindex' || key === 'tabIndex'))),
@@ -400,6 +406,7 @@ defineExpose({ element, focus, blur })
     :data-selected="isSelected || undefined"
     :data-astryx-pressable="pressable ? '' : undefined"
     :data-astryx-press-container="pressContainerMark"
+    :data-pressable-container="isDelegate || isLinkRow ? 'true' : undefined"
     :role="role"
     :style="attrs.style as StyleValue"
     @keydown="handleKeydown"

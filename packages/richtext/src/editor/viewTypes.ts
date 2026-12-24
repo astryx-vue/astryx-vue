@@ -1,6 +1,14 @@
 import type { CodeLanguage } from '@astryx-vue/core'
 import type { Klass, LexicalNode } from 'lexical'
+import type { VNodeChild } from 'vue'
 import type { RichTextMarkdownExtension } from '../markdownExtensions.js'
+
+export interface RichTextViewPlugins {
+  /** 替换内置表格插件（如传入 `RichTextEditorTablePlugin` 开启 `hasCellMerge`）；传 `h(Fragment)` 可关闭。 */
+  table?: VNodeChild
+  /** 其余自定义插件键，会在内置插件之后按对象键顺序渲染。 */
+  [name: string]: VNodeChild
+}
 
 export interface RichTextViewProps {
   /** 要渲染的编辑器状态：`JSON.stringify(editorState.toJSON())` 得到的字符串。 */
@@ -19,6 +27,11 @@ export interface RichTextViewProps {
    * 优先于同名的内置语言；后面的条目优先。不传就和以前一样。
    */
   codeLanguages?: ReadonlyArray<CodeLanguage>
+  /**
+   * 命名插件对象：键为 `table` 时替换内置表格插件（传 `h(Fragment)` 可关闭；缺失、`null`、`false` 保留内置插件）。
+   * 其余键按对象键顺序渲染在内置插件之后。
+   */
+  plugins?: RichTextViewPlugins
   /**
    * Lexical 编辑器的名字。
    * @default 'astryx-view'

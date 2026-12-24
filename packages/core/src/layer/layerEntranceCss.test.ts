@@ -58,15 +58,15 @@ describe('the anchored layer entrance', () => {
     expect(css).not.toMatch(/@keyframes astryx-[\w-]+-enter-(?:above|below|start|end)\b/)
   })
 
-  it.each(LAYERS)('%s fades in under a finger with Reduce Motion, and appears at once otherwise', (file, selector) => {
+  it.each(LAYERS)('%s fades in on every pointer with Reduce Motion', (file, selector) => {
     const css = read(file)
-    const fade = blocksUnder(css, reducedMotionKeys.fade).join('\n')
+    const fade = blocksUnder(css, reducedMotionKeys.reduce).join('\n')
     expect(fade).toContain(`${selector}[data-placement]`)
     expect(fade).toContain('animation-name: astryx-layer-fade-in;')
     expect(fade).toContain('animation-duration: var(--_astryx-reduced-motion-fade-duration, 200ms);')
     expect(fade).toContain('animation-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1));')
-    const instant = [...blocksUnder(css, reducedMotionKeys.instant), ...blocksUnder(css, '@media (prefers-reduced-motion: reduce) {')].join('\n')
-    expect(instant).toMatch(new RegExp(`${selector.replace(/[.[\]]/g, '\\$&')}\\[data-placement\\][^{]*\\{\\s*animation: none;`))
+    expect(css).not.toContain('prefers-reduced-motion: reduce) and (pointer: coarse)')
+    expect(css).not.toContain('prefers-reduced-motion: reduce) and (not (pointer: coarse))')
   })
 
   it('fades a layer in with opacity only', () => {
@@ -77,12 +77,12 @@ describe('the anchored layer entrance', () => {
 })
 
 describe('the dialog entrance under Reduce Motion', () => {
-  it('fades in where it lands on a touch screen, 200 ms on easeInOut, and appears at once with a mouse', () => {
+  it('fades in where it lands on every pointer, 200 ms on easeInOut', () => {
     const css = read('dialog.css')
-    const fade = blocksUnder(css, reducedMotionKeys.fade).join('\n')
+    const fade = blocksUnder(css, reducedMotionKeys.reduce).join('\n')
     expect(fade).toContain('animation: astryx-dialog-fade-in var(--_astryx-reduced-motion-fade-duration, 200ms) var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1)) backwards;')
     const [frames] = blocksUnder(css, '@keyframes astryx-dialog-fade-in ')
     expect(frames).not.toContain('transform')
-    expect(blocksUnder(css, reducedMotionKeys.instant).join('\n')).toContain('animation: none;')
+    expect(css).not.toContain('pointer: coarse')
   })
 })

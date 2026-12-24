@@ -123,19 +123,53 @@
     padding-inline-end: env(safe-area-inset-left, 0px);
   }
 
+  /* Safari 在展开态 iPhone Duo 下虽已从紧凑顶栏下方开始排版，仍上报 env(safe-area-inset-top)，这里按媒体查询归零。 */
+  @media (min-aspect-ratio: 7/10) and (max-aspect-ratio: 19/10) and (min-device-width: 440px) and (max-device-width: 700px) and (min-device-height: 600px) and (max-device-height: 700px) {
+    .astryx-app-shell__header,
+    .astryx-app-shell__mobile-bar {
+      --_is-unfolded-duo: 1;
+    }
+  }
+
   .astryx-app-shell__header {
-    padding-block-start: env(safe-area-inset-top, 0px);
+    padding-block-start: calc(env(safe-area-inset-top, 0px) * (1 - var(--_is-unfolded-duo, 0)));
   }
 
   .astryx-app-shell__banner {
     flex-shrink: 0;
   }
 
+  /* hiddenRegions 隐藏的区域保持挂载以保留内部状态，但不占空间且不可交互。 */
+  .astryx-app-shell__top-nav-region[data-hidden],
+  .astryx-app-shell__mobile-bar[data-hidden] {
+    height: 0;
+    min-height: 0;
+    overflow: clip;
+    padding-block-start: 0;
+    padding-block-end: 0;
+  }
+
+  .astryx-app-shell__sidenav[data-hidden] {
+    width: 0;
+    min-width: 0;
+    overflow: clip;
+    border-inline-end-width: 0;
+  }
+
+  .astryx-app-shell__sidenav-content,
+  .astryx-app-shell__drawer-content {
+    display: contents;
+  }
+
+  .astryx-app-shell__drawer-content--hidden {
+    display: none;
+  }
+
   .astryx-app-shell__mobile-bar {
     display: flex;
     align-items: center;
-    height: calc(var(--astryx-spacing-12, 48px) + env(safe-area-inset-top, 0px));
-    padding-block-start: env(safe-area-inset-top, 0px);
+    height: calc(var(--astryx-spacing-12, 48px) + env(safe-area-inset-top, 0px) * (1 - var(--_is-unfolded-duo, 0)));
+    padding-block-start: calc(env(safe-area-inset-top, 0px) * (1 - var(--_is-unfolded-duo, 0)));
   }
 
   /* 横幅已经让出顶部安全区，下面的手机顶栏只留两侧；自动高度时它钉在顶部安全区下面。 */
@@ -145,7 +179,7 @@
   }
 
   .astryx-app-shell[data-height='auto'] .astryx-app-shell__header + .astryx-app-shell__mobile-bar {
-    top: env(safe-area-inset-top, 0px);
+    top: calc(env(safe-area-inset-top, 0px) * (1 - var(--_is-unfolded-duo, 0)));
   }
 
   .astryx-app-shell__mobile-bar[data-variant='wash'],

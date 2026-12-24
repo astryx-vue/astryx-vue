@@ -11,6 +11,7 @@ import Field from '../Field/Field.vue'
 import FieldIcon from '../Field/FieldIcon.vue'
 import FieldInfoTip from '../Field/FieldInfoTip.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
+import { fieldBoxProps, fieldEditorProps } from '../Field/focusOwner.js'
 import InputClearButton from '../Field/InputClearButton.vue'
 import { useAriaRequired } from '../FormLayout/context.js'
 import Icon from '../Icon/Icon.vue'
@@ -25,6 +26,7 @@ import { parseNumberInput } from './numberInputCommit.js'
 import { formatEditableNumber } from './numberParser.js'
 import { useStepperHold } from './useStepperHold.js'
 import { useTypedNumber } from './useTypedNumber.js'
+import '../../styles/bordered-control.css'
 import '../../styles/number-input.css'
 
 defineOptions({ name: 'AstryxNumberInput', inheritAttrs: false })
@@ -375,6 +377,7 @@ onMounted(() => {
     <template #default="field">
       <div
         ref="container"
+        v-bind="fieldBoxProps"
         class="astryx-number-input" :class="[`size-${size}`, parts.controlClass()]" :style="parts.controlStyle()"
         :data-status="statusType"
         :data-steppers="props.hasNumberSteppers || undefined"
@@ -390,7 +393,7 @@ onMounted(() => {
         <input
           :id="inputId"
           ref="input"
-          v-bind="inputAttrs()"
+          v-bind="{ ...inputAttrs(), ...fieldEditorProps }"
           type="text"
           class="astryx-number-input-field"
           :inputmode="isIntegerOnly ? 'numeric' : 'decimal'"

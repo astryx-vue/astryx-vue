@@ -69,17 +69,36 @@ describe('statusDot', () => {
     expect(wrapper.get('.astryx-status-dot').attributes('aria-label')).toBe('Verified')
   })
 
-  it('wraps the dot in a tooltip when tooltip text is given', async () => {
+  it('wraps the dot in a tooltip when tooltip text is given and makes a standalone dot focusable', async () => {
     const wrapper = mount(StatusDot, {
       attachTo: document.body,
       props: { label: 'Degraded', tooltip: 'Degraded service', variant: 'warning' },
     })
+    const dot = wrapper.get('.astryx-status-dot')
+    expect(dot.attributes('tabindex')).toBe('0')
 
-    await wrapper.get('.astryx-status-dot').trigger('mouseenter')
-
-    await wrapper.get('.astryx-status-dot').trigger('mousemove')
+    await dot.trigger('mouseenter')
+    await dot.trigger('mousemove')
     await new Promise(resolve => setTimeout(resolve, 50))
     expect(document.body.textContent).toContain('Degraded service')
+    wrapper.unmount()
+  })
+
+  it('drops the focus stop and appends tooltip text inside an interactive control', async () => {
+    const Host = defineComponent({
+      setup() {
+        return () => h('button', { type: 'button' }, [
+          h(StatusDot, { label: 'Online', tooltip: 'Connected to EU', variant: 'success' }),
+          'Status',
+        ])
+      },
+    })
+    const wrapper = mount(Host, { attachTo: document.body })
+    await wrapper.vm.$nextTick()
+    const dot = wrapper.get('.astryx-status-dot')
+    expect(dot.attributes('tabindex')).toBeUndefined()
+    expect(dot.classes()).toContain('astryx-status-dot--hosted')
+    expect(wrapper.text()).toContain('Connected to EU')
     wrapper.unmount()
   })
 })

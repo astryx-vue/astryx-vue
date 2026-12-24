@@ -1,3 +1,5 @@
+import { hasGraphemeSegmenter, splitCharacters as splitGraphemes } from '@astryx-vue/core/internal/characters'
+
 const SPACE_EM = 0.25
 const NARROW_EM = 0.4
 const LOWER_EM = 0.62
@@ -51,19 +53,13 @@ function characterEm(character: string): number {
   return WIDE_EM
 }
 
-const characterSegmenter = typeof Intl.Segmenter === 'function'
-  ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
-  : null
-
 /** 没有 Segmenter 时不拆开可能由多个码位组成的字符，整段只能全画或不画。 */
 function splitCharacters(text: string): string[] {
-  return characterSegmenter
-    ? Array.from(characterSegmenter.segment(text), part => part.segment)
-    : [text]
+  return splitGraphemes(text, 'whole')
 }
 
 function unitEm(unit: string): number {
-  if (characterSegmenter)
+  if (hasGraphemeSegmenter)
     return characterEm(unit)
   let em = 0
   for (const codePoint of unit)

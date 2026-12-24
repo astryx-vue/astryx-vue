@@ -3,6 +3,7 @@ import type { LexicalEditor } from 'lexical'
 import { $isCodeNode } from '@lexical/code'
 import { createLinkMatcherWithRegExp, registerAutoLink } from '@lexical/link'
 import { EMAIL_MATCHER, isAllowedLinkTarget, sanitizeUrl, URL_MATCHER } from '../../linkUtils.js'
+import { coreRefusesUrl } from '../../markdownCharacterReferences.js'
 
 /**
  * 自动生成的链接都带这两个属性，在新标签页打开。只要有 `target="_blank"`，
@@ -28,11 +29,11 @@ export const DEFAULT_LINK_MATCHERS: LinkMatcher[] = [
   },
 ]
 
-/** 只有相对地址、或协议是手动输入链接也允许的那几种（http、https、mailto、tel），才变成链接；别的匹配结果保持为文本。 */
+/** 只有相对地址、或协议是手动输入链接也允许的那几种（http、https、mailto、tel）且不被 Markdown 拒绝，才变成链接；别的匹配结果保持为文本。 */
 function keepAllowedTarget(matcher: LinkMatcher): LinkMatcher {
   return (text) => {
     const match = matcher(text)
-    return match != null && isAllowedLinkTarget(match.url) ? match : null
+    return match != null && isAllowedLinkTarget(match.url) && !coreRefusesUrl(match.url) ? match : null
   }
 }
 

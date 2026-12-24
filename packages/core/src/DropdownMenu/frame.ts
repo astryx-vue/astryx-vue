@@ -6,6 +6,7 @@ import type { MenuRegions } from './useMenuRegions.js'
 /** Values the menu frame reads. Root refs are unwrapped by `reactive`. */
 export interface DropdownMenuFrameState {
   isSheet: boolean
+  hasSheetIntent: boolean
   sheetOpen: boolean
   sheetLabel: string
   hasRegions: boolean

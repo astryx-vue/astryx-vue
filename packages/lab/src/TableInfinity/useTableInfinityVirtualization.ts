@@ -10,6 +10,7 @@ import type { ItemSize } from './infinityAxes'
 import type { TableInfinityMeasuredRows } from './useTableInfinityMeasuredRows'
 import type { Axes, Axis, Ranges } from './useTableInfinityScroll'
 import { pixel } from '@astryx-vue/core'
+import { PanGestureRecognizer, useGestureRecognizer } from '@astryx-vue/core/internal/touch'
 import { computed, h, onBeforeUnmount, onMounted, shallowRef, toValue, useId, watch } from 'vue'
 import {
   buildAxis,
@@ -186,6 +187,23 @@ export function useTableInfinityVirtualization<T extends Record<string, unknown>
 
   const scroll = useTableInfinityScroll(axes, () => direction.value, paint)
   const { range } = scroll
+  const viewportRef = shallowRef<HTMLElement | null>(null)
+  // 共享平移手势识别器设置视口 touch-action，并在指针移出视口后继续跟踪。
+  useGestureRecognizer(
+    viewportRef,
+    () => new PanGestureRecognizer({
+      name: 'table-infinity-pan',
+      allowedPointerTypes: ['touch', 'pen'],
+    }),
+    (pan) => {
+      if (pan.state !== 'began' && pan.state !== 'changed')
+        return
+      const { x, y } = pan.translation()
+      pan.setTranslation({ x: 0, y: 0 })
+      // 内容跟随手指移动，向下拖显示更早的行。
+      scroll.panBy(-x, -y)
+    },
+  )
 
   // 每次渲染之后、浏览器绘制之前，把表格、行轴和滚动位置交给量行高。
   function updateMeasuredRows(): void {
@@ -264,6 +282,9 @@ export function useTableInfinityVirtualization<T extends Record<string, unknown>
     const tableWidth = `${itemDistance(geometry.column, window.column.start, window.column.end)}px`
     const base: TablePlugin<T> = {
       rowModel: 'flat',
+      bindScrollRoot: (element) => {
+        viewportRef.value = element
+      },
       cellPatch: () => ({ class: 'astryx-table-infinity__cell' }),
       unstable_externalWindow: () => ({
         // 被量那一列的副本排在窗口各列之后，不算一列。

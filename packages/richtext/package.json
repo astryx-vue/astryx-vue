@@ -62,7 +62,6 @@
     "@astryx-vue/core": "workspace:^",
     "@lexical/code": "catalog:richtext",
     "@lexical/extension": "catalog:richtext",
-    "@lexical/headless": "catalog:richtext",
     "@lexical/history": "catalog:richtext",
     "@lexical/html": "catalog:richtext",
     "@lexical/link": "catalog:richtext",
@@ -80,9 +79,6 @@
       "optional": true
     },
     "@lexical/extension": {
-      "optional": true
-    },
-    "@lexical/headless": {
       "optional": true
     },
     "@lexical/history": {
@@ -120,7 +116,6 @@
     "@astryx-vue/core": "workspace:^",
     "@lexical/code": "catalog:richtext",
     "@lexical/extension": "catalog:richtext",
-    "@lexical/headless": "catalog:richtext",
     "@lexical/history": "catalog:richtext",
     "@lexical/html": "catalog:richtext",
     "@lexical/link": "catalog:richtext",

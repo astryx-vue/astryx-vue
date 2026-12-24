@@ -11,32 +11,31 @@ function ruleFor(css: string, selector: string): string {
 }
 
 describe('选择器控件框的按压样式', () => {
-  it('鼠标按下（非粗指针的 :active）时画按压色并缩到 0.98', () => {
+  it('鼠标按下（非粗指针的 :active）时画按压色且不做缩放', () => {
     const media = press.slice(press.indexOf('@media not all and (pointer: coarse)'))
     const rule = ruleFor(media, '.astryx-selector-press[data-trigger-press=\'rest\']:active {')
     expect(rule).toContain('--astryx-color-overlay-pressed')
-    expect(rule).toContain('transform: scale(var(--_astryx-press-scale, 0.98))')
+    expect(rule).not.toContain('transform')
   })
 
-  it('手指按下由按压模型画：on 时缩放，按住和淡出都画按压色', () => {
-    expect(ruleFor(press, '.astryx-selector-press[data-trigger-press=\'rest\'][data-astryx-press=\'on\'] {')).toContain('transform: scale(var(--_astryx-press-scale, 0.98))')
+  it('手指按下由按压模型画：按住和淡出都画按压色，不做缩放', () => {
+    expect(press).not.toContain('transform: scale(')
+    expect(press).not.toContain('--_astryx-press-scale')
     expect(ruleFor(press, '.astryx-selector-press[data-trigger-press=\'rest\'][data-astryx-press] {')).toContain('background-image: var(--_press-paint-image)')
   })
 
-  it('缩放按主题的 fast 时长和标准缓动过渡，列表开着时缩放不过渡', () => {
+  it('背景与颜色按主题的 fast 时长和标准缓动过渡，不含 transform 过渡', () => {
     const rule = ruleFor(press, '.astryx-selector-press[data-trigger-press] {')
-    expect(rule).toContain('--_astryx-press-scale: initial')
-    expect(rule).toMatch(/transition-property:[^;]*transform/)
+    expect(rule).not.toContain('--_astryx-press-scale')
+    expect(rule).toMatch(/transition-property:[^;]*background-image/)
+    expect(rule).not.toMatch(/transition-property:[^;]*transform/)
     expect(rule).toContain('transition-duration: var(--astryx-duration-fast, 125ms)')
     expect(rule).toContain('transition-timing-function: var(--astryx-ease-standard')
-    expect(ruleFor(press, '.astryx-selector-press[data-trigger-press=\'open\'] {')).not.toMatch(/transition-property:[^;]*transform/)
   })
 
-  it('缩放只挂在能按的状态上，列表开着、禁用、只读都不缩', () => {
-    const scaled = [...press.matchAll(/([^{}]+)\{[^{}]*transform: scale\(/g)].map(match => match[1].trim())
-    expect(scaled.length).toBeGreaterThan(0)
-    for (const selector of scaled)
-      expect(selector).toContain('[data-trigger-press=\'rest\']')
+  it('按压样式只挂在能按的状态上，不含任何 scale 缩放', () => {
+    expect(press).not.toMatch(/transform:\s*scale\(/)
+    expect(ruleFor(press, '.astryx-selector-press[data-trigger-press=\'rest\'][data-astryx-press] {')).toContain('--_press-paint-image')
   })
 
   it('减少动态效果时缩放直接到位且按下不缩放，保留按压背景色', () => {

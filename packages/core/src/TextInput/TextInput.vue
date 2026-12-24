@@ -11,6 +11,7 @@ import { useInputContainer } from '../composables/useInputContainer.js'
 import { useInputStatusIcon } from '../composables/useInputStatusIcon.js'
 import Field from '../Field/Field.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
+import { fieldBoxProps, fieldEditorProps } from '../Field/focusOwner.js'
 import InputClearButton from '../Field/InputClearButton.vue'
 import { textEntryTraitAttributes } from '../Field/textEntryTraits.js'
 import { useAriaRequired } from '../FormLayout/context.js'
@@ -173,14 +174,14 @@ onMounted(() => {
     </template>
     <template #default="field">
       <div
-        ref="container" class="astryx-text-input" :class="parts.controlClass()" :style="parts.controlStyle()"
+        ref="container" v-bind="fieldBoxProps" class="astryx-text-input" :class="parts.controlClass()" :style="parts.controlStyle()"
         :data-size="size" :data-status="status?.type" :data-disabled="disabled || undefined" :data-readonly="isReadOnly || undefined"
         @click="inputContainer.onClick" @mouseup="inputContainer.onMouseUp"
         @pointerenter="disabledTooltip.onPointerEnter" @pointerleave="disabledTooltip.onPointerLeave"
       >
         <span v-if="$slots.icon || icon || iconName" class="astryx-text-input-icon" aria-hidden="true"><slot name="icon"><Icon v-if="iconName" :icon="iconName" size="sm" /><component :is="icon" v-else-if="icon" /></slot></span>
         <input
-          v-bind="{ ...inputAttrs(), ...entryAttrs }" :id="inputId" ref="input" class="astryx-text-input-control"
+          v-bind="{ ...inputAttrs(), ...entryAttrs, ...fieldEditorProps }" :id="inputId" ref="input" class="astryx-text-input-control"
           :type="type" :value="action.value.value" :placeholder="placeholder" :name="disabled ? undefined : (htmlName ?? inputAttrs().name)"
           :autocomplete="(autoComplete ?? inputAttrs().autocomplete) as InputHTMLAttributes['autocomplete']" :readonly="isReadOnly || disabled"
           :aria-disabled="disabled || undefined" :aria-busy="busy || undefined"

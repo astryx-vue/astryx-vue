@@ -53,18 +53,19 @@ describe('spinner', () => {
     expect(mount(Host).get('[role="progressbar"]').attributes('aria-label')).toBe('加载中')
   })
 
-  it('uses the string label as the accessible name through aria-labelledby', () => {
+  it('uses the string label as the accessible name on the outer progressbar and hides the duplicate visible copy', () => {
     const wrapper = mount(Spinner, {
       attachTo: document.body,
       props: { label: 'Saving' },
     })
     const status = wrapper.get('[role="progressbar"]')
-    const labelId = wrapper.get('.astryx-spinner-label').attributes('id')
+    const label = wrapper.get('.astryx-spinner-label')
 
-    expect(labelId).toBeTruthy()
-    expect(status.attributes('aria-labelledby')).toBe(labelId)
-    expect(status.attributes('aria-label')).toBeUndefined()
-    expect(wrapper.get('.astryx-spinner-label').text()).toBe('Saving')
+    expect(status.element).toBe(wrapper.element)
+    expect(status.attributes('aria-label')).toBe('Saving')
+    expect(status.attributes('aria-labelledby')).toBeUndefined()
+    expect(label.attributes('aria-hidden')).toBe('true')
+    expect(label.text()).toBe('Saving')
   })
 
   it('prefers an explicit aria-label over the visible label', () => {
@@ -77,9 +78,10 @@ describe('spinner', () => {
 
     expect(status.attributes('aria-label')).toBe('Saving your changes')
     expect(status.attributes('aria-labelledby')).toBeUndefined()
+    expect(wrapper.get('.astryx-spinner-label').attributes('aria-hidden')).toBeUndefined()
   })
 
-  it('treats an empty or blank aria-label as unset and names the ring from the string label', () => {
+  it('treats an empty or blank aria-label as unset and names the outer progressbar from the string label', () => {
     const wrapper = mount(Spinner, {
       attachTo: document.body,
       props: { label: 'Saving' },
@@ -87,21 +89,35 @@ describe('spinner', () => {
     })
     const status = wrapper.get('[role="progressbar"]')
 
-    expect(status.attributes('aria-labelledby')).toBe(wrapper.get('.astryx-spinner-label').attributes('id'))
-    expect(status.attributes('aria-label')).toBeUndefined()
+    expect(status.attributes('aria-label')).toBe('Saving')
+    expect(status.attributes('aria-labelledby')).toBeUndefined()
+    expect(wrapper.get('.astryx-spinner-label').attributes('aria-hidden')).toBe('true')
   })
 
-  it('falls back to "Loading" for an empty aria-label and an empty label, keeping the labelled layout', () => {
+  it('forwards aria-labelledby and aria-describedby to the outer progressbar when labelled', () => {
     const wrapper = mount(Spinner, {
       attachTo: document.body,
-      props: { label: '' },
-      attrs: { 'aria-label': '' },
+      props: { label: 'Saving' },
+      attrs: { 'aria-labelledby': 'ext-label', 'aria-describedby': 'ext-desc' },
     })
     const status = wrapper.get('[role="progressbar"]')
 
-    expect(wrapper.classes()).toContain('astryx-spinner-group')
-    expect(status.attributes('aria-label')).toBe('Loading')
-    expect(status.attributes('aria-labelledby')).toBeUndefined()
+    expect(status.element).toBe(wrapper.element)
+    expect(status.attributes('aria-labelledby')).toBe('ext-label')
+    expect(status.attributes('aria-describedby')).toBe('ext-desc')
+    expect(wrapper.get('.astryx-spinner-label').attributes('aria-hidden')).toBeUndefined()
+  })
+
+  it('renders empty, blank, or boolean labels as unlabelled', () => {
+    for (const label of ['', '   ', false, true] as unknown as string[]) {
+      const wrapper = mount(Spinner, {
+        attachTo: document.body,
+        props: { label },
+        attrs: { 'aria-label': '' },
+      })
+      expect(wrapper.classes()).not.toContain('astryx-spinner-group')
+      expect(wrapper.get('[role="progressbar"]').attributes('aria-label')).toBe('Loading')
+    }
   })
 
   it('keeps the default accessible name when the label is a slot', () => {
@@ -135,7 +151,7 @@ describe('spinner', () => {
     expect(wrapper.get('[data-testid="spinner"]').classes()).toContain('custom')
   })
 
-  it('moves class and data attributes to the group wrapper when labelled', () => {
+  it('keeps class, role, and data attributes on the outer group wrapper when labelled', () => {
     const wrapper = mount(Spinner, {
       attachTo: document.body,
       props: { label: 'Loading data' },
@@ -145,7 +161,8 @@ describe('spinner', () => {
 
     expect(group.classes()).toContain('astryx-spinner-group')
     expect(group.classes()).toContain('custom')
-    expect(group.find('[role="progressbar"]').exists()).toBe(true)
+    expect(group.attributes('role')).toBe('progressbar')
+    expect(group.find('.astryx-spinner-box').attributes('role')).toBeUndefined()
   })
 })
 

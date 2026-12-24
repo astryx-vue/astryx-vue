@@ -16,7 +16,7 @@ footer: false
 <tr><td><code>rows</code></td><td><code>number</code></td><td>—</td><td>Native textarea rows.</td></tr>
 <tr><td><code>cols</code></td><td><code>number</code></td><td>—</td><td>Native textarea cols.</td></tr>
 <tr><td><code>minlength</code></td><td><code>number | string</code></td><td>—</td><td>Native textarea minlength.</td></tr>
-<tr><td><code>maxlength</code></td><td><code>number | string</code></td><td>—</td><td>Visible-character limit. One emoji counts as one. Typing past it stays allowed; the count turns red, and screen readers hear the near and over zones. It is not written to the native maxlength attribute.</td></tr>
+<tr><td><code>maxlength</code></td><td><code>number | string</code></td><td>—</td><td>Visible-character limit. One emoji counts as one. Typing past it stays allowed; a counter sits at the bottom end corner beneath the text (following writing direction), turns red when exceeded, and screen readers hear the remaining count once when entering the last 20% and the overage once when passing the limit. It is not written to the native maxlength attribute.</td></tr>
 <tr><td><code>htmlMaxLength</code></td><td><code>number</code></td><td>—</td><td>Native <code>maxlength</code>: the browser stops typing past this many UTF-16 code units (an emoji can take two or more). Separate from <code>maxlength</code>, the soft counter of visible characters: it neither shows nor changes the counter, and the component adds no truncation of its own.</td></tr>
 <tr><td><code>wrap</code></td><td><code>&#x27;soft&#x27; | &#x27;hard&#x27;</code></td><td>soft</td><td>Native textarea wrap.</td></tr>
 <tr><td><code>resize</code></td><td><code>&#x27;none&#x27; | &#x27;both&#x27; | &#x27;horizontal&#x27; | &#x27;vertical&#x27;</code></td><td>vertical</td><td>Native textarea resize. Vertical dragging is enabled by default.</td></tr>
@@ -42,7 +42,7 @@ footer: false
 <tr><td><code>form</code></td><td><code>string</code></td><td>—</td><td>ID of the associated form.</td></tr>
 <tr><td><code>status</code></td><td><code>FieldStatusInput</code></td><td>—</td><td>Error, warning, or success status.</td></tr>
 <tr><td><code>statusVariant</code></td><td><code>&#x27;attached&#x27; | &#x27;detached&#x27; | &#x27;tooltip&#x27;</code></td><td>detached</td><td>How the status message is displayed. Text area defaults to below the control.</td></tr>
-<tr><td><code>changeAction</code></td><td><code>(value: string, event) =&gt; void | Promise&lt;void&gt;</code></td><td>—</td><td>Action to run after content changes.</td></tr>
+<tr><td><code>changeAction</code></td><td><code>(value: string, event) =&gt; void | Promise&lt;void&gt;</code></td><td>—</td><td>Action to run after content changes, unless the <code>change</code> event calls <code>preventDefault()</code>.</td></tr>
 <tr><td><code>isLoading</code></td><td><code>boolean</code></td><td>false</td><td>Show a loading indicator.</td></tr>
 <tr><td><code>hasClear</code></td><td><code>boolean</code></td><td>false</td><td>Show a clear button.</td></tr>
 <tr><td><code>hasAutoFocus</code></td><td><code>boolean</code></td><td>false</td><td>Focus on mount.</td></tr>

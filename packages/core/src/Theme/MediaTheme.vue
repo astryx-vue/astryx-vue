@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import type { CSSProperties } from 'vue'
 import type { MediaThemeProps } from './types.js'
-import { computed, inject, provide, useAttrs, useTemplateRef } from 'vue'
-import { mediaThemeKey, themeContextKey } from './context.js'
-import { bridgeSurfaceTokens } from './themeStyle.js'
+import { computed, useAttrs, useTemplateRef } from 'vue'
+import MediaThemeSurface from './MediaThemeSurface.vue'
 import { useAutoMediaMode } from './useAutoMediaMode.js'
-import '../../styles/media-theme.css'
 
 defineOptions({ name: 'AstryxMediaTheme', inheritAttrs: false })
 
@@ -14,8 +12,8 @@ const props = withDefaults(defineProps<MediaThemeProps>(), {
 })
 
 const attrs = useAttrs()
-const root = useTemplateRef<HTMLElement>('root')
-const theme = inject(themeContextKey, null)
+const surface = useTemplateRef<InstanceType<typeof MediaThemeSurface>>('surface')
+const root = computed<HTMLElement | null>(() => surface.value?.element ?? null)
 const detected = useAutoMediaMode(root, computed(() => props.mode === 'auto'))
 
 const resolved = computed<'dark' | 'light' | 'off'>(() => {
@@ -26,30 +24,16 @@ const resolved = computed<'dark' | 'light' | 'off'>(() => {
   return props.mode
 })
 
-provide(mediaThemeKey, resolved)
-
-const rootStyle = computed<CSSProperties>(() => {
-  const surface = resolved.value === 'dark'
-    ? theme?.value.theme.onDark
-    : resolved.value === 'light'
-      ? theme?.value.theme.onLight
-      : undefined
-  if (!surface)
-    return {}
-  return bridgeSurfaceTokens(surface)
-})
-
 defineExpose({ element: root })
 </script>
 
 <template>
-  <div
-    ref="root"
-    class="astryx-media-theme"
+  <MediaThemeSurface
+    ref="surface"
+    :side="resolved"
     :class="attrs.class"
-    :data-astryx-media="resolved === 'off' ? undefined : resolved"
-    :style="[rootStyle, attrs.style as CSSProperties]"
+    :style="attrs.style as CSSProperties"
   >
     <slot />
-  </div>
+  </MediaThemeSurface>
 </template>

@@ -1,7 +1,6 @@
 // Copyright (c) Meta Platforms, Inc. and affiliates.
 
-import { createHeadlessEditor } from '@lexical/headless'
-import { $getRoot, $isTextNode } from 'lexical'
+import { $getRoot, $isTextNode, createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NODES } from './editorNodes.js'
 import {
@@ -12,7 +11,7 @@ import { DEFAULT_TRANSFORMERS } from './markdownTable.js'
 
 /** Imports `markdown`, appends `x` to its last text, and exports it. */
 function editAndExport(markdown: string): string {
-  const editor = createHeadlessEditor({
+  const editor = createEditor({
     nodes: [...DEFAULT_NODES],
     onError(error) {
       throw error

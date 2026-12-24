@@ -6,6 +6,7 @@ import { useTouchTriggerInternal } from '../composables/internal/useTouchTrigger
 import { useLayer } from '../composables/useLayer.js'
 import { useHoverLayerDismiss } from '../layer/useHoverLayerDismiss.js'
 import { createFocusGate } from '../Tooltip/tooltipFocusRules.js'
+import { isDocument, isShadowRoot } from '../utils/nodeType.js'
 import { supportsAriaExpanded } from './hoverCardTrigger.js'
 import { useHoverCardTriggerBinding } from './hoverCardTriggerBinding.js'
 
@@ -92,7 +93,24 @@ export interface UseHoverCardReturn {
   hide: () => void
 }
 
-const GAP = 4
+function activeElementOf(node: Node | null | undefined): Element | null {
+  const root = node?.getRootNode()
+  return isShadowRoot(root) || isDocument(root) ? root.activeElement : null
+}
+
+function hasFocusIn(card: HTMLElement | null): boolean {
+  const active = activeElementOf(card)
+  return active != null && (card?.contains(active) ?? false)
+}
+
+function returnFocusToTrigger(trigger: HTMLElement | null, armGuard: () => void, clearGuard: () => void): void {
+  if (trigger == null || activeElementOf(trigger) === trigger)
+    return
+  armGuard()
+  trigger.focus()
+  if (activeElementOf(trigger) !== trigger)
+    clearGuard()
+}
 
 /**
  * 对应原版 Astryx 的 `hooks/useHoverCard`：悬停触发的浮层卡片。
@@ -111,6 +129,7 @@ export function useHoverCard(options: UseHoverCardOptions = {}): UseHoverCardRet
     return label != null && label !== ''
   })
 
+  const GAP = 4
   const layer = useLayer({
     mode: 'context',
     anchor: triggerRef,
@@ -274,11 +293,14 @@ export function useHoverCard(options: UseHoverCardOptions = {}): UseHoverCardRet
     isHoveringContent = false
     if (isControlled.value)
       return options.onHide?.()
-    const hadFocus = layer.contentRef.value?.contains(document.activeElement) ?? false
+    const hadFocus = hasFocusIn(layer.contentRef.value)
     layer.hide()
-    if (hadFocus && triggerRef.value) {
-      isEscapeDismissing = true
-      triggerRef.value.focus()
+    if (hadFocus) {
+      returnFocusToTrigger(
+        triggerRef.value,
+        () => { isEscapeDismissing = true },
+        () => { isEscapeDismissing = false },
+      )
     }
   }
 
@@ -316,8 +338,17 @@ export function useHoverCard(options: UseHoverCardOptions = {}): UseHoverCardRet
     clearTimers()
     if (open === undefined)
       return
+    const wasOpen = layer.isOpen.value
+    const hadFocus = !open && wasOpen && hasFocusIn(layer.contentRef.value)
     // 使用方自己设的受控值只是同步进来，不再回报给它。
     layer.isOpen.value = open
+    if (hadFocus) {
+      returnFocusToTrigger(
+        triggerRef.value,
+        () => { isEscapeDismissing = true },
+        () => { isEscapeDismissing = false },
+      )
+    }
   })
 
   watch(() => toValue(options.isEnabled), (enabled) => {

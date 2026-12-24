@@ -1104,7 +1104,9 @@
     min-height: 22px;
     outline: none;
     white-space: pre-wrap;
-    word-break: break-word;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    --_astryx-text-overflow-wrap: anywhere;
     overflow-y: auto;
     color: var(--astryx-color-text-primary);
     caret-color: var(--astryx-color-accent);
@@ -1297,7 +1299,8 @@
     line-height: var(--astryx-text-supporting-leading);
     color: var(--astryx-color-text-primary);
     white-space: pre-wrap;
-    word-break: break-word;
+    overflow-wrap: anywhere;
+    --_astryx-text-overflow-wrap: anywhere;
   }
 
   .astryx-chat-paste__footer {

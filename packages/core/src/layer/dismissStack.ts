@@ -166,6 +166,43 @@ export function isTopLayer(token: object): boolean {
   return topPresentEntry()?.token === token
 }
 
+/** 节点是不是浏览器正以模态打开的原生 `<dialog>`（匹配 `:modal`）。 */
+export function isModalDialog(element: Element | null | undefined): element is HTMLDialogElement {
+  if (element == null || element.tagName !== 'DIALOG' || !(element as HTMLDialogElement).open)
+    return false
+  try {
+    return element.matches(':modal')
+  }
+  catch {
+    return false
+  }
+}
+
+/**
+ * `doc` 里最上面那个正以模态打开的 `<dialog>` 容器；没有则返回 null。
+ * 先看关闭栈中已登记的层，再回退检查文档里的原生模态对话框（如直接调用 `showModal()` 的 Dialog/Lightbox）。
+ */
+export function topModalLayerContainer(doc: Document | null): Element | null {
+  if (doc == null)
+    return null
+  let top: StackEntry | null = null
+  for (const entry of entries) {
+    const container = entry.getContainer?.() ?? null
+    if (
+      entry.doc === doc
+      && isModalDialog(container)
+      && isPresent(entry)
+      && (top == null || compareEntries(entry, top) > 0)
+    ) {
+      top = entry
+    }
+  }
+  if (top != null)
+    return top.getContainer?.() ?? null
+  const openModals = Array.from(doc.querySelectorAll('dialog')).filter(isModalDialog)
+  return openModals[openModals.length - 1] ?? null
+}
+
 /**
  * 一次按压该关掉哪些层，从上往下排。
  *

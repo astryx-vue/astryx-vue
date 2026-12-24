@@ -2,7 +2,7 @@ import type { ComputedRef, ShallowRef } from 'vue'
 import type { SliderProps, SliderValue } from './types.js'
 import { computed, shallowRef, watch } from 'vue'
 import { getInteractionModality, trackInteractionModality } from '../composables/internal/interactionModality.js'
-import { add, clamp, multiply, snap, THUMB_SIZE } from './sliderMath.js'
+import { clamp, multiply, offsetBySteps, siblingLimit, snap, THUMB_SIZE } from './sliderMath.js'
 
 interface SliderOptions {
   props: Omit<SliderProps, 'modelValue'>
@@ -48,14 +48,15 @@ export function useSlider(options: SliderOptions): SliderControl {
   const min = computed(() => Number.isFinite(p.min) ? p.min! : 0)
   const max = computed(() => Math.max(min.value, Number.isFinite(p.max) ? p.max! : 100))
   const step = computed(() => Number.isFinite(p.step) && p.step! > 0 ? p.step! : 1)
-  const gap = computed(() => Math.min(max.value - min.value, multiply(Math.max(0, Number.isFinite(p.minStepsBetweenThumbs) ? p.minStepsBetweenThumbs! : 0), step.value)))
+  const minSteps = computed(() => Math.max(0, Number.isFinite(p.minStepsBetweenThumbs) ? p.minStepsBetweenThumbs! : 0))
+  const gap = computed(() => Math.min(max.value - min.value, multiply(minSteps.value, step.value)))
   const values = computed(() => {
     const model = options.model()
     if (!Array.isArray(model))
       return [clamp(model, min.value, max.value)]
     const [low, high] = model.map(value => clamp(value, min.value, max.value)).sort((a, b) => a - b)
-    const upper = Math.max(high!, add(min.value, gap.value))
-    return [Math.min(low!, add(upper, -gap.value)), upper]
+    const upper = Math.min(max.value, Math.max(high!, offsetBySteps(min.value, minSteps.value, step.value)))
+    return [Math.max(min.value, Math.min(low!, offsetBySteps(upper, -minSteps.value, step.value))), upper]
   })
   const dragging = shallowRef<number | null>(null)
   const keyboardFocus = shallowRef<number | null>(null)
@@ -81,7 +82,10 @@ export function useSlider(options: SliderOptions): SliderControl {
   })
 
   function boundsFor(index: number, base: readonly number[]): [number, number] {
-    return [index === 1 ? add(base[0]!, gap.value) : min.value, base.length === 2 && index === 0 ? add(base[1]!, -gap.value) : max.value]
+    if (base.length !== 2)
+      return [min.value, max.value]
+    const limit = clamp(siblingLimit(base, index, minSteps.value, step.value), min.value, max.value)
+    return index === 0 ? [min.value, limit] : [limit, max.value]
   }
 
   function bounds(index: number): [number, number] {

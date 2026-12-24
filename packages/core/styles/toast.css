@@ -150,6 +150,11 @@
     .astryx-toast-viewport__row {
       transition-duration: 0.01ms;
     }
+
+    /* 减动效下先等卡片完成 200ms 交叉淡出，再立刻收起行高。 */
+    .astryx-toast-viewport__row--exiting {
+      transition-delay: var(--_astryx-reduced-motion-fade-duration, 200ms);
+    }
   }
 
   .astryx-toast {
@@ -231,13 +236,32 @@
 
   @media (prefers-reduced-motion: reduce) {
     .astryx-toast {
-      transition-duration: 0.01ms;
+      transition-property: opacity;
+      transition-duration: var(--_astryx-reduced-motion-fade-duration, 200ms);
+      transition-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1));
+    }
+
+    .astryx-toast--exiting {
+      transform: translateY(var(--_toast-swipe-y, 0px)) scale(var(--_toast-swipe-scale, 1));
     }
   }
 
-  /* 主题对所有人减少动效（Theme 写在根上的标记）：和系统设置一样，滑动直接落位，过渡仍会结束。 */
-  :where([data-astryx-reduced-motion]) .astryx-toast-viewport__row,
-  :where([data-astryx-reduced-motion]) .astryx-toast {
+  /* 主题对所有人减少动效（Theme 写在根上的标记）：和系统设置一样，原地淡出后再收起行高。 */
+  :where([data-astryx-reduced-motion]) .astryx-toast-viewport__row {
     transition-duration: 0.01ms;
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-toast-viewport__row--exiting {
+    transition-delay: var(--_astryx-reduced-motion-fade-duration, 200ms);
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-toast {
+    transition-property: opacity;
+    transition-duration: var(--_astryx-reduced-motion-fade-duration, 200ms);
+    transition-timing-function: var(--_astryx-reduced-motion-fade-easing, cubic-bezier(0.42, 0, 0.58, 1));
+  }
+
+  :where([data-astryx-reduced-motion]) .astryx-toast--exiting {
+    transform: translateY(var(--_toast-swipe-y, 0px)) scale(var(--_toast-swipe-scale, 1));
   }
 }

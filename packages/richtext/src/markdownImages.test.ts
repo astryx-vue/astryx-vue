@@ -1,16 +1,6 @@
 import type { TextNode } from 'lexical'
-import { createHeadlessEditor } from '@lexical/headless'
 import { $createLinkNode } from '@lexical/link'
-import {
-  $createTextNode,
-  $getRoot,
-  $getSelection,
-  $isElementNode,
-  $isRangeSelection,
-  $isTextNode,
-  CONTROLLED_TEXT_INSERTION_COMMAND,
-  SELECTION_CHANGE_COMMAND,
-} from 'lexical'
+import { $createTextNode, $getRoot, $getSelection, $isElementNode, $isRangeSelection, $isTextNode, CONTROLLED_TEXT_INSERTION_COMMAND, createEditor, SELECTION_CHANGE_COMMAND } from 'lexical'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createRichTextEditor } from './editor/createEditor.js'
 import { DEFAULT_NODES } from './editorNodes.js'
@@ -21,7 +11,7 @@ import { editorStateJSONToMarkdown, markdownToEditorStateJSON } from './markdown
 // 别的客户端读到的才仍然是图片。
 
 function editAndExport(markdown: string, edit: () => void): string {
-  const editor = createHeadlessEditor({
+  const editor = createEditor({
     namespace: 'astryx-markdown-images-test',
     nodes: [...DEFAULT_NODES],
     onError(error: Error) {
@@ -97,7 +87,7 @@ describe('image Markdown through edits', () => {
   })
 
   it('imports an image as one source token that is marked as an image', () => {
-    const editor = createHeadlessEditor({
+    const editor = createEditor({
       nodes: [...DEFAULT_NODES],
       onError(error: Error) {
         throw error

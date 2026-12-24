@@ -40,6 +40,8 @@ const selectionPlugin = useTableSelection<User>(() => ({
   onSelectItem: ({ item, isSelected }) => setRows([item], isSelected),
   onSelectAll: ({ isAllSelected }) => setRows(pageRows.value, isAllSelected),
   getIsAllSelected: () => isPageSelected.value,
+  // A partly selected page shows the header checkbox as partly checked.
+  getIsIndeterminate: () => !isPageSelected.value && pageRows.value.some(isSelected),
 }))
 
 const selection = computed<TableSelectionState>(() => ({
@@ -57,6 +59,10 @@ const selection = computed<TableSelectionState>(() => ({
 
 ```vue
 <TableSelectionToolbar :selection="selection">
+  <template #label="{ count }">
+    <!-- The app owns this count label. Localize it with plural rules for the counts. -->
+    {{ !isAllMatching ? `${count} selected` : `${count} matching selected` }}
+  </template>
   <template #start>
     <Button label="Archive" variant="ghost" @click="archive" />
     <!-- Beside the action, not in its place. Once used, the offer stays as the command that undoes it,

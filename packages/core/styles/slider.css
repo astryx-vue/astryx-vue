@@ -9,6 +9,7 @@
   }
   .astryx-slider-control {
     position: relative;
+    display: flex;
     flex: 1;
     min-width: 20px;
     height: 20px;
@@ -17,6 +18,38 @@
     user-select: none;
     isolation: isolate;
     cursor: pointer;
+  }
+  /* 横向轨道在按内容收缩的容器里取主题输入框的默认首选宽度，不设最小宽度，窄容器中仍可正常收缩。 */
+  .astryx-slider-row-sizer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    flex-grow: 1;
+    min-width: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .astryx-slider-row-sizer-box {
+    box-sizing: content-box;
+    min-width: 0;
+    height: 0;
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--astryx-spacing-2, 8px);
+    border-block-width: 0;
+    border-inline-width: var(--astryx-border-width, 1px);
+    border-style: solid;
+    font-family: var(--astryx-font-family-body, inherit);
+    font-size: var(--astryx-text-body-size, 0.875rem);
+    line-height: var(--astryx-text-body-leading, 1.4286);
+  }
+  @media (pointer: coarse) {
+    @supports (-webkit-touch-callout: none) {
+      .astryx-slider-row-sizer-box {
+        font-size: max(1rem, var(--astryx-text-body-size, 0.875rem));
+      }
+    }
   }
   /* 控件的各部分都在这个盒子里，它铺满控件的内边距盒：给控件加内边距不会挪动任何部分。
      滑块和填充按它的容器单位（cqi / cqb）走，所以移动它们只重绘、不重新布局。 */
