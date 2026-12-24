@@ -57,14 +57,20 @@ describe('the plain-CSS side of the Reduced Motion policy', () => {
     expect(css).toContain(`--_astryx-reduced-motion-fade-easing: ${reducedMotionFadeConsts.easing};`)
   })
 
-  it('every fade arm that spells the fade\'s duration or curve spells the constants', () => {
+  it('every reduce arm that spells a fade duration or curve spells the constants', () => {
     const offenders: string[] = []
     for (const path of [...stylesheets(join(CORE, 'src')), ...stylesheets(join(CORE, 'styles'))]) {
-      for (const block of blocksUnder(readFileSync(path, 'utf8'), reducedMotionKeys.fade)) {
-        for (const match of block.matchAll(/(?:transition|animation)-duration:\s*([\d.]+m?s)/g)) {
-          // A zero duration applies a change at once; it is not a fade.
-          if (Number.parseFloat(match[1]) !== 0 && match[1] !== reducedMotionFadeConsts.duration)
+      for (const block of blocksUnder(readFileSync(path, 'utf8'), reducedMotionKeys.reduce)) {
+        for (const match of block.matchAll(/transition-duration:\s*([\d.]+m?s)/g)) {
+          // A zero or sub-millisecond duration applies a change at once; it is not a fade.
+          if (Number.parseFloat(match[1]) >= 1 && match[1] !== reducedMotionFadeConsts.duration)
             offenders.push(`${path.slice(CORE.length)}: ${match[0]}`)
+        }
+        if (/fade-in|fade-out/.test(block)) {
+          for (const match of block.matchAll(/animation-duration:\s*([\d.]+m?s)/g)) {
+            if (Number.parseFloat(match[1]) >= 1 && match[1] !== reducedMotionFadeConsts.duration)
+              offenders.push(`${path.slice(CORE.length)}: ${match[0]}`)
+          }
         }
         for (const match of block.matchAll(/cubic-bezier\([^)]*\)/g)) {
           if (match[0] !== reducedMotionFadeConsts.easing)

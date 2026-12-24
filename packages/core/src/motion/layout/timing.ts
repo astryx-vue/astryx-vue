@@ -121,9 +121,6 @@ export function layoutMotion(area: Element): LayoutMotion {
     matches(area, '(prefers-reduced-motion: reduce)')
     || themeReducesMotion(area)
   ) {
-    if (!matches(area, '(pointer: coarse)')) {
-      return { kind: 'instant' }
-    }
     const [x1, y1, x2, y2] = reducedMotionCrossFade.curve
     return {
       kind: 'fade',

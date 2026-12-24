@@ -100,7 +100,14 @@ describe('theme targets', () => {
 
   it('keeps a themed hover off disabled controls without adding specificity', () => {
     const theme = defineTheme({ name: 'hover', components: { button: { base: { ':hover': { color: 'red' } } } } })
+    expect(theme.css).toContain('@media (hover: hover) {')
     expect(theme.css).toContain('.astryx-button:hover:where(:not(:disabled, [aria-disabled="true"]))')
+  })
+
+  it('wraps :hover pseudo combinations (including :active) inside @media (hover: hover)', () => {
+    const theme = defineTheme({ name: 'hover-query', components: { button: { base: { ':hover': { color: 'red' } } } } })
+    const withoutQuery = (theme.css ?? '').replace(/@media \(hover: hover\) \{[\s\S]*?\n\}/g, '')
+    expect(withoutQuery).not.toContain(':hover')
   })
 
   it('routes radius and padding through the derived component variables', () => {

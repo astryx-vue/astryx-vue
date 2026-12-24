@@ -8,13 +8,33 @@ const characterSegmenter
     : null
 
 /**
- * Split a string into user-perceived characters. The code-point fallback
- * keeps surrogate pairs intact but may split joined emoji sequences and flag
- * pairs on runtimes without Intl.Segmenter.
+ * Whether `splitCharacters` splits into grapheme clusters. It reads the same
+ * segmenter, captured when this module loads, so a caller that sizes the
+ * units differently in the fallback cannot disagree with the split.
  */
-function splitCharacters(str: string): string[] {
+export const hasGraphemeSegmenter = characterSegmenter !== null
+
+/**
+ * What `splitCharacters` returns on a runtime without Intl.Segmenter.
+ * `'code-points'` keeps surrogate pairs intact but can split joined emoji
+ * sequences, flag pairs and combining marks. `'whole'` returns the whole
+ * string as one unit, so it never splits a character.
+ */
+export type CharacterFallback = 'code-points' | 'whole'
+
+/**
+ * Split a string into user-perceived characters. With Intl.Segmenter the
+ * fallback does not apply.
+ */
+export function splitCharacters(
+  str: string,
+  fallback: CharacterFallback = 'code-points',
+): string[] {
   if (characterSegmenter) {
     return [...characterSegmenter.segment(str)].map(s => s.segment)
+  }
+  if (fallback === 'whole') {
+    return str === '' ? [] : [str]
   }
   return [...str]
 }

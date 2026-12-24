@@ -227,6 +227,7 @@ describe('defineTheme generators', () => {
     expect(theme.css).toContain('.astryx-button {\n  font-weight: 600;')
     expect(theme.css).toContain('.astryx-button[data-variant="secondary"]')
     expect(theme.css).toContain('.astryx-button.astryx-button--variant-secondary')
+    expect(theme.css).toContain('@media (hover: hover) {')
     expect(theme.css).toContain(':hover:where(:not(:disabled, [aria-disabled="true"]))')
     expect(theme.css).toContain('background-color: var(--astryx-color-neutral);')
     expect(theme.css).toContain('@layer astryx.overrides')

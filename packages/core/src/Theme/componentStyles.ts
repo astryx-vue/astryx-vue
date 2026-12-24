@@ -171,17 +171,28 @@ function splitOverrides(overrides: StyleOverrides, location: string, withModes: 
 }
 
 /**
+ * 主题里的 `:hover` 只在主指针能悬停的设备上生效：触屏点击后会把 `:hover`
+ * 留在最后一个按钮上，不加这层媒体查询会让悬停样式一直挂着。
+ */
+const HOVER_QUERY = '(hover: hover)'
+const ANY_HOVER_PSEUDO = /:hover(?![-\w])/
+
+/**
  * One themed `:active` follows the touch press model: the `:active` rule
  * applies off a coarse pointer, and under one the press attribute takes its
  * place, so a finger paints the press only while the press is believed.
+ * A pseudo containing `:hover` applies only under `@media (hover: hover)`.
  */
 function pseudoRules(selectors: readonly string[], pseudo: string, body: string): string[] {
-  if (!hasActivePseudo(pseudo))
-    return [`${withPseudo(selectors, pseudo)} {\n${body}\n}`]
-  return [
-    `@media not all and ${COARSE_POINTER_QUERY} {\n${withPseudo(selectors, pseudo)} {\n${body}\n}\n}`,
-    `@media ${COARSE_POINTER_QUERY} {\n${withPseudo(selectors, pressedPseudo(pseudo))} {\n${body}\n}\n}`,
-  ]
+  const rules = !hasActivePseudo(pseudo)
+    ? [`${withPseudo(selectors, pseudo)} {\n${body}\n}`]
+    : [
+        `@media not all and ${COARSE_POINTER_QUERY} {\n${withPseudo(selectors, pseudo)} {\n${body}\n}\n}`,
+        `@media ${COARSE_POINTER_QUERY} {\n${withPseudo(selectors, pressedPseudo(pseudo))} {\n${body}\n}\n}`,
+      ]
+  return ANY_HOVER_PSEUDO.test(pseudo)
+    ? rules.map(rule => `@media ${HOVER_QUERY} {\n${rule}\n}`)
+    : rules
 }
 
 /** Rules for one style block on `selectors`, each passed through `wrap`. */

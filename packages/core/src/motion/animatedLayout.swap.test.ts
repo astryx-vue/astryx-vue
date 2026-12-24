@@ -452,15 +452,27 @@ describe('the in-place swap (spec:AST-105 FR8)', () => {
     }
   })
 
-  it('holds nothing under Reduce Motion with a fine pointer, without a handle, or outside the area', () => {
-    const { handle, content } = setup()
+  it('holds nothing without a handle or outside the area, and cross-fades under Reduce Motion with a fine pointer', () => {
+    const { handle, content, host } = setup()
     expect(holdLayoutSwap(null, content)).toBeNull()
     const outside = document.createElement('div')
     document.body.append(outside)
     expect(holdLayoutSwap(handle, outside)).toBeNull()
     media['(prefers-reduced-motion: reduce)'] = true
-    expect(holdLayoutSwap(handle, content)).toBeNull()
-    expect(played).toEqual([])
+    const swap = holdLayoutSwap(handle, content)
+    const title = document.getElementById('title') as HTMLElement
+    playLayoutSwap(swap!, {
+      host,
+      copy: travel,
+      copyText: () => 0,
+      incoming: [{ element: title, frames: p => ({ opacity: p, scale: '2' }) }],
+    })
+    expect(played.length).toBe(2)
+    for (const entry of played) {
+      for (const frame of entry.keyframes) {
+        expect(Object.keys(frame)).toEqual(['opacity'])
+      }
+    }
   })
 })
 
@@ -730,7 +742,7 @@ describe('more swap layout cases', () => {
     played = []
     media['(pointer: coarse)'] = false
     playLayoutFrames(handle, [{ element: title, frames: () => ({ scale: '2' }) }])
-    expect(played).toEqual([])
+    expect(played[0].keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }])
   })
 })
 

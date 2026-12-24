@@ -393,7 +393,7 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
   watch(() => toValue(options.isEnabled), (enabled) => {
     if (enabled === false)
       hideNow()
-    else if (bound != null && bound.contains(document.activeElement))
+    else if (bound != null && typeof document !== 'undefined' && bound.contains(document.activeElement))
       onFocusArrive(bound, document.activeElement, false)
   }, { flush: 'sync' })
 
