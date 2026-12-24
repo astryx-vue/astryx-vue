@@ -23,6 +23,7 @@
 import type { TextMatchTransformer } from '@lexical/markdown'
 import { $isAutoLinkNode, $isLinkNode } from '@lexical/link'
 import { LINK } from '@lexical/markdown'
+import { coreRefusesDestination } from './markdownRefusedLinks.js'
 
 /** Whether every `)` in `url` closes an earlier `(` and every `(` closes. */
 function isBalanced(url: string): boolean {
@@ -69,6 +70,14 @@ export const LINK_KEEPING_DESTINATIONS: TextMatchTransformer = {
   // Lexical's own import reads every CommonMark destination and title shape,
   // an angle-bracket destination included.
   ...LINK,
+  // A link whose destination core Markdown refuses stays as its source text.
+  replace: (textNode, match) => {
+    const [, , angleDestination, plainDestination] = match
+    const destination = angleDestination != null ? `<${angleDestination}>` : plainDestination
+    if (destination != null && coreRefusesDestination(destination))
+      return
+    return LINK.replace?.(textNode, match)
+  },
   export: (node, exportChildren, exportFormat) => {
     if (!$isLinkNode(node) || $isAutoLinkNode(node)) {
       return null

@@ -10,7 +10,9 @@ import type {
   SeriesDef,
 } from '../types.js'
 import type { ChartProps } from './types.js'
+import { observeResize } from '@astryx-vue/core/internal/touch'
 import { computed, onMounted, onScopeDispose, ref, shallowRef, useId, watch } from 'vue'
+import { getChartSideAxes } from '../ChartAxis/chartAxisEdge.js'
 import {
   applyLabelRooms,
   createLabelRoomStore,
@@ -25,12 +27,54 @@ import { isBandScale } from '../utils.js'
 import { addTitleAllowance, AXIS_TITLE_ALLOWANCE } from './axisTitle.js'
 import { DEFAULT_MARGIN } from './types.js'
 
+export interface TitleLabelInset {
+  edge: 'left' | 'right'
+  value: number
+}
+
+function insetForTitleLabels(
+  heading: HTMLElement,
+  svg: SVGSVGElement,
+  axes: readonly SVGGElement[],
+  edge: TitleLabelInset['edge'],
+  currentInset: number,
+  plotAreaWidth: number,
+  cap: number,
+): TitleLabelInset | null {
+  const scale = svg.getBoundingClientRect().width / plotAreaWidth
+  if (!Number.isFinite(scale) || scale <= 0)
+    return null
+  const titleEdge = heading.getBoundingClientRect()[edge]
+  let outmost = edge === 'left' ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY
+  for (const axis of axes) {
+    for (const label of axis.querySelectorAll('text')) {
+      if (label.parentElement?.style.opacity === '0')
+        continue
+      const box = label.getBoundingClientRect()
+      if (box.width > 0) {
+        outmost = edge === 'left'
+          ? Math.min(outmost, box.left)
+          : Math.max(outmost, box.right)
+      }
+    }
+  }
+  if (!Number.isFinite(outmost))
+    return null
+  const shift = edge === 'left' ? titleEdge - outmost : outmost - titleEdge
+  const inset = currentInset + shift / scale
+  // 对测量结果做 1/64px 取整，避免亚像素抖动触发循环更新。
+  const value = Math.min(cap, Math.max(0, Math.round(inset * 64) / 64))
+  return { edge, value }
+}
+
 /** 图表根算出来的一切：尺寸、比例尺、点位、配色和指针事件。 */
 export interface ChartFrame {
   containerRef: Ref<HTMLElement | null>
   /** 放 svg 的绘图区元素。图例在左右两侧时量它的宽度。 */
   plotRef: Ref<HTMLElement | null>
   svgRef: Ref<SVGSVGElement | null>
+  /** 标题容器元素，用来对齐连续数值侧轴的自动留白。 */
+  titleRef: Ref<HTMLElement | null>
   /** 容器量到的宽度还没出来（服务端渲染，或者还没挂载）时是 0。 */
   containerWidth: ComputedRef<number>
   /** svg 能占的宽度：图例在左右两侧时是绘图区量到的宽度，否则就是容器宽度。还没量到时是 0。 */
@@ -68,10 +112,22 @@ function nonNegative(value: number): number {
  * 宽度有两个来源：浏览器里量容器（`ResizeObserver`，量到之后一直用），
  * 量不到时用 `width` prop。服务端没有 DOM，只有 `width` 这一条路。
  */
-export function useChartFrame(props: ChartProps, isSideLegend: () => boolean = () => false): ChartFrame {
+export interface UseChartFrameOptions {
+  isSideLegend?: () => boolean
+  hasAxes?: () => boolean
+  isStartLegend?: () => boolean
+}
+
+export function useChartFrame(
+  props: ChartProps,
+  isSideLegend: () => boolean = () => false,
+  options: UseChartFrameOptions = {},
+): ChartFrame {
   const containerRef = ref<HTMLElement | null>(null)
   const plotRef = ref<HTMLElement | null>(null)
   const svgRef = ref<SVGSVGElement | null>(null)
+  const titleRef = ref<HTMLElement | null>(null)
+  const titleLabelInset = shallowRef<TitleLabelInset | null>(null)
   // 还没量到就是 null，这样 `width` prop 才能当兜底。
   const measuredWidth = ref<number | null>(null)
   // 图例在左右两侧时绘图区量到的宽度；换了被量的元素就清空，等新的第一次上报。
@@ -116,7 +172,27 @@ export function useChartFrame(props: ChartProps, isSideLegend: () => boolean = (
   })
   onScopeDispose(unsubscribeLabelRoom)
 
-  const baseMargin = computed<ChartMargin>(() => ({ ...DEFAULT_MARGIN, ...props.margin }))
+  const mayAlignTitle = computed(() => Boolean(
+    props.title
+    && (options.hasAxes?.() ?? false)
+    && !(options.isStartLegend?.() ?? false)
+    // 分类 y 轴自己管理留白，保持标签排布完全由渲染参数推导。
+    && !props.series.some(mark => mark.layout.yBandKey != null),
+  ))
+
+  const baseMargin = computed<ChartMargin>(() => {
+    const base = { ...DEFAULT_MARGIN, ...props.margin }
+    const inset = titleLabelInset.value
+    if (
+      mayAlignTitle.value
+      && inset
+      && props.margin?.[inset.edge] === undefined
+      && (inset.edge !== 'left' || !props.leftAxisTitle)
+    ) {
+      base[inset.edge] = inset.value
+    }
+    return base
+  })
   const safeHeight = computed(() => nonNegative(props.height as number))
   const containerWidth = computed(() => measuredWidth.value ?? props.width ?? 0)
   // 服务端渲染和水合那一帧没有可量的元素，沿用容器宽度，两边输出一致；挂载后侧边图例要等绘图区报宽度。
@@ -168,6 +244,61 @@ export function useChartFrame(props: ChartProps, isSideLegend: () => boolean = (
   const yScale = computed(() => layout.value.yScale)
   const yBandScale = computed(() => layout.value.yBandScale)
   const resolved = computed(() => layout.value.resolved)
+
+  // 只有真的换了值才更新 titleLabelInset；并避免 watch 在 `flush: 'post'` 时因为同一帧内
+  // 连续重算 `margin` -> `layout` -> `titleLabelInset` 产生反馈循环。
+  watch(
+    [svgRef, titleRef, mayAlignTitle, () => props.margin, () => props.leftAxisTitle, plotWidth],
+    (_values, _prev, onCleanup) => {
+      const svg = svgRef.value
+      const heading = titleRef.value
+      if (!svg)
+        return
+      if (!mayAlignTitle.value || !heading) {
+        if (titleLabelInset.value !== null)
+          titleLabelInset.value = null
+        return
+      }
+      const edge = getComputedStyle(heading).direction === 'rtl' ? 'right' : 'left'
+      if (props.margin?.[edge] !== undefined || (edge === 'left' && props.leftAxisTitle)) {
+        if (titleLabelInset.value !== null)
+          titleLabelInset.value = null
+        return
+      }
+      const sideAxes = getChartSideAxes(svg, edge)
+      const measure = (): void => {
+        const next = insetForTitleLabels(
+          heading,
+          svg,
+          sideAxes,
+          edge,
+          margin.value[edge],
+          plotWidth.value,
+          labelCaps.value[edge],
+        )
+        const current = titleLabelInset.value
+        if (current?.edge !== next?.edge || current?.value !== next?.value)
+          titleLabelInset.value = next
+      }
+      if (sideAxes.length === 0 || !canObserve) {
+        measure()
+        return
+      }
+      let measured = false
+      const runMeasure = (): void => {
+        measured = true
+        measure()
+      }
+      const stops = sideAxes.map(axis => observeResize(axis, runMeasure))
+      if (!measured)
+        runMeasure()
+      onCleanup(() => {
+        for (const stop of stops)
+          stop()
+      })
+    },
+    { flush: 'post' },
+  )
 
   const seriesCtx = computed<SeriesContext>(() => ({
     data: props.data,
@@ -291,6 +422,7 @@ export function useChartFrame(props: ChartProps, isSideLegend: () => boolean = (
     containerRef,
     plotRef,
     svgRef,
+    titleRef,
     containerWidth,
     plotWidth,
     safeHeight,

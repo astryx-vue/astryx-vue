@@ -9,6 +9,7 @@ import { RichTextExtension } from '@lexical/rich-text'
 import { TableExtension } from '@lexical/table'
 import { configExtension, mergeRegister } from 'lexical'
 import { DEFAULT_NODES } from '../editorNodes.js'
+import { refusedLinksExtension } from '../markdownCharacterReferences.js'
 import { DEFAULT_TRANSFORMERS } from '../markdownTable.js'
 import { registerBlockExit } from './blockExit.js'
 import { registerCodeBackspace } from './plugins/codeBackspace.js'
@@ -32,6 +33,16 @@ export interface CreateRichTextEditorOptions {
   editable?: boolean
   /** 在默认节点之外额外注册的节点。 */
   nodes?: ReadonlyArray<Klass<LexicalNode>>
+  /** 是否开启内置撤销重做历史。 @default true */
+  hasHistory?: boolean
+  /** 是否开启内置列表与任务列表行为。 @default true */
+  hasList?: boolean
+  /** 是否开启内置链接行为。 @default true */
+  hasLink?: boolean
+  /** 是否开启内置表格行为。 @default true */
+  hasTable?: boolean
+  /** 是否开启内置 Tab 缩进行为。 @default true */
+  hasTabIndentation?: boolean
   /** 是否开启 Markdown 快捷输入（`# ` 变标题、`- ` 变列表）。 */
   hasMarkdownShortcuts?: boolean
   /** 快捷输入用的转换器；传了就整个替换默认值。 */
@@ -57,31 +68,40 @@ export function createRichTextEditor(options: CreateRichTextEditorOptions = {}):
     initialState,
     editable = true,
     nodes = [],
+    hasHistory = true,
+    hasList = true,
+    hasLink = true,
+    hasTable = true,
+    hasTabIndentation = true,
     hasMarkdownShortcuts = true,
     transformers = DEFAULT_TRANSFORMERS,
     theme = sharedEditorTheme(),
     extensions = [],
   } = options
 
+  const editorNodes = [...DEFAULT_NODES, ...nodes]
+  const dependencies: AnyLexicalExtensionArgument[] = [
+    RichTextExtension,
+    ...(hasHistory ? [HistoryExtension] : []),
+    ...(hasLink ? [LinkExtension] : []),
+    ...(hasList ? [CheckListExtension] : []),
+    ...(hasTabIndentation ? [configExtension(TabIndentationExtension, { disabled: false, maxIndent: null })] : []),
+    HorizontalRuleExtension,
+    // GFM 表格没有合并单元格和单元格底色；Tab 留给缩进（按 Escape 再按 Tab 离开编辑器），方向键在格子间移动；
+    // 太宽的表格在自己的容器里横向滚动。
+    ...(hasTable ? [configExtension(TableExtension, { hasCellMerge: false, hasCellBackgroundColor: false, hasTabHandler: false, hasHorizontalScroll: true })] : []),
+    TextSemanticsExtension,
+    refusedLinksExtension(editorNodes),
+    ...extensions,
+  ]
+
   const root = defineExtension({
     name: '@astryx-vue/richtext/editor',
     namespace,
     theme,
     editable,
-    nodes: [...DEFAULT_NODES, ...nodes],
-    dependencies: [
-      RichTextExtension,
-      HistoryExtension,
-      LinkExtension,
-      CheckListExtension,
-      configExtension(TabIndentationExtension, { disabled: false, maxIndent: null }),
-      HorizontalRuleExtension,
-      // GFM 表格没有合并单元格和单元格底色；Tab 留给缩进（按 Escape 再按 Tab 离开编辑器），方向键在格子间移动；
-      // 太宽的表格在自己的容器里横向滚动。
-      configExtension(TableExtension, { hasCellMerge: false, hasCellBackgroundColor: false, hasTabHandler: false, hasHorizontalScroll: true }),
-      TextSemanticsExtension,
-      ...extensions,
-    ],
+    nodes: editorNodes,
+    dependencies,
     // `undefined` 保留 Lexical 默认的初始化（空文档放一个空段落）；`null` 是真的空根，不是我们要的。
     $initialEditorState: initialState ?? undefined,
     register: editor => mergeRegister(

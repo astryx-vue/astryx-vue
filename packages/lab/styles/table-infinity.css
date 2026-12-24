@@ -15,8 +15,8 @@
     block-size: var(--astryx-table-infinity-row-height);
   }
 
-  /* 表头挡在平移的表体上面。 */
-  .astryx-table-infinity__header {
+  /* 表体行在表头下面平移，由每个表头单元格盖住它们，保证在 WebKit/iPhone 上表头始终在顶层。 */
+  .astryx-table-infinity__header > th {
     position: relative;
     z-index: 1;
     background-color: var(--astryx-color-background-surface, Canvas);

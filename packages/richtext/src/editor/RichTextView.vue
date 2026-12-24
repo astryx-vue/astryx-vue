@@ -6,7 +6,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, provide, shallowRef, us
 import { editorKey } from './context.js'
 import { createRichTextEditor } from './createEditor.js'
 import { DecoratorTeleports } from './DecoratorTeleports.js'
-import { BlockDirectionPlugin, CodeBlockHeaderPlugin, CodeSyntaxPlugin, MarkdownExtensionsPlugin, TaskCheckboxPlugin } from './plugins/index.js'
+import { getNamedPluginEntry, renderAddedPlugins, VIEW_BUILT_IN_PLUGIN_KEYS } from './namedPlugins.js'
+import { BlockDirectionPlugin, CodeBlockHeaderPlugin, CodeSyntaxPlugin, MarkdownExtensionsPlugin, RichTextEditorTablePlugin, TaskCheckboxPlugin } from './plugins/index.js'
 import { registerTableScrollRegion } from './plugins/tableScrollRegion.js'
 import '../../styles/richtext-document.css'
 import '../../styles/richtext-view.css'
@@ -51,6 +52,7 @@ function create(value: string): RichTextEditorInstance | null {
       initialState: value,
       editable: false,
       nodes: props.nodes,
+      hasTable: false,
       hasMarkdownShortcuts: false,
     })
     hasError.value = false
@@ -135,6 +137,9 @@ watch(() => props.value, (next) => {
 // 提供的是一个 getter：每次问都给当前挂着的那个，不是创建时的那一个。
 provide(editorKey, () => attached.value ?? editor.value)
 
+const tablePlugin = computed(() => getNamedPluginEntry(props.plugins, 'table'))
+const addedPlugins = computed(() => renderAddedPlugins(props.plugins, VIEW_BUILT_IN_PLUGIN_KEYS))
+
 const rootRef = shallowRef<HTMLDivElement | null>(null)
 /** 模板 ref 上的 `element` 是视图的根元素，显示 `errorFallback` 时也一样。 */
 defineExpose({ element: rootRef })
@@ -165,6 +170,9 @@ const restAttrs = computed(() => {
         <BlockDirectionPlugin />
         <MarkdownExtensionsPlugin v-if="markdownExtensions && markdownExtensions.length > 0" :extensions="markdownExtensions" :transformers="[]" />
         <TaskCheckboxPlugin is-read-only />
+        <component :is="tablePlugin" v-if="tablePlugin" />
+        <RichTextEditorTablePlugin v-else />
+        <component :is="addedPlugins" v-if="addedPlugins" />
         <slot />
       </template>
     </template>

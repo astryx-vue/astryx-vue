@@ -4,7 +4,7 @@ import type { VNodeChild } from 'vue'
 import type { RichTextEditorEmits, RichTextEditorExposed, RichTextEditorProps, RichTextEditorSlots } from './types.js'
 import { Field, isRenderable, textAreaMessages, useComponentMessages, VisuallyHidden } from '@astryx-vue/core'
 import { $generateHtmlFromNodes } from '@lexical/html'
-import { $getRoot, $isParagraphNode } from 'lexical'
+import { $getRoot, $isParagraphNode, CAN_REDO_COMMAND, CAN_UNDO_COMMAND } from 'lexical'
 import { computed, onBeforeUnmount, onMounted, provide, shallowRef, useAttrs, useId, useSlots, useTemplateRef, watch } from 'vue'
 import { $exportMarkdownKeepingSource } from '../markdownSource.js'
 import { DEFAULT_TRANSFORMERS } from '../markdownTable.js'
@@ -12,8 +12,21 @@ import { editorKey } from './context.js'
 import { createRichTextEditor } from './createEditor.js'
 import { DecoratorTeleports } from './DecoratorTeleports.js'
 import { useRichTextMessages } from './messages.js'
+import { EDITOR_BUILT_IN_PLUGIN_KEYS, getNamedPluginEntry, hasNamedPluginEntry, renderAddedPlugins } from './namedPlugins.js'
 import { registerDisabledLinkGuard } from './plugins/disabledLinkGuard.js'
-import { BlockDirectionPlugin, CodeBlockHeaderPlugin, CodeSyntaxPlugin, MarkdownExtensionsPlugin, TaskCheckboxPlugin } from './plugins/index.js'
+import {
+  BlockDirectionPlugin,
+  BuiltInHistoryPlugin,
+  BuiltInLinkPlugin,
+  BuiltInListPlugin,
+  BuiltInMarkdownShortcutsPlugin,
+  BuiltInTabIndentationPlugin,
+  CodeBlockHeaderPlugin,
+  CodeSyntaxPlugin,
+  MarkdownExtensionsPlugin,
+  RichTextEditorTablePlugin,
+  TaskCheckboxPlugin,
+} from './plugins/index.js'
 import '../../styles/richtext-document.css'
 import '../../styles/richtext-editor.css'
 
@@ -164,16 +177,42 @@ function readEmpty(instance: LexicalEditor): boolean {
 
 // 编辑器在 setup 里就建好：默认插槽和工具栏里的组件渲染时就要用 `useLexicalEditor()`，
 // 不能等到 onMounted。只有「挂到哪个 DOM 元素上」要等元素存在。
+// 6 类可替换内置插件改由下面的 Vue 插件组件按槽位挂载，以便支持命名 `plugins` 动态替换或关闭。
 const instance = createRichTextEditor({
   namespace: props.namespace,
   initialState: props.defaultValue,
   editable: editable.value,
   nodes: props.nodes,
   extensions: props.extensions,
-  hasMarkdownShortcuts: props.hasMarkdownShortcuts,
+  hasHistory: false,
+  hasList: false,
+  hasLink: false,
+  hasTable: false,
+  hasTabIndentation: false,
+  hasMarkdownShortcuts: false,
   transformers: props.transformers,
 })
 editor.value = instance
+
+const historyPlugin = computed(() => getNamedPluginEntry(props.plugins, 'history'))
+const listPlugin = computed(() => getNamedPluginEntry(props.plugins, 'list'))
+const linkPlugin = computed(() => getNamedPluginEntry(props.plugins, 'link'))
+const tablePlugin = computed(() => getNamedPluginEntry(props.plugins, 'table'))
+const tabIndentationPlugin = computed(() => getNamedPluginEntry(props.plugins, 'tabIndentation'))
+const markdownShortcutsPlugin = computed(() => getNamedPluginEntry(props.plugins, 'markdownShortcuts'))
+const useBuiltInMarkdownShortcuts = computed(() =>
+  !hasNamedPluginEntry(props.plugins, 'markdownShortcuts') && props.hasMarkdownShortcuts,
+)
+const addedPlugins = computed(() => renderAddedPlugins(props.plugins, EDITOR_BUILT_IN_PLUGIN_KEYS))
+
+// `history` 槽位更换组件或 key 时重置 Undo/Redo 状态，避免工具栏保留无效的撤销/重做按钮。
+watch(
+  () => historyPlugin.value ? [historyPlugin.value.type, historyPlugin.value.key] : null,
+  () => {
+    instance.dispatchCommand(CAN_UNDO_COMMAND, false)
+    instance.dispatchCommand(CAN_REDO_COMMAND, false)
+  },
+)
 
 let stopListening: (() => void) | undefined
 let releaseLinkGuard: (() => void) | undefined
@@ -296,6 +335,19 @@ const restAttrs = computed(() => {
             <CodeSyntaxPlugin :code-languages="codeLanguages" />
             <BlockDirectionPlugin />
             <MarkdownExtensionsPlugin v-if="markdownExtensions && markdownExtensions.length > 0" :extensions="markdownExtensions" :transformers="transformers" />
+            <component :is="historyPlugin" v-if="historyPlugin" />
+            <BuiltInHistoryPlugin v-else />
+            <component :is="listPlugin" v-if="listPlugin" />
+            <BuiltInListPlugin v-else />
+            <component :is="linkPlugin" v-if="linkPlugin" />
+            <BuiltInLinkPlugin v-else />
+            <component :is="tablePlugin" v-if="tablePlugin" />
+            <RichTextEditorTablePlugin v-else />
+            <component :is="tabIndentationPlugin" v-if="tabIndentationPlugin" />
+            <BuiltInTabIndentationPlugin v-else />
+            <component :is="markdownShortcutsPlugin" v-if="markdownShortcutsPlugin" />
+            <BuiltInMarkdownShortcutsPlugin v-else-if="useBuiltInMarkdownShortcuts" :transformers="transformers" />
+            <component :is="addedPlugins" v-if="addedPlugins" />
           </div>
         </div>
         <DecoratorTeleports v-if="editor" :editor="editor" />

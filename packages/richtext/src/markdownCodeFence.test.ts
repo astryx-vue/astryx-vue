@@ -3,8 +3,7 @@
 import type { CodeNode } from '@lexical/code'
 import { parseMarkdownAst } from '@astryx-vue/core/Markdown/parser'
 import { $isCodeNode } from '@lexical/code'
-import { createHeadlessEditor } from '@lexical/headless'
-import { $getRoot, $isTextNode } from 'lexical'
+import { $getRoot, $isTextNode, createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NODES } from './editorNodes.js'
 import {
@@ -52,7 +51,7 @@ function editAndExport(
   markdown: string,
   edit: (code: CodeNode) => void,
 ): string {
-  const editor = createHeadlessEditor({
+  const editor = createEditor({
     nodes: [...DEFAULT_NODES],
     onError(error) {
       throw error

@@ -170,13 +170,13 @@ describe('chartAxis top and right positions', () => {
 
     const top = byRole('group', 'top axis', container)
     expect(attr(top, 'transform')).toBeNull()
-    expect(attr(textOf(top, 'Jan')!, 'y')).toBe('-10')
+    expect(attr(textOf(top, 'Jan')!, 'y')).toBe('-8')
 
     const right = byRole('group', 'right axis', container)
     expect(attr(right, 'transform')).toBe('translate(528,0)')
     const zero = textOf(right, '0')!
-    expect(attr(zero, 'x')).toBe('10')
-    expect(attr(zero, 'text-anchor')).toBe('start')
+    expect(zero.classList.contains('astryx-chart-axis__label--gap-right')).toBe(true)
+    expect(zero.classList.contains('astryx-chart-axis__label--end-left')).toBe(true)
     expect(allByRole('group', container)).toHaveLength(2)
   })
 })

@@ -3,17 +3,26 @@ export type AxisEdge = 'top' | 'right' | 'bottom' | 'left'
 /** 分类标签自身的书写方向；`undefined` 表示沿用页面方向。 */
 export type CategoryLabelDirection = 'ltr' | 'rtl' | undefined
 
-export const LABEL_FONT_SIZE = 12
-/** 同一标签两行之间，以及倾斜标签之间的最小行距。 */
-export const LABEL_LINE_HEIGHT = 14
+export interface LabelMetrics {
+  readonly fontSize: number
+  readonly lineHeight: number
+  readonly gap: number
+}
+
+// 浏览器解析主题前的默认 supporting 字号、行高与 spacing-2 间距。
+export const DEFAULT_LABEL_METRICS: LabelMetrics = {
+  fontSize: 12,
+  lineHeight: 20,
+  gap: 8,
+}
+
+/** 估算单行字体上伸与下伸占据的行盒高度。 */
+export function estimatedLineBox(fontSize: number): number {
+  return fontSize * (4 / 3)
+}
+
 /** 刻度短线向外伸出的长度。 */
 export const TICK_SIZE = 6
-/** 底边水平标签首行基线偏移。 */
-export const FLAT_BASELINE = TICK_SIZE + 12
-/** 顶边水平标签首行基线偏移。 */
-export const TOP_BASELINE = TICK_SIZE + 4
-/** 倾斜标签末端与侧边标签距轴线的偏移。 */
-export const LABEL_OFFSET = TICK_SIZE + 4
 /** `maxLabelLines` 的默认值与非法值回退值。 */
 export const DEFAULT_MAX_LABEL_LINES = 2
 /** 水平截断标签在触发旋转前至少保留的内容字符数。 */
@@ -21,7 +30,6 @@ export const MINIMUM_KEEP = 4
 
 export const LABEL_GAP = 8
 export const EDGE_GAP = 2
-export const DESCENT = 6
 export const FIRST_ANGLE = 45
 
 export interface CategoryLabelInput {
@@ -71,6 +79,8 @@ export interface CategoryLabelOptions {
   readonly maxTicks: number | undefined
   /** 当前 provider 的语言，用于词边界切分。 */
   readonly locale: string
+  /** 当前主题解析后的刻度字体与间距度量。 */
+  readonly metrics: LabelMetrics
 }
 
 /**
@@ -97,10 +107,13 @@ export function resolveMaxLabelLines(value: number | undefined): number {
 }
 
 /** 计算给定垂直空间能容纳的水平标签最大行数；连一行都放不下时返回 0。 */
-export function linesInRoom(room: number): number {
+export function linesInRoom(
+  room: number,
+  { gap, fontSize, lineHeight }: LabelMetrics,
+): number {
   return Math.max(
     0,
-    1 + Math.floor((room - FLAT_BASELINE - DESCENT) / LABEL_LINE_HEIGHT),
+    1 + Math.floor((room - gap - estimatedLineBox(fontSize)) / lineHeight),
   )
 }
 
@@ -116,14 +129,14 @@ export function minimumSpacing(
 }
 
 /** 计算使相邻标签保持至少一行间距所需的旋转角度（45° 起步，最大 90°）。 */
-export function rotationFor(spacing: number): number {
+export function rotationFor(spacing: number, lineBox: number): number {
   if (!(spacing < Number.POSITIVE_INFINITY))
     return FIRST_ANGLE
-  if (spacing * Math.sin((FIRST_ANGLE * Math.PI) / 180) >= LABEL_LINE_HEIGHT)
+  if (spacing * Math.sin((FIRST_ANGLE * Math.PI) / 180) >= lineBox)
     return FIRST_ANGLE
-  if (spacing < LABEL_LINE_HEIGHT)
+  if (spacing < lineBox)
     return 90
-  return (Math.asin(LABEL_LINE_HEIGHT / spacing) * 180) / Math.PI
+  return (Math.asin(lineBox / spacing) * 180) / Math.PI
 }
 
 /** 返回 `thinTicks` 在步长 `step` 下保留的下标。 */

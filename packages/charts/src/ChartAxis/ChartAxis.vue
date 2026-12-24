@@ -1,21 +1,24 @@
 <script setup lang="ts">
 import type { ScaleBand, ScaleLinear, ScaleTime } from 'd3-scale'
-import type { CategoryLabelInput, CategoryLabelPlan, PlannedLabel } from './categoryLabelFit.js'
+import type { CategoryLabelInput, CategoryLabelPlan, LabelMetrics, PlannedLabel } from './categoryLabelFit.js'
 import type { ChartAxisProps } from './types.js'
 import { characterCount, truncateCharacters, useLocale } from '@astryx-vue/core'
-import { computed, inject, onMounted, onScopeDispose, useId, watch } from 'vue'
+import { observeResize } from '@astryx-vue/core/internal/touch'
+import { computed, inject, onMounted, onScopeDispose, shallowRef, useId, watch } from 'vue'
 import { useChart } from '../context.js'
 import { isBandScale } from '../utils.js'
 import { defaultValueText } from '../valueText.js'
 import {
   categoryLabelDirection,
   categoryLabelTargets,
+  DEFAULT_LABEL_METRICS,
   planCategoryLabels,
   resolveMaxLabelLines,
   thinTicks,
   TICK_SIZE,
 } from './categoryLabelFit.js'
 import CategoryLabelText from './CategoryLabelText.vue'
+import { CHART_AXIS_EDGE_ATTR } from './chartAxisEdge.js'
 import { chartLabelRoomKey, sideBandCenters } from './labelRoom.js'
 
 import '../../styles/chart-axis.css'
@@ -34,9 +37,55 @@ const props = withDefaults(defineProps<ChartAxisProps>(), {
   showTicks: false,
 })
 
+const CONTINUOUS_SIDE_LABEL_STEP = 18
+
+function cssPixels(value: string): number {
+  return value.endsWith('px') ? Number.parseFloat(value) : Number.NaN
+}
+
 const chart = useChart()
 const labelRoom = inject(chartLabelRoomKey, null)
 const axisId = useId()
+
+const metrics = shallowRef<LabelMetrics>(DEFAULT_LABEL_METRICS)
+let stopProbe: (() => void) | null = null
+
+function bindMetricProbe(element: unknown): void {
+  stopProbe?.()
+  stopProbe = null
+  const node = element instanceof SVGGElement ? element : null
+  if (!node || typeof ResizeObserver === 'undefined')
+    return
+  const gapAndLeading = node.children[0]
+  const size = node.children[1]
+  if (!gapAndLeading || !size)
+    return
+  const read = (): void => {
+    const box = getComputedStyle(gapAndLeading)
+    const gap = cssPixels(box.width)
+    const lineHeight = cssPixels(box.height)
+    const fontSize = cssPixels(getComputedStyle(size).width)
+    if (!Number.isFinite(gap) || !(fontSize > 0) || !(lineHeight > 0))
+      return
+    const prev = metrics.value
+    if (gap !== prev.gap || lineHeight !== prev.lineHeight || fontSize !== prev.fontSize)
+      metrics.value = { gap, fontSize, lineHeight }
+  }
+  const stopBox = observeResize(gapAndLeading, read)
+  const stopSize = observeResize(size, (entry) => {
+    if (entry.contentRect)
+      read()
+  })
+  stopProbe = () => {
+    stopBox()
+    stopSize()
+  }
+}
+
+onScopeDispose(() => {
+  stopProbe?.()
+  stopProbe = null
+})
 
 // 上下文对象的字段是活的 getter，包成 computed 才能让模板和计算属性跟着更新。
 const width = computed(() => chart.width)
@@ -122,6 +171,7 @@ const category = computed<CategoryState | null>(() => {
         maxLines,
         maxTicks: props.maxTicks,
         locale: locale.value,
+        metrics: metrics.value,
       })
     : labelRoom
       ? (() => {
@@ -137,6 +187,7 @@ const category = computed<CategoryState | null>(() => {
             maxLines,
             maxTicks: props.maxTicks,
             locale: locale.value,
+            metrics: metrics.value,
           })
         })()
       : planCategoryLabels({
@@ -149,12 +200,16 @@ const category = computed<CategoryState | null>(() => {
           maxLines,
           maxTicks: props.maxTicks,
           locale: locale.value,
+          metrics: metrics.value,
         })
   return { values, labels, plan }
 })
 
+const hasVisibleCategoryText = computed(() =>
+  category.value?.labels.some(label => label.text.trim() !== '') ?? false)
+
 const labelTargets = computed(() => (category.value
-  ? categoryLabelTargets(category.value.plan, category.value.labels, props.position, axisId)
+  ? categoryLabelTargets(category.value.plan, category.value.labels, props.position, axisId, metrics.value)
   : []))
 
 function reportRoom(): void {
@@ -187,7 +242,7 @@ onMounted(() => {
 })
 
 watch(
-  [category, labelTargets, () => props.position, margin, width, height],
+  [category, labelTargets, () => props.position, margin, width, height, metrics],
   () => {
     reportRoom()
   },
@@ -204,16 +259,23 @@ interface Tick {
   label: string
 }
 
-const ticks = computed<Tick[]>(() => {
+const minSideHeight = computed(() => labelRoom?.sidePlotHeight ?? height.value)
+
+const continuous = computed<{ ticks: Tick[], canAlignHeading: boolean }>(() => {
   const current = scale.value
   if (isBandScale(current))
-    return []
+    return { ticks: [], canAlignHeading: false }
   const linear = current as ScaleLinear<number, number> | ScaleTime<number, number>
   let allTicks = linear.ticks(safeTickCount.value).map(d => ({
     value: d,
     offset: linear(d as number & Date),
     label: format(d),
   }))
+
+  // 标题缩进会改变绘图区宽度，仅在刻度数量稳定时允许它驱动侧边留白。
+  const canAlignHeading = !isHorizontal.value
+    && (props.maxTicks != null
+      || allTicks.length <= Math.max(1, Math.floor(minSideHeight.value / CONTINUOUS_SIDE_LABEL_STEP)))
 
   let cap = props.maxTicks
   if (cap == null && allTicks.length > 1) {
@@ -223,12 +285,12 @@ const ticks = computed<Tick[]>(() => {
       cap = Math.max(1, Math.floor(width.value / approxLabelPx))
     }
     else if (!isHorizontal.value && height.value > 0) {
-      cap = Math.max(1, Math.floor(height.value / 18))
+      cap = Math.max(1, Math.floor(height.value / CONTINUOUS_SIDE_LABEL_STEP))
     }
   }
   if (cap && allTicks.length > cap)
     allTicks = thinTicks(allTicks, cap)
-  return allTicks
+  return { ticks: allTicks, canAlignHeading }
 })
 
 const transform = computed(() => {
@@ -273,8 +335,13 @@ const tickLineOffset = computed(() => (props.position === 'bottom' || props.posi
   ? TICK_SIZE
   : -TICK_SIZE))
 
-const labelY = computed(() => (props.position === 'bottom' ? TICK_SIZE + 12 : -(TICK_SIZE + 4)))
-const labelX = computed(() => (props.position === 'left' ? -(TICK_SIZE + 4) : TICK_SIZE + 4))
+const axisEdgeAttr = computed(() => (
+  !category.value
+  && continuous.value.canAlignHeading
+  && (props.position === 'left' || props.position === 'right')
+    ? { [CHART_AXIS_EDGE_ATTR]: props.position }
+    : undefined
+))
 
 function blankOnly(label: PlannedLabel, input: CategoryLabelInput): boolean {
   return label.lines.length === 0 && input.fullText.trim() === ''
@@ -286,6 +353,7 @@ function blankOnly(label: PlannedLabel, input: CategoryLabelInput): boolean {
     :transform="transform"
     role="group"
     :aria-label="`${position} axis`"
+    v-bind="axisEdgeAttr"
   >
     <line
       v-if="renderAxisLine"
@@ -296,6 +364,15 @@ function blankOnly(label: PlannedLabel, input: CategoryLabelInput): boolean {
       class="astryx-chart-axis__line"
     />
     <template v-if="category">
+      <g
+        v-if="hasVisibleCategoryText"
+        :ref="bindMetricProbe"
+        aria-hidden="true"
+        class="astryx-chart-axis__metric-probe astryx-chart-axis__label"
+      >
+        <rect class="astryx-chart-axis__metric-gap" />
+        <rect class="astryx-chart-axis__metric-font" />
+      </g>
       <g
         v-for="planned in category.plan.labels"
         :key="String(category.values[planned.index])"
@@ -313,12 +390,13 @@ function blankOnly(label: PlannedLabel, input: CategoryLabelInput): boolean {
           :position="position"
           :angle="category.plan.angle"
           :direction="categoryLabelDirection(category.labels[planned.index]!.fullText)"
+          :metrics="metrics"
         />
       </g>
     </template>
     <template v-else>
       <g
-        v-for="tick in ticks"
+        v-for="tick in continuous.ticks"
         :key="String(tick.value)"
         :style="offsetStyle(tick.offset, true)"
       >
@@ -329,9 +407,10 @@ function blankOnly(label: PlannedLabel, input: CategoryLabelInput): boolean {
             class="astryx-chart-axis__mark"
           />
           <text
-            :y="labelY"
+            :dominant-baseline="position === 'bottom' ? 'text-before-edge' : 'text-after-edge'"
             text-anchor="middle"
             class="astryx-chart-axis__label"
+            :class="position === 'bottom' ? 'astryx-chart-axis__label--gap-bottom' : 'astryx-chart-axis__label--gap-top'"
           >
             {{ tick.label }}
           </text>
@@ -343,10 +422,11 @@ function blankOnly(label: PlannedLabel, input: CategoryLabelInput): boolean {
             class="astryx-chart-axis__mark"
           />
           <text
-            :x="labelX"
             dy="0.32em"
-            :text-anchor="position === 'left' ? 'end' : 'start'"
             class="astryx-chart-axis__label"
+            :class="position === 'left'
+              ? ['astryx-chart-axis__label--gap-left', 'astryx-chart-axis__label--end-right']
+              : ['astryx-chart-axis__label--gap-right', 'astryx-chart-axis__label--end-left']"
           >
             {{ tick.label }}
           </text>

@@ -220,3 +220,75 @@ describe('table Infinity window', () => {
     expect(wheel(viewport(), { deltaY: 100 })).toBe(true)
   })
 })
+
+describe('table Infinity touch and pen pan', () => {
+  function readOffset(): { block: number, inline: number } {
+    const matchY = body().style.translate.match(/(-?[\d.]+)px\)$|0px\s+(-?[\d.]+)px/)
+    const matchX = table().style.translate.match(/^(-?[\d.]+)px/)
+    return {
+      block: Number(matchY?.[2] ?? matchY?.[1] ?? 0),
+      inline: Number(matchX?.[1] ?? 0),
+    }
+  }
+
+  function pointer(type: string, target: Element, pointerType: string, x: number, y: number, pointerId = 1): void {
+    const event = new Event(type, { bubbles: true, cancelable: true })
+    Object.assign(event, { pointerId, pointerType, clientX: x, clientY: y, button: 0, isPrimary: true })
+    target.dispatchEvent(event)
+  }
+
+  it.each(['ltr', 'rtl'] as const)('pans both axes with a finger drag in %s', async (direction) => {
+    track(mountFixture({ direction }))
+    const target = viewport()
+    const forward = direction === 'rtl' ? -1 : 1
+    pointer('pointerdown', target, 'touch', 300, 300)
+    pointer('pointermove', target, 'touch', 300 - 20 * forward, 280)
+    await frame()
+    const begun = readOffset()
+    pointer('pointermove', target, 'touch', 300 - 40 * forward, 250)
+    await frame()
+    const moved = readOffset()
+    expect(moved.block - begun.block).toBe(-30)
+    expect(moved.inline - begun.inline).toBe(-20 * forward)
+    pointer('pointerup', target, 'touch', 300 - 40 * forward, 250)
+  })
+
+  it('pans again after a finger lifts outside the table', async () => {
+    track(mountFixture())
+    const target = viewport()
+    pointer('pointerdown', target, 'touch', 300, 300)
+    pointer('pointermove', target, 'touch', 300, 200)
+    pointer('pointermove', document.body, 'touch', 300, 20)
+    pointer('pointerup', document.body, 'touch', 300, 20)
+    await frame()
+    const afterFirst = readOffset()
+    pointer('pointerdown', target, 'touch', 300, 300, 2)
+    pointer('pointermove', target, 'touch', 300, 280, 2)
+    await frame()
+    const begun = readOffset()
+    pointer('pointermove', target, 'touch', 300, 250, 2)
+    await frame()
+    expect(afterFirst.block).not.toBe(0)
+    expect(readOffset().block - begun.block).toBe(-30)
+    pointer('pointerup', target, 'touch', 300, 250, 2)
+  })
+
+  it('pans for a pen drag and ignores a mouse drag', async () => {
+    track(mountFixture())
+    const target = viewport()
+    pointer('pointerdown', target, 'mouse', 300, 300)
+    pointer('pointermove', target, 'mouse', 300, 200)
+    pointer('pointerup', target, 'mouse', 300, 200)
+    await frame()
+    expect(readOffset().block).toBe(0)
+
+    pointer('pointerdown', target, 'pen', 300, 300, 2)
+    pointer('pointermove', target, 'pen', 300, 280, 2)
+    await frame()
+    const begun = readOffset()
+    pointer('pointermove', target, 'pen', 300, 250, 2)
+    await frame()
+    expect(readOffset().block - begun.block).toBe(-30)
+    pointer('pointerup', target, 'pen', 300, 250, 2)
+  })
+})

@@ -210,6 +210,7 @@ export {
   coreRefusesUrl,
   protectLinkDestinationParentheses,
   protectRefusedLinks,
+  refusedLinksExtension,
 } from './markdownRefusedLinks.js'
 export { absentCharacters } from './markdownStandIns.js'
 export type { ProtectedMarkdown } from './markdownStandIns.js'

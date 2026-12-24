@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { ToolbarLink } from './useToolbarLink.js'
 import { Popover } from '@astryx-vue/core'
+import { watch } from 'vue'
 import LinkForm from './LinkForm.vue'
+import { showLinkSelectionHighlight } from './linkSelectionHighlight.js'
 import { useRichTextMessages } from './messages.js'
 
 defineOptions({ name: 'AstryxRichTextToolbarLinkPopover' })
 
-defineProps<{
+const props = defineProps<{
   link: ToolbarLink
   /** 链接按钮外面的那层元素：按下去不会缩放，浮层锚在它上面。 */
   anchor: HTMLElement | null
@@ -15,6 +17,19 @@ defineProps<{
 }>()
 
 const t = useRichTextMessages()
+
+// URL 输入框拿走页面选区时，用系统选区颜色高亮将被该链接覆盖的文本。
+watch(
+  () => props.link.isOpen.value,
+  (open, _prev, onCleanup) => {
+    const selection = props.link.targetSelection.value
+    if (!open || selection == null)
+      return
+    const stop = showLinkSelectionHighlight(props.link.editor, selection)
+    onCleanup(stop)
+  },
+  { flush: 'post' },
+)
 
 // 够放下一个常见网址，旁边还留着三个图标按钮的位置。
 const WIDTH = 320

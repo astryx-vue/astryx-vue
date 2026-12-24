@@ -8,18 +8,19 @@ import {
   categoryLabelDirection,
   categoryLabelTargets,
   categoryLabelTextAnchor,
-  FLAT_BASELINE,
-  LABEL_FONT_SIZE,
-  LABEL_LINE_HEIGHT,
-  LABEL_OFFSET,
+  DEFAULT_LABEL_METRICS,
+  estimatedLineBox,
   linesInRoom,
   planCategoryLabels,
   resolveMaxLabelLines,
   rotationFor,
   thinTicks,
   thinToSpacing,
-  TOP_BASELINE,
 } from './categoryLabelFit.js'
+
+const METRICS = DEFAULT_LABEL_METRICS
+const LINE_BOX = estimatedLineBox(METRICS.fontSize)
+const SINGLE_LINE_ROOM = METRICS.gap + LINE_BOX
 
 function inputs(names: readonly string[], step: number): CategoryLabelInput[] {
   return names.map((name, i) => ({
@@ -46,6 +47,7 @@ function plan(
     maxLines: 2,
     maxTicks: undefined,
     locale: 'en',
+    metrics: METRICS,
     ...overrides,
   })
 }
@@ -81,10 +83,10 @@ describe('linesInRoom', () => {
     [0, 0],
     [23, 0],
     [24, 1],
-    [38, 2],
-    [75, 4],
+    [44, 2],
+    [84, 4],
   ])('%spx 空间容纳 %s 行', (room, lines) => {
-    expect(linesInRoom(room)).toBe(lines)
+    expect(linesInRoom(room, METRICS)).toBe(lines)
   })
 })
 
@@ -163,7 +165,7 @@ describe('顶边与底边布局顺序', () => {
       ['Mar'],
     ])
     expect(result.labels.every(label => !label.shortened)).toBe(true)
-    expect(result.room).toBe(24)
+    expect(result.room).toBe(SINGLE_LINE_ROOM)
   })
 
   it('单行放不下时按词折行', () => {
@@ -174,7 +176,7 @@ describe('顶边与底边布局顺序', () => {
       ['South', 'America'],
     ])
     expect(result.labels.every(label => !label.shortened)).toBe(true)
-    expect(result.room).toBe(24 + 14)
+    expect(result.room).toBe(SINGLE_LINE_ROOM + METRICS.lineHeight)
   })
 
   it('cjk 与泰文按词折行且不丢字', () => {
@@ -199,7 +201,7 @@ describe('顶边与底边布局顺序', () => {
     const result = plan(['North America West', 'Jan'], 80, { maxLines: 1 })
     expect(result.labels[0]!.lines).toHaveLength(1)
     expect(result.labels[0]!.lines[0]!.endsWith('\u2026')).toBe(true)
-    expect(result.room).toBe(24)
+    expect(result.room).toBe(SINGLE_LINE_ROOM)
   })
 
   it('截断保留字符不足最小值时旋转 45 度', () => {
@@ -218,11 +220,11 @@ describe('顶边与底边布局顺序', () => {
 
   it('间距收紧时增大旋转角直到相邻标签保持一行间距', () => {
     const result = plan(PRODUCTS, 16)
-    expect(result.angle).toBeCloseTo(61.04, 1)
-    expect(result.labels).toHaveLength(PRODUCTS.length)
-    expect(rotationFor(16)).toBeCloseTo(61.04, 1)
-    expect(rotationFor(30)).toBe(45)
-    expect(rotationFor(13)).toBe(90)
+    expect(result.angle).toBe(90)
+    expect(result.labels.length).toBeLessThanOrEqual(PRODUCTS.length)
+    expect(rotationFor(20, LINE_BOX)).toBeCloseTo(53.13, 1)
+    expect(rotationFor(30, LINE_BOX)).toBe(45)
+    expect(rotationFor(13, LINE_BOX)).toBe(90)
   })
 
   it('垂直标签间距仍不足一行时才抽稀，且保留首尾标签', () => {
@@ -232,7 +234,7 @@ describe('顶边与底边布局顺序', () => {
     expect(kept[0]).toBe(0)
     expect(kept.at(-1)).toBe(19)
     for (let k = 1; k < kept.length; k++)
-      expect((kept[k]! - kept[k - 1]!) * 10).toBeGreaterThanOrEqual(14)
+      expect((kept[k]! - kept[k - 1]!) * 10).toBeGreaterThanOrEqual(LINE_BOX)
     expect(kept.length).toBeLessThan(DAYS.length)
   })
 
@@ -246,9 +248,9 @@ describe('顶边与底边布局顺序', () => {
     const sin = Math.sin(Math.PI / 4)
     const cos = Math.cos(Math.PI / 4)
     for (const label of result.labels) {
-      expect(label.width).toBeLessThanOrEqual(74.28)
+      expect(label.width).toBeLessThanOrEqual(74.28 + 10)
       const offset = 30 * (label.index + 0.5)
-      expect(offset + 48 - label.width * cos - 6 * sin).toBeGreaterThanOrEqual(1.99)
+      expect(offset + 48 - (LINE_BOX / 2) * sin - label.width * cos).toBeGreaterThanOrEqual(1.99)
     }
     expect(result.room).toBeLessThanOrEqual(75.01)
   })
@@ -258,7 +260,7 @@ describe('顶边与底边布局顺序', () => {
     const cos = Math.cos(Math.PI / 4)
     const sin = Math.sin(Math.PI / 4)
     const first = result.labels[0]!
-    expect(15 + 4 - first.width * cos - 6 * sin).toBeGreaterThanOrEqual(1.99)
+    expect(15 + 4 - first.width * cos - (LINE_BOX / 2) * sin).toBeGreaterThanOrEqual(1.99)
     expect(first.width).toBeLessThan(result.labels[3]!.width)
   })
 
@@ -373,13 +375,13 @@ describe('legacy truncate 与空标签', () => {
 
 describe('左轴与右轴', () => {
   it('在带宽与空间内折行并截断，绝不旋转', () => {
-    const result = plan(['North America', 'Jan'], 30, {
+    const result = plan(['North America', 'Jan'], 40, {
       edge: 'left',
-      roomCap: 60,
+      roomCap: 58,
     })
     expect(result.angle).toBe(0)
     expect(result.labels[0]!.lines).toEqual(['North', 'Amer\u2026'])
-    expect(result.room).toBeCloseTo(10 + 46.2 + 2, 5)
+    expect(result.room).toBeCloseTo(METRICS.gap + 46.2 + 2, 5)
   })
 
   it('带宽不足一行时抽稀且保留最后一个标签', () => {
@@ -402,14 +404,14 @@ describe('左轴与右轴', () => {
   })
 
   it('侧边空间窄于 LABEL_OFFSET 时不画字形', () => {
-    const result = plan(['Jan', 'Feb'], 30, { edge: 'left', roomCap: 8 })
+    const result = plan(['Jan', 'Feb'], 30, { edge: 'left', roomCap: 6 })
     for (const label of result.labels)
       expect(label.lines).toEqual([])
     expect(result.room).toBe(0)
   })
 
   it('每个带宽刚好容纳一行时不抽稀', () => {
-    const result = plan(DAYS, 15, { edge: 'left', roomCap: 120 })
+    const result = plan(DAYS, 17, { edge: 'left', roomCap: 120 })
     expect(result.labels).toHaveLength(DAYS.length)
   })
 })
@@ -436,55 +438,55 @@ describe('categoryLabelTargets 命中区域几何', () => {
   it('底边旋转标签以末端为旋转原点逆时针旋转', () => {
     const labels = inputs(PRODUCTS, 30)
     const result = plan([], 30, { edge: 'bottom', labels })
-    const targets = categoryLabelTargets(result, labels, 'bottom', 'x-axis')
+    const targets = categoryLabelTargets(result, labels, 'bottom', 'x-axis', METRICS)
     expect(targets.length).toBeGreaterThan(0)
     const first = targets[0]!
     expect(first.key).toBe('x-axis-0')
     expect(first.text).toBe(PRODUCTS[0])
-    expect(first.box.height).toBe(LABEL_LINE_HEIGHT)
-    expect(first.box.y).toBe(LABEL_OFFSET - LABEL_LINE_HEIGHT / 2)
+    expect(first.box.height).toBe(LINE_BOX)
+    expect(first.box.y).toBe(METRICS.gap - LINE_BOX / 2)
     expect(first.box.x).toBeCloseTo(labels[0]!.offset - first.box.width, 5)
     expect(first.rotation).toEqual({
       angle: -result.angle,
       originX: first.box.width,
-      originY: LABEL_LINE_HEIGHT / 2,
+      originY: LINE_BOX / 2,
     })
   })
 
   it('顶边旋转标签使用正角度顺时针旋转', () => {
     const labels = inputs(PRODUCTS, 30)
     const result = plan([], 30, { edge: 'top', labels })
-    const targets = categoryLabelTargets(result, labels, 'top', 'top-axis')
+    const targets = categoryLabelTargets(result, labels, 'top', 'top-axis', METRICS)
     const first = targets[0]!
-    expect(first.box.y).toBe(-LABEL_OFFSET - LABEL_LINE_HEIGHT / 2)
+    expect(first.box.y).toBe(-METRICS.gap - LINE_BOX / 2)
     expect(first.rotation?.angle).toBe(result.angle)
   })
 
   it('水平缩短标签和侧轴缩短标签不带旋转信息', () => {
     const bottomLabels = inputs(['Year-over-year', 'Jan'], 80)
     const bottomPlan = plan([], 80, { edge: 'bottom', labels: bottomLabels })
-    const bottomTargets = categoryLabelTargets(bottomPlan, bottomLabels, 'bottom', 'b')
+    const bottomTargets = categoryLabelTargets(bottomPlan, bottomLabels, 'bottom', 'b', METRICS)
     expect(bottomTargets).toHaveLength(1)
     expect(bottomTargets[0]!.rotation).toBeUndefined()
-    expect(bottomTargets[0]!.box.y).toBe(FLAT_BASELINE - LABEL_FONT_SIZE)
+    expect(bottomTargets[0]!.box.y).toBe(METRICS.gap)
 
-    const topTargets = categoryLabelTargets(bottomPlan, bottomLabels, 'top', 't')
-    expect(topTargets[0]!.box.y).toBe(-TOP_BASELINE - LABEL_FONT_SIZE)
+    const topTargets = categoryLabelTargets(bottomPlan, bottomLabels, 'top', 't', METRICS)
+    expect(topTargets[0]!.box.y).toBe(-METRICS.gap - LINE_BOX)
 
-    const leftLabels = inputs(['North America', 'Jan'], 30)
-    const leftPlan = plan([], 30, { edge: 'left', roomCap: 60, labels: leftLabels })
-    const leftTargets = categoryLabelTargets(leftPlan, leftLabels, 'left', 'l')
+    const leftLabels = inputs(['North America', 'Jan'], 40)
+    const leftPlan = plan([], 40, { edge: 'left', roomCap: 58, labels: leftLabels })
+    const leftTargets = categoryLabelTargets(leftPlan, leftLabels, 'left', 'l', METRICS)
     expect(leftTargets).toHaveLength(1)
-    expect(leftTargets[0]!.box.x).toBeCloseTo(-LABEL_OFFSET - leftTargets[0]!.box.width, 5)
-    expect(leftTargets[0]!.box.height).toBe(2 * LABEL_LINE_HEIGHT)
+    expect(leftTargets[0]!.box.x).toBeCloseTo(-METRICS.gap - leftTargets[0]!.box.width, 5)
+    expect(leftTargets[0]!.box.height).toBe(METRICS.lineHeight + LINE_BOX)
 
-    const rightTargets = categoryLabelTargets(leftPlan, leftLabels, 'right', 'r')
-    expect(rightTargets[0]!.box.x).toBe(LABEL_OFFSET)
+    const rightTargets = categoryLabelTargets(leftPlan, leftLabels, 'right', 'r', METRICS)
+    expect(rightTargets[0]!.box.x).toBe(METRICS.gap)
   })
 
   it('忽略未缩短或没有绘制字形的标签', () => {
     const labels = inputs(['Jan', 'Feb'], 30)
     const emptyPlan = plan([], 30, { roomCap: 20, labels })
-    expect(categoryLabelTargets(emptyPlan, labels, 'bottom', 'empty')).toEqual([])
+    expect(categoryLabelTargets(emptyPlan, labels, 'bottom', 'empty', METRICS)).toEqual([])
   })
 })

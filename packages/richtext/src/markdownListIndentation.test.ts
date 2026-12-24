@@ -1,9 +1,8 @@
 // Copyright (c) Meta Platforms, Inc. and affiliates.
 
 import type { LexicalNode } from 'lexical'
-import { createHeadlessEditor } from '@lexical/headless'
 import { $createListItemNode, $isListItemNode, $isListNode } from '@lexical/list'
-import { $createTextNode, $getRoot } from 'lexical'
+import { $createTextNode, $getRoot, createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NODES } from './editorNodes.js'
 import { normalizeListIndentation } from './markdownListIndentation.js'
@@ -45,7 +44,7 @@ function listItems(markdown: string): Array<string> {
 
 /** Edits the imported document and exports it again. */
 function editAndExport(markdown: string, edit: () => void): string {
-  const editor = createHeadlessEditor({
+  const editor = createEditor({
     namespace: 'astryx-list-nesting-test',
     nodes: [...DEFAULT_NODES],
     onError(error: Error) {

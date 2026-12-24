@@ -2,29 +2,26 @@
 
 /**
  * @file markdownSerializers.ts
- * @input Uses @lexical/headless (createHeadlessEditor), @lexical/markdown
+ * @input Uses lexical (createEditor), @lexical/markdown
  *   (transformer types), the shared DEFAULT_NODES set, DEFAULT_TRANSFORMERS,
  *   and the source-preserving import and export in markdownSource.ts.
  * @output Standalone Markdown <-> serialized EditorState helpers:
  *   markdownToEditorStateJSON, editorStateJSONToMarkdown.
- * @position Exported from the server-safe `@astryxdesign/richtext/markdown`
- *   entry and re-exported from the @astryxdesign/richtext barrel. Complements the ref's getMarkdown() by working WITHOUT a mounted
+ * @position Exported from the server-safe `@astryx-vue/richtext/markdown`
+ *   entry and re-exported from the @astryx-vue/richtext barrel. Complements getMarkdown() by working WITHOUT a mounted
  *   editor (e.g. to produce a `defaultValue` from Markdown on the server).
  *
- * SYNC: When modified, update:
- * - /packages/richtext/src/index.ts (exports)
- * - /packages/richtext/src/RichTextEditor.doc.mjs (usage notes)
- * - /packages/richtext/src/RichTextEditor.test.tsx (tests)
- *
- * NOTE: `@lexical/headless`, `@lexical/markdown`, and `lexical` are OPTIONAL
- * peer dependencies. Install them to use these helpers. `@lexical/headless`
- * runs Lexical without a DOM, so these work in Node / SSR contexts.
+ * NOTE: `lexical`, `@lexical/code`, `@lexical/extension`, `@lexical/link`,
+ * `@lexical/list`, `@lexical/markdown`, `@lexical/rich-text`, `@lexical/table`,
+ * and `@lexical/utils` are OPTIONAL peer dependencies. Install them to use
+ * these helpers. An editor with no root element skips DOM reconciliation, so
+ * these work in Node / SSR contexts without `@lexical/headless`.
  */
 
 import type { Transformer } from '@lexical/markdown'
 import type { Klass, LexicalEditor, LexicalNode } from 'lexical'
 import type { RichTextMarkdownExtension } from './markdownExtensions.js'
-import { createHeadlessEditor } from '@lexical/headless'
+import { createEditor } from 'lexical'
 import { DEFAULT_NODES } from './editorNodes.js'
 import { pluginsOf } from './markdownExtensions.js'
 import {
@@ -59,7 +56,7 @@ export interface MarkdownSerializerOptions {
 function createSerializerEditor(
   nodes?: ReadonlyArray<Klass<LexicalNode>>,
 ): LexicalEditor {
-  return createHeadlessEditor({
+  return createEditor({
     namespace: 'astryx-editor-serializer',
     nodes: nodes ? [...DEFAULT_NODES, ...nodes] : [...DEFAULT_NODES],
     onError(error: Error) {
