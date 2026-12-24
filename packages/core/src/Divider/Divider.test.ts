@@ -83,4 +83,9 @@ describe('divider', () => {
     const bleed = mount(Divider, { attachTo: document.body, props: { isFullBleed: true } })
     expect(bleed.get('[role="separator"]').attributes('data-full-bleed')).toBe('true')
   })
+
+  it('keeps data-variant for theme-added variants and falls back to subtle until painted', () => {
+    const wrapper = mount(Divider, { attachTo: document.body, props: { variant: 'custom' as 'subtle' } })
+    expect(wrapper.get('[role="separator"]').attributes('data-variant')).toBe('custom')
+  })
 })

@@ -41,7 +41,7 @@ footer: false
         <td><code>tooltip</code></td>
         <td><code>string</code></td>
         <td>-</td>
-        <td>悬停和键盘聚焦时显示的提示文字，需要一句话解释状态时用。</td>
+        <td>解释状态含义的提示文字。独立带 tooltip 的状态点是焦点停靠点：悬停、聚焦或轻点时显示提示，点击仍穿透至容器。在 Astryx 控件（如 Button、Link、tab、菜单项、选项或树节点）内部时，状态点不额外增加焦点停靠点，悬停时显示提示，且提示文案会并入该控件的可访问名称。</td>
       </tr>
     </tbody>
   </table>

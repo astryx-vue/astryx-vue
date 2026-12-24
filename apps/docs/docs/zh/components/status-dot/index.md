@@ -32,7 +32,7 @@ import { StatusDot } from '@astryx-vue/core/StatusDot'
 | 指引 | 实践 |
 | --- | --- |
 | <Badge variant="success">推荐</Badge> | `label` 是必填项：状态点本身没有文字，屏幕阅读器用户依赖这个 `aria-label` 理解当前状态，描述应写清状态的含义。 |
-| <Badge variant="success">推荐</Badge> | 把状态点当作辅助信号，和附近的文字标签搭配使用，用户不必辨认颜色也能读懂状态。 |
+| <Badge variant="success">推荐</Badge> | 给状态提供非颜色标记：可见的文字标签、为每种状态设置不同的 `icon`，或借助周边界面上下文说明含义。 |
 | <Badge variant="success">推荐</Badge> | 直播、同步、录制等正在进行的活动可以开启 `isPulsing`，脉冲动画能明确传达“进行中”的感觉。 |
 | <Badge variant="error">避免</Badge> | 仅用颜色传达关键状态：色觉障碍用户无法区分颜色，关键状态必须同时给出文字或图标说明。 |
 | <Badge variant="error">避免</Badge> | 在同一界面放置过多脉冲状态点：持续动画容易分散注意力，只给真正有活动的状态开启。 |

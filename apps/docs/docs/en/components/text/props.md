@@ -71,7 +71,7 @@ footer: false
         <td><code>display</code></td>
         <td><code>TextDisplay</code></td>
         <td><code>'inline'</code></td>
-        <td>Display type: <code>inline</code> or <code>block</code>.</td>
+        <td>Display type: <code>inline</code> or <code>block</code>. Overridden when <code>hasCapsize</code> is true or <code>maxLines &gt; 0</code>: <code>hasCapsize</code> renders <code>'block'</code>; otherwise <code>maxLines</code> above 1 renders a line-clamp box and <code>maxLines={1}</code> renders <code>'block'</code>.</td>
       </tr>
       <tr>
         <td><code>as</code></td>
@@ -95,7 +95,7 @@ footer: false
         <td><code>maxLines</code></td>
         <td><code>number</code></td>
         <td><code>0</code></td>
-        <td>Maximum lines before truncation. 0 means no truncation. A positive value forces block layout so the ellipsis has a width.</td>
+        <td>Maximum lines before truncation. 0 means no truncation. When the content is cut off and <code>hasTruncateTooltip</code> is not <code>false</code>, a tooltip shows the full text on hover or tap.</td>
       </tr>
     </tbody>
   </table>

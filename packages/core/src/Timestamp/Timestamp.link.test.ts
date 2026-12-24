@@ -91,4 +91,17 @@ describe('timestamp href', () => {
     expect(own.find('a[data-router]').exists()).toBe(false)
     expect(own.get('a[data-own]').attributes('href')).toBe('/comments/42')
   })
+
+  it('does not open the hover card when a touch or pen tap focuses a linked timestamp', async () => {
+    const wrapper = mount(Timestamp, { attachTo: document.body, props: { value: HOURS_AGO(), format: 'relative', href: '/comments/42' } })
+    await nextTick()
+    const link = wrapper.get('a.astryx-timestamp__link')
+    const down = new Event('pointerdown', { bubbles: true })
+    Object.defineProperty(down, 'pointerType', { value: 'touch' })
+    link.element.dispatchEvent(down)
+    link.element.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    await nextTick()
+    await nextTick()
+    expect(document.querySelector('.astryx-hover-card')).toBeNull()
+  })
 })

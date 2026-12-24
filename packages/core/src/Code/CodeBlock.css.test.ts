@@ -30,9 +30,10 @@ describe('codeBlock 样式', () => {
     expect(css).toMatch(/\.astryx-code-block__title \{[^}]*overflow-wrap: anywhere;[^}]*white-space: pre-wrap;/)
   })
 
-  it('手机上横向能滚时，藏着内容的一侧淡出；有键盘焦点和强制配色时不淡出', () => {
+  it('所有设备上横向能滚时，藏着内容的一侧淡出；有键盘焦点和强制配色时不淡出', () => {
     expect(css).toContain('.astryx-code-block__scroll[data-scrollable-inline=\'true\']:not([data-scroll-inline-start=\'true\']) {')
-    expect(css).toMatch(/@media \(pointer: coarse\) \{\n\s+\.astryx-code-block__scroll\[data-scrollable-inline='true'\]:not\(:focus-visible\) \{\n\s+mask-image: linear-gradient\(to right,/)
+    expect(css).toMatch(/\.astryx-code-block__scroll\[data-scrollable-inline='true'\]:not\(:focus-visible\) \{\n\s+mask-image: linear-gradient\(to right,/)
+    expect(css).not.toMatch(/@media \(pointer: coarse\) \{\n\s+\.astryx-code-block__scroll\[data-scrollable-inline='true'\]/)
     expect(css).toMatch(/@media \(forced-colors: active\) \{\n\s+\.astryx-code-block__scroll \{\n\s+mask-image: none;/)
   })
 

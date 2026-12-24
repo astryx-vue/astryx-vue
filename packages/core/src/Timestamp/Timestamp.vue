@@ -129,6 +129,23 @@ function getLines(): TimestampTooltipLine[] {
 /** 通过导航规则的地址才让时间变成链接；被拒的地址不渲染链接，时间自己留着 Tab 停靠点。 */
 const linkHref = computed(() => props.href != null && props.href !== '' && isSafeUrl(props.href) ? props.href : undefined)
 
+// 触屏或笔轻点链接时记录一次标记；焦点随该轻点落在链接上时不自动打开 hover card。
+const isLinkTap = ref(false)
+let isPendingTouchPress = false
+function onLinkPointerDown(event: PointerEvent): void {
+  isPendingTouchPress = event.pointerType === 'touch' || event.pointerType === 'pen'
+}
+function onLinkFocusIn(): void {
+  if (isPendingTouchPress) {
+    isLinkTap.value = true
+    isPendingTouchPress = false
+  }
+}
+function onLinkFocusOut(): void {
+  isPendingTouchPress = false
+  isLinkTap.value = false
+}
+
 const textColor = computed<TextColor>(() => props.color === 'disabled' ? 'inherit' : props.color)
 
 function liveInterval(seconds: number): number {
@@ -200,8 +217,17 @@ function timeProps(): Record<string, unknown> {
       v-if="showTooltip"
       :get-lines="getLines"
       :label="messages.timestamp.detailsLabel"
+      :is-link-tap="isLinkTap"
     >
-      <TimestampLink :href="linkHref" :as="as" :target="target" :rel="rel">
+      <TimestampLink
+        :href="linkHref"
+        :as="as"
+        :target="target"
+        :rel="rel"
+        @pointerdown="onLinkPointerDown"
+        @focusin="onLinkFocusIn"
+        @focusout="onLinkFocusOut"
+      >
         <time ref="time" v-bind="timeProps()">{{ displayText }}</time>
       </TimestampLink>
     </TimestampHoverCard>

@@ -11,7 +11,7 @@ footer: false
 <table><thead><tr><th>属性</th><th>类型</th><th>默认值</th><th>说明</th></tr></thead><tbody>
 <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg' | 'xl'</code></td><td><code>'md'</code></td><td>圆环的直径，sm 为 10px，md 为 14px，lg 为 18px，xl 为 28px。</td></tr>
 <tr><td><code>shade</code></td><td><code>'default' | 'subtle' | 'onMedia' | 'inherit'</code></td><td><code>'default'</code></td><td>圆环的配色层级，分别面向浅色背景、深色背景或继承周围文字颜色的场景。</td></tr>
-<tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>显示在加载态下方的文字。没有设置 <code>aria-label</code> 时，通过 <code>aria-labelledby</code> 作为无障碍名称。空值或只含空白时不提供名称，但仍渲染带标签的布局。</td></tr>
+<tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>显示在加载态下方的可见内容。传入标签时，外层元素即为 <code>progressbar</code>，标签位于其中。未设置 <code>aria-labelledby</code> 或含文本的 <code>aria-label</code> 时，含文本的字符串标签为 <code>progressbar</code> 提供名称。<code>null</code>、<code>undefined</code>、<code>true</code>、<code>false</code>、空字符串或仅含空白的字符串视为未传入 label。</td></tr>
 </tbody></table>
 </div>
 

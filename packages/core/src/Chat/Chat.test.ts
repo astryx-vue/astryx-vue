@@ -82,6 +82,13 @@ describe('chat layout scroll button', () => {
     await wrapper.get('button').trigger('click')
     expect(wrapper.emitted('click')).toHaveLength(1)
   })
+
+  it('keeps the default accessible name when given an empty label', () => {
+    const wrapper = mount(ChatLayoutScrollButton, {
+      props: { isVisible: true, label: '' },
+    })
+    expect(wrapper.get('button').attributes('aria-label')).toBe('Scroll to bottom')
+  })
 })
 
 describe('chat message list', () => {

@@ -14,6 +14,8 @@ const props = defineProps<{
   /** 卡片的各行。卡片第一次显示时才读，一直没打开的卡片什么都不格式化。 */
   getLines: () => readonly TimestampTooltipLine[]
   label: string
+  /** 链接是否正因触屏/笔轻点而获得焦点；为真时不因焦点自动打开卡片。 */
+  isLinkTap?: boolean
 }>()
 
 const messages = useComponentMessages({ timestamp: timestampMessages })
@@ -77,7 +79,7 @@ function copyIcon(key: string): 'check' | 'close' | 'copy' {
 <template>
   <HoverCard
     :label="label"
-    focus-trigger="always"
+    :focus-trigger="isLinkTap ? 'never' : 'always'"
     :has-hover-indication="true"
     placement="above"
     @open-change="(open: boolean) => { if (open) hasShown = true }"

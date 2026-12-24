@@ -6,10 +6,13 @@ import { describe, expect, it } from 'vitest'
 import Skeleton from './Skeleton.vue'
 
 describe('skeleton', () => {
-  it('renders a decorative placeholder with upstream defaults', () => {
+  it('renders a span decorative placeholder that lays out as a block', () => {
     const wrapper = mount(Skeleton)
 
+    expect(wrapper.element.tagName).toBe('SPAN')
     expect(wrapper.attributes('aria-hidden')).toBe('true')
+    const css = readFileSync(resolve(__dirname, '../../styles/skeleton.css'), 'utf8')
+    expect(css).toMatch(/\.astryx-skeleton\s*\{[^}]*display:\s*block;/)
   })
 
   it('converts numeric dimensions to pixels', () => {

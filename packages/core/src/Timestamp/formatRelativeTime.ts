@@ -1,3 +1,5 @@
+import { plainDateDiffDays, plainDateFromDate } from '../utils/plainDate.js'
+
 const MINUTE = 60
 const HOUR = 3600
 const DAY = 86400
@@ -54,7 +56,19 @@ export function formatRelativeTime(date: Date, now: Date, locale: string, style:
     unit = 'year'
   }
 
-  const value = diffSeconds < 0 ? count : -count
+  let value = diffSeconds < 0 ? count : -count
+  // 过去的天数按本地自然日差计算（而非 24 小时整块）。在 25 小时的夏令时日里，
+  // 同一天更早的时刻可能超过 24 小时，仍保持按小时显示；同时不超过月档上限。
+  if (style === 'long' && unit === 'day' && value < 0) {
+    const calendarDays = plainDateDiffDays(plainDateFromDate(date), plainDateFromDate(now))
+    if (calendarDays < 1) {
+      unit = 'hour'
+      value = -Math.floor(absDiff / HOUR)
+    }
+    else {
+      value = -Math.min(calendarDays, MONTH / DAY - 1)
+    }
+  }
   const numeric = style === 'long' && unit === 'day' && value === -1 ? 'auto' : 'always'
   return formatter(locale, style, numeric).format(value, unit)
 }

@@ -11,7 +11,7 @@ footer: false
 <table><thead><tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg' | 'xl'</code></td><td><code>'md'</code></td><td>Ring diameter: 10px, 14px, 18px, or 28px.</td></tr>
 <tr><td><code>shade</code></td><td><code>'default' | 'subtle' | 'onMedia' | 'inherit'</code></td><td><code>'default'</code></td><td>Color shade for light backgrounds, dark backgrounds, or inherited text color.</td></tr>
-<tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>Text shown below the spinner. Names the indicator through <code>aria-labelledby</code> unless an <code>aria-label</code> is set. An empty or blank value gives no name, though it still renders the labelled layout.</td></tr>
+<tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>Visible content below the spinner. With a label, the outer element is the <code>progressbar</code> and the label sits inside it. A string label with text names the progressbar unless an <code>aria-labelledby</code> or an <code>aria-label</code> with text is set. <code>null</code>, <code>undefined</code>, <code>true</code>, <code>false</code>, or an empty or blank string renders as no label.</td></tr>
 </tbody></table>
 </div>
 

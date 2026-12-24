@@ -36,7 +36,19 @@
     --_divider-color: var(--astryx-divider-color-strong, #d4d4d4);
   }
 
+  /* 主题新增但未涂色的变体回退为 subtle；主题给根元素涂色后会把值写进 --_divider-root-paint，
+     此时 calc() 非法、线条变为透明，避免双重绘制盖住主题背景或渐变。 */
+  .astryx-divider:not([data-variant='subtle'], [data-variant='strong']) .astryx-divider__rule {
+    background: color-mix(
+      in srgb,
+      var(--astryx-divider-color-subtle, #00000014) calc(100% * var(--_divider-root-paint, 1)),
+      transparent
+    );
+  }
+
   .astryx-divider__label {
+    /* 阻止外层根元素的绘制标记继续继承进标签内的嵌套分隔线。 */
+    --_divider-root-paint: initial;
     flex-shrink: 0;
     padding-inline: var(--astryx-spacing-3, 12px);
     color: var(--astryx-divider-label-color, #525252);

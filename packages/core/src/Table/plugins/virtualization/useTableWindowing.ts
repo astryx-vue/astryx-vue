@@ -178,7 +178,7 @@ export function useTableWindowing(options: UseTableWindowingOptions): TableWindo
 
   return {
     textOverflow,
-    hasBlockViewport: rows.isActive,
+    hasBlockViewport: rows.hasValidConfig,
     rows,
     columns,
     rowSlots,

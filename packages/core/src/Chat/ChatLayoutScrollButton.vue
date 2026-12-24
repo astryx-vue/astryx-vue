@@ -13,7 +13,7 @@ const props = defineProps<ChatLayoutScrollButtonProps>()
 const emit = defineEmits<ChatLayoutScrollButtonEmits>()
 const messages = useComponentMessages({ chat: chatMessages })
 
-const accessibleLabel = computed(() => props.label ?? messages.value.chat.scrollToBottom)
+const accessibleLabel = computed(() => props.label || messages.value.chat.scrollToBottom)
 </script>
 
 <template>

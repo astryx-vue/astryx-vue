@@ -69,6 +69,7 @@
   }
 
   .astryx-skeleton {
+    display: block;
     box-sizing: border-box;
     background-color: var(--astryx-color-skeleton);
     opacity: 0.25;
