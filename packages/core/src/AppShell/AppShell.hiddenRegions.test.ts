@@ -113,6 +113,53 @@ describe('appShell hiddenRegions', () => {
     wrapper.unmount()
   })
 
+  it('keeps TopNav drawer items mounted and preserves state on mobile when topNav hides with no sideNav', async () => {
+    stubViewport(true)
+    const DrawerCounter = defineComponent({
+      setup() {
+        const count = ref(1)
+        return { count }
+      },
+      template: `<button class="drawer-counter" @click="count++">{{ count }}</button>`,
+    })
+
+    const wrapper = mount(AppShell, {
+      attachTo: document.body,
+      props: {
+        mobileNav: { isOpen: true },
+        hiddenRegions: [],
+      },
+      slots: {
+        default: () => h('p', 'Main'),
+        topNav: () => h(TopNav, null, { default: () => h(DrawerCounter) }),
+      },
+    })
+    await nextTick()
+    await nextTick()
+
+    const counter = document.body.querySelector<HTMLButtonElement>('.drawer-counter')!
+    expect(counter).not.toBeNull()
+    counter.click()
+    await nextTick()
+    expect(counter.textContent).toBe('2')
+
+    await wrapper.setProps({ hiddenRegions: ['topNav'] })
+    await nextTick()
+    await nextTick()
+    const drawerContent = document.body.querySelector<HTMLElement>('.astryx-top-nav__drawer')
+    expect(drawerContent).not.toBeNull()
+    expect(drawerContent?.hasAttribute('hidden')).toBe(true)
+    expect(drawerContent?.hasAttribute('inert')).toBe(true)
+    expect(drawerContent?.querySelector('.drawer-counter')?.textContent).toBe('2')
+
+    await wrapper.setProps({ hiddenRegions: [] })
+    await nextTick()
+    await nextTick()
+    expect(document.body.querySelector('.astryx-top-nav__drawer')?.hasAttribute('hidden')).toBe(false)
+    expect(document.body.querySelector('.drawer-counter')?.textContent).toBe('2')
+    wrapper.unmount()
+  })
+
   it('drops section divider on sideNav while sideNav is hidden', async () => {
     stubViewport(false)
     const wrapper = mount(AppShell, {

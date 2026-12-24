@@ -33,7 +33,7 @@ const hiddenRegions = useTopNavHiddenRegions()
 const isOwnContentHidden = computed(() => hiddenRegions?.value.isOwnContentHidden ?? false)
 const isSideNavHidden = computed(() => hiddenRegions?.value.isContentHidden ?? false)
 const queryMatches = props.mobileQuery ? useMediaQuery(props.mobileQuery) : ref(false)
-const shellCompact = computed(() => shell.isMobile && shell.isMobileNavEnabled)
+const shellCompact = computed(() => hiddenRegions?.value.isShellActive ?? (shell.isMobile && shell.isMobileNavEnabled))
 const isCompact = computed(() => shellCompact.value || (Boolean(props.mobileQuery) && queryMatches.value))
 const ownsDrawer = computed(() => isCompact.value && !shellCompact.value)
 

@@ -6,6 +6,7 @@ import {
   onUnmounted,
   ref,
   toRaw,
+  useAttrs,
   watch,
 } from 'vue'
 
@@ -27,8 +28,10 @@ const props = withDefaults(defineProps<TabProps>(), {
 const slots = defineSlots<TabSlots>()
 
 const context = useTabListContext()
+const attrs = useAttrs()
 const linkComponent = useLinkComponent()
 const rootRef = ref<HTMLElement>()
+const isDisabled = computed(() => props.disabled || attrs['aria-disabled'] === true || attrs['aria-disabled'] === 'true')
 
 const isTabsPattern = computed(() => context.isTabsPattern.value)
 const isSelected = computed(() => context.value.value === props.value)
@@ -130,7 +133,7 @@ watch(() => props.disabled, (disabled) => {
     :aria-label="isLabelHidden ? label : undefined"
     :tabindex="tabIndex"
     :disabled="isLink ? undefined : disabled"
-    :data-disabled="disabled || undefined"
+    :data-disabled="isDisabled ? 'disabled' : undefined"
     :data-selected="isSelected ? 'selected' : undefined"
     :data-tab-value="value"
     v-bind="disabled ? {} : pressableProps"

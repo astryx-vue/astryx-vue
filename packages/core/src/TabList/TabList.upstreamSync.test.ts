@@ -26,7 +26,7 @@ describe('tabList v0.7.33–v0.7.34 sync', () => {
 
     const tabs = wrapper.findAll('.astryx-tab')
     expect(tabs[0].attributes('data-disabled')).toBeUndefined()
-    expect(tabs[1].attributes('data-disabled')).toBe('true')
+    expect(tabs[1].attributes('data-disabled')).toBe('disabled')
   })
 
   it('shows scroll arrows on all devices and keeps indicator fade under reduced motion', () => {

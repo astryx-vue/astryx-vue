@@ -160,6 +160,7 @@ const showMobileBar = computed(() => isBelow.value && mobileShellActive.value &&
 provide(topNavMobileContentKey, computed(() => ({
   isOwnContentHidden: isTopNavHidden.value,
   isContentHidden: isSideNavHidden.value,
+  isShellActive: isBelow.value && mobileShellActive.value,
 })))
 
 watch(query, (value, _previous, onCleanup) => {
