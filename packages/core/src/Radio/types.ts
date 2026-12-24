@@ -8,7 +8,7 @@ export type RadioSize = 'sm' | 'md'
 export type RadioOrientation = 'horizontal' | 'vertical'
 export type RadioStatus = FieldStatusInput
 export type RadioStatusType = FieldStatusType
-export type RadioChangeEvent = CustomEvent<{ value: RadioValue, originalEvent: Event }>
+export type RadioChangeEvent = CustomEvent<{ value: RadioValue | null, originalEvent: Event }>
 
 export interface RadioOption {
   value: RadioValue
@@ -18,7 +18,7 @@ export interface RadioOption {
 }
 
 export interface RadioGroupProps extends Omit<FieldLabelProps, 'inputId' | 'labelId' | 'descriptionId' | 'isGroupLabel'>, FieldPartStylingProps {
-  modelValue: RadioValue
+  modelValue: RadioValue | null
   id?: string
   name?: string
   options?: RadioOption[]
@@ -27,6 +27,12 @@ export interface RadioGroupProps extends Omit<FieldLabelProps, 'inputId' | 'labe
   width?: number | string
   isDisabled?: boolean
   isReadOnly?: boolean
+  /**
+   * 再次点击、轻触或按 Space 激活已选中项时，是否清空为 `null`。
+   * 方向键、Enter 与获焦不会清空；清空后整组仍只占一个 Tab 停靠点。
+   * @default false
+   */
+  isClearable?: boolean
   /**
    * 整组被禁用的原因。和 `isDisabled` 一起用时，悬停或键盘聚焦会显示这段提示，
    * 并用它描述每个选项。整组禁用的选项有没有原因都带 `aria-disabled` 留在 Tab 顺序里，选不中。
@@ -39,8 +45,8 @@ export interface RadioGroupProps extends Omit<FieldLabelProps, 'inputId' | 'labe
 }
 
 export interface RadioGroupEmits {
-  'update:modelValue': [value: RadioValue]
-  'change': [value: RadioValue, event: RadioChangeEvent]
+  'update:modelValue': [value: RadioValue | null]
+  'change': [value: RadioValue | null, event: RadioChangeEvent]
 }
 
 export interface RadioListProps extends RadioGroupProps {}
@@ -79,8 +85,11 @@ export interface RadioSlots {
 
 export interface RadioContext {
   name: ComputedRef<string>
-  selectedValue: Readonly<Ref<RadioValue>>
+  selectedValue: Readonly<Ref<RadioValue | null>>
   select: (value: RadioValue, event: Event) => void
+  /** 可清空单选组中清空为 `null`；非可清空组为 undefined。 */
+  clear?: (event: Event) => void
+  isClearable?: ComputedRef<boolean>
   isGroupDisabled: ComputedRef<boolean>
   isGroupReadOnly: ComputedRef<boolean>
   isRequired: ComputedRef<boolean>

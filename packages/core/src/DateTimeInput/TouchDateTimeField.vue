@@ -7,6 +7,7 @@ import BottomSheet from '../BottomSheet/BottomSheet.vue'
 import { formatDisplayTime, formatISOTime, parseISOTime } from '../composables/useTimeValue.js'
 import { formatCommittedDate } from '../DateInput/dateText.js'
 import TouchDateSheet from '../DateInput/TouchDateSheet.vue'
+import { fieldEditorProps } from '../Field/focusOwner.js'
 import Icon from '../Icon/Icon.vue'
 import { getLocaleDirection } from '../InternationalizationProvider/direction.js'
 import { useAstryxLocale, useComponentMessages } from '../locale/context.js'
@@ -112,6 +113,7 @@ function close(): void {
   <div class="astryx-date-time-fields" data-presentation="bottom-sheet">
     <button
       type="button"
+      v-bind="fieldEditorProps"
       class="astryx-date-touch-segment"
       :aria-disabled="isDisabled || undefined"
       :aria-describedby="describedBy"
@@ -123,6 +125,7 @@ function close(): void {
     <button
       :id="inputId"
       type="button"
+      v-bind="fieldEditorProps"
       class="astryx-date-touch-segment"
       :aria-disabled="isDisabled || undefined"
       :aria-label="`${timeLabel || messages.dateTimeInput.timeLabel}: ${timeText || timePlaceholder || messages.dateTimeInput.timePlaceholder}`"

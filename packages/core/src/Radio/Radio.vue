@@ -8,6 +8,8 @@ import { useIndicator } from '../Indicator/useIndicator.js'
 import { readLayerScoped } from '../layer/scopedProvide.js'
 import { registerBoxHold } from '../utils/boxHold.js'
 import { withholdCallerHandlers } from '../utils/disabledInteraction.js'
+import { isImeKeyEvent } from '../utils/ime.js'
+import { handleClearableRadioSpace } from './clearableRadioSpace.js'
 import { radioContextKey } from './types.js'
 
 defineOptions({ name: 'AstryxRadio', inheritAttrs: false })
@@ -27,6 +29,7 @@ const selectedValue = computed(() => context?.selectedValue.value ?? null)
 const isSelected = computed(() => selectedValue.value === props.value)
 const isDisabled = computed(() => props.isDisabled || context?.isGroupDisabled.value)
 const isReadOnly = computed(() => props.isReadOnly || context?.isGroupReadOnly.value)
+const clearsWhenChecked = computed(() => !!context?.isClearable?.value && isSelected.value && !isDisabled.value && !isReadOnly.value)
 // 整组禁用时，选项（自己没被禁用的）带 aria-disabled 留在 Tab 顺序里，有没有原因都一样；
 // 单独禁用的选项用原生 disabled。
 const keepsFocusableWhileDisabled = computed(() => !!context?.isGroupDisabled.value && !props.isDisabled)
@@ -46,10 +49,22 @@ function change(event: Event): void {
     emit('change', props.value, event as CustomEvent)
 }
 
-/** 整组禁用的选项仍然能聚焦，用取消点击来拦住切换（方向键的切换也走这次点击）。 */
+/** 整组禁用的选项仍然能聚焦，用取消点击来拦住切换；可清空组点击已选中项时发出清空。 */
 function click(event: MouseEvent): void {
-  if (keepsFocusableWhileDisabled.value)
+  if (keepsFocusableWhileDisabled.value) {
     event.preventDefault()
+    return
+  }
+  if (clearsWhenChecked.value)
+    context?.clear?.(event)
+}
+
+function onInputKeydown(event: KeyboardEvent): void {
+  if (!context?.isClearable?.value || isDisabled.value || isReadOnly.value)
+    return
+  if (event.key !== ' ' || isImeKeyEvent(event))
+    return
+  handleClearableRadioSpace(event, isSelected.value)
 }
 
 const hasDescription = computed(() => !!props.description || slots.description != null)
@@ -76,7 +91,7 @@ function rowClick(event: MouseEvent): void {
       :required="context?.isRequired.value || undefined"
       :aria-invalid="context?.isRequired.value ? context.hasErrorStatus.value : undefined"
       :aria-describedby="describedBy()"
-      @click="click" @change="change"
+      @click="click" @change="change" @keydown="onInputKeydown"
     >
     <!-- iOS 对按住圆圈的手指只给文字选区、不给点击。按压控制器在手指按住标记过的圆圈时锁住整行的选区，没等到点击就替它选中。 -->
     <component

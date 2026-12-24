@@ -53,6 +53,25 @@ export function add(first: number, second: number): number {
   return Number((first + second).toFixed(Math.min(20, Math.max(precision(first), precision(second)))))
 }
 
+/**
+ * 按步数偏移并消掉二进制浮点误差（如 `0.7 - 2 * 0.1` 得到 `0.5` 而非 `0.49999999999999994`）。
+ * 保留 `value` 与偏移量的小数位，不把偏离网格的值吸附回网格；超过 20 位时保留原值以免截断有效数字。
+ */
+export function offsetBySteps(value: number, count: number, step: number): number {
+  const offset = value + count * step
+  const decimals = Math.max(precision(value), precision(step) + precision(count))
+  if (decimals > 20)
+    return offset
+  return Number(offset.toFixed(decimals)) + 0
+}
+
+/** 范围滑块的另一个滑块允许靠近的极限位置（保持 `minSteps` 步距）。 */
+export function siblingLimit(values: readonly number[], thumbIndex: number, minSteps: number, step: number): number {
+  return thumbIndex === 0
+    ? offsetBySteps(values[1]!, -minSteps, step)
+    : offsetBySteps(values[0]!, minSteps, step)
+}
+
 export function multiply(first: number, second: number): number {
   return Number((first * second).toFixed(Math.min(20, precision(first) + precision(second))))
 }

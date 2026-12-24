@@ -34,7 +34,8 @@
     }
   }
 
-  .astryx-text-input:focus-within {
+  .astryx-text-input:not([data-astryx-focus-owner~='field-box'][data-status]):focus-within,
+  .astryx-text-input[data-astryx-focus-owner~='field-box'][data-status]:is(:has([data-astryx-focus-owner~='field-editor']:focus-within):not(:has([data-astryx-focus-owner~='field-box'] [data-astryx-focus-owner~='field-editor']:focus-within)), [data-astryx-focus-owner~='field-editor']:focus) {
     border-color: var(--astryx-input-status-color, var(--astryx-input-focus, #262626));
     box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--astryx-input-status-color, var(--astryx-input-focus, #262626)) 15%, transparent);
   }
@@ -140,7 +141,8 @@
       background: Canvas;
       box-shadow: none;
     }
-    .astryx-text-input:focus-within {
+    .astryx-text-input:not([data-astryx-focus-owner~='field-box'][data-status]):focus-within,
+    .astryx-text-input[data-astryx-focus-owner~='field-box'][data-status]:is(:has([data-astryx-focus-owner~='field-editor']:focus-within):not(:has([data-astryx-focus-owner~='field-box'] [data-astryx-focus-owner~='field-editor']:focus-within)), [data-astryx-focus-owner~='field-editor']:focus) {
       border-color: Highlight;
     }
     .astryx-text-input[data-disabled='true'] {

@@ -13,6 +13,7 @@ import { useDisclosureHandle } from '../composables/useDisclosureHandle.js'
 import { useFieldControlState } from '../composables/useFieldControlState.js'
 import Field from '../Field/Field.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
+import { fieldBoxProps, fieldEditorProps } from '../Field/focusOwner.js'
 import InputClearButton from '../Field/InputClearButton.vue'
 import StatusGlyph from '../Field/StatusGlyph.vue'
 import { fieldStatusPlacement } from '../Field/statusPlacement.js'
@@ -323,8 +324,7 @@ defineExpose({
     :width="props.width"
   >
     <div
-      ref="anchorRef"
-      v-bind="pressProps"
+      ref="anchorRef" v-bind="{ ...pressProps, ...fieldBoxProps }"
       class="astryx-multi-selector-control"
       :class="[parts.controlClass(), `status-${props.status}`, {
         'is-open': combobox.isOpen.value,
@@ -342,7 +342,7 @@ defineExpose({
         <slot name="icon" />
       </span>
       <button
-        v-bind="parts.forwardedAttrs()"
+        v-bind="{ ...parts.forwardedAttrs(), ...fieldEditorProps }"
         :id="triggerId"
         ref="triggerRef"
         type="button"

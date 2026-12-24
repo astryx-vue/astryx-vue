@@ -1,14 +1,19 @@
 <script setup lang="ts">
+import type { VNodeChild } from 'vue'
 import type { SelectableCardEmits, SelectableCardProps, SelectableCardSlots } from './types.js'
-import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { Comment, computed, Fragment, h, isVNode, onBeforeUnmount, onMounted, provide, Text, useSlots, useTemplateRef } from 'vue'
 import Card from '../Card/Card.vue'
 import { INTERACTIVE_SELECTORS, useClickableContainer } from '../composables/useClickableContainer.js'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
+import { useIndicator } from '../Indicator/useIndicator.js'
 import { readLayerScoped } from '../layer/scopedProvide.js'
+import { handleClearableRadioSpace } from '../Radio/clearableRadioSpace.js'
 import { isImeKeyEvent } from '../utils/ime.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
 import { selectableCardInputKey } from './selectableCardInput.js'
+import { selectableCardPartsKey } from './selectableCardParts.js'
 import '../../styles/clickable-card.css'
+import '../../styles/selectable-card-group.css'
 
 defineOptions({ name: 'AstryxSelectableCard' })
 
@@ -21,6 +26,7 @@ const props = withDefaults(defineProps<SelectableCardProps>(), {
 
 const emit = defineEmits<SelectableCardEmits>()
 defineSlots<SelectableCardSlots>()
+const slots = useSlots()
 
 const cardRef = useTemplateRef<{ element: HTMLElement | null }>('card')
 const interactiveRef = useTemplateRef<{ element: HTMLElement | null }>('interactive')
@@ -46,6 +52,48 @@ const isDisabled = computed(() => isStray.value || (group.value?.isDisabled ?? f
 /** 单选框只会选中：原生单选框再点一次仍然选中。可清空的组里，再次激活勾选着的单选框会清空它。 */
 const isRadio = computed(() => group.value?.inputType === 'radio')
 const clearsWhenChecked = computed(() => isRadio.value && isSelected.value && group.value?.isClearable === true)
+const RadioIndicator = useIndicator('radio')
+const CheckboxIndicator = useIndicator('checkbox')
+const indicatorState = computed(() => isSelected.value ? 'checked' as const : 'unchecked' as const)
+const indicatorInputType = computed(() => isRadio.value ? 'radio' as const : 'checkbox' as const)
+
+provide(selectableCardPartsKey, {
+  cardRef: containerRef,
+  inputRef: controlRef,
+  groupRef: computed(() => group.value?.rootRef?.value ?? null),
+})
+
+function hasRenderable(node: VNodeChild): boolean {
+  if (node == null || node === false || node === true || node === '')
+    return false
+  if (Array.isArray(node))
+    return node.some(hasRenderable)
+  if (isVNode(node)) {
+    if (node.type === Comment)
+      return false
+    if (node.type === Text)
+      return typeof node.children === 'string' && node.children.trim().length > 0
+    if (node.type === Fragment)
+      return Array.isArray(node.children) && node.children.some(hasRenderable)
+  }
+  return true
+}
+
+const resolvedIndicator = computed<VNodeChild>(() => {
+  const defaultNode = h(isRadio.value ? RadioIndicator.value : CheckboxIndicator.value, {
+    state: indicatorState.value,
+    isDisabled: isDisabled.value,
+  })
+  const details = { inputType: indicatorInputType.value, defaultIndicator: defaultNode }
+  const indicatorProps = { state: indicatorState.value, isDisabled: isDisabled.value }
+  if (props.renderIndicator != null)
+    return props.renderIndicator(indicatorProps, details)
+  if (slots.indicator != null)
+    return slots.indicator({ ...indicatorProps, ...details })
+  return defaultNode
+})
+const showsIndicator = computed(() => hasRenderable(resolvedIndicator.value))
+const IndicatorContent = () => resolvedIndicator.value
 
 function requestChange(): void {
   const value = memberValue.value
@@ -111,10 +159,9 @@ function onKeyDown(event: KeyboardEvent): void {
     if (!clearsWhenChecked.value)
       requestChange()
   }
-  else if (event.key === ' ' && clearsWhenChecked.value) {
-    // 勾选着的单选框按 Space，浏览器不发点击；这里补发一次，清空跟在这次点击后面。
-    event.preventDefault()
-    ;(event.currentTarget as HTMLElement).click()
+  else if (event.key === ' ' && group.value?.isClearable === true && isRadio.value) {
+    // 勾选着的单选框按 Space 补发 click 执行清空；长按自动重复会被拦下以免松开再次选中。
+    handleClearableRadioSpace(event, clearsWhenChecked.value)
   }
 }
 
@@ -198,6 +245,14 @@ const submitsHiddenValue = computed(() => group.value != null && isRadio.value &
       @keydown="onKeyDown"
     />
     <input v-if="submitsHiddenValue" type="hidden" :name="group!.submitName" :value="memberValue">
-    <slot />
+    <div v-if="showsIndicator" class="astryx-selectable-card__with-indicator">
+      <span aria-hidden="true" class="astryx-selectable-card__indicator">
+        <IndicatorContent />
+      </span>
+      <div class="astryx-selectable-card__content">
+        <slot />
+      </div>
+    </div>
+    <slot v-else />
   </Card>
 </template>

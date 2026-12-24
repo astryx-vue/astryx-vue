@@ -8,6 +8,7 @@ import { useButtonTooltip } from '../Button/useButtonTooltip.js'
 import { useBusyAnnouncement } from '../composables/internal/busyAnnouncement.js'
 import { useAnnounce } from '../composables/useAnnounce.js'
 import { useInputStatusIcon } from '../composables/useInputStatusIcon.js'
+import { fieldBoxProps, fieldEditorProps } from '../Field/focusOwner.js'
 import { useInputGroupContext } from '../InputGroup/context.js'
 import { useComponentMessages } from '../locale/context.js'
 import { typeaheadMessages } from '../locale/messages/typeahead.js'
@@ -24,6 +25,7 @@ import { scrollOptionIntoView, useAnchoredListbox } from './useAnchoredListbox.j
 import { useTypeaheadAnnouncement } from './useTypeaheadAnnouncement.js'
 import { useTypeaheadMenu } from './useTypeaheadMenu.js'
 import { useTypeaheadMenuConfig } from './useTypeaheadMenuConfig.js'
+import '../../styles/bordered-control.css'
 import '../../styles/typeahead.css'
 import '../../styles/visually-hidden-utility.css'
 import '../../styles/layer.css'
@@ -358,6 +360,7 @@ defineExpose({
     <!-- eslint-disable-next-line vue-a11y/click-events-have-key-events, vue-a11y/no-static-element-interactions -- 点空白处只是把焦点交给组合框；键盘用户直接 Tab 到输入框。 -->
     <div
       ref="controlRef"
+      v-bind="fieldBoxProps"
       class="astryx-typeahead-control"
       :class="[attrs.class, props.controlClass, `status-${props.status}`, { 'is-open': menu.combobox.isOpen.value, 'is-disabled': props.disabled, 'is-bare': !hasChrome }]"
       :style="[attrs.style as StyleValue, props.controlStyle]"
@@ -371,6 +374,7 @@ defineExpose({
       <span v-if="showToken && selected" :id="tokenValueId" hidden>{{ selected.label }}</span>
       <Token
         v-if="showToken && selected"
+        v-bind="fieldEditorProps"
         class="astryx-typeahead-value"
         :label="selected.label"
         :size="props.size"
@@ -381,7 +385,7 @@ defineExpose({
         @keydown="onTokenKeydown"
       />
       <input
-        v-bind="inputAttrs()"
+        v-bind="{ ...inputAttrs(), ...fieldEditorProps }"
         :id="inputId"
         ref="inputRef"
         class="astryx-typeahead-input"

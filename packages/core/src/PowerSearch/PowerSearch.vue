@@ -15,6 +15,7 @@ import { useOverflow } from '../composables/useOverflow.js'
 import { useResolvedLabelHidden } from '../composables/useResolvedLabelHidden.js'
 import Field from '../Field/Field.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
+import { fieldBoxProps, fieldEditorProps } from '../Field/focusOwner.js'
 import Icon from '../Icon/Icon.vue'
 import { useAstryxLocale, useComponentMessages } from '../locale/context.js'
 import { powerSearchMessages } from '../locale/messages/power-search.js'
@@ -34,6 +35,7 @@ import { usePowerSearchActions } from './usePowerSearchActions.js'
 import { usePowerSearchPresentation } from './usePowerSearchPresentation.js'
 import { useResultCountAnnouncement } from './useResultCountAnnouncement.js'
 import { useValueOnlyOptInWarning } from './valueOnlyOptIn.js'
+import '../../styles/bordered-control.css'
 import '../../styles/power-search.css'
 import '../../styles/typeahead.css'
 import '../../styles/visually-hidden-utility.css'
@@ -332,6 +334,7 @@ defineExpose({
       <div
         v-else
         ref="anchorRef"
+        v-bind="fieldBoxProps"
         class="astryx-power-search-control"
         :class="[parts.controlClass(), `status-${status}`, { 'is-open': menu.combobox.isOpen.value, 'is-disabled': disabled, 'is-floating': floating }]"
         :style="parts.controlStyle()"
@@ -394,7 +397,7 @@ defineExpose({
           <span data-overflow-indicator class="astryx-power-search-more">{{ text.more(Math.max(hiddenCount, 1)) }}</span>
         </span>
         <input
-          v-bind="parts.forwardedAttrs()"
+          v-bind="{ ...parts.forwardedAttrs(), ...fieldEditorProps }"
           :id="inputId"
           ref="inputRef"
           class="astryx-power-search-input"

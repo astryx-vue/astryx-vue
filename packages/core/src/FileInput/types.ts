@@ -14,6 +14,11 @@ export interface FileInputProps extends FieldPartStylingProps {
   description?: string
   placeholder?: string
   mode?: FileInputMode
+  /**
+   * 控件尺寸，影响输入模式的行高（与同尺寸单行输入框对齐）；拖放模式保持自身几何。
+   * 未显式传入时继承外层 `SizeProvider` 的尺寸，否则为 `'md'`。
+   * 两种模式均会通过 `data-size` 反射解析后的尺寸。
+   */
   size?: FileInputSize
   isMultiple?: boolean
   maxSize?: number

@@ -1,4 +1,4 @@
-import type { ComputedRef } from 'vue'
+import type { ComputedRef, Ref } from 'vue'
 import { defineLayerScopedKey } from '../layer/scopedProvide.js'
 
 /** 卡片组交给每张带 `value` 的成员卡片的东西：输入、选中状态和默认禁用。 */
@@ -13,6 +13,8 @@ export interface SelectableCardInput {
   readonly isDisabled: boolean
   /** 勾选着的单选成员再次被激活时清空选择。 */
   readonly isClearable: boolean
+  /** 卡片组根元素引用，供自定义指示器按 DOM 顺序计算 index。 */
+  readonly rootRef?: Readonly<Ref<HTMLElement | null>>
   readonly isSelected: (value: string) => boolean
   readonly onMemberChange: (value: string, isSelected: boolean) => void
 }
