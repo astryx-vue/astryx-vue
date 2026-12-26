@@ -19,8 +19,8 @@ import { useLexicalEditor } from '../context.js'
 export interface RichTextEditorTablePluginProps {
   /**
    * 是否允许合并单元格（`colspan` / `rowspan`）。
-   * 默认为 `false`（GFM 表格不支持合并单元格）。
-   * @default false
+   * 默认为 `true`（打开或粘贴含合并单元格的表格时保留合并状态；设为 `false` 时自动拆分为单格）。
+   * @default true
    */
   hasCellMerge?: boolean
 }
@@ -30,7 +30,7 @@ export const RichTextEditorTablePlugin = defineComponent({
   props: {
     hasCellMerge: {
       type: Boolean,
-      default: false,
+      default: true,
     },
   },
   setup(props) {

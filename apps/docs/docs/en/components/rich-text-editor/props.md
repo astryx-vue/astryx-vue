@@ -89,4 +89,16 @@ The built-in table plugin used by `RichTextEditor` and `RichTextView`. Pass it t
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `hasCellMerge` | `boolean` | `false` | Whether to allow merged cells (`colspan` / `rowspan`). Disabled by default to match GFM tables. |
+| `hasCellMerge` | `boolean` | `true` | Whether to keep merged cells (`colspan` / `rowspan`). Enabled by default; set to `false` to split merged cells when opening or pasting a table. |
+
+## RichTextEditorLinkPopoverPlugin
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `hasNewTabLinks` | `boolean` | `true` | Whether links edited in the popover open in a new tab (`target="_blank"` and `rel="noopener noreferrer"`). |
+
+## RichTextEditorSelectionToolbar
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `hasNewTabLinks` | `boolean` | `true` | Whether links created from this toolbar open in a new tab (`target="_blank"` and `rel="noopener noreferrer"`). |

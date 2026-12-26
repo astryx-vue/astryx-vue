@@ -8,11 +8,11 @@ import { $getRoot, $isParagraphNode, CAN_REDO_COMMAND, CAN_UNDO_COMMAND } from '
 import { computed, onBeforeUnmount, onMounted, provide, shallowRef, useAttrs, useId, useSlots, useTemplateRef, watch } from 'vue'
 import { $exportMarkdownKeepingSource } from '../markdownSource.js'
 import { DEFAULT_TRANSFORMERS } from '../markdownTable.js'
-import { editorKey } from './context.js'
+import { editorKey, linkPluginOnKey } from './context.js'
 import { createRichTextEditor } from './createEditor.js'
 import { DecoratorTeleports } from './DecoratorTeleports.js'
 import { useRichTextMessages } from './messages.js'
-import { EDITOR_BUILT_IN_PLUGIN_KEYS, getNamedPluginEntry, hasNamedPluginEntry, renderAddedPlugins } from './namedPlugins.js'
+import { EDITOR_BUILT_IN_PLUGIN_KEYS, getNamedPluginEntry, hasNamedPluginEntry, isBuiltInPluginOff, renderAddedPlugins } from './namedPlugins.js'
 import { registerDisabledLinkGuard } from './plugins/disabledLinkGuard.js'
 import {
   BlockDirectionPlugin,
@@ -263,6 +263,7 @@ watch(
 )
 
 provide(editorKey, instance)
+provide(linkPluginOnKey, computed(() => !isBuiltInPluginOff(props.plugins, 'link')))
 
 function requireEditor(): LexicalEditor {
   return instance

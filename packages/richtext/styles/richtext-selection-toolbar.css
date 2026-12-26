@@ -1,0 +1,15 @@
+@layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
+
+@layer astryx.components {
+  .astryx-richtext-selection-toolbar {
+    position: fixed;
+    z-index: var(--astryx-popover-z-index, 1000);
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(100vw, 40rem);
+    padding: var(--astryx-spacing-0-5, 2px);
+    background-color: var(--astryx-color-background-popover, #fff);
+    border-radius: var(--astryx-radius-container, 0.75rem);
+    box-shadow: var(--astryx-shadow-med, 0 4px 16px rgb(0 0 0 / 0.12));
+  }
+}

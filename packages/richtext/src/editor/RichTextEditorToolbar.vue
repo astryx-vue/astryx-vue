@@ -14,14 +14,13 @@ import {
   $isRangeSelection,
   COMMAND_PRIORITY_NORMAL,
   FORMAT_TEXT_COMMAND,
-  IS_APPLE,
-  isExactShortcutMatch,
   KEY_DOWN_COMMAND,
   REDO_COMMAND,
   UNDO_COMMAND,
 } from 'lexical'
 import { computed, h, onBeforeUnmount, shallowRef, useSlots, watchEffect } from 'vue'
 import { useLexicalEditor } from './context.js'
+import { isInsertLink } from './linkShortcuts.js'
 import { useRichTextMessages } from './messages.js'
 import ToolbarIcon from './ToolbarIcon.vue'
 import ToolbarLinkPopover from './ToolbarLinkPopover.vue'
@@ -74,15 +73,13 @@ const link = useToolbarLink({
   getAnchor: () => linkAnchor.value,
 })
 
-// Cmd/Ctrl+K 打开链接。用 Lexical 的 isExactShortcutMatch：只认「正好是主修饰键」，
-// 按了 Shift 或 Alt 的组合不算，所以 Cmd+Shift+K 不会误触发。
-const PRIMARY_MODIFIER = { ctrlKey: !IS_APPLE, metaKey: IS_APPLE }
+// Cmd/Ctrl+K 打开链接。只认「正好是主修饰键」，按了 Shift 或 Alt 的组合不算。
 let stopLinkShortcut: (() => void) | undefined
 watchEffect(() => {
   stopLinkShortcut?.()
   stopLinkShortcut = props.hasLink
     ? editor.registerCommand(KEY_DOWN_COMMAND, (event: KeyboardEvent) => {
-        if (!isExactShortcutMatch(event, 'k', PRIMARY_MODIFIER))
+        if (!isInsertLink(event))
           return false
         // 返回 true 并阻止默认，免得浏览器自己的 Cmd+K 也跟着触发。
         event.preventDefault()

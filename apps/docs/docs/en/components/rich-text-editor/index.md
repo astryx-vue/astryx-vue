@@ -6,7 +6,7 @@ footer: false
 ---
 
 <script setup lang="ts">
-import { richtextAutoLink, richtextToolbar, richtextView } from '../../../../components/demos/rich-text-editor'
+import { richtextAutoLink, richtextFloatingPlugins, richtextToolbar, richtextView } from '../../../../components/demos/rich-text-editor'
 </script>
 
 ## Install
@@ -96,6 +96,15 @@ At the end of a code block or table, <kbd>ArrowDown</kbd> inserts a paragraph wh
 Place `RichTextEditorAutoLinkPlugin` in the editor's default slot to turn typed URLs and email addresses into links. Use `matchers` to recognize other patterns: the array replaces the URL and email defaults, so spread `DEFAULT_LINK_MATCHERS` into it to keep them. Text inside a code block is never linked.
 
 <DemoExample :demo="richtextAutoLink" description="Enable the automatic link plugin in the default slot." locale="en" title="Recognize URLs and email addresses" />
+
+## Selection toolbar and link popover
+
+- `RichTextEditorSelectionToolbar`: shows a floating formatting toolbar beside a non-collapsed text selection or multi-cell table selection while editable (bold, italic, underline, strikethrough, inline code, and Link). Link is hidden for table selections or when the built-in link plugin is turned off with `plugins={{ link: h(Fragment) }}`. Press <kbd>Alt</kbd> + <kbd>F10</kbd> to enter the toolbar and <kbd>Escape</kbd> to restore the selection and return focus to the editor.
+- `RichTextEditorLinkPopoverPlugin`: shows a link card under the caret's line (or anchored directly to the link inside a horizontally scrolling table) with open, edit, remove, and <kbd>Cmd/Ctrl</kbd> + click navigation. Press <kbd>Cmd/Ctrl</kbd> + <kbd>K</kbd> to edit inline, <kbd>Alt</kbd> + <kbd>F10</kbd> to enter the card, and <kbd>Escape</kbd> to dismiss until the caret leaves and enters another link.
+
+<DemoExample :demo="richtextFloatingPlugins" description="Mount RichTextEditorSelectionToolbar and RichTextEditorLinkPopoverPlugin together." locale="en" title="Selection toolbar and link popover" />
+
+The table plugin keeps merged cells by default (`hasCellMerge` defaults to `true`). When exporting to GFM Markdown, merged cell content is written at the top-left slot, covered slots stay empty, and rows are padded to full width (spans clamped to 1000). Pass `plugins={{ table: h(RichTextEditorTablePlugin, { hasCellMerge: false }) }}` to split merged cells automatically.
 
 To convert Markdown on the server, import `markdownToEditorStateJSON` and `editorStateJSONToMarkdown` from `@astryx-vue/richtext/markdown`. Neither function requires a browser DOM, parses HTML, or needs `@lexical/headless`.
 

@@ -1,7 +1,5 @@
-import type { LinkNode } from '@lexical/link'
 import type { LexicalEditor, RangeSelection } from 'lexical'
 import type { Ref } from 'vue'
-import { $isLinkNode } from '@lexical/link'
 import { $isListNode, ListNode } from '@lexical/list'
 import { $isHeadingNode, $isQuoteNode } from '@lexical/rich-text'
 import { $getNearestNodeOfType, mergeRegister } from '@lexical/utils'
@@ -16,6 +14,7 @@ import {
 } from 'lexical'
 import { onBeforeUnmount, shallowRef } from 'vue'
 import { $selectedExtensionNodesOnly } from '../markdownExtensionNode.js'
+import { $linkOf } from './linkEditing.js'
 
 /** 工具栏里「块格式」下拉能选的几种。 */
 export type BlockType = 'paragraph' | 'h1' | 'h2' | 'h3' | 'quote' | 'bullet' | 'number'
@@ -44,15 +43,6 @@ export interface ToolbarState {
   lastLinkContext: Ref<LinkContext>
   /** 现在就读一次选区里的链接情况（对话框打开前调用）。 */
   readLinkContext: () => LinkContext
-}
-
-/** 光标所在的链接节点：光标在链接文字里（父节点是链接），或选区就是链接本身。 */
-function $linkAt(selection: RangeSelection): LinkNode | null {
-  const node = selection.anchor.getNode()
-  const parent = node.getParent()
-  if ($isLinkNode(node))
-    return node
-  return $isLinkNode(parent) ? parent : null
 }
 
 /**
@@ -89,7 +79,7 @@ export function useToolbarState(editor: LexicalEditor): ToolbarState {
     if (!$isRangeSelection(selection))
       return
 
-    const link = $linkAt(selection)
+    const link = $linkOf(selection.anchor.getNode())
     isLink.value = link !== null
     savedSelection.value = selection.clone()
     lastLinkContext.value = { selectedText: selection.getTextContent(), url: link?.getURL() ?? '', isLink: link !== null }
@@ -133,7 +123,7 @@ export function useToolbarState(editor: LexicalEditor): ToolbarState {
       const selection = $getSelection()
       if (!$isRangeSelection(selection))
         return
-      const link = $linkAt(selection)
+      const link = $linkOf(selection.anchor.getNode())
       savedSelection.value = selection.clone()
       lastLinkContext.value = { selectedText: selection.getTextContent(), url: link?.getURL() ?? '', isLink: link !== null }
     })

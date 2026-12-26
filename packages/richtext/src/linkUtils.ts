@@ -120,3 +120,16 @@ export function isAllowedLinkTarget(url: string): boolean {
     return false
   }
 }
+
+/**
+ * Whether a stored link may be opened from the editor (its card, or
+ * Cmd/Ctrl-click): its address names one of the schemes {@link sanitizeUrl}
+ * allows. An address with no scheme of its own, such as a relative path or an
+ * in-page `#anchor`, is not opened, because {@link sanitizeUrl} would read it
+ * as a host rather than as the address it is.
+ * Internal helper — not re-exported from the package entry.
+ */
+export function isOpenableUrl(url: string): boolean {
+  const trimmed = url.trim()
+  return HAS_SCHEME.test(trimmed) && validateUrl(trimmed)
+}

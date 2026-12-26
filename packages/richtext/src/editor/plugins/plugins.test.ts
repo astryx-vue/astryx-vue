@@ -270,3 +270,106 @@ describe('auto link', () => {
     expect(seen.some(([url]) => url === 'https://example.com/')).toBe(true)
   })
 })
+
+describe('merged table cells', () => {
+  it('keeps merged cells by default and splits them when hasCellMerge is false', async () => {
+    const { RichTextEditorTablePlugin } = await import('./RichTextEditorTablePlugin.js')
+    const { $createTableCellNode, $createTableNode, $createTableRowNode, TableCellHeaderStates } = await import('@lexical/table')
+    const { $createParagraphNode, $createTextNode, $getRoot } = await import('lexical')
+
+    const makeMergedDoc = () => {
+      const w = mountEditor('')
+      const ed = editorOf(w)
+      ed.update(() => {
+        const table = $createTableNode()
+        const header = $createTableRowNode()
+        const span = $createTableCellNode(TableCellHeaderStates.ROW, 2)
+        span.append($createParagraphNode().append($createTextNode('Merged')))
+        header.append(span)
+        const body = $createTableRowNode()
+        const a = $createTableCellNode(TableCellHeaderStates.NO_STATUS)
+        a.append($createParagraphNode().append($createTextNode('A')))
+        const b = $createTableCellNode(TableCellHeaderStates.NO_STATUS)
+        b.append($createParagraphNode().append($createTextNode('B')))
+        body.append(a, b)
+        table.append(header, body)
+        $getRoot().clear().append(table)
+      }, { discrete: true })
+      return w
+    }
+
+    const defaultWrapper = makeMergedDoc()
+    await settle()
+    expect(defaultWrapper.get('[role="textbox"] th').attributes('colspan')).toBe('2')
+
+    const splitWrapper = mount(RichTextEditor, {
+      props: {
+        label: 'Notes',
+        plugins: { table: h(RichTextEditorTablePlugin, { hasCellMerge: false }) },
+      },
+      attachTo: document.body,
+    })
+    mounted.push(splitWrapper)
+    editorOf(splitWrapper).update(() => {
+      const table = $createTableNode()
+      const header = $createTableRowNode()
+      const span = $createTableCellNode(TableCellHeaderStates.ROW, 2)
+      span.append($createParagraphNode().append($createTextNode('Merged')))
+      header.append(span)
+      const body = $createTableRowNode()
+      const a = $createTableCellNode(TableCellHeaderStates.NO_STATUS)
+      a.append($createParagraphNode().append($createTextNode('A')))
+      const b = $createTableCellNode(TableCellHeaderStates.NO_STATUS)
+      b.append($createParagraphNode().append($createTextNode('B')))
+      body.append(a, b)
+      table.append(header, body)
+      $getRoot().clear().append(table)
+    }, { discrete: true })
+    await settle()
+    expect(splitWrapper.findAll('[role="textbox"] th')).toHaveLength(2)
+  })
+
+  it('appends subsequent pasted cells when multiple cells land on one merged cell', async () => {
+    const { $createTableCellNode, $createTableNode, $createTableRowNode, TableCellHeaderStates } = await import('@lexical/table')
+    const { $createParagraphNode, $createTextNode, $getRoot, $getSelection, SELECTION_INSERT_CLIPBOARD_NODES_COMMAND } = await import('lexical')
+
+    const wrapper = mountEditor('')
+    await settle()
+    const editor = editorOf(wrapper)
+    editor.update(() => {
+      const table = $createTableNode()
+      const row = $createTableRowNode()
+      const merged = $createTableCellNode(TableCellHeaderStates.NO_STATUS, 2)
+      merged.append($createParagraphNode().append($createTextNode('Old')))
+      row.append(merged)
+      const row2 = $createTableRowNode()
+      const c1 = $createTableCellNode(TableCellHeaderStates.NO_STATUS)
+      c1.append($createParagraphNode().append($createTextNode('1')))
+      const c2 = $createTableCellNode(TableCellHeaderStates.NO_STATUS)
+      c2.append($createParagraphNode().append($createTextNode('2')))
+      row2.append(c1, c2)
+      table.append(row, row2)
+      $getRoot().clear().append(table)
+      merged.selectStart()
+    }, { discrete: true })
+
+    editor.update(() => {
+      const pasted = $createTableNode()
+      const pRow = $createTableRowNode()
+      const p1 = $createTableCellNode(TableCellHeaderStates.NO_STATUS)
+      p1.append($createParagraphNode().append($createTextNode('First')))
+      const p2 = $createTableCellNode(TableCellHeaderStates.NO_STATUS)
+      p2.append($createParagraphNode().append($createTextNode('Second')))
+      pRow.append(p1, p2)
+      pasted.append(pRow)
+      const selection = $getSelection()!
+      editor.dispatchCommand(SELECTION_INSERT_CLIPBOARD_NODES_COMMAND, { nodes: [pasted], selection })
+    }, { discrete: true })
+    await settle()
+
+    const mergedText = wrapper.findAll('[role="textbox"] td')[0]!.text()
+    expect(mergedText).toContain('First')
+    expect(mergedText).toContain('Second')
+    expect(mergedText).not.toContain('Old')
+  })
+})
