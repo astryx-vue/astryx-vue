@@ -5,6 +5,7 @@ import { h } from 'vue'
 import { resetMenuPress } from '../composables/useMenuPress.js'
 import ContextMenu from '../ContextMenu/ContextMenu.vue'
 import ContextMenuItem from '../ContextMenu/ContextMenuItem.vue'
+import { loadContextMenuSurface } from '../ContextMenu/lazyContextMenuSurface.js'
 import DropdownMenu from '../DropdownMenu/DropdownMenu.vue'
 import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.vue'
 import Popover from '../Popover/Popover.vue'
@@ -21,7 +22,8 @@ function flakyImport(failures: number) {
   return importer
 }
 
-beforeAll(() => {
+beforeAll(async () => {
+  await loadContextMenuSurface()
   const proto = HTMLDialogElement.prototype as unknown as Record<string, unknown>
   if (typeof proto.showModal === 'function')
     return

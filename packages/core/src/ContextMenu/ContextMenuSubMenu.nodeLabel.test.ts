@@ -1,11 +1,15 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { defineComponent } from 'vue'
 import ContextMenu from './ContextMenu.vue'
 import ContextMenuItem from './ContextMenuItem.vue'
 import ContextMenuSubMenu from './ContextMenuSubMenu.vue'
+import { loadContextMenuSurface } from './lazyContextMenuSurface.js'
 
 enableAutoUnmount(afterEach)
+beforeAll(async () => {
+  await loadContextMenuSurface()
+})
 
 afterEach(() => {
   document.body.innerHTML = ''
