@@ -23,6 +23,27 @@ const isClient = ref(false)
 onMounted(() => {
   isClient.value = true
 })
+
+const SHEET_ROW_SELECTOR = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], button, a'
+
+/**
+ * 底部面板打开后，触发器上按住未松开的 Enter 会向首行连发重复事件。
+ * 仅拦截行自身动作按钮的自动重复，保留行内嵌入控件的按键行为。
+ */
+function onSheetKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Enter' && event.repeat && event.target instanceof Element) {
+    const action = event.target.closest(SHEET_ROW_SELECTOR)
+    const isMenuRow = action != null && action.matches('[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]')
+    const isDirectListAction = action != null && action.parentElement === action.closest('li')
+    if (isMenuRow || isDirectListAction) {
+      event.preventDefault()
+      return
+    }
+    if (event.target.closest('input, textarea, select, button, a') != null)
+      return
+  }
+  frame?.onSurfaceKeydown(event)
+}
 </script>
 
 <template>
@@ -44,6 +65,7 @@ onMounted(() => {
         >
           <slot name="header" />
         </div>
+        <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -- 角色动态为 menu，由菜单表面统一接管键盘导航与重复回车保护。 -->
         <div
           :id="frame.surfaceId"
           :ref="frame.setSurface"
@@ -55,7 +77,7 @@ onMounted(() => {
           :data-overflow="frame.hasOverflow || undefined"
           :role="frame.menuRole"
           tabindex="-1"
-          @keydown="frame.onSurfaceKeydown"
+          @keydown="onSheetKeydown"
         >
           <div class="astryx-dropdown-menu-tree" :hidden="frame.isDrilled || undefined" :inert="frame.isDrilled || undefined">
             <DropdownMenuItems v-if="frame.items != null" :items="frame.items" />
