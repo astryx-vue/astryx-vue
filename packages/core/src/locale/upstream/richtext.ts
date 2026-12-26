@@ -32,4 +32,8 @@ export const richtextUpstreamMap: UpstreamMapPart = {
   '@astryx.richTextEditor.link.cancel': [{ path: 'richTextEditor.link.cancel' }],
   '@astryx.richTextEditor.link.add': [{ path: 'richTextEditor.link.add' }],
   '@astryx.richTextEditor.link.update': [{ path: 'richTextEditor.link.update' }],
+  '@astryx.richTextEditor.selectionToolbar.label': [{ path: 'richTextEditor.selectionToolbar.label' }],
+  '@astryx.richTextEditor.linkPopover.label': [{ path: 'richTextEditor.linkPopover.label' }],
+  '@astryx.richTextEditor.linkPopover.openInNewTab': [{ path: 'richTextEditor.linkPopover.openInNewTab' }],
+  '@astryx.richTextEditor.linkPopover.edit': [{ path: 'richTextEditor.linkPopover.edit' }],
 }

@@ -89,4 +89,6 @@ export const labUpstreamMap: UpstreamMapPart = {
   '@astryx.tour.skip': [{ path: 'tour.skip' }],
   '@astryx.tour.close': [{ path: 'tour.close' }],
   '@astryx.tour.stepCount': [{ path: 'tour.stepCount', args: ['current', 'total'] }],
+  '@astryx.rating.starLabel': [{ path: 'rating.starLabel', args: ['value', 'max'] }],
+  '@astryx.rating.readOnlyLabel': [{ path: 'rating.readOnlyLabel', args: ['label', 'rating'] }],
 }

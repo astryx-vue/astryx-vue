@@ -119,10 +119,14 @@ describe('loadAstryxCatalog', () => {
     expect(loaded.messages.numberInput.increment('Name')).toBe('Increment Name')
   })
 
-  // 上游 v0.7.34 新增到 en.json、尚未下发其余 30 个语言译文的键（运行时回退英文）。
+  // 上游 v0.7.34/v0.7.36 新增到 en.json、尚未下发其余 30 个语言译文的键（运行时回退英文）。
   const PENDING_UPSTREAM_TRANSLATION = [
     '@astryx.list.reorderHintKeyboard',
     '@astryx.list.reorderNotMoved',
+    '@astryx.richTextEditor.linkPopover.edit',
+    '@astryx.richTextEditor.linkPopover.label',
+    '@astryx.richTextEditor.linkPopover.openInNewTab',
+    '@astryx.richTextEditor.selectionToolbar.label',
   ]
 
   it('loads Japanese and Arabic without dropping keys', () => {
