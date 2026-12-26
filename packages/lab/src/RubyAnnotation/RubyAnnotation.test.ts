@@ -47,11 +47,13 @@ describe('rubyAnnotation', () => {
     rts.forEach(rt => expect(rt.attributes('style')).toContain('--_astryx-ruby-ratio: 0.65'))
   })
 
-  it('根元素与每个 rt 携带 theme target 类名与 lang', () => {
+  it('根元素与每个 rt 携带 theme target 类名与 lang，且自定义 class 不重复', () => {
     const wrapper = mount(RubyAnnotation, {
       props: { segments: pinyin, lang: 'zh-Hans' },
+      attrs: { class: 'custom-ruby' },
     })
     expect(wrapper.classes()).toContain('astryx-ruby-annotation')
+    expect(wrapper.attributes('class')!.split(/\s+/).filter(c => c === 'custom-ruby')).toHaveLength(1)
     expect(wrapper.attributes('lang')).toBe('zh-Hans')
     expect(wrapper.attributes('data-readings')).toBe('true')
     wrapper.findAll('rt').forEach(rt => expect(rt.classes()).toContain('astryx-ruby-annotation-text'))

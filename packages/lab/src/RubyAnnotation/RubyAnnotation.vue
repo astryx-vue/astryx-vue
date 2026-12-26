@@ -28,7 +28,6 @@ const annotationStyle = computed(() =>
     v-bind="attrs"
     :lang="lang"
     class="astryx-ruby-annotation"
-    :class="attrs.class"
     :data-readings="hasReadings ? 'true' : undefined"
   >
     <template v-if="hasReadings">

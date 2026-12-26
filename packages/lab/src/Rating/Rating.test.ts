@@ -272,14 +272,20 @@ describe('rating', () => {
     expect(stars()).toHaveLength(5)
   })
 
-  it('将 size 映射为 data-size，且交互整星不带内联 style', () => {
-    mountRating({ label: 'r', modelValue: 2, size: 'lg', id: 'score' })
+  it('将 size 映射为 data-size，交互整星不带内联 style，且自定义 class 不重复', async () => {
+    const wrapper = mountRating({ label: 'r', modelValue: 2, size: 'lg', id: 'score', class: 'custom-rating' })
     const group = document.querySelector('[role="radiogroup"]')!
     expect(group.getAttribute('data-size')).toBe('lg')
     expect(group.id).toBe('score')
+    expect(group.getAttribute('class')!.split(/\s+/).filter(c => c === 'custom-rating')).toHaveLength(1)
     expect(stars().map(star => star.querySelectorAll('svg').length)).toEqual([1, 1, 1, 1, 1])
     expect(stars().map(star => star.querySelectorAll('path').length)).toEqual([1, 1, 1, 1, 1])
     expect(stars().some(star => star.querySelector('[style]'))).toBe(false)
+
+    await wrapper.setProps({ isReadOnly: true, style: { marginTop: '4px' } })
+    const img = document.querySelector('[role="img"]')!
+    expect(img.getAttribute('class')!.split(/\s+/).filter(c => c === 'custom-rating')).toHaveLength(1)
+    expect(img.getAttribute('style')).toBe('margin-top: 4px;')
   })
 
   it.each([

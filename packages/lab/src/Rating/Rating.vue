@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { RatingEmits, RatingProps } from './types.js'
-import { useCoarsePointer, useListFocus, useTranslator } from '@astryx-vue/core'
+import { useCoarsePointer, useListFocus } from '@astryx-vue/core'
 import {
   GROUP_HIT_AREA,
   GROUP_PRESS_POINTERS,
@@ -9,6 +9,7 @@ import {
   useTouchHitArea,
 } from '@astryx-vue/core/internal/touch'
 import { computed, ref, useAttrs, watch } from 'vue'
+import { useRatingMessages } from './messages.js'
 import {
   CHOICE_KEYS,
   clampRating,
@@ -31,7 +32,7 @@ const props = withDefaults(defineProps<RatingProps>(), {
 
 const emit = defineEmits<RatingEmits>()
 const attrs = useAttrs()
-const { t } = useTranslator()
+const messages = useRatingMessages()
 
 const count = computed(() => normalizeMax(props.max))
 const rating = computed(() => clampRating(props.modelValue, count.value, !props.isReadOnly))
@@ -79,15 +80,15 @@ const passthroughAttrs = computed(() => {
 })
 
 const readOnlyLabel = computed(() =>
-  t('@astryx.rating.readOnlyLabel', {
-    label: props.label,
-    rating: starLabel(Number(rating.value.toFixed(1))),
-  }),
+  messages.value.rating.readOnlyLabel(
+    props.label,
+    starLabel(Number(rating.value.toFixed(1))),
+  ),
 )
 
 function starLabel(star: number): string {
   return props.getStarLabel?.(star, count.value)
-    ?? t('@astryx.rating.starLabel', { value: star, max: count.value })
+    ?? messages.value.rating.starLabel(star, count.value)
 }
 
 function choose(star: number): void {
@@ -177,8 +178,6 @@ defineExpose({
     v-bind="attrs"
     role="img"
     class="astryx-rating"
-    :class="attrs.class"
-    :style="attrs.style as any"
     :aria-label="readOnlyLabel"
     :data-size="size"
   >
@@ -206,8 +205,8 @@ defineExpose({
         :style="{ '--_astryx-rating-fill': String(starFill(star)) }"
       />
     </svg>
+    <!-- eslint-disable vue-a11y/interactive-supports-focus -- 交互态焦点由组内 roving tabindex 的 radio 按钮持有；放分支内部避免 v-if/v-else 之间插入注释产生 Fragment 根节点。 -->
   </div>
-  <!-- eslint-disable-next-line vue-a11y/interactive-supports-focus -->
   <div
     v-else
     ref="groupRef"
@@ -237,7 +236,7 @@ defineExpose({
       :aria-label="starLabel(star)"
       :aria-disabled="isDisabled || undefined"
       :tabindex="star === (activeStar ?? tabStop) ? 0 : -1"
-      @focus="onStarFocus(star)"
+      @focusin="onStarFocus(star)"
       @click="choose(star)"
     >
       <svg
@@ -257,5 +256,6 @@ defineExpose({
         />
       </svg>
     </button>
+    <!-- eslint-enable vue-a11y/interactive-supports-focus -->
   </div>
 </template>
