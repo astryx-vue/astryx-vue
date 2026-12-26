@@ -1,4 +1,4 @@
-import type { Ref } from 'vue'
+import type { MaybeRefOrGetter, Ref } from 'vue'
 import type { ComboboxFieldHandlers, ComboboxFieldProps, ComboboxListboxProps, ComboboxOptionProps } from './internal/comboboxFieldProps.js'
 import { computed, nextTick, onScopeDispose, ref, useId, watch } from 'vue'
 import { createComboboxFieldProps } from './internal/comboboxFieldProps.js'
@@ -29,6 +29,11 @@ export interface UseComboboxOptions<T = string | number> {
    * 给调用方自己渲染的输入框接 `getFieldProps` 等属性生成器时用；不给就自动生成。
    */
   listboxId?: string
+  /**
+   * 列表的无障碍名称。传了它，`getListboxProps()` 会带出 `aria-label`；
+   * 没传则省略该键，保留调用方自己设置的 `aria-label`。
+   */
+  label?: MaybeRefOrGetter<string | undefined>
 }
 
 export interface Combobox<T = string | number> {
@@ -95,6 +100,7 @@ export function useCombobox<T = string | number>(
     onChange,
     onOpenChange,
     listboxId = `astryx-combobox-${useId()}`,
+    label,
   } = options
 
   const isOpen = ref(false)
@@ -323,6 +329,9 @@ export function useCombobox<T = string | number>(
       case 'Enter':
         if (isOpen.value && activeIndex.value >= 0) {
           event.preventDefault()
+          // 长按只生效一次：连发的自动重复不再选中选项。
+          if (event.repeat)
+            break
           selectHighlighted()
         }
         break
@@ -336,10 +345,14 @@ export function useCombobox<T = string | number>(
         // 空格键：如果未打开则打开，已打开且不在搜索框则选中
         if (!isOpen.value) {
           event.preventDefault()
+          if (event.repeat)
+            break
           open()
         }
         else if (!isSearchInput) {
           event.preventDefault()
+          if (event.repeat)
+            break
           selectHighlighted()
         }
         break
@@ -407,6 +420,7 @@ export function useCombobox<T = string | number>(
 
   const fieldProps = createComboboxFieldProps({
     listboxId,
+    label,
     isOpen,
     isEnabled,
     activeIndex,

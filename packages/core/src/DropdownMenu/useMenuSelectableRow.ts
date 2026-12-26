@@ -35,7 +35,8 @@ export function useMenuSelectableRow(options: UseMenuSelectableRowOptions): Menu
   const contextMenu = useContextMenu()
 
   const menuSize = computed<DropdownMenuSize>(() => contextMenu?.menuSize.value ?? dropdown?.menuSize.value ?? 'md')
-  const controlSize = computed<'sm' | 'md'>(() => menuSize.value === 'sm' ? 'sm' : 'md')
+  // 所有菜单尺寸（sm/md/lg）都用 20px 的 sm 指示器，配合 -2px 水平负边距对齐 16px 图标槽。
+  const controlSize = computed<'sm' | 'md'>(() => 'sm')
   // 上游的勾选行和单选行不给 Item 传 density，小号菜单里也是默认的 balanced，只有控件缩成 sm。
   const density = computed<'compact' | 'balanced'>(() => 'balanced')
   const inContextMenu = computed(() => contextMenu != null)

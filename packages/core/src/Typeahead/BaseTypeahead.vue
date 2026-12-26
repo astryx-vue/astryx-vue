@@ -25,6 +25,7 @@ import { scrollOptionIntoView, useAnchoredListbox } from './useAnchoredListbox.j
 import { useTypeaheadAnnouncement } from './useTypeaheadAnnouncement.js'
 import { useTypeaheadMenu } from './useTypeaheadMenu.js'
 import { useTypeaheadMenuConfig } from './useTypeaheadMenuConfig.js'
+import { useTypeaheadPress } from './useTypeaheadPress.js'
 import '../../styles/bordered-control.css'
 import '../../styles/typeahead.css'
 import '../../styles/visually-hidden-utility.css'
@@ -262,15 +263,20 @@ function onInput(event: Event): void {
   menu.setQuery((event.target as HTMLInputElement).value)
 }
 
+const press = useTypeaheadPress({ show: () => menu.open(), canShow: () => !props.disabled && !isDialogMenu.value })
+
 function onFocus(): void {
   disabledTooltip.onTooltipPointerEnter()
   if (props.disabled || suppressFocusOpen)
     return
-  if (showToken.value) {
-    startEdit()
-    return
-  }
-  if (showsEntriesOnFocus.value || menu.holdsOpeningQuery())
+  if (showToken.value)
+    return startEdit()
+  if ((showsEntriesOnFocus.value || menu.holdsOpeningQuery()) && !press.deferShow())
+    menu.open()
+}
+
+function onInputClick(): void {
+  if (!props.disabled && press.wasAlreadyFocused() && !menuConfig.popupOpen.value && (showsEntriesOnFocus.value || menu.holdsOpeningQuery() || menu.query.value !== ''))
     menu.open()
 }
 
@@ -279,6 +285,7 @@ function onBlur(event: FocusEvent): void {
   const next = event.relatedTarget
   if (next instanceof Node && (anchor.value?.contains(next) || listboxRef.value?.contains(next)))
     return
+  press.cancelPending()
   menu.close()
   restoreSelection()
 }
@@ -414,6 +421,8 @@ defineExpose({
         :aria-required="props.required || undefined"
         :aria-invalid="props.status === 'error' ? true : undefined"
         @input="onInput"
+        @pointerdown="press.onPointerDown"
+        @click="onInputClick"
         @focus="onFocus"
         @blur="onBlur"
         @keydown="onKeydown"

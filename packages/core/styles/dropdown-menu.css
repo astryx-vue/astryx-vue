@@ -338,23 +338,17 @@
   }
 
   /*
-   * The selection mark is decorative. On a coarse pointer it moves to the
-   * inline end, where a touch toggle is usually drawn.
+   * The selection mark is decorative. Choice rows use the 20px (sm) indicator
+   * at every menu size: negative block margin keeps it inside the label's line
+   * height, and -2px inline margin fits it into a 16px icon slot so text edges
+   * align. On a coarse pointer it moves to the inline end without overhang.
    */
   .astryx-dropdown-menu-mark {
     display: inline-flex;
     flex: none;
-    pointer-events: none;
-  }
-
-  /* 勾选与单选指示器分别为 20px（sm）和 24px（md）；用负块向边距让它留在文字行高内，
-     避免撑高选择行。主题把指示器做得更大时仍允许撑高行，不与相邻行重叠。 */
-  .astryx-dropdown-menu-mark[data-size='sm'] {
     margin-block: min(0px, calc((1lh - 20px) / 2));
-  }
-
-  .astryx-dropdown-menu-mark[data-size='md'] {
-    margin-block: min(0px, calc((1lh - 24px) / 2));
+    margin-inline: -2px;
+    pointer-events: none;
   }
 
   .astryx-dropdown-menu-radio {
@@ -407,6 +401,7 @@
     .astryx-dropdown-menu-mark {
       order: 1;
       margin-inline-start: auto;
+      margin-inline-end: 0;
     }
   }
 

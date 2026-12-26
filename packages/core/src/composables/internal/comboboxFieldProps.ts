@@ -1,5 +1,6 @@
-import type { Ref } from 'vue'
+import type { MaybeRefOrGetter, Ref } from 'vue'
 import type { ComboboxOption } from '../useCombobox.js'
+import { toValue } from 'vue'
 import { isImeKeyEvent } from '../../utils/ime.js'
 
 /** 展开到调用方自己渲染的单行输入框上的属性。 */
@@ -12,11 +13,12 @@ export interface ComboboxFieldProps {
   'onKeydown': (event: KeyboardEvent) => void
 }
 
-/** 展开到调用方自己渲染的列表上的属性，名字由调用方给。 */
+/** 展开到调用方自己渲染的列表上的属性；传了 `label` 就带 `aria-label`。 */
 export interface ComboboxListboxProps {
-  id: string
-  role: 'listbox'
-  onMousedown: (event: MouseEvent) => void
+  'id': string
+  'role': 'listbox'
+  'aria-label'?: string
+  'onMousedown': (event: MouseEvent) => void
 }
 
 /** 展开到某一行选项上的属性。 */
@@ -35,6 +37,7 @@ export interface ComboboxFieldHandlers {
 
 interface ComboboxFieldHost {
   listboxId: string
+  label?: MaybeRefOrGetter<string | undefined>
   isOpen: Ref<boolean>
   isEnabled: Ref<boolean>
   activeIndex: Ref<number>
@@ -98,10 +101,12 @@ export function createComboboxFieldProps(host: ComboboxFieldHost): {
         break
       }
       case 'Enter': {
-        // 只有选中才拦下输入框自己的回车（发送、换行）。
+        // 只有选中才拦下输入框自己的回车（发送、换行）。按住连发的回车只生效一次。
         const option = host.activeIndex.value >= 0 ? host.options.value[host.activeIndex.value] : undefined
         if (option && !option.disabled) {
           event.preventDefault()
+          if (event.repeat)
+            break
           host.select(option.value)
         }
         break
@@ -135,9 +140,12 @@ export function createComboboxFieldProps(host: ComboboxFieldHost): {
   }
 
   function getListboxProps(): ComboboxListboxProps {
+    const label = toValue(host.label)
     return {
       id: host.listboxId,
       role: 'listbox',
+      // 没传 label 时不写该键，保留调用方自己写在元素上的 aria-label。
+      ...(label != null ? { 'aria-label': label } : null),
       // 在列表里任何地方按下都不把焦点从输入框带走。
       onMousedown: event => event.preventDefault(),
     }

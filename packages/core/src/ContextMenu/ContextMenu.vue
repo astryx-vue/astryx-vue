@@ -2,25 +2,26 @@
 import type { StyleValue } from 'vue'
 import type { MenuDirection } from '../DropdownMenu/menuDirection.js'
 import type { ContextMenuEmits, ContextMenuItemData, ContextMenuProps, ContextMenuSlots } from './types.js'
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, useAttrs, useId, useTemplateRef, watch } from 'vue'
-import { useDismiss } from '../composables/useDismiss.js'
+import { computed, provide, ref, useAttrs, useId, useTemplateRef, watch } from 'vue'
 import { useLongPress } from '../composables/useLongPress.js'
-import { useOverflow } from '../composables/useOverflow.js'
-import { MenuBottomSheet } from '../DropdownMenu/lazyMenuBottomSheet.js'
 import { readMenuDirection } from '../DropdownMenu/menuDirection.js'
 import { useMenuDrillIn } from '../DropdownMenu/useMenuDrillIn.js'
-import LayerContentBoundary from '../layer/LayerContentBoundary.vue'
 import { useHeldPresentation } from '../layer/useHeldPresentation.js'
-import { usePositionedLayer } from '../layer/usePositionedLayer.js'
 import { useComponentMessages } from '../locale/context.js'
 import { contextMenuMessages } from '../locale/messages/context-menu.js'
-import { useScrollbars } from '../Scrollbars/useScrollbars.js'
+import { isContextRequestKey, MENU_ECHO_MS } from '../utils/inputStream.js'
 import { isAndroidPlatform } from '../utils/isApplePlatform.js'
+import { isRtlElement } from '../utils/isRtlElement.js'
 import { createBrowserMenuHandOff } from './browserMenuHandOff.js'
 import { contextMenuContextKey } from './context.js'
-import ContextMenuItems from './ContextMenuItems.vue'
-import { useMenuNav } from './menuNav.js'
-import { resetMenuPress, useMenuPress } from './useMenuPress.js'
+import {
+  contextMenuSurfaceLoadFailed,
+  dropHeldContextMenuOpen,
+  holdContextMenuOpen,
+  loadContextMenuSurface,
+  loadedContextMenuSurface,
+  takeHeldContextMenuOpen,
+} from './lazyContextMenuSurface.js'
 import '../../styles/context-menu.css'
 
 defineOptions({ name: 'AstryxContextMenu', inheritAttrs: false })
@@ -47,9 +48,6 @@ const triggerAttrs = computed(() => Object.fromEntries(
   Object.entries(attrs).filter(([key]) => key !== 'class' && key !== 'style'),
 ))
 
-/** Where the menu's own corner sits relative to the cursor point. */
-const GAP = 0
-const DEFAULT_MIN_WIDTH = 160
 const openModel = defineModel<boolean | undefined>('isOpen', { default: undefined })
 const localIsOpen = ref(false)
 const isOpen = computed(() => openModel.value ?? localIsOpen.value)
@@ -58,45 +56,36 @@ const { isSheet, settle: settlePresentation } = useHeldPresentation(() => props.
 const menuId = `astryx-context-menu-${useId()}`
 const trigger = useTemplateRef<HTMLElement>('trigger')
 const cursorAnchor = useTemplateRef<HTMLElement>('cursorAnchor')
-const panel = useTemplateRef<HTMLElement>('panel')
+const surfaceRef = useTemplateRef<{ containsFocus: () => boolean }>('surfaceRef')
 // 菜单挂在 body 上：打开时把触发区域的方向写到菜单的 `dir` 上，子菜单的箭头和按键跟着它。
 const menuDir = ref<MenuDirection>()
-useScrollbars(panel)
 const cursorPoint = ref({ x: 0, y: 0 })
 
 let previouslyFocused: HTMLElement | null = null
-
-const { position, teleportTarget, update: updatePosition } = usePositionedLayer({
-  anchor: cursorAnchor,
-  layer: panel,
-  isOpen,
-  placement: computed(() => 'below' as const),
-  alignment: computed(() => 'start' as const),
-  gap: GAP,
-})
-
-const nav = useMenuNav({
-  menuRef: panel,
-  onClose: () => closeMenu({ restoreFocus: true }),
-})
-
-const hasOverflow = useOverflow(panel, isOpen)
-
-const menuPress = useMenuPress({
-  menuRef: panel,
-  isEnabled: () => isOpen.value,
-  onDismiss: () => closeMenu(),
-})
+let lastRequestKeyAt = Number.NEGATIVE_INFINITY
 
 const browserMenuHandOff = createBrowserMenuHandOff()
+const isMenuUnavailable = computed(() => browserMenuHandOff.handsToBrowser() || contextMenuSurfaceLoadFailed.value)
+
+function preloadSurface(): void {
+  if (!props.isDisabled && loadedContextMenuSurface.value == null)
+    void loadContextMenuSurface()
+}
+
+function retryMenu(): void {
+  if (loadedContextMenuSurface.value == null)
+    void loadContextMenuSurface()
+}
 
 // 手指或笔按住时自己计时打开菜单：iOS Safari 长按不发 `contextmenu`。安卓浏览器会在它自己的长按时机
 // （Chrome 跟随系统的「触摸和按住」设置）发 `contextmenu`，菜单那时由 onTriggerContextMenu 打开，这里不计时。
 const longPress = useLongPress({
   isDisabled: () => props.isDisabled || isAndroidPlatform(),
   onLongPress: (point) => {
-    if (browserMenuHandOff.handsToBrowser())
+    if (isMenuUnavailable.value) {
+      retryMenu()
       return
+    }
     const rect = trigger.value?.getBoundingClientRect()
     openAt(
       rect == null ? point.x : point.x - rect.left,
@@ -107,46 +96,11 @@ const longPress = useLongPress({
 
 const { drillIn, host, isDrilled } = useMenuDrillIn(isOpen)
 
-useDismiss({
-  container: panel,
-  isEnabled: isOpen,
-  onDismiss: () => closeMenu(),
-  onEscape: () => {
-    if (drillIn.value.viewStack.length > 0) {
-      drillIn.value.pop()
-      return
-    }
-    closeMenu({ restoreFocus: true })
-  },
-})
-
-function formatSize(value: number | string): string {
-  return typeof value === 'number' ? `${value}px` : value
-}
-
-const panelStyle = computed(() => {
-  const style: Record<string, string> = {
-    'left': `${position.value.left}px`,
-    'top': `${position.value.top}px`,
-    '--_context-menu-min-width': formatSize(props.menuWidth ?? DEFAULT_MIN_WIDTH),
-  }
-  if (props.menuWidth != null)
-    style['--_context-menu-width'] = formatSize(props.menuWidth)
-  return style
-})
-
 function restoreFocus(): void {
   const target = previouslyFocused
   previouslyFocused = null
   if (target != null && target.isConnected)
     target.focus()
-}
-
-function focusPanelOrFirstRow(): void {
-  if (isSheet.value)
-    return
-  if (!nav.focusFirst())
-    panel.value?.focus({ preventScroll: true })
 }
 
 function setOpen(next: boolean): void {
@@ -157,26 +111,27 @@ function setOpen(next: boolean): void {
   emit('openChange', next)
 }
 
-function onSheetOpen(open: unknown): void {
-  if (open === false)
-    closeMenu()
-}
-
 function closeMenu(options: { restoreFocus?: boolean } = {}): void {
   if (!isOpen.value)
     return
-  const active = panel.value?.ownerDocument.activeElement
-  const hadFocus = active != null && panel.value?.contains(active) === true
+  const hadFocus = surfaceRef.value?.containsFocus() === true
   setOpen(false)
   if (options.restoreFocus === true || hadFocus)
     restoreFocus()
 }
 
+function onPopDrillIn(): boolean {
+  if (drillIn.value.viewStack.length > 0) {
+    drillIn.value.pop()
+    return true
+  }
+  return false
+}
+
 /**
  * Place the zero-size cursor anchor at a point in the trigger's local space and
- * open the menu there. Anchoring inside the trigger, rather than storing
- * viewport coordinates on the panel, is what makes the menu follow its content
- * on scroll and flip against the viewport edges.
+ * open the menu there. If the menu surface module has not arrived yet, hold
+ * the request so only the latest trigger opens once it loads.
  */
 function openAt(localX: number, localY: number): void {
   cursorPoint.value = { x: localX, y: localY }
@@ -184,26 +139,62 @@ function openAt(localX: number, localY: number): void {
   previouslyFocused = trigger.value?.ownerDocument.activeElement instanceof HTMLElement
     ? trigger.value.ownerDocument.activeElement
     : null
-  setOpen(true)
+  if (loadedContextMenuSurface.value != null) {
+    dropHeldContextMenuOpen()
+    setOpen(true)
+    return
+  }
+  const request = {}
+  holdContextMenuOpen(request)
+  void loadContextMenuSurface().then((isLoaded) => {
+    if (!takeHeldContextMenuOpen(request) || !isLoaded)
+      return
+    if (trigger.value?.isConnected && !props.isDisabled)
+      setOpen(true)
+  })
+}
+
+function onTriggerKeyDown(event: KeyboardEvent): void {
+  if (isContextRequestKey(event))
+    lastRequestKeyAt = event.timeStamp
 }
 
 function onTriggerContextMenu(event: MouseEvent): void {
-  if (props.isDisabled || browserMenuHandOff.handsToBrowser())
+  if (props.isDisabled)
     return
+  if (isMenuUnavailable.value) {
+    retryMenu()
+    return
+  }
   event.preventDefault()
   const rect = trigger.value?.getBoundingClientRect()
-  const isKeyboardInvoked = event.clientX === 0 && event.clientY === 0 && event.detail === 0
-  openAt(
-    isKeyboardInvoked || rect == null ? 0 : event.clientX - rect.left,
-    isKeyboardInvoked || rect == null ? (rect?.height ?? 0) : event.clientY - rect.top,
-  )
+  // Chromium 下 Shift+F10 / ContextMenu 键派发的 contextmenu 坐标在聚焦元素中心而非 (0, 0)，
+  // 因此结合最近一次请求键时间戳判断是否为键盘唤起，键盘打开锚定 trigger 底部起始角（含 RTL）。
+  const isKeyboardInvoked = event.timeStamp - lastRequestKeyAt < MENU_ECHO_MS
+    || (event.clientX === 0 && event.clientY === 0 && event.detail === 0)
+  let localX = 0
+  let localY = rect?.height ?? 0
+  if (rect && isKeyboardInvoked) {
+    const isRtl = isRtlElement(trigger.value ?? null)
+    localX = (isRtl ? rect.right : rect.left) - rect.left
+    localY = rect.bottom - rect.top
+  }
+  else if (rect && !isKeyboardInvoked) {
+    localX = event.clientX - rect.left
+    localY = event.clientY - rect.top
+  }
+  openAt(localX, localY)
+}
+
+function onTriggerPointerEnter(event: PointerEvent): void {
+  if (event.pointerType !== 'touch')
+    preloadSurface()
 }
 
 function onTriggerPointerDown(event: PointerEvent): void {
+  preloadSurface()
   if (event.pointerType === 'mouse')
     return
-  // A mouse opens the menu with a right-click; a finger has no right button,
-  // so a held press is what opens it.
   longPress.start({ x: event.clientX, y: event.clientY })
 }
 
@@ -229,36 +220,19 @@ provide(contextMenuContextKey, {
   menuSize: computed(() => props.size),
 })
 
-function applyOpenState(next: boolean): void {
-  if (next) {
-    updatePosition()
-    void nextTick(focusPanelOrFirstRow)
-    return
-  }
-  nav.resetTypeahead()
-}
-
-// 面板在第一次打开时才挂上，之后一直留着（退场动画照常播）：从没打开过的菜单不往页面加节点，
-// 每个单元格都带菜单的大表格因此不用为它们付出代价。
+// 面板在第一次打开且模块到达后才挂上，之后一直留着（退场动画照常播）。
 const hasOpened = ref(isOpen.value)
 watch(isOpen, (open) => {
-  if (open)
+  if (open) {
     hasOpened.value = true
-})
-watch(isOpen, applyOpenState)
-
-onMounted(() => {
-  if (isOpen.value)
-    applyOpenState(true)
-})
+    if (loadedContextMenuSurface.value == null)
+      void loadContextMenuSurface()
+  }
+}, { immediate: true })
 
 watch(() => props.isDisabled, (isDisabled) => {
   if (isDisabled)
     closeMenu()
-})
-
-onBeforeUnmount(() => {
-  resetMenuPress()
 })
 
 const element = computed(() => trigger.value ?? null)
@@ -281,8 +255,11 @@ defineExpose({
     :data-disabled="isDisabled || undefined"
     :data-open="isOpen ? 'open' : undefined"
     @contextmenu="onTriggerContextMenu"
+    @focusin="preloadSurface"
+    @keydown="onTriggerKeyDown"
     @pointercancel="longPress.cancel"
     @pointerdown="onTriggerPointerDown"
+    @pointerenter="onTriggerPointerEnter"
     @pointermove="onTriggerPointerMove"
     @pointerup="longPress.cancel"
   >
@@ -295,60 +272,31 @@ defineExpose({
     />
   </component>
 
-  <Teleport v-if="hasOpened" :to="teleportTarget">
-    <Transition name="astryx-context-menu">
-      <div
-        v-show="isOpen && !isSheet"
-        :id="menuId"
-        ref="panel"
-        :aria-label="isDrilled ? undefined : menuName"
-        class="astryx-context-menu"
-        :class="attrs.class"
-        :data-overflow="hasOverflow || undefined"
-        :data-placement="position.placement"
-        :data-size="size"
-        :data-width="menuWidth != null ? 'custom' : undefined"
-        data-astryx-menu-press
-        :dir="menuDir"
-        :role="isDrilled ? 'none' : 'menu'"
-        :style="[panelStyle, attrs.style as StyleValue]"
-        tabindex="-1"
-        @contextmenu.prevent
-        @keydown="nav.handleKeyDown"
-        @pointerdown="menuPress.onPointerDown"
-      >
-        <LayerContentBoundary>
-          <div class="astryx-dropdown-menu-tree" :hidden="isDrilled || undefined" :inert="isDrilled || undefined">
-            <ContextMenuItems
-              v-if="items != null"
-              :items="items"
-              @select="onSelect"
-            />
-            <slot v-else name="content" />
-          </div>
-          <div v-if="!isSheet" :ref="assignHost" class="astryx-dropdown-menu-tree" />
-        </LayerContentBoundary>
-      </div>
-    </Transition>
-  </Teleport>
-  <MenuBottomSheet
-    v-if="isSheet"
+  <component
+    :is="loadedContextMenuSurface"
+    v-if="hasOpened && loadedContextMenuSurface != null"
+    ref="surfaceRef"
+    :menu-id="menuId"
+    :menu-name="menuName"
     :is-open="isOpen"
-    :label="menuName"
-    @update:is-open="onSheetOpen"
-    @load-failure="browserMenuHandOff.arm"
-    @motion-complete="$event === 'exiting' && settlePresentation()"
+    :is-sheet="isSheet"
+    :is-drilled="isDrilled"
+    :size="size"
+    :menu-width="menuWidth"
+    :menu-dir="menuDir"
+    :cursor-anchor="cursorAnchor"
+    :items="items"
+    :surface-class="attrs.class"
+    :surface-style="attrs.style as StyleValue"
+    :assign-host="assignHost"
+    :on-close="closeMenu"
+    :on-pop-drill-in="onPopDrillIn"
+    :on-select="onSelect"
+    :on-sheet-load-failure="browserMenuHandOff.arm"
+    :on-sheet-settled="settlePresentation"
   >
-    <div class="astryx-context-menu-sheet" :role="isDrilled ? 'none' : 'menu'" :aria-label="isDrilled ? undefined : menuName" :dir="menuDir">
-      <div class="astryx-dropdown-menu-tree" :hidden="isDrilled || undefined" :inert="isDrilled || undefined">
-        <ContextMenuItems
-          v-if="items != null"
-          :items="items"
-          @select="onSelect"
-        />
-        <slot v-else name="content" />
-      </div>
-      <div :ref="assignHost" class="astryx-dropdown-menu-tree" />
-    </div>
-  </MenuBottomSheet>
+    <template v-if="$slots.content" #content>
+      <slot name="content" />
+    </template>
+  </component>
 </template>
