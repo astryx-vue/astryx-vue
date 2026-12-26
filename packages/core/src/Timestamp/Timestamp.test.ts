@@ -24,6 +24,28 @@ describe('timestamp formatting', () => {
     expect(formatRelativeTime(new Date(now.getTime() - 86_400_000), now, 'en', 'long')).toBe('yesterday')
   })
 
+  it('counts relative months and years as calendar months', () => {
+    const at = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12)
+    const now = at(2026, 12, 22)
+    expect(formatRelativeTime(at(2026, 6, 25), now, 'en', 'long')).toBe('5 months ago')
+    expect(formatRelativeTime(at(2025, 12, 23), now, 'en', 'long')).toBe('11 months ago')
+    expect(formatRelativeTime(at(2025, 12, 23), now, 'en', 'narrow')).toBe('11mo ago')
+    expect(formatRelativeTime(at(2025, 12, 22), now, 'en', 'long')).toBe('1 year ago')
+    expect(formatRelativeTime(at(2027, 1, 31), at(2027, 2, 28), 'en', 'long')).toBe('1 month ago')
+    expect(formatRelativeTime(at(2027, 1, 31), at(2027, 2, 27), 'en', 'long')).toBe('27 days ago')
+    expect(formatRelativeTime(at(2028, 2, 29), at(2029, 2, 28), 'en', 'long')).toBe('1 year ago')
+    expect(formatRelativeTime(at(2028, 1, 1), at(2028, 12, 31), 'en', 'long')).toBe('11 months ago')
+    expect(formatRelativeTime(at(2026, 3, 1), at(2026, 3, 31), 'en', 'long')).toBe('30 days ago')
+    expect(formatRelativeTime(at(2026, 3, 1), at(2026, 3, 31), 'en', 'narrow')).toBe('30d ago')
+    expect(formatRelativeTime(at(2026, 12, 22), at(2026, 6, 25), 'en', 'long')).toBe('in 5 months')
+    expect(formatRelativeTime(at(2027, 6, 25), at(2026, 6, 25), 'en', 'long')).toBe('in 1 year')
+    for (let days = 330; days <= 366; days++) {
+      const date = new Date(now.getTime() - days * 86_400_000)
+      expect(formatRelativeTime(date, now, 'en', 'long')).not.toBe('12 months ago')
+      expect(formatRelativeTime(date, now, 'en', 'narrow')).not.toBe('12mo ago')
+    }
+  })
+
   it('marks a named tooltip zone and leaves an unknown zone on the viewer clock', () => {
     const lines = formatTooltipLines(DATE, [
       { format: 'system_date_time', label: 'UTC', timezoneID: 'UTC' },
@@ -273,7 +295,7 @@ describe('relative calendar days', () => {
     expect(formatRelativeTime(new Date(2026, 11, 12, 11, 45, 38), now, 'en-US', 'long')).toBe('2 days ago')
     // 25h 前，在前一个自然日
     expect(formatRelativeTime(new Date(2026, 11, 13, 10, 41, 55), now, 'en-US', 'long')).toBe('yesterday')
-    // 紧凑格式保持数字
-    expect(formatRelativeTime(new Date(2026, 11, 12, 11, 45, 38), now, 'en-US', 'narrow')).toBe('1d ago')
+    // 紧凑格式同样按自然日差计算并保持数字
+    expect(formatRelativeTime(new Date(2026, 11, 12, 11, 45, 38), now, 'en-US', 'narrow')).toBe('2d ago')
   })
 })

@@ -146,7 +146,8 @@ function buildLanguagePatterns(lang: string): Grammar | null {
       return {
         defaultType: 'variable',
         patterns: [
-          { type: 'comment', regex: /#[^\n]*/ },
+          // 词首（含 ; & | < > ( 运算符之后）的 # 才开启注释，URL 片段中的 # 不算。
+          { type: 'comment', regex: /(?<![^\s;&|<>(])#[^\n]*/ },
           { type: 'string', regex: /"(?:[^"\\]|\\.)*"/ },
           { type: 'string', regex: /'[^']*'/ },
           { type: 'variable', regex: /\$\{[^}]+\}/ },
@@ -207,7 +208,8 @@ function buildLanguagePatterns(lang: string): Grammar | null {
       return {
         defaultType: 'variable',
         patterns: [
-          { type: 'comment', regex: /#[^\n]*/ },
+          // 词首的 # 才开启注释，URL 片段中的 # 不算。
+          { type: 'comment', regex: /(?<!\S)#[^\n]*/ },
           { type: 'string', regex: /"(?:[^"\\]|\\.)*"/ },
           { type: 'string', regex: /'(?:[^'\\]|\\.)*'/ },
           { type: 'constant', regex: /\b(true|false|yes|no|on|off|null|~)\b/i },

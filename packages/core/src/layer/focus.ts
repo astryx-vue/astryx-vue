@@ -19,9 +19,34 @@ export const FOCUSABLE_SELECTOR = [
  * 漫游焦点组里其余成员就是 `tabindex="-1"`。`FOCUSABLE_SELECTOR` 会留下这样的按钮和链接，
  * 走 Tab 落脚点的地方要再用这个筛一遍。
  */
-export function isTabStop(element: Element): boolean {
-  const value = element.getAttribute('tabindex')
+/** tabindex 属性值（或缺失）是否让元素留在 Tab 顺序里；非数字按浏览器规则视为可停靠。 */
+export function isTabStopValue(value: string | null): boolean {
   return value == null || !(Number.parseInt(value, 10) < 0)
+}
+
+export function isTabStop(element: Element): boolean {
+  return isTabStopValue(element.getAttribute('tabindex'))
+}
+
+/**
+ * 元素在 `container` 内（含自身）是否被 `display: none` 祖先藏起。
+ * `parentOf` 默认沿 `parentNode` 向上走，需要穿过 shadow root 的调用方传入扁平树父节点函数。
+ */
+export function isInsideHiddenWrapper(
+  element: HTMLElement,
+  container: HTMLElement,
+  parentOf: (node: Node) => Node | null = node => node.parentNode,
+): boolean {
+  const view = element.ownerDocument?.defaultView
+  if (!view?.getComputedStyle)
+    return false
+  for (let node = parentOf(element); node != null; node = parentOf(node)) {
+    if (node instanceof Element && view.getComputedStyle(node).display === 'none')
+      return true
+    if (node === container)
+      break
+  }
+  return false
 }
 
 function isShownAsPopover(element: Element): boolean {

@@ -126,6 +126,21 @@ export function plainDateDiffDays(a: PlainDate, b: PlainDate): number {
 }
 
 /**
+ * 两个自然日之间相差的整月数：在较早日期上最多能加几个整月（日期钳制到目标月最后一天）
+ * 而不会超过较晚日期，与 `Temporal.PlainDate#until` 的月语义一致。
+ * 例如 Jan 31 到 Feb 28 为 1 个月，Jun 25 到 Dec 22 为 5 个月。
+ * `b` 在 `a` 之后返回正数，之前返回负数。
+ */
+export function plainDateDiffMonths(a: PlainDate, b: PlainDate): number {
+  const sign = plainDateIsBefore(b, a) ? -1 : 1
+  const [from, to] = sign < 0 ? [b, a] : [a, b]
+  let months = (to.year - from.year) * 12 + (to.month - from.month)
+  if (months > 0 && plainDateIsAfter(plainDateAddMonths(from, months), to))
+    months -= 1
+  return months === 0 ? 0 : sign * months
+}
+
+/**
  * The wall-clock fields an instant reads as in a given zone.
  *
  * A fixed `'en-US'` locale with `hourCycle: 'h23'` keeps the parts numeric and

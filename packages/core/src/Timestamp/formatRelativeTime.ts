@@ -1,10 +1,8 @@
-import { plainDateDiffDays, plainDateFromDate } from '../utils/plainDate.js'
+import { plainDateDiffDays, plainDateDiffMonths, plainDateFromDate } from '../utils/plainDate.js'
 
 const MINUTE = 60
 const HOUR = 3600
 const DAY = 86400
-const MONTH = 30 * DAY
-const YEAR = 365 * DAY
 const FUTURE_SKEW_TOLERANCE = 30
 
 type RelativeTimeStyle = 'long' | 'narrow'
@@ -43,30 +41,34 @@ export function formatRelativeTime(date: Date, now: Date, locale: string, style:
     count = Math.floor(absDiff / HOUR)
     unit = 'hour'
   }
-  else if (absDiff < MONTH) {
-    count = Math.floor(absDiff / DAY)
-    unit = 'day'
-  }
-  else if (absDiff < YEAR) {
-    count = Math.floor(absDiff / MONTH)
-    unit = 'month'
-  }
   else {
-    count = Math.floor(absDiff / YEAR)
-    unit = 'year'
+    // 月与年按两个本地自然日之间相差的整月数计算：不足 1 个整月按天读，满 12 个整月按年读。
+    const months = Math.abs(plainDateDiffMonths(plainDateFromDate(date), plainDateFromDate(now)))
+    if (months >= 12) {
+      count = Math.floor(months / 12)
+      unit = 'year'
+    }
+    else if (months >= 1) {
+      count = months
+      unit = 'month'
+    }
+    else {
+      count = Math.floor(absDiff / DAY)
+      unit = 'day'
+    }
   }
 
   let value = diffSeconds < 0 ? count : -count
-  // 过去的天数按本地自然日差计算（而非 24 小时整块）。在 25 小时的夏令时日里，
-  // 同一天更早的时刻可能超过 24 小时，仍保持按小时显示；同时不超过月档上限。
-  if (style === 'long' && unit === 'day' && value < 0) {
+  // 过去的天数在两种样式下都按本地自然日差计算（而非 24 小时整块）。在 25 小时的夏令时日里，
+  // 同一天更早的时刻可能超过 24 小时，仍保持按小时显示。
+  if (unit === 'day' && value < 0) {
     const calendarDays = plainDateDiffDays(plainDateFromDate(date), plainDateFromDate(now))
     if (calendarDays < 1) {
       unit = 'hour'
       value = -Math.floor(absDiff / HOUR)
     }
     else {
-      value = -Math.min(calendarDays, MONTH / DAY - 1)
+      value = -calendarDays
     }
   }
   const numeric = style === 'long' && unit === 'day' && value === -1 ? 'auto' : 'always'

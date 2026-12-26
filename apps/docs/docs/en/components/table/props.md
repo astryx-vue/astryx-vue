@@ -79,7 +79,7 @@ footer: false
         <td><code>accessibility</code></td>
         <td><code>TableAccessibilityModule | null</code></td>
         <td>-</td>
-        <td>Accessibility module setting the table's ARIA pattern (<code>{ mode: 'grid' | 'treeGrid', plugin }</code>). Pass <code>null</code> to keep a native table and ignore any plugin default. Only activates in data mode with a flat row model, no row virtualization, no custom <code>role</code>, and unique string <code>idKey</code> values.</td>
+        <td>Accessibility module (such as <code>tableAccessibilityGrid</code>) setting the table's ARIA pattern. <code>tableAccessibilityGrid</code> turns a flat data table into a <code>role="grid"</code> with a single roving Tab stop, Up/Down, <code>Home</code>/<code>End</code>, <code>PageUp</code>/<code>PageDown</code>, inline-end/start arrows to enter and exit row controls, and <code>Escape</code> to return to the row; with <code>useTableSelection</code>, it sets <code>aria-multiselectable="true"</code> and <code>aria-selected="false"</code> on unselected selectable rows. Pass <code>null</code> to keep a native table and ignore any plugin default. Only activates in data mode with a flat row model, no row virtualization, no custom <code>role</code>, and unique <code>idKey</code> values.</td>
       </tr>
       <tr>
         <td><code>label</code></td>
