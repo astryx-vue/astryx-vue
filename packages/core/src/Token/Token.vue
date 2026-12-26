@@ -83,7 +83,7 @@ const labelClass = computed(() => ({
  * 命名、弹层和按下状态这几个属性要落在承担动作的元素上：
  * 可点击 token 落在里面的按钮上，其余结构落在根上。
  */
-const ACTION_ARIA = new Set(['aria-labelledby', 'aria-describedby', 'aria-haspopup', 'aria-expanded', 'aria-pressed'])
+const ACTION_ARIA = new Set(['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-haspopup', 'aria-expanded', 'aria-pressed'])
 
 function ariaName(key: string): string {
   return /^aria[A-Z]/.test(key) ? key.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`) : key
@@ -94,7 +94,9 @@ const actionAria = computed(() => {
     return {}
   const own = Object.fromEntries(Object.entries(attrs).filter(([key]) => ACTION_ARIA.has(ariaName(key))))
   const actionName = naming?.value.actionName
-  return own['aria-labelledby'] == null && own.ariaLabelledby == null && actionName ? { 'aria-label': actionName, ...own } : own
+  const hasCallerLabel = own['aria-label'] != null || own.ariaLabel != null
+  const hasCallerLabelledBy = own['aria-labelledby'] != null || own.ariaLabelledby != null
+  return !hasCallerLabel && !hasCallerLabelledBy && actionName ? { 'aria-label': actionName, ...own } : own
 })
 
 function callListener(listener: unknown, event: Event): void {
@@ -172,6 +174,8 @@ const rootAttrs = computed(() => {
       linkSurface.onMouseUp(event)
     }
   }
+  if (hideLabel.value && !actionIsButton.value && own['aria-label'] == null && own.ariaLabel == null)
+    own['aria-label'] = props.label
   return own
 })
 
@@ -217,7 +221,6 @@ function onKeydown(event: KeyboardEvent): void {
     :to="rootIsLink && !props.disabled && linkRoot !== 'a' ? safeHref : undefined"
     :role="rootIsLink && props.disabled ? 'link' : undefined"
     :aria-disabled="rootIsLink && props.disabled ? 'true' : undefined"
-    :aria-label="hideLabel ? props.label : undefined"
     :aria-description="props.description"
     :tabindex="rootIsLink && props.disabled ? 0 : undefined"
     @keydown="onKeydown"

@@ -186,4 +186,19 @@ describe('thumbnail', () => {
     expect(staticTip.props('focusTrigger')).toBe('always')
     expect(staticTip.props('touchTrigger')).toBe('auto')
   })
+
+  it('passes htmlLoading to the image, and only the image', () => {
+    const wrapper = mount(Thumbnail, {
+      props: { src: '/photo.jpg', alt: 'Test photo', htmlLoading: 'lazy' },
+    })
+    expect(wrapper.get('img').attributes('loading')).toBe('lazy')
+    expect(wrapper.attributes('loading')).toBeUndefined()
+  })
+
+  it('sets no loading attribute when htmlLoading is left out', () => {
+    const wrapper = mount(Thumbnail, {
+      props: { src: '/photo.jpg', alt: 'Test photo' },
+    })
+    expect(wrapper.get('img').attributes('loading')).toBeUndefined()
+  })
 })

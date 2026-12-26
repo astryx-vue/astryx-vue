@@ -26,6 +26,12 @@ footer: false
         <td>Alternative text for the image.</td>
       </tr>
       <tr>
+        <td><code>htmlLoading</code></td>
+        <td><code>'eager' | 'lazy'</code></td>
+        <td>-</td>
+        <td>The image's native <code>loading</code> attribute. Use <code>'lazy'</code> for thumbnails outside the first viewport, such as in a long list. Left out, the image has no <code>loading</code> attribute.</td>
+      </tr>
+      <tr>
         <td><code>label</code></td>
         <td><code>string</code></td>
         <td>-</td>

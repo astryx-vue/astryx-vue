@@ -468,6 +468,10 @@
     color: light-dark(#000000, #ffffff);
   }
 
+  .astryx-markdown__cell[data-align='left'] {
+    text-align: start;
+  }
+
   .astryx-markdown__cell[data-align='center'] {
     text-align: center;
   }

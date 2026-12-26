@@ -22,7 +22,7 @@ Typeahead, Multi Selector, and Tokenizer use `Token` internally, and a chat comp
 
 On a clickable token, and on a token that is both a link and removable, a click anywhere on the token (its icon, padding, or a non-control part of `#endContent`) acts like a click on its button or link. A click on a button, link, form control (or the `label` naming it), disclosure summary, menu checkbox or radio, or editable text in `#endContent` belongs to that control, and the token does not respond. A control marked `aria-readonly="true"` still counts as part of the token.
 
-On a clickable token, `aria-labelledby`, `aria-describedby`, `aria-haspopup`, `aria-expanded`, and `aria-pressed` land on its inner button, the element that owns the action. A filter chip can pass `aria-pressed` to read as a toggle.
+On a clickable token, `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-haspopup`, `aria-expanded`, and `aria-pressed` land on its inner button, the element that owns the action. A filter chip can pass `aria-pressed` to read as a toggle.
 
 ```vue
 <script setup lang="ts">

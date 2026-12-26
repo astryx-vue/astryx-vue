@@ -225,9 +225,9 @@ describe('markdown', () => {
     ])
     const marked = tables[1]?.findAll('.astryx-markdown__cell') ?? []
     expect(marked.map(cell => cell.attributes('data-align'))).toEqual([
-      undefined,
+      'left',
       'center',
-      undefined,
+      'left',
       'center',
     ])
     expect(plain[0]?.attributes('style')).toContain('min-width')
@@ -496,5 +496,23 @@ describe('markdown', () => {
       },
     })
     expect(wrapper.get('.astryx-code-block__code').attributes('data-wrapped')).toBe('true')
+  })
+
+  it('applies every declared table alignment explicitly and leaves an undeclared column alone', () => {
+    const wrapper = mount(Markdown, {
+      props: {
+        content: [
+          '| a | b | c | d |',
+          '| :-- | :-: | --: | --- |',
+          '| 1 | 2 | 3 | 4 |',
+        ].join('\n'),
+      },
+    })
+    for (const row of [wrapper.findAll('th'), wrapper.findAll('td')]) {
+      expect(row[0]!.attributes('data-align')).toBe('left')
+      expect(row[1]!.attributes('data-align')).toBe('center')
+      expect(row[2]!.attributes('data-align')).toBe('right')
+      expect(row[3]!.attributes('data-align')).toBeUndefined()
+    }
   })
 })

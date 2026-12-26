@@ -34,4 +34,8 @@ describe('markdown 表格的格线和外沿', () => {
   it('列线是格子的行尾边，最后一列不画，外沿交给表格边框', () => {
     expect(css).toMatch(/\.astryx-markdown__cell:not\(:last-child\) \{\n\s{4}border-inline-end: var\(--astryx-border-width, 1px\) solid var\(--astryx-color-border, #ebebeb\);\n\s{2}\}/)
   })
+
+  it('显式左对齐列写出 text-align: start，避免继承居中祖先的对齐', () => {
+    expect(css).toContain('.astryx-markdown__cell[data-align=\'left\'] {\n    text-align: start;\n  }')
+  })
 })
