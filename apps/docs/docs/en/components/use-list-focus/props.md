@@ -35,7 +35,7 @@ footer: false
         <td><code>options.wrap</code></td>
         <td><code>boolean</code></td>
         <td><code>true</code></td>
-        <td>Whether arrow navigation wraps around at the ends.</td>
+        <td>Whether arrow navigation wraps around at the ends. A list in a <code>role="toolbar"</code>'s row (not one in a popover or dialog it holds) does not wrap on the toolbar's arrow keys: at its first and last item it leaves the key unconsumed so the toolbar moves focus to its next control.</td>
       </tr>
       <tr>
         <td><code>options.onEscape</code></td>
@@ -72,6 +72,24 @@ footer: false
         <td><code>boolean</code></td>
         <td><code>false</code></td>
         <td>When true, arrow keys are not stolen from a nested text input/textarea whose caret is not at the boundary in the direction of travel (or that has a selection), and are never stolen from a nested contenteditable. Preserves inline text editing within the list.</td>
+      </tr>
+      <tr>
+        <td><code>options.reachesDisabledItems</code></td>
+        <td><code>boolean</code></td>
+        <td><code>false</code></td>
+        <td>When true, arrow keys, Home/End, and paging reach <code>aria-disabled="true"</code> items (native <code>disabled</code> items remain skipped). <code>focusFirst</code> and <code>focusLast</code> still skip all disabled items.</td>
+      </tr>
+      <tr>
+        <td><code>options.keepsDisabledStop</code></td>
+        <td><code>boolean</code></td>
+        <td><code>false</code></td>
+        <td>When true, an <code>aria-disabled="true"</code> item that currently holds focus and <code>tabindex="0"</code> keeps the single Tab stop; entry still starts on the first enabled item.</td>
+      </tr>
+      <tr>
+        <td><code>options.tabStopOrder</code></td>
+        <td><code>(list: HTMLElement) =&gt; readonly HTMLElement[]</code></td>
+        <td>—</td>
+        <td>Custom roving Tab stop priority order; the first returned item receives <code>tabindex="0"</code>.</td>
       </tr>
     </tbody>
   </table>

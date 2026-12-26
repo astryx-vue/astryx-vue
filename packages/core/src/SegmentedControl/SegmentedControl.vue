@@ -4,8 +4,10 @@ import type { SegmentedControlEmits, SegmentedControlProps, SegmentedControlSlot
 import { computed, onBeforeUnmount, onMounted, onScopeDispose, onUpdated, provide, shallowRef, useAttrs, useId, useTemplateRef } from 'vue'
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
 import { invokeNativeEventHandler } from '../Button/eventHandlers.js'
+import { useKeyboardHint } from '../composables/useKeyboardHint.js'
 import { useSize } from '../SizeContext/SizeContext.js'
 import { withholdCallerHandlers } from '../utils/disabledInteraction.js'
+import { enclosingToolbar } from '../utils/enclosingToolbar.js'
 import { segmentedControlContextKey } from './context.js'
 import { useSegmentedSelection } from './useSegmentedSelection.js'
 import '../../styles/segmented-control.css'
@@ -153,8 +155,26 @@ function focusIndex(items: HTMLElement[], index: number): void {
   target.focus()
 }
 
+const isFocusInToolbar = shallowRef(false)
+const hint = useKeyboardHint({
+  orientation: computed(() => isFocusInToolbar.value ? 'horizontal' : 'both'),
+  isEnabled: () => !props.isDisabled,
+})
+
+function isToolbarKey(element: HTMLElement | null, key: string): boolean {
+  if (element == null)
+    return false
+  const owner = enclosingToolbar(element)
+  if (owner == null)
+    return false
+  return owner.getAttribute('aria-orientation') === 'vertical'
+    ? key === 'ArrowDown' || key === 'ArrowUp'
+    : key === 'ArrowLeft' || key === 'ArrowRight'
+}
+
 function handleKeydown(event: KeyboardEvent): void {
   selection.keyPressed()
+  hint.onKeyDown(event)
   // A disabled control runs no caller handler but focus and blur.
   if (!props.isDisabled)
     invokeNativeEventHandler(attrs.onKeydown ?? attrs.onKeyDown, event)
@@ -167,17 +187,23 @@ function handleKeydown(event: KeyboardEvent): void {
     return
 
   const rtl = (event.key === 'ArrowRight' || event.key === 'ArrowLeft') && isRtl()
-  const nextKey = rtl ? 'ArrowLeft' : 'ArrowRight'
-  const previousKey = rtl ? 'ArrowRight' : 'ArrowLeft'
+  const isNext = event.key === (rtl ? 'ArrowLeft' : 'ArrowRight') || event.key === 'ArrowDown'
+  const isPrev = event.key === (rtl ? 'ArrowRight' : 'ArrowLeft') || event.key === 'ArrowUp'
   const active = typeof document === 'undefined' ? null : document.activeElement
   const currentIndex = items.findIndex(item => item === active || item.contains(active))
+  const inToolbarRow = isToolbarKey(root.value, event.key)
+  const wrapsHere = !inToolbarRow
   let targetIndex = -1
 
-  if (event.key === nextKey) {
-    targetIndex = findEnabledIndex(items, currentIndex === -1 ? 0 : currentIndex + 1, 1, true)
+  if (isNext) {
+    targetIndex = findEnabledIndex(items, currentIndex === -1 ? 0 : currentIndex + 1, 1, wrapsHere)
+    if (targetIndex === -1 && inToolbarRow)
+      return
   }
-  else if (event.key === previousKey) {
-    targetIndex = findEnabledIndex(items, currentIndex === -1 ? items.length - 1 : currentIndex - 1, -1, true)
+  else if (isPrev) {
+    targetIndex = findEnabledIndex(items, currentIndex === -1 ? items.length - 1 : currentIndex - 1, -1, wrapsHere)
+    if (targetIndex === -1 && inToolbarRow)
+      return
   }
   else if (event.key === 'Home') {
     targetIndex = findEnabledIndex(items, 0, 1, false)
@@ -215,6 +241,9 @@ function matchesFocusVisible(element: HTMLElement): boolean {
 }
 
 function handleFocusIn(event: FocusEvent): void {
+  const isInToolbar = event.currentTarget instanceof Element && enclosingToolbar(event.currentTarget) != null
+  isFocusInToolbar.value = isInToolbar
+  hint.onFocus(event)
   // Focus behavior is not cancelable: a caller's preventDefault() leaves the
   // Tab-stop sync, the disabled-reason tooltip and selection-follows-focus in place.
   invokeNativeEventHandler(attrs.onFocusin ?? attrs.onFocusIn, event)
@@ -228,7 +257,8 @@ function handleFocusIn(event: FocusEvent): void {
   }
 
   // A press commits through its click, not through the focus it moves.
-  if (props.isDisabled || selection.isPressing())
+  // In a toolbar the arrow keys only move focus; Space, Enter or a click selects.
+  if (props.isDisabled || isInToolbar || selection.isPressing())
     return
 
   // Only a move WITHIN the group selects: tabbing in from outside must stay a
@@ -244,6 +274,11 @@ function handleFocusIn(event: FocusEvent): void {
   const next = focused.dataset.value
   if (next != null)
     select(next)
+}
+
+function handleFocusOut(event: FocusEvent): void {
+  hint.onBlur(event)
+  scheduleHideTooltip()
 }
 
 // =============================================================================
@@ -340,7 +375,7 @@ const describedBy = computed(() => [
     :style="rootStyle"
     role="radiogroup"
     @focusin="handleFocusIn"
-    @focusout="scheduleHideTooltip"
+    @focusout="handleFocusOut"
     @pointerenter="scheduleShowTooltip"
     @pointerleave="scheduleHideTooltip"
   >
@@ -355,6 +390,7 @@ const describedBy = computed(() => [
       aria-hidden="true"
     />
     <slot />
+    <component :is="hint.Hint" />
   </div>
   <ButtonTooltip
     v-if="showsDisabledMessage"

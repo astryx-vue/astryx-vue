@@ -257,10 +257,18 @@ export function useTreeFocus(options: UseTreeFocusOptions): {
     }
   }
 
-  /** roving tabindex 打开时，点击或程序聚焦之后把停靠点对齐到当前项。 */
-  function handleFocus(): void {
+  /** roving tabindex 打开时，点击或程序聚焦之后把停靠点移到拥有焦点目标的可用项上。 */
+  function handleFocus(event?: FocusEvent): void {
     if (!hasRovingTabIndex)
       return
+    const selector = options.itemSelector ?? DEFAULT_ITEM_SELECTOR
+    const owner = event?.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null
+    const list = items()
+    if (owner != null && list.includes(owner) && !disabled(owner)) {
+      for (const item of list)
+        item.tabIndex = item === owner ? 0 : -1
+      return
+    }
     syncTabStops()
   }
 

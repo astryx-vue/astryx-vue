@@ -29,7 +29,7 @@ footer: false
         <td><code>size</code></td>
         <td><code>'sm' | 'md' | 'lg'</code></td>
         <td><code>'md'</code></td>
-        <td>按钮尺寸。留空时沿用所在分组的 size，分组也没有则回退到 <code>md</code>。</td>
+        <td>按钮尺寸。留空时依次沿用所在分组的 <code>size</code>、最近的 <code>SizeContext</code> 容器（如 <code>Toolbar</code>），最后回退到 <code>md</code>。</td>
       </tr>
       <tr>
         <td><code>elevation</code></td>

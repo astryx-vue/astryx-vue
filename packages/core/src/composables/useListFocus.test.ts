@@ -230,4 +230,97 @@ describe('useListFocus', () => {
     expect(result.focusFirst()).toBe(false)
     expect(result.focusLast()).toBe(false)
   })
+
+  it('在 Toolbar 行内按下外层方向键时边缘不环绕且不消费事件，弹窗/对话框内照常环绕', async () => {
+    const toolbar = document.createElement('div')
+    toolbar.setAttribute('role', 'toolbar')
+    toolbar.setAttribute('aria-orientation', 'horizontal')
+    const group = document.createElement('div')
+    const first = item('一')
+    const last = item('二')
+    group.append(first, last)
+    toolbar.append(group)
+    document.body.append(toolbar)
+
+    const { result } = mountComposable(() => useListFocus({ orientation: 'horizontal', wrap: true }))
+    result.listRef.value = group
+    await nextTick()
+
+    last.focus()
+    const rightEdge = key('ArrowRight')
+    last.dispatchEvent(rightEdge)
+    result.handleKeyDown(rightEdge)
+    expect(rightEdge.defaultPrevented).toBe(false)
+    expect(document.activeElement).toBe(last)
+
+    first.focus()
+    const leftEdge = key('ArrowLeft')
+    first.dispatchEvent(leftEdge)
+    result.handleKeyDown(leftEdge)
+    expect(leftEdge.defaultPrevented).toBe(false)
+    expect(document.activeElement).toBe(first)
+
+    const inner = key('ArrowRight')
+    first.dispatchEvent(inner)
+    result.handleKeyDown(inner)
+    expect(inner.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(last)
+
+    const popover = document.createElement('div')
+    popover.setAttribute('popover', 'manual')
+    popover.append(group)
+    toolbar.append(popover)
+    last.focus()
+    const inPopover = key('ArrowRight')
+    last.dispatchEvent(inPopover)
+    result.handleKeyDown(inPopover)
+    expect(inPopover.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(first)
+  })
+
+  it('reachesDisabledItems 与 keepsDisabledStop 可到达 aria-disabled 项并跳过原生 disabled', async () => {
+    const list = document.createElement('div')
+    const a = document.createElement('button')
+    a.type = 'button'
+    a.setAttribute('role', 'menuitem')
+    a.textContent = 'A'
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.setAttribute('role', 'menuitem')
+    b.setAttribute('aria-disabled', 'true')
+    b.textContent = 'B'
+    const c = document.createElement('button')
+    c.type = 'button'
+    c.setAttribute('role', 'menuitem')
+    c.disabled = true
+    c.textContent = 'C'
+    const d = document.createElement('button')
+    d.type = 'button'
+    d.setAttribute('role', 'menuitem')
+    d.textContent = 'D'
+    list.append(a, b, c, d)
+    document.body.append(list)
+
+    const { result } = mountComposable(() => useListFocus({
+      hasRovingTabIndex: true,
+      reachesDisabledItems: true,
+      keepsDisabledStop: true,
+      orientation: 'horizontal',
+    }))
+    result.listRef.value = list
+    await nextTick()
+
+    expect(a.getAttribute('tabindex')).toBe('0')
+    expect(b.getAttribute('tabindex')).toBe('-1')
+    a.focus()
+    result.handleKeyDown(key('ArrowRight'))
+    expect(document.activeElement).toBe(b)
+    expect(b.getAttribute('tabindex')).toBe('0')
+    expect(a.getAttribute('tabindex')).toBe('-1')
+
+    result.handleKeyDown(key('ArrowRight'))
+    expect(document.activeElement).toBe(d)
+    expect(result.focusFirst()).toBe(true)
+    expect(document.activeElement).toBe(a)
+  })
 })

@@ -65,7 +65,7 @@ footer: false
         <td><code>role</code></td>
         <td><code>string</code></td>
         <td>-</td>
-        <td>ARIA role of the strip. <code>tablist</code> selects the tabs pattern: tabs get <code>role="tab"</code> with <code>aria-selected</code>, and each tab points at its panel through <code>panelId</code>. Left unset, the strip is a navigation landmark that marks the current tab with <code>aria-current</code> and renders a tab with <code>href</code> as a link. Any other value is passed through to the element.</td>
+        <td>ARIA role of the strip. <code>tablist</code> selects the tabs pattern: tabs get <code>role="tab"</code> with <code>aria-selected</code>, and each tab points at its panel through <code>panelId</code>. Every <code>aria-*</code> attribute goes to the tablist element, except <code>aria-hidden</code> (which stays on the root) and <code>aria-orientation</code> (dropped because the tablist is horizontal). Left unset, the strip is a navigation landmark that marks the current tab with <code>aria-current</code> and renders a tab with <code>href</code> as a link. Any other value is passed through to the element.</td>
       </tr>
     </tbody>
   </table>

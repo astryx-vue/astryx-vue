@@ -292,4 +292,36 @@ describe('tab content', () => {
     const tabs = mount(TabList, { props: { value: 'a', role: 'tablist' } })
     expect(tabs.get('[role="tablist"]').attributes('aria-label')).toBeUndefined()
   })
+
+  it('forwards aria-* attributes to the tablist element, drops aria-orientation, and keeps aria-hidden on root', () => {
+    const wrapper = mount(TabList, {
+      props: { value: 'a', role: 'tablist' },
+      attrs: {
+        'aria-label': 'Project views',
+        'aria-describedby': 'views-help',
+        'aria-description': 'Filters the same projects',
+        'aria-orientation': 'vertical',
+        'aria-hidden': 'true',
+      },
+      slots: {
+        default: () => h(Tab, { value: 'a', label: 'Alpha', panelId: 'panel-a' }),
+      },
+    })
+    const root = wrapper.get('.astryx-tab-list')
+    const tablist = wrapper.get('[role="tablist"]')
+
+    expect(root.attributes('role')).toBeUndefined()
+    expect(root.attributes('aria-hidden')).toBe('true')
+    expect(root.attributes('aria-label')).toBeUndefined()
+    expect(root.attributes('aria-describedby')).toBeUndefined()
+    expect(root.attributes('aria-description')).toBeUndefined()
+    expect(root.attributes('aria-orientation')).toBeUndefined()
+
+    expect(tablist.classes()).toContain('astryx-tab-list__strip')
+    expect(tablist.attributes('aria-label')).toBe('Project views')
+    expect(tablist.attributes('aria-describedby')).toBe('views-help')
+    expect(tablist.attributes('aria-description')).toBe('Filters the same projects')
+    expect(tablist.attributes('aria-orientation')).toBeUndefined()
+    expect(tablist.attributes('aria-hidden')).toBeUndefined()
+  })
 })

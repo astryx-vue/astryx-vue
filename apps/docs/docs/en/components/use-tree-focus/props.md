@@ -59,7 +59,7 @@ footer: false
         <td><code>options.hasRovingTabIndex</code></td>
         <td><code>boolean</code></td>
         <td><code>false</code></td>
-        <td>When true, the hook owns a single roving tab stop across the visible treeitems: it stamps <code>tabindex</code> 0/-1, repairs the stop on mount, and moves it with navigation. An existing <code>tabindex="0"</code> seed is preserved on mount. Attach the returned <code>handleFocus</code> to keep the stop in sync after clicks.</td>
+        <td>When true, the hook owns a single roving tab stop across the visible treeitems: it stamps <code>tabindex</code> 0/-1, repairs the stop on mount, and moves it with navigation. An existing <code>tabindex="0"</code> seed is preserved on mount. Attach the returned <code>handleFocus</code> so the stop follows a click or programmatic focus.</td>
       </tr>
       <tr>
         <td><code>options.typeahead</code></td>
@@ -92,7 +92,7 @@ footer: false
       <tr>
         <td><code>handleFocus</code></td>
         <td><code>(event?: FocusEvent) =&gt; void</code></td>
-        <td>Focus handler to attach to the container's <code>@focus</code>. Keeps the roving tab stop in sync when <code>hasRovingTabIndex</code> is on, and does nothing otherwise, so it is always safe to attach.</td>
+        <td>Focus handler to attach to the container's <code>@focus</code>. When <code>hasRovingTabIndex</code> is on, moves the roving tab stop to the enabled item owning the focus target (click or programmatic focus included); focus outside every item only repairs the stop. A no-op otherwise.</td>
       </tr>
       <tr>
         <td><code>focusFirst</code></td>

@@ -50,4 +50,45 @@ describe('pagination dots 键盘与禁用状态', () => {
     expect(dots.map(dot => dot.attributes('tabindex'))).toEqual(['0', '-1', '-1', '-1'])
     wrapper.unmount()
   })
+
+  it('工具栏行内方向键只移焦点不切页、Tab 停靠点留在当前页，边缘键让渡外层 Toolbar', async () => {
+    const Host = {
+      template: `
+        <div role="toolbar" aria-orientation="horizontal">
+          <button type="button" class="before">Before</button>
+          <Pagination v-model:page="page" :total-pages="3" variant="dots" />
+          <button type="button" class="after">After</button>
+        </div>
+      `,
+      components: { Pagination },
+      data() {
+        return { page: 1 }
+      },
+    }
+    const wrapper = mount(Host, { attachTo: document.body })
+    const dots = wrapper.findAll<HTMLButtonElement>('.astryx-pagination-dot')
+    const after = wrapper.get('.after').element as HTMLButtonElement
+
+    dots[0]!.element.focus()
+    await dots[0]!.trigger('keydown', { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(dots[1]!.element)
+    expect(wrapper.vm.page).toBe(1)
+    expect(dots.map(dot => dot.attributes('tabindex'))).toEqual(['0', '-1', '-1'])
+
+    await dots[1]!.trigger('keydown', { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(dots[2]!.element)
+    expect(wrapper.vm.page).toBe(1)
+
+    // At the last dot, ArrowRight yields without preventing default so the toolbar can move on.
+    const edgeEvent = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })
+    dots[2]!.element.dispatchEvent(edgeEvent)
+    expect(edgeEvent.defaultPrevented).toBe(false)
+    expect(after).not.toBeNull()
+
+    // Click (or Enter/Space) selects the dot's page inside a toolbar.
+    await dots[1]!.trigger('click')
+    expect(wrapper.vm.page).toBe(2)
+    expect(dots.map(dot => dot.attributes('tabindex'))).toEqual(['-1', '0', '-1'])
+    wrapper.unmount()
+  })
 })
