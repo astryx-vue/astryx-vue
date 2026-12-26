@@ -179,6 +179,7 @@
     --astryx-radius-page: 1.75rem;
     --astryx-radius-chat: var(--astryx-radius-container);
     --astryx-radius-full: 9999px;
+    --astryx-radius-data-key: 2px;
 
     /*
      * Shadows. Light mode is two subtle drops. Dark mode deepens the drops and

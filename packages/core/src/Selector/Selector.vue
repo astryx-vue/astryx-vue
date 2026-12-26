@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { SelectorEmits, SelectorOption, SelectorProps, SelectorSlots } from './types.js'
-import { computed, nextTick, useAttrs, useId, useSlots, useTemplateRef } from 'vue'
-import { LazyBottomSheet } from '../BottomSheet/lazyBottomSheet.js'
+import { computed, nextTick, ref, useAttrs, useId, useSlots, useTemplateRef } from 'vue'
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
 import { useButtonTooltip } from '../Button/useButtonTooltip.js'
 import { useKeyboardHighlight } from '../composables/internal/useKeyboardHighlight.js'
@@ -12,12 +11,13 @@ import Field from '../Field/Field.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
 import { fieldBoxProps, fieldEditorProps } from '../Field/focusOwner.js'
 import StatusGlyph from '../Field/StatusGlyph.vue'
-import { fieldStatusPlacement } from '../Field/statusPlacement.js'
 import Icon from '../Icon/Icon.vue'
 import { useIndicator } from '../Indicator/useIndicator.js'
 import { useInputGroupContext, useInputGroupDisabled } from '../InputGroup/context.js'
+import { focusElement } from '../layer/focus.js'
 import { usePositionedLayer } from '../layer/usePositionedLayer.js'
 import { useComponentMessages } from '../locale/context.js'
+import { fieldMessages } from '../locale/messages/field.js'
 import { selectorMessages } from '../locale/messages/selector.js'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
 import { assertOptionsArray } from '../selectors/assertOptions.js'
@@ -31,13 +31,13 @@ import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
 import { bindListboxEscape, dismissSelectorEscape, focusSelectorTrigger, onSelectorListboxEscape } from './selectorEscape.js'
 import SelectorIcon from './SelectorIcon.js'
 import { buildSelectorRows, flattenSelectorOptions, normalizeSelectorEntries } from './selectorOptions.js'
-import SelectorPanel from './SelectorPanel.vue'
-import { selectorFieldStatus, selectorStatusGlyph, selectorStatusType } from './selectorStatusRoles.js'
+import SelectorSurface from './SelectorSurface.vue'
 import { createTriggerActivation } from './triggerActivation.js'
-import { selectorTriggerLabelledBy } from './triggerName.js'
 import { useListboxOverlay } from './useListboxOverlay.js'
 import { useListboxStyle } from './useListboxStyle.js'
 import { useSelectorAnnouncements } from './useSelectorAnnouncements.js'
+import { useSelectorAria } from './useSelectorAria.js'
+import { useSelectorBindings } from './useSelectorBindings.js'
 import { useSelectorPopup } from './useSelectorPopup.js'
 import { useSelectorSheet } from './useSelectorSheet.js'
 import { useSelectorTexts } from './useSelectorTexts.js'
@@ -85,7 +85,7 @@ const triggerVariant = computed(() => normalizeTriggerVariant(props.variant))
 const generatedId = `astryx-selector-${useId()}`
 const selectorId = computed(() => typeof attrs.id === 'string' && attrs.id !== '' ? attrs.id : generatedId)
 const listboxId = computed(() => `${selectorId.value}-listbox`)
-const messages = useComponentMessages({ selector: selectorMessages })
+const messages = useComponentMessages({ field: fieldMessages, selector: selectorMessages })
 const { resolvedPlaceholder, resolvedSearchPlaceholder, resolvedClearLabel, valueClearLabel, resolvedEmptyText, resolvedEmptySearchText } = useSelectorTexts(props, messages)
 const inputGroup = useInputGroupContext()
 const inGroup = computed(() => inputGroup != null)
@@ -95,6 +95,8 @@ const control = useFieldControlState({
   readOnly: () => props.isReadOnly,
   loading: () => props.isLoading,
 })
+const hasCallerTrigger = computed(() => props.renderTrigger != null || slots.trigger != null)
+const sheetDialogId = computed(() => `${selectorId.value}-sheet-dialog`)
 const readOnlyId = computed(() => `${selectorId.value}-readonly`)
 const disabledMessageId = computed(() => `${selectorId.value}-disabled-message`)
 const disabledTooltipId = computed(() => `${selectorId.value}-disabled-tooltip`)
@@ -104,9 +106,12 @@ const showsDisabledMessage = computed(() => control.isDisabled.value && !!resolv
 const disabledTooltip = useButtonTooltip(showsDisabledMessage)
 const hasClear = computed(() => props.hasClear || props.clearable)
 const fieldRef = useTemplateRef<HTMLElement>('fieldRef')
-const listboxRef = useTemplateRef<HTMLElement>('listboxRef')
-const panelRef = useTemplateRef<{ focusSearch: () => void }>('panelRef')
-const sheetSlot = useTemplateRef<HTMLElement>('sheetSlot')
+const customTriggerEl = ref<HTMLElement | null>(null)
+const triggerAnchor = computed<HTMLElement | null>(() => hasCallerTrigger.value ? customTriggerEl.value : fieldRef.value)
+const surfaceRef = useTemplateRef<{ listboxRef: HTMLElement | null, panelRef: { focusSearch: () => void } | null, sheetSlot: HTMLElement | null }>('surfaceRef')
+const listboxRef = computed(() => surfaceRef.value?.listboxRef ?? null)
+const panelRef = computed(() => surfaceRef.value?.panelRef ?? null)
+const sheetSlot = computed(() => surfaceRef.value?.sheetSlot ?? null)
 useScrollbars(listboxRef)
 const sheetLabel = computed(() => props.label || resolvedPlaceholder.value)
 
@@ -134,6 +139,16 @@ const modelValueRef = computed({
   },
 })
 
+function focusTrigger(): void {
+  if (hasCallerTrigger.value) {
+    const el = customTriggerEl.value
+    if (el)
+      void nextTick(() => focusElement(el))
+    return
+  }
+  focusSelectorTrigger(fieldRef.value)
+}
+
 const combobox = useCombobox({
   options: comboboxOptions,
   modelValue: modelValueRef,
@@ -142,7 +157,7 @@ const combobox = useCombobox({
   onChange: (value) => {
     modelValueRef.value = value
     // 选中后列表收起，焦点回到触发器，不留在已隐藏的选项或搜索框上。
-    focusSelectorTrigger(fieldRef.value)
+    focusTrigger()
   },
   onOpenChange: (isOpen) => {
     if (isOpen && props.searchable) {
@@ -157,17 +172,13 @@ const pressProps = useTriggerPress(() => ({ variant: triggerVariant.value, isOpe
 const { isSheet, sheetOpen, popoverOpen, isListShown, onSheetMotionComplete } = useSelectorSheet(() => props.presentation, combobox, sheetSlot)
 
 const { position, teleportTarget } = usePositionedLayer({
-  anchor: fieldRef,
+  anchor: triggerAnchor,
   layer: listboxRef,
   isOpen: popoverOpen,
   placement: computed(() => props.placement ?? 'below'),
   alignment: computed(() => 'start'),
   gap: 4,
 })
-
-function focusTrigger(): void {
-  focusSelectorTrigger(fieldRef.value)
-}
 
 bindListboxEscape(listboxRef, (event) => {
   onSelectorListboxEscape(event, {
@@ -179,13 +190,14 @@ bindListboxEscape(listboxRef, (event) => {
 })
 
 const outsideDismissFocus = createOutsideDismissFocus({
-  trigger: () => fieldRef.value?.querySelector<HTMLElement>('.astryx-selector-trigger') ?? null,
+  trigger: () => hasCallerTrigger.value ? customTriggerEl.value : (fieldRef.value?.querySelector<HTMLElement>('.astryx-selector-trigger') ?? null),
   list: () => listboxRef.value,
   isOpen: () => combobox.isOpen.value,
+  isFocusReturnAlways: () => hasCallerTrigger.value,
 })
 useDismiss({
   container: listboxRef,
-  trigger: fieldRef,
+  trigger: triggerAnchor,
   isEnabled: popoverOpen,
   // 选项列表和弹出框一样：手指滑一下页面不关，只在外面轻点时关。
   dismissOnOutsidePan: false,
@@ -203,41 +215,28 @@ const selectedOption = computed(() => {
   return flatOptions.value.find(opt => opt.value === props.modelValue) ?? null
 })
 
-const fieldLabel = computed(() => props.label || resolvedPlaceholder.value)
-const hideLabel = computed(() => props.isLabelHidden || !props.label)
-const statusType = computed(() => selectorStatusType(props.status))
-const fieldStatus = computed(() => selectorFieldStatus(props.status, props.statusMessage))
-
-const effectiveStatusVariant = computed(() => fieldStatusPlacement(props.variant, props.statusVariant))
-const statusGlyph = computed(() => selectorStatusGlyph(statusType.value, effectiveStatusVariant.value))
-
 const displayRows = computed(() => buildSelectorRows(normalizedEntries.value, combobox.filteredOptions.value))
-
-const displayText = computed(() => selectedOption.value?.label ?? resolvedPlaceholder.value)
 const isEmpty = computed(() => combobox.filteredOptions.value.length === 0)
 const isSearching = computed(() => props.searchable && combobox.searchQuery.value.trim() !== '')
 const showEmpty = computed(() => isEmpty.value && !control.isLoading.value)
 const fieldLabelId = computed(() => `${selectorId.value}-label`)
 const valueId = computed(() => `${selectorId.value}-value`)
-/** 调用方的 aria-label 优先于字段标签；在 InputGroup 里由组标签加字段标签命名（见 triggerLabelledBy）。 */
-const triggerAriaLabel = computed(() => {
-  const external = attrs['aria-label']
-  return typeof external === 'string' && external !== '' ? external : (inGroup.value ? undefined : props.label)
-})
-/** 带搜索的触发器是不带角色的按钮，读屏不念它的值，所以名字里接上所选的值。 */
-const triggerLabelledBy = computed(() => selectorTriggerLabelledBy({
-  fieldLabelId: fieldLabelId.value,
-  valueId: valueId.value,
-  groupLabelId: inGroup.value ? inputGroup?.labelId.value : undefined,
-  callerLabelledBy: attrs['aria-labelledby'],
-  includesValue: isSearchTrigger.value,
-}))
-const describedBy = computed(() => {
-  return [
-    inGroup.value ? inputGroup?.describedBy.value : undefined,
-    control.isReadOnly.value ? readOnlyId.value : undefined,
-    showsDisabledMessage.value ? disabledMessageId.value : undefined,
-  ].filter(Boolean).join(' ') || undefined
+const { fieldLabel, hideLabel, statusType, fieldStatus, effectiveStatusVariant, statusGlyph, displayText, callerAriaLabel, triggerAriaLabel, triggerLabelledBy, describedBy, labelMarkerText } = useSelectorAria({
+  props,
+  resolvedPlaceholder,
+  selectedOption,
+  fieldLabelId,
+  valueId,
+  readOnlyId,
+  disabledMessageId,
+  inGroup,
+  inputGroup,
+  attrs,
+  isSearchTrigger,
+  isReadOnly: control.isReadOnly,
+  showsDisabledMessage,
+  optionalLabel: () => messages.value.field.optional,
+  requiredLabel: () => messages.value.field.required,
 })
 useSelectorAnnouncements({
   isOpen: () => combobox.isOpen.value,
@@ -280,7 +279,7 @@ const { onClick: onTriggerClick, onKeyDown: onTriggerKeyDown } = createTriggerAc
   emitClick: event => emit('click', event),
   onKeyDown: holdKeysWhileListLoads(() => ({ isOpen: combobox.isOpen.value, isListShown: isListShown.value, isGrid: popup.gridMode.value }), event => popup.onTriggerKeyDown(event)),
 })
-const { gridMode, actionGrid, popupKind } = popup
+const { actionGrid, popupKind } = popup
 
 function onOptionClick(option: SelectorOption): void {
   if (!option.disabled) {
@@ -305,7 +304,7 @@ function onPanelQuery(value: string): void {
 }
 
 const { overlayTop } = useListboxOverlay({
-  fieldRef,
+  fieldRef: triggerAnchor,
   listboxRef,
   isOpen: combobox.isOpen,
   position,
@@ -313,11 +312,86 @@ const { overlayTop } = useListboxOverlay({
   isEnabled: () => !props.searchable && !isSheet.value && props.placement == null,
 })
 
-const listboxStyle = useListboxStyle({ fieldRef, isOpen: combobox.isOpen, isSheet, overlayTop, position })
+const listboxStyle = useListboxStyle({ fieldRef: triggerAnchor, isOpen: combobox.isOpen, isSheet, overlayTop, position })
+
+const { customTriggerProps, triggerView, surfaceProps } = useSelectorBindings({
+  props,
+  attrs,
+  hasCallerTrigger,
+  selectorId,
+  listboxId,
+  sheetDialogId,
+  fieldLabelId,
+  isSheet,
+  sheetOpen,
+  sheetLabel,
+  sheetSlot,
+  teleportTarget,
+  isListShown,
+  showEmpty,
+  position,
+  listboxStyle,
+  isKeyboardHighlight,
+  displayRows,
+  isSearching,
+  isSearchTrigger,
+  triggerVariant,
+  size,
+  control,
+  customTriggerEl,
+  flatOptions,
+  aria: { fieldLabel, statusType, callerAriaLabel, triggerLabelledBy, describedBy },
+  combobox,
+  texts: { resolvedPlaceholder, resolvedSearchPlaceholder, resolvedClearLabel, resolvedEmptyText, resolvedEmptySearchText },
+  popup,
+  handlers: {
+    onClick: onTriggerClick,
+    onKeyDown: onTriggerKeyDown,
+    onFocus: onTriggerFocus,
+    onBlur: disabledTooltip.onBlur,
+    onPointerEnter: disabledTooltip.onPointerEnter,
+    onPointerLeave: disabledTooltip.onPointerLeave,
+  },
+})
+const surfaceListeners = {
+  'update:sheetOpen': (open: boolean) => { sheetOpen.value = open },
+  'motionComplete': onSheetMotionComplete,
+  'query': onPanelQuery,
+  'keydown': popup.onSearchKeyDown,
+  'select': onOptionClick,
+}
 </script>
 
 <template>
+  <template v-if="hasCallerTrigger">
+    <slot v-if="slots.trigger" name="trigger" v-bind="customTriggerProps" />
+    <component :is="triggerView" v-else />
+    <span :id="fieldLabelId" hidden>{{ fieldLabel }}{{ labelMarkerText }}</span>
+    <span v-if="isSearchTrigger" :id="valueId" hidden>{{ displayText }}</span>
+    <span v-if="control.isReadOnly.value" :id="readOnlyId" class="astryx-visually-hidden">{{ messages.selector.readOnly }}</span>
+    <VisuallyHidden v-if="showsDisabledMessage" :id="disabledMessageId">
+      {{ resolvedDisabledMessage }}
+    </VisuallyHidden>
+    <ButtonTooltip
+      v-if="showsDisabledMessage"
+      :id="disabledTooltipId"
+      :anchor="triggerAnchor"
+      :open="disabledTooltip.isOpen.value"
+      :text="resolvedDisabledMessage ?? ''"
+      @pointer-enter="disabledTooltip.onTooltipPointerEnter"
+      @pointer-leave="disabledTooltip.onTooltipPointerLeave"
+    />
+    <SelectorSurface ref="surfaceRef" v-bind="surfaceProps" :mark="SelectionMark" v-on="surfaceListeners">
+      <template v-if="slots.option" #option="slotProps">
+        <slot name="option" v-bind="slotProps" />
+      </template>
+      <template v-if="slots.empty" #empty>
+        <slot name="empty" />
+      </template>
+    </SelectorSurface>
+  </template>
   <Field
+    v-else
     class="astryx-selector"
     :class="[parts.containerClass.value, `size-${size}`, `status-${statusType}`, `variant-${triggerVariant}`]"
     :style="parts.containerStyle.value"
@@ -407,91 +481,19 @@ const listboxStyle = useListboxStyle({ fieldRef, isOpen: combobox.isOpen, isShee
     <ButtonTooltip
       v-if="showsDisabledMessage"
       :id="disabledTooltipId"
-      :anchor="fieldRef"
+      :anchor="triggerAnchor"
       :open="disabledTooltip.isOpen.value"
       :text="resolvedDisabledMessage ?? ''"
       @pointer-enter="disabledTooltip.onTooltipPointerEnter"
       @pointer-leave="disabledTooltip.onTooltipPointerLeave"
     />
-
-    <LazyBottomSheet
-      v-if="isSheet"
-      v-model:is-open="sheetOpen"
-      height="hug"
-      :label="sheetLabel"
-      :padding="2"
-      @motion-complete="onSheetMotionComplete"
-    >
-      <div ref="sheetSlot" class="astryx-selector-sheet">
-        <div class="astryx-selector-sheet-title">
-          {{ sheetLabel }}
-        </div>
-      </div>
-    </LazyBottomSheet>
-    <Teleport :to="(isSheet && sheetSlot) ? sheetSlot : teleportTarget">
-      <div
-        v-show="isListShown"
-        :id="listboxId"
-        ref="listboxRef"
-        :role="showEmpty ? 'group' : gridMode ? 'grid' : 'listbox'"
-        :aria-label="fieldLabel"
-        class="astryx-selector-listbox astryx-layer"
-        :class="[{ 'is-sheet': isSheet, 'is-input': triggerVariant === 'input' }, `size-${size}`]"
-        :data-placement="isSheet ? undefined : position.placement"
-        :style="listboxStyle"
-        :data-keyboard-highlight="isKeyboardHighlight || undefined"
-        tabindex="-1"
-      >
-        <SelectorPanel
-          ref="panelRef"
-          :searchable="props.searchable"
-          :required="props.isRequired"
-          :query="combobox.searchQuery.value"
-          :placeholder="resolvedSearchPlaceholder"
-          :clear-label="resolvedClearLabel"
-          :rows="displayRows"
-          :active-index="combobox.activeIndex.value"
-          :model-value="props.modelValue"
-          :indicator-position="props.indicatorPosition"
-          :grid="gridMode"
-          :action-index="actionGrid.column.value === 'action' ? combobox.activeIndex.value : -1"
-          :loading="control.isLoading.value"
-          :show-empty="showEmpty"
-          :searching="isSearching"
-          :empty-text="isSearching ? resolvedEmptySearchText : resolvedEmptyText"
-          :listbox-id="listboxId"
-          :is-open="combobox.isOpen.value"
-          :list-shown="isListShown"
-          :active-descendant="actionGrid.activeDescendant.value"
-          :mark="SelectionMark"
-          @query="onPanelQuery"
-          @keydown="popup.onSearchKeyDown"
-          @select="onOptionClick"
-        >
-          <template v-if="slots.option" #option="slotProps">
-            <slot name="option" v-bind="slotProps" />
-          </template>
-          <template v-if="slots.empty" #empty>
-            <slot name="empty" />
-          </template>
-        </SelectorPanel>
-      </div>
-    </Teleport>
-
-    <select
-      v-if="props.name"
-      :id="`${selectorId}-hidden-select`"
-      :name="props.name"
-      :value="props.modelValue ?? ''"
-      :disabled="control.isDisabled.value"
-      :aria-label="props.label || resolvedPlaceholder"
-      tabindex="-1"
-      style="position: absolute; left: -9999px; width: 1px; height: 1px;"
-    >
-      <option value="" />
-      <option v-for="option in flatOptions" :key="option.value" :value="option.value">
-        {{ option.label }}
-      </option>
-    </select>
+    <SelectorSurface ref="surfaceRef" v-bind="surfaceProps" :mark="SelectionMark" v-on="surfaceListeners">
+      <template v-if="slots.option" #option="slotProps">
+        <slot name="option" v-bind="slotProps" />
+      </template>
+      <template v-if="slots.empty" #empty>
+        <slot name="empty" />
+      </template>
+    </SelectorSurface>
   </Field>
 </template>

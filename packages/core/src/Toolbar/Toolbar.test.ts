@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
+import Button from '../Button/Button.vue'
 import { installFakeResizeObserver } from '../composables/testing/fakeResizeObserver.js'
 import Toolbar from './Toolbar.vue'
 
@@ -36,7 +37,6 @@ describe('toolbar', () => {
   })
 
   it('keeps one Tab stop for a toolbar of disabled Buttons', async () => {
-    const { default: Button } = await import('../Button/Button.vue')
     const wrapper = mount(Toolbar, {
       attachTo: document.body,
       props: { label: 'Read-only editor' },
@@ -211,6 +211,45 @@ describe('toolbar', () => {
       finally {
         vi.unstubAllGlobals()
       }
+    })
+  })
+
+  describe('disabled controls in arrow order', () => {
+    it('reaches a disabled Button via arrow/Home/End keys while keeping it inert and holding the Tab stop', async () => {
+      const onCut = vi.fn()
+      const wrapper = mount({
+        template: `
+          <Toolbar label="Edit">
+            <template #start>
+              <button type="button">Copy</button>
+              <button type="button" aria-disabled="true" @click="onCut">Cut</button>
+              <button type="button">Paste</button>
+            </template>
+          </Toolbar>
+        `,
+        components: { Toolbar },
+        setup: () => ({ onCut }),
+      }, { attachTo: document.body })
+
+      const [copy, cut, paste] = wrapper.findAll('button').map(b => b.element as HTMLButtonElement)
+      await nextTick()
+      expect(copy!.getAttribute('tabindex')).toBe('0')
+      expect(cut!.getAttribute('tabindex')).toBe('-1')
+
+      copy!.focus()
+      await wrapper.get('[role="toolbar"]').trigger('keydown', { key: 'ArrowRight' })
+      expect(document.activeElement).toBe(cut)
+      expect(cut!.getAttribute('tabindex')).toBe('0')
+      expect(copy!.getAttribute('tabindex')).toBe('-1')
+
+      await wrapper.get('[role="toolbar"]').trigger('keydown', { key: 'ArrowRight' })
+      expect(document.activeElement).toBe(paste)
+
+      await wrapper.get('[role="toolbar"]').trigger('keydown', { key: 'Home' })
+      expect(document.activeElement).toBe(copy)
+      await wrapper.get('[role="toolbar"]').trigger('keydown', { key: 'End' })
+      expect(document.activeElement).toBe(paste)
+      wrapper.unmount()
     })
   })
 })

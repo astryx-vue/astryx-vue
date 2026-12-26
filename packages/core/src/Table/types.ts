@@ -180,6 +180,8 @@ export interface TableRowListeners {
   onFocus?: (event: FocusEvent) => void
   /** 行内元素失去焦点。 */
   onBlur?: (event: FocusEvent) => void
+  /** 行或行内控件按下键盘。 */
+  onKeydown?: (event: KeyboardEvent) => void
 }
 
 /** 一行数据在表格里的身份，表格交给 `rowPatch`。 */
@@ -328,6 +330,8 @@ export interface TablePlugin<T extends Record<string, unknown> = Record<string, 
   headerPatch?: (column: TableColumn<T>) => TableHeaderPatch | null
   /** 表格滚动容器挂上或卸下时调用，用来画固定列的滚动阴影。 */
   bindScrollRoot?: (element: HTMLElement | null) => void
+  /** 向 `<table>` 元素叠加的无障碍或结构属性（例如 `role="grid"`）。 */
+  tableAttrs?: () => Record<string, string | undefined>
   /** 内部扩展点，见 `TableExternalWindow`。 */
   unstable_externalWindow?: () => TableExternalWindow
 }

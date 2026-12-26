@@ -79,7 +79,7 @@ footer: false
         <td><code>accessibility</code></td>
         <td><code>TableAccessibilityModule | null</code></td>
         <td>-</td>
-        <td>无障碍模式模块（<code>{ mode: 'grid' | 'treeGrid', plugin }</code>），决定表格暴露的 ARIA 模式。传 <code>null</code> 强制保持原生表格并忽略插件默认模块。仅在数据模式、扁平行结构、无行虚拟化、无自定义 <code>role</code> 且 <code>idKey</code> 为唯一字符串时生效。</td>
+        <td>无障碍模式模块（如 <code>tableAccessibilityGrid</code>），决定表格暴露的 ARIA 模式。<code>tableAccessibilityGrid</code> 将平铺数据表转为 <code>role="grid"</code>，数据行共享单个 Tab 停靠点，支持上下方向键、<code>Home</code>/<code>End</code>、<code>PageUp</code>/<code>PageDown</code>、行内起止方向键进出控件、<code>Escape</code> 回到行；搭配 <code>useTableSelection</code> 时写出 <code>aria-multiselectable="true"</code> 与未选中行 <code>aria-selected="false"</code>。传 <code>null</code> 强制保持原生表格并忽略插件默认模块。仅在数据模式、扁平行结构、无行虚拟化、无自定义 <code>role</code> 且 <code>idKey</code> 为唯一键时生效。</td>
       </tr>
       <tr>
         <td><code>label</code></td>

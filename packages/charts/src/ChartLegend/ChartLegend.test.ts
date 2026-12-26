@@ -1,6 +1,6 @@
 import type { Component } from 'vue'
 import type { LegendItem } from './types.js'
-import { InternationalizationProvider } from '@astryx-vue/core'
+import { HStack, InternationalizationProvider, VStack } from '@astryx-vue/core'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { h, nextTick } from 'vue'
@@ -72,5 +72,15 @@ describe('chartLegend', () => {
     const root = mountLegend({ position: 'end' })
     const list = byRole('list', 'Chart legend', root.parentElement ?? root)
     expect(list.querySelectorAll('[role="listitem"]')).toHaveLength(2)
+  })
+
+  it('uses tight key-to-label gap and unified item gap in both orientations', () => {
+    const horizontal = mount(ChartLegend as Component, { props: { items } })
+    const hStacks = horizontal.findAllComponents(HStack)
+    expect(hStacks[0]!.props('gap')).toBe(3)
+    expect(hStacks[1]!.props('gap')).toBe(1)
+    const vertical = mount(ChartLegend as Component, { props: { items, position: 'end' } })
+    expect(vertical.findComponent(VStack).props('gap')).toBe(3)
+    expect(vertical.findComponent(HStack).props('gap')).toBe(1)
   })
 })

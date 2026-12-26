@@ -1,16 +1,20 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { defineComponent, ref } from 'vue'
 import { resetInteractionModalityForTest } from '../composables/internal/interactionModality.js'
 import { resetMenuPress } from '../composables/useMenuPress.js'
 import ContextMenu from '../ContextMenu/ContextMenu.vue'
 import ContextMenuItem from '../ContextMenu/ContextMenuItem.vue'
 import ContextMenuSubMenu from '../ContextMenu/ContextMenuSubMenu.vue'
+import { loadContextMenuSurface } from '../ContextMenu/lazyContextMenuSurface.js'
 import DropdownMenu from './DropdownMenu.vue'
 import DropdownMenuItem from './DropdownMenuItem.vue'
 import DropdownMenuSubMenu from './DropdownMenuSubMenu.vue'
 
 enableAutoUnmount(afterEach)
+beforeAll(async () => {
+  await loadContextMenuSurface()
+})
 
 afterEach(() => {
   document.body.innerHTML = ''

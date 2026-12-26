@@ -205,13 +205,14 @@ describe('token link click listener', () => {
 })
 
 describe('token action attributes', () => {
-  const ACTION_ARIA = ['aria-labelledby', 'aria-describedby', 'aria-haspopup', 'aria-expanded', 'aria-pressed']
+  const ACTION_ARIA = ['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-haspopup', 'aria-expanded', 'aria-pressed']
 
   it('passes naming, popup and pressed attributes to a clickable token\'s inner button', () => {
     const wrapper = mount(Token, {
       props: { label: 'Status' },
       attrs: {
         'onClick': () => {},
+        'aria-label': 'Status filter',
         'aria-labelledby': 'field-label',
         'aria-describedby': 'field-hint',
         'aria-haspopup': 'dialog',
@@ -220,6 +221,7 @@ describe('token action attributes', () => {
       },
     })
     const button = wrapper.get('button.astryx-token-action')
+    expect(button.attributes('aria-label')).toBe('Status filter')
     expect(button.attributes('aria-labelledby')).toBe('field-label')
     expect(button.attributes('aria-describedby')).toBe('field-hint')
     expect(button.attributes('aria-haspopup')).toBe('dialog')
@@ -227,6 +229,22 @@ describe('token action attributes', () => {
     expect(button.attributes('aria-pressed')).toBe('true')
     for (const name of ACTION_ARIA)
       expect(wrapper.attributes(name), name).toBeUndefined()
+  })
+
+  it('names a clickable token button from caller aria-label and keeps it on static tokens', () => {
+    const removable = mount(Token, {
+      props: { label: 'Invoice', removable: true },
+      attrs: { 'onClick': () => {}, 'aria-label': 'Invoice for Project A' },
+    })
+    expect(removable.get('button.astryx-token-action').attributes('aria-label')).toBe('Invoice for Project A')
+    expect(removable.attributes('aria-label')).toBeUndefined()
+    expect(removable.get('button.astryx-token-remove').attributes('aria-label')).toBe('Remove Invoice')
+
+    const staticToken = mount(Token, {
+      props: { label: 'Invoice' },
+      attrs: { 'aria-label': 'Static invoice' },
+    })
+    expect(staticToken.attributes('aria-label')).toBe('Static invoice')
   })
 
   it('keeps those attributes on the root of a static token', () => {

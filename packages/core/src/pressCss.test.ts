@@ -59,7 +59,7 @@ describe('按钮的按压', () => {
     const coarse = css.slice(css.indexOf('@media (pointer: coarse)'))
     const host = ruleBody(coarse, '.astryx-button:not(:disabled):not([aria-disabled=\'true\'])[data-astryx-press]')
     expect(host).toContain('isolation: isolate')
-    expect(host).toContain('will-change: transform')
+    expect(host).toContain('will-change: opacity')
     expect(host).toContain('background-image: none')
     const layer = ruleBody(coarse, '.astryx-button:not(:disabled):not([aria-disabled=\'true\'])[data-astryx-press]::before')
     expect(layer).toContain('z-index: -1')

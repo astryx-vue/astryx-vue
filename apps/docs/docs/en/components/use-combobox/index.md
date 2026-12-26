@@ -32,12 +32,12 @@ import { computed, ref } from 'vue'
 const query = ref('')
 const picked = ref<string | null>(null)
 const options = computed(() => people.filter(person => person.label.toLowerCase().includes(query.value.toLowerCase())))
-const combobox = useCombobox({ options, modelValue: picked, onChange: value => (picked.value = value as string | null), listboxId: 'people' })
+const combobox = useCombobox({ options, modelValue: picked, onChange: value => (picked.value = value as string | null), listboxId: 'people', label: 'People' })
 </script>
 
 <template>
   <input v-model="query" aria-label="Assign to" v-bind="combobox.getFieldProps()" @input="combobox.open()">
-  <ul v-if="combobox.isOpen.value && options.length > 0" aria-label="People" v-bind="combobox.getListboxProps()">
+  <ul v-if="combobox.isOpen.value && options.length > 0" v-bind="combobox.getListboxProps()">
     <li v-for="(option, index) in options" :key="option.value" v-bind="combobox.getOptionProps(index)">
       {{ option.label }}
     </li>
@@ -46,11 +46,11 @@ const combobox = useCombobox({ options, modelValue: picked, onChange: value => (
 ```
 
 - `getFieldProps(handlers?)` returns `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` only while the listbox is shown (open, with at least one option), `aria-activedescendant` only while an option is active, and the key handler. Pass your own `onKeydown` here: it runs after the combobox's handler, unless that handler claimed the key.
-- `getListboxProps()` returns `id`, `role="listbox"` and a press handler that keeps focus in the field. Render the list while it is open and there are options, and name it with `aria-label` or `aria-labelledby`. Render other controls, such as a create button or an empty message, beside the list.
+- `getListboxProps()` returns `id`, `role="listbox"`, and a press handler that keeps focus in the field. When the `label` option is passed, it includes `aria-label`; without `label`, the key is omitted so your own `aria-label` stays. Render the list while it is open and there are options. Render other controls, such as a create button or an empty message, beside the list.
 - `getOptionProps(index)` returns `id`, `role="option"`, `aria-selected` (true on the active option), `aria-disabled` on a disabled one, a pointer move that makes it active without moving focus, and a press that picks it.
-- `getItemId(index)` is the option's id. `listboxId` is the list's id, and it is generated when you leave it out.
+- `getItemId(index)` is the option's id. `listboxId` is the list's id, and it is generated when you leave it out. `label` is the listbox's accessible name.
 
-While the list is shown, `ArrowDown` and `ArrowUp` move the active option and wrap; `Enter` picks an active option and only then stops the field's own `Enter`; `Escape`, whatever modifier is held, hides the list without closing an enclosing dialog or popover on the same press. While it is hidden, `ArrowDown` shows it when there are options. `Home`, `End`, other chords such as `Shift+Enter`, and every other key reach the field. No key moves, picks or hides while an input method is composing text. When a new query changes the options, set `activeIndex` yourself: `0` so `Enter` picks the first option, or `-1` so `Enter` stays the field's. Announce the number of results with `useAnnounce`.
+While the list is shown, `ArrowDown` and `ArrowUp` move the active option and wrap; `Enter` picks an active option and only then stops the field's own `Enter` (auto-repeated keydowns are ignored); `Escape`, whatever modifier is held, hides the list without closing an enclosing dialog or popover on the same press. While it is hidden, `ArrowDown` shows it when there are options. `Home`, `End`, other chords such as `Shift+Enter`, and every other key reach the field. No key moves, picks or hides while an input method is composing text. When a new query changes the options, set `activeIndex` yourself: `0` so `Enter` picks the first option, or `-1` so `Enter` stays the field's. Announce the number of results with `useAnnounce`.
 
 ## Best practices
 

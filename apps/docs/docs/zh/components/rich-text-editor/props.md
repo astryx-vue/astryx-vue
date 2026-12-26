@@ -89,4 +89,16 @@ footer: false
 
 | 属性名 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `hasCellMerge` | `boolean` | `false` | 是否允许合并单元格（`colspan` / `rowspan`）。默认关闭以对齐 GFM 表格。 |
+| `hasCellMerge` | `boolean` | `true` | 是否保留合并单元格（`colspan` / `rowspan`）。默认为 `true`；设为 `false` 时在打开或粘贴表格时自动拆分。 |
+
+## RichTextEditorLinkPopoverPlugin
+
+| 属性名 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `hasNewTabLinks` | `boolean` | `true` | 通过浮层编辑后的链接是否在新标签页打开（写入 `target="_blank"` 与 `rel="noopener noreferrer"`）。 |
+
+## RichTextEditorSelectionToolbar
+
+| 属性名 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `hasNewTabLinks` | `boolean` | `true` | 通过本工具栏新建的链接是否在新标签页打开（写入 `target="_blank"` 与 `rel="noopener noreferrer"`）。 |

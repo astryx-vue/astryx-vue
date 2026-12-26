@@ -7,11 +7,11 @@
     flex-shrink: 0;
   }
 
-  /* 柱状系列的色块：8×8 的圆角方块，两侧各留 1px。 */
+  /* 柱状系列的色块：8×8 的圆角方块，两侧各留 1px，圆角跟随 data-key token（兜底 2px）。 */
   .astryx-chart-swatch--square {
     width: 8px;
     height: 8px;
-    border-radius: 2px;
+    border-radius: var(--astryx-radius-data-key, 2px);
     margin-inline: 1px;
   }
 

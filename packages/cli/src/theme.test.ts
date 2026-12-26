@@ -49,6 +49,8 @@ describe('theme', () => {
     // The scoping rules are the themes index page, not a second write-up.
     expect(result.stdout).toContain('data-astryx-theme')
     expect(result.stdout).toContain('astryx-vue doctor')
+    expect(result.stdout).toContain('--radius-data-key')
+    expect(result.stdout).toContain('--color-border-control')
 
     const json = await run(['theme', 'butter', '--json'])
     const data = assertResponse(json.stdout, 'theme.detail').data as { steps: { id: string, code?: string }[], body: string, locale: string }

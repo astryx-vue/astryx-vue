@@ -1,0 +1,153 @@
+@layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
+
+@layer astryx.components {
+  .astryx-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--astryx-spacing-1, 4px);
+  }
+
+  .astryx-rating__star {
+    position: relative;
+    appearance: none;
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 4px;
+    padding: 0;
+    margin: 0;
+    display: inline-flex;
+    cursor: pointer;
+    touch-action: manipulation;
+    --rating-color: var(--rating-selected-color, var(--astryx-color-border-emphasized, #d4d4d4));
+    --rating-fill: var(--rating-selected-fill, none);
+  }
+
+  .astryx-rating__star:is(:disabled, [aria-disabled='true']) {
+    cursor: default;
+  }
+
+  .astryx-rating__star:focus-visible {
+    outline:
+      var(--astryx-focus-outline-width, 2px)
+      var(--astryx-focus-outline-style, solid)
+      var(--astryx-focus-outline-color, var(--astryx-color-accent, #0074e2));
+    outline-offset: var(--astryx-focus-outline-offset, 0px);
+  }
+
+  .astryx-rating__star--selected {
+    --rating-selected-fill: currentColor;
+    --rating-selected-color: var(--astryx-color-icon-yellow, light-dark(#FBC02D, #FFEE58));
+  }
+
+  @media (hover: hover) {
+    .astryx-rating__star:not(:disabled, [aria-disabled='true']):hover {
+      background-color: var(--astryx-color-overlay-hover, light-dark(#0536590c, #ffffff0c));
+    }
+
+    .astryx-rating:not([data-hover-preview='false']) .astryx-rating__star:has(~ .astryx-rating__star:hover:not(:disabled, [aria-disabled='true'])),
+    .astryx-rating:not([data-hover-preview='false']) .astryx-rating__star:hover:not(:disabled, [aria-disabled='true']) {
+      --rating-color: var(--astryx-color-icon-yellow, light-dark(#FBC02D, #FFEE58));
+      --rating-fill: currentColor;
+    }
+
+    .astryx-rating:not([data-hover-preview='false']) .astryx-rating__star:hover:not(:disabled, [aria-disabled='true']) ~ .astryx-rating__star {
+      --rating-color: var(--astryx-color-border-emphasized, #d4d4d4);
+      --rating-fill: none;
+    }
+  }
+
+  .astryx-rating__star:not(:disabled, [aria-disabled='true']):active {
+    background-color: var(--astryx-color-overlay-pressed, light-dark(#05365919, #ffffff19));
+  }
+
+  @media (pointer: coarse) {
+    .astryx-rating__star:not(:disabled, [aria-disabled='true']):active {
+      background-color: transparent;
+    }
+  }
+
+  .astryx-rating__star:not(:disabled, [aria-disabled='true'])[data-astryx-press='on'],
+  .astryx-rating__star:not(:disabled, [aria-disabled='true'])[data-astryx-press='fading'] {
+    background-color: transparent;
+    background-image: linear-gradient(
+      var(--astryx-color-overlay-pressed, light-dark(#05365919, #ffffff19)),
+      var(--astryx-color-overlay-pressed, light-dark(#05365919, #ffffff19))
+    );
+  }
+
+  .astryx-rating__glyph {
+    display: block;
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+
+  .astryx-rating__glyph--sm {
+    width: 16px;
+    height: 16px;
+  }
+
+  .astryx-rating__glyph--md {
+    width: 24px;
+    height: 24px;
+  }
+
+  .astryx-rating__glyph--lg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .astryx-rating__path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .astryx-rating__path--empty {
+    color: var(--astryx-color-border-emphasized, #d4d4d4);
+  }
+
+  .astryx-rating__path--filled {
+    color: var(--astryx-color-icon-yellow, light-dark(#FBC02D, #FFEE58));
+    fill: currentColor;
+  }
+
+  .astryx-rating__path--interactive {
+    fill: var(--rating-fill);
+    color: var(--rating-color);
+  }
+
+  .astryx-rating__path--disabled {
+    color: var(--astryx-color-text-disabled, light-dark(#a3a3a3, #525252));
+  }
+
+  .astryx-rating__path--partial {
+    clip-path: inset(0 calc((1 - var(--_astryx-rating-fill, 0)) * 100%) 0 0);
+  }
+
+  .astryx-rating__path--partial:dir(rtl) {
+    clip-path: inset(0 0 0 calc((1 - var(--_astryx-rating-fill, 0)) * 100%));
+  }
+
+  @media (forced-colors: active) {
+    .astryx-rating__star--selected {
+      --rating-selected-color: Highlight;
+    }
+
+    .astryx-rating__path--empty {
+      color: CanvasText;
+    }
+
+    .astryx-rating__path--filled {
+      color: Highlight;
+    }
+
+    .astryx-rating__path--interactive {
+      color: var(--rating-selected-color, CanvasText);
+    }
+
+    .astryx-rating__path--disabled {
+      color: GrayText;
+    }
+  }
+}

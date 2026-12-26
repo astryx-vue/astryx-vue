@@ -26,6 +26,12 @@ footer: false
         <td>图片的替代文字。</td>
       </tr>
       <tr>
+        <td><code>htmlLoading</code></td>
+        <td><code>'eager' | 'lazy'</code></td>
+        <td>-</td>
+        <td>图片原生 <code>loading</code> 属性。对不在首屏的缩略图（如长列表中）使用 <code>'lazy'</code>；省略时不带 <code>loading</code> 属性。</td>
+      </tr>
+      <tr>
         <td><code>label</code></td>
         <td><code>string</code></td>
         <td>-</td>

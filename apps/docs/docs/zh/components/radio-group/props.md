@@ -17,9 +17,9 @@ footer: false
 <tr><td><code>width</code></td><td><code>number | string</code></td><td>—</td><td>组件宽度，数字按 px 处理。</td></tr>
 <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>显示在组标签下方的补充说明。</td></tr>
 <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td><code>false</code></td><td>隐藏标签的视觉呈现，但仍保留无障碍名称供屏幕阅读器朗读。</td></tr>
-<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否禁用整组，禁用后所有选项不可选择，但带 <code>aria-disabled</code> 保持可聚焦。</td></tr>
+<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否禁用整组，禁用后所有选项不可选择，但带 <code>aria-disabled</code> 保持可聚焦；整组脱离表单提交。单个禁用选项同样使用 <code>aria-disabled="true"</code> 保持可聚焦，已选中项被禁用时整组脱离表单。</td></tr>
 <tr><td><code>isReadOnly</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否只读。整组仍可见，但无法更改选中状态。</td></tr>
-<tr><td><code>isRequired</code></td><td><code>boolean</code></td><td><code>false</code></td><td>显示必填提示，并启用原生必填校验。</td></tr>
+<tr><td><code>isRequired</code></td><td><code>boolean</code></td><td><code>false</code></td><td>显示必填提示，并启用原生必填校验（选项全部禁用时不阻塞表单提交）。</td></tr>
 <tr><td><code>isOptional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>显示可选提示，优先于 isRequired。</td></tr>
 <tr><td><code>optionalLabel</code></td><td><code>string</code></td><td><code>'Optional'</code></td><td>可选提示文本。</td></tr>
 <tr><td><code>requiredLabel</code></td><td><code>string</code></td><td><code>'Required'</code></td><td>必填提示文本。</td></tr>

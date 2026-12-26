@@ -76,6 +76,9 @@ export function applyMultiSelectorKey(event: KeyboardEvent, ctx: MultiSelectorKe
       if (event.key === ' ' && searchInput)
         break
       event.preventDefault()
+      // 长按只生效一次：连发的自动重复既不再切换选项，也不再触发选项操作。
+      if (event.repeat)
+        break
       if (ctx.isOpen && ctx.activeIndex >= 0) {
         const option = ctx.optionAt(ctx.activeIndex)
         if (option && !option.disabled)

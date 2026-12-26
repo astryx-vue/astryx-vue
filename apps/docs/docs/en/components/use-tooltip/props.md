@@ -50,6 +50,12 @@ footer: false
         <td>What a tap does where there is no hover. <code>auto</code> opens on tap unless the trigger performs an action of its own (an aria-disabled control performs none, so its reason opens); <code>tap</code> always opens; <code>none</code> never opens on touch.</td>
       </tr>
       <tr>
+        <td><code>clickTrigger</code></td>
+        <td><code>'none' | 'toggle' | MaybeRefOrGetter</code></td>
+        <td><code>'none'</code></td>
+        <td>What a click on the trigger does. <code>none</code>: a press closes a showing preview and nothing pins it. <code>toggle</code>: makes the trigger your own button so a click pins the tooltip open and the next click closes it. Spread <code>triggerProps</code> on that button; it keeps its own accessible name, and hover and focus previews keep their behavior.</td>
+      </tr>
+      <tr>
         <td><code>isEnabled</code></td>
         <td><code>boolean | MaybeRefOrGetter</code></td>
         <td><code>true</code></td>
@@ -141,6 +147,11 @@ footer: false
         <td><code>contentProps</code></td>
         <td><code>ComputedRef&lt;Record&lt;string, unknown&gt;&gt;</code></td>
         <td>Attributes for the bubble: <code>id</code>, <code>role="tooltip"</code>, and the pointer handlers that keep it open.</td>
+      </tr>
+      <tr>
+        <td><code>triggerProps</code></td>
+        <td><code>ComputedRef&lt;TooltipTriggerProps&gt;</code></td>
+        <td>Props to spread on the trigger: <code>ref</code> and <code>aria-describedby</code>. With <code>clickTrigger: 'toggle'</code> while the tooltip is enabled, also <code>aria-expanded</code> (<code>true</code> while pinned) and the <code>onClick</code> that pins or closes it. On a non-button element it also adds <code>role="button"</code>, <code>tabindex="0"</code>, and Enter/Space activation. Compose your own <code>onClick</code>, <code>onKeydown</code>, or <code>aria-describedby</code> yourself.</td>
       </tr>
     </tbody>
   </table>

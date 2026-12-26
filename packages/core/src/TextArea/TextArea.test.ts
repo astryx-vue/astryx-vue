@@ -335,3 +335,25 @@ describe('textArea error without a message', () => {
     warn.mockRestore()
   })
 })
+
+describe('textArea maxLength counter mask strip', () => {
+  it('sets data-counter, prevents blur on wrapper mousedown, and omits when no maxLength', async () => {
+    const plain = renderArea()
+    expect(plain.get('.astryx-text-area').attributes('data-counter')).toBeUndefined()
+
+    const withLimit = renderArea({ maxLength: 100 })
+    const box = withLimit.get('.astryx-text-area')
+    expect(box.attributes('data-counter')).toBe('true')
+    const stripPress = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    box.element.dispatchEvent(stripPress)
+    expect(stripPress.defaultPrevented).toBe(true)
+
+    const textareaPress = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    withLimit.get('textarea').element.dispatchEvent(textareaPress)
+    expect(textareaPress.defaultPrevented).toBe(false)
+
+    const plainPress = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    plain.get('.astryx-text-area').element.dispatchEvent(plainPress)
+    expect(plainPress.defaultPrevented).toBe(false)
+  })
+})

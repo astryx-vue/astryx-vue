@@ -333,6 +333,9 @@ export function useTypeaheadMenu<T extends SearchableItem>(options: UseTypeahead
       case 'Enter':
         if (openNow && combobox.activeIndex.value >= 0 && list[combobox.activeIndex.value]) {
           event.preventDefault()
+          // 选中后列表仍开着时高亮会移到下一项，长按连发的 Enter 不再连续选中。
+          if (event.repeat)
+            break
           // 打的字还在防抖或等结果时，列表还是上一个查询（或聚焦清单）的行，回车不从里面选。
           if (!answersQuery())
             break

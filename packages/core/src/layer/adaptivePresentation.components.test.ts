@@ -1,8 +1,9 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import { COMPACT_TOUCH, installMatchMedia } from '../composables/testing/fakeMatchMedia.js'
 import ContextMenu from '../ContextMenu/ContextMenu.vue'
+import { loadContextMenuSurface } from '../ContextMenu/lazyContextMenuSurface.js'
 import DropdownMenu from '../DropdownMenu/DropdownMenu.vue'
 import MoreMenu from '../MoreMenu/MoreMenu.vue'
 import MultiSelector from '../MultiSelector/MultiSelector.vue'
@@ -11,6 +12,9 @@ import Selector from '../Selector/Selector.vue'
 import '../BottomSheet/BottomSheet.vue'
 
 enableAutoUnmount(afterEach)
+beforeAll(async () => {
+  await loadContextMenuSurface()
+})
 
 afterEach(() => {
   vi.unstubAllGlobals()

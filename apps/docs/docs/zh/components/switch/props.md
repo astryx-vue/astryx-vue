@@ -16,8 +16,8 @@ footer: false
 <tr><td><code>width</code></td><td><code>number | string</code></td><td>—</td><td>组件宽度。数字按 px 处理。</td></tr>
 <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>标签下方的说明。</td></tr>
 <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td><code>false</code></td><td>隐藏标签的视觉显示。保留无障碍名称。</td></tr>
-<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>阻止修改。</td></tr>
-<tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>禁用原因。提供原因时，禁用控件仍可聚焦。</td></tr>
+<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>阻止切换，但开关仍可聚焦：通过 <code>aria-disabled</code>（而非原生 <code>disabled</code> 属性）播报为不可用。它不参与表单提交，也不会因必填而阻止提交。</td></tr>
+<tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>说明开关被禁用的原因。与 <code>isDisabled</code> 一起使用时，在悬停和键盘聚焦时以工具提示显示原因，并将其加入开关的描述。</td></tr>
 <tr><td><code>isReadOnly</code></td><td><code>boolean</code></td><td><code>false</code></td><td>阻止修改。值仍参与表单提交。</td></tr>
 <tr><td><code>isLoading</code></td><td><code>boolean</code></td><td><code>false</code></td><td>显示加载状态。阻止重复切换。</td></tr>
 <tr><td><code>loadingLabel</code></td><td><code>string</code></td><td>跟随当前语言</td><td>忙碌时读屏念的文字。不传时用当前语言，英文是 Loading，中文是加载中。</td></tr>

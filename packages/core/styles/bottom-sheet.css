@@ -153,11 +153,11 @@
   .astryx-bottom-sheet__positioner--inline .astryx-bottom-sheet[data-height='capped'],
   .astryx-bottom-sheet__positioner--inline .astryx-bottom-sheet[data-height='tall'],
   .astryx-bottom-sheet__positioner--inline .astryx-bottom-sheet[data-height='custom'] {
-    height: var(--_sheet-budget, 62dvh);
+    height: var(--_sheet-budget, 62svh);
   }
 
   .astryx-bottom-sheet__positioner--inline .astryx-bottom-sheet[data-height='hug'] {
-    max-height: 92dvh;
+    max-height: 92svh;
   }
 
   /*
@@ -257,18 +257,28 @@
 
   .astryx-bottom-sheet[data-dragging],
   .astryx-bottom-sheet[data-reconciling] {
-    transition: none;
+    transition-property: none;
+  }
+
+  .astryx-bottom-sheet__small-viewport-probe {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 0;
+    inline-size: 0;
+    block-size: 100svh;
+    visibility: hidden;
+    pointer-events: none;
   }
 
   .astryx-bottom-sheet[data-height='hug'] {
     height: fit-content;
-    max-height: calc(92dvh + var(--_sheet-reserve, 48px));
+    max-height: calc(92svh + var(--_sheet-reserve, 48px));
   }
 
   .astryx-bottom-sheet[data-height='capped'],
   .astryx-bottom-sheet[data-height='tall'],
   .astryx-bottom-sheet[data-height='custom'] {
-    height: calc(var(--_sheet-budget, 62dvh) + var(--_sheet-reserve, 48px));
+    height: calc(var(--_sheet-budget, 62svh) + var(--_sheet-reserve, 48px));
   }
 
   /*

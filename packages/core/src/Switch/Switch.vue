@@ -79,7 +79,7 @@ function blur(): void {
 }
 defineExpose({ element, focus, blur })
 
-const controlledAttrs = new Set(['class', 'style', 'id', 'type', 'checked', 'disabled', 'readonly', 'autofocus', 'role', 'aria-checked', 'aria-labelledby', 'aria-describedby', 'aria-disabled', 'aria-readonly', 'aria-required', 'aria-busy'])
+const controlledAttrs = new Set(['class', 'style', 'id', 'type', 'checked', 'disabled', 'readonly', 'autofocus', 'role', 'aria-checked', 'aria-labelledby', 'aria-describedby', 'aria-disabled', 'aria-readonly', 'aria-required', 'aria-invalid', 'aria-busy'])
 function inputAttrs(): InputHTMLAttributes {
   // 禁用的开关还能聚焦，浏览器照常派发事件；调用方的处理函数除了聚焦和失焦都不运行。
   return Object.fromEntries(Object.entries(withholdCallerHandlers(attrs, !!props.isDisabled)).filter(([key]) => !controlledAttrs.has(key))) as InputHTMLAttributes
@@ -88,12 +88,12 @@ function describedBy(): string | undefined {
   // 调用方传的 aria-describedby 描述的是开关本身，排在本组件自己的说明、状态和禁用原因之前。
   return [attrs['aria-describedby'], descriptionId.value, statusId.value, showsDisabledMessage.value ? disabledId : undefined].filter(Boolean).join(' ') || undefined
 }
-function labelledBy(): string {
-  // 调用方传的 aria-labelledby 给控件命名（例如同一行里另一处的可见标题），直接使用它。
+function labelledBy(): string | undefined {
+  // 原生 <label :for="inputId"> 已关联可见标签；仅在调用方显式传 aria-labelledby 时输出，避免压住 aria-label。
   const external = attrs['aria-labelledby']
   if (typeof external === 'string' && external.trim() !== '')
     return external
-  return `${inputId.value}-label`
+  return undefined
 }
 function syncNative(): void {
   if (input.value)
@@ -144,7 +144,7 @@ onBeforeUnmount(() => ownerDocument?.removeEventListener('reset', reset, true))
           :aria-labelledby="labelledBy()"
           :aria-describedby="describedBy()"
           :aria-disabled="isDisabled || undefined" :aria-readonly="isReadOnly || undefined" :aria-busy="busy || undefined"
-          :aria-required="ariaRequired" :aria-invalid="status?.type === 'error' ? true : isRequired ? false : inputAttrs()['aria-invalid']"
+          :aria-required="ariaRequired" :aria-invalid="status?.type === 'error' ? true : isRequired ? false : undefined"
           @click="click" @change="change" @keydown="keydown" @focus="tooltip.onFocus" @blur="tooltip.onBlur"
         >
         <span ref="track" class="astryx-switch-track" aria-hidden="true">

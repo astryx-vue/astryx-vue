@@ -1,6 +1,7 @@
 import type { ComputedRef, Ref } from 'vue'
 import type { OutlineItem } from './types.js'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { scrollsPage } from '../utils/pageScroller.js'
 import { getScrollableAncestor, resolveActiveId, scrollToTarget } from './scrollGeometry.js'
 
 const SCROLL_SETTLE_TIMEOUT_MS = 1200
@@ -32,7 +33,8 @@ export function useScrollSpy(options: UseScrollSpyOptions): {
     const explicit = options.scrollContainer.value
     if (explicit)
       return explicit
-    return getScrollableAncestor(options.root.value)
+    const ancestor = getScrollableAncestor(options.root.value)
+    return ancestor == null || scrollsPage(ancestor) ? null : ancestor
   }
 
   function sync(): void {

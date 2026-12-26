@@ -12,6 +12,7 @@ function mergeListeners(sources: readonly TableRowListeners[]): TableRowListener
   const leaves = sources.map(source => source.onMouseleave).filter(handler => handler != null)
   const focuses = sources.map(source => source.onFocus).filter(handler => handler != null)
   const blurs = sources.map(source => source.onBlur).filter(handler => handler != null)
+  const keydowns = sources.map(source => source.onKeydown).filter(handler => handler != null)
 
   const merged: TableRowListeners = {}
   if (enters.length > 0)
@@ -22,6 +23,8 @@ function mergeListeners(sources: readonly TableRowListeners[]): TableRowListener
     merged.onFocus = (event) => { for (const handler of focuses) handler(event) }
   if (blurs.length > 0)
     merged.onBlur = (event) => { for (const handler of blurs) handler(event) }
+  if (keydowns.length > 0)
+    merged.onKeydown = (event) => { for (const handler of keydowns) handler(event) }
   return merged
 }
 

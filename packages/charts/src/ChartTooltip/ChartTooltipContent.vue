@@ -20,7 +20,7 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <VStack :gap="1">
+  <VStack :gap="2">
     <Text
       type="body"
       weight="semibold"
@@ -35,7 +35,7 @@ withDefaults(defineProps<{
     </Text>
     <VStack
       v-else
-      :gap="1"
+      :gap="2"
     >
       <!-- 文案不保证不重，键里带上序号。 -->
       <HStack

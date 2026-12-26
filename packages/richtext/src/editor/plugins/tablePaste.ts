@@ -97,6 +97,8 @@ function $pasteTableIntoCells(
     )
   }
   const [target] = $computeTableMapSkipCellCheck(table, null, null)
+  // 粘贴区域下的合并单元格会占多个网格位置：首个落入的粘贴格替换原内容，后续粘贴格追加，避免丢失内容。
+  const written = new Set<TableCellNode>()
   for (let row = 0; row < rows; row++) {
     for (let column = 0; column < columns; column++) {
       const entry = source[row][column]
@@ -108,11 +110,12 @@ function $pasteTableIntoCells(
         continue
       }
       const cell = target[minRow + row][minColumn + column].cell
-      const replaced = cell.getChildren()
+      const replaced = written.has(cell) ? [] : cell.getChildren()
       cell.append(...entry.cell.getChildren())
       for (const node of replaced) {
         node.remove()
       }
+      written.add(cell)
     }
   }
   target[minRow][minColumn].cell.selectEnd()

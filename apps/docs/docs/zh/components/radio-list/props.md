@@ -17,7 +17,7 @@ footer: false
 <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>组标签下的说明。</td></tr>
 <tr><td><code>status</code></td><td><code>FieldStatusInput</code></td><td>—</td><td>错误、警告或成功。</td></tr>
 <tr><td><code>statusVariant</code></td><td><code>'attached' | 'detached' | 'tooltip'</code></td><td><code>'detached'</code></td><td>状态消息的位置。</td></tr>
-<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用整组。各个单选项带 <code>aria-disabled</code> 保持可聚焦，键盘用户仍能进入这一组，但选不中。单独禁用的行用原生 disabled。</td></tr>
+<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用整组。各个单选项带 <code>aria-disabled</code> 保持可聚焦，键盘用户仍能进入这一组，但选不中；整组脱离表单提交，全部禁用时不阻塞必填校验。</td></tr>
 <tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>整组被禁用的原因。和 <code>isDisabled</code> 一起用时，悬停或键盘聚焦会显示这段提示，并用它描述每个单选项。</td></tr>
 <tr><td><code>isClearable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>再次点击、轻触或按 Space 激活已选中项时清空为 <code>null</code>。方向键、Enter 与获焦不会清空。</td></tr>
 <tr><td><code>isRequired</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标记为必填。</td></tr>
@@ -35,7 +35,7 @@ footer: false
 <tr><td><code>value</code></td><td><code>string | number</code></td><td>—</td><td>必填。选中后提交的值。</td></tr>
 <tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>必填。行标题。需要链接等富内容时用 <code>label</code> 插槽，点链接不会选中这一行。</td></tr>
 <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>标题下的说明。富内容用 <code>description</code> 插槽。</td></tr>
-<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用这一行。</td></tr>
+<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用这一行。通过 <code>aria-disabled="true"</code> 保持可聚焦但不可选中；若当前选中项被禁用，整组脱离表单不提交其值。</td></tr>
 </tbody></table>
 </div>
 

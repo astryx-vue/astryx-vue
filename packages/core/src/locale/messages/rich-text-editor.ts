@@ -37,6 +37,14 @@ export interface RichTextEditorMessages {
     add: string
     update: string
   }
+  selectionToolbar: {
+    label: string
+  }
+  linkPopover: {
+    label: string
+    openInNewTab: string
+    edit: string
+  }
 }
 
 export const richTextEditorMessages: Record<AstryxLocale, RichTextEditorMessages> = {
@@ -75,6 +83,14 @@ export const richTextEditorMessages: Record<AstryxLocale, RichTextEditorMessages
       add: 'Add link',
       update: 'Update link',
     },
+    selectionToolbar: {
+      label: 'Selected text',
+    },
+    linkPopover: {
+      label: 'Link',
+      openInNewTab: 'Open in new tab',
+      edit: 'Edit link',
+    },
   },
   'zh-CN': {
     tabEscapeHint: '按 Esc 再按 Tab，可以把焦点移出编辑器。',
@@ -110,6 +126,14 @@ export const richTextEditorMessages: Record<AstryxLocale, RichTextEditorMessages
       cancel: '取消',
       add: '添加链接',
       update: '更新链接',
+    },
+    selectionToolbar: {
+      label: '所选文本',
+    },
+    linkPopover: {
+      label: '链接',
+      openInNewTab: '在新标签页打开',
+      edit: '编辑链接',
     },
   },
 }

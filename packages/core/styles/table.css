@@ -661,6 +661,63 @@
     color: var(--astryx-color-icon-secondary, light-dark(#737373, #a3a3a3));
   }
 
+  /* 分组折叠按钮紧贴滚动区起始边缘，焦点环内嵌在盒内避免被裁切。 */
+  .astryx-table__group-chevron:focus-visible {
+    outline: var(--astryx-focus-outline-width, 2px) var(--astryx-focus-outline-style, solid) var(--astryx-focus-outline-color, currentcolor);
+    outline-offset: calc(-1 * var(--astryx-focus-outline-width, 2px));
+  }
+
+  /* 网格行聚焦环由各单元格的内嵌 box-shadow 绘制，避免被固定列、相邻行或滚动区裁切。 */
+  .astryx-table-row[data-grid-row] {
+    --_table-grid-ring-width: var(--astryx-focus-outline-width, 2px);
+    --_table-grid-ring-color: var(--astryx-focus-outline-color, currentcolor);
+    --_table-grid-ring-start: var(--_table-grid-ring-width);
+  }
+
+  [dir='rtl'] .astryx-table-row[data-grid-row],
+  .astryx-table-row[data-grid-row]:dir(rtl) {
+    --_table-grid-ring-start: calc(-1 * var(--_table-grid-ring-width));
+  }
+
+  .astryx-table-row[data-grid-row]:focus-visible {
+    outline: none;
+  }
+
+  .astryx-table-row[data-grid-row]:focus-visible > [data-grid-cell='middle'] {
+    box-shadow:
+      inset 0 var(--_table-grid-ring-width) 0 0 var(--_table-grid-ring-color),
+      inset 0 calc(-1 * var(--_table-grid-ring-width)) 0 0 var(--_table-grid-ring-color);
+  }
+
+  .astryx-table-row[data-grid-row]:focus-visible > [data-grid-cell='first'] {
+    box-shadow:
+      inset 0 var(--_table-grid-ring-width) 0 0 var(--_table-grid-ring-color),
+      inset 0 calc(-1 * var(--_table-grid-ring-width)) 0 0 var(--_table-grid-ring-color),
+      inset var(--_table-grid-ring-start) 0 0 0 var(--_table-grid-ring-color);
+  }
+
+  .astryx-table-row[data-grid-row]:focus-visible > [data-grid-cell='last'] {
+    box-shadow:
+      inset 0 var(--_table-grid-ring-width) 0 0 var(--_table-grid-ring-color),
+      inset 0 calc(-1 * var(--_table-grid-ring-width)) 0 0 var(--_table-grid-ring-color),
+      inset calc(-1 * var(--_table-grid-ring-start)) 0 0 0 var(--_table-grid-ring-color);
+  }
+
+  .astryx-table-row[data-grid-row]:focus-visible > [data-grid-cell='only'] {
+    box-shadow:
+      inset 0 var(--_table-grid-ring-width) 0 0 var(--_table-grid-ring-color),
+      inset 0 calc(-1 * var(--_table-grid-ring-width)) 0 0 var(--_table-grid-ring-color),
+      inset var(--_table-grid-ring-start) 0 0 0 var(--_table-grid-ring-color),
+      inset calc(-1 * var(--_table-grid-ring-start)) 0 0 0 var(--_table-grid-ring-color);
+  }
+
+  @media (forced-colors: active) {
+    .astryx-table-row[data-grid-row]:focus-visible {
+      outline: var(--_table-grid-ring-width) var(--astryx-focus-outline-style, solid) var(--_table-grid-ring-color);
+      outline-offset: calc(-1 * var(--_table-grid-ring-width));
+    }
+  }
+
   .astryx-table__expander {
     width: 24px;
     height: 24px;

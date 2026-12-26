@@ -136,6 +136,40 @@ export interface SelectorProps extends FieldPartStylingProps {
    * 写了就走普通的浮层定位，比如固定在底部的工具栏用 `above`。
    */
   placement?: LayerPlacement
+  /**
+   * 用自己的控件替代 Field 和内置触发器。把拿到的属性铺到单个元素上即可：
+   * 它会获得角色、弹层状态和无障碍名称，能打开并锚定列表，选中/Escape/点外面关闭时焦点会回到它。
+   * `description`、状态文字、清除按钮、加载圈和箭头都不会渲染，`container*` / `control*` 也不生效。
+   * `name` 隐藏域仍会随表单提交。
+   */
+  renderTrigger?: (props: SelectorRenderTriggerProps) => VNodeChild
+}
+
+/** 传给 `Selector` 的 `#trigger` 插槽或 `renderTrigger` 回调的绑定对象。 */
+export interface SelectorRenderTriggerProps {
+  'ref': (element: unknown) => void
+  'triggerRef': (element: unknown) => void
+  'id': string
+  'role'?: 'combobox'
+  'aria-label'?: string
+  'aria-labelledby'?: string
+  'aria-describedby'?: string
+  'aria-haspopup'?: 'listbox' | 'grid' | 'dialog'
+  'aria-expanded': boolean
+  'aria-controls'?: string
+  'aria-activedescendant'?: string
+  'aria-readonly'?: true
+  'aria-disabled'?: 'true'
+  'aria-required'?: true
+  'aria-invalid'?: true
+  'aria-busy'?: true
+  'onClick': (event: MouseEvent) => void
+  'onKeydown': (event: KeyboardEvent) => void
+  'onFocus': (event: FocusEvent) => void
+  'onBlur': () => void
+  'onPointerenter': (event: PointerEvent) => void
+  'onPointerleave': () => void
+  'onPointerdownCapture': (event: PointerEvent) => void
 }
 
 export interface SelectorEmits {
@@ -151,6 +185,8 @@ export interface SelectorEmits {
 }
 
 export interface SelectorSlots {
+  /** 自定义触发器，与 `renderTrigger` 等价。把绑定对象铺到控件上。 */
+  trigger?: (props: SelectorRenderTriggerProps) => any
   /** 选中项内容 */
   selected?: (props: { option: SelectorOption | null }) => any
   /** 选项内容 */

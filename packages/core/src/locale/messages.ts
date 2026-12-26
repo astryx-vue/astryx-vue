@@ -43,6 +43,7 @@ import type { PaginationMessages } from './messages/pagination.js'
 import type { PopoverMessages } from './messages/popover.js'
 import type { PowerSearchSheetMessages } from './messages/power-search-sheet.js'
 import type { PowerSearchMessages } from './messages/power-search.js'
+import type { RatingMessages } from './messages/rating.js'
 import type { RichTextEditorMessages } from './messages/rich-text-editor.js'
 import type { SelectorMessages } from './messages/selector.js'
 import type { SliderMessages } from './messages/slider.js'
@@ -108,6 +109,7 @@ import { paginationMessages } from './messages/pagination.js'
 import { popoverMessages } from './messages/popover.js'
 import { powerSearchSheetMessages } from './messages/power-search-sheet.js'
 import { powerSearchMessages } from './messages/power-search.js'
+import { ratingMessages } from './messages/rating.js'
 import { richTextEditorMessages } from './messages/rich-text-editor.js'
 import { selectorMessages } from './messages/selector.js'
 import { sliderMessages } from './messages/slider.js'
@@ -174,6 +176,7 @@ export interface AstryxMessages {
   popover: PopoverMessages
   powerSearchSheet: PowerSearchSheetMessages
   powerSearch: PowerSearchMessages
+  rating: RatingMessages
   richTextEditor: RichTextEditorMessages
   selector: SelectorMessages
   slider: SliderMessages
@@ -242,6 +245,7 @@ export const astryxMessages: Record<AstryxLocale, AstryxMessages> = {
     popover: popoverMessages.en,
     powerSearchSheet: powerSearchSheetMessages.en,
     powerSearch: powerSearchMessages.en,
+    rating: ratingMessages.en,
     richTextEditor: richTextEditorMessages.en,
     selector: selectorMessages.en,
     slider: sliderMessages.en,
@@ -308,6 +312,7 @@ export const astryxMessages: Record<AstryxLocale, AstryxMessages> = {
     popover: popoverMessages['zh-CN'],
     powerSearchSheet: powerSearchSheetMessages['zh-CN'],
     powerSearch: powerSearchMessages['zh-CN'],
+    rating: ratingMessages['zh-CN'],
     richTextEditor: richTextEditorMessages['zh-CN'],
     selector: selectorMessages['zh-CN'],
     slider: sliderMessages['zh-CN'],

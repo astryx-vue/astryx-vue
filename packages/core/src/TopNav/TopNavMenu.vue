@@ -12,7 +12,7 @@ import NavMenuItem from '../NavMenu/NavMenuItem.vue'
 import { provideTopNavPick } from './pickCloses.js'
 import '../../styles/top-nav.css'
 
-defineOptions({ name: 'AstryxTopNavMenu' })
+defineOptions({ name: 'AstryxTopNavMenu', inheritAttrs: false })
 
 withDefaults(defineProps<TopNavMenuProps>(), {
   hideDelay: 200,
@@ -31,6 +31,7 @@ const drawerItemsId = `astryx-top-nav-menu-items-${useId()}`
 <template>
   <div v-if="inDrawer" class="astryx-top-nav-menu astryx-top-nav-menu--drawer">
     <button
+      v-bind="$attrs"
       type="button"
       class="astryx-top-nav-menu__drawer-trigger"
       :aria-controls="drawerItemsId"
@@ -75,6 +76,7 @@ const drawerItemsId = `astryx-top-nav-menu-items-${useId()}`
   >
     <template #trigger="{ isOpen, panelId }">
       <button
+        v-bind="$attrs"
         type="button"
         class="astryx-top-nav-menu__trigger"
         :data-open="isOpen || undefined"

@@ -1,3 +1,5 @@
+import { hasTooltipTrigger, recordedTooltipDescriptionIds } from '../Tooltip/tooltipPresentInterest.js'
+
 /**
  * 量一个组件自己的文字（按钮标签、表头标题）有没有被截短，以及看得见的那段文字是什么。
  * 隐藏的、只给读屏用的、以及输入框里的值都不算这段文字。
@@ -43,8 +45,18 @@ export function visibleText(root: HTMLElement): string {
   return text.replace(/\s+/g, ' ').trim()
 }
 
-/** 调用方自己的 Tooltip 已经在描述这个元素：截断提示让给它，同一处只出现一个提示。 */
+/** 锚点的 `aria-describedby` 是否指向未登记的非 Astryx tooltip（跳过已登记的 Astryx tooltip ID）。 */
+function isDescribedByOtherTooltip(anchor: HTMLElement): boolean {
+  const recorded = recordedTooltipDescriptionIds(anchor)
+  const ids = anchor.getAttribute('aria-describedby')?.split(/\s+/) ?? []
+  return ids.some((id) => {
+    if (id === '' || recorded.has(id))
+      return false
+    return anchor.ownerDocument.getElementById(id)?.getAttribute('role') === 'tooltip'
+  })
+}
+
+/** 调用方自己的 Tooltip 是否此刻可从该元素由键盘焦点打开：截断提示让给它，同一处只出现一个提示。 */
 export function hasCallerTooltip(element: HTMLElement): boolean {
-  const ids = element.getAttribute('aria-describedby')?.split(/\s+/) ?? []
-  return ids.some(id => id !== '' && element.ownerDocument.getElementById(id)?.getAttribute('role') === 'tooltip')
+  return hasTooltipTrigger(element) || isDescribedByOtherTooltip(element)
 }

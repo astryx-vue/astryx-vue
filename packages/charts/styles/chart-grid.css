@@ -1,9 +1,9 @@
 @layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
 
 @layer astryx.components {
-  /* 网格线要比数据淡，用弱化的边框色，1px。 */
+  /* 网格线退居图形后方，使用常规边框色与边框宽度 token。 */
   .astryx-chart-grid__line {
-    stroke: var(--astryx-color-border-emphasized, #d4d4d4);
-    stroke-width: 1;
+    stroke: var(--astryx-color-border, #e5e5e5);
+    stroke-width: var(--astryx-border-width, 1px);
   }
 }

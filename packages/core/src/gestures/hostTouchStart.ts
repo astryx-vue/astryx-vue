@@ -19,6 +19,7 @@ import { locksSelectionFor } from '../utils/selectionLock'
 import { CLAIMED_LIFT_MS, claimsWhileMoving, eventTime, hasStylusTouch, isSamePlace, landedOn, touchesOf } from './hostHelpers'
 import { HostWheelGesture } from './hostWheelGesture'
 import {
+  couldPanAlongMainAxis,
   createNativeScrollProbe,
 } from './nativeScroll'
 
@@ -214,9 +215,7 @@ export abstract class HostTouchStart extends HostWheelGesture {
         }
         const dx = input.x - touch.startX
         const dy = input.y - touch.startY
-        return Math.abs(dx) >= Math.abs(dy)
-          ? touch.scroll.canScroll(dx, 0)
-          : touch.scroll.canScroll(0, dy)
+        return couldPanAlongMainAxis(touch.scroll, dx, dy)
       })
       if (taken.length > 0) {
         this.browserTook(taken, time)

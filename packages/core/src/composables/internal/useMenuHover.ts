@@ -1,5 +1,6 @@
 import type { MaybeRefOrGetter, Ref } from 'vue'
 import { getCurrentScope, onScopeDispose, toValue, watch } from 'vue'
+import { holdMouseMoves, isMouseMove } from '../../utils/inputStream.js'
 import { useListFocus } from '../useListFocus.js'
 import { useMediaQuery } from '../useMediaQuery.js'
 import { createHideTimer } from './hoverIntent.js'
@@ -48,11 +49,13 @@ export interface UseMenuHoverReturn {
   /** 用 `v-bind` 摊到触发器上。 */
   triggerProps: {
     onClick: (event?: MouseEvent) => void
-    onMouseenter: () => void
+    onMouseenter: (event?: MouseEvent) => void
     /** 把事件传进来：指针离开触发器的位置是安全三角的顶点。 */
     onMouseleave: (event?: MouseEvent) => void
     popovertarget?: string
   }
+  /** 触发器上的 ArrowDown 打开菜单并聚焦第一项。 */
+  onTriggerKeydown: (event: KeyboardEvent) => void
   /** 用 `v-bind` 摊到菜单内容上。 */
   contentProps: {
     onMouseenter: () => void
@@ -80,14 +83,6 @@ export interface UseMenuHoverReturn {
  *
  * 悬停是在普通弹层行为上的增强：点击切换，Escape 和点外关闭，方向键导航；
  * 再加上：鼠标进入后延时打开，离开时关掉由悬停打开的那一次。
- *
- * 三个不明显但很要紧的行为：
- * 1. 悬停后点击的保护。悬停打开时菜单已经在指针下面了，紧跟着的那一下点击会把它关掉。
- *    `clickGuardMs` 内的点击改为确认：菜单钉住，之后就像点击打开的一样。
- * 2. 焦点同步移动。点击或键盘打开后立刻把焦点放进第一项；悬停打开时指针在主导，焦点留在触发器上。
- * 3. 原生点外关闭。`popoverId` 让触发器成为弹层的调用者，点它不算点外。
- *
- * 另外：触发器在悬停等待期间被禁用时，那个已经排好的打开会作废，菜单保持关闭。
  */
 export function useMenuHover(options: UseMenuHoverOptions): UseMenuHoverReturn {
   const ownsFocus = options.ownsFocus ?? true
@@ -95,6 +90,7 @@ export function useMenuHover(options: UseMenuHoverOptions): UseMenuHoverReturn {
 
   let showTimer: ReturnType<typeof setTimeout> | null = null
   let triggerEl: HTMLElement | null = null
+  let stationaryCleanup: (() => void) | null = null
   /** 这次是悬停打开的，所以离开可以关。 */
   let isHoverMode = false
   let closedAt = 0
@@ -109,19 +105,23 @@ export function useMenuHover(options: UseMenuHoverOptions): UseMenuHoverReturn {
   const menuRef = list.listRef
   const hideTimer = createHideTimer(() => toValue(options.hideDelay) ?? 200, () => options.hide())
 
+  function clearStationary(): void {
+    stationaryCleanup?.()
+    stationaryCleanup = null
+  }
+
   function clearTimeouts(): void {
     if (showTimer != null) {
       clearTimeout(showTimer)
       showTimer = null
     }
     hideTimer.clear()
+    clearStationary()
   }
 
   // 不管是什么关掉的，都在这里记一笔。同步回调，赶在浏览器对消失的面板做命中测试、补发 mouseenter 之前。
   watch(isOpen, (open, wasOpen) => {
     if (wasOpen && !open) {
-      // 关闭之前排好的悬停打开不能在关闭之后再触发，把别处刚关掉的又打开（比如根菜单点外关闭时收起的子菜单）。
-      // 新的一次 mouseenter 照样能打开，只取消过期的定时器。
       clearTimeouts()
       isHoverMode = false
       hoverOpenedAt = 0
@@ -129,16 +129,19 @@ export function useMenuHover(options: UseMenuHoverOptions): UseMenuHoverReturn {
     }
   }, { flush: 'sync' })
 
-  watch(isEnabled, (enabled) => {
-    if (!enabled)
+  watch(isEnabled, (enabled, _wasEnabled, onCleanup) => {
+    if (!enabled) {
       clearTimeouts()
-  }, { flush: 'sync' })
+      return
+    }
+    const view = triggerEl?.ownerDocument.defaultView ?? (typeof window === 'undefined' ? null : window)
+    onCleanup(holdMouseMoves(view))
+  }, { flush: 'sync', immediate: true })
 
   if (getCurrentScope() != null)
     onScopeDispose(clearTimeouts)
 
   function close(): void {
-    // 先读再关：关掉弹层本身会移动焦点。
     const menuHadFocus = typeof document !== 'undefined' && (menuRef.value?.contains(document.activeElement) ?? false)
     options.hide()
     if (menuHadFocus)
@@ -151,7 +154,6 @@ export function useMenuHover(options: UseMenuHoverOptions): UseMenuHoverReturn {
   }
 
   function focusMenu(): void {
-    // 空的或还在加载的菜单没有可聚焦项，聚焦容器，键盘的归属照样从触发器移走。
     if (!list.focusFirst())
       menuRef.value?.focus()
   }
@@ -171,6 +173,25 @@ export function useMenuHover(options: UseMenuHoverOptions): UseMenuHoverReturn {
     hoverOpenedAt = 0
   }
 
+  function openFromKeyboard(): void {
+    resetHover()
+    if (isOpen()) {
+      if (ownsFocus)
+        focusMenu()
+    }
+    else {
+      openAndFocus()
+    }
+  }
+
+  function onTriggerKeydown(event: KeyboardEvent): void {
+    if (!isEnabled() || event.defaultPrevented || event.key !== 'ArrowDown')
+      return
+    event.preventDefault()
+    clearTimeouts()
+    openFromKeyboard()
+  }
+
   function confirmHoverOpen(): boolean {
     const guard = clickGuardMs()
     const isConfirming = guard > 0 && hoverOpenedAt > 0 && Date.now() - hoverOpenedAt < guard
@@ -184,18 +205,11 @@ export function useMenuHover(options: UseMenuHoverOptions): UseMenuHoverReturn {
   function onClick(event?: MouseEvent): void {
     if (!isEnabled())
       return
-    // 取消调用者默认的切换，这里是唯一的判断来源；popovertarget 仍然让触发器免于点外关闭。
     if (options.popoverId != null)
       event?.preventDefault()
     clearTimeouts()
-    // Enter / Space 以 detail 为 0 的 click 到达，总是打开。键盘用户能停在一个已开菜单的触发器上，
-    // 只是因为悬停打开把焦点留在了这里；这时关掉会把他们关在一个看得见的菜单外面。
     if (event != null && event.detail === 0) {
-      resetHover()
-      if (!isOpen())
-        openAndFocus()
-      else if (ownsFocus)
-        focusMenu()
+      openFromKeyboard()
       return
     }
     if (!isOpen()) {
@@ -211,16 +225,7 @@ export function useMenuHover(options: UseMenuHoverOptions): UseMenuHoverReturn {
     close()
   }
 
-  function onTriggerMouseEnter(): void {
-    if (!isEnabled() || !hasHover.value)
-      return
-    if (closedAt > 0 && Date.now() - closedAt < MENU_HOVER_REOPEN_SUPPRESS_MS)
-      return
-    // 再次进入已开菜单的触发器不能解除钉住、也不能重新开始保护期，否则下一次有意的点击又成了「确认」，菜单关不掉。
-    if (isOpen()) {
-      clearTimeouts()
-      return
-    }
+  function startHoverOpen(): void {
     isHoverMode = true
     clearTimeouts()
     const openByHover = (): void => {
@@ -237,11 +242,45 @@ export function useMenuHover(options: UseMenuHoverOptions): UseMenuHoverReturn {
       openByHover()
   }
 
+  function onTriggerMouseEnter(event?: MouseEvent): void {
+    if (typeof HTMLElement !== 'undefined' && event?.currentTarget instanceof HTMLElement)
+      triggerEl = event.currentTarget
+    if (!isEnabled() || !hasHover.value)
+      return
+    if (closedAt > 0 && Date.now() - closedAt < MENU_HOVER_REOPEN_SUPPRESS_MS)
+      return
+    if (isOpen()) {
+      clearTimeouts()
+      return
+    }
+    clearStationary()
+    // 滚动或布局变化把触发器移到静止鼠标下时会收到非 (0,0) 的 mouseenter：等第一次真实移动再打开。
+    const hoverRoot = typeof Element !== 'undefined' && event?.currentTarget instanceof Element ? event.currentTarget : null
+    if (event != null && (event.clientX !== 0 || event.clientY !== 0) && hoverRoot != null) {
+      const onMove = (moveEvent: Event): void => {
+        if ((moveEvent as Partial<PointerEvent>).pointerType === 'touch' || !isMouseMove(moveEvent as MouseEvent))
+          return
+        clearStationary()
+        if (isOpen())
+          return
+        startHoverOpen()
+      }
+      hoverRoot.addEventListener('pointermove', onMove)
+      hoverRoot.addEventListener('mousemove', onMove)
+      stationaryCleanup = () => {
+        hoverRoot.removeEventListener('pointermove', onMove)
+        hoverRoot.removeEventListener('mousemove', onMove)
+      }
+      return
+    }
+    startHoverOpen()
+  }
+
   function onMouseLeave(event?: MouseEvent): void {
     if (!isEnabled())
       return
-    // 真正的离开结束了「指针没动」那种情况，下一次进入是有意的。
     closedAt = 0
+    clearStationary()
     if (!isHoverMode)
       return
     clearTimeouts()
@@ -254,14 +293,12 @@ export function useMenuHover(options: UseMenuHoverOptions): UseMenuHoverReturn {
       clearTimeouts()
   }
 
-  /** 内容里的菜单可能自己管列表按键；它已经处理过的键冒泡到这里时不能再挪一次焦点（一次方向键只走一项）。 */
   function onContentKeyDown(event: KeyboardEvent): void {
     if (isEnabled() && !event.defaultPrevented)
       list.handleKeyDown(event)
   }
 
   function setTriggerEl(el: Element | null): void {
-    // 服务端没有 HTMLElement。`null instanceof HTMLElement` 会先求右边，直接 ReferenceError。
     triggerEl = typeof HTMLElement !== 'undefined' && el instanceof HTMLElement ? el : null
   }
 
@@ -281,6 +318,7 @@ export function useMenuHover(options: UseMenuHoverOptions): UseMenuHoverReturn {
     focusFirst: list.focusFirst,
     focusMenu,
     menuRef,
+    onTriggerKeydown,
     setTriggerEl,
     triggerProps,
   }

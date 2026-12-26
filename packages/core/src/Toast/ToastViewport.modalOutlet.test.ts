@@ -88,4 +88,40 @@ describe('toast viewport and an open dialog', () => {
     viewport.unmount()
     dialog.unmount()
   })
+
+  it('finalizes an exiting toast when modal rehosting cancels its collapse animation', async () => {
+    const viewport = mount(ToastViewport, { attachTo: document.body })
+    showToast('Saved')
+    await nextTick()
+
+    const toast = toastStore.toasts[0]!
+    expect(toast).toBeDefined()
+
+    // Dismiss the toast so it enters exiting state; pretend a grid-template-rows animation was running.
+    const row = document.body.querySelector<HTMLElement>(`[data-toast-id="${CSS.escape(toast.id)}"]`)
+    let running = true
+    if (row) {
+      row.getAnimations = () => running ? [{ transitionProperty: 'grid-template-rows' } as unknown as Animation] : []
+    }
+    toastStore.dismissFromCard(toast.id, 'manual')
+    await nextTick()
+    expect(toastStore.toasts.some(t => t.id === toast.id && t.isExiting)).toBe(true)
+
+    // Move viewport into a newly opened dialog; the DOM move cancels the collapse transition.
+    running = false
+    const dialog = mount(Dialog, {
+      attachTo: document.body,
+      props: { isOpen: true },
+      slots: { default: () => h('p', 'Body') },
+    })
+    await flushPromises()
+    await vi.waitFor(() => {
+      expect(toastStore.toasts.find(t => t.id === toast.id)).toBeUndefined()
+    })
+    expect(document.body.querySelector(`[data-toast-id="${CSS.escape(toast.id)}"]`)).toBeNull()
+    expect(document.body.querySelector('.astryx-toast-viewport')?.getAttribute('role')).toBeNull()
+
+    viewport.unmount()
+    dialog.unmount()
+  })
 })

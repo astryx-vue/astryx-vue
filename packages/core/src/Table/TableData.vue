@@ -125,10 +125,24 @@ const tableStyle = computed(() => ({
   minWidth: resolveTableMinWidth(splitStyleMinWidth(attrs.style).minWidth, widths.value.tableMinWidth),
   ...externalWindow.value?.table?.style,
 }))
-// 外部窗口的视口另有名字，表格自己带上 label。
-const mergedTableAttrs = computed(() => externalWindow.value == null
-  ? tableAttrs.value
-  : { ...tableAttrs.value, 'aria-label': props.label, ...externalWindow.value.table?.attrs })
+// 外部窗口的视口另有名字，表格自己带上 label；无障碍模块激活时合入其 tableAttrs 与多选属性。
+const mergedTableAttrs = computed(() => {
+  const merged: Record<string, unknown> = { ...tableAttrs.value }
+  for (const key of ['aria-label', 'aria-labelledby', 'aria-describedby'] as const) {
+    if (attrs[key] != null)
+      merged[key] = attrs[key]
+  }
+  for (const plugin of allPlugins.value) {
+    const extra = plugin.tableAttrs?.()
+    if (extra != null)
+      Object.assign(merged, extra)
+  }
+  if (props.accessibilityModule != null && allPlugins.value.some(plugin => plugin.accessibility?.multiselectable === true))
+    merged['aria-multiselectable'] = 'true'
+  if (externalWindow.value != null)
+    Object.assign(merged, { 'aria-label': props.label, ...externalWindow.value.table?.attrs })
+  return merged
+})
 function colAriaIndex(position: number): number | undefined {
   const external = externalWindow.value
   return external == null ? windowColAriaIndex(position) : external.ariaColIndex(position)
@@ -385,7 +399,7 @@ function isEnabled(row: Record<string, unknown>): boolean {
             <tr
               v-else
               :ref="entry.ref"
-              :aria-selected="!entry.patch.group && isSelected(entry.row) ? 'true' : undefined"
+              :aria-selected="!entry.patch.group && isSelected(entry.row) ? 'true' : (accessibilityModule != null && !entry.patch.group && selection?.isSelectable?.(entry.row) !== false && selection != null ? 'false' : undefined)"
               :aria-rowindex="entry.rowIndex"
               class="astryx-table-row"
               :class="entry.patch.class"
@@ -401,6 +415,7 @@ function isEnabled(row: Record<string, unknown>): boolean {
               @focus="entry.patch.listeners?.onFocus?.($event)"
               @focusin="onRowFocusin(entry.index)"
               @focusout="onRowFocusout"
+              @keydown="entry.patch.listeners?.onKeydown?.($event)"
               @mouseenter="entry.patch.listeners?.onMouseenter?.($event)"
               @mouseleave="entry.patch.listeners?.onMouseleave?.($event)"
             >

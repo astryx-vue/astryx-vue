@@ -128,5 +128,30 @@ describe('breakUnits', () => {
       ])
       expect(texts('iPhone用', 'ja')).toEqual(['iPhone', '用'])
     })
+
+    it('保留基字符与其组合音标在同一片段', () => {
+      stubWithoutSegmenter()
+      expect(texts('か\u3099き', 'ja')).toEqual(['か\u3099', 'き'])
+    })
+  })
+
+  describe('完全没有 Intl.Segmenter 时', () => {
+    async function loadWithoutSegmenter() {
+      vi.resetModules()
+      vi.stubGlobal('Intl', {})
+      return import('./wordSegments.js')
+    }
+
+    afterEach(() => {
+      vi.resetModules()
+    })
+
+    it('按码位切分无空格文本', async () => {
+      const fallback = await loadWithoutSegmenter()
+      const pieces = (text: string) => fallback.breakUnits(text, 'ja').map(unit => unit.text)
+      expect(pieces('製品')).toEqual(['製', '品'])
+      expect(pieces('か\u3099き')).toEqual(['か', '\u3099', 'き'])
+      expect(pieces('iPhone用')).toEqual(['iPhone', '用'])
+    })
   })
 })

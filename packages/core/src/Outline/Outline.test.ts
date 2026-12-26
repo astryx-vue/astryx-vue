@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import Outline from './Outline.vue'
 import { indentLevel } from './scrollGeometry.js'
 
@@ -71,5 +72,50 @@ describe('outline', () => {
     expect(indentLevel(3)).toBe(2)
     expect(indentLevel(4)).toBe(3)
     expect(indentLevel(6)).toBe(4)
+  })
+
+  it('listens to window scroll and scrolls window when <html> has overflow-y: scroll', async () => {
+    const html = document.documentElement
+    const sections = items.map((item) => {
+      const el = document.createElement('section')
+      el.id = item.id
+      document.body.append(el)
+      return el
+    })
+    html.style.overflowY = 'scroll'
+    Object.defineProperty(html, 'clientHeight', { value: 800, configurable: true })
+    Object.defineProperty(html, 'scrollHeight', { value: 4000, configurable: true })
+    const scrollByWindow = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
+    const scrollByElement = vi.spyOn(Element.prototype, 'scrollBy').mockImplementation(() => {})
+    vi.spyOn(sections[0]!, 'getBoundingClientRect').mockReturnValue({ top: -500 } as DOMRect)
+    const tokensRect = vi.spyOn(sections[1]!, 'getBoundingClientRect').mockReturnValue({ top: 300 } as DOMRect)
+    vi.spyOn(sections[2]!, 'getBoundingClientRect').mockReturnValue({ top: 900 } as DOMRect)
+
+    const onNavigateEnd = vi.fn()
+    const wrapper = mount(Outline, {
+      attachTo: document.body,
+      props: { items, offset: 48, onNavigateEnd },
+    })
+
+    tokensRect.mockReturnValue({ top: -10 } as DOMRect)
+    window.dispatchEvent(new Event('scroll'))
+    await nextTick()
+    expect(wrapper.get('[href="#tokens"]').attributes('aria-current')).toBe('location')
+
+    tokensRect.mockReturnValue({ top: 400 } as DOMRect)
+    await wrapper.get('[href="#tokens"]').trigger('click')
+    expect(scrollByWindow).toHaveBeenCalledWith({ top: 352, behavior: 'smooth' })
+    expect(scrollByElement).not.toHaveBeenCalled()
+    expect(onNavigateEnd).not.toHaveBeenCalled()
+
+    window.dispatchEvent(new Event('scrollend'))
+    expect(onNavigateEnd).toHaveBeenCalledWith('tokens')
+
+    wrapper.unmount()
+    sections.forEach(el => el.remove())
+    html.style.overflowY = ''
+    Reflect.deleteProperty(html, 'clientHeight')
+    Reflect.deleteProperty(html, 'scrollHeight')
+    vi.restoreAllMocks()
   })
 })

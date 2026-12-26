@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import NavHeadingMenu from '../NavMenu/NavHeadingMenu.vue'
@@ -6,7 +6,9 @@ import NavMenuItem from '../NavMenu/NavMenuItem.vue'
 import Tab from '../TabList/Tab.vue'
 import TabList from '../TabList/TabList.vue'
 import TabMenu from '../TabList/TabMenu.vue'
+import DropdownMenu from './DropdownMenu.vue'
 import { takeMenuActivationKey } from './menuItemRoles.js'
+import '../BottomSheet/BottomSheet.vue'
 
 describe('menu held-key auto-repeat guard', () => {
   afterEach(() => {
@@ -74,6 +76,37 @@ describe('menu held-key auto-repeat guard', () => {
     const pressEvent = new KeyboardEvent('keydown', { key: ' ', repeat: false, bubbles: true, cancelable: true })
     item.dispatchEvent(pressEvent)
     expect(onClick).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
+
+  it('cancels repeated Enter on DropdownMenu sheet rows without blocking nested controls', async () => {
+    const onClick = vi.fn()
+    const wrapper = mount(DropdownMenu, {
+      attachTo: document.body,
+      props: {
+        button: { label: 'Actions' },
+        presentation: 'bottom-sheet',
+        items: [{ label: 'First', onClick }],
+      },
+    })
+
+    await wrapper.get('button').trigger('click')
+    await flushPromises()
+    await nextTick()
+
+    const row = document.body.querySelector<HTMLElement>('.astryx-dropdown-menu.is-sheet [role="menuitem"]')!
+    expect(row).not.toBeNull()
+    const repeatEvent = new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true, cancelable: true })
+    row.dispatchEvent(repeatEvent)
+    expect(repeatEvent.defaultPrevented).toBe(true)
+    expect(onClick).not.toHaveBeenCalled()
+
+    const nestedInput = document.createElement('input')
+    row.closest('.astryx-dropdown-menu.is-sheet')!.appendChild(nestedInput)
+    const nestedRepeat = new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true, cancelable: true })
+    nestedInput.dispatchEvent(nestedRepeat)
+    expect(nestedRepeat.defaultPrevented).toBe(false)
+
     wrapper.unmount()
   })
 })

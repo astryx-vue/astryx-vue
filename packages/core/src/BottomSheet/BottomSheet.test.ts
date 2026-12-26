@@ -374,7 +374,7 @@ describe('bottom sheet', () => {
     const wrapper = renderSheet({ height: 'tall' })
     await wrapper.setProps({ isOpen: true })
     expect(panelEl().getAttribute('data-height')).toBe('tall')
-    expect(panelEl().getAttribute('style')).toContain('92dvh')
+    expect(panelEl().getAttribute('style')).toContain('92svh')
 
     await wrapper.setProps({ height: 420 })
     expect(panelEl().getAttribute('data-height')).toBe('custom')

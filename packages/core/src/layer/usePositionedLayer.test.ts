@@ -110,4 +110,81 @@ describe('usePositionedLayer', () => {
     expect(rectReads).toBe(afterUnmount)
     expect(viewportReads).toBe(viewportAfterUnmount)
   })
+
+  it('监听 visualViewport.scroll，在软键盘弹出且页面平移时重新避让', async () => {
+    const listeners = new Map<string, Set<EventListener>>()
+    const visual = {
+      scale: 1,
+      offsetTop: 0,
+      height: 480,
+      addEventListener(type: string, listener: EventListener) {
+        if (!listeners.has(type))
+          listeners.set(type, new Set())
+        listeners.get(type)!.add(listener)
+      },
+      removeEventListener(type: string, listener: EventListener) {
+        listeners.get(type)?.delete(listener)
+      },
+    }
+    const origVisual = Object.getOwnPropertyDescriptor(window, 'visualViewport')
+    const origInnerHeight = Object.getOwnPropertyDescriptor(window, 'innerHeight')
+    const origInnerWidth = Object.getOwnPropertyDescriptor(window, 'innerWidth')
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: visual })
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 })
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 })
+    restorers.push(() => {
+      if (origVisual)
+        Object.defineProperty(window, 'visualViewport', origVisual)
+      else
+        Object.defineProperty(window, 'visualViewport', { configurable: true, value: undefined })
+      if (origInnerHeight)
+        Object.defineProperty(window, 'innerHeight', origInnerHeight)
+      if (origInnerWidth)
+        Object.defineProperty(window, 'innerWidth', origInnerWidth)
+    })
+
+    const isOpen = ref(false)
+    const anchor = ref<HTMLElement | null>(document.createElement('button'))
+    const layer = ref<HTMLElement | null>(document.createElement('div'))
+    anchor.value!.getBoundingClientRect = () => domRect(340, 20, 120, 32)
+    Object.defineProperty(layer.value, 'offsetWidth', { configurable: true, value: 180 })
+    Object.defineProperty(layer.value, 'offsetHeight', { configurable: true, value: 200 })
+
+    let positioned: PositionedLayer | undefined
+    const wrapper = mount(defineComponent({
+      setup() {
+        positioned = usePositionedLayer({
+          alignment: ref('start'),
+          anchor,
+          gap: 4,
+          isOpen,
+          layer,
+          placement: ref('below'),
+          keepAnchorClear: true,
+        })
+        return () => h('div')
+      },
+    }))
+
+    isOpen.value = true
+    await nextTick()
+    await nextTick()
+    const beforePan = positioned!.position.value
+    expect(beforePan.placement).toBe('above')
+    expect(listeners.get('scroll')?.size).toBe(1)
+
+    // 页面平移 120px 后，键盘顶边位于 600px，下方空间足够，浮层应重新定位到下方并留出边距
+    visual.offsetTop = 120
+    for (const listener of listeners.get('scroll') ?? [])
+      listener(new Event('scroll'))
+    await nextTick()
+
+    const afterPan = positioned!.position.value
+    expect(afterPan.placement).toBe('below')
+    expect(afterPan.top).not.toBe(beforePan.top)
+    expect(afterPan.top + (afterPan.maxHeight ?? 200)).toBeLessThanOrEqual(600)
+
+    wrapper.unmount()
+    expect(listeners.get('scroll')?.size).toBe(0)
+  })
 })

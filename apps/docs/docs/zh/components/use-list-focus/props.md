@@ -35,7 +35,7 @@ footer: false
         <td><code>options.wrap</code></td>
         <td><code>boolean</code></td>
         <td><code>true</code></td>
-        <td>方向键到头之后是否绕回另一头。</td>
+        <td>方向键到头之后是否绕回另一头。位于 <code>role="toolbar"</code> 行内（不在其 popover 或 dialog 中）的列表在工具栏自己的方向键上不环绕：首尾边缘不消费按键，让渡给外层工具栏移到下一个控件。</td>
       </tr>
       <tr>
         <td><code>options.onEscape</code></td>
@@ -72,6 +72,24 @@ footer: false
         <td><code>boolean</code></td>
         <td><code>false</code></td>
         <td>为 true 时，嵌在列表里的文本框如果光标不在移动方向的边界上（或者有选中内容），方向键就不抢走；嵌进来的 contenteditable 也永远不抢。列表里的行内编辑因此还能正常用。</td>
+      </tr>
+      <tr>
+        <td><code>options.reachesDisabledItems</code></td>
+        <td><code>boolean</code></td>
+        <td><code>false</code></td>
+        <td>为 true 时方向键、Home/End 与翻页可到达 <code>aria-disabled="true"</code> 项（原生 <code>disabled</code> 仍跳过）。<code>focusFirst</code> 与 <code>focusLast</code> 仍跳过所有禁用项。</td>
+      </tr>
+      <tr>
+        <td><code>options.keepsDisabledStop</code></td>
+        <td><code>boolean</code></td>
+        <td><code>false</code></td>
+        <td>为 true 时，若 <code>aria-disabled="true"</code> 项正持有焦点且为 <code>tabindex="0"</code>，则保持它为唯一 Tab 停靠点；初次进入仍落在第一个可用项。</td>
+      </tr>
+      <tr>
+        <td><code>options.tabStopOrder</code></td>
+        <td><code>(list: HTMLElement) =&gt; readonly HTMLElement[]</code></td>
+        <td>—</td>
+        <td>自定义 roving Tab 停靠点优先级顺序，返回列表的首个元素获得 <code>tabindex="0"</code>。</td>
       </tr>
     </tbody>
   </table>

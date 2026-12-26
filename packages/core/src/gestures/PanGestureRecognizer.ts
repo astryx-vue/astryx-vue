@@ -47,19 +47,13 @@ import {
   isActive,
 
 } from './GestureRecognizer'
+import { classifyPan, DIRECTION_VECTORS } from './panDirection'
 import { TAP_WOBBLE } from './tapWobble'
 import { VelocityTracker } from './VelocityTracker'
 
 export type { PanDirection, PanGestureRecognizerOptions } from './panOptions'
 
 const ZERO: Point = { x: 0, y: 0 }
-
-const DIRECTION_VECTORS: Partial<Record<PanDirection, Point>> = {
-  left: { x: -1, y: 0 },
-  right: { x: 1, y: 0 },
-  up: { x: 0, y: -1 },
-  down: { x: 0, y: 1 },
-}
 
 export class PanGestureRecognizer extends GestureRecognizer {
   override get kind(): GestureRecognizer['kind'] {
@@ -303,23 +297,7 @@ export class PanGestureRecognizer extends GestureRecognizer {
    * reaches its hysteresis.
    */
   protected classify(translation: Point): 'begin' | 'fail' | 'wait' {
-    if (this.direction === 'any') {
-      return 'begin'
-    }
-    const isHorizontal
-      = this.direction === 'horizontal'
-        || this.direction === 'left'
-        || this.direction === 'right'
-    const along = isHorizontal ? translation.x : translation.y
-    const across = Math.abs(isHorizontal ? translation.y : translation.x)
-    const magnitude = Math.abs(along)
-    if (magnitude > this.axisRatio * across) {
-      // The axis is decided; a one-way pan also needs the right sign.
-      const vector = DIRECTION_VECTORS[this.direction]
-      const sign = vector == null ? 0 : vector.x + vector.y
-      return sign === 0 || Math.sign(along) === sign ? 'begin' : 'fail'
-    }
-    return across * Math.min(1, this.axisRatio) > magnitude ? 'fail' : 'wait'
+    return classifyPan(this.direction, this.axisRatio, translation)
   }
 
   private tryBegin(): void {

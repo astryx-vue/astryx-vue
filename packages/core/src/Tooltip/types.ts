@@ -4,6 +4,7 @@ export type TooltipPlacement = 'above' | 'below' | 'start' | 'end'
 export type TooltipAlignment = 'start' | 'center' | 'end'
 export type TooltipFocusTrigger = 'auto' | 'always' | 'never'
 export type TooltipTouchTrigger = 'auto' | 'tap' | 'none'
+export type TooltipClickTrigger = 'none' | 'toggle'
 
 export interface TooltipProps {
   /** 提示内容。需要富文本时使用 `content` 插槽。 */

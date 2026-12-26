@@ -406,3 +406,16 @@ function report(error: unknown): void {
     throw error
   })
 }
+
+/**
+ * 按下上下文菜单键或抬起手写笔后，浏览器随后补发的 `contextmenu` 事件视为该输入的回声的时长（ms）。
+ */
+export const MENU_ECHO_MS = 500
+
+/** 按键是否为 Shift+F10 或 ContextMenu 键。 */
+export function isContextRequestKey(key: {
+  readonly key: string
+  readonly shiftKey: boolean
+}): boolean {
+  return (key.key === 'F10' && key.shiftKey) || key.key === 'ContextMenu'
+}

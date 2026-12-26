@@ -5,6 +5,7 @@ import { buttonHitAreaContextKey } from '../Button/context.js'
 import { useActionGroupTracking } from '../composables/internal/useActionGroupTracking.js'
 import { GROUP_HIT_AREA, useTouchHitArea } from '../composables/internal/useTouchHitArea.js'
 import { useCoarsePointer } from '../composables/useCoarsePointer.js'
+import { useSize } from '../SizeContext/SizeContext.js'
 
 import { toggleButtonGroupContextKey } from './context.js'
 import '../../styles/toggle-button.css'
@@ -14,7 +15,6 @@ defineOptions({ name: 'AstryxToggleButtonGroup' })
 const props = withDefaults(defineProps<ToggleButtonGroupBaseProps>(), {
   isDisabled: false,
   orientation: 'horizontal',
-  size: 'md',
   type: 'single',
 })
 
@@ -34,6 +34,7 @@ const selectedValues = computed<Set<string>>(() => {
 })
 
 const size = computed(() => props.size)
+const effectiveSize = useSize(() => props.size, 'md')
 const isDisabled = computed(() => props.isDisabled)
 
 function toggle(member: string): void {
@@ -85,7 +86,7 @@ provide(toggleButtonGroupContextKey, {
     :aria-label="label"
     :data-orientation="orientation"
     :data-press-tracking="tracksPress || undefined"
-    :data-size="size"
+    :data-size="effectiveSize"
     role="group"
   >
     <slot />

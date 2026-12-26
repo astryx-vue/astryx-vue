@@ -35,6 +35,7 @@ footer: false
       <tr><td><code>indicatorPosition</code></td><td><code>'start' | 'end'</code></td><td><code>'end'</code></td><td>Which edge of the option holds the selection mark. An unchosen check takes no space. After the theme maps that mark to a circle, an unchosen row draws the empty circle too.</td></tr>
       <tr><td><code>emptyText</code></td><td><code>string</code></td><td>No matches / 无匹配项</td><td>Shown when the catalog itself is empty.</td></tr>
       <tr><td><code>emptySearchText</code></td><td><code>string</code></td><td>No results found / 未找到结果</td><td>Shown when a search matches nothing.</td></tr>
+      <tr><td><code>renderTrigger</code></td><td><code>(props: SelectorRenderTriggerProps) =&gt; VNodeChild</code></td><td>—</td><td>Renders your own control in place of the <code>Field</code> and built-in trigger. Spread the given props onto one element: it keeps the role, popup state, accessible name, focus return on close, and <code>name</code> form submission. <code>description</code>, status message, clear button, spinner, and chevron do not render, and <code>container*</code> / <code>control*</code> have no effect.</td></tr>
     </tbody>
   </table>
 </div>
@@ -61,6 +62,7 @@ footer: false
   <table>
     <thead><tr><th>Name</th><th>Parameters</th><th>Description</th></tr></thead>
     <tbody>
+      <tr><td><code>trigger</code></td><td><code>SelectorRenderTriggerProps</code></td><td>Custom trigger slot, equivalent to <code>renderTrigger</code>. Spread the bindings onto the control element.</td></tr>
       <tr><td><code>selected</code></td><td><code>{ option: SelectorOption | null }</code></td><td>Customize selected item display.</td></tr>
       <tr><td><code>option</code></td><td><code>{ option: SelectorOption, isActive: boolean, isSelected: boolean }</code></td><td>Customize option display.</td></tr>
       <tr><td><code>empty</code></td><td>—</td><td>Customize empty state.</td></tr>

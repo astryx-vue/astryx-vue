@@ -117,6 +117,49 @@ describe('a Button whose label is cut short', () => {
     expect(tooltips().map(tooltip => tooltip.textContent?.trim())).not.toContain('Export the quarterly report')
   })
 
+  it('shows only one tooltip when a caller Tooltip repeats the cut label', async () => {
+    restoreWidths = makeOverflow('.astryx-button__label')
+    const wrapper = mount(() => h(Tooltip, { content: 'Export the quarterly report' }, () => h(Button, { label: 'Export the quarterly report' })), { attachTo: document.body })
+    await nextTick()
+    pressKey('Tab')
+    ;(wrapper.get('button').element as HTMLElement).focus()
+    await nextTick()
+
+    expect(tooltips().filter(tooltip => tooltip.textContent?.trim() === 'Export the quarterly report')).toHaveLength(1)
+  })
+
+  it('keeps the cut-label tooltip when the caller Tooltip is disabled, focusTrigger="never", or held closed without openChange', async () => {
+    restoreWidths = makeOverflow('.astryx-button__label')
+    const visibleTooltips = (): string[] =>
+      tooltips()
+        .filter(tooltip => !tooltip.hasAttribute('hidden') && tooltip.style.display !== 'none')
+        .map(tooltip => tooltip.textContent?.trim() ?? '')
+
+    const disabled = mount(() => h(Tooltip, { content: 'Help', isEnabled: false }, () => h(Button, { label: 'Export the quarterly report' })), { attachTo: document.body })
+    await nextTick()
+    pressKey('Tab')
+    ;(disabled.get('button').element as HTMLElement).focus()
+    await nextTick()
+    expect(visibleTooltips()).toEqual(['Export the quarterly report'])
+    disabled.unmount()
+
+    const noFocus = mount(() => h(Tooltip, { content: 'Help', focusTrigger: 'never' }, () => h(Button, { label: 'Export the quarterly report' })), { attachTo: document.body })
+    await nextTick()
+    pressKey('Tab')
+    ;(noFocus.get('button').element as HTMLElement).focus()
+    await nextTick()
+    expect(visibleTooltips()).toEqual(['Export the quarterly report'])
+    noFocus.unmount()
+
+    const heldClosed = mount(() => h(Tooltip, { content: 'Help', isOpen: false }, () => h(Button, { label: 'Export the quarterly report' })), { attachTo: document.body })
+    await nextTick()
+    pressKey('Tab')
+    ;(heldClosed.get('button').element as HTMLElement).focus()
+    await nextTick()
+    expect(visibleTooltips()).toEqual(['Export the quarterly report'])
+    heldClosed.unmount()
+  })
+
   it('works for a ToggleButton, measuring the visible label only', async () => {
     restoreWidths = makeOverflow('.astryx-toggle-button__label-text')
     const wrapper = mount(ToggleButton, { attachTo: document.body, props: { label: 'Show archived projects' } })

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { HStack, IconButton, StackItem, TextInput } from '@astryx-vue/core'
 import { computed, useTemplateRef } from 'vue'
+import { isComposingKey } from './linkShortcuts.js'
 import { useRichTextMessages } from './messages.js'
 
 defineOptions({ name: 'AstryxRichTextLinkForm' })
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   /** 输入框里正在填的网址。 */
   url: string
   /** 被拒绝的网址对应的提示，没有就是空。 */
@@ -16,18 +17,17 @@ const props = defineProps<{
   size: 'sm' | 'md' | 'lg'
   /** 应用输入框里的网址；被拒绝时返回 false。 */
   onApply: () => boolean
-}>()
+  /** 表单挂载时是否自动聚焦输入框；Popover 内的表单关闭它，由 Popover 负责聚焦。 */
+  hasAutoFocus?: boolean
+}>(), {
+  hasAutoFocus: false,
+})
 
 const emit = defineEmits<{
   'update:url': [url: string]
   'remove': []
   'cancel': []
 }>()
-
-/** 这个按键属于输入法正在进行的拼字（Enter 是上屏，Escape 是取消拼字），不能当命令。 */
-function isComposingKey(event: KeyboardEvent): boolean {
-  return event.isComposing || event.keyCode === 229 || event.key === 'Process'
-}
 
 const t = useRichTextMessages()
 const field = useTemplateRef<{ focus: () => void }>('field')
@@ -65,6 +65,7 @@ function onFormKeydown(event: KeyboardEvent): void {
         :model-value="url"
         :label="t('link.url')"
         is-label-hidden
+        :has-auto-focus="hasAutoFocus"
         :size="size"
         width="100%"
         auto-complete="url"

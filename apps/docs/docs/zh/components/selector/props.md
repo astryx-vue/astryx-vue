@@ -35,6 +35,7 @@ footer: false
       <tr><td><code>indicatorPosition</code></td><td><code>'start' | 'end'</code></td><td><code>'end'</code></td><td>单选标记放在选项的哪一侧。没选中时默认的勾不占位。主题把勾换成圆点后，没选中的行也会画出空心圆。</td></tr>
       <tr><td><code>emptyText</code></td><td><code>string</code></td><td>无匹配项 / No matches</td><td>没有任何选项时的文案。</td></tr>
       <tr><td><code>emptySearchText</code></td><td><code>string</code></td><td>未找到结果 / No results found</td><td>搜索没有命中时的文案。</td></tr>
+      <tr><td><code>renderTrigger</code></td><td><code>(props: SelectorRenderTriggerProps) =&gt; VNodeChild</code></td><td>—</td><td>用自定义控件替代 <code>Field</code> 和内置触发器，把收到的属性铺到单个元素上即可。会保留角色、弹层状态和无障碍名称，关闭时焦点返回该元素，<code>name</code> 隐藏域仍会提交；<code>description</code>、状态文案、清除按钮、加载圈和箭头不渲染，<code>container*</code> / <code>control*</code> 不生效。</td></tr>
     </tbody>
   </table>
 </div>
@@ -61,6 +62,7 @@ footer: false
   <table>
     <thead><tr><th>名称</th><th>参数</th><th>说明</th></tr></thead>
     <tbody>
+      <tr><td><code>trigger</code></td><td><code>SelectorRenderTriggerProps</code></td><td>自定义触发器，与 <code>renderTrigger</code> 等价。把收到的属性铺到控件元素上。</td></tr>
       <tr><td><code>selected</code></td><td><code>{ option: SelectorOption | null }</code></td><td>自定义选中项显示。</td></tr>
       <tr><td><code>option</code></td><td><code>{ option: SelectorOption, isActive: boolean, isSelected: boolean }</code></td><td>自定义选项显示。</td></tr>
       <tr><td><code>empty</code></td><td>—</td><td>自定义空状态。</td></tr>

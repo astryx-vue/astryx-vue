@@ -12,9 +12,9 @@ footer: false
     <thead><tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
     <tbody>
       <tr><td><code>label</code></td><td><code>string</code></td><td>-</td><td>Accessible name of the toolbar.</td></tr>
-      <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>Height.</td></tr>
+      <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>Default size for children that read <code>SizeContext</code>, including <code>ToggleButton</code>.</td></tr>
       <tr><td><code>gap</code></td><td><code>SpacingStep</code></td><td><code>1</code></td><td>Space between items in a group, on the spacing scale.</td></tr>
-      <tr><td><code>orientation</code></td><td><code>'horizontal' | 'vertical'</code></td><td><code>'horizontal'</code></td><td>Axis the arrow keys follow.</td></tr>
+      <tr><td><code>orientation</code></td><td><code>'horizontal' | 'vertical'</code></td><td><code>'horizontal'</code></td><td>Axis the arrow keys follow. Arrow keys, Home, and End also reach <code>aria-disabled</code> controls while keeping them inert.</td></tr>
     </tbody>
   </table>
 </div>

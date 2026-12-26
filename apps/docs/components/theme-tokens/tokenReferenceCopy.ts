@@ -155,6 +155,10 @@ export const TOKEN_NOTES: Record<string, LocalizedText> = {
     zh: 'Neutral 没有单独覆盖。28px 在 16px 根字号下等于页面圆角 1.75rem。',
     en: 'Neutral does not override this token. 28px equals the 1.75rem page radius at a 16px root.',
   },
+  '--astryx-radius-data-key': {
+    zh: '固定 2px，不随圆角比例尺 multiplier 缩放，避免图表图例和 Tooltip 的 8×8 色块变成圆点。',
+    en: 'Fixed at 2px and never scaled by the radius multiplier, so 8×8 chart legend and tooltip keys never turn into circles.',
+  },
   '--astryx-font-weight-regular': {
     zh: '组件已经在用这个名字。它指向 font-weight-normal，也就是 400。原版变量名是 normal。',
     en: 'Components already use this name. It points at font-weight-normal, which is 400. Upstream calls that token normal.',

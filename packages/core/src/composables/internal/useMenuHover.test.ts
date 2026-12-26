@@ -252,3 +252,44 @@ describe('useMenuHover：别处关掉了菜单', () => {
     expect(current.isOpen.value).toBe(false)
   })
 })
+
+describe('useMenuHover：静止指针防误触与 ArrowDown 打开', () => {
+  it('非 (0,0) mouseenter 在真实 pointermove 之前不打开；忽略 touch，真实移动后按延时打开', () => {
+    current = mountMenu()
+    current.trigger.dispatchEvent(new MouseEvent('mouseenter', { clientX: 50, clientY: 50 }))
+    vi.advanceTimersByTime(500)
+    expect(current.isOpen.value).toBe(false)
+
+    current.trigger.dispatchEvent(new PointerEvent('pointermove', { clientX: 51, clientY: 50, pointerType: 'touch' }))
+    vi.advanceTimersByTime(500)
+    expect(current.isOpen.value).toBe(false)
+
+    current.trigger.dispatchEvent(new PointerEvent('pointermove', { clientX: 55, clientY: 52, pointerType: 'mouse' }))
+    vi.advanceTimersByTime(149)
+    expect(current.isOpen.value).toBe(false)
+    vi.advanceTimersByTime(1)
+    expect(current.isOpen.value).toBe(true)
+  })
+
+  it('mouseleave 清理等待移动的监听，之后移动不再误开', () => {
+    current = mountMenu({ showDelay: 0 })
+    current.trigger.dispatchEvent(new MouseEvent('mouseenter', { clientX: 50, clientY: 50 }))
+    current.trigger.dispatchEvent(new MouseEvent('mouseleave'))
+    current.trigger.dispatchEvent(new PointerEvent('pointermove', { clientX: 60, clientY: 60, pointerType: 'mouse' }))
+    expect(current.isOpen.value).toBe(false)
+  })
+
+  it('onTriggerKeydown 在未取消的 ArrowDown 上打开菜单并聚焦第一项', () => {
+    current = mountMenu()
+    const cancelled = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true })
+    cancelled.preventDefault()
+    current.hover().onTriggerKeydown(cancelled)
+    expect(current.isOpen.value).toBe(false)
+
+    const down = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true })
+    current.hover().onTriggerKeydown(down)
+    expect(down.defaultPrevented).toBe(true)
+    expect(current.isOpen.value).toBe(true)
+    expect(document.activeElement).toBe(current.items()[0])
+  })
+})

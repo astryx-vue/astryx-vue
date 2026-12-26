@@ -46,6 +46,7 @@ const tooltip = useTooltipInternal({
   // 提示文字和触发器的名称一样时不加描述（截断文字的完整内容、只重复按钮名称的提示）。
   // 用内容插槽时文字可能是别的，照常描述。
   repeatedText: () => slots.content == null ? props.content : undefined,
+  canRequestOpen: () => instance?.vnode.props?.onOpenChange != null,
 })
 
 const { triggerRef } = tooltip

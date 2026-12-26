@@ -45,7 +45,7 @@ title: 颜色
 | --- | --- |
 | `--astryx-color-border` | 细分隔线：卡片、分隔线、列表行。 |
 | `--astryx-color-border-emphasized` | 更明显的分隔线和非控件的描边。 |
-| `--astryx-color-border-control` | 表单控件的静止边框：输入框、选择器、InputGroup 的前后缀、未选中的复选框和单选框。Neutral 使用更柔和的静止边框（`#d4d4d4` / `#525252`）；其他内置主题各自设置自己的值，`defineTheme({ color })` 生成的主题会朝生成表面和页面底色 3:1 的方向提升边框对比度。实际是否满足 3:1 按具体控件和状态所在的上下文判断，而不作为所有主题 token 的普遍保证。 |
+| `--astryx-color-border-control` | 表单控件的静止边框：输入框、选择器、InputGroup 的前后缀、未选中的复选框和单选框。Neutral 使用更柔和的静止边框（`#d4d4d4` / `#525252`）；其他内置主题各自设置自己的值，`defineTheme({ color })` 生成的主题会朝生成表面和页面底色 3:1 的方向提升边框对比度。自定义主题如果设置了 `--color-border` 但未显式设置或继承 `--color-border-control`（且 `--color-border` 未引用 `--color-border-control`），`defineTheme()` 会自动派生 `--astryx-color-border-control: var(--astryx-color-border)`，包括 `adaptations` 和 `onDark`/`onLight` 表面。实际是否满足 3:1 按具体控件和状态所在的上下文判断，而不作为所有主题 token 的普遍保证。 |
 
 ## 数据可视化与图表色
 

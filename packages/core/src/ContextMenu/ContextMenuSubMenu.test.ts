@@ -1,14 +1,18 @@
 import type { ContextMenuOption } from './types.js'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 import ContextMenu from './ContextMenu.vue'
 import ContextMenuItem from './ContextMenuItem.vue'
 import ContextMenuSubMenu from './ContextMenuSubMenu.vue'
+import { loadContextMenuSurface } from './lazyContextMenuSurface.js'
 import { resetMenuPress } from './useMenuPress.js'
 import { SUBMENU_CLICK_GUARD_MS, SUBMENU_HIDE_DELAY_MS, SUBMENU_REOPEN_SUPPRESS_MS, SUBMENU_SHOW_DELAY_MS } from './useSubmenuHover.js'
 
 enableAutoUnmount(afterEach)
+beforeAll(async () => {
+  await loadContextMenuSurface()
+})
 
 afterEach(() => {
   document.body.innerHTML = ''

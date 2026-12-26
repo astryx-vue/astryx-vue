@@ -1,5 +1,6 @@
 import type { ComputedRef, Ref, VNodeChild } from 'vue'
 import type { ChartLabelRoomValue, EdgeRooms, LabelRoomStore } from '../ChartAxis/labelRoom.js'
+import type { NearestX } from '../nearestX.js'
 import type {
   ChartContext,
   ChartMargin,
@@ -21,9 +22,10 @@ import {
   sideAxisPlotHeight,
 } from '../ChartAxis/labelRoom.js'
 import { computeLayout } from '../layout.js'
+import { buildNearestX, needsIndex, scanNearestX } from '../nearestX.js'
 import { isUtilityMarkType } from '../types.js'
 import { useChartColors } from '../useChartColors.js'
-import { isBandScale } from '../utils.js'
+import { isBandScale, whenIdle } from '../utils.js'
 import { addTitleAllowance, AXIS_TITLE_ALLOWANCE } from './axisTitle.js'
 import { DEFAULT_MARGIN } from './types.js'
 
@@ -97,6 +99,7 @@ export interface ChartFrame {
   labelStore: LabelRoomStore
   labelRoom: ChartLabelRoomValue
   hasCategoryScale: ComputedRef<boolean>
+  setEventLayerRef: (element: unknown) => void
   handlePointerMove: (event: PointerEvent) => void
   handlePointerLeave: () => void
 }
@@ -314,6 +317,32 @@ export function useChartFrame(
   // 图表根只有一层指针捕获，交互子组件订阅这一条流。
   const pointerHandlers = new Set<(event: ChartPointerEvent) => void>()
   const overlayRenderers = ref<(() => VNodeChild)[]>([])
+  const eventLayerRef = ref<SVGRectElement | null>(null)
+  let nearestIndex: NearestX | null = null
+
+  function setEventLayerRef(element: unknown): void {
+    eventLayerRef.value = (element as SVGRectElement | null) ?? null
+  }
+
+  // 大布局在浏览器空闲时预构建 x 排序索引；布局变化或卸载时作废旧索引并取消未执行任务。
+  watch(
+    [eventLayerRef, () => layout.value.resolved],
+    ([eventLayer, currentResolved], _prev, onCleanup) => {
+      nearestIndex = null
+      if (!eventLayer || !needsIndex(currentResolved))
+        return
+      const cancel = whenIdle(() => {
+        if (pointerHandlers.size > 0)
+          nearestIndex = buildNearestX(currentResolved)
+      })
+      onCleanup(cancel)
+    },
+    { flush: 'post' },
+  )
+
+  onScopeDispose(() => {
+    nearestIndex = null
+  })
 
   function registerOverlay(renderer: () => VNodeChild): () => void {
     overlayRenderers.value = [...overlayRenderers.value, renderer]
@@ -337,7 +366,7 @@ export function useChartFrame(
   function handlePointerMove(event: PointerEvent): void {
     const svg = svgRef.value
     const target = event.currentTarget as SVGRectElement | null
-    if (!svg || !target)
+    if (!svg || !target || pointerHandlers.size === 0)
       return
     const point = svg.createSVGPoint()
     point.x = event.clientX
@@ -348,17 +377,9 @@ export function useChartFrame(
     const cursor = point.matrixTransform(matrix)
 
     // 找最近的点只看横向距离：整根竖列都是悬停区。
-    let nearest: ChartPointerEvent['nearest'] = null
-    let bestXDistance = Number.POSITIVE_INFINITY
-    for (const [seriesKey, points] of layout.value.resolved) {
-      for (const p of points) {
-        const distance = Math.abs(p.px - cursor.x)
-        if (distance < bestXDistance) {
-          bestXDistance = distance
-          nearest = { ...p, seriesKey }
-        }
-      }
-    }
+    const nearest = nearestIndex
+      ? nearestIndex(cursor.x)
+      : scanNearestX(layout.value.resolved, cursor.x)
     dispatch({ x: cursor.x, y: cursor.y, nearest, active: event.buttons > 0 })
   }
 
@@ -439,6 +460,7 @@ export function useChartFrame(
     labelStore,
     labelRoom,
     hasCategoryScale,
+    setEventLayerRef,
     handlePointerMove,
     handlePointerLeave,
   }

@@ -29,6 +29,9 @@ footer: false
       <tr><td><code>isReadOnly</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Shows the value at full opacity and still submits it, but blocks edits. Arrow keys, the wheel, and the stepper buttons are all off while read-only. <code>isDisabled</code> wins when both are set.</td></tr>
       <tr><td><code>isOptional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Marks the field optional. Mutually exclusive with <code>isRequired</code>.</td></tr>
       <tr><td><code>isRequired</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Marks the field required. Mutually exclusive with <code>isOptional</code>.</td></tr>
+      <tr><td><code>isLoading</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Shows a loading spinner and sets <code>aria-busy</code>.</td></tr>
+      <tr><td><code>loadingLabel</code></td><td><code>string</code></td><td>Current locale</td><td>Text announced to screen readers while busy. Defaults to Loading / 加载中 for the active locale.</td></tr>
+      <tr><td><code>changeAction</code></td><td><code>(value: number | null) =&gt; void | Promise&lt;void&gt;</code></td><td>—</td><td>Action run when the value changes. While a returned Promise is pending, the field keeps the optimistic value, shows a spinner, and sets <code>aria-busy</code>.</td></tr>
       <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Keeps the label for screen readers and hides it visually.</td></tr>
       <tr><td><code>labelTooltip</code></td><td><code>string</code></td><td>—</td><td>Tooltip text behind an info icon at the end of the label.</td></tr>
       <tr><td><code>labelIcon</code></td><td><code>Component</code></td><td>—</td><td>Icon shown before the label text. The <code>labelIcon</code> slot works too.</td></tr>
@@ -62,6 +65,7 @@ footer: false
     <tbody>
       <tr><td><code>update:modelValue</code></td><td><code>value: number | null</code></td><td>Emitted when the value changes.</td></tr>
       <tr><td><code>change</code></td><td><code>value: number | null</code></td><td>Emitted when the value changes. <code>null</code> means the field was cleared.</td></tr>
+      <tr><td><code>actionError</code></td><td><code>error: unknown, value: number | null</code></td><td>Emitted when <code>changeAction</code> throws or returns a rejected Promise.</td></tr>
       <tr><td><code>focus</code></td><td><code>event: FocusEvent</code></td><td>Emitted when the input receives focus.</td></tr>
       <tr><td><code>blur</code></td><td><code>event: FocusEvent</code></td><td>Emitted when the input loses focus.</td></tr>
       <tr><td><code>enter</code></td><td><code>event: KeyboardEvent</code></td><td>Emitted when Enter is pressed in the input.</td></tr>

@@ -77,12 +77,17 @@
     height: 16px;
   }
 
-  /* The status glyph and the info-tip button sit after the input. */
+  /* The status glyph, spinner, and info-tip button sit after the input. */
   .astryx-number-input > .astryx-field-icon,
-  .astryx-number-input > .astryx-field-info-tip {
+  .astryx-number-input > .astryx-field-info-tip,
+  .astryx-number-input > .astryx-number-input-spinner {
     flex: none;
     align-self: center;
     margin-inline-end: var(--astryx-spacing-2, 8px);
+  }
+
+  .astryx-number-input > .astryx-number-input-spinner:has(+ .astryx-number-input-clear) {
+    margin-inline-end: 0;
   }
 
   .astryx-number-input > .astryx-field-icon {

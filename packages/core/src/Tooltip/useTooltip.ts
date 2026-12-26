@@ -1,23 +1,24 @@
 import type { MaybeRefOrGetter } from 'vue'
 import type { HoverIntent } from './hoverIntent.js'
-import type { TooltipFocusTrigger, TooltipTouchTrigger } from './types.js'
-import type { UseTooltipOptions, UseTooltipReturn } from './useTooltipTypes.js'
+import type { TooltipClickTrigger, TooltipFocusTrigger, TooltipTouchTrigger } from './types.js'
+import type { TooltipTriggerProps, UseTooltipOptions, UseTooltipReturn } from './useTooltipTypes.js'
 import { computed, inject, onMounted, onScopeDispose, shallowRef, toValue, watch } from 'vue'
 import { trackInteractionModality } from '../composables/internal/interactionModality.js'
 import { useTouchTriggerInternal } from '../composables/internal/useTouchTriggerInternal.js'
 import { useAnnounce } from '../composables/useAnnounce.js'
 import { useLayer } from '../composables/useLayer.js'
 import { useHoverLayerDismiss } from '../layer/useHoverLayerDismiss.js'
-import { listenOutside, listenPressEnd } from './documentListeners.js'
+import { listenOutside } from './documentListeners.js'
 import { createHoverArrival } from './hoverArrival.js'
 import { HoverGestureRecognizer } from './hoverIntent.js'
 import { renderedText } from './renderedText.js'
 import { createFocusGate, opensOnFocus } from './tooltipFocusRules.js'
 import { resolveTooltipMaxWidth } from './tooltipMaxWidth.js'
-import { answerPresentInterest, tooltipPresentInterestKey } from './tooltipPresentInterest.js'
-import { useTriggerDescription } from './triggerDescription.js'
+import { answerPresentInterest, registerTooltipTrigger, tooltipPresentInterestKey } from './tooltipPresentInterest.js'
+import { bindTooltipTriggerListeners, buildTooltipTriggerProps, createTriggerPressTracker, isNativeButton, resolveTriggerElement } from './tooltipTriggerHelpers.js'
+import { repeatsName, useTriggerDescription } from './triggerDescription.js'
 
-export type { UseTooltipOptions, UseTooltipReturn } from './useTooltipTypes.js'
+export type { TooltipTriggerProps, UseTooltipOptions, UseTooltipReturn } from './useTooltipTypes.js'
 
 const GAP = 4
 const HOVER_BRIDGE_DELAY = 100 // 指针离开触发器到进入气泡之间的宽限时间。
@@ -39,6 +40,8 @@ export function useTooltip(options: UseTooltipOptions = {}): UseTooltipReturn {
 export interface TooltipInternals {
   /** 可能重复触发器名称的纯文字内容：一样时不给触发器加描述。 */
   repeatedText?: MaybeRefOrGetter<string | undefined>
+  /** 组件外壳是否有监听 `openChange`；未传时，受控 `isOpen: false` 不能被打开。 */
+  canRequestOpen?: () => boolean
 }
 
 /** `useTooltip` 加上 Tooltip 组件自己的扩展点（见 `TooltipInternals`）。 */
@@ -67,6 +70,7 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
   const isEnabled = (): boolean => toValue(options.isEnabled) ?? true
   const focusTriggerMode = (): TooltipFocusTrigger => toValue(options.focusTrigger) ?? 'auto'
   const touchTriggerMode = (): TooltipTouchTrigger => toValue(options.touchTrigger) ?? 'auto'
+  const clickTriggerMode = (): TooltipClickTrigger => toValue(options.clickTrigger) ?? 'none'
 
   const hover = new HoverGestureRecognizer()
 
@@ -88,22 +92,22 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
   // 应用调用 show() 后气泡被「保持」：悬停离开、触发器失焦都不关，
   // 直到 hide()、Escape、点击或滚动到外面，或焦点离开触发器和气泡。
   const isHeld = shallowRef(false)
+  const isPinned = shallowRef(false)
+  const isNotButton = shallowRef(false)
+  // `clickTrigger: 'toggle'` 下，鼠标或笔按下正在显示的预览时先保持不闪烁，等 click 再正式固定。
+  let isPressHolding = false
+  let pressHeld: boolean | null = null
   // 这次保持是不是在触发器被按住时开始的。这样的保持随按压结束：
   // 按压在触发器外结束、没有点击时，保持随之结束，交给悬停规则决定。
   let isHoldFromPress = false
   // show() 是否发生在这一轮任务里，用来识别「先于本 hook 的 pointerdown 监听」的调用。
   let isHoldInThisTask = false
-  let isTriggerPressed = false
-  let stopPressTracking: (() => void) | null = null
   let stopOutsideDismiss: (() => void) | null = null
+  let releaseTriggerRecord: (() => void) | null = null
 
-  function isHeldOpen(): boolean {
-    return isHeld.value && layer.isOpen.value && toValue(options.isOpen) !== false
-  }
-
-  function isInsideTooltip(node: Node | null): boolean {
-    return node != null && (bound?.contains(node) === true || layer.contentRef.value?.contains(node) === true)
-  }
+  const isHeldOpen = (): boolean => isHeld.value && layer.isOpen.value && toValue(options.isOpen) !== false
+  const isInsideTooltip = (node: Node | null): boolean =>
+    node != null && (bound?.contains(node) === true || layer.contentRef.value?.contains(node) === true)
 
   // 触屏：等按压成了轻点才开关，点开后在外面轻点或滚动时关。
   const touch = useTouchTriggerInternal({
@@ -119,37 +123,31 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
   const isTouchPointer = touch.isTouchPointer
   // 悬停从鼠标在触发器上第一次移动算起，触发器自己挪到不动的鼠标下面不算。
   const arrival = createHoverArrival({ isTouchPointer: () => isTouchPointer.value, onHover: scheduleShow })
-  let detachArrival: (() => void) | null = null
 
   function showNow(): void {
     clearTimers()
-    if (!isEnabled() || isControlled.value)
-      return
-    layer.show()
+    if (isEnabled() && !isControlled.value)
+      layer.show()
   }
 
   function hideNow(): void {
     clearTimers()
-    if (isControlled.value)
-      return
-    layer.hide()
+    if (!isControlled.value)
+      layer.hide()
   }
 
   function scheduleShow(): void {
-    if (!isEnabled() || toValue(options.isOpen) === false)
+    const doc = bound?.ownerDocument ?? (typeof document !== 'undefined' ? document : null)
+    if (!isEnabled() || toValue(options.isOpen) === false || doc == null)
       return
     const joinsGroup = (): boolean => !isControlled.value && !isHeld.value
-    const doc = bound?.ownerDocument ?? (typeof document !== 'undefined' ? document : null)
-    if (doc == null)
-      return
     hover.enter(doc, hoverIntent(), {
       canShow: () => isEnabled() && !isControlled.value,
       joinsGroup,
       isOpen: () => layer.isOpen.value,
       show: () => {
-        if (!isEnabled() || isControlled.value)
-          return
-        layer.show()
+        if (isEnabled() && !isControlled.value)
+          layer.show()
       },
       hide: () => {
         if (joinsGroup() && !isControlled.value)
@@ -183,34 +181,40 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
     scheduleHide()
   }
 
-  function trackTriggerPress(): void {
-    stopPressTracking?.()
-    const trigger = bound
-    if (trigger == null)
-      return
-    isTriggerPressed = true
-    stopPressTracking = listenPressEnd((event) => {
-      isTriggerPressed = false
-      stopPressTracking = null
-      if (event.type !== 'pointerup')
+  const pressTracker = createTriggerPressTracker({
+    onEndOnTrigger() {
+      isHoldFromPress = false
+    },
+    onEndOutsideTrigger(target) {
+      if (!isHoldFromPress || !isHeld.value)
         return
-      // 在触发器上结束的按压保留保持，就像点击一样。
-      if (event.target instanceof Node && trigger.contains(event.target)) {
-        isHoldFromPress = false
-      }
-      else if (isHoldFromPress && isHeld.value) {
-        // 按压在触发器外结束、也没有点击：保持结束，悬停规则接手。
-        // 落在气泡上就让气泡的鼠标事件管；落在别处，没人悬停了，排上隐藏。
-        setHeld(false)
-        if (!(event.target instanceof Node && isInsideTooltip(event.target)))
-          scheduleHide()
-      }
-    })
-  }
+      // 按压在触发器外结束、也没有点击：保持结束，悬停规则接手。
+      setHeld(false)
+      if (!(target instanceof Node && isInsideTooltip(target)))
+        scheduleHide()
+    },
+  })
 
   function onPointerDown(event: PointerEvent): void {
     arrival.reset()
-    trackTriggerPress()
+    pressTracker.track(bound)
+    if (clickTriggerMode() === 'toggle' && isEnabled()) {
+      const wasHeld = isHeldOpen()
+      pressHeld = wasHeld
+      // 鼠标或笔按下正在显示的预览时先保持不闪烁，等 click 正式固定；
+      // 按压在触发器外松开无点击时按 show() 的规则释放。
+      if (
+        !wasHeld
+        && !isControlled.value
+        && layer.isOpen.value
+        && event.pointerType !== 'touch'
+        && event.button === 0
+      ) {
+        isPressHolding = true
+        show()
+        return
+      }
+    }
     // 应用的 hide() 才关保持中的气泡：按压既不关它，也不等触摸的判断。
     if (isHeld.value) {
       if (isHoldInThisTask)
@@ -274,9 +278,11 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
   function setHeld(next: boolean): void {
     isHeld.value = next
     if (!next) {
+      isPressHolding = false
       stopOutsideDismiss?.()
       isHoldFromPress = false
     }
+    isPinned.value = isHeld.value && !isPressHolding
   }
 
   function dropHold(): void {
@@ -300,7 +306,7 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
       return
     setHeld(true)
     armOutsideDismiss()
-    isHoldFromPress = isTriggerPressed
+    isHoldFromPress = pressTracker.isPressed()
     isHoldInThisTask = true
     setTimeout(() => {
       isHoldInThisTask = false
@@ -315,6 +321,18 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
   function hide(): void {
     clearTimers()
     releaseHold()
+  }
+
+  // 指针点击 detail >= 1，沿用按下时记录的固定状态；键盘或辅助技术点击没有按下过程，读取当前状态。
+  function toggleClick(event: MouseEvent): void {
+    const priorPressHeld = pressHeld
+    pressHeld = null
+    isPressHolding = false
+    const wasHeld = event.detail > 0 && priorPressHeld !== null ? priorPressHeld : isHeldOpen()
+    if (wasHeld)
+      hide()
+    else
+      show()
   }
 
   // 只有保持才播报文字：预览本来就是触发器的描述。
@@ -341,20 +359,32 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
     },
   })
 
+  let detachListeners: (() => void) | null = null
+
   function bind(element: HTMLElement): void {
     if (bound === element)
       return
     unbind()
     bound = element
+    if (clickTriggerMode() === 'toggle')
+      isNotButton.value = !isNativeButton(element)
+    if (presentInterest == null) {
+      releaseTriggerRecord = registerTooltipTrigger(element, () => isEnabled()
+        && focusTriggerMode() !== 'never'
+        && !(toValue(options.isOpen) === false && (internals.canRequestOpen != null ? !internals.canRequestOpen() : options.onShow == null)), layer.id)
+    }
     trackInteractionModality()
-    element.addEventListener('pointerenter', touch.handlePointerEnter as EventListener)
-    element.addEventListener('mouseenter', arrival.onEnter)
-    detachArrival = arrival.attach(element)
-    element.addEventListener('mouseleave', onMouseLeave)
-    element.addEventListener('pointerdown', onPointerDown as EventListener)
-    element.addEventListener('focusout', onHeldFocusOut as EventListener)
-    element.addEventListener('focusin', onFocusIn as EventListener)
-    element.addEventListener('focusout', onFocusOut as EventListener)
+    detachListeners = bindTooltipTriggerListeners(element, {
+      onPointerEnter: touch.handlePointerEnter,
+      onMouseEnter: arrival.onEnter,
+      onMouseLeave,
+      onPointerDown,
+      onHeldFocusOut,
+      onFocusIn,
+      onFocusOut,
+      attachArrival: el => arrival.attach(el),
+      stopPressTracking: pressTracker.stop,
+    })
     answerPresentInterest(presentInterest, element, {
       hover: scheduleShow,
       tap: (tapEvent) => {
@@ -368,27 +398,18 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
   function unbind(): void {
     if (bound == null)
       return
-    bound.removeEventListener('pointerenter', touch.handlePointerEnter as EventListener)
-    bound.removeEventListener('mouseenter', arrival.onEnter)
-    detachArrival?.()
-    detachArrival = null
-    bound.removeEventListener('mouseleave', onMouseLeave)
-    bound.removeEventListener('pointerdown', onPointerDown as EventListener)
-    bound.removeEventListener('focusout', onHeldFocusOut as EventListener)
-    stopPressTracking?.()
-    bound.removeEventListener('focusin', onFocusIn as EventListener)
-    bound.removeEventListener('focusout', onFocusOut as EventListener)
+    releaseTriggerRecord?.()
+    releaseTriggerRecord = null
+    detachListeners?.()
+    detachListeners = null
     bound = null
   }
 
   // 同步监听：组件在 onMounted / onUpdated 里写 ref，属性要立刻落到元素上。
-  watch(triggerRef, (element) => {
-    if (element == null)
-      unbind()
-    else
-      bind(element)
-  }, { flush: 'sync' })
-
+  watch(triggerRef, element => (element == null ? unbind() : bind(element)), { flush: 'sync' })
+  watch(clickTriggerMode, (mode) => {
+    isNotButton.value = mode === 'toggle' && bound != null ? !isNativeButton(bound) : false
+  })
   // 禁用时收起已打开的提示、丢掉排队的显示；重新启用时，焦点已在触发器里而且会打开提示的话就打开。
   watch(() => toValue(options.isEnabled), (enabled) => {
     if (enabled === false)
@@ -397,37 +418,43 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
       onFocusArrive(bound, document.activeElement, false)
   }, { flush: 'sync' })
 
-  // 受控值落到内部状态上，只同步不生事件：这是使用方自己设的值，不该再回报给它。
-  function syncControlled(open: boolean): void {
+  const syncControlled = (open: boolean): void => {
     layer.isOpen.value = open
   }
-
   watch(() => toValue(options.isOpen), (open) => {
     clearTimers()
     if (open === undefined)
       return
-    // 使用方关闭气泡时保持随之结束。
     if (!open)
       dropHold()
     syncControlled(open)
   })
-
   onMounted(() => {
     if (isControlled.value) {
       if (toValue(options.isOpen) === true)
         syncControlled(true)
-      return
     }
-    if (options.isDefaultOpen === true)
+    else if (options.isDefaultOpen === true) {
       showNow()
+    }
   })
-
   onScopeDispose(() => {
     clearTimers()
     stopOutsideDismiss?.()
     unbind()
   })
 
+  const setTriggerEl = (el: Parameters<typeof resolveTriggerElement>[0]): void => {
+    triggerRef.value = resolveTriggerElement(el)
+  }
+  const triggerProps = computed<TooltipTriggerProps>(() => buildTooltipTriggerProps({
+    ref: setTriggerEl,
+    describedBy: presentInterest == null && !(triggerRef.value != null && repeatsName(triggerRef.value, toValue(internals.repeatedText))) ? layer.id : undefined,
+    isToggle: clickTriggerMode() === 'toggle' && isEnabled(),
+    isExpanded: isPinned.value && toValue(options.isOpen) !== false,
+    isNotButton: isNotButton.value,
+    onClick: toggleClick,
+  }))
   const contentProps = computed<Record<string, unknown>>(() => ({
     id: layer.id,
     role: 'tooltip',
@@ -449,6 +476,7 @@ export function useTooltipInternal(options: UseTooltipOptions, internals: Toolti
     contentStyle,
     resolvedPlacement: layer.resolvedPlacement,
     contentProps,
+    triggerProps,
     show,
     hide,
   }

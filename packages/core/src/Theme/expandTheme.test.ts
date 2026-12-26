@@ -138,9 +138,21 @@ describe('expandRadiusScale', () => {
       '--radius-container': '12px',
       '--radius-page': '28px',
       '--radius-full': '9999px',
+      '--radius-data-key': '2px',
     })
     expect(expandRadiusScale({ base: 4, multiplier: 0 })['--radius-element']).toBe('0px')
     expect(expandRadiusScale({ base: 4, multiplier: 0 })['--radius-full']).toBe('9999px')
+    for (const multiplier of [0, 1, 2, 3])
+      expect(expandRadiusScale({ base: 4, multiplier })['--radius-data-key']).toBe('2px')
+  })
+
+  it('lets an explicit --radius-data-key token override the fixed 2px default', () => {
+    const theme = defineTheme({
+      name: 'data-keys',
+      radius: { base: 4, multiplier: 2 },
+      tokens: { '--radius-data-key': '4px' },
+    })
+    expect(theme.tokens['--astryx-radius-data-key']).toBe('4px')
   })
 })
 

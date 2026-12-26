@@ -155,6 +155,7 @@ export function useTableSelection<T extends Record<string, unknown>>(
   config: MaybeRefOrGetter<UseTableSelectionConfig<T>>,
 ): TablePlugin<T> {
   return {
+    accessibility: { multiselectable: true },
     selection: {
       isAllSelected: () => toValue(config).getIsAllSelected(),
       isIndeterminate: () => toValue(config).getIsIndeterminate?.() ?? false,

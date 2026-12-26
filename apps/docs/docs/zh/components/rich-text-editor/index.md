@@ -6,7 +6,7 @@ footer: false
 ---
 
 <script setup lang="ts">
-import { richtextAutoLink, richtextToolbar, richtextView } from '../../../../components/demos/rich-text-editor'
+import { richtextAutoLink, richtextFloatingPlugins, richtextToolbar, richtextView } from '../../../../components/demos/rich-text-editor'
 </script>
 
 ## 安装
@@ -96,6 +96,15 @@ import '@astryx-vue/richtext/richtext.css'
 将 `RichTextEditorAutoLinkPlugin` 放入编辑器默认插槽，可以把输入的网址和邮箱自动转换为链接；通过 `matchers` 可以识别别的写法：传入的数组会替换默认的网址和邮箱匹配，要保留它们就把 `DEFAULT_LINK_MATCHERS` 展开进去。代码块里的文字永远不会被自动链接。
 
 <DemoExample :demo="richtextAutoLink" description="在默认插槽中启用自动链接插件。" locale="zh" title="自动识别网址和邮箱" />
+
+## 选区工具栏与链接浮层
+
+- `RichTextEditorSelectionToolbar`：在可编辑状态下选中可见文字或多格表格时，在选区旁弹出浮动格式栏（加粗、斜体、下划线、删除线、行内代码与链接）。表格选区或通过 `:plugins="{ link: h(Fragment) }"` 关闭内置链接插件时自动隐藏链接按钮。按 <kbd>Alt</kbd> + <kbd>F10</kbd> 进入工具栏，按 <kbd>Escape</kbd> 恢复选区并回到编辑器。
+- `RichTextEditorLinkPopoverPlugin`：光标停在链接内时，在光标行下方（表格横滚容器内锚定链接本身）弹出链接卡片，支持打开、编辑、移除与 <kbd>Cmd/Ctrl</kbd> + 点击跳转；按 <kbd>Cmd/Ctrl</kbd> + <kbd>K</kbd> 可直接进入编辑态，按 <kbd>Alt</kbd> + <kbd>F10</kbd> 进入卡片，按 <kbd>Escape</kbd> 关闭并在本次停留期间不再弹出。
+
+<DemoExample :demo="richtextFloatingPlugins" description="同时挂载 RichTextEditorSelectionToolbar 与 RichTextEditorLinkPopoverPlugin。" locale="zh" title="选区工具栏与链接浮层" />
+
+表格插件默认保留合并单元格（`hasCellMerge` 默认为 `true`）；导出为 GFM Markdown 时，合并格内容写在左上角、覆盖位置留空并补齐每行列数（单格跨度上限 1000）。需要自动拆分合并单元格时，传入 `:plugins="{ table: h(RichTextEditorTablePlugin, { hasCellMerge: false }) }"`。
 
 需要在服务端读写 Markdown 时，从 `@astryx-vue/richtext/markdown` 导入 `markdownToEditorStateJSON` 和 `editorStateJSONToMarkdown`。这两个函数不依赖浏览器 DOM，不解析 HTML，也不再需要 `@lexical/headless`。
 

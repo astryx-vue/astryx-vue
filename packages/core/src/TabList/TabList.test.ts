@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
+import Toolbar from '../Toolbar/Toolbar.vue'
 import Tab from './Tab.vue'
 import TabList from './TabList.vue'
 
@@ -291,5 +292,128 @@ describe('tab content', () => {
     expect(named.get('nav').attributes('aria-label')).toBe('Sections')
     const tabs = mount(TabList, { props: { value: 'a', role: 'tablist' } })
     expect(tabs.get('[role="tablist"]').attributes('aria-label')).toBeUndefined()
+  })
+
+  it('forwards aria-* attributes to the tablist element, drops aria-orientation, and keeps aria-hidden on root', () => {
+    const wrapper = mount(TabList, {
+      props: { value: 'a', role: 'tablist' },
+      attrs: {
+        'aria-label': 'Project views',
+        'aria-describedby': 'views-help',
+        'aria-description': 'Filters the same projects',
+        'aria-orientation': 'vertical',
+        'aria-hidden': 'true',
+      },
+      slots: {
+        default: () => h(Tab, { value: 'a', label: 'Alpha', panelId: 'panel-a' }),
+      },
+    })
+    const root = wrapper.get('.astryx-tab-list')
+    const tablist = wrapper.get('[role="tablist"]')
+
+    expect(root.attributes('role')).toBeUndefined()
+    expect(root.attributes('aria-hidden')).toBe('true')
+    expect(root.attributes('aria-label')).toBeUndefined()
+    expect(root.attributes('aria-describedby')).toBeUndefined()
+    expect(root.attributes('aria-description')).toBeUndefined()
+    expect(root.attributes('aria-orientation')).toBeUndefined()
+
+    expect(tablist.classes()).toContain('astryx-tab-list__strip')
+    expect(tablist.attributes('aria-label')).toBe('Project views')
+    expect(tablist.attributes('aria-describedby')).toBe('views-help')
+    expect(tablist.attributes('aria-description')).toBe('Filters the same projects')
+    expect(tablist.attributes('aria-orientation')).toBeUndefined()
+    expect(tablist.attributes('aria-hidden')).toBeUndefined()
+  })
+
+  it('yields arrow keys at the edges to an enclosing horizontal Toolbar (tablist mode)', async () => {
+    const value = ref('a')
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(Toolbar, { label: 'Views' }, {
+          start: () => [
+            h('button', { type: 'button', class: 'before' }, 'Before'),
+            h(TabList, {
+              'role': 'tablist',
+              'value': value.value,
+              'onUpdate:value': (next: unknown) => { value.value = String(next) },
+            }, () => [
+              h(Tab, { value: 'a', label: 'Alpha' }),
+              h(Tab, { value: 'b', label: 'Beta' }),
+            ]),
+            h('button', { type: 'button', class: 'after' }, 'After'),
+          ],
+        })
+      },
+    }), { attachTo: document.body })
+    await nextTick()
+
+    const before = wrapper.get('.before').element as HTMLButtonElement
+    const after = wrapper.get('.after').element as HTMLButtonElement
+    const [tabA, tabB] = wrapper.findAll<HTMLButtonElement>('[role="tab"]').map(t => t.element)
+
+    tabA!.focus()
+    tabA!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(tabB)
+
+    tabB!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(after)
+
+    tabB!.focus()
+    tabB!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(tabA)
+
+    tabA!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(before)
+    wrapper.unmount()
+  })
+
+  it('yields ArrowDown/ArrowUp at the edges to an enclosing vertical Toolbar (nav mode)', async () => {
+    const value = ref('a')
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(Toolbar, { label: 'Views', orientation: 'vertical' }, {
+          start: () => [
+            h('button', { type: 'button', class: 'before' }, 'Before'),
+            h(TabList, {
+              'value': value.value,
+              'onUpdate:value': (next: unknown) => { value.value = String(next) },
+            }, () => [
+              h(Tab, { value: 'a', label: 'Alpha' }),
+              h(Tab, { value: 'b', label: 'Beta' }),
+            ]),
+            h('button', { type: 'button', class: 'after' }, 'After'),
+          ],
+        })
+      },
+    }), { attachTo: document.body })
+    await nextTick()
+
+    const before = wrapper.get('.before').element as HTMLButtonElement
+    const after = wrapper.get('.after').element as HTMLButtonElement
+    const [tabA, tabB] = wrapper.findAll<HTMLButtonElement>('.astryx-tab').map(t => t.element)
+
+    tabA!.focus()
+    tabA!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(tabB)
+
+    tabB!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(after)
+
+    tabB!.focus()
+    tabB!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(tabA)
+
+    tabA!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(before)
+    wrapper.unmount()
   })
 })

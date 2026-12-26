@@ -32,10 +32,10 @@ function columnMinCh(node: MdNode): number[] {
  * 单元格写出的对齐。读向和表格相反的单元格里，表格的起点是它自己的终点，
  * 所以显式的左右对齐要换到另一侧（样式见 markdown.css 的 `data-against-table`）。
  */
-function cellAlign(alignment: string | null | undefined, against: boolean): string | undefined {
-  if (alignment === 'center' || alignment === 'right')
+function cellAlign(alignment: string | null | undefined): string | undefined {
+  if (alignment === 'left' || alignment === 'center' || alignment === 'right')
     return alignment
-  return alignment === 'left' && against ? alignment : undefined
+  return undefined
 }
 
 export interface MarkdownTableOptions {
@@ -62,7 +62,7 @@ export function renderMarkdownTable(node: MdNode, key: string, options: Markdown
       'key': `${rowKey}-${index}`,
       'class': 'astryx-markdown__cell',
       'scope': cellTag === 'th' ? 'col' : undefined,
-      'data-align': cellAlign(align[index], against),
+      'data-align': cellAlign(align[index]),
       'data-against-table': against || undefined,
       dir,
       'style': floor == null ? undefined : { minWidth: `${floor}ch` },

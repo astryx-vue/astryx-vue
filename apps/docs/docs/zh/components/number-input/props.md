@@ -29,6 +29,9 @@ footer: false
       <tr><td><code>isReadOnly</code></td><td><code>boolean</code></td><td><code>false</code></td><td>值照常显示、照常提交，但不能编辑。只读时方向键、滚轮、加减按钮全部关闭。和 <code>isDisabled</code> 同时设置时以禁用以准。</td></tr>
       <tr><td><code>isOptional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>字段可选。与 <code>isRequired</code> 互斥。</td></tr>
       <tr><td><code>isRequired</code></td><td><code>boolean</code></td><td><code>false</code></td><td>字段必填。与 <code>isOptional</code> 互斥。</td></tr>
+      <tr><td><code>isLoading</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否处于加载中状态：显示 Spinner 并设置 <code>aria-busy</code>。</td></tr>
+      <tr><td><code>loadingLabel</code></td><td><code>string</code></td><td>跟随当前语言</td><td>忙碌状态播报给读屏的文字。默认使用当前语言的「Loading / 加载中」。</td></tr>
+      <tr><td><code>changeAction</code></td><td><code>(value: number | null) =&gt; void | Promise&lt;void&gt;</code></td><td>—</td><td>值变化时执行的动作。返回 Promise 时在挂起期间保持乐观值、显示 Spinner 并设置 <code>aria-busy</code>。</td></tr>
       <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签只留给读屏，页面上不显示。</td></tr>
       <tr><td><code>labelTooltip</code></td><td><code>string</code></td><td>—</td><td>标签末尾信息图标里的提示文本。</td></tr>
       <tr><td><code>labelIcon</code></td><td><code>Component</code></td><td>—</td><td>标签文字前的图标。也可以用 <code>labelIcon</code> 插槽。</td></tr>
@@ -62,6 +65,7 @@ footer: false
     <tbody>
       <tr><td><code>update:modelValue</code></td><td><code>value: number | null</code></td><td>值变化时触发。</td></tr>
       <tr><td><code>change</code></td><td><code>value: number | null</code></td><td>值变化时触发。<code>null</code> 表示用户清空了输入框。</td></tr>
+      <tr><td><code>actionError</code></td><td><code>error: unknown, value: number | null</code></td><td><code>changeAction</code> 抛出异常或返回被拒绝的 Promise 时触发。</td></tr>
       <tr><td><code>focus</code></td><td><code>event: FocusEvent</code></td><td>输入框获得焦点时触发。</td></tr>
       <tr><td><code>blur</code></td><td><code>event: FocusEvent</code></td><td>输入框失去焦点时触发。</td></tr>
       <tr><td><code>enter</code></td><td><code>event: KeyboardEvent</code></td><td>在输入框里按回车时触发。</td></tr>

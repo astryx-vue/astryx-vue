@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import type { StyleValue } from 'vue'
 import type { TabListEdge, TabListProps, TabListTab } from './types.js'
-import { computed, onScopeDispose, provide, reactive, ref, watch } from 'vue'
+import { computed, onScopeDispose, provide, reactive, ref, useAttrs, watch } from 'vue'
 
 import { isDevBuild } from '../composables/internal/devBuild.js'
 import { createDevWarnings } from '../composables/internal/devWarnings.js'
@@ -9,9 +10,12 @@ import Icon from '../Icon/Icon.vue'
 import { useComponentMessages } from '../locale/context.js'
 import { tabListMessages } from '../locale/messages/tab-list.js'
 import { useSize } from '../SizeContext/SizeContext.js'
+import { enclosingToolbar } from '../utils/enclosingToolbar.js'
 import { tabListContextKey } from './context.js'
 import { useTabListScroll } from './useTabListScroll.js'
 import '../../styles/tab-list.css'
+
+defineOptions({ name: 'AstryxTabList', inheritAttrs: false })
 
 const props = withDefaults(defineProps<TabListProps>(), {
   layout: 'hug',
@@ -29,6 +33,8 @@ const emit = defineEmits<{
 defineSlots<{
   default: () => unknown
 }>()
+
+const attrs = useAttrs()
 
 // 显式 size > 外层 SizeContext（Toolbar、InputGroup 等）> 'md'。
 const size = useSize(() => props.size, 'md')
@@ -63,6 +69,31 @@ const {
 /** `role="tablist"` switches the strip from a nav landmark to the tabs pattern. */
 const isTabsPattern = computed(() => props.role === 'tablist')
 const rootTag = computed(() => (props.role == null ? 'nav' : 'div'))
+
+const rootAttrs = computed(() => {
+  const result: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === 'class' || key === 'style')
+      continue
+    if (isTabsPattern.value && key.startsWith('aria-') && key !== 'aria-hidden')
+      continue
+    if (!isTabsPattern.value && key === 'aria-label')
+      continue
+    result[key] = value
+  }
+  return result
+})
+
+const stripAria = computed(() => {
+  if (!isTabsPattern.value)
+    return undefined
+  const result: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key.startsWith('aria-') && key !== 'aria-hidden' && key !== 'aria-orientation')
+      result[key] = value
+  }
+  return result
+})
 
 // 开发期检查：role="tablist" 只允许直接包含 role="tab" 的子元素，
 // 用 MutationObserver 捕获子组件内部无 TabList 重渲染引起的变化。
@@ -114,6 +145,9 @@ onScopeDispose(() => {
 const messages = useComponentMessages({ tabList: tabListMessages })
 /** 导航模式的标签条是个 landmark，没有名字读屏没法区分；调用方用 `aria-label` 覆盖。 */
 const defaultLabel = computed(() => props.role == null ? messages.value.tabList.label : undefined)
+const rootAriaLabel = computed(() =>
+  isTabsPattern.value ? undefined : (attrs['aria-label'] as string | undefined) ?? defaultLabel.value,
+)
 
 const tabs = reactive<TabListTab[]>([])
 const focusedValue = ref(props.value)
@@ -128,12 +162,27 @@ function selectTab(value: string) {
   focusedValue.value = value
 }
 
-function moveFocus(direction: 'next' | 'prev' | 'first' | 'last', value: string) {
+function moveFocus(direction: 'next' | 'prev' | 'first' | 'last', value: string, key?: string): boolean {
   const stops = enabledTabs.value
   if (stops.length === 0)
-    return
+    return false
 
   const index = stops.findIndex(tab => tab.value === value)
+  if (key != null && stripEl.value != null) {
+    const owner = enclosingToolbar(stripEl.value)
+    const isToolbarAxisKey = owner != null && (
+      owner.getAttribute('aria-orientation') === 'vertical'
+        ? key === 'ArrowDown' || key === 'ArrowUp'
+        : key === 'ArrowLeft' || key === 'ArrowRight'
+    )
+    if (isToolbarAxisKey) {
+      if (direction === 'next' && index === stops.length - 1)
+        return false
+      if (direction === 'prev' && index === 0)
+        return false
+    }
+  }
+
   let nextIndex = index
 
   switch (direction) {
@@ -153,12 +202,13 @@ function moveFocus(direction: 'next' | 'prev' | 'first' | 'last', value: string)
 
   const next = stops[nextIndex]
   if (!next)
-    return
+    return false
 
   focusedValue.value = next.value
   if (next.selectsOnFocus !== false)
     selectTab(next.value)
   next.el.focus()
+  return true
 }
 
 function registerTab(tab: TabListTab) {
@@ -196,6 +246,7 @@ provide(tabListContextKey, {
 <template>
   <component
     :is="rootTag"
+    v-bind="rootAttrs"
     class="astryx-tab-list"
     :class="[
       `astryx-tab-list--size-${size}`,
@@ -204,14 +255,17 @@ provide(tabListContextKey, {
       edge === 'bleed' && 'astryx-tab-list--edge-bleed',
       outsetStart && 'astryx-tab-list--outset-start',
       outsetEnd && 'astryx-tab-list--outset-end',
+      attrs.class,
     ]"
-    :role="role"
-    :aria-label="defaultLabel"
+    :style="attrs.style as StyleValue"
+    :role="isTabsPattern ? undefined : role"
+    :aria-label="rootAriaLabel"
     @focusin="onStripFocusIn"
     @focusout="onStripFocusOut"
   >
     <div
       :ref="bindStripNode"
+      v-bind="stripAria"
       class="astryx-tab-list__strip"
       :class="{
         'astryx-tab-list__strip--scroll': scrolls,
@@ -219,6 +273,7 @@ provide(tabListContextKey, {
         'astryx-tab-list__strip--fade-start': scrolls && overflowStart && !overflowEnd,
         'astryx-tab-list__strip--fade-end': scrolls && overflowEnd && !overflowStart,
       }"
+      :role="isTabsPattern ? 'tablist' : undefined"
     >
       <slot />
     </div>

@@ -92,7 +92,7 @@ describe('没有强方向字符的块按外层 provider 的方向', () => {
       align: cell.attributes('data-align') ?? null,
     }))
     expect(cells).toEqual([
-      { against: false, align: null },
+      { against: false, align: 'left' },
       { against: true, align: 'right' },
       { against: true, align: 'left' },
       { against: false, align: 'right' },

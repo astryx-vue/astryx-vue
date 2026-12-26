@@ -415,3 +415,14 @@ describe('parseDateInput', () => {
     })
   })
 })
+
+describe('parseKnownDateInput', () => {
+  it('returns undefined for text matching no explicit form and null for invalid explicit dates', async () => {
+    const { parseKnownDateInput } = await import('./dateParser.js')
+    expect(parseKnownDateInput('')).toBeNull()
+    expect(parseKnownDateInput('2026-02-30')).toBeNull()
+    expect(parseKnownDateInput('meeting 3')).toBeUndefined()
+    expect(parseKnownDateInput('due Nov 9, 2026')).toBeUndefined()
+    expect(parseKnownDateInput('2026-11-09')).toEqual({ year: 2026, month: 11, day: 9 })
+  })
+})

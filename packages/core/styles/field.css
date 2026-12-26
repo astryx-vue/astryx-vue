@@ -41,7 +41,7 @@
     cursor: pointer;
   }
 
-  .astryx-field-description,
+  .astryx-field-description:not(.astryx-text),
   .astryx-field-optionality {
     color: var(--astryx-color-text-secondary, #525252);
     font-family: inherit;

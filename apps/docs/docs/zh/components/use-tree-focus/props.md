@@ -59,7 +59,7 @@ footer: false
         <td><code>options.hasRovingTabIndex</code></td>
         <td><code>boolean</code></td>
         <td><code>false</code></td>
-        <td>为 true 时由 hook 管唯一的 tab 停靠点：给各项打上 <code>tabindex</code> 0/-1，挂载时对齐一次，导航时跟着走。挂载时已有的 <code>tabindex="0"</code> 会被保留为起点。点了之后想让它对齐，把返回的 <code>handleFocus</code> 接上。</td>
+        <td>为 true 时由 hook 管唯一的 tab 停靠点：给各项打上 <code>tabindex</code> 0/-1，挂载时对齐一次，导航时跟着走。挂载时已有的 <code>tabindex="0"</code> 会被保留为起点。接上返回的 <code>handleFocus</code> 后，点击或程序聚焦也会带走停靠点。</td>
       </tr>
       <tr>
         <td><code>options.typeahead</code></td>
@@ -92,7 +92,7 @@ footer: false
       <tr>
         <td><code>handleFocus</code></td>
         <td><code>(event?: FocusEvent) =&gt; void</code></td>
-        <td>绑到容器 <code>@focus</code> 上的处理函数。<code>hasRovingTabIndex</code> 打开时靠它把 tab 停靠点对齐，没打开时它什么都不做，所以一直绑着也不会有副作用。</td>
+        <td>绑到容器 <code>@focus</code> 上的处理函数。<code>hasRovingTabIndex</code> 打开时，会把 roving tab 停靠点移到拥有焦点目标的可用项上（点击与程序聚焦均生效）；落在所有项之外时仅做修复。未打开时无操作。</td>
       </tr>
       <tr>
         <td><code>focusFirst</code></td>
