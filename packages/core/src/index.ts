@@ -1231,6 +1231,7 @@ export type {
   SelectorOptionInput,
   SelectorPresentation,
   SelectorProps,
+  SelectorRenderTriggerProps,
   SelectorSection,
   SelectorSize,
   SelectorSlots,
@@ -1351,6 +1352,7 @@ export {
   sortRows,
   stickyOffsets,
   Table,
+  tableAccessibilityGrid,
   TableBody,
   TableCell,
   TableFooter,
@@ -1632,10 +1634,12 @@ export type { ToolbarOrientation, ToolbarProps, ToolbarSize } from './Toolbar/in
 export { Tooltip, useTooltip } from './Tooltip/index.js'
 export type {
   TooltipAlignment,
+  TooltipClickTrigger,
   TooltipFocusTrigger,
   TooltipPlacement,
   TooltipProps,
   TooltipTouchTrigger,
+  TooltipTriggerProps,
   UseTooltipOptions,
   UseTooltipReturn,
 } from './Tooltip/index.js'

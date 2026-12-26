@@ -6,6 +6,7 @@ import type { SelectorOption, SelectorSize, SelectorVariant } from './types.js'
 import { useSlots, useTemplateRef } from 'vue'
 import { LazyBottomSheet } from '../BottomSheet/lazyBottomSheet.js'
 import SelectorPanel from './SelectorPanel.vue'
+import '../../styles/layer.css'
 
 defineOptions({ name: 'AstryxSelectorSurface' })
 

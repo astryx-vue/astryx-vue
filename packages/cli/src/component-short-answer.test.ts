@@ -46,7 +46,7 @@ describe('component short answer', () => {
   })
 
   it('prints descriptions whole when the cut would not pay for the pointer line', async () => {
-    const out = await read('component', 'Toolbar')
+    const out = await read('component', 'InfoTip')
     expect(out).not.toContain('--props')
     expect(out).toContain('--detail full')
   })

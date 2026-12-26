@@ -31,8 +31,11 @@ const furigana = [
         lang="ja"
       />
     </HStack>
-    <Button size="sm" variant="secondary" @click="hasReadings = !hasReadings">
-      {{ hasReadings ? 'Hide readings' : 'Show readings' }}
-    </Button>
+    <Button
+      size="sm"
+      variant="secondary"
+      :label="hasReadings ? 'Hide readings' : 'Show readings'"
+      @click="hasReadings = !hasReadings"
+    />
   </VStack>
 </template>

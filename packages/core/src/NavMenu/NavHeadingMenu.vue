@@ -97,10 +97,10 @@ function onKeyDown(event: KeyboardEvent): void {
   const cancelledByItem = event.defaultPrevented && !cancelledBeforeItems.has(event)
   callHandlers(attrs.onKeydown as KeyHandler, event)
   if (cancelledByItem || !event.defaultPrevented)
-    navigate(event)
+    navigate(event, cancelledByItem)
 }
 
-function navigate(event: KeyboardEvent): void {
+function navigate(event: KeyboardEvent, ignoreDefaultPrevented = false): void {
   if (event.key === 'Enter' || event.key === ' ') {
     const focused = document.activeElement
     if (focused instanceof HTMLElement && focused.getAttribute('role') === 'menuitem') {
@@ -113,7 +113,17 @@ function navigate(event: KeyboardEvent): void {
     event.preventDefault()
     return
   }
-  handleKeyDown(event)
+  const focusEvent = ignoreDefaultPrevented
+    ? new Proxy(event, {
+        get(target, prop) {
+          if (prop === 'defaultPrevented')
+            return false
+          const value = Reflect.get(target, prop)
+          return typeof value === 'function' ? value.bind(target) : value
+        },
+      })
+    : event
+  handleKeyDown(focusEvent)
 }
 
 function applyFocus(request: NavHeadingMenuProps['focusRequest']): void {
