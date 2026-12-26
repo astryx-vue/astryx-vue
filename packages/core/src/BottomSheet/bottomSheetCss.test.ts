@@ -23,3 +23,27 @@ describe('bottom sheet under a theme that reduces motion for everyone', () => {
       .toContain('transition-duration: var(--_sheet-scrim-duration, 0.01s)')
   })
 })
+
+describe('bottom sheet small viewport budgets and drag suppression', () => {
+  it('uses svh for named height budgets instead of dvh', () => {
+    expect(ruleFor('.astryx-bottom-sheet[data-height=\'hug\']')).toContain('92svh')
+    expect(ruleFor('.astryx-bottom-sheet[data-height=\'capped\'],')).toContain('62svh')
+    expect(ruleFor('.astryx-bottom-sheet__positioner--inline .astryx-bottom-sheet[data-height=\'hug\']')).toContain('92svh')
+    expect(ruleFor('.astryx-bottom-sheet__positioner--inline .astryx-bottom-sheet[data-height=\'capped\'],')).toContain('62svh')
+    expect(css).not.toContain('62dvh')
+    expect(css).not.toContain('92dvh')
+  })
+
+  it('defines a hidden 100svh small viewport probe', () => {
+    const rule = ruleFor('.astryx-bottom-sheet__small-viewport-probe')
+    expect(rule).toContain('block-size: 100svh')
+    expect(rule).toContain('visibility: hidden')
+    expect(rule).toContain('pointer-events: none')
+  })
+
+  it('suppresses only transition-property while dragging or reconciling', () => {
+    const rule = ruleFor('.astryx-bottom-sheet[data-dragging],')
+    expect(rule).toContain('transition-property: none')
+    expect(rule).not.toMatch(/\btransition:\s*none/)
+  })
+})

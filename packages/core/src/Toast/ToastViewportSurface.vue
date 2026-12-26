@@ -88,6 +88,19 @@ watch(mountTarget, () => {
 }, { flush: 'pre' })
 watch(mountTarget, () => {
   syncTopLayer()
+  const viewport = viewportRef.value
+  // 搬运会取消正在收起的行的过渡，它的 transitionend 不会再来了，这里直接收尾。
+  if (viewport != null) {
+    for (const toast of [...toastStore.toasts]) {
+      if (!toast.isExiting)
+        continue
+      const row = viewport.querySelector<HTMLElement>(`[data-toast-id="${CSS.escape(toast.id)}"]`)
+      const collapses = row?.getAnimations?.().some(animation =>
+        'transitionProperty' in animation && animation.transitionProperty === 'grid-template-rows')
+      if (row != null && collapses === false)
+        toastStore.finalize(toast.id)
+    }
+  }
   if (typeof requestAnimationFrame !== 'function') {
     isRehosting.value = false
     return

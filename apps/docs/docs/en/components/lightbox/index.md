@@ -18,7 +18,7 @@ import { lightboxGallery, lightboxHookGrid, lightboxVideo, lightboxZoom } from '
 
 A caption sits in a two-line band under the photo, on a backing that keeps it readable over any picture; a longer one ends in "more". A single photo with a caption uses the same band, and a photo with no caption has none.
 
-`hasZoom` turns an image into a button. A mouse double-click zooms 2× about that point and the next goes back; Enter, Space, `+`, and `-` zoom 2× about the centre and back, and `0` returns to the fitted size (Ctrl or Cmd with `0` stays the browser's page zoom). While zoomed, drag, scroll a trackpad or press the arrow keys to pan; each arrow moves 50px and stops at the edge. A drag does not also close the dialog. With zoom the controls sit on a translucent backing, so they stay readable over a zoomed photo. Video items keep the browser controls and do not zoom. `hasAutoPlay` starts a video when that item is shown in an open viewer; closing the viewer stops a playing video.
+`hasZoom` turns an image into a button. A mouse double-click zooms 2× about that point and the next goes back; Enter, Space, `+`, and `-` zoom 2× about the centre and back, and `0` returns to the fitted size (Ctrl or Cmd with `0` stays the browser's page zoom). While zoomed, drag, scroll a trackpad or press the arrow keys to pan; each arrow moves 50px and stops at the edge. A drag does not also close the dialog. Controls and the counter always sit on a translucent dark backing, so they stay readable over any photo. Video items keep the browser controls and do not zoom. `hasAutoPlay` starts a video when that item is shown in an open viewer; closing the viewer stops a playing video.
 
 ## Gestures
 

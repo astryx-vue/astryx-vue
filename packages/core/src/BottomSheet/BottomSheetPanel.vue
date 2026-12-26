@@ -4,14 +4,16 @@ import type { BottomSheetPanelMotion, BottomSheetPanelState } from './panelState
 import type { ScrimFade } from './sheetDragExit.js'
 import type { BottomSheetReplacedMotion } from './stack/stackState.js'
 import type { BottomSheetHeight, BottomSheetPadding, BottomSheetSnapPoint } from './types.js'
-import { computed, onMounted, onUpdated, useAttrs, useTemplateRef, watch } from 'vue'
+import { computed, normalizeStyle, onMounted, onUpdated, ref, useAttrs, useTemplateRef, watch } from 'vue'
 import { attachScrollKeyboardDelegation } from '../composables/internal/scrollKeyboardDelegation.js'
+import { useMediaQuery } from '../composables/useMediaQuery.js'
 import { useMobileKeyboard } from '../keyboard/useMobileKeyboard.js'
 import { provideLayerDepth } from '../layer/layerDepth.js'
 import { resetLayerScopedContext } from '../layer/scopedProvide.js'
 import { provideLayoutContainer } from '../Layout/context.js'
 import { reducesMotion } from '../motion/reducedMotion'
 import { useScrollbars } from '../Scrollbars/useScrollbars.js'
+import { observeResizeAfterLayout } from '../utils/sharedResizeObserver.js'
 import { motionForPanelState } from './panelState.js'
 import { dragExitFade, playDragExit, resetDragExit, supportsWebAnimations } from './sheetDragExit.js'
 import { waitForTransition } from './sheetTransition.js'
@@ -19,7 +21,7 @@ import { resolveSnapPoints } from './snapOffsets.js'
 import { useSheetGestures } from './useSheetGestures.js'
 import { isSizedByCaller, useSheetReserve } from './useSheetReserve.js'
 
-defineOptions({ name: 'AstryxBottomSheetPanel' })
+defineOptions({ name: 'AstryxBottomSheetPanel', inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
   state: BottomSheetPanelState
@@ -67,22 +69,57 @@ provideLayoutContainer('bottom-sheet')
 const MOBILE_KEYBOARD_BOTTOM_CLEARANCE = 48
 
 const HEIGHT_BUDGETS: Record<BottomSheetHeight, string> = {
-  hug: '92dvh',
-  capped: '62dvh',
-  tall: '92dvh',
+  hug: '92svh',
+  capped: '62svh',
+  tall: '92svh',
 }
+
+const TRANSITION_LONGHANDS = [
+  'transitionBehavior',
+  'transitionDelay',
+  'transitionDuration',
+  'transitionProperty',
+  'transitionTimingFunction',
+  'transition-behavior',
+  'transition-delay',
+  'transition-duration',
+  'transition-property',
+  'transition-timing-function',
+] as const
 
 const panel = useTemplateRef<HTMLElement>('panel')
 const body = useTemplateRef<HTMLElement>('body')
 const content = useTemplateRef<HTMLElement>('content')
+const smallViewportProbe = useTemplateRef<HTMLElement>('smallViewportProbe')
 useScrollbars(body)
 const isInteractive = computed(() => props.state === 'open')
+const isPresented = computed(() => props.state !== 'hidden')
 const isRetained = computed(() => props.state === 'retained')
 const motion = computed(() => motionForPanelState(props.state, props.retainedMotion))
 // 减弱动效时（系统设置，或主题对所有人减少动效）被替换的面板不往下对齐（那是位移），原地淡出。
 const retainedOffset = computed(() => isRetained.value && !reducesMotion(panel.value) ? props.alignmentOffset : 0)
 const attrs = useAttrs()
-const reserve = useSheetReserve(computed(() => props.state !== 'hidden'), () => isSizedByCaller(attrs))
+const hasTouchPointer = useMediaQuery('(any-pointer: coarse)')
+const measuresSmallViewport = computed(() => isPresented.value && hasTouchPointer.value)
+const smallViewportHeight = ref(0)
+
+watch(smallViewportProbe, (probe, _previous, onCleanup) => {
+  if (probe == null) {
+    smallViewportHeight.value = 0
+    return
+  }
+  const stop = observeResizeAfterLayout(probe, (entry) => {
+    const height = entry?.borderBoxSize?.[0]?.blockSize ?? probe.offsetHeight
+    if (height > 0)
+      smallViewportHeight.value = height
+  })
+  onCleanup(() => {
+    stop?.()
+    smallViewportHeight.value = 0
+  })
+})
+
+const reserve = useSheetReserve(isPresented, () => isSizedByCaller(attrs), smallViewportHeight)
 
 const heightKind = computed(() => {
   const height = props.height
@@ -108,9 +145,12 @@ const gestures = useSheetGestures({
   reserve,
   getSnapHeights: () => {
     const points = props.snapPoints
-    if (!points?.length || typeof window === 'undefined')
+    if (!points?.length)
       return []
-    return resolveSnapPoints(points, window.innerHeight)
+    const viewportHeight = smallViewportHeight.value > 0
+      ? smallViewportHeight.value
+      : (typeof window === 'undefined' ? 0 : window.innerHeight)
+    return resolveSnapPoints(points, viewportHeight)
   },
   onScrimOpacity: opacity => emit('scrimOpacity', opacity),
   onSnap: visibleHeight => emit('snap', visibleHeight),
@@ -173,6 +213,30 @@ const panelStyle = computed<Record<string, string | undefined>>(() => {
       style.transform = gestures.panelTransform.value ?? 'translateY(0px)'
   }
   return style
+})
+
+const panelAttrs = computed(() => {
+  const { style: _style, ...rest } = attrs
+  return rest
+})
+
+const mergedPanelStyle = computed<Record<string, string | number | undefined>>(() => {
+  const normalized = attrs.style != null ? normalizeStyle(attrs.style) : undefined
+  const caller = normalized != null && typeof normalized === 'object'
+    ? (normalized as Record<string, string | number | undefined>)
+    : undefined
+  const isSuppressed = isInteractive.value && (gestures.isDragging.value || gestures.isReconciling.value)
+  if (!isSuppressed)
+    return caller != null ? { ...panelStyle.value, ...caller } : panelStyle.value
+  if (caller != null && caller.transition != null && caller.transition !== '') {
+    const unset: Record<string, undefined> = {}
+    for (const key of TRANSITION_LONGHANDS) {
+      if (caller[key] !== undefined)
+        unset[key] = undefined
+    }
+    return { ...panelStyle.value, ...caller, ...unset, transition: 'none' }
+  }
+  return { ...panelStyle.value, ...caller, transitionProperty: 'none' }
 })
 
 const bodyStyle = computed(() => {
@@ -249,14 +313,16 @@ defineExpose({
 <template>
   <div
     ref="panel"
+    v-bind="panelAttrs"
     class="astryx-bottom-sheet astryx-layer"
+    :class="attrs.class"
     :data-state="state"
     :data-motion="isRetained ? retainedMotion : undefined"
     :data-height="heightKind"
     :data-dragging="gestures.isDragging.value || undefined"
     :data-reconciling="gestures.isReconciling.value || undefined"
     :data-exit="state === 'exiting' && isCrossFade ? 'fade' : undefined"
-    :style="panelStyle"
+    :style="mergedPanelStyle"
     tabindex="-1"
   >
     <div
@@ -266,6 +332,13 @@ defineExpose({
     >
       <div class="astryx-bottom-sheet__handle-pill" />
     </div>
+    <div
+      v-if="measuresSmallViewport"
+      ref="smallViewportProbe"
+      class="astryx-bottom-sheet__small-viewport-probe"
+      data-astryx-small-viewport-probe=""
+      aria-hidden="true"
+    />
     <div
       ref="body"
       class="astryx-bottom-sheet__body"

@@ -101,6 +101,7 @@ export function usePositionedLayer(options: PositionedLayerOptions): PositionedL
     window.addEventListener('scroll', update, true)
     window.addEventListener('resize', update)
     window.visualViewport?.addEventListener('resize', update)
+    window.visualViewport?.addEventListener('scroll', update)
     watchGeometry()
   }
 
@@ -109,6 +110,7 @@ export function usePositionedLayer(options: PositionedLayerOptions): PositionedL
       window.removeEventListener('scroll', update, true)
       window.removeEventListener('resize', update)
       window.visualViewport?.removeEventListener('resize', update)
+      window.visualViewport?.removeEventListener('scroll', update)
     }
     clearInterval(pollId)
     pollId = undefined

@@ -1,7 +1,7 @@
+import type { OneWayTouchHold } from '../gestures/oneWayTouchHold'
 import { onScopeDispose, shallowRef, watch } from 'vue'
 import { hasInteractiveAncestor } from '../composables/useClickableContainer.js'
-import { PanGestureRecognizer } from '../gestures/PanGestureRecognizer'
-import { useGestureRecognizer } from '../gestures/useGestureRecognizer'
+import { holdOneWayTouch } from '../gestures/oneWayTouchHold'
 
 const DRAG_PROMOTION_SLOP = 8
 const SWIPE_DISMISS_RATIO = 0.4
@@ -230,30 +230,14 @@ export function useToastGesture(options: UseToastGestureOptions): {
       resetGesture(true)
   }
 
-  // 手势宿主里的单向拖动只负责认领这次触摸，自己从不开始；滑动的样子由这里画。
-  // 第一下移动朝着边缘，这次触摸就归滑动；第一下往别处走，页面照常滚动。
-  const claim = useGestureRecognizer(
-    () => rootRef.value,
-    () => new PanGestureRecognizer({
-      name: 'toast-swipe',
-      direction: options.direction() === 1 ? 'down' : 'up',
-      firstMoveDecides: true,
-      maximumNumberOfTouches: 1,
-      hysteresis: Number.POSITIVE_INFINITY,
-      cancelsTouchesInView: false,
-      shouldReceiveTouch: (_recognizer, touch) => {
-        const root = rootRef.value
-        return touch.pointerType === 'touch' && root != null && !shouldIgnoreTarget(touch.target as EventTarget | null, root)
-      },
-    }),
-    undefined,
-    { isEnabled: options.enabled, manageStyle: false },
-  )
-  watch(options.direction, (direction) => {
-    claim.setDirection(direction === 1 ? 'down' : 'up')
-  })
+  let hold: OneWayTouchHold | null = null
 
   function bindTouch(root: HTMLElement): () => void {
+    const touchHold = holdOneWayTouch(root, {
+      direction: () => (options.direction() === 1 ? 'down' : 'up'),
+      shouldReceive: target => options.enabled() && !shouldIgnoreTarget(target, root),
+    })
+    hold = touchHold
     const point = (touch: Touch, event: TouchEvent): GesturePoint => ({
       source: 'touch',
       pointerId: touch.identifier,
@@ -281,8 +265,8 @@ export function useToastGesture(options: UseToastGestureOptions): {
         resetGesture(true)
         return
       }
-      // 宿主的拖动在第一下移动时就判定了这次触摸；它一放手，触摸归页面，滑动也跟着结束。
-      if (gesture != null && claim.state === 'failed') {
+      // 触摸保持在第一下移动时就判定了这次触摸；它一放手，触摸归页面，滑动也跟着结束。
+      if (gesture != null && hold?.state === 'released') {
         resetGesture(true)
         return
       }
@@ -308,6 +292,9 @@ export function useToastGesture(options: UseToastGestureOptions): {
     root.addEventListener('touchend', handleTouchEnd, { passive: true })
     root.addEventListener('touchcancel', handleTouchCancel, { passive: true })
     return () => {
+      touchHold.stop()
+      if (hold === touchHold)
+        hold = null
       root.removeEventListener('touchstart', handleTouchStart)
       root.removeEventListener('touchmove', handleTouchMove)
       root.removeEventListener('touchend', handleTouchEnd)

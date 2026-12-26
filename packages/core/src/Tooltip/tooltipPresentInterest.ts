@@ -1,4 +1,5 @@
 import type { InjectionKey } from 'vue'
+import { sharedWeakMap } from '../utils/sharedRealm.js'
 
 /**
  * 让提示挂载的那次交互：鼠标或笔还停在锚点上的悬停、一次轻点，或锚点里的焦点。
@@ -49,4 +50,54 @@ export function answerPresentInterest(
     if (focused instanceof HTMLElement && trigger.contains(focused))
       answers.focus(focused)
   }
+}
+
+/** 一条 Astryx Tooltip 在触发元素上的登记。 */
+interface TooltipTriggerEntry {
+  /** 这个 Tooltip 此刻能否被键盘焦点打开。 */
+  opensOnFocus: () => boolean
+  /** 触发元素 `aria-describedby` 中该 Tooltip 使用的 ID。 */
+  descriptionId: string
+}
+
+/**
+ * 记录调用方描述性 Tooltip 的触发元素。Core 组件自己为截断文字挂载的提示
+ *（带 `tooltipPresentInterestKey`）不登记在这里。
+ */
+const tooltipTriggers = sharedWeakMap<Element, Set<TooltipTriggerEntry>>(
+  'tooltip/tooltip-present-interest/tooltip-triggers',
+  1,
+)
+
+/** 将 `element` 登记为 Tooltip 的触发元素，调用返回函数取消登记。 */
+export function registerTooltipTrigger(
+  element: Element,
+  opensOnFocus: () => boolean,
+  descriptionId: string,
+): () => void {
+  let entries = tooltipTriggers.get(element)
+  if (entries == null) {
+    entries = new Set()
+    tooltipTriggers.set(element, entries)
+  }
+  const entry: TooltipTriggerEntry = { opensOnFocus, descriptionId }
+  entries.add(entry)
+  return () => {
+    entries.delete(entry)
+  }
+}
+
+/**
+ * 触发元素上是否存在此刻可由键盘焦点打开的调用方 Tooltip
+ *（包括因重复触发器名称而未写 `aria-describedby` 的 Tooltip）。
+ */
+export function hasTooltipTrigger(element: Element): boolean {
+  const entries = tooltipTriggers.get(element)
+  return entries != null && [...entries].some(entry => entry.opensOnFocus())
+}
+
+/** 触发元素上已登记的 Astryx Tooltip 的描述 ID 集合。 */
+export function recordedTooltipDescriptionIds(element: Element): Set<string> {
+  const entries = tooltipTriggers.get(element)
+  return new Set(entries == null ? [] : [...entries].map(e => e.descriptionId))
 }
