@@ -32,7 +32,7 @@ The defaults live in `@astryx-vue/themes/neutral/base.css`. Code that measures c
 | --- | --- |
 | `--astryx-color-border` | Hairlines: cards, dividers, list rows. |
 | `--astryx-color-border-emphasized` | Stronger dividers and outlines that are not controls. |
-| `--astryx-color-border-control` | The resting edge of a form control: text fields, selectors, InputGroup addons, and unchecked checkbox and radio boxes. Neutral uses a softer resting edge (`#d4d4d4` / `#525252`); the other shipped themes keep their own edges, and `defineTheme({ color })` raises generated edges toward 3:1 against the generated surface and page body. Contrast is judged on each rendered control and state rather than as a universal token guarantee. |
+| `--astryx-color-border-control` | The resting edge of a form control: text fields, selectors, InputGroup addons, and unchecked checkbox and radio boxes. Neutral uses a softer resting edge (`#d4d4d4` / `#525252`); the other shipped themes keep their own edges, and `defineTheme({ color })` raises generated edges toward 3:1 against the generated surface and page body. When a theme sets `--color-border` without setting or inheriting `--color-border-control` (and the border does not reference `--color-border-control`), `defineTheme()` derives `--astryx-color-border-control: var(--astryx-color-border)`, including inside `adaptations` and `onDark`/`onLight` surfaces. Contrast is judged on each rendered control and state rather than as a universal token guarantee. |
 
 ## Chart colors
 

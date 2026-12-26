@@ -201,6 +201,44 @@ describe('json envelopes', () => {
     expect(data.hint).toContain('astryx-vue composable useClipboard')
   })
 
+  it('refuses near composable names and component names while resolving bare Layer to useLayer', async () => {
+    const modal = await run(['composable', 'useModal', '--json'])
+    expect(modal.exitCode).toBe(1)
+    const modalEnv = parseResponse(modal.stdout)
+    expect(isError(modalEnv) && modalEnv.code).toBe('ERR_UNKNOWN_COMPOSABLE')
+
+    const layers = await run(['composable', 'useLayers', '--json'])
+    expect(layers.exitCode).toBe(1)
+    const layersEnv = parseResponse(layers.stdout)
+    expect(isError(layersEnv)).toBe(true)
+    if (isError(layersEnv)) {
+      expect(layersEnv.code).toBe('ERR_UNKNOWN_COMPOSABLE')
+      expect(layersEnv.suggestions?.[0]?.name).toBe('useLayer')
+    }
+
+    const button = await run(['composable', 'Button', '--json'])
+    expect(button.exitCode).toBe(1)
+    const buttonEnv = parseResponse(button.stdout)
+    expect(isError(buttonEnv)).toBe(true)
+    if (isError(buttonEnv)) {
+      expect(buttonEnv.code).toBe('ERR_UNKNOWN_COMPOSABLE')
+      expect(buttonEnv.suggestions?.some(item => item.name === 'astryx-vue component Button')).toBe(true)
+    }
+
+    const bareLayer = await run(['composable', 'Layer', '--json'])
+    expect(bareLayer.exitCode).toBe(0)
+    expect(assertResponse(bareLayer.stdout, 'composable.detail').data).toMatchObject({ name: 'useLayer' })
+
+    for (const command of ['template', 'docs']) {
+      const miss = await run([command, 'ContextMenuItem', '--json'])
+      expect(miss.exitCode).toBe(1)
+      const missEnv = parseResponse(miss.stdout)
+      expect(isError(missEnv)).toBe(true)
+      if (isError(missEnv))
+        expect(missEnv.suggestions?.some(item => item.name === 'astryx-vue component ContextMenuItem')).toBe(true)
+    }
+  })
+
   it('lists guide and theme topics and prints one topic body', async () => {
     const list = await run(['docs', '--json'])
     const topics = assertResponse(list.stdout, 'docs.list').data as {

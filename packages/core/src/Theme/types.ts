@@ -244,6 +244,12 @@ export interface ThemeDefinition<IconVariant extends string = string> {
    * theme left unset. A theme that extends this one computes them again.
    */
   derivedTokens?: readonly string[]
+  /**
+   * Whether `tokens['--astryx-color-border-control']` came from a `color` seed
+   * rather than an authored token. A child theme, adaptation rule, or media
+   * surface that sets `--color-border` may replace it.
+   */
+  generatedControlEdge?: boolean
   /** Theme-local values by exact name. Absent when the theme family declares none. */
   localTokens?: Readonly<Record<string, string>>
   /** Extra tokens applied by MediaTheme when the surface is dark. */

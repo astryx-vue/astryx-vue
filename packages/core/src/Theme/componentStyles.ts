@@ -140,6 +140,24 @@ interface SplitOverrides {
   modes: Partial<Record<ColorMode, StyleBlock>>
 }
 
+function isWhereSelector(key: string): boolean {
+  if (!key.startsWith(':where(') || !key.endsWith(')') || /[{};]/.test(key))
+    return false
+  let depth = 0
+  for (let i = ':where'.length; i < key.length; i++) {
+    const ch = key[i]
+    if (ch === '(')
+      depth++
+    else if (ch === ')')
+      depth--
+    if (depth === 0 && i < key.length - 1)
+      return false
+    if (depth < 0)
+      return false
+  }
+  return depth === 0
+}
+
 /**
  * Sort one style block into declarations, pseudo-class blocks and, for a style
  * key, its `@light` and `@dark` blocks. A value left undefined is not set.
@@ -158,7 +176,7 @@ function splitOverrides(overrides: StyleOverrides, location: string, withModes: 
       continue
     }
     if (key.startsWith(':')) {
-      if (!PSEUDO.has(key) || typeof value === 'string')
+      if ((!PSEUDO.has(key) && !isWhereSelector(key)) || typeof value === 'string')
         throw new Error(`${location}: theme style pseudo "${key}" is not supported.`)
       pseudos.push([key, value as Record<string, string>])
       continue

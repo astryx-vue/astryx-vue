@@ -1,12 +1,12 @@
 /**
- * Radius scale. `none` stays 0 and `full` stays 9999px.
+ * Radius scale. `none` stays 0, `full` stays 9999px, and `data-key` stays 2px.
  * The steps are inner ×1, element ×2, container ×3, page ×7. `--radius-chat`
  * is not on the scale: it follows `--radius-container`.
  */
 export interface RadiusScaleConfig {
   /** Base unit in px. */
   base: number
-  /** Multiplier for every step except none and full. 0 makes those corners square. */
+  /** Multiplier for every step except none, full, and data-key. 0 makes those corners square. */
   multiplier: number
 }
 
@@ -31,6 +31,7 @@ export function expandRadiusScale(config: RadiusScaleConfig): RadiusScaleTokens 
     '--radius-container': step(3),
     '--radius-page': step(7),
     '--radius-full': '9999px',
+    '--radius-data-key': '2px',
   }
 }
 

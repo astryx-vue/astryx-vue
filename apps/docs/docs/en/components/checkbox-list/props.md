@@ -46,3 +46,7 @@ footer: false
 ## CheckboxListItem events and slots
 
 `check` emits the next boolean for a standalone row. The `label` and `description` slots accept rich content. The `end` slot renders after the label.
+
+## Theme targets
+
+`CheckboxListItem` exposes `.astryx-checkbox-list-item` (the `checkbox-list-item` theme target) on its root row alongside `item` and `list-item`, with `data-selected` and `data-disabled` state attributes.

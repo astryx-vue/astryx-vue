@@ -3,6 +3,7 @@ import type { RadiusScaleConfig } from './expandRadiusScale.js'
 import type { MotionLayerContext } from './motionLayerTokens.js'
 import type { ThemeMotionConfig } from './themeMotion.js'
 import type { ComponentStyleMap, ThemeTokens, ThemeTokenValue, TypographyConfig } from './types.js'
+import { BORDER_TOKEN, borderReachesControlEdge, CONTROL_EDGE_TOKEN } from './controlBorderDerivation.js'
 import { checkDeclarationName, checkDeclarationValue, warnDroppedDeclaration } from './declarationBoundary.js'
 import { expandColorScale } from './expandColorScale.js'
 import { expandRadiusScale } from './expandRadiusScale.js'
@@ -21,11 +22,24 @@ export interface ThemeValuesInput {
   components?: ComponentStyleMap
 }
 
+export interface ControlBorderContext {
+  /** Whether the layer beneath holds a seed-generated `--astryx-color-border-control`. */
+  generatedControlEdgeBeneath?: boolean
+  /** Authored (non-seed) control edge from the base theme, if any. */
+  controlEdgeBeneath?: string
+  /** Theme-local tokens a border may reference when checking for cycles. */
+  localTokens?: Readonly<Record<string, ThemeTokenValue>>
+}
+
 export interface ResolvedThemeValues {
   /** `--astryx-` prefixed token values, written as CSS. */
   tokens: Record<string, string>
   /** Generated type-scale rules under the authored component map. */
   components?: ComponentStyleMap
+  /** Whether `tokens['--astryx-color-border-control']` came from `input.color`. */
+  generatedControlEdge?: boolean
+  /** Whether the layer dropped a seed-generated control edge in favor of an authored border. */
+  droppedGeneratedControlEdge?: boolean
 }
 
 function isTokenPair(value: unknown): value is readonly [string, string] {
@@ -70,6 +84,19 @@ export function resolveTokenMap(tokens: ThemeTokens | undefined, location: strin
   return resolved
 }
 
+function resolveRawLocalMap(localTokens: Readonly<Record<string, ThemeTokenValue>> | undefined): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const [name, value] of Object.entries(localTokens ?? {})) {
+    if (value == null)
+      continue
+    if (typeof value === 'string')
+      out[name] = prefixTokenReferences(value)
+    else if (isTokenPair(value))
+      out[name] = prefixTokenReferences(`light-dark(${value[0]}, ${value[1]})`)
+  }
+  return out
+}
+
 /**
  * Expand the generator axes, then lay explicit `tokens` over the result.
  * Explicit tokens win token by token. Authored component styles win over
@@ -79,7 +106,7 @@ export function resolveTokenMap(tokens: ThemeTokens | undefined, location: strin
 export function resolveThemeValues(
   input: ThemeValuesInput,
   location: string,
-  context?: MotionLayerContext,
+  context?: MotionLayerContext & ControlBorderContext,
 ): ResolvedThemeValues {
   const typography = resolveTypography(input.typography)
   const motion = motionLayerTokens(input.motion)
@@ -89,14 +116,43 @@ export function resolveThemeValues(
     ...(input.radius ? expandRadiusScale(input.radius) : {}),
     ...motion.shared,
   }
-  const tokens = {
-    ...resolveTokenMap(generated, `${location}generated`),
+  const resolvedGenerated = resolveTokenMap(generated, `${location}generated`)
+  const resolvedAuthored = resolveTokenMap(input.tokens, `${location}tokens`)
+  const tokens: Record<string, string> = {
+    ...resolvedGenerated,
     ...motion.private,
-    ...resolveTokenMap(input.tokens, `${location}tokens`),
+    ...resolvedAuthored,
   }
+
+  let generatedControlEdge = Boolean(
+    input.color
+    && resolvedGenerated[CONTROL_EDGE_TOKEN] !== undefined
+    && resolvedAuthored[CONTROL_EDGE_TOKEN] === undefined,
+  )
+  let droppedGeneratedControlEdge = false
+
+  // A seed's computed control edge yields to a border the author sets. A border
+  // that reaches the control edge keeps the seed's edge to avoid a cycle.
+  const hasSeedBeneath = Boolean(context?.generatedControlEdgeBeneath)
+  if (
+    (input.color || hasSeedBeneath)
+    && resolvedAuthored[BORDER_TOKEN] !== undefined
+    && resolvedAuthored[CONTROL_EDGE_TOKEN] === undefined
+    && !borderReachesControlEdge({ ...resolveRawLocalMap(context?.localTokens), ...tokens })
+  ) {
+    droppedGeneratedControlEdge = hasSeedBeneath
+    generatedControlEdge = false
+    if (context?.controlEdgeBeneath === undefined)
+      delete tokens[CONTROL_EDGE_TOKEN]
+    else
+      tokens[CONTROL_EDGE_TOKEN] = context.controlEdgeBeneath
+  }
+
   settleMotionTokens(tokens, input, context)
   return {
     tokens,
     components: mergeComponentMaps(typography.components, withoutUnsetComponents(input.components)),
+    ...(generatedControlEdge ? { generatedControlEdge } : {}),
+    ...(droppedGeneratedControlEdge ? { droppedGeneratedControlEdge } : {}),
   }
 }

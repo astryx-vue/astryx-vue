@@ -24,6 +24,8 @@ import {
   SideNavSection,
   StackItem,
   Switch,
+  Tab,
+  TabList,
   Text,
   TextInput,
   Token,
@@ -641,27 +643,24 @@ const SearchIcon = defineComponent({
                   </template>
                 </ListItem>
               </VStack>
-              <HStack
+              <TabList
                 v-else
-                as="nav"
                 aria-label="Settings sections"
-                :gap="1"
-                wrap="nowrap"
-                is-scrollable
+                size="sm"
+                :value="activePanel"
+                @update:value="value => selectPanel(value as PanelId)"
               >
-                <Button
+                <Tab
                   v-for="panel in PANELS"
                   :key="panel.id"
+                  :value="panel.id"
                   :label="panel.label"
-                  :variant="panel.id === activePanel ? 'secondary' : 'ghost'"
-                  size="sm"
-                  @click="selectPanel(panel.id)"
                 >
                   <template #icon>
                     <Icon :name="panel.icon" size="sm" />
                   </template>
-                </Button>
-              </HStack>
+                </Tab>
+              </TabList>
               <Divider />
             </VStack>
 

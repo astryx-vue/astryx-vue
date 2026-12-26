@@ -162,6 +162,7 @@ const upstreamTokens = [
   '--radius-page',
   '--radius-chat',
   '--radius-full',
+  '--radius-data-key',
   '--shadow-low',
   '--shadow-med',
   '--shadow-high',
@@ -313,6 +314,7 @@ describe('neutral base.css semantic tokens', () => {
     expect(declared.get('--astryx-radius-element')).toBe('0.625rem')
     expect(declared.get('--astryx-radius-container')).toBe('0.75rem')
     expect(declared.get('--astryx-radius-full')).toBe('9999px')
+    expect(declared.get('--astryx-radius-data-key')).toBe('2px')
     expect(declared.get('--astryx-spacing-0')).toBe('0rem')
     expect(declared.get('--astryx-spacing-2')).toBe('0.5rem')
     expect(declared.get('--astryx-font-family-body')).toBe('Figtree, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif')
