@@ -21,9 +21,9 @@ footer: false
       </tr>
       <tr>
         <td><code>options.orientation</code></td>
-        <td><code>'horizontal' | 'vertical' | 'both'</code></td>
+        <td><code>MaybeRefOrGetter&lt;'horizontal' | 'vertical' | 'both'&gt;</code></td>
         <td><code>'horizontal'</code></td>
-        <td>Which arrow-key axis the composite navigates, controlling which arrow icons the hint shows (← → for horizontal, ↑ ↓ for vertical, all four for both).</td>
+        <td>Which arrow-key axis the composite navigates, controlling which arrow icons the hint shows (← → for horizontal, ↑ ↓ for vertical, all four for both). Supports a ref or getter.</td>
       </tr>
       <tr>
         <td><code>options.dismissAfterMs</code></td>
@@ -72,7 +72,7 @@ footer: false
       <tr>
         <td><code>onFocus</code></td>
         <td><code>(event: FocusEvent) =&gt; void</code></td>
-        <td>Bind to the container's <code>focusin</code> (<code>@focusin</code>), because focus does not bubble. Shows the hint on the first keyboard-focus (<code>:focus-visible</code>) entry from outside the composite.</td>
+        <td>Bind to the container's <code>focusin</code> (<code>@focusin</code>), because focus does not bubble. Can show once when keyboard focus (<code>:focus-visible</code>) enters the group's own controls from outside or from a nested group with an enabled hint. When a nested group handles focus, this hint stays hidden or closes if open.</td>
       </tr>
       <tr>
         <td><code>onBlur</code></td>

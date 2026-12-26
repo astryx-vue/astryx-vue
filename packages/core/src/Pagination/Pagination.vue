@@ -14,6 +14,7 @@ import { paginationMessages } from '../locale/messages/pagination.js'
 import NumberInput from '../NumberInput/NumberInput.vue'
 import Selector from '../Selector/Selector.vue'
 import { consumeWhileDisabled } from '../utils/disabledInteraction.js'
+import { enclosingToolbar } from '../utils/enclosingToolbar.js'
 import { findPaginationContainer } from './paginationContainer.js'
 import { usePaginationLinks } from './usePaginationLinks.js'
 import '../../styles/pagination.css'
@@ -235,9 +236,16 @@ function onPageClick(page: number): void {
   }
 }
 
+function orderDotsTabStop(list: HTMLElement): readonly HTMLElement[] {
+  const dots = Array.from(list.querySelectorAll<HTMLElement>('button[data-page]'))
+  const current = dots.find(dot => dot.getAttribute('aria-checked') === 'true')
+  return current == null ? dots : [current, ...dots.filter(dot => dot !== current)]
+}
+
 const dotsFocus = useListFocus({
   itemSelector: 'button',
   hasRovingTabIndex: true,
+  tabStopOrder: orderDotsTabStop,
   wrap: true,
   orientation: 'horizontal',
 })
@@ -252,7 +260,8 @@ function setDotsList(element: unknown): void {
 
 function onDotsFocus(event: FocusEvent): void {
   dotsFocus.handleFocus(event)
-  if (disabledControl.value)
+  // 工具栏行内方向键只移焦点（并可在边缘让渡给外层 Toolbar），Space/Enter 或点击才切页。
+  if (disabledControl.value || (event.currentTarget instanceof Element && enclosingToolbar(event.currentTarget) != null))
     return
   const target = event.target instanceof Element
     ? event.target.closest<HTMLButtonElement>('button[data-page]')
@@ -264,9 +273,15 @@ function onDotsFocus(event: FocusEvent): void {
 
 function onDotClick(event: MouseEvent): void {
   // 换页统一由聚焦处理；按下时不聚焦（按下不该先选页，滑出去还能取消），所以松开的点击来聚焦，
-  // 焦点环跟着上一次输入走。
-  focusForLastInput(event.currentTarget as HTMLButtonElement)
+  // 焦点环跟着上一次输入走。工具栏内聚焦不自动选页，由这里的 click（含 Space/Enter）切页。
+  const target = event.currentTarget as HTMLButtonElement
+  focusForLastInput(target)
   consumeWhileDisabled(event, disabledControl.value)
+  if (!disabledControl.value && enclosingToolbar(target) != null) {
+    const page = Number(target.dataset.page)
+    if (Number.isInteger(page) && page > 0 && page !== pageRef.value)
+      onPageClick(page)
+  }
 }
 </script>
 

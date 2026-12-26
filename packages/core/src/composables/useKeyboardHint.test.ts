@@ -202,4 +202,54 @@ describe('useKeyboardHint', () => {
     expect(hint!.anchor.value).toBe(first)
     wrapper.unmount()
   })
+
+  it('nested composite groups only open the innermost hint, and moving out to the outer control lets the outer hint open once', async () => {
+    vi.spyOn(HTMLElement.prototype, 'matches').mockImplementation(function (this: HTMLElement, selector: string) {
+      if (selector === ':focus-visible')
+        return true
+      return matches.call(this, selector)
+    } as HTMLElement['matches'])
+    let outerHint!: ReturnType<typeof useKeyboardHint>
+    let innerHint!: ReturnType<typeof useKeyboardHint>
+    const Inner = defineComponent({
+      setup() {
+        innerHint = useKeyboardHint({ orientation: 'horizontal' })
+        return innerHint
+      },
+      template: `
+        <div class="inner" @focusin="onFocus" @focusout="onBlur" @keydown="onKeyDown">
+          <button class="inner-btn" type="button">Inner</button>
+        </div>
+      `,
+    })
+    const Outer = defineComponent({
+      components: { Inner },
+      setup() {
+        outerHint = useKeyboardHint({ orientation: 'horizontal' })
+        return outerHint
+      },
+      template: `
+        <div class="outer" @focusin="onFocus" @focusout="onBlur" @keydown="onKeyDown">
+          <Inner />
+          <button class="outer-btn" type="button">Outer</button>
+        </div>
+      `,
+    })
+    const wrapper = mount(Outer, { attachTo: document.body })
+    const innerBtn = wrapper.get('.inner-btn').element as HTMLButtonElement
+    const outerBtn = wrapper.get('.outer-btn').element as HTMLButtonElement
+
+    innerBtn.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    await nextTick()
+    expect(innerHint.visible.value).toBe(true)
+    expect(outerHint.visible.value).toBe(false)
+
+    // Moving from inner group to outer's own control dismisses inner and lets outer show once.
+    innerBtn.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: outerBtn }))
+    outerBtn.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: innerBtn }))
+    await nextTick()
+    expect(innerHint.visible.value).toBe(false)
+    expect(outerHint.visible.value).toBe(true)
+    wrapper.unmount()
+  })
 })

@@ -6,6 +6,7 @@ import { computed, shallowRef, useTemplateRef } from 'vue'
 import Button from '../Button/Button.vue'
 import { pressGroupItemProps } from '../composables/internal/pressGroupItem.js'
 import { readLayerScoped } from '../layer/scopedProvide.js'
+import { useSize } from '../SizeContext/SizeContext.js'
 import { toggleButtonGroupContextKey } from './context.js'
 import '../../styles/toggle-button.css'
 
@@ -40,7 +41,7 @@ const groupPressed = computed(() => {
 
 const isPressed = computed(() => groupPressed.value ?? optimisticPressed.value ?? isPressedModel.value)
 const isDisabled = computed(() => (group?.isDisabled.value ?? false) || props.isDisabled)
-const size = computed(() => props.size ?? group?.size.value ?? 'md')
+const size = useSize(() => props.size ?? group?.size.value, 'md')
 /** 跟踪滑动的组里，带 value 的切换按钮由组来画高亮、松手时切换。 */
 const groupItemProps = computed(() =>
   group?.tracksPress?.value === true && props.value != null ? pressGroupItemProps() : undefined,

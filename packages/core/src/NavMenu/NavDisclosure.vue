@@ -5,6 +5,7 @@ import { computed, inject, nextTick, provide, ref, useId, watch } from 'vue'
 import { MENU_HOVER_CLICK_GUARD_MS, MENU_HOVER_REOPEN_SUPPRESS_MS } from '../composables/internal/useMenuHover.js'
 import { useDismiss } from '../composables/useDismiss.js'
 import { usePositionedLayer } from '../layer/usePositionedLayer.js'
+import { holdMouseMoves, isMouseMove } from '../utils/inputStream.js'
 import { navDisclosureTouchOutsideHoldKey, navDisclosureTransitionKey, navMenuCloseKey, navMenuFocusKey, navMenuLabelKey } from './context.js'
 import '../../styles/nav-menu.css'
 import '../../styles/layer.css'
@@ -82,6 +83,7 @@ function clearTimers(): void {
   clearTimeout(hideTimer)
   showTimer = undefined
   hideTimer = undefined
+  clearStationary()
 }
 
 function focusTrigger(): void {
@@ -104,7 +106,18 @@ function close(restoreFocus = false): void {
 
 function open(focus: NavMenuFocusRequest): void {
   clearTimers()
-  focusRequest.value = focus
+  if (focus != null)
+    hoverOpenedAt = 0
+  if (focus != null && isOpen.value && focusRequest.value === focus) {
+    focusRequest.value = null
+    void nextTick(() => {
+      if (isOpen.value)
+        focusRequest.value = focus
+    })
+  }
+  else {
+    focusRequest.value = focus
+  }
   isOpen.value = true
 }
 
@@ -150,18 +163,18 @@ function confirmHoverOpen(): boolean {
 }
 
 function onTriggerKeydown(event: KeyboardEvent): void {
+  if (event.defaultPrevented)
+    return
   if (event.target instanceof Element && event.target.closest('a, input, textarea, select'))
     return
   if (isOutsideTrigger(event.target))
     return
   if (event.key === 'ArrowDown') {
     event.preventDefault()
-    event.stopPropagation()
     open('first')
   }
   else if (event.key === 'ArrowUp') {
     event.preventDefault()
-    event.stopPropagation()
     open('last')
   }
   else if (event.key === 'Escape' && isOpen.value) {
@@ -171,7 +184,21 @@ function onTriggerKeydown(event: KeyboardEvent): void {
   }
 }
 
-function onPointerEnter(): void {
+let stationaryCleanup: (() => void) | null = null
+function clearStationary(): void {
+  stationaryCleanup?.()
+  stationaryCleanup = null
+}
+
+function scheduleHoverOpen(): void {
+  clearTimeout(showTimer)
+  showTimer = setTimeout(() => {
+    hoverOpenedAt = Date.now()
+    open(null)
+  }, props.showDelay)
+}
+
+function onPointerEnter(event?: PointerEvent | MouseEvent): void {
   if (!props.hover)
     return
   if (closedAt > 0 && Date.now() - closedAt < MENU_HOVER_REOPEN_SUPPRESS_MS)
@@ -180,11 +207,26 @@ function onPointerEnter(): void {
   hideTimer = undefined
   if (isOpen.value)
     return
-  clearTimeout(showTimer)
-  showTimer = setTimeout(() => {
-    hoverOpenedAt = Date.now()
-    open(null)
-  }, props.showDelay)
+  clearStationary()
+  const hoverRoot = event?.currentTarget instanceof Element ? event.currentTarget : null
+  if (event != null && (event.clientX !== 0 || event.clientY !== 0) && hoverRoot != null) {
+    const onMove = (moveEvent: Event): void => {
+      if ((moveEvent as Partial<PointerEvent>).pointerType === 'touch' || !isMouseMove(moveEvent as MouseEvent))
+        return
+      clearStationary()
+      if (isOpen.value)
+        return
+      scheduleHoverOpen()
+    }
+    hoverRoot.addEventListener('pointermove', onMove)
+    hoverRoot.addEventListener('mousemove', onMove)
+    stationaryCleanup = () => {
+      hoverRoot.removeEventListener('pointermove', onMove)
+      hoverRoot.removeEventListener('mousemove', onMove)
+    }
+    return
+  }
+  scheduleHoverOpen()
 }
 
 /** 指针此刻是否在触发区上（只在给了 `isOutsideTrigger` 时记）。 */
@@ -194,9 +236,9 @@ let isOverTrigger = false
  * 给了 `isOutsideTrigger` 时，悬停跟着 pointerover 走：指针不离开整块也能在触发区和
  * 链接、末端内容之间移动，pointerenter 只在进整块时来一次，分不出落在哪。
  */
-function onTriggerPointerEnter(): void {
+function onTriggerPointerEnter(event: PointerEvent): void {
   if (props.isOutsideTrigger == null)
-    onPointerEnter()
+    onPointerEnter(event)
 }
 
 function onTriggerPointerOver(event: PointerEvent): void {
@@ -207,7 +249,7 @@ function onTriggerPointerOver(event: PointerEvent): void {
     return
   isOverTrigger = over
   if (over)
-    onPointerEnter()
+    onPointerEnter(event)
   else
     onPointerLeave()
 }
@@ -224,6 +266,7 @@ function onTriggerPointerLeave(): void {
 function onPointerLeave(): void {
   if (!props.hover)
     return
+  clearStationary()
   clearTimeout(showTimer)
   showTimer = undefined
   if (!isOpen.value)
@@ -244,6 +287,15 @@ watch([isOpen, surfaceRef], ([open, surface], _, onCleanup) => {
     return
   onCleanup(touchOutsideHold(surface, anchorRef.value, () => close(true)))
 }, { flush: 'post' })
+
+watch(() => props.hover, (enabled, _prev, onCleanup) => {
+  if (!enabled) {
+    clearStationary()
+    return
+  }
+  const view = anchorRef.value?.ownerDocument.defaultView ?? (typeof window === 'undefined' ? null : window)
+  onCleanup(holdMouseMoves(view))
+}, { immediate: true })
 
 provide(navMenuCloseKey, () => close(true))
 provide(navMenuFocusKey, focusRequest)

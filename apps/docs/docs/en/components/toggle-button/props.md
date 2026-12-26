@@ -29,7 +29,7 @@ footer: false
         <td><code>size</code></td>
         <td><code>'sm' | 'md' | 'lg'</code></td>
         <td><code>'md'</code></td>
-        <td>Button size. It falls back to the size of the enclosing group, then to <code>md</code>.</td>
+        <td>Button size. Falls back to the enclosing group's size, then the nearest <code>SizeContext</code> provider (such as <code>Toolbar</code>), then <code>md</code>.</td>
       </tr>
       <tr>
         <td><code>elevation</code></td>

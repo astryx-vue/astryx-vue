@@ -65,7 +65,7 @@ footer: false
         <td><code>role</code></td>
         <td><code>string</code></td>
         <td>-</td>
-        <td>标签条的无障碍角色。<code>tablist</code> 走标签页模式：每个标签带 <code>role="tab"</code> 和 <code>aria-selected</code>，并通过 <code>panelId</code> 指向对应的面板。不传时标签条是一个导航地标，用 <code>aria-current</code> 标出当前标签，带 <code>href</code> 的标签渲染成链接。其他值原样写到元素上。</td>
+        <td>标签条的无障碍角色。<code>tablist</code> 走标签页模式：每个标签带 <code>role="tab"</code> 和 <code>aria-selected</code>，并通过 <code>panelId</code> 指向对应的面板。除 <code>aria-hidden</code>（留在根节点）和 <code>aria-orientation</code>（丢弃，标签条始终横向）外，其余 <code>aria-*</code> 属性都会转发到 <code>role="tablist"</code> 元素上。不传时标签条是一个导航地标，用 <code>aria-current</code> 标出当前标签，带 <code>href</code> 的标签渲染成链接。其他值原样写到元素上。</td>
       </tr>
     </tbody>
   </table>

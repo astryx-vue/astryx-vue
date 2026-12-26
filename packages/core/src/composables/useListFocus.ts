@@ -1,6 +1,8 @@
 import type { MaybeRefOrGetter, Ref } from 'vue'
 import { ref, toValue, watch } from 'vue'
+import { enclosingToolbar } from '../utils/enclosingToolbar.js'
 import { isRtlElement } from '../utils/isRtlElement'
+import { shouldDeferToCaret } from './internal/listFocusCaret.js'
 
 /**
  * 一维列表的方向。
@@ -22,7 +24,8 @@ export interface UseListFocusOptions {
    */
   boundarySelector?: string
   /**
-   * 到头之后是否绕回另一头。
+   * 到头之后是否绕回另一头。位于 `role="toolbar"` 行内（不在 popover 或 dialog 中）
+   * 的列表在工具栏自己的方向键上不环绕：首尾边缘让渡事件给外层工具栏。
    * @default true
    */
   wrap?: boolean
@@ -60,6 +63,22 @@ export interface UseListFocusOptions {
    * @default false
    */
   hasDisabledTabStop?: boolean
+  /**
+   * 方向键、Home/End 与翻页是否到达 `aria-disabled="true"` 的项（原生 `disabled` 无法聚焦仍跳过）。
+   * `focusFirst`/`focusLast` 仍跳过所有禁用项。
+   * @default false
+   */
+  reachesDisabledItems?: boolean
+  /**
+   * 当 `aria-disabled="true"` 的项正持有焦点且 `tabindex="0"` 时保留其唯一 Tab 停靠点，
+   * 但初次进入时仍落在第一个可用项上。
+   * @default false
+   */
+  keepsDisabledStop?: boolean
+  /**
+   * 自定义 roving tabindex 停靠点优先级顺序（返回列表项数组，首个为唯一 `tabindex="0"`）。
+   */
+  tabStopOrder?: (list: HTMLElement) => readonly HTMLElement[]
 }
 
 export interface ListFocus {
@@ -79,58 +98,9 @@ export interface ListFocus {
   getItems: () => HTMLElement[]
 }
 
-const TEXT_INPUT_TYPES = new Set([
-  'text',
-  'search',
-  'url',
-  'tel',
-  'email',
-  'password',
-  'number',
-])
-
 function isHiddenWithin(el: HTMLElement, listEl: HTMLElement): boolean {
   const hidden = el.parentElement?.closest('[hidden],[inert]')
   return hidden != null && hidden !== listEl && listEl.contains(hidden)
-}
-
-function getContentEditableRoot(el: HTMLElement): HTMLElement | null {
-  if (el.isContentEditable)
-    return el
-  const candidate = el.closest('[contenteditable]')
-  if (candidate instanceof HTMLElement && candidate.getAttribute('contenteditable') !== 'false')
-    return candidate
-  return null
-}
-
-function shouldDeferToCaret(target: EventTarget | null, key: string): boolean {
-  if (!(target instanceof HTMLElement))
-    return false
-
-  const editableRoot = getContentEditableRoot(target)
-  if (editableRoot != null) {
-    const selection = typeof window === 'undefined' ? null : window.getSelection()
-    if (selection != null && selection.rangeCount > 0 && !selection.isCollapsed)
-      return true
-    return (editableRoot.textContent ?? '').length > 0
-  }
-
-  const isTextarea = target.tagName === 'TEXTAREA'
-  const isTextInput = target.tagName === 'INPUT' && TEXT_INPUT_TYPES.has((target as HTMLInputElement).type)
-  if (!isTextarea && !isTextInput)
-    return false
-
-  const input = target as HTMLInputElement | HTMLTextAreaElement
-  const { selectionStart, selectionEnd, value } = input
-  if (selectionStart !== selectionEnd)
-    return true
-  if (selectionStart == null)
-    return true
-  if (key === 'ArrowLeft' || key === 'ArrowUp' || key === 'Home')
-    return selectionStart > 0
-  if (key === 'ArrowRight' || key === 'ArrowDown' || key === 'End')
-    return selectionStart < value.length
-  return false
 }
 
 /**
@@ -151,14 +121,34 @@ export function useListFocus(options: UseListFocusOptions = {}): ListFocus {
     hasRovingTabIndex = false,
     hasCaretGuard = false,
     hasDisabledTabStop = false,
+    reachesDisabledItems = false,
+    keepsDisabledStop = false,
+    tabStopOrder,
   } = options
 
   const listRef = ref<HTMLElement | null>(null)
 
+  function isNativelyDisabled(el: HTMLElement): boolean {
+    return (el as HTMLButtonElement).disabled === true || el.hasAttribute('disabled')
+  }
+
   function isItemDisabled(el: HTMLElement): boolean {
-    return el.getAttribute('aria-disabled') === 'true'
-      || (el as HTMLButtonElement).disabled === true
-      || el.hasAttribute('disabled')
+    return el.getAttribute('aria-disabled') === 'true' || isNativelyDisabled(el)
+  }
+
+  function isSkippedByKeys(el: HTMLElement): boolean {
+    return isNativelyDisabled(el) || (!reachesDisabledItems && isItemDisabled(el))
+  }
+
+  function isToolbarKey(listEl: HTMLElement | null, key: string): boolean {
+    if (listEl == null || listEl.matches('[role="toolbar"]'))
+      return false
+    const owner = enclosingToolbar(listEl)
+    if (owner == null)
+      return false
+    return owner.getAttribute('aria-orientation') === 'vertical'
+      ? key === 'ArrowDown' || key === 'ArrowUp'
+      : key === 'ArrowLeft' || key === 'ArrowRight'
   }
 
   function getItems(): HTMLElement[] {
@@ -182,7 +172,7 @@ export function useListFocus(options: UseListFocusOptions = {}): ListFocus {
     return target.closest(boundarySelector) === listEl
   }
 
-  function findEnabledIndex(items: HTMLElement[], start: number, step: 1 | -1, shouldWrap: boolean): number {
+  function findIndexBy(items: HTMLElement[], start: number, step: 1 | -1, shouldWrap: boolean, skip: (el: HTMLElement) => boolean): number {
     const count = items.length
     if (count === 0)
       return -1
@@ -194,11 +184,15 @@ export function useListFocus(options: UseListFocusOptions = {}): ListFocus {
         index = (index + count) % count
       }
       const item = items[index]
-      if (item != null && !isItemDisabled(item))
+      if (item != null && !skip(item))
         return index
       index += step
     }
     return -1
+  }
+
+  function findEnabledIndex(items: HTMLElement[], start: number, step: 1 | -1, shouldWrap: boolean): number {
+    return findIndexBy(items, start, step, shouldWrap, isItemDisabled)
   }
 
   function getCurrentIndex(): number {
@@ -213,14 +207,32 @@ export function useListFocus(options: UseListFocusOptions = {}): ListFocus {
   }
 
   function syncTabStops(): void {
+    const listEl = listRef.value
     const items = getItems()
-    const enabled = items.filter(el => !isItemDisabled(el))
-    // 全部禁用时：默认不动 tabindex；hasDisabledTabStop 打开时在全部项里留一个停靠点。
-    const candidates = enabled.length > 0 ? enabled : hasDisabledTabStop ? items : []
-    if (candidates.length === 0)
+    if (listEl == null || items.length === 0)
       return
-    const current = candidates.find(el => el.getAttribute('tabindex') === '0')
-    const tabbable = current ?? candidates[0]
+    let tabbable: HTMLElement | undefined
+    if (tabStopOrder != null) {
+      tabbable = tabStopOrder(listEl)[0]
+    }
+    else {
+      const enabled = items.filter(el => !isItemDisabled(el))
+      const candidates = enabled.length > 0 ? enabled : hasDisabledTabStop ? items : []
+      if (candidates.length === 0)
+        return
+      const active = listEl.ownerDocument.activeElement
+      const held = keepsDisabledStop
+        ? items.find(el =>
+            el.getAttribute('tabindex') === '0'
+            && !isNativelyDisabled(el)
+            && active != null
+            && (el === active || el.contains(active)),
+          )
+        : undefined
+      tabbable = held ?? candidates.find(el => el.getAttribute('tabindex') === '0') ?? candidates[0]
+    }
+    if (tabbable == null)
+      return
     for (const el of items)
       setTabIndex(el, el === tabbable ? 0 : -1)
   }
@@ -229,7 +241,7 @@ export function useListFocus(options: UseListFocusOptions = {}): ListFocus {
     const target = items[index]
     if (target == null)
       return
-    if (hasRovingTabIndex) {
+    if (hasRovingTabIndex && tabStopOrder == null) {
       for (const el of items)
         setTabIndex(el, el === target ? 0 : -1)
     }
@@ -267,15 +279,15 @@ export function useListFocus(options: UseListFocusOptions = {}): ListFocus {
     if (container == null || items.length === 0)
       return
     const currentIndex = getCurrentIndex()
-    const enabledIndices = items
-      .map((item, index) => (isItemDisabled(item) ? -1 : index))
+    const reachableIndices = items
+      .map((item, index) => (isSkippedByKeys(item) ? -1 : index))
       .filter(index => index !== -1)
-    if (enabledIndices.length === 0)
+    if (reachableIndices.length === 0)
       return
 
     function edgeVisible(): number {
       const bounds = container!.getBoundingClientRect()
-      const visible = enabledIndices.filter((index) => {
+      const visible = reachableIndices.filter((index) => {
         const rect = items[index]!.getBoundingClientRect()
         return rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1
       })
@@ -298,15 +310,15 @@ export function useListFocus(options: UseListFocusOptions = {}): ListFocus {
       container.scrollTop += direction * container.clientHeight
       target = edgeVisible()
       if (target === -1 || !isAhead(target)) {
-        const pageSize = Math.max(1, enabledIndices.filter((index) => {
+        const pageSize = Math.max(1, reachableIndices.filter((index) => {
           const bounds = container.getBoundingClientRect()
           const rect = items[index]!.getBoundingClientRect()
           return rect.height > 0 && rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1
         }).length)
-        const position = enabledIndices.indexOf(currentIndex)
-        const from = position === -1 ? (direction === 1 ? -1 : enabledIndices.length) : position
-        const next = Math.max(0, Math.min(enabledIndices.length - 1, from + direction * pageSize))
-        target = enabledIndices[next] ?? -1
+        const position = reachableIndices.indexOf(currentIndex)
+        const from = position === -1 ? (direction === 1 ? -1 : reachableIndices.length) : position
+        const next = Math.max(0, Math.min(reachableIndices.length - 1, from + direction * pageSize))
+        target = reachableIndices[next] ?? -1
       }
     }
 
@@ -317,6 +329,10 @@ export function useListFocus(options: UseListFocusOptions = {}): ListFocus {
   function handleFocus(event: FocusEvent): void {
     if (!hasRovingTabIndex)
       return
+    if (tabStopOrder != null) {
+      syncTabStops()
+      return
+    }
     const items = getItems()
     const target = event.target
     if (!(target instanceof Node)) {
@@ -324,7 +340,8 @@ export function useListFocus(options: UseListFocusOptions = {}): ListFocus {
       return
     }
     const match = items.find(item => item === target || item.contains(target))
-    if (match != null && !isItemDisabled(match)) {
+    const canHold = match != null && (keepsDisabledStop ? !isNativelyDisabled(match) : !isItemDisabled(match))
+    if (canHold) {
       for (const item of items)
         setTabIndex(item, item === match ? 0 : -1)
       return
@@ -333,7 +350,7 @@ export function useListFocus(options: UseListFocusOptions = {}): ListFocus {
   }
 
   function handleKeyDown(event: KeyboardEvent): void {
-    if (event.ctrlKey || event.metaKey || event.altKey)
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey)
       return
     if (!ownsEvent(event))
       return
@@ -378,24 +395,34 @@ export function useListFocus(options: UseListFocusOptions = {}): ListFocus {
 
     const items = getItems()
     const currentIndex = getCurrentIndex()
+    const isInToolbarRow = isToolbarKey(listRef.value, event.key)
+    const wrapsHere = wrap && !isInToolbarRow
 
     if (isNext) {
       const from = currentIndex === -1 ? 0 : currentIndex + 1
-      const next = findEnabledIndex(items, from, 1, wrap)
+      const next = findIndexBy(items, from, 1, wrapsHere, isSkippedByKeys)
       if (next !== -1)
         focusIndex(items, next)
+      else if (isInToolbarRow)
+        return
     }
     else if (isPrev) {
       const from = currentIndex === -1 ? items.length - 1 : currentIndex - 1
-      const prev = findEnabledIndex(items, from, -1, wrap)
+      const prev = findIndexBy(items, from, -1, wrapsHere, isSkippedByKeys)
       if (prev !== -1)
         focusIndex(items, prev)
+      else if (isInToolbarRow)
+        return
     }
     else if (isHome) {
-      focusFirst()
+      const first = findIndexBy(items, 0, 1, false, isSkippedByKeys)
+      if (first !== -1)
+        focusIndex(items, first)
     }
     else if (isEnd) {
-      focusLast()
+      const last = findIndexBy(items, items.length - 1, -1, false, isSkippedByKeys)
+      if (last !== -1)
+        focusIndex(items, last)
     }
     else if (isPageDown) {
       focusPage(1)

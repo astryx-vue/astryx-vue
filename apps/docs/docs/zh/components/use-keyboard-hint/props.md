@@ -21,9 +21,9 @@ footer: false
       </tr>
       <tr>
         <td><code>options.orientation</code></td>
-        <td><code>'horizontal' | 'vertical' | 'both'</code></td>
+        <td><code>MaybeRefOrGetter&lt;'horizontal' | 'vertical' | 'both'&gt;</code></td>
         <td><code>'horizontal'</code></td>
-        <td>这一组控件用哪个方向键导航，决定提示里画哪几个箭头（横向 ← →，纵向 ↑ ↓，双向四个都画）。</td>
+        <td>这一组控件用哪个方向键导航，决定提示里画哪几个箭头（横向 ← →，纵向 ↑ ↓，双向四个都画）。支持 ref 或 getter。</td>
       </tr>
       <tr>
         <td><code>options.dismissAfterMs</code></td>
@@ -72,7 +72,7 @@ footer: false
       <tr>
         <td><code>onFocus</code></td>
         <td><code>(event: FocusEvent) =&gt; void</code></td>
-        <td>绑在容器的 <code>focusin</code> 上（<code>@focusin</code>），因为 focus 不冒泡。第一次从组外靠键盘（<code>:focus-visible</code>）进入时显示提示。</td>
+        <td>绑在容器的 <code>focusin</code> 上（<code>@focusin</code>），因为 focus 不冒泡。键盘焦点（<code>:focus-visible</code>）从外部或从带启用提示的嵌套复合控件进入自身控件时可显示一次；当内层复合控件已认领这次聚焦时，外层提示保持隐藏或立即关闭。</td>
       </tr>
       <tr>
         <td><code>onBlur</code></td>

@@ -202,4 +202,38 @@ describe('useTreeFocus', () => {
     result.handleKeyDown(altGr)
     expect(document.activeElement).toBe(item(tree, 'd'))
   })
+
+  it('moves the roving tab stop on handleFocus(event) even with custom itemSelector', () => {
+    const customTree = document.createElement('div')
+    for (const id of ['n1', 'n2', 'n3']) {
+      const node = document.createElement('div')
+      node.setAttribute('data-node', id)
+      node.dataset.treeId = id
+      node.tabIndex = -1
+      const label = document.createElement('span')
+      label.textContent = id
+      node.append(label)
+      customTree.append(node)
+    }
+    document.body.append(customTree)
+    const nodes = [...customTree.querySelectorAll<HTMLElement>('[data-node]')]
+    const { result } = mountComposable(() => {
+      const focus = useTreeFocus({ hasRovingTabIndex: true, itemSelector: '[data-node]' })
+      focus.treeRef.value = customTree
+      return focus
+    })
+
+    expect(nodes.map(n => n.tabIndex)).toEqual([0, -1, -1])
+    // Focus event targeting child inside node 2 moves tab stop even before activeElement updates.
+    const focusEvent = new FocusEvent('focusin', { bubbles: true })
+    Object.defineProperty(focusEvent, 'target', { value: nodes[1]!.firstChild })
+    result.handleFocus(focusEvent)
+    expect(nodes.map(n => n.tabIndex)).toEqual([-1, 0, -1])
+
+    nodes[1]!.focus()
+    result.handleKeyDown(key('ArrowDown'))
+    expect(document.activeElement).toBe(nodes[2])
+    expect(nodes.map(n => n.tabIndex)).toEqual([-1, -1, 0])
+    customTree.remove()
+  })
 })

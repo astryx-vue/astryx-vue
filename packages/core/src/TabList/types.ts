@@ -196,5 +196,5 @@ export interface TabListContextValue {
   registerTab: (tab: TabListTab) => void
   unregisterTab: (value: string) => void
   selectTab: (value: string) => void
-  moveFocus: (direction: 'next' | 'prev' | 'first' | 'last', value: string) => void
+  moveFocus: (direction: 'next' | 'prev' | 'first' | 'last', value: string, key?: string) => boolean | void
 }

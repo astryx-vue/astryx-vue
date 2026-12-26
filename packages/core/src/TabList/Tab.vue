@@ -88,8 +88,8 @@ function handleKeydown(event: KeyboardEvent) {
     direction = 'last'
   if (direction == null)
     return
-  event.preventDefault()
-  context.moveFocus(direction, props.value)
+  if (context.moveFocus(direction, props.value, event.key) !== false)
+    event.preventDefault()
 }
 
 onMounted(() => {

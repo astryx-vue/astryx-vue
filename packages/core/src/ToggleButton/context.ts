@@ -14,8 +14,8 @@ export interface ToggleButtonGroupContextValue {
   selectedValues: ComputedRef<Set<string>>
   /** Flips one value on or off. */
   toggle: (value: string) => void
-  /** The size members inherit. */
-  size: ComputedRef<ButtonSize>
+  /** The size members inherit, or undefined to fall back to enclosing SizeContext. */
+  size: ComputedRef<ButtonSize | undefined>
   /** Whether the group disables every member. */
   isDisabled: ComputedRef<boolean>
   /** 组在跟踪手指和笔的滑动。只有带 value 的成员归组跟踪，没 value 的保留自己的按压。 */
