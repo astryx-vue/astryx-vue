@@ -1,3 +1,4 @@
+import { VStack } from '@astryx-vue/core'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import ChartTooltipContent from './ChartTooltipContent.vue'
@@ -18,5 +19,15 @@ describe('chartTooltip default content', () => {
     const several = mount(ChartTooltipContent, { props: { xText: 'Feb', rows: [row('sales', 'No data'), row('cost', 'NaN')] } })
     expect(several.text()).toContain('salesNo data')
     expect(several.text()).toContain('costNaN')
+  })
+
+  it('uses gap 2 between the heading and rows and between series rows', () => {
+    const wrapper = mount(ChartTooltipContent, {
+      props: { xText: 'Feb', rows: [row('sales', '$5'), row('cost', '$3')] },
+    })
+    const stacks = wrapper.findAllComponents(VStack)
+    expect(stacks.length).toBeGreaterThanOrEqual(2)
+    expect(stacks[0]!.props('gap')).toBe(2)
+    expect(stacks[1]!.props('gap')).toBe(2)
   })
 })

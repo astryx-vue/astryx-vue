@@ -775,7 +775,8 @@ x 轴在预热阶段从 `[0, max(x, 1)]` 扩展；达到 `xWindow` 后变为 `[x
 - 整个图表根元素具有 `role="img"` 角色属性。
 - 图表的无障碍名称优先使用传入的 `title` 属性；如果没有提供 `title`，系统会根据包含的主要系列与 x 轴字段自动拼接出清晰的语义名称（如「月度 收入和成本 走势」）；如果全是辅助标注线，则默认退化为「图表」。
 - 传入的 `subtitle` 会自动关联为图表的无障碍长描述。
-- 当数据点总数（数据行数 × 数据列数）不超过 100 个（即常量 `MAX_TABLE_POINTS`）时，图表会自动生成一份在视觉上完全隐藏的数据表格（通过 `VisuallyHidden` 隐藏在屏幕外）。读屏软件能够直接逐行朗读表格中的精准数据；如果数据量超过 100 点，则不会生成表格以避免造成大量无效的语音噪音。行标题是 x 值（用 `formatXValue`），单元格是各系列的值（每列用第一个读它的主系列的 `formatValue`），所以同一行同一系列的提示框文字和表格文字一致。没有格式时 `null` 或 `undefined` 读作翻译好的「无数据」，其他值按 `String(value)` 显示，空字符串仍留空。
+- 当数据单元格总数（数据行数 × 数据列数）不超过 100 个（即常量 `MAX_TABLE_POINTS`）时，图表会自动生成一份在视觉上完全隐藏的数据表格（通过 `VisuallyHidden` 隐藏在屏幕外）。读屏软件能够直接逐行朗读表格中的精准数据；超过 100 个单元格时，会改为渲染视觉隐藏的按列摘要（含每列数据点数、最小值与最大值及其首次出现位置、缺失数；全缺失列省略极值），单点数值不再以文本形式暴露，若读者需要逐行查看请另行提供数据视图。行标题和极值位置是 x 值（用 `formatXValue`），单元格和极值是各系列的值（每列用第一个读它的主系列的 `formatValue`），所以同一行同一系列的提示框文字和表格/摘要文字一致。没有格式时 `null` 或 `undefined` 读作翻译好的「无数据」，其他值按 `String(value)` 显示，空字符串仍留空。
+- 样式令牌方面：`ChartAxis` 轴线与刻度线使用 `--astryx-color-border-emphasized` 和 `--astryx-border-width`，`ChartGrid` 网格线使用 `--astryx-color-border` 和 `--astryx-border-width`；`ChartTooltip` 卡片背景改用 `--astryx-color-background-surface`，上下内边距为 `--astryx-spacing-3`，默认内容标题与行间间距为 `2`；`ChartLegend` 色块与标签间距为 `1`，图例项间距在横纵方向统一为 `3`；`ChartSwatch` 方形色块圆角读取 `var(--astryx-radius-data-key, 2px)`。
 
 ## 服务端渲染
 

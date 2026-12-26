@@ -12,9 +12,9 @@
     box-sizing: border-box;
     position: fixed;
     z-index: var(--astryx-chart-tooltip-z-index, 1000);
-    padding-block: var(--astryx-spacing-2, 8px);
+    padding-block: var(--astryx-spacing-3, 12px);
     padding-inline: var(--astryx-spacing-3, 12px);
-    background-color: var(--astryx-color-background-popover, #fff);
+    background-color: var(--astryx-color-background-surface, #fff);
     border: 1px solid var(--astryx-color-border, #e5e5e5);
     border-radius: var(--astryx-radius-container, 8px);
     box-shadow: var(--astryx-shadow-med, 0 4px 16px rgb(0 0 0 / 12%));

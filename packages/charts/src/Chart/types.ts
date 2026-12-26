@@ -6,8 +6,8 @@ import type { ChartMargin, ChartValueFormat, SeriesDef, YBaseline } from '../typ
 export const DEFAULT_MARGIN: ChartMargin = { top: 24, right: 24, bottom: 32, left: 48 }
 
 /**
- * 数据点（行数 × 数据列数）不超过这个数时，额外输出一张视觉隐藏的数据表。
- * 再多的表对读屏用户只是噪音，所以大图表只保留名字。
+ * 视觉隐藏数据表的最大单元格数（行数 × 数据列数）。
+ * 超过这个数时改用按列汇总的无障碍摘要，而不是省略全部数据文本。
  */
 export const MAX_TABLE_POINTS = 100
 

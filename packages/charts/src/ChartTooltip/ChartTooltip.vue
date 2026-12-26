@@ -15,7 +15,7 @@ import {
 } from 'vue'
 import { useChart } from '../context.js'
 import { hasMultiplePrimarySeries, shouldRenderHoverDot } from '../tooltip.js'
-import { isBandScale, xPixel } from '../utils.js'
+import { isBandScale, TINT_PAD, xPixel } from '../utils.js'
 import ChartTooltipContent from './ChartTooltipContent.vue'
 import { useTooltipCard } from './useTooltipCard.js'
 
@@ -148,7 +148,7 @@ const bandHighlight = computed(() => {
 
   const x = chart.xScale(String(xv)) ?? 0
   const bandwidth = chart.xScale.bandwidth()
-  const pad = 8
+  const pad = TINT_PAD
   const rectX = Math.max(0, x - pad)
   const rectRight = Math.min(chart.width, x + bandwidth + pad)
   const topPad = Math.min(pad, chart.margin.top)

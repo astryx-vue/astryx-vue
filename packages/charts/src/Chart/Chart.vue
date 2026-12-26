@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { ChartValueFormat } from '../types.js'
 import type { ValueTextContext } from '../valueText.js'
+import type { DataTableColumn } from './dataSummary.js'
 import type { ChartProps, ChartSlots } from './types.js'
-import { Text, useLocale, VisuallyHidden } from '@astryx-vue/core'
+import { Text, useLocale } from '@astryx-vue/core'
 import { cutTextDirection } from '@astryx-vue/core/internal/text-direction'
 import { computed, provide, useSlots } from 'vue'
 import CategoryLabelTargets from '../ChartAxis/CategoryLabelTargets.vue'
@@ -14,13 +15,12 @@ import { formatList } from '../formatters.js'
 import { deriveLegendItems } from '../legend.js'
 import { useChartMessages } from '../messages.js'
 import { isUtilityMarkType } from '../types.js'
-import { formatValueText } from '../valueText.js'
 import { axisTitleEntries, fitAxisTitles } from './axisTitle.js'
 import ChartAxisTitles from './ChartAxisTitles.vue'
 import ChartAxisTitleTargets from './ChartAxisTitleTargets.vue'
+import ChartDataTable from './ChartDataTable.vue'
 import ChartMarks from './ChartMarks.js'
 import ChartOverlayHost from './ChartOverlayHost.js'
-import { MAX_TABLE_POINTS } from './types.js'
 import { useChartFrame, useChartIds } from './useChartFrame.js'
 
 import '../../styles/chart.css'
@@ -60,7 +60,7 @@ function isStartLegend(): boolean {
   return props.legend.position === 'start'
 }
 
-const { containerRef, plotRef, svgRef, titleRef, containerWidth, plotWidth, safeHeight, margin, innerWidth, innerHeight, resolved, seriesCtx, overlayRenderers, chart, labelStore, labelRoom, hasCategoryScale, handlePointerMove, handlePointerLeave } = useChartFrame(props, isSideLegend, {
+const { containerRef, plotRef, svgRef, titleRef, containerWidth, plotWidth, safeHeight, margin, innerWidth, innerHeight, resolved, seriesCtx, overlayRenderers, chart, labelStore, labelRoom, hasCategoryScale, setEventLayerRef, handlePointerMove, handlePointerLeave } = useChartFrame(props, isSideLegend, {
   hasAxes: () => Boolean(slots.axes || rawSlots.axes),
   isStartLegend,
 })
@@ -132,17 +132,10 @@ const tableColumnFormats = computed(() => {
   }
   return formats
 })
-const tableKeys = computed(() => Array.from(tableColumnFormats.value.keys()))
-
-/** 数据量小的时候额外给一张表；点太多就成了噪音，只留名字。 */
-const showDataTable = computed(() => props.data.length > 0
-  && tableKeys.value.length > 0
-  && props.data.length * tableKeys.value.length <= MAX_TABLE_POINTS)
-
-/** 表格单元格里怎么显示一个值：用这一列（或 x 列）的格式，空值读作「无数据」，和提示框一致。 */
-function tableCell(value: unknown, format: ChartValueFormat | undefined): string {
-  return formatValueText(value, format, textContext.value)
-}
+const tableColumns = computed<DataTableColumn[]>(() => Array.from(
+  tableColumnFormats.value,
+  ([key, format]) => ({ key, format }),
+))
 
 const legendConfig = computed(() => props.legend === true ? {} : props.legend || null)
 const legendItems = computed(() => legendConfig.value?.items ?? deriveLegendItems(props.series))
@@ -264,6 +257,7 @@ defineExpose({ element: containerRef })
 
               <!-- 4. 指针捕获层和交互层 -->
               <rect
+                :ref="setEventLayerRef"
                 x="0"
                 y="0"
                 :width="innerWidth"
@@ -314,44 +308,14 @@ defineExpose({ element: containerRef })
         :key="entry.edge"
         hidden
       >{{ entry.text }}</span>
-      <VisuallyHidden
-        v-if="showDataTable"
-        as="div"
-      >
-        <table>
-          <caption>{{ t('@astryx.chart.dataTableCaption', { label: accessibleLabel }) }}</caption>
-          <thead>
-            <tr>
-              <th scope="col">
-                {{ xKey }}
-              </th>
-              <th
-                v-for="key in tableKeys"
-                :key="key"
-                scope="col"
-              >
-                {{ key }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="(row, index) in data"
-              :key="index"
-            >
-              <th scope="row">
-                {{ tableCell(row[xKey], formatXValue) }}
-              </th>
-              <td
-                v-for="key in tableKeys"
-                :key="key"
-              >
-                {{ tableCell(row[key], tableColumnFormats.get(key)) }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </VisuallyHidden>
+      <ChartDataTable
+        :data="data"
+        :x-key="xKey"
+        :format-x-value="formatXValue"
+        :columns="tableColumns"
+        :label="accessibleLabel"
+        :text-context="textContext"
+      />
     </template>
   </div>
 </template>

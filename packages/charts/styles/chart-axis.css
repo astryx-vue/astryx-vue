@@ -1,11 +1,11 @@
 @layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
 
 @layer astryx.components {
-  /* 轴线和短刻度线都跟正文同色，1px。 */
+  /* 轴线和短刻度线使用强调边框色与边框宽度 token。 */
   .astryx-chart-axis__line,
   .astryx-chart-axis__mark {
-    stroke: var(--astryx-color-text-primary, #171717);
-    stroke-width: 1;
+    stroke: var(--astryx-color-border-emphasized, #d4d4d4);
+    stroke-width: var(--astryx-border-width, 1px);
   }
 
   .astryx-chart-axis__label {

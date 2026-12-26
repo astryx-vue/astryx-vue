@@ -1,6 +1,7 @@
 import type { ChartScale, ResolvedPoint, SeriesContext, SeriesDef, YBaseline } from './types.js'
 import { scaleBand, scaleLinear } from 'd3-scale'
 import { stack as d3Stack, stackOffsetNone, stackOrderNone } from 'd3-shape'
+import { CATEGORY_PADDING } from './utils.js'
 
 /**
  * 一次布局算出所有系列共用的东西：x/y 比例尺、堆叠、分组，然后挨个调用系列的
@@ -122,7 +123,7 @@ export function computeLayout({
     xScale = scaleBand<string>()
       .domain(xValues.map(String))
       .range([0, width])
-      .padding(isCategoricalGrid ? 0 : 0.2)
+      .padding(isCategoricalGrid ? 0 : CATEGORY_PADDING)
   }
 
   // 2. 从所有系列的数据列算 y 轴范围
