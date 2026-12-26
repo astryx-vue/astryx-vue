@@ -254,8 +254,12 @@ export interface ThemeDefinition<IconVariant extends string = string> {
   localTokens?: Readonly<Record<string, string>>
   /** Extra tokens applied by MediaTheme when the surface is dark. */
   onDark: Readonly<Record<string, string>>
+  /** Names in `onDark` that were derived rather than authored. */
+  derivedOnDarkTokens?: readonly string[]
   /** Extra tokens applied by MediaTheme when the surface is light. */
   onLight: Readonly<Record<string, string>>
+  /** Names in `onLight` that were derived rather than authored. */
+  derivedOnLightTokens?: readonly string[]
   /** Component styles on a dark MediaTheme surface. */
   onDarkComponents?: ComponentStyleMap
   /** Component styles on a light MediaTheme surface. */

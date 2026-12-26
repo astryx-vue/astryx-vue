@@ -1,4 +1,7 @@
+import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import CheckboxListItem from '../CheckboxList/CheckboxListItem.vue'
+import ListItem from '../List/ListItem.vue'
 import { defineTheme } from './defineTheme.js'
 
 const DERIVED = '--astryx-color-border-control: var(--astryx-color-border);'
@@ -53,6 +56,36 @@ describe('the control edge follows the theme border', () => {
     })
     expect(child.tokens['--astryx-color-border-control']).toBe('#222222')
     expect(child.css).not.toContain(DERIVED)
+  })
+
+  it('recomputes a base theme derived control edge instead of treating it as authored', () => {
+    const base = defineTheme({
+      name: 'derived-base',
+      tokens: { '--color-border': '#d0d4d9' },
+    })
+    const child = defineTheme({
+      name: 'derived-child-seed',
+      extends: base,
+      color: { accent: '#0064E0' },
+      tokens: { '--color-border': '#888888' },
+      adaptations: {
+        rules: [{ when: { contrast: 'more' }, value: { tokens: { '--color-border': '#444444' } } }],
+      },
+    })
+    expect(child.tokens['--astryx-color-border-control']).toBe('var(--astryx-color-border)')
+    expect(child.derivedTokens).toContain('--astryx-color-border-control')
+    const [, rule = ''] = (child.css ?? '').split('@media (prefers-contrast: more)')
+    expect(rule).toContain(DERIVED)
+
+    const grandchild = defineTheme({
+      name: 'derived-grandchild-cycle',
+      extends: child,
+      tokens: { '--color-border': SELF_BORDER },
+    })
+    expect(grandchild.tokens['--astryx-color-border-control']).toBeUndefined()
+    const [grandchildRoot = '', grandchildRule = ''] = (grandchild.css ?? '').split('@media (prefers-contrast: more)')
+    expect(grandchildRoot).not.toContain(DERIVED)
+    expect(grandchildRule).toContain(DERIVED)
   })
 
   it('lets an authored border replace a color seed control edge', () => {
@@ -197,14 +230,29 @@ describe('the control edge follows the theme border', () => {
     expect(noRootRule).not.toContain(DERIVED)
   })
 
-  it('derives inside onDark/onLight surfaces when the root does not pin an authored control edge', () => {
+  it('derives inside onDark/onLight surfaces and recomputes when extended', () => {
     const media = defineTheme({
       name: 'border-on-dark',
       onDark: { tokens: { '--color-border': '#55595F' } },
     })
     expect(media.onDark['--astryx-color-border-control']).toBe('var(--astryx-color-border)')
+    expect(media.derivedOnDarkTokens).toContain('--astryx-color-border-control')
     expect(media.onLight['--astryx-color-border-control']).toBeUndefined()
     expect(media.css ?? '').not.toContain(DERIVED)
+
+    const pinnedChild = defineTheme({
+      name: 'border-on-dark-pinned-child',
+      extends: media,
+      tokens: { '--color-border-control': '#111111' },
+    })
+    expect(pinnedChild.onDark['--astryx-color-border-control']).toBeUndefined()
+
+    const cycleChild = defineTheme({
+      name: 'border-on-dark-cycle-child',
+      extends: media,
+      onDark: { tokens: { '--color-border': SELF_BORDER } },
+    })
+    expect(cycleChild.onDark['--astryx-color-border-control']).toBeUndefined()
 
     const onSeed = defineTheme({
       name: 'border-on-dark-seed',
@@ -228,22 +276,43 @@ describe('the control edge follows the theme border', () => {
     expect(rootDerived.onDark['--astryx-color-border-control']).toBe('var(--astryx-color-border)')
   })
 
-  it('supports :where(...) nested selector keys in componentStyles', () => {
+  it('supports :where(...) nested selector keys and matches real DOM for boolean state keys', () => {
     const theme = defineTheme({
       name: 'where-key',
       components: {
-        item: {
+        'item': {
           selected: {
             ':where(:not(.astryx-checkbox-list-item, .astryx-radio-list-item))': {
               fontWeight: 'var(--font-weight-semibold)',
             },
           },
         },
+        'checkbox-list-item': {
+          selected: { fontWeight: '400' },
+          disabled: { opacity: '0.5' },
+        },
       },
     })
-    expect(theme.css).toContain(
-      '.astryx-item[data-selected="selected"]:where(:not(.astryx-checkbox-list-item, .astryx-radio-list-item))',
-    )
-    expect(theme.css).toContain('font-weight: var(--astryx-font-weight-semibold);')
+    const css = theme.css ?? ''
+    const marker = '{\n  font-weight: var(--astryx-font-weight-semibold);'
+    const end = css.indexOf(marker)
+    const start = css.lastIndexOf('\n', end - 1) + 1
+    const itemSelector = css.slice(start, end).trim()
+    expect(itemSelector).toContain('.astryx-item[data-selected="true"]:where(:not(.astryx-checkbox-list-item, .astryx-radio-list-item))')
+
+    const ordinary = mount(ListItem, { props: { label: 'Row', isSelected: true } }).element
+    const checked = mount(CheckboxListItem, { props: { label: 'Pick', isChecked: true } }).element
+    const disabled = mount(CheckboxListItem, { props: { label: 'Locked', isChecked: true, isDisabled: true } }).element
+    expect(ordinary.matches(itemSelector)).toBe(true)
+    expect(checked.matches(itemSelector)).toBe(false)
+    expect(checked.matches('.astryx-checkbox-list-item[data-selected="true"]')).toBe(true)
+    expect(disabled.matches('.astryx-checkbox-list-item[data-disabled="true"]')).toBe(true)
+
+    for (const invalid of [':where()', ':where(   )', ':where(/* x */ .a)', ':where(.a\n)']) {
+      expect(() => defineTheme({
+        name: 'bad-where',
+        components: { item: { selected: { [invalid]: { color: 'red' } } } },
+      })).toThrow(/not supported/)
+    }
   })
 })

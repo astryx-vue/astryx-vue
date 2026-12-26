@@ -56,6 +56,8 @@ interface StyleKeyPart {
   /** kebab-case axis name, such as `variant` or `list-style`. */
   axis: string
   value: string
+  /** True for a bare state key such as `selected` or `disabled` (no `:` separator). */
+  isState: boolean
 }
 
 function parseStyleKey(key: string): StyleKeyPart[] {
@@ -65,7 +67,11 @@ function parseStyleKey(key: string): StyleKeyPart[] {
     const value = separator === -1 ? part : part.slice(separator + 1)
     if (!PROP_NAME.test(prop) || value === '')
       throw new Error(`Theme component style "${key}" must be base, a state, or prop:value.`)
-    return { axis: prop.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase(), value }
+    return {
+      axis: prop.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase(),
+      value,
+      isState: separator === -1,
+    }
   })
 }
 
@@ -74,9 +80,9 @@ function parseStyleKey(key: string): StyleKeyPart[] {
  *
  * `variant:secondary` matches the reflected attribute
  * `.astryx-button[data-variant="secondary"]`, and also this package's
- * modifier class `.astryx-button--variant-secondary`. The modifier is how
- * components that do not reflect that axis as `data-*` yet still receive the
- * rule. Both are scoped to the target, so neither is a bare value class.
+ * modifier class `.astryx-button--variant-secondary`. Bare state keys such as
+ * `selected` and `disabled` match both `[data-selected="selected"]` and
+ * `[data-selected="true"]`, since components use both conventions.
  */
 export function targetSelectors(target: string, key: string, surface?: MediaSurface): string[] {
   const root = `.astryx-${assertTargetName(target)}`
@@ -84,10 +90,17 @@ export function targetSelectors(target: string, key: string, surface?: MediaSurf
     ? [root]
     : (() => {
         const parts = parseStyleKey(key)
-        const attributes = parts.map(part => `[data-${part.axis}="${escapeAttributeValue(part.value)}"]`).join('')
+        const attrCombos = parts.reduce<string[]>((acc, part) => {
+          const escaped = escapeAttributeValue(part.value)
+          const options = part.isState && part.value !== 'true'
+            ? [`[data-${part.axis}="${escaped}"]`, `[data-${part.axis}="true"]`]
+            : [`[data-${part.axis}="${escaped}"]`]
+          return acc.flatMap(prefix => options.map(opt => `${prefix}${opt}`))
+        }, [''])
+        const attrSelectors = attrCombos.map(attrs => `${root}${attrs}`)
         const modifiers = parts.map(part => `${root}--${part.axis}-${part.value}`).join('')
         const modifierSafe = parts.every(part => /^[\w-]+$/.test(part.value))
-        return modifierSafe ? [`${root}${attributes}`, `${root}${modifiers}`] : [`${root}${attributes}`]
+        return modifierSafe ? [...attrSelectors, `${root}${modifiers}`] : attrSelectors
       })()
   return surface
     ? selectors.map(selector => `[data-astryx-media="${surface}"] ${selector}`)
@@ -141,7 +154,9 @@ interface SplitOverrides {
 }
 
 function isWhereSelector(key: string): boolean {
-  if (!key.startsWith(':where(') || !key.endsWith(')') || /[{};]/.test(key))
+  if (!key.startsWith(':where(') || !key.endsWith(')') || /[{};\r\n]/.test(key) || key.includes('/*') || key.includes('*/'))
+    return false
+  if (key.slice(':where('.length, -1).trim() === '')
     return false
   let depth = 0
   for (let i = ':where'.length; i < key.length; i++) {

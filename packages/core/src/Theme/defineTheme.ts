@@ -64,6 +64,16 @@ function authoredBaseTokens(base: ThemeDefinition | undefined): Record<string, s
   return tokens
 }
 
+function authoredSurfaceTokens(
+  tokens: Readonly<Record<string, string>> | undefined,
+  derived: readonly string[] | undefined,
+): Record<string, string> {
+  const out = { ...tokens }
+  for (const name of derived ?? [])
+    delete out[name]
+  return out
+}
+
 function assertTargets(components: ComponentStyleMap | undefined): void {
   for (const target of Object.keys(components ?? {}))
     assertTargetName(target)
@@ -111,7 +121,8 @@ export function defineTheme<
   // A palette's colors sit between the generated values and the explicit tokens.
   const ownTokens = { ...inheritedTokens, ...paletteTokens(palette), ...input.tokens }
   const ownInput = { ...input, motion, tokens: ownTokens, components: withPaletteComponents(palette, input.components) }
-  const baseControlEdgeBeneath = base?.generatedControlEdge ? undefined : base?.tokens[CONTROL_EDGE_TOKEN]
+  const baseAuthored = authoredBaseTokens(base)
+  const baseControlEdgeBeneath = base?.generatedControlEdge ? undefined : baseAuthored[CONTROL_EDGE_TOKEN]
   const own = resolveThemeValues(ownInput, '', {
     inheritedCharacter: base?.axes?.motion?.character,
     standardBeneath: base?.tokens['--astryx-ease-standard'],
@@ -119,7 +130,7 @@ export function defineTheme<
     controlEdgeBeneath: baseControlEdgeBeneath,
     localTokens: { ...base?.localTokens, ...input.localTokens },
   })
-  const authoredTokens = { ...authoredBaseTokens(base), ...own.tokens }
+  const authoredTokens = { ...baseAuthored, ...own.tokens }
   if (own.droppedGeneratedControlEdge && baseControlEdgeBeneath === undefined)
     delete authoredTokens[CONTROL_EDGE_TOKEN]
   const generatedControlEdge = Boolean(
@@ -157,11 +168,15 @@ export function defineTheme<
     components,
   })
 
-  const rawOnDark = { ...base?.onDark, ...resolveTokenMap(input.onDark?.tokens, 'onDark.tokens') }
-  const rawOnLight = { ...base?.onLight, ...resolveTokenMap(input.onLight?.tokens, 'onLight.tokens') }
+  const rawOnDark = { ...authoredSurfaceTokens(base?.onDark, base?.derivedOnDarkTokens), ...resolveTokenMap(input.onDark?.tokens, 'onDark.tokens') }
+  const rawOnLight = { ...authoredSurfaceTokens(base?.onLight, base?.derivedOnLightTokens), ...resolveTokenMap(input.onLight?.tokens, 'onLight.tokens') }
   const isRootEdgeOverridable = generatedControlEdge || derivedTokens.includes(CONTROL_EDGE_TOKEN)
-  const onDark = { ...rawOnDark, ...deriveSurfaceControlBorder(rawOnDark, tokens, local?.localTokens, isRootEdgeOverridable) }
-  const onLight = { ...rawOnLight, ...deriveSurfaceControlBorder(rawOnLight, tokens, local?.localTokens, isRootEdgeOverridable) }
+  const derivedOnDark = deriveSurfaceControlBorder(rawOnDark, tokens, local?.localTokens, isRootEdgeOverridable)
+  const derivedOnLight = deriveSurfaceControlBorder(rawOnLight, tokens, local?.localTokens, isRootEdgeOverridable)
+  const onDark = { ...rawOnDark, ...derivedOnDark }
+  const onLight = { ...rawOnLight, ...derivedOnLight }
+  const derivedOnDarkTokens = Object.keys(derivedOnDark)
+  const derivedOnLightTokens = Object.keys(derivedOnLight)
   const onDarkComponents = mergeComponentMaps(base?.onDarkComponents, input.onDark?.components)
   const onLightComponents = mergeComponentMaps(base?.onLightComponents, input.onLight?.components)
 
@@ -196,7 +211,9 @@ export function defineTheme<
     ...(generatedControlEdge ? { generatedControlEdge } : {}),
     ...(local ? { localTokens: local.localTokens, localTokenOwners: local.owners } : {}),
     onDark,
+    ...(derivedOnDarkTokens.length > 0 ? { derivedOnDarkTokens } : {}),
     onLight,
+    ...(derivedOnLightTokens.length > 0 ? { derivedOnLightTokens } : {}),
     ...(onDarkComponents ? { onDarkComponents } : {}),
     ...(onLightComponents ? { onLightComponents } : {}),
     syntax: input.syntax ?? base?.syntax,
