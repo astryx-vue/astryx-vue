@@ -26,7 +26,9 @@ import {
 export {
   DEFAULT_LABEL_METRICS,
   DEFAULT_MAX_LABEL_LINES,
+  EDGE_GAP,
   estimatedLineBox,
+  LABEL_GAP,
   linesInRoom,
   MINIMUM_KEEP,
   resolveMaxLabelLines,
@@ -235,7 +237,7 @@ function planRotated(
   })
 }
 
-function keptByMaxTicks(count: number, maxTicks: number): number[] {
+export function keptByMaxTicks(count: number, maxTicks: number): number[] {
   const all = Array.from({ length: count }, (_, i) => i)
   return maxTicks && count > maxTicks ? thinTicks(all, maxTicks) : all
 }

@@ -24,8 +24,8 @@ const isVertical = computed(() => props.position === 'start' || props.position =
 const listComponent = computed(() => isVertical.value ? VStack : HStack)
 
 const listProps = computed<Record<string, unknown>>(() => isVertical.value
-  ? { gap: 2, hAlign: props.alignment, class: ['astryx-chart-legend', 'astryx-chart-legend--vertical'] }
-  : { gap: 4, justify: props.alignment, vAlign: 'center', wrap: 'wrap', class: 'astryx-chart-legend' })
+  ? { gap: 3, hAlign: props.alignment, class: ['astryx-chart-legend', 'astryx-chart-legend--vertical'] }
+  : { gap: 3, justify: props.alignment, vAlign: 'center', wrap: 'wrap', class: 'astryx-chart-legend' })
 </script>
 
 <template>
@@ -41,7 +41,7 @@ const listProps = computed<Record<string, unknown>>(() => isVertical.value
       v-for="(item, index) in items"
       :key="`${item.label}-${index}`"
       align="center"
-      :gap="2"
+      :gap="1"
       role="listitem"
     >
       <ChartSwatch

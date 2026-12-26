@@ -1,7 +1,23 @@
 import type { ChartScale } from './types.js'
 import { scaleBand } from 'd3-scale'
-import { describe, expect, it } from 'vitest'
-import { isBandScale, isMissingValue, xPixel } from './utils.js'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  barSlot,
+  CATEGORY_PADDING,
+  continuousXValue,
+  GROUP_GUTTER,
+  isBandScale,
+  isMissingValue,
+  smallestPositiveGap,
+  TINT_PAD,
+  whenIdle,
+  xPixel,
+} from './utils.js'
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
 
 describe('isBandScale', () => {
   it('recognizes a band scale', () => {
@@ -22,6 +38,59 @@ describe('isMissingValue', () => {
   it('keeps zero, numeric strings, text, dates and boxed values as present', () => {
     for (const value of [0, -0, '0', '42', 'label', new Date(0), [1], Number.NaN])
       expect(isMissingValue(value)).toBe(false)
+  })
+})
+
+describe('shared bar spacing and gap helpers', () => {
+  it('exports the expected constants', () => {
+    expect(CATEGORY_PADDING).toBe(0.2)
+    expect(GROUP_GUTTER).toBe(0.05)
+    expect(TINT_PAD).toBe(8)
+  })
+
+  it('computes single, grouped, and clamped bar slots', () => {
+    expect(barSlot(100, 0, 1)).toEqual({ width: 100, start: 0 })
+    const first = barSlot(100, 0, 2)
+    const second = barSlot(100, 1, 2)
+    expect(first.width).toBeCloseTo(47.5)
+    expect(first.start).toBe(0)
+    expect(second.start).toBeCloseTo(52.5)
+    expect(barSlot(10, 0, 30)).toEqual({ width: 0, start: 0 })
+  })
+
+  it('finds the smallest positive gap while skipping duplicates', () => {
+    expect(smallestPositiveGap([])).toBeNull()
+    expect(smallestPositiveGap([5, 5, 5])).toBeNull()
+    expect(smallestPositiveGap([1, 5, 5, 7, 20])).toBe(2)
+  })
+
+  it('converts continuous x values consistently', () => {
+    expect(continuousXValue(42)).toBe(42)
+    expect(continuousXValue('12')).toBe(12)
+    expect(Number.isNaN(continuousXValue('  '))).toBe(true)
+    expect(Number.isNaN(continuousXValue(true))).toBe(true)
+  })
+
+  it('falls back to setTimeout when requestIdleCallback is unavailable and supports cancellation', () => {
+    vi.useFakeTimers()
+    const original = window.requestIdleCallback
+    // @ts-expect-error testing missing API fallback
+    window.requestIdleCallback = undefined
+    try {
+      const task = vi.fn()
+      const cancel = whenIdle(task)
+      cancel()
+      vi.runAllTimers()
+      expect(task).not.toHaveBeenCalled()
+
+      const task2 = vi.fn()
+      whenIdle(task2)
+      vi.runAllTimers()
+      expect(task2).toHaveBeenCalledTimes(1)
+    }
+    finally {
+      window.requestIdleCallback = original
+    }
   })
 })
 

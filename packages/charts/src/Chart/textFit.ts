@@ -13,6 +13,10 @@ const RIGHT_TO_LEFT_EM = 0.75
 const INDIC_THAI_EM = 0.7
 
 const ELLIPSIS = '…'
+
+/** 宽字符估算器给任意非空白字符分配的最小宽度（em）。 */
+export const NARROWEST_GLYPH_EM = NARROW_EM
+
 const NARROW = new Set(Array.from('iljI.,:;\'!|frt()[]{}/\\"`-'))
 const WIDE_LATIN = new Set(Array.from('mwMW@%'))
 const DASHES = new Set(['—', '–', '→', ELLIPSIS])

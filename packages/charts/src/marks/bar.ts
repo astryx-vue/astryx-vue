@@ -2,6 +2,7 @@ import type { ScaleBand } from 'd3-scale'
 import type { ChartValueFormat, ColorAccessor, ResolvedPoint, SeriesContext, SeriesDef } from '../types.js'
 import { h } from 'vue'
 import { pointFill } from '../markColor.js'
+import { barSlot } from '../utils.js'
 
 export type { ColorAccessor }
 
@@ -100,18 +101,9 @@ export function bar(dataKey: string, options: BarOptions = {}): SeriesDef {
       const bandScale = xScale as ScaleBand<string>
       const bw = bandScale.bandwidth()
 
-      if (groupInfo && groupInfo.count > 0) {
-        const gutter = bw * 0.05
-        const totalGutters = gutter * (groupInfo.count - 1)
-        // 夹一下：带很窄、组又很多时，缝的总宽会超过带，算出来的宽度变成负数，
-        // 负宽度的矩形会左右翻过来。
-        slot.width = Math.max(0, (bw - totalGutters) / groupInfo.count)
-        slot.offset = groupInfo.index * (slot.width + gutter)
-      }
-      else {
-        slot.width = bw
-        slot.offset = 0
-      }
+      const computedSlot = barSlot(bw, groupInfo?.index ?? 0, groupInfo?.count ?? 1)
+      slot.width = computedSlot.width
+      slot.offset = computedSlot.start
 
       const points: ResolvedPoint[] = []
       for (let i = 0; i < data.length; i++) {

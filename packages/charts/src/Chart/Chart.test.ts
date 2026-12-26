@@ -111,13 +111,94 @@ describe('chart data table fallback', () => {
     wrapper.unmount()
   })
 
-  it('skips the table when the dataset exceeds the size cutoff', () => {
-    const big = Array.from({ length: MAX_TABLE_POINTS + 1 }, (_, index) => ({
+  it('keeps the table at exactly 100 cells', () => {
+    const exact = Array.from({ length: MAX_TABLE_POINTS }, (_, index) => ({
       month: `m${index}`,
       revenue: index,
     }))
-    const { container } = mountChart({ data: big, xKey: 'month', series: [bar('revenue')] })
+    const { container } = mountChart({ data: exact, xKey: 'month', series: [bar('revenue')] })
+    expect(queryByRole('table', container)).not.toBeNull()
+    expect(container.querySelector('ul')).toBeNull()
+  })
+
+  it('replaces the table with a visually hidden summary above 100 cells', () => {
+    const big = Array.from({ length: MAX_TABLE_POINTS + 1 }, (_, index) => ({
+      month: `m${index}`,
+      revenue: index === 3 ? null : index === 10 || index === 20 ? 500 : index,
+    }))
+    const { container } = mountChart({
+      title: 'Sales',
+      data: big,
+      xKey: 'month',
+      series: [bar('revenue')],
+    })
     expect(queryByRole('table', container)).toBeNull()
+    const summary = container.querySelector('ul')!
+    expect(summary).not.toBeNull()
+    expect(summary.parentElement!.hasAttribute('hidden')).toBe(false)
+    expect(summary.previousElementSibling?.textContent).toBe('Sales data summary')
+    // Tie at max (500) keeps first row m10.
+    expect(summary.querySelector('li')?.textContent).toBe(
+      'revenue: 101 points, from 0 at m0 to 500 at m10, 1 missing',
+    )
+  })
+
+  it('summarizes multiple columns, applies formatters, and uses the no-values wording for all-missing columns', () => {
+    const big = Array.from({ length: 51 }, (_, index) => ({
+      month: index,
+      revenue: index * 10,
+      empty: index % 2 === 0 ? null : Number.NaN,
+    }))
+    const { container } = mountChart({
+      data: big,
+      xKey: 'month',
+      formatXValue: (value: unknown) => `D${String(value)}`,
+      series: [
+        bar('revenue', { formatValue: (value: unknown) => `$${String(value)}` }),
+        line('empty'),
+      ],
+    })
+    expect(queryByRole('table', container)).toBeNull()
+    const items = [...container.querySelectorAll('ul li')].map(item => item.textContent)
+    expect(items).toEqual([
+      'revenue: 51 points, from $0 at D0 to $500 at D50, 0 missing',
+      'empty: 51 points, 51 missing',
+    ])
+  })
+
+  it('localizes the >100 cell summary in zh-CN', async () => {
+    const big = Array.from({ length: MAX_TABLE_POINTS + 1 }, (_, index) => ({
+      month: `m${index}`,
+      revenue: index === 0 ? 1 : index === 100 ? 100 : 50,
+    }))
+    const wrapper = mount({
+      render: () => h(InternationalizationProvider as Component, { locale: 'zh-CN' }, {
+        default: () => h(Chart as Component, {
+          width: 600,
+          title: '营收',
+          data: big,
+          xKey: 'month',
+          series: [bar('revenue')],
+        }),
+      }),
+    })
+    await nextTick()
+    const root = wrapper.element as HTMLElement
+    expect(root.querySelector('ul')?.previousElementSibling?.textContent).toBe('营收数据摘要')
+    expect(root.querySelector('ul li')?.textContent).toBe(
+      'revenue：101 个数据点，最小值 1（位于 m0），最大值 100（位于 m100），缺失 0 个',
+    )
+    wrapper.unmount()
+  })
+
+  it('renders neither table nor summary when rows or columns are empty', () => {
+    const emptyRows = mountChart({ data: [], xKey: 'month', series: [bar('revenue')] })
+    expect(queryByRole('table', emptyRows.container)).toBeNull()
+    expect(emptyRows.container.querySelector('ul')).toBeNull()
+
+    const noSeries = mountChart({ data, xKey: 'month', series: [] })
+    expect(queryByRole('table', noSeries.container)).toBeNull()
+    expect(noSeries.container.querySelector('ul')).toBeNull()
   })
 })
 

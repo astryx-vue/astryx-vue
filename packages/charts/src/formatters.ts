@@ -63,6 +63,27 @@ export function formatList(values: readonly string[], locale: ChartLocale): stri
   return getListFormat(locale).format(values)
 }
 
+/** 时间轴刻度格式传给 `Intl.DateTimeFormat` 的字段子集。 */
+export type DateTimeFields = Pick<
+  Intl.DateTimeFormatOptions,
+  | 'calendar'
+  | 'timeZone'
+  | 'year'
+  | 'month'
+  | 'day'
+  | 'era'
+  | 'hour'
+  | 'minute'
+  | 'second'
+  | 'fractionalSecondDigits'
+  | 'timeZoneName'
+>
+
+/** 返回当前运行环境本地时区的 IANA 名称。 */
+export function localTimeZoneName(locale: ChartLocale): string {
+  return new Intl.DateTimeFormat(locale).resolvedOptions().timeZone
+}
+
 /**
  * 缩写数字：`1200` → 「1.2K」，`1500000` → 「1.5M」。
  * `null`、`undefined`、布尔值和空白字符串返回 `undefined`；其他读不成有限数的值原样返回。

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { ScaleBand, ScaleLinear, ScaleTime } from 'd3-scale'
-import type { CategoryLabelInput, CategoryLabelPlan, LabelMetrics, PlannedLabel } from './categoryLabelFit.js'
+import type { CategoryLabelInput, CategoryLabelPlan, PlannedLabel } from './categoryLabelFit.js'
 import type { ChartAxisProps } from './types.js'
 import { characterCount, truncateCharacters, useLocale } from '@astryx-vue/core'
-import { observeResize } from '@astryx-vue/core/internal/touch'
-import { computed, inject, onMounted, onScopeDispose, shallowRef, useId, watch } from 'vue'
+import { computed, inject, onMounted, onScopeDispose, useId, watch } from 'vue'
 import { useChart } from '../context.js'
+import { useProbeMetric } from '../useProbeMetric.js'
 import { isBandScale } from '../utils.js'
 import { defaultValueText } from '../valueText.js'
 import {
@@ -19,6 +19,7 @@ import {
 } from './categoryLabelFit.js'
 import CategoryLabelText from './CategoryLabelText.vue'
 import { CHART_AXIS_EDGE_ATTR } from './chartAxisEdge.js'
+import { readLabelMetrics, sameLabelMetrics } from './labelMetrics.js'
 import { chartLabelRoomKey, sideBandCenters } from './labelRoom.js'
 
 import '../../styles/chart-axis.css'
@@ -39,53 +40,15 @@ const props = withDefaults(defineProps<ChartAxisProps>(), {
 
 const CONTINUOUS_SIDE_LABEL_STEP = 18
 
-function cssPixels(value: string): number {
-  return value.endsWith('px') ? Number.parseFloat(value) : Number.NaN
-}
-
 const chart = useChart()
 const labelRoom = inject(chartLabelRoomKey, null)
 const axisId = useId()
 
-const metrics = shallowRef<LabelMetrics>(DEFAULT_LABEL_METRICS)
-let stopProbe: (() => void) | null = null
-
-function bindMetricProbe(element: unknown): void {
-  stopProbe?.()
-  stopProbe = null
-  const node = element instanceof SVGGElement ? element : null
-  if (!node || typeof ResizeObserver === 'undefined')
-    return
-  const gapAndLeading = node.children[0]
-  const size = node.children[1]
-  if (!gapAndLeading || !size)
-    return
-  const read = (): void => {
-    const box = getComputedStyle(gapAndLeading)
-    const gap = cssPixels(box.width)
-    const lineHeight = cssPixels(box.height)
-    const fontSize = cssPixels(getComputedStyle(size).width)
-    if (!Number.isFinite(gap) || !(fontSize > 0) || !(lineHeight > 0))
-      return
-    const prev = metrics.value
-    if (gap !== prev.gap || lineHeight !== prev.lineHeight || fontSize !== prev.fontSize)
-      metrics.value = { gap, fontSize, lineHeight }
-  }
-  const stopBox = observeResize(gapAndLeading, read)
-  const stopSize = observeResize(size, (entry) => {
-    if (entry.contentRect)
-      read()
-  })
-  stopProbe = () => {
-    stopBox()
-    stopSize()
-  }
-}
-
-onScopeDispose(() => {
-  stopProbe?.()
-  stopProbe = null
-})
+const { value: metrics, probeRef: bindMetricProbe } = useProbeMetric(
+  DEFAULT_LABEL_METRICS,
+  readLabelMetrics,
+  sameLabelMetrics,
+)
 
 // 上下文对象的字段是活的 getter，包成 computed 才能让模板和计算属性跟着更新。
 const width = computed(() => chart.width)

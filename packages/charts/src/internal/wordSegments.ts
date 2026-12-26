@@ -1,3 +1,5 @@
+import { splitCharacters } from '@astryx-vue/core/internal/characters'
+
 /**
  * 可在折行时作为行尾断点的文本片段。
  *
@@ -15,16 +17,6 @@ export interface BreakUnit {
 const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\u3000-\u303F\uFF00-\uFFEF]/u
 
 const SPACES = /\s+/u
-
-const graphemes = typeof Intl.Segmenter === 'function'
-  ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
-  : null
-
-function splitCharacters(text: string): string[] {
-  return graphemes
-    ? Array.from(graphemes.segment(text), part => part.segment)
-    : Array.from(text)
-}
 
 function wordSegmenter(locale: string): {
   segment: (text: string) => Iterable<{ segment: string }>
