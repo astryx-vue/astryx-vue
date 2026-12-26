@@ -134,7 +134,9 @@
     transition: none;
   }
 
-  .astryx-text-input[data-label-field='true'] {
+  .astryx-text-input[data-label-field='true'],
+  .astryx-text-input[data-label-field='true']:not([data-astryx-focus-owner~='field-box'][data-status]):focus-within,
+  .astryx-text-input[data-label-field='true'][data-astryx-focus-owner~='field-box'][data-status]:is(:has([data-astryx-focus-owner~='field-editor']:focus-within):not(:has([data-astryx-focus-owner~='field-box'] [data-astryx-focus-owner~='field-editor']:focus-within)), [data-astryx-focus-owner~='field-editor']:focus) {
     border-color: transparent;
     background-color: transparent;
     margin-block-start: calc((1lh - var(--astryx-input-height-md, 32px)) / 2);
@@ -163,7 +165,9 @@
       background: transparent;
     }
     .astryx-text-input:not([data-astryx-focus-owner~='field-box'][data-status]):focus-within,
-    .astryx-text-input[data-astryx-focus-owner~='field-box'][data-status]:is(:has([data-astryx-focus-owner~='field-editor']:focus-within):not(:has([data-astryx-focus-owner~='field-box'] [data-astryx-focus-owner~='field-editor']:focus-within)), [data-astryx-focus-owner~='field-editor']:focus) {
+    .astryx-text-input[data-astryx-focus-owner~='field-box'][data-status]:is(:has([data-astryx-focus-owner~='field-editor']:focus-within):not(:has([data-astryx-focus-owner~='field-box'] [data-astryx-focus-owner~='field-editor']:focus-within)), [data-astryx-focus-owner~='field-editor']:focus),
+    .astryx-text-input[data-label-field='true']:not([data-astryx-focus-owner~='field-box'][data-status]):focus-within,
+    .astryx-text-input[data-label-field='true'][data-astryx-focus-owner~='field-box'][data-status]:is(:has([data-astryx-focus-owner~='field-editor']:focus-within):not(:has([data-astryx-focus-owner~='field-box'] [data-astryx-focus-owner~='field-editor']:focus-within)), [data-astryx-focus-owner~='field-editor']:focus) {
       border-color: Highlight;
     }
     .astryx-text-input[data-disabled='true'] {

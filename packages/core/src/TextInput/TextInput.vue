@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { InputHTMLAttributes, VNode } from 'vue'
 import type { TextInputEmits, TextInputProps, TextInputSlots } from './types.js'
-import { computed, getCurrentInstance, h, onMounted, shallowRef, toRaw, useAttrs, useId, useTemplateRef } from 'vue'
+import { computed, getCurrentInstance, h, onMounted, onUpdated, shallowRef, toRaw, useAttrs, useId, useTemplateRef } from 'vue'
 import ButtonSpinner from '../Button/ButtonSpinner.vue'
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
 import { useButtonTooltip } from '../Button/useButtonTooltip.js'
@@ -68,16 +68,23 @@ const icon = computed(() => props.startIcon && typeof props.startIcon !== 'strin
 const hasMessagelessError = computed(() => !inputGroup && !labelFieldHost && effectiveStatus.value?.type === 'error' && !effectiveStatus.value.message)
 const fallbackId = `${generatedId}-error`
 useDevWarning('TextInput', 'an error status has no message, so only colour and an icon show the error. Give status.message the text that says what is wrong.', hasMessagelessError)
-const hasIgnoredLabelFieldStatus = computed(() => {
-  if (!labelFieldHost)
-    return false
+function readExplicitStatusVariant(): boolean {
   const vnodeProps = instance?.vnode.props
-  return props.status != null || vnodeProps?.statusVariant != null || vnodeProps?.['status-variant'] != null
+  return vnodeProps?.statusVariant != null || vnodeProps?.['status-variant'] != null
+}
+const hasExplicitStatusVariant = shallowRef(readExplicitStatusVariant())
+onUpdated(() => {
+  hasExplicitStatusVariant.value = readExplicitStatusVariant()
 })
 useDevWarning(
   'TextInput',
-  `${props.status != null ? 'status' : 'statusVariant'} is ignored inside a labelField; the choice's group shows a status.`,
-  hasIgnoredLabelFieldStatus,
+  'status is ignored inside a labelField; the choice\'s group shows a status.',
+  computed(() => Boolean(labelFieldHost) && props.status != null),
+)
+useDevWarning(
+  'TextInput',
+  'statusVariant is ignored inside a labelField; the choice\'s group shows a status.',
+  computed(() => Boolean(labelFieldHost) && hasExplicitStatusVariant.value),
 )
 const action = useTextInputAction({
   model,

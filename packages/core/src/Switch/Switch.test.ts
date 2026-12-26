@@ -155,6 +155,27 @@ describe('switch', () => {
     expect(onBlur).toHaveBeenCalledTimes(1)
   })
 
+  it('withholds caller pointer and mouse handlers while disabled, keeping focus and blur', async () => {
+    const onPointerDown = vi.fn()
+    const onMouseDown = vi.fn()
+    const onFocus = vi.fn()
+    const onBlur = vi.fn()
+    const wrapper = mount(Switch, {
+      attachTo: document.body,
+      attrs: { onPointerDown, onMouseDown, onFocus, onBlur },
+      props: { 'label': 'Notify', 'modelValue': false, 'isDisabled': true, 'onUpdate:modelValue': () => {} },
+    })
+    const input = wrapper.get('input')
+    await input.trigger('pointerdown')
+    await input.trigger('mousedown')
+    await input.trigger('focus')
+    await input.trigger('blur')
+    expect(onPointerDown).not.toHaveBeenCalled()
+    expect(onMouseDown).not.toHaveBeenCalled()
+    expect(onFocus).toHaveBeenCalledTimes(1)
+    expect(onBlur).toHaveBeenCalledTimes(1)
+  })
+
   it('给标签加上开关自己的主题目标，忙碌时用当前语言播报', async () => {
     const wrapper = renderSwitch()
     expect(wrapper.get('label').classes()).toEqual(expect.arrayContaining(['astryx-field-label', 'astryx-switch-label']))

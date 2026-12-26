@@ -297,4 +297,25 @@ describe('dateInput 严格解析与尾随时间剥离', () => {
     const emitted = wrapper.emitted('update:modelValue')?.at(-1)?.[0] as Date
     expect([emitted.getFullYear(), emitted.getMonth() + 1, emitted.getDate()]).toEqual([2026, 11, 9])
   })
+
+  it('尾随时间按 Enter 也可按书写日期提交', async () => {
+    const wrapper = mountField({ locale: 'en-US' })
+    const input = wrapper.get('input')
+    await input.setValue('11/9/2026 10:30 AM')
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    pressEnter(input.element as HTMLInputElement)
+    await nextTick()
+    const emitted = wrapper.emitted('update:modelValue')?.at(-1)?.[0] as Date
+    expect([emitted.getFullYear(), emitted.getMonth() + 1, emitted.getDate()]).toEqual([2026, 11, 9])
+  })
+
+  it.each(['25/1', '25/1/2026'])('en-US 下 %s 在失焦后回退 parseKnownDateInput 交换月日提交', async (text) => {
+    const wrapper = mountField({ locale: 'en-US' })
+    const input = wrapper.get('input')
+    await input.setValue(text)
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    await input.trigger('blur')
+    const emitted = wrapper.emitted('update:modelValue')?.at(-1)?.[0] as Date
+    expect([emitted.getMonth() + 1, emitted.getDate()]).toEqual([1, 25])
+  })
 })

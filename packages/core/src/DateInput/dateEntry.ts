@@ -45,19 +45,11 @@ const TRAILING_TIME = new RegExp(
   'i',
 )
 
-/** 按历法读：月份名、纪元和数字都按那种历法认，`system_date` 下或带尾随时间的 ISO 形状文字按公历读。 */
-function parseCalendarEntry(
-  text: string,
-  locale: string,
-  isBlocked: (date: Date) => boolean,
-  calendar: CalendarSystem,
-  isoIsGregorian: boolean,
+/** 按结果类型映射为字段的 DateEntryResult；`hasTrailingTime` 时强制等 Enter/失焦提交。 */
+function mapCalendarResult(
+  result: ReturnType<typeof parseCalendarDate>,
   hasTrailingTime: boolean,
 ): DateEntryResult {
-  const result = parseCalendarDate(text, getCalendarDateLexicon(locale, calendar), {
-    isoIsGregorian,
-    isDateDisabled: date => isBlocked(plainDateToDate(date)),
-  })
   switch (result.kind) {
     case 'empty':
     case 'incomplete':
@@ -78,8 +70,8 @@ function parseCalendarEntry(
 
 /**
  * 读打进来的文字。公历下先剥离末尾的时间与时区（标记为不自动提交，只在 Enter 或失焦提交），
- * 再按 `parseCalendarDate` 严格解析；无法识别时仅回退到 `parseKnownDateInput` 的显式格式，
- * 不再交给 `new Date()` 兜底。别的历法按那种历法的写法读。
+ * 再按 `parseCalendarDate` 严格解析；无法识别或不存在时（不论是否完整）先回退到
+ * `parseKnownDateInput` 的显式格式，不再交给 `new Date()` 兜底。别的历法按那种历法的写法读。
  */
 export function parseDateEntry(
   typed: string,
@@ -91,22 +83,19 @@ export function parseDateEntry(
   const isGregorian = textCalendar(calendar) === 'gregory'
   const text = isGregorian ? typed.replace(TRAILING_TIME, '$1') : typed
   const hasTrailingTime = text !== typed
-  const result = parseCalendarEntry(
-    text,
-    locale,
-    isBlocked,
-    calendar,
-    format === 'system_date' || hasTrailingTime,
-    hasTrailingTime,
-  )
-  if (!isGregorian || (result.kind !== 'unreadable' && result.kind !== 'nonexistent'))
-    return result
-  // 仅 parseKnownDateInput 认识的公历显式写法（如月日序 Locale 下的日/月/年）仍在 Enter 或失焦时提交。
-  const known = parseKnownDateInput(text, locale)
-  if (known == null)
-    return result
-  const date = plainDateToDate(known)
-  return { kind: isBlocked(date) ? 'outOfRange' : 'value', date, isComplete: false }
+  const raw = parseCalendarDate(text, getCalendarDateLexicon(locale, calendar), {
+    isoIsGregorian: format === 'system_date' || hasTrailingTime,
+    isDateDisabled: date => isBlocked(plainDateToDate(date)),
+  })
+  if (isGregorian && (raw.kind === 'unreadable' || raw.kind === 'nonexistent')) {
+    // 仅 parseKnownDateInput 认识的公历显式写法（如月日序 Locale 下的日/月/年）仍在 Enter 或失焦时提交。
+    const known = parseKnownDateInput(text, locale)
+    if (known != null) {
+      const date = plainDateToDate(known)
+      return { kind: isBlocked(date) ? 'outOfRange' : 'value', date, isComplete: false }
+    }
+  }
+  return mapCalendarResult(raw, hasTrailingTime)
 }
 
 /**

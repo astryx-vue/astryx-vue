@@ -135,8 +135,41 @@ describe('radio', () => {
       ]),
     }, { attachTo: document.body })
     expect((allDisabled.get('form').element as HTMLFormElement).checkValidity()).toBe(true)
+
+    // 选中值移离禁用项后，整组移除 form="" 恢复表单提交。
+    const switchable = mount(RadioGroup, {
+      attachTo: document.body,
+      props: {
+        name: 'tier',
+        label: 'Tier',
+        modelValue: 'pro',
+        options: [
+          { value: 'free', label: 'Free' },
+          { value: 'pro', label: 'Pro', isDisabled: true },
+        ],
+      },
+    })
+    await nextTick()
+    let swRadios = switchable.findAll<HTMLInputElement>('input[type="radio"]')
+    expect(swRadios[0]!.attributes('form')).toBe('')
+    expect(swRadios[1]!.attributes('form')).toBe('')
+
+    await switchable.setProps({ modelValue: 'free' })
+    await nextTick()
+    swRadios = switchable.findAll<HTMLInputElement>('input[type="radio"]')
+    expect(swRadios[0]!.attributes('form')).toBeUndefined()
+    expect(swRadios[1]!.attributes('form')).toBeUndefined()
+
+    // 未选中的禁用项点击、Space、change 均不选中也不 emit。
+    await swRadios[1]!.trigger('click')
+    await swRadios[1]!.trigger('keydown', { key: ' ' })
+    await swRadios[1]!.trigger('change')
+    expect(swRadios[1]!.element.checked).toBe(false)
+    expect(switchable.emitted('update:modelValue')).toBeUndefined()
+
     host.unmount()
     allDisabled.unmount()
+    switchable.unmount()
   })
 
   it('renders server-side with checked state', async () => {

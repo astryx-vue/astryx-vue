@@ -54,10 +54,6 @@
     padding-inline-end: calc(var(--astryx-input-padding-inline, var(--astryx-spacing-2, 8px)) + var(--astryx-spacing-2, 8px));
   }
 
-  .astryx-text-area:has(.astryx-text-area-count) {
-    padding-bottom: var(--astryx-spacing-7, 28px);
-  }
-
   .astryx-text-area[data-size='sm'] {
     padding: var(--astryx-spacing-1, 4px) var(--astryx-spacing-2, 8px);
   }
@@ -183,6 +179,13 @@
     background-color: transparent;
   }
 
+  .astryx-text-area[data-label-field='true']:not([data-astryx-focus-owner~='field-box'][data-status]):focus-within,
+  .astryx-text-area[data-label-field='true'][data-astryx-focus-owner~='field-box'][data-status]:is(:has([data-astryx-focus-owner~='field-editor']:focus-within):not(:has([data-astryx-focus-owner~='field-box'] [data-astryx-focus-owner~='field-editor']:focus-within)), [data-astryx-focus-owner~='field-editor']:focus) {
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--astryx-input-focus, #262626) 15%, transparent);
+  }
+
   @media (forced-colors: active) {
     .astryx-text-area {
       border-color: ButtonText;
@@ -195,8 +198,11 @@
       background: transparent;
     }
     .astryx-text-area:not([data-astryx-focus-owner~='field-box'][data-status]):focus-within,
-    .astryx-text-area[data-astryx-focus-owner~='field-box'][data-status]:is(:has([data-astryx-focus-owner~='field-editor']:focus-within):not(:has([data-astryx-focus-owner~='field-box'] [data-astryx-focus-owner~='field-editor']:focus-within)), [data-astryx-focus-owner~='field-editor']:focus) {
+    .astryx-text-area[data-astryx-focus-owner~='field-box'][data-status]:is(:has([data-astryx-focus-owner~='field-editor']:focus-within):not(:has([data-astryx-focus-owner~='field-box'] [data-astryx-focus-owner~='field-editor']:focus-within)), [data-astryx-focus-owner~='field-editor']:focus),
+    .astryx-text-area[data-label-field='true']:not([data-astryx-focus-owner~='field-box'][data-status]):focus-within,
+    .astryx-text-area[data-label-field='true'][data-astryx-focus-owner~='field-box'][data-status]:is(:has([data-astryx-focus-owner~='field-editor']:focus-within):not(:has([data-astryx-focus-owner~='field-box'] [data-astryx-focus-owner~='field-editor']:focus-within)), [data-astryx-focus-owner~='field-editor']:focus) {
       border-color: Highlight;
+      box-shadow: none;
     }
     .astryx-text-area[data-disabled='true'] {
       color: GrayText;
