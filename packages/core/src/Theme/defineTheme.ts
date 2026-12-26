@@ -9,6 +9,7 @@ import { mergeComponentIcons, staticComponentIcons } from '../Icon/componentIcon
 import { readThemeIconIds, resolveIconEntryVariants } from '../Icon/themeIcons.js'
 import { normalizeThemeAdaptations, resolveThemeAdaptationRules } from './adaptations.js'
 import { assertTargetName } from './componentStyles.js'
+import { CONTROL_EDGE_TOKEN, deriveControlBorderToken, deriveSurfaceControlBorder } from './controlBorderDerivation.js'
 import { deriveChatRadius } from './expandRadiusScale.js'
 import { resolveLocalTokens } from './localTokens.js'
 import { mergeComponentMaps } from './mergeComponents.js'
@@ -63,6 +64,16 @@ function authoredBaseTokens(base: ThemeDefinition | undefined): Record<string, s
   return tokens
 }
 
+function authoredSurfaceTokens(
+  tokens: Readonly<Record<string, string>> | undefined,
+  derived: readonly string[] | undefined,
+): Record<string, string> {
+  const out = { ...tokens }
+  for (const name of derived ?? [])
+    delete out[name]
+  return out
+}
+
 function assertTargets(components: ComponentStyleMap | undefined): void {
   for (const target of Object.keys(components ?? {}))
     assertTargetName(target)
@@ -110,18 +121,36 @@ export function defineTheme<
   // A palette's colors sit between the generated values and the explicit tokens.
   const ownTokens = { ...inheritedTokens, ...paletteTokens(palette), ...input.tokens }
   const ownInput = { ...input, motion, tokens: ownTokens, components: withPaletteComponents(palette, input.components) }
+  const baseAuthored = authoredBaseTokens(base)
+  const baseControlEdgeBeneath = base?.generatedControlEdge ? undefined : baseAuthored[CONTROL_EDGE_TOKEN]
   const own = resolveThemeValues(ownInput, '', {
     inheritedCharacter: base?.axes?.motion?.character,
     standardBeneath: base?.tokens['--astryx-ease-standard'],
+    generatedControlEdgeBeneath: Boolean(base?.generatedControlEdge),
+    controlEdgeBeneath: baseControlEdgeBeneath,
+    localTokens: { ...base?.localTokens, ...input.localTokens },
   })
-  const authoredTokens = { ...authoredBaseTokens(base), ...own.tokens }
+  const authoredTokens = { ...baseAuthored, ...own.tokens }
+  if (own.droppedGeneratedControlEdge && baseControlEdgeBeneath === undefined)
+    delete authoredTokens[CONTROL_EDGE_TOKEN]
+  const generatedControlEdge = Boolean(
+    own.generatedControlEdge
+    || (base?.generatedControlEdge && !own.droppedGeneratedControlEdge && own.tokens[CONTROL_EDGE_TOKEN] === undefined),
+  )
+  // Resolve local tokens before deriving the control edge so transitive
+  // border -> local token -> control edge cycles are detected accurately.
+  const local = resolveLocalTokens(input.name, input.localTokens, base, authoredTokens)
   // Status roles this theme leaves unset are computed from its own colors.
   // Chat surfaces default to the container radius.
-  const derivedRoles = { ...deriveStatusRoleTokens(authoredTokens), ...deriveChatRadius(authoredTokens) }
+  // Control edge follows an authored border unless set or cyclic.
+  const derivedRoles = {
+    ...deriveStatusRoleTokens(authoredTokens),
+    ...deriveChatRadius(authoredTokens),
+    ...deriveControlBorderToken(authoredTokens, local?.localTokens),
+  }
   const tokens = { ...authoredTokens, ...derivedRoles }
   const derivedTokens = Object.keys(derivedRoles)
   const components = mergeComponentMaps(base?.components, own.components)
-  const local = resolveLocalTokens(input.name, input.localTokens, base, tokens)
 
   const ownAxes: ThemeGenerativeAxes = {
     typography: input.typography,
@@ -133,12 +162,21 @@ export function defineTheme<
   const adaptations = normalizeThemeAdaptations(input.name, base?.adaptations, input.adaptations)
   const adaptationRules = resolveThemeAdaptationRules(input.name, adaptations, axes, {
     tokens,
+    derivedTokens,
+    generatedControlEdge,
     localTokens: local?.localTokens,
     components,
   })
 
-  const onDark = { ...base?.onDark, ...resolveTokenMap(input.onDark?.tokens, 'onDark.tokens') }
-  const onLight = { ...base?.onLight, ...resolveTokenMap(input.onLight?.tokens, 'onLight.tokens') }
+  const rawOnDark = { ...authoredSurfaceTokens(base?.onDark, base?.derivedOnDarkTokens), ...resolveTokenMap(input.onDark?.tokens, 'onDark.tokens') }
+  const rawOnLight = { ...authoredSurfaceTokens(base?.onLight, base?.derivedOnLightTokens), ...resolveTokenMap(input.onLight?.tokens, 'onLight.tokens') }
+  const isRootEdgeOverridable = generatedControlEdge || derivedTokens.includes(CONTROL_EDGE_TOKEN)
+  const derivedOnDark = deriveSurfaceControlBorder(rawOnDark, tokens, local?.localTokens, isRootEdgeOverridable)
+  const derivedOnLight = deriveSurfaceControlBorder(rawOnLight, tokens, local?.localTokens, isRootEdgeOverridable)
+  const onDark = { ...rawOnDark, ...derivedOnDark }
+  const onLight = { ...rawOnLight, ...derivedOnLight }
+  const derivedOnDarkTokens = Object.keys(derivedOnDark)
+  const derivedOnLightTokens = Object.keys(derivedOnLight)
   const onDarkComponents = mergeComponentMaps(base?.onDarkComponents, input.onDark?.components)
   const onLightComponents = mergeComponentMaps(base?.onLightComponents, input.onLight?.components)
 
@@ -155,6 +193,8 @@ export function defineTheme<
   const css = compileThemeCss({
     name: input.name,
     tokens,
+    derivedTokens,
+    generatedControlEdge,
     localTokens: local?.localTokens,
     components,
     adaptationRules,
@@ -168,9 +208,12 @@ export function defineTheme<
     name: input.name,
     tokens,
     ...(derivedTokens.length > 0 ? { derivedTokens } : {}),
+    ...(generatedControlEdge ? { generatedControlEdge } : {}),
     ...(local ? { localTokens: local.localTokens, localTokenOwners: local.owners } : {}),
     onDark,
+    ...(derivedOnDarkTokens.length > 0 ? { derivedOnDarkTokens } : {}),
     onLight,
+    ...(derivedOnLightTokens.length > 0 ? { derivedOnLightTokens } : {}),
     ...(onDarkComponents ? { onDarkComponents } : {}),
     ...(onLightComponents ? { onLightComponents } : {}),
     syntax: input.syntax ?? base?.syntax,

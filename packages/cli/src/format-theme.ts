@@ -35,5 +35,20 @@ export function formatThemeDetail(theme: ThemeRecord, locale: 'en' | 'zh', dense
       lines.push('', ...step.code.split('\n').map(line => `   ${line}`), '')
     return lines.join('\n').trimEnd()
   })
-  return `${[...head, '', ...body].join('\n').trimEnd()}\n`
+  const notes = dense
+    ? []
+    : locale === 'zh'
+      ? [
+          '',
+          'Token 说明：',
+          '- `--radius-data-key`: 固定 2px（不受 radius multiplier 缩放影响），用于图表图例/Tooltip 色块。',
+          '- `--color-border-control`: 自定义主题设了 `--color-border` 且未显式设或继承它（且 border 未引用它）时，自动跟随 `--color-border`。',
+        ]
+      : [
+          '',
+          'Token notes:',
+          '- `--radius-data-key`: fixed 2px (never scaled by radius multiplier) for chart legend/tooltip keys.',
+          '- `--color-border-control`: derived from `--color-border` when a theme sets `--color-border` without setting or inheriting `--color-border-control` (unless `--color-border` references it).',
+        ]
+  return `${[...head, '', ...body, ...notes].join('\n').trimEnd()}\n`
 }

@@ -168,4 +168,24 @@ describe('checkbox list', () => {
     await inputs[0]?.setValue(true)
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
   })
+
+  it('exposes the checkbox-list-item theme target class on collection and standalone rows', () => {
+    const inGroup = mount(CheckboxList, {
+      props: { label: 'Export', modelValue: ['csv'] },
+      slots: { default: '<CheckboxListItem label="CSV" value="csv" />' },
+      global: { components: { CheckboxListItem } },
+    })
+    const groupRow = inGroup.get('li')
+    expect(groupRow.classes()).toContain('astryx-item')
+    expect(groupRow.classes()).toContain('astryx-list-item')
+    expect(groupRow.classes()).toContain('astryx-checkbox-list-item')
+    expect(groupRow.attributes('data-selected')).toBe('true')
+
+    const standalone = mount(CheckboxListItem, {
+      props: { label: 'Terms', isChecked: true, isDisabled: true },
+    })
+    const standaloneRow = standalone.get('li')
+    expect(standaloneRow.classes()).toContain('astryx-checkbox-list-item')
+    expect(standaloneRow.attributes('data-disabled')).toBe('true')
+  })
 })

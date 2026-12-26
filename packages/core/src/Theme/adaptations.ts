@@ -11,6 +11,7 @@ import type {
 import type { ThemeValuesInput } from './resolveThemeValues.js'
 import type { ComponentStyleMap, TypographyConfig, TypographyRole } from './types.js'
 import { DEFAULT_WIDTH_BREAKPOINTS, WIDTH_BREAKPOINT_NAMES } from './adaptationTypes.js'
+import { CONTROL_EDGE_TOKEN, controlEdgeRuleWrites } from './controlBorderDerivation.js'
 import { assertNoTokenCycles, resolveAdaptationLocalTokens } from './localTokens.js'
 import { completeMotion } from './motionLayerTokens.js'
 import { resolveThemeValues } from './resolveThemeValues.js'
@@ -227,9 +228,10 @@ function assertNoReachableCycles(
   points: WidthBreakpoints,
   root: { tokens: Record<string, string>, localTokens?: Record<string, string> },
   rules: readonly ResolvedThemeAdaptationRule[],
+  edgeWrites: ReadonlyMap<number, string>,
 ): void {
   const writers = rules.flatMap((rule, index) =>
-    Object.keys(rule.tokens).length > 0 || rule.localTokens ? [index] : [])
+    Object.keys(rule.tokens).length > 0 || rule.localTokens || edgeWrites.has(index) ? [index] : [])
   if (writers.length === 0)
     return
   const checked = new Set<string>()
@@ -249,6 +251,11 @@ function assertNoReachableCycles(
             Object.assign(effective, rule.tokens, rule.localTokens)
             for (const name of [...Object.keys(rule.tokens), ...Object.keys(rule.localTokens ?? {})])
               written.add(name)
+            const edge = edgeWrites.get(index)
+            if (edge !== undefined && !Object.hasOwn(rule.tokens, CONTROL_EDGE_TOKEN)) {
+              effective[CONTROL_EDGE_TOKEN] = edge
+              written.add(CONTROL_EDGE_TOKEN)
+            }
           }
           const label = matching.length === 1 ? 'rule' : 'overlapping rules'
           const queries = matching.map(index => rules[index]!.query).join('; ')
@@ -264,7 +271,13 @@ export function resolveThemeAdaptationRules(
   themeName: string,
   adaptations: NormalizedThemeAdaptations,
   axes: ThemeGenerativeAxes,
-  root: { tokens: Record<string, string>, localTokens?: Record<string, string>, components?: ComponentStyleMap },
+  root: {
+    tokens: Record<string, string>
+    derivedTokens?: readonly string[]
+    generatedControlEdge?: boolean
+    localTokens?: Record<string, string>
+    components?: ComponentStyleMap
+  },
 ): ResolvedThemeAdaptationRule[] | undefined {
   if (adaptations.rules.length === 0)
     return undefined
@@ -293,6 +306,13 @@ export function resolveThemeAdaptationRules(
         : values.components,
     }
   })
-  assertNoReachableCycles(themeName, adaptations.widthBreakpoints, root, resolved)
+  const edgeWrites = controlEdgeRuleWrites(
+    root.tokens,
+    root.localTokens,
+    resolved,
+    Boolean(root.generatedControlEdge),
+    Boolean(root.derivedTokens?.includes(CONTROL_EDGE_TOKEN)),
+  )
+  assertNoReachableCycles(themeName, adaptations.widthBreakpoints, root, resolved, edgeWrites)
   return resolved
 }

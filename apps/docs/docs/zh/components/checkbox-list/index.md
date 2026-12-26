@@ -35,6 +35,8 @@ const selected = shallowRef(['email'])
 整组只读时，勾选状态还在，也不会变暗，但不能改。和禁用同时设置时按禁用处理。禁用并写上原因时，每一行仍可聚焦，悬停或用键盘停在上面能看到原因。某一行自己在加载，或者一次变更还没结束时，复选框里显示旋转指示，这一行不能再点。
 
 
+`CheckboxListItem` 会在根行元素上同时暴露 `checkbox-list-item` 主题目标（`.astryx-checkbox-list-item`，并保留原有 `item`、`list-item` 目标及 `data-selected`/`data-disabled` 状态属性），方便主题单独区分内置复选框行。
+
 <ComponentAnatomy />
 
 ## 最佳实践

@@ -46,3 +46,7 @@ footer: false
 ## CheckboxListItem 事件和插槽
 
 独立行通过 `check` 发出下一个布尔值。`label` 和 `description` 插槽放富文本。`end` 插槽画在标题后面。
+
+## 主题目标
+
+`CheckboxListItem` 的根行元素带 `.astryx-checkbox-list-item` 类名（对应主题目标 `checkbox-list-item`），同时保留 `item` 和 `list-item` 目标及 `data-selected`、`data-disabled` 状态属性。

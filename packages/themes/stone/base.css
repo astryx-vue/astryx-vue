@@ -178,6 +178,7 @@
     --astryx-radius-page: 1.5rem;
     --astryx-radius-chat: var(--astryx-radius-container);
     --astryx-radius-full: 9999px;
+    --astryx-radius-data-key: 2px;
 
     --astryx-shadow-low: 0 2px 4px #25252a0d, 0 4px 8px #25252a1a;
     --astryx-shadow-med: 0 2px 4px #25252a0d, 0 4px 12px #25252a1a;

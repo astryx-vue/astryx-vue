@@ -45,6 +45,21 @@ const COMPONENT_LOOKUP: Lookup<ComponentRecord> = {
   partial: true,
 }
 
+const COMPOSABLE_LOOKUP: Lookup<ComponentRecord> = {
+  id: component => component.slug,
+  names: (component) => {
+    const base = componentNames(component)
+    const bare = base.flatMap((name) => {
+      const normalized = normalize(name)
+      const stripped = normalized.replace(/^use-?/, '')
+      return stripped && stripped !== normalized ? [stripped] : []
+    })
+    return [...base, ...bare]
+  },
+  label: displayName,
+  partial: false,
+}
+
 const TOPIC_LOOKUP: Lookup<TopicRecord> = {
   id: topic => topic.id,
   names: topicNames,
@@ -81,13 +96,13 @@ export function resolveComponent(query: string): ComponentRecord {
 export function resolveComposable(query: string): ComponentRecord {
   ensureNamed(query, 'composable')
   const composables = listComposables()
-  return resolveRecord(query, composables, COMPONENT_LOOKUP, matches => matches.length > 0
-    ? ambiguous('composable', query, matches, COMPONENT_LOOKUP)
+  return resolveRecord(query, composables, COMPOSABLE_LOOKUP, matches => matches.length > 0
+    ? ambiguous('composable', query, matches, COMPOSABLE_LOOKUP)
     : new CliError(
         `No composable named "${query}".`,
         'ERR_UNKNOWN_COMPOSABLE',
         1,
-        missSuggestions(query, composables, COMPONENT_LOOKUP, 'composable'),
+        missSuggestions(query, composables, COMPOSABLE_LOOKUP, 'composable'),
       ))
 }
 

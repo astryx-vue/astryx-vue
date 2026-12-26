@@ -4,6 +4,7 @@ import type { MediaSurface } from './componentStyles.js'
 import type { ComponentStyleMap } from './types.js'
 import { syntaxThemeStyle } from '../Code/syntaxTheme.js'
 import { compileComponentRules, tokenRule } from './componentStyles.js'
+import { CONTROL_EDGE_TOKEN, controlEdgeRuleWrites } from './controlBorderDerivation.js'
 import { readerTextSizeTokens } from './dynamicType.js'
 import { ownColorRules } from './ownColors.js'
 import { propGuardRules, surfaceReplayRules, touchesGuardedTargets } from './propGuards.js'
@@ -13,6 +14,8 @@ import { bridgeComponentTokens } from './themeStyle.js'
 export interface ThemeCssSource {
   name: string
   tokens: Readonly<Record<string, string>>
+  derivedTokens?: readonly string[]
+  generatedControlEdge?: boolean
   localTokens?: Readonly<Record<string, string>>
   components?: ComponentStyleMap
   adaptationRules?: readonly ResolvedThemeAdaptationRule[]
@@ -67,8 +70,11 @@ function rootTokens(source: ThemeCssSource): Record<string, string> {
 }
 
 /** Token values one adaptation rule rewrites. */
-function adaptedTokens(rule: ResolvedThemeAdaptationRule, source: ThemeCssSource): Record<string, string> {
-  return readerTextSizeTokens({ ...bridgeComponentTokens(withExitReference(rule.tokens, source.tokens)), ...rule.localTokens })
+function adaptedTokens(rule: ResolvedThemeAdaptationRule, source: ThemeCssSource, controlEdge?: string): Record<string, string> {
+  const base = { ...bridgeComponentTokens(withExitReference(rule.tokens, source.tokens)), ...rule.localTokens }
+  if (controlEdge !== undefined)
+    base[CONTROL_EDGE_TOKEN] = controlEdge
+  return readerTextSizeTokens(base)
 }
 
 function rootRules(source: ThemeCssSource): string[] {
@@ -81,11 +87,18 @@ function rootRules(source: ThemeCssSource): string[] {
 
 function adaptationBlocks(source: ThemeCssSource): string[] {
   const rules = source.adaptationRules ?? []
+  const edgeWrites = controlEdgeRuleWrites(
+    source.tokens,
+    source.localTokens,
+    rules,
+    Boolean(source.generatedControlEdge),
+    Boolean(source.derivedTokens?.includes(CONTROL_EDGE_TOKEN)),
+  )
   const blocks: string[] = []
   for (const [index, rule] of rules.entries()) {
     const location = `adaptations[${index}].`
     const inner = [
-      ...tokenRule(TOKEN_SCOPE, adaptedTokens(rule, source), `${location}tokens`),
+      ...tokenRule(TOKEN_SCOPE, adaptedTokens(rule, source, edgeWrites.get(index)), `${location}tokens`),
       ...compileComponentRules(rule.components, location),
     ]
     if (inner.length > 0)

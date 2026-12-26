@@ -69,6 +69,7 @@ function onChecked(value: CheckboxValue): void {
 
 <template>
   <ListItem
+    class="astryx-checkbox-list-item"
     :align="align" :label="label" :description="description" :is-selected="selected" :is-disabled="disabled"
     :aria-busy="loading || undefined" :interactive-ref="interactiveRef"
   >

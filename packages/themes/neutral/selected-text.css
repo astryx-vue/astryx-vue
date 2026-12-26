@@ -24,4 +24,20 @@
   [data-astryx-theme='neutral'] .astryx-segmented-control-item {
     --astryx-segmented-control-item-foreground: light-dark(#474747, #c6c6c6);
   }
+
+  /* Neutral 下选中的列表行、树节点标签、命令面板项与当前页码使用 semibold (600)；
+     内置复选框/单选框行已通过勾选框/圆点表达选中状态，保持 regular。 */
+  :where(:root) .astryx-item[data-selected='true']:where(:not(.astryx-checkbox-list-item, .astryx-radio-list-item)):not(:where([data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
+  [data-astryx-theme='neutral'] .astryx-item[data-selected='true']:where(:not(.astryx-checkbox-list-item, .astryx-radio-list-item)),
+  :where(:root) .astryx-tree-list__content[data-selected='true'] .astryx-tree-list__label:not(:where([data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
+  [data-astryx-theme='neutral'] .astryx-tree-list__content[data-selected='true'] .astryx-tree-list__label,
+  :where(:root) .astryx-command-palette-item[data-selected='selected']:not(:where([data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
+  [data-astryx-theme='neutral'] .astryx-command-palette-item[data-selected='selected'] {
+    font-weight: var(--astryx-font-weight-semibold);
+  }
+
+  :where(:root) .astryx-pagination-item[data-selected='selected']:not(:where([data-astryx-theme]:not([data-astryx-theme='neutral']) *)),
+  [data-astryx-theme='neutral'] .astryx-pagination-item[data-selected='selected'] {
+    font-weight: var(--astryx-font-weight-semibold);
+  }
 }
