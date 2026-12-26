@@ -175,8 +175,14 @@ export type {
 export { PageControl } from './PageControl/index.js'
 export type { PageControlEmits, PageControlProps } from './PageControl/index.js'
 
+export { Rating } from './Rating/index.js'
+export type { RatingEmits, RatingProps, RatingSize } from './Rating/index.js'
+
 export { REFRESH_REVEAL_VAR, useRefreshControl } from './RefreshControl/index.js'
 export type { UseRefreshControlOptions, UseRefreshControlResult } from './RefreshControl/index.js'
+
+export { RubyAnnotation, segmentsToText } from './RubyAnnotation/index.js'
+export type { RubyAnnotationProps, RubySegment } from './RubyAnnotation/index.js'
 
 export { createEventFromISO, createScheduleDayView, createScheduleListView, createScheduleMonthlyView, createScheduleWeeklyView, defaultSchedulePlugins, Schedule, ScheduleContext, useScheduleContext, useSchedulePaginationPlugin, useScheduleViewSelectorPlugin } from './Schedule/index.js'
 export type {

@@ -45,8 +45,12 @@ import navigationStackDemo from './navigation-stack.vue'
 import navigationStackSource from './navigation-stack.vue?raw&highlighted'
 import pageControlDemo from './page-control.vue'
 import pageControlSource from './page-control.vue?raw&highlighted'
+import ratingDemo from './rating.vue'
+import ratingSource from './rating.vue?raw&highlighted'
 import refreshControlDemo from './refresh-control.vue'
 import refreshControlSource from './refresh-control.vue?raw&highlighted'
+import rubyAnnotationDemo from './ruby-annotation.vue'
+import rubyAnnotationSource from './ruby-annotation.vue?raw&highlighted'
 import scheduleDemo from './schedule.vue'
 import scheduleSource from './schedule.vue?raw&highlighted'
 import statDemo from './stat.vue'
@@ -94,7 +98,9 @@ export const labVideoPlayer = defineDemo(videoPlayerDemo, videoPlayerSource, opt
 export const labAudioPlayer = defineDemo(audioPlayerDemo, audioPlayerSource, options)
 export const labNavigationStack = defineDemo(navigationStackDemo, navigationStackSource, options)
 export const labPageControl = defineDemo(pageControlDemo, pageControlSource, options)
+export const labRating = defineDemo(ratingDemo, ratingSource, options)
 export const labRefreshControl = defineDemo(refreshControlDemo, refreshControlSource, options)
+export const labRubyAnnotation = defineDemo(rubyAnnotationDemo, rubyAnnotationSource, options)
 export const labSchedule = defineDemo(scheduleDemo, scheduleSource, options)
 export const labStat = defineDemo(statDemo, statSource, options)
 export const labTabBar = defineDemo(tabBarDemo, tabBarSource, options)
