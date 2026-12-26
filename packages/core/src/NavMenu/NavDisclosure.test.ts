@@ -84,4 +84,23 @@ describe('navDisclosure stationary hover and ArrowDown handling', () => {
     expect(document.body.querySelector('[role="menu"]')).toBeNull()
     preventedWrapper.unmount()
   })
+
+  it('moves focus to the first item on ArrowDown even when already opened by hover', async () => {
+    const wrapper = mountDisclosure()
+    const root = wrapper.get('.astryx-nav-disclosure').element as HTMLElement
+    const trigger = wrapper.get('.trigger')
+    ;(trigger.element as HTMLButtonElement).focus()
+
+    root.dispatchEvent(new PointerEvent('pointerenter', { clientX: 0, clientY: 0, pointerType: 'mouse' }))
+    vi.advanceTimersByTime(150)
+    await nextTick()
+    expect(document.body.querySelector('[role="menu"]')).not.toBeNull()
+    expect(document.activeElement).toBe(trigger.element)
+
+    await trigger.trigger('keydown', { key: 'ArrowDown' })
+    await nextTick()
+    await nextTick()
+    expect(document.activeElement?.textContent).toContain('First item')
+    wrapper.unmount()
+  })
 })

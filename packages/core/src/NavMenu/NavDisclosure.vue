@@ -106,7 +106,18 @@ function close(restoreFocus = false): void {
 
 function open(focus: NavMenuFocusRequest): void {
   clearTimers()
-  focusRequest.value = focus
+  if (focus != null)
+    hoverOpenedAt = 0
+  if (focus != null && isOpen.value && focusRequest.value === focus) {
+    focusRequest.value = null
+    void nextTick(() => {
+      if (isOpen.value)
+        focusRequest.value = focus
+    })
+  }
+  else {
+    focusRequest.value = focus
+  }
   isOpen.value = true
 }
 
@@ -160,12 +171,10 @@ function onTriggerKeydown(event: KeyboardEvent): void {
     return
   if (event.key === 'ArrowDown') {
     event.preventDefault()
-    event.stopPropagation()
     open('first')
   }
   else if (event.key === 'ArrowUp') {
     event.preventDefault()
-    event.stopPropagation()
     open('last')
   }
   else if (event.key === 'Escape' && isOpen.value) {

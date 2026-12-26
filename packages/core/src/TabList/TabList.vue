@@ -10,6 +10,7 @@ import Icon from '../Icon/Icon.vue'
 import { useComponentMessages } from '../locale/context.js'
 import { tabListMessages } from '../locale/messages/tab-list.js'
 import { useSize } from '../SizeContext/SizeContext.js'
+import { enclosingToolbar } from '../utils/enclosingToolbar.js'
 import { tabListContextKey } from './context.js'
 import { useTabListScroll } from './useTabListScroll.js'
 import '../../styles/tab-list.css'
@@ -161,12 +162,27 @@ function selectTab(value: string) {
   focusedValue.value = value
 }
 
-function moveFocus(direction: 'next' | 'prev' | 'first' | 'last', value: string) {
+function moveFocus(direction: 'next' | 'prev' | 'first' | 'last', value: string, key?: string): boolean {
   const stops = enabledTabs.value
   if (stops.length === 0)
-    return
+    return false
 
   const index = stops.findIndex(tab => tab.value === value)
+  if (key != null && stripEl.value != null) {
+    const owner = enclosingToolbar(stripEl.value)
+    const isToolbarAxisKey = owner != null && (
+      owner.getAttribute('aria-orientation') === 'vertical'
+        ? key === 'ArrowDown' || key === 'ArrowUp'
+        : key === 'ArrowLeft' || key === 'ArrowRight'
+    )
+    if (isToolbarAxisKey) {
+      if (direction === 'next' && index === stops.length - 1)
+        return false
+      if (direction === 'prev' && index === 0)
+        return false
+    }
+  }
+
   let nextIndex = index
 
   switch (direction) {
@@ -186,12 +202,13 @@ function moveFocus(direction: 'next' | 'prev' | 'first' | 'last', value: string)
 
   const next = stops[nextIndex]
   if (!next)
-    return
+    return false
 
   focusedValue.value = next.value
   if (next.selectsOnFocus !== false)
     selectTab(next.value)
   next.el.focus()
+  return true
 }
 
 function registerTab(tab: TabListTab) {

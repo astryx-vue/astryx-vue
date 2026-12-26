@@ -1,6 +1,6 @@
 import type { SideNavHandle } from './types.js'
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 import NavHeadingMenu from '../NavMenu/NavHeadingMenu.vue'
 import NavHeadingMenuItem from '../NavMenu/NavHeadingMenuItem.vue'
@@ -236,6 +236,43 @@ describe('side-nav', () => {
         },
       })
       expect(wrapper.get('button[aria-haspopup="menu"]').attributes('aria-label')).toBe('Console, Open menu')
+      wrapper.unmount()
+    }
+  })
+
+  it('opens SideNavHeading menu on ArrowDown (expanded and collapsed), runs caller keydown, and restores focus on Escape', async () => {
+    for (const isCollapsed of [false, true]) {
+      const onKeydown = vi.fn()
+      const wrapper = mount(SideNav, {
+        attachTo: document.body,
+        props: { label: 'Nav', isCollapsed },
+        slots: {
+          top: () => h(SideNavHeading, {
+            heading: 'Console',
+            onKeydown,
+          }, {
+            icon: () => h('span', { class: 'i-test' }),
+            menu: ({ close, focusRequest }: { close: () => void, focusRequest: 'first' | 'last' | null }) =>
+              h(NavHeadingMenu, { focusRequest, onClose: close }, () => [
+                h(NavHeadingMenuItem, { label: 'Switch workspace' }),
+                h(NavHeadingMenuItem, { label: 'Settings' }),
+              ]),
+          }),
+        },
+      })
+
+      const trigger = wrapper.get('button[aria-haspopup="menu"]')
+      ;(trigger.element as HTMLButtonElement).focus()
+      await trigger.trigger('keydown', { key: 'ArrowDown' })
+      await nextTick()
+      await nextTick()
+      expect(onKeydown).toHaveBeenCalledTimes(1)
+      expect(document.activeElement?.textContent).toContain('Switch workspace')
+
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+      await nextTick()
+      await nextTick()
+      expect(document.activeElement).toBe(trigger.element)
       wrapper.unmount()
     }
   })

@@ -251,4 +251,31 @@ describe('top-nav', () => {
     expect(document.body.querySelector('[role="group"]')).toBeNull()
     wrapper.unmount()
   })
+
+  it('opens TopNavMenu on ArrowDown, focuses the first item, restores focus on Escape, and still runs caller keydown', async () => {
+    const onKeydown = vi.fn()
+    const wrapper = mount(TopNav, {
+      attachTo: document.body,
+      slots: {
+        default: () => h(TopNavMenu, {
+          label: 'Product',
+          items: [{ label: 'Overview' }, { label: 'Pricing' }],
+          onKeydown,
+        }),
+      },
+    })
+
+    const trigger = wrapper.get('.astryx-top-nav-menu__trigger')
+    ;(trigger.element as HTMLButtonElement).focus()
+    await trigger.trigger('keydown', { key: 'ArrowDown' })
+    await nextTick()
+    expect(onKeydown).toHaveBeenCalledTimes(1)
+    expect(document.activeElement?.textContent).toContain('Overview')
+
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await nextTick()
+    await nextTick()
+    expect(document.activeElement).toBe(trigger.element)
+    wrapper.unmount()
+  })
 })

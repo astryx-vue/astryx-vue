@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
+import Toolbar from '../Toolbar/Toolbar.vue'
 import Tab from './Tab.vue'
 import TabList from './TabList.vue'
 
@@ -323,5 +324,96 @@ describe('tab content', () => {
     expect(tablist.attributes('aria-description')).toBe('Filters the same projects')
     expect(tablist.attributes('aria-orientation')).toBeUndefined()
     expect(tablist.attributes('aria-hidden')).toBeUndefined()
+  })
+
+  it('yields arrow keys at the edges to an enclosing horizontal Toolbar (tablist mode)', async () => {
+    const value = ref('a')
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(Toolbar, { label: 'Views' }, {
+          start: () => [
+            h('button', { type: 'button', class: 'before' }, 'Before'),
+            h(TabList, {
+              'role': 'tablist',
+              'value': value.value,
+              'onUpdate:value': (next: unknown) => { value.value = String(next) },
+            }, () => [
+              h(Tab, { value: 'a', label: 'Alpha' }),
+              h(Tab, { value: 'b', label: 'Beta' }),
+            ]),
+            h('button', { type: 'button', class: 'after' }, 'After'),
+          ],
+        })
+      },
+    }), { attachTo: document.body })
+    await nextTick()
+
+    const before = wrapper.get('.before').element as HTMLButtonElement
+    const after = wrapper.get('.after').element as HTMLButtonElement
+    const [tabA, tabB] = wrapper.findAll<HTMLButtonElement>('[role="tab"]').map(t => t.element)
+
+    tabA!.focus()
+    tabA!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(tabB)
+
+    tabB!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(after)
+
+    tabB!.focus()
+    tabB!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(tabA)
+
+    tabA!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(before)
+    wrapper.unmount()
+  })
+
+  it('yields ArrowDown/ArrowUp at the edges to an enclosing vertical Toolbar (nav mode)', async () => {
+    const value = ref('a')
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(Toolbar, { label: 'Views', orientation: 'vertical' }, {
+          start: () => [
+            h('button', { type: 'button', class: 'before' }, 'Before'),
+            h(TabList, {
+              'value': value.value,
+              'onUpdate:value': (next: unknown) => { value.value = String(next) },
+            }, () => [
+              h(Tab, { value: 'a', label: 'Alpha' }),
+              h(Tab, { value: 'b', label: 'Beta' }),
+            ]),
+            h('button', { type: 'button', class: 'after' }, 'After'),
+          ],
+        })
+      },
+    }), { attachTo: document.body })
+    await nextTick()
+
+    const before = wrapper.get('.before').element as HTMLButtonElement
+    const after = wrapper.get('.after').element as HTMLButtonElement
+    const [tabA, tabB] = wrapper.findAll<HTMLButtonElement>('.astryx-tab').map(t => t.element)
+
+    tabA!.focus()
+    tabA!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(tabB)
+
+    tabB!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(after)
+
+    tabB!.focus()
+    tabB!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(tabA)
+
+    tabA!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(before)
+    wrapper.unmount()
   })
 })

@@ -40,7 +40,7 @@ const { listRef, handleKeyDown, handleFocus } = useListFocus({
   hasDisabledTabStop: true,
   reachesDisabledItems: true,
   keepsDisabledStop: true,
-  orientation: props.orientation === 'vertical' ? 'vertical' : 'horizontal',
+  orientation: () => (props.orientation === 'vertical' ? 'vertical' : 'horizontal'),
   wrap: true,
 })
 void listRef.value
