@@ -167,4 +167,142 @@ describe('richTextEditorSelectionToolbar', () => {
     await settle()
     expect(document.body.querySelector('[role="dialog"]')).not.toBeNull()
   })
+
+  it('creates a link from its Link button and respects hasNewTabLinks: false', async () => {
+    const { $isLinkNode } = await import('@lexical/link')
+    const wrapper = mountEditor({}, {
+      selection: h(RichTextEditorSelectionToolbar, { hasNewTabLinks: false }),
+    })
+    await settle()
+    const editor = editorOf(wrapper)
+    await seedAndSelect(editor, 'hello world', 0, 5)
+
+    toolbar()!.querySelector<HTMLButtonElement>('button[aria-label="Link"]')!.click()
+    await settle()
+    const dialog = document.body.querySelector('[role="dialog"]')!
+    const input = dialog.querySelector<HTMLInputElement>('input')!
+    input.value = 'https://astryx.dev'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await nextTick()
+    dialog.querySelector<HTMLButtonElement>('button[aria-label="Add link"]')!.click()
+    await settle()
+
+    const linkData = editor.getEditorState().read(() => {
+      const node = $getRoot().getAllTextNodes().find(n => n.getTextContent() === 'hello')?.getParent()
+      return $isLinkNode(node) ? { url: node.getURL(), target: node.getTarget() } : null
+    })
+    expect(linkData).toEqual({ url: 'https://astryx.dev/', target: null })
+    expect(wrapper.get('[role="textbox"] a').attributes('target')).toBeUndefined()
+  })
+
+  it('leaves Cmd/Ctrl+K to RichTextEditorToolbar when both are mounted', async () => {
+    const { default: RichTextEditorToolbar } = await import('./RichTextEditorToolbar.vue')
+    const wrapper = mount(RichTextEditor, {
+      props: {
+        label: 'Notes',
+        plugins: { selection: h(RichTextEditorSelectionToolbar) },
+      },
+      slots: {
+        toolbar: () => h(RichTextEditorToolbar),
+      },
+      attachTo: document.body,
+    })
+    mounted.push(wrapper)
+    await settle()
+    const editor = editorOf(wrapper)
+    await seedAndSelect(editor, 'hello world', 0, 5)
+
+    const isApple = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform)
+    editor.getRootElement()!.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'k',
+      ctrlKey: !isApple,
+      metaKey: isApple,
+      bubbles: true,
+      cancelable: true,
+    }))
+    await settle()
+    expect(document.body.querySelectorAll('[role="dialog"]')).toHaveLength(1)
+  })
+
+  it('shows Link as not pressed when the selection sits inside an unlinked AutoLinkNode', async () => {
+    const { $createAutoLinkNode } = await import('@lexical/link')
+    const wrapper = mountEditor()
+    await settle()
+    const editor = editorOf(wrapper)
+    await new Promise<void>(resolve => editor.update(() => {
+      const auto = $createAutoLinkNode('https://example.com')
+      auto.setIsUnlinked(true)
+      const text = $createTextNode('example.com')
+      auto.append(text)
+      $getRoot().clear().append($createParagraphNode().append(auto))
+      text.select(0, 7)
+    }, { onUpdate: resolve }))
+    editor.getRootElement()?.focus()
+    await settle()
+
+    expect(toolbar()?.querySelector('button[aria-label="Link"]')?.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('restores the non-collapsed Lexical selection text on Escape after Alt+F10', async () => {
+    const { $getSelection } = await import('lexical')
+    const wrapper = mountEditor()
+    await settle()
+    const editor = editorOf(wrapper)
+    await seedAndSelect(editor, 'hello world', 0, 5)
+
+    editor.getRootElement()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', altKey: true, bubbles: true, cancelable: true }))
+    await settle()
+    expect(toolbar()?.contains(document.activeElement)).toBe(true)
+
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await settle()
+    expect(document.activeElement).toBe(editor.getRootElement())
+    const selectedText = editor.getEditorState().read(() => $getSelection()?.getTextContent() ?? '')
+    expect(selectedText).toBe('hello')
+  })
+
+  it('formats cells when clicking Bold on a multi-cell table selection', async () => {
+    const wrapper = mountEditor()
+    await settle()
+    const editor = editorOf(wrapper)
+    await new Promise<void>(resolve => editor.update(() => {
+      const table = $createTableNodeWithDimensions(2, 2, true)
+      const rows = table.getChildren().filter($isTableRowNode)
+      const cells = rows.flatMap(r => r.getChildren().filter($isTableCellNode))
+      cells[0]!.getFirstChild()?.remove()
+      cells[0]!.append($createParagraphNode().append($createTextNode('A1')))
+      cells[1]!.getFirstChild()?.remove()
+      cells[1]!.append($createParagraphNode().append($createTextNode('B1')))
+      $getRoot().clear().append(table)
+      const sel = $createTableSelection()
+      sel.set(table.getKey(), cells[0]!.getKey(), cells[1]!.getKey())
+      $setSelection(sel)
+    }, { onUpdate: resolve }))
+    editor.getRootElement()?.focus()
+    await settle()
+
+    const boldBtn = toolbar()!.querySelector<HTMLButtonElement>('button[aria-label="Bold"]')!
+    boldBtn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+    boldBtn.click()
+    await settle()
+
+    const boldTexts = wrapper.findAll('[role="textbox"] strong').map(el => el.text())
+    expect(boldTexts).toContain('A1')
+    expect(boldTexts).toContain('B1')
+  })
+
+  it('forwards data-* and class attributes to the rendered Toolbar', async () => {
+    const wrapper = mountEditor({}, {
+      selection: h(RichTextEditorSelectionToolbar, {
+        'class': 'custom-selection-bar',
+        'data-testid': 'selection-bar',
+      }),
+    })
+    await settle()
+    await seedAndSelect(editorOf(wrapper), 'hello world', 0, 5)
+
+    const section = document.body.querySelector('.custom-selection-bar')
+    expect(section).not.toBeNull()
+    expect(section?.getAttribute('data-testid')).toBe('selection-bar')
+  })
 })

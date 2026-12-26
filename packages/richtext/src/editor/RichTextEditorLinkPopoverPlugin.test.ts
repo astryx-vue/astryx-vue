@@ -224,4 +224,113 @@ describe('richTextEditorLinkPopoverPlugin', () => {
     expect(popover()).toBeNull()
     outside.remove()
   })
+
+  it('refuses an unsafe URL in edit mode, keeps focus in the field, and leaves the stored URL intact', async () => {
+    const wrapper = mountEditor()
+    await settle()
+    const editor = editorOf(wrapper)
+    await seedLink(editor, 'https://example.com', 'Docs')
+
+    popover()!.querySelector<HTMLButtonElement>('button[aria-label="Edit link"]')!.click()
+    await settle()
+    const input = popover()!.querySelector<HTMLInputElement>('input')!
+    input.value = 'javascript:alert(1)'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await nextTick()
+    popover()!.querySelector<HTMLButtonElement>('button[aria-label="Update link"]')!.click()
+    await settle()
+
+    expect(popover()?.hasAttribute('data-editing')).toBe(true)
+    expect(popover()?.textContent).toContain('Enter a valid http, https, mailto, or tel URL.')
+    expect(document.activeElement).toBe(input)
+    const storedUrl = editor.getEditorState().read(() => {
+      const node = $getRoot().getAllTextNodes()[0]?.getParent()
+      return $isLinkNode(node) ? node.getURL() : null
+    })
+    expect(storedUrl).toBe('https://example.com')
+  })
+
+  it('stays hidden for range selections, plain text caret, and ignores plain clicks and hover', async () => {
+    const openSpy = vi.spyOn(window, 'open').mockReturnValue(null)
+    const wrapper = mountEditor()
+    await settle()
+    const editor = editorOf(wrapper)
+    await new Promise<void>(resolve => editor.update(() => {
+      const link = $createLinkNode('https://example.com')
+      const linkText = $createTextNode('Docs')
+      link.append(linkText)
+      const plain = $createTextNode(' plain')
+      $getRoot().clear().append($createParagraphNode().append(link, plain))
+      plain.select(2, 2)
+    }, { onUpdate: resolve }))
+    editor.getRootElement()?.focus()
+    await settle()
+
+    expect(popover()).toBeNull()
+    const linkEl = wrapper.get('[role="textbox"] a').element
+    linkEl.dispatchEvent(new MouseEvent('pointerenter', { bubbles: true }))
+    linkEl.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+    await settle()
+    expect(popover()).toBeNull()
+
+    linkEl.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    expect(openSpy).not.toHaveBeenCalled()
+
+    await new Promise<void>(resolve => editor.update(() => {
+      const firstText = $getRoot().getAllTextNodes()[0]!
+      firstText.select(0, 3)
+    }, { onUpdate: resolve }))
+    await settle()
+    expect(popover()).toBeNull()
+  })
+
+  it('anchors directly to the link element inside a horizontally scrollable table container', async () => {
+    const { caretLineBox } = await import('./linkPopoverHelpers.js')
+    const wrapper = mountEditor()
+    await settle()
+    const editor = editorOf(wrapper)
+    const linkKey = await new Promise<string>(resolve => editor.update(() => {
+      const scroller = $createParagraphNode()
+      const link = $createLinkNode('https://example.com/table')
+      const textNode = $createTextNode('CellLink')
+      link.append(textNode)
+      scroller.append(link)
+      $getRoot().clear().append(scroller)
+      textNode.select(1, 1)
+      resolve(link.getKey())
+    }, { onUpdate: () => {} }))
+    await settle()
+
+    const linkEl = editor.getElementByKey(linkKey)!
+    const scrollParent = linkEl.parentElement!
+    scrollParent.style.overflowX = 'auto'
+    expect(caretLineBox(editor, linkKey)).toBe(linkEl)
+  })
+
+  it('forwards base attributes (class / data-*) to the popover surface while keeping role and label', async () => {
+    const wrapper = mount(RichTextEditor, {
+      props: {
+        label: 'Notes',
+        plugins: {
+          linkPopover: h(RichTextEditorLinkPopoverPlugin, {
+            'class': 'custom-link-card',
+            'data-testid': 'link-card',
+            'role': 'dialog',
+            'aria-label': 'Override',
+          }),
+        },
+      },
+      attachTo: document.body,
+    })
+    mounted.push(wrapper)
+    await settle()
+    await seedLink(editorOf(wrapper), 'https://example.com', 'Docs')
+
+    const card = popover()
+    expect(card).not.toBeNull()
+    expect(card?.classList.contains('custom-link-card')).toBe(true)
+    expect(card?.getAttribute('data-testid')).toBe('link-card')
+    expect(card?.getAttribute('role')).toBe('group')
+    expect(card?.getAttribute('aria-label')).toBe('Link')
+  })
 })
