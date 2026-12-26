@@ -17,7 +17,7 @@ footer: false
 <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>Help text under the group label.</td></tr>
 <tr><td><code>status</code></td><td><code>FieldStatusInput</code></td><td>—</td><td>Error, warning, or success.</td></tr>
 <tr><td><code>statusVariant</code></td><td><code>'attached' | 'detached' | 'tooltip'</code></td><td><code>'detached'</code></td><td>Where the status message sits.</td></tr>
-<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables the group. The radios stay focusable with <code>aria-disabled</code>, so keyboard users can still reach the group, and selection is blocked. A row disabled on its own is natively disabled.</td></tr>
+<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables the group. The radios stay focusable with <code>aria-disabled</code>, so keyboard users can still reach the group, and selection is blocked. The group leaves form submission and does not block a required form when all options are disabled.</td></tr>
 <tr><td><code>disabledMessage</code></td><td><code>string</code></td><td>—</td><td>Why the whole group is disabled. With <code>isDisabled</code>, the message shows in a tooltip on hover or keyboard focus and describes each radio.</td></tr>
 <tr><td><code>isClearable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Clears the selected radio to <code>null</code> on a second click, tap, or Space press. Arrow keys, Enter, and focus never clear.</td></tr>
 <tr><td><code>isRequired</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Marks the group required.</td></tr>
@@ -35,7 +35,7 @@ footer: false
 <tr><td><code>value</code></td><td><code>string | number</code></td><td>—</td><td>Required value submitted when the row is selected.</td></tr>
 <tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>Required row label. Use the <code>label</code> slot for rich content such as a link; activating the link does not select the row.</td></tr>
 <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>Secondary text under the label. Rich content goes in the <code>description</code> slot.</td></tr>
-<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables this row.</td></tr>
+<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables this row. Stays focusable with <code>aria-disabled="true"</code> while blocking selection; when the checked option is disabled, the group detaches from form submission.</td></tr>
 </tbody></table>
 </div>
 

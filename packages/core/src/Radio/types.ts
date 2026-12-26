@@ -102,4 +102,12 @@ export interface RadioContext {
   size?: ComputedRef<RadioSize | undefined>
 }
 
+export interface RadioFormContext {
+  /** 整组禁用，或当前已选中项自身禁用时为 true，整组脱离表单避免提交禁用值并保持同名同组。 */
+  detachesFromForm: ComputedRef<boolean>
+  /** 已选中且被禁用的选项挂载/显示期间调用；返回释放函数。 */
+  holdSelectedDisabled: () => () => void
+}
+
 export const radioContextKey = defineLayerScopedKey<RadioContext | undefined>('astryx-radio-context', undefined)
+export const radioFormContextKey = defineLayerScopedKey<RadioFormContext | undefined>('astryx-radio-form-context', undefined)

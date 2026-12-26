@@ -3,7 +3,7 @@ import type { RadioValue } from './types.js'
 import { renderToString } from '@vue/server-renderer'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
-import { createSSRApp, h } from 'vue'
+import { createSSRApp, h, nextTick } from 'vue'
 import Radio from './Radio.vue'
 import RadioGroup from './RadioGroup.vue'
 import RadioList from './RadioList.vue'
@@ -78,7 +78,7 @@ describe('radio', () => {
     expect(wrapper.get('[role="radiogroup"]').attributes('aria-labelledby')).toBe('size-label external-label')
   })
 
-  it('disables individual options and the whole group', async () => {
+  it('disables individual options and the whole group with aria-disabled so they stay focusable', async () => {
     const wrapper = renderGroup({
       options: [
         { value: 'sm', label: 'Small' },
@@ -86,13 +86,57 @@ describe('radio', () => {
       ],
     })
     const inputs = wrapper.findAll('input')
-    expect(inputs[1]?.attributes('disabled')).toBe('')
+    expect(inputs[1]?.attributes('disabled')).toBeUndefined()
+    expect(inputs[1]?.attributes('aria-disabled')).toBe('true')
     await wrapper.setProps({ isDisabled: true })
-    // A disabled group keeps its radios in the tab order; a disabled option stays natively disabled.
     expect(inputs[0]?.attributes('disabled')).toBeUndefined()
     expect(inputs[0]?.attributes('aria-disabled')).toBe('true')
-    expect(inputs[1]?.attributes('disabled')).toBe('')
-    expect(inputs[1]?.attributes('aria-disabled')).toBeUndefined()
+    expect(inputs[1]?.attributes('disabled')).toBeUndefined()
+    expect(inputs[1]?.attributes('aria-disabled')).toBe('true')
+  })
+
+  it('keeps an individually disabled radio focusable, blocks click/Space selection, detaches group when checked & disabled, and does not block required form when all disabled', async () => {
+    const host = mount({
+      render: () => h('form', [
+        h(RadioGroup, {
+          name: 'plan',
+          label: 'Plan',
+          modelValue: 'pro',
+          options: [
+            { value: 'free', label: 'Free' },
+            { value: 'pro', label: 'Pro', isDisabled: true },
+          ],
+        }),
+      ]),
+    }, { attachTo: document.body })
+    const radios = host.findAll<HTMLInputElement>('input[type="radio"]')
+    await nextTick()
+    radios[1]!.element.focus()
+    expect(document.activeElement).toBe(radios[1]!.element)
+    expect(radios[0]!.attributes('form')).toBe('')
+    expect(radios[1]!.attributes('form')).toBe('')
+
+    await radios[1]!.trigger('click')
+    await radios[1]!.trigger('keydown', { key: ' ' })
+    expect(radios[1]!.attributes('aria-disabled')).toBe('true')
+
+    const allDisabled = mount({
+      render: () => h('form', [
+        h(RadioGroup, {
+          name: 'tier',
+          label: 'Tier',
+          modelValue: null,
+          isRequired: true,
+          options: [
+            { value: 'a', label: 'A', isDisabled: true },
+            { value: 'b', label: 'B', isDisabled: true },
+          ],
+        }),
+      ]),
+    }, { attachTo: document.body })
+    expect((allDisabled.get('form').element as HTMLFormElement).checkValidity()).toBe(true)
+    host.unmount()
+    allDisabled.unmount()
   })
 
   it('renders server-side with checked state', async () => {

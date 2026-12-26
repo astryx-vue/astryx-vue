@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { InputHTMLAttributes } from 'vue'
+import type { InputHTMLAttributes, VNode } from 'vue'
 import type { TextInputEmits, TextInputProps, TextInputSlots } from './types.js'
-import { computed, onMounted, shallowRef, toRaw, useAttrs, useId, useTemplateRef } from 'vue'
+import { computed, getCurrentInstance, h, onMounted, shallowRef, toRaw, useAttrs, useId, useTemplateRef } from 'vue'
 import ButtonSpinner from '../Button/ButtonSpinner.vue'
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
 import { useButtonTooltip } from '../Button/useButtonTooltip.js'
@@ -18,9 +18,11 @@ import { useAriaRequired } from '../FormLayout/context.js'
 import Icon from '../Icon/Icon.vue'
 import { useInputGroupContext, useInputGroupDisabled } from '../InputGroup/context.js'
 import { useMobileKeyboard } from '../keyboard/useMobileKeyboard.js'
+import { readLayerScoped } from '../layer/scopedProvide.js'
 import { useComponentMessages } from '../locale/context.js'
 import { fieldMessages } from '../locale/messages/field.js'
 import { textInputMessages } from '../locale/messages/text-input.js'
+import { handleLabelFieldArrowUp, labelFieldHostKey, labelFieldLabelledBy } from '../SelectableCard/labelFieldHost.js'
 import { useSize } from '../SizeContext/SizeContext.js'
 import { withholdCallerHandlers } from '../utils/disabledInteraction.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
@@ -38,9 +40,12 @@ const props = withDefaults(defineProps<Omit<TextInputProps, 'modelValue'>>(), {
 
 const emit = defineEmits<TextInputEmits>()
 defineSlots<TextInputSlots>()
+const instance = getCurrentInstance()
+const labelFieldHost = readLayerScoped(labelFieldHostKey)
 // 显式 size > 外层 SizeContext（Toolbar、InputGroup 等）> 'md'。
 const size = useSize(() => props.size, 'md')
-const disabled = useInputGroupDisabled(() => props.isDisabled)
+const disabled = useInputGroupDisabled(() => props.isDisabled || Boolean(labelFieldHost?.isDisabled.value))
+const effectiveStatus = computed(() => labelFieldHost ? undefined : props.status)
 const ariaRequired = useAriaRequired(props)
 const messages = useComponentMessages({ textInput: textInputMessages, field: fieldMessages })
 const inputGroup = useInputGroupContext()
@@ -59,10 +64,21 @@ const showsDisabledMessage = computed(() => disabled.value && !!props.disabledMe
 const disabledTooltip = useButtonTooltip(showsDisabledMessage)
 const iconName = computed(() => typeof props.startIcon === 'string' && props.startIcon ? props.startIcon : undefined)
 const icon = computed(() => props.startIcon && typeof props.startIcon !== 'string' ? toRaw(props.startIcon) : undefined)
-// 只写 error、没写说明的状态：用一句隐藏文字顶上，读屏才知道值有错。在 InputGroup 里由组的状态负责。
-const hasMessagelessError = computed(() => !inputGroup && props.status?.type === 'error' && !props.status.message)
+// 只写 error、没写说明的状态：用一句隐藏文字顶上，读屏才知道值有错。在 InputGroup 或 labelField 里由外层负责。
+const hasMessagelessError = computed(() => !inputGroup && !labelFieldHost && effectiveStatus.value?.type === 'error' && !effectiveStatus.value.message)
 const fallbackId = `${generatedId}-error`
 useDevWarning('TextInput', 'an error status has no message, so only colour and an icon show the error. Give status.message the text that says what is wrong.', hasMessagelessError)
+const hasIgnoredLabelFieldStatus = computed(() => {
+  if (!labelFieldHost)
+    return false
+  const vnodeProps = instance?.vnode.props
+  return props.status != null || vnodeProps?.statusVariant != null || vnodeProps?.['status-variant'] != null
+})
+useDevWarning(
+  'TextInput',
+  `${props.status != null ? 'status' : 'statusVariant'} is ignored inside a labelField; the choice's group shows a status.`,
+  hasIgnoredLabelFieldStatus,
+)
 const action = useTextInputAction({
   model,
   changeAction: () => props.changeAction,
@@ -101,10 +117,18 @@ const entryAttrs = computed(() => ({
   ...(props.hasSpellCheck != null ? { spellcheck: props.hasSpellCheck } : {}),
 }))
 function describedBy(fieldIds?: string): string | undefined {
-  return [attrs['aria-describedby'], fieldIds, hasMessagelessError.value ? fallbackId : undefined, showsDisabledMessage.value ? disabledDescriptionId : undefined].filter(Boolean).join(' ') || undefined
+  return [attrs['aria-describedby'], labelFieldHost ? undefined : fieldIds, hasMessagelessError.value ? fallbackId : undefined, showsDisabledMessage.value ? disabledDescriptionId : undefined].filter(Boolean).join(' ') || undefined
 }
 function labelledBy(fieldLabelledBy?: string): string | undefined {
+  if (labelFieldHost)
+    return labelFieldLabelledBy(labelFieldHost, attrs['aria-labelledby'])
   return [fieldLabelledBy, attrs['aria-labelledby']].filter(Boolean).join(' ') || undefined
+}
+function MaybeField(
+  fieldProps: Record<string, unknown>,
+  context: { slots: { default?: (arg: { labelledBy?: string, describedBy?: string }) => VNode[], labelIcon?: () => VNode[] } },
+) {
+  return labelFieldHost ? context.slots.default?.({}) : h(Field as unknown as string, fieldProps, context.slots)
 }
 function acceptInput(event: Event): void {
   if (disabled.value || props.isReadOnly) {
@@ -122,7 +146,16 @@ function compositionEnd(event: CompositionEvent): void {
   isComposing.value = false
   acceptInput(event)
 }
+function onFocus(): void {
+  labelFieldHost?.pick()
+  disabledTooltip.onTooltipPointerEnter()
+}
 function keydown(event: KeyboardEvent): void {
+  if (labelFieldHost) {
+    labelFieldHost.pick()
+    if (handleLabelFieldArrowUp(labelFieldHost, event))
+      return
+  }
   if (event.key === 'Escape')
     disabledTooltip.hideImmediately()
   if (disabled.value) {
@@ -146,9 +179,9 @@ function clear(event: MouseEvent): void {
 }
 const resolvedClearLabel = computed(() => props.clearLabel ?? messages.value.textInput.clear(props.label))
 const { statusIcon, statusIconProps } = useInputStatusIcon({
-  status: () => props.status,
+  status: () => effectiveStatus.value,
   statusVariant: () => props.statusVariant,
-  isInGroup: () => inputGroup != null,
+  isInGroup: () => inputGroup != null || labelFieldHost != null,
 })
 const inputContainer = useInputContainer({
   containerRef: container,
@@ -162,11 +195,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <Field
+  <MaybeField
     :label="label" :input-id="inputId" :description="description" :width="width"
     :is-label-hidden="isLabelHidden" :is-disabled="disabled" :is-optional="isOptional" :is-required="isRequired"
     :label-icon="labelIcon" :label-tooltip="labelTooltip" :optional-label="optionalLabel" :required-label="requiredLabel"
-    :status="status" :status-variant="statusVariant"
+    :status="effectiveStatus" :status-variant="statusVariant"
     :class="parts.containerClass.value" :style="parts.containerStyle.value"
   >
     <template v-if="$slots.labelIcon" #labelIcon>
@@ -175,20 +208,23 @@ onMounted(() => {
     <template #default="field">
       <div
         ref="container" v-bind="fieldBoxProps" class="astryx-text-input" :class="parts.controlClass()" :style="parts.controlStyle()"
-        :data-size="size" :data-status="status?.type" :data-disabled="disabled || undefined" :data-readonly="isReadOnly || undefined"
+        :data-size="size" :data-status="effectiveStatus?.type" :data-disabled="disabled || undefined" :data-readonly="isReadOnly || undefined"
+        :data-label-field="labelFieldHost ? 'true' : undefined"
         @click="inputContainer.onClick" @mouseup="inputContainer.onMouseUp"
         @pointerenter="disabledTooltip.onPointerEnter" @pointerleave="disabledTooltip.onPointerLeave"
       >
         <span v-if="$slots.icon || icon || iconName" class="astryx-text-input-icon" aria-hidden="true"><slot name="icon"><Icon v-if="iconName" :icon="iconName" size="sm" /><component :is="icon" v-else-if="icon" /></slot></span>
         <input
           v-bind="{ ...inputAttrs(), ...entryAttrs, ...fieldEditorProps }" :id="inputId" ref="input" class="astryx-text-input-control"
-          :type="type" :value="action.value.value" :placeholder="placeholder" :name="disabled ? undefined : (htmlName ?? inputAttrs().name)"
+          :type="type" :value="action.value.value" :placeholder="labelFieldHost ? labelFieldHost.label.value : placeholder" :name="disabled ? undefined : (htmlName ?? inputAttrs().name)"
           :autocomplete="(autoComplete ?? inputAttrs().autocomplete) as InputHTMLAttributes['autocomplete']" :readonly="isReadOnly || disabled"
+          :tabindex="labelFieldHost ? (labelFieldHost.isPicked.value ? undefined : -1) : inputAttrs().tabindex"
+          :aria-label="labelFieldHost ? labelFieldHost.label.value : (inputAttrs()['aria-label'] as string | undefined)"
           :aria-disabled="disabled || undefined" :aria-busy="busy || undefined"
-          :aria-required="ariaRequired" :aria-invalid="status?.type === 'error' ? true : inputAttrs()['aria-invalid']"
-          :aria-labelledby="labelledBy(field.labelledBy)" :aria-describedby="describedBy(field.describedBy)" :data-autofocus="hasAutoFocus || undefined"
+          :aria-required="ariaRequired" :aria-invalid="effectiveStatus?.type === 'error' ? true : inputAttrs()['aria-invalid']"
+          :aria-labelledby="labelledBy(field?.labelledBy)" :aria-describedby="describedBy(field?.describedBy)" :data-autofocus="hasAutoFocus || undefined"
           @input="acceptInput" @compositionstart="isComposing = true" @compositionend="compositionEnd" @keydown="keydown"
-          @focus="disabledTooltip.onTooltipPointerEnter" @blur="disabledTooltip.onBlur"
+          @focus="onFocus" @blur="disabledTooltip.onBlur"
         >
         <span v-if="$slots.end" class="astryx-text-input-end"><slot name="end" /></span>
         <!-- 加载圈排在清除按钮里侧，字段变忙时按钮留在原处。 -->
@@ -196,11 +232,12 @@ onMounted(() => {
         <InputClearButton v-if="hasClear && action.value.value && !disabled && !isReadOnly" :label="resolvedClearLabel" @click="clear" />
         <component :is="statusIcon" v-if="statusIcon" v-bind="statusIconProps" />
       </div>
+      <span v-if="labelFieldHost" :id="labelFieldHost.textId" hidden>{{ type === 'password' ? '' : action.value.value }}</span>
       <VisuallyHidden v-if="hasMessagelessError" :id="fallbackId">
         {{ messages.field.errorFallback }}
       </VisuallyHidden>
     </template>
-  </Field>
+  </MaybeField>
   <VisuallyHidden v-if="showsDisabledMessage" :id="disabledDescriptionId">
     {{ disabledMessage }}
   </VisuallyHidden>

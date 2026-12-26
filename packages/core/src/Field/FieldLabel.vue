@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { FieldLabelProps, FieldLabelSlots } from './types.js'
-import { computed, toRaw, useTemplateRef } from 'vue'
+import { computed, shallowRef, toRaw, useSlots, useTemplateRef } from 'vue'
 import { useInputContainer } from '../composables/useInputContainer.js'
 import { showsOptionalIndicator, showsRequiredIndicator, useFormLayout } from '../FormLayout/context.js'
 import Icon from '../Icon/Icon.vue'
 import InfoTip from '../InfoTip/InfoTip.vue'
 import { useComponentMessages } from '../locale/context.js'
 import { fieldMessages } from '../locale/messages/field.js'
+import Text from '../Text/Text.vue'
 import { DirectionText } from './DirectionText.js'
 import '../../styles/field.css'
 
@@ -16,6 +17,7 @@ const props = withDefaults(defineProps<FieldLabelProps>(), {
   requiredLabel: 'Required',
 })
 defineSlots<FieldLabelSlots>()
+const slots = useSlots()
 const messages = useComponentMessages({ field: fieldMessages })
 const element = useTemplateRef<HTMLElement>('label')
 defineExpose({ element })
@@ -29,7 +31,15 @@ const optionality = computed(() => formLayout.value?.defaultOptionality)
 const showOptional = computed(() => showsOptionalIndicator(props.isOptional, props.isRequired, optionality.value))
 const showRequired = computed(() => showsRequiredIndicator(props.isRequired, props.isOptional, optionality.value))
 
-const descriptionElement = useTemplateRef<HTMLElement>('descriptionElement')
+const descriptionElement = shallowRef<HTMLElement | null>(null)
+function setDescriptionElement(node: unknown): void {
+  if (node instanceof HTMLElement)
+    descriptionElement.value = node
+  else if (node && typeof node === 'object' && '$el' in node && (node as { $el: unknown }).$el instanceof HTMLElement)
+    descriptionElement.value = (node as { $el: HTMLElement }).$el
+  else
+    descriptionElement.value = null
+}
 /**
  * 点说明等于点标签：交给字段控件。分组标签给一组控件命名，没有单个控件可交。
  * 点在说明里的链接、按钮等控件上，或正在选中文字时，点击留给它们自己。
@@ -40,6 +50,7 @@ const descriptionClick = useInputContainer({
   inputRef: () => descriptionElement.value?.ownerDocument.getElementById(props.inputId) ?? null,
   disabled: () => !forwardsDescriptionClick.value || props.isDisabled,
 })
+const hasDescription = computed(() => Boolean(props.description) || Boolean(slots.description))
 </script>
 
 <template>
@@ -61,11 +72,24 @@ const descriptionClick = useInputContainer({
       </component>
       <InfoTip v-if="labelTooltip" class="astryx-field-label-info-tip" :content="labelTooltip" :label="messages.field.labelTooltip(label)" />
     </div>
+    <!-- 隐藏标签会切换描述元素；各自渲染 data-pressable-container，确保按在说明上不会被外层可点容器吃掉。 -->
     <span
-      v-if="description || $slots.description" :id="descriptionId" ref="descriptionElement" class="astryx-field-description" role="presentation"
-      :data-clickable="forwardsDescriptionClick || undefined" @click="descriptionClick.onClick"
+      v-if="hasDescription && isLabelHidden" :id="descriptionId" :ref="setDescriptionElement" class="astryx-field-description" role="presentation"
+      :data-clickable="forwardsDescriptionClick || undefined"
+      :data-pressable-container="forwardsDescriptionClick ? 'true' : undefined"
+      @click="descriptionClick.onClick"
     >
-      <slot name="description"><template v-if="isLabelHidden">{{ description }}</template><DirectionText v-else :text="description ?? ''" /></slot>
+      <slot name="description">{{ description }}</slot>
     </span>
+    <Text
+      v-else-if="hasDescription" :id="descriptionId" :ref="setDescriptionElement" type="supporting" class="astryx-field-description" role="presentation"
+      :data-clickable="forwardsDescriptionClick || undefined"
+      :data-pressable-container="forwardsDescriptionClick ? 'true' : undefined"
+      @click="descriptionClick.onClick"
+    >
+      <slot name="description">
+        <DirectionText :text="description ?? ''" />
+      </slot>
+    </Text>
   </div>
 </template>

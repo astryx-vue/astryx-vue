@@ -22,6 +22,7 @@ footer: false
       <tr><td><code>padding</code></td><td><code>SpacingStep</code></td><td>-</td><td>传给 <code>Card</code> 的内边距。</td></tr>
       <tr><td><code>width</code></td><td><code>number | string</code></td><td>-</td><td>宽度。数字按像素。</td></tr>
       <tr><td><code>height</code></td><td><code>number | string</code></td><td>-</td><td>高度。数字按像素。</td></tr>
+      <tr><td><code>labelField</code></td><td><code>VNodeChild</code></td><td>-</td><td>替代标签位置的 <code>TextInput</code> 或 <code>TextArea</code>，用于「其他」选项场景。卡片的 <code>label</code> 作为输入框的可访问名和占位符；聚焦或键入时自动选中卡片；仅在卡片选中时留在 Tab 序内；在起点按 ArrowUp 返回卡片控件；输入文本（密码除外）作为卡片控件的描述。也可通过 <code>labelField</code> 插槽传入。</td></tr>
       <tr><td><code>renderIndicator</code></td><td><code>(props, details) =&gt; VNodeChild</code></td><td>主题指示器</td><td>自定义卡片起始位置的装饰性指示器（<code>aria-hidden</code>），返回 <code>null</code> 可隐藏。默认绘制主题的 <code>RadioIndicator</code>（单选组）或 <code>CheckboxIndicator</code>（复选/独立）。可在其中使用 <code>SelectableCardIndicatorState</code> 订阅 <code>isHovered</code>、<code>isFocused</code> 与 <code>index</code>。</td></tr>
       <tr><td><code>maxWidth</code></td><td><code>number | string</code></td><td>-</td><td>最大宽度。</td></tr>
     </tbody>
@@ -44,4 +45,4 @@ footer: false
 
 ## 插槽
 
-默认插槽是卡片内容。里面的按钮和链接仍走自己的点击。点卡片里的只读控件、或在它上面按空格，不会选中卡片。<code>indicator</code> 作用域插槽可接收 <code>{ state, isDisabled, inputType, defaultIndicator }</code> 自定义或隐藏起始指示器。
+默认插槽是卡片内容。里面的按钮和链接仍走自己的点击。点卡片里的只读控件、或在它上面按空格，不会选中卡片。<code>labelField</code> 插槽可传入替代标签位置的 <code>TextInput</code> 或 <code>TextArea</code>（作用同 <code>labelField</code> 属性）。<code>indicator</code> 作用域插槽可接收 <code>{ state, isDisabled, inputType, defaultIndicator }</code> 自定义或隐藏起始指示器。

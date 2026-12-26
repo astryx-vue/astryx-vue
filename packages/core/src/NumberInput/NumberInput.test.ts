@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import NumberInput from './NumberInput.vue'
 
@@ -787,5 +787,64 @@ describe('numberInput', () => {
     await nextTick()
 
     expect(inputElement(wrapper).value).toBe('2')
+  })
+
+  it('shows a decorative spinner and aria-busy when isLoading is true', () => {
+    const wrapper = mount(NumberInput, {
+      props: { modelValue: 5, label: 'Qty', isLoading: true },
+    })
+    expect(textInput(wrapper).attributes('aria-busy')).toBe('true')
+    const spinner = wrapper.find('.astryx-number-input-spinner')
+    expect(spinner.exists()).toBe(true)
+    expect(spinner.attributes('aria-hidden')).toBe('true')
+  })
+
+  it('runs async changeAction with optimistic value and clears busy state on resolve', async () => {
+    let resolveAction!: () => void
+    const changeAction = vi.fn(() => new Promise<void>((resolve) => {
+      resolveAction = resolve
+    }))
+    const wrapper = mount(NumberInput, {
+      props: { modelValue: 5, label: 'Qty', hasNumberSteppers: true, hasClear: true, changeAction },
+    })
+
+    await wrapper.get('.increment').trigger('click')
+    expect(changeAction).toHaveBeenCalledWith(6)
+    expect(textInput(wrapper).attributes('aria-busy')).toBe('true')
+    expect(textInput(wrapper).attributes('aria-valuenow')).toBe('6')
+    expect(inputElement(wrapper).value).toBe('6')
+    expect(wrapper.find('.astryx-number-input-spinner').exists()).toBe(true)
+
+    resolveAction()
+    await Promise.resolve()
+    await nextTick()
+    expect(textInput(wrapper).attributes('aria-busy')).toBeUndefined()
+    expect(wrapper.find('.astryx-number-input-spinner').exists()).toBe(false)
+
+    await wrapper.get('.astryx-number-input-clear').trigger('click')
+    expect(changeAction).toHaveBeenLastCalledWith(null)
+  })
+
+  it('emits actionError and reverts optimistic value when changeAction rejects', async () => {
+    const boom = new Error('Save failed')
+    let rejectAction!: (reason?: unknown) => void
+    const changeAction = vi.fn(() => new Promise<void>((_resolve, reject) => {
+      rejectAction = reject
+    }))
+    const wrapper = mount(NumberInput, {
+      props: { modelValue: 3, label: 'Qty', hasNumberSteppers: true, changeAction },
+    })
+
+    await wrapper.get('.increment').trigger('click')
+    expect(inputElement(wrapper).value).toBe('4')
+
+    rejectAction(boom)
+    await Promise.resolve()
+    await Promise.resolve()
+    await nextTick()
+
+    expect(wrapper.emitted('actionError')?.[0]).toEqual([boom, 4])
+    expect(textInput(wrapper).attributes('aria-busy')).toBeUndefined()
+    expect(inputElement(wrapper).value).toBe('3')
   })
 })

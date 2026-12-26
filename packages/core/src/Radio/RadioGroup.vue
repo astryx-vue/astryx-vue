@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CSSProperties, StyleValue } from 'vue'
 import type { RadioChangeEvent, RadioGroupEmits, RadioGroupProps, RadioGroupSlots, RadioValue } from './types.js'
-import { computed, provide, useAttrs, useId, useTemplateRef, watch } from 'vue'
+import { computed, provide, shallowRef, useAttrs, useId, useTemplateRef, watch } from 'vue'
 import { keepFirstRadioInTabOrder, useRadioGroupTabStop } from '../composables/internal/radioGroupTabStop.js'
 import Field from '../Field/Field.vue'
 import { useFieldPartStyling } from '../Field/fieldParts.js'
@@ -10,7 +10,7 @@ import Tooltip from '../Tooltip/Tooltip.vue'
 import { isElement } from '../utils/nodeType.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
 import Radio from './Radio.vue'
-import { radioContextKey } from './types.js'
+import { radioContextKey, radioFormContextKey } from './types.js'
 import '../../styles/radio.css'
 
 defineOptions({ name: 'AstryxRadioGroup', inheritAttrs: false })
@@ -95,6 +95,23 @@ function onGroupFocusOut(event: FocusEvent): void {
   tabStop.onBlur()
   clearRadioFocusMemory(event)
 }
+
+const selectedDisabledHolds = shallowRef(0)
+function holdSelectedDisabled(): () => void {
+  selectedDisabledHolds.value += 1
+  let released = false
+  return () => {
+    if (released)
+      return
+    released = true
+    selectedDisabledHolds.value -= 1
+  }
+}
+
+provide(radioFormContextKey, {
+  detachesFromForm: computed(() => Boolean(props.isDisabled) || selectedDisabledHolds.value > 0),
+  holdSelectedDisabled,
+})
 
 provide(radioContextKey, {
   name: groupName,

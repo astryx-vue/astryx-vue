@@ -35,4 +35,16 @@
     flex-grow: 1;
     min-width: 0;
   }
+
+  .astryx-selectable-card__label-field {
+    display: grid;
+    min-width: 0;
+    /* 输入框文字与同组其他卡片的标签文字左边缘对齐。 */
+    margin-inline-start: calc(-1 * var(--astryx-spacing-2, 8px) - var(--astryx-border-width, 1px));
+  }
+
+  /* 下方没有正文时，单行输入框一并收回下半截多余高度。 */
+  .astryx-selectable-card__label-field[data-alone='true'] {
+    --_label-field-trim-end: 1;
+  }
 }
