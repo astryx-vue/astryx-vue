@@ -40,13 +40,53 @@ describe('switch', () => {
     expect(input.element.checked).toBe(false)
   })
 
-  it('uses role switch and links to label', () => {
+  it('uses role switch and links to label natively', () => {
     const wrapper = renderSwitch({ id: 'notify' })
     const input = wrapper.get('input')
     expect(input.attributes('role')).toBe('switch')
     expect(input.attributes('aria-checked')).toBe('false')
-    expect(input.attributes('aria-labelledby')).toBe('notify-label')
+    expect(input.attributes('aria-labelledby')).toBeUndefined()
     expect(wrapper.get('label').attributes('for')).toBe('notify')
+    expect(computeAccessibleName(input.element)).toBe('Notify')
+  })
+
+  it('names the switch control from a caller aria-label without forcing aria-labelledby', () => {
+    const wrapper = mount(Switch, {
+      attachTo: document.body,
+      attrs: { 'aria-label': 'Custom' },
+      props: { 'label': 'Notifications', 'modelValue': false, 'onUpdate:modelValue': () => {} },
+    })
+    const input = wrapper.get('input').element
+    expect(input.getAttribute('aria-labelledby')).toBeNull()
+    expect(computeAccessibleName(input)).toBe('Custom')
+  })
+
+  it('keeps component-owned ARIA state over caller attributes', () => {
+    const wrapper = mount(Switch, {
+      attachTo: document.body,
+      attrs: {
+        'aria-checked': 'true',
+        'aria-disabled': 'false',
+        'aria-busy': 'false',
+        'aria-invalid': 'false',
+        'aria-required': 'false',
+      },
+      props: {
+        'label': 'Notifications',
+        'modelValue': false,
+        'isDisabled': true,
+        'isLoading': true,
+        'isRequired': true,
+        'status': { type: 'error', message: 'Required' },
+        'onUpdate:modelValue': () => {},
+      },
+    })
+    const input = wrapper.get('input')
+    expect(input.attributes('aria-checked')).toBe('false')
+    expect(input.attributes('aria-disabled')).toBe('true')
+    expect(input.attributes('aria-busy')).toBe('true')
+    expect(input.attributes('aria-invalid')).toBe('true')
+    expect(input.attributes('aria-required')).toBe('true')
   })
 
   it('composes a caller aria-describedby onto the switch control', () => {
@@ -111,6 +151,27 @@ describe('switch', () => {
     })
     await wrapper.get('input').trigger('focus')
     await wrapper.get('input').trigger('blur')
+    expect(onFocus).toHaveBeenCalledTimes(1)
+    expect(onBlur).toHaveBeenCalledTimes(1)
+  })
+
+  it('withholds caller pointer and mouse handlers while disabled, keeping focus and blur', async () => {
+    const onPointerDown = vi.fn()
+    const onMouseDown = vi.fn()
+    const onFocus = vi.fn()
+    const onBlur = vi.fn()
+    const wrapper = mount(Switch, {
+      attachTo: document.body,
+      attrs: { onPointerDown, onMouseDown, onFocus, onBlur },
+      props: { 'label': 'Notify', 'modelValue': false, 'isDisabled': true, 'onUpdate:modelValue': () => {} },
+    })
+    const input = wrapper.get('input')
+    await input.trigger('pointerdown')
+    await input.trigger('mousedown')
+    await input.trigger('focus')
+    await input.trigger('blur')
+    expect(onPointerDown).not.toHaveBeenCalled()
+    expect(onMouseDown).not.toHaveBeenCalled()
     expect(onFocus).toHaveBeenCalledTimes(1)
     expect(onBlur).toHaveBeenCalledTimes(1)
   })

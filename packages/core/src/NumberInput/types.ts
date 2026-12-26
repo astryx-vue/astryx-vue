@@ -43,8 +43,14 @@ export interface NumberInputProps extends FieldPartStylingProps {
   isLabelHidden?: boolean
   /** 字段是否可选 */
   isOptional?: boolean
-  /** 字段是否必填。与 isOptional 互斥。 */
+  /** 是否必填。与 isOptional 互斥。 */
   isRequired?: boolean
+  /** 是否处于加载中状态：显示 Spinner 并设置 aria-busy */
+  isLoading?: boolean
+  /** 加载中状态对读屏播报的文案。默认使用 Spinner 的本地化「Loading / 加载中」。 */
+  loadingLabel?: string
+  /** 值变化时执行的动作；返回 Promise 时在挂起期间保持乐观值与忙碌状态 */
+  changeAction?: (value: number | null) => void | Promise<void>
   /** 标签末尾信息图标里的提示文本 */
   labelTooltip?: string
   /** 标签文字前的图标组件 */
@@ -94,6 +100,8 @@ export interface NumberInputProps extends FieldPartStylingProps {
 export interface NumberInputEmits {
   'update:modelValue': [value: number | null]
   'change': [value: number | null]
+  /** `changeAction` 抛出异常或返回被拒绝的 Promise 时触发 */
+  'actionError': [error: unknown, value: number | null]
   'focus': [event: FocusEvent]
   'blur': [event: FocusEvent]
   'enter': [event: KeyboardEvent]

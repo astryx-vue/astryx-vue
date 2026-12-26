@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { VNodeChild } from 'vue'
+import type { LabelFieldHost } from './labelFieldHost.js'
 import type { SelectableCardEmits, SelectableCardProps, SelectableCardSlots } from './types.js'
-import { Comment, computed, Fragment, h, isVNode, onBeforeUnmount, onMounted, provide, Text, useSlots, useTemplateRef } from 'vue'
+import { Comment, computed, Fragment, h, isVNode, onBeforeUnmount, onMounted, provide, Text, useId, useSlots, useTemplateRef } from 'vue'
 import Card from '../Card/Card.vue'
 import { INTERACTIVE_SELECTORS, useClickableContainer } from '../composables/useClickableContainer.js'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
@@ -10,6 +11,7 @@ import { readLayerScoped } from '../layer/scopedProvide.js'
 import { handleClearableRadioSpace } from '../Radio/clearableRadioSpace.js'
 import { isImeKeyEvent } from '../utils/ime.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
+import { LabelFieldHostProvider } from './labelFieldHost.js'
 import { selectableCardInputKey } from './selectableCardInput.js'
 import { selectableCardPartsKey } from './selectableCardParts.js'
 import '../../styles/clickable-card.css'
@@ -145,12 +147,45 @@ function onSurfaceClick(event: MouseEvent): void {
 /** 卡片里放着别的控件：手指按在它们上面时卡片不亮。 */
 const { pressableProps, pressActionProps } = usePressFeedback({ hasOverlay: false, isContainer: true })
 
+const labelFieldId = `astryx-label-field-${useId()}`
+const labelFieldTextId = `${labelFieldId}-text`
+const labelFieldControlId = `${labelFieldId}-control`
+const labelFieldWrapperRef = useTemplateRef<HTMLDivElement>('labelFieldWrapper')
+const slotLabelFieldNodes = computed(() => slots.labelField?.())
+const hasLabelField = computed(() => hasRenderable(props.labelField) || hasRenderable(slotLabelFieldNodes.value))
+const hasDefaultContent = computed(() => hasRenderable(slots.default?.()))
+const LabelFieldPropContent = () => props.labelField
+const labelFieldHost: LabelFieldHost = {
+  label: computed(() => props.label),
+  textId: labelFieldTextId,
+  controlId: labelFieldControlId,
+  isDisabled,
+  isPicked: isSelected,
+  pick: () => {
+    if (!isSelected.value && !isDisabled.value)
+      requestChange()
+  },
+  controlRef,
+}
+
 function onKeyDown(event: KeyboardEvent): void {
   if (isImeKeyEvent(event))
     return
   if (isDisabled.value) {
     if (event.key === ' ' || event.key === 'Enter')
       event.preventDefault()
+    return
+  }
+  if (
+    hasLabelField.value
+    && event.key.length === 1
+    && event.key !== ' '
+    && !event.ctrlKey
+    && !event.metaKey
+    && !event.altKey
+  ) {
+    // 可打印字符直接把焦点移进 labelField 输入框，由浏览器输入该字符。
+    labelFieldWrapperRef.value?.querySelector<HTMLElement>('input, textarea')?.focus()
     return
   }
   if (event.key === 'Enter') {
@@ -229,8 +264,10 @@ const submitsHiddenValue = computed(() => group.value != null && isRadio.value &
     @click="onSurfaceClick"
   >
     <VisuallyHidden
+      :id="hasLabelField ? labelFieldControlId : undefined"
       ref="interactive"
       as="input"
+      :aria-describedby="hasLabelField ? labelFieldTextId : undefined"
       :aria-disabled="isDisabled || undefined"
       :aria-label="label"
       :checked="isSelected"
@@ -250,9 +287,33 @@ const submitsHiddenValue = computed(() => group.value != null && isRadio.value &
         <IndicatorContent />
       </span>
       <div class="astryx-selectable-card__content">
+        <div
+          v-if="hasLabelField"
+          ref="labelFieldWrapper"
+          class="astryx-selectable-card__label-field"
+          :data-alone="!hasDefaultContent || undefined"
+        >
+          <LabelFieldHostProvider :host="labelFieldHost">
+            <slot v-if="$slots.labelField" name="labelField" />
+            <LabelFieldPropContent v-else />
+          </LabelFieldHostProvider>
+        </div>
         <slot />
       </div>
     </div>
-    <slot v-else />
+    <template v-else>
+      <div
+        v-if="hasLabelField"
+        ref="labelFieldWrapper"
+        class="astryx-selectable-card__label-field"
+        :data-alone="!hasDefaultContent || undefined"
+      >
+        <LabelFieldHostProvider :host="labelFieldHost">
+          <slot v-if="$slots.labelField" name="labelField" />
+          <LabelFieldPropContent v-else />
+        </LabelFieldHostProvider>
+      </div>
+      <slot />
+    </template>
   </Card>
 </template>

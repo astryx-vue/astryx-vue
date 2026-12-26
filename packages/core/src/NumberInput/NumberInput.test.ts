@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
+import { resetLiveRegionsForTest } from '../composables/testing/resetLiveRegions.js'
 import NumberInput from './NumberInput.vue'
 
 function textInput(wrapper: ReturnType<typeof mount>) {
@@ -787,5 +788,112 @@ describe('numberInput', () => {
     await nextTick()
 
     expect(inputElement(wrapper).value).toBe('2')
+  })
+
+  it('shows a decorative spinner and aria-busy when isLoading is true', () => {
+    const wrapper = mount(NumberInput, {
+      props: { modelValue: 5, label: 'Qty', isLoading: true },
+    })
+    expect(textInput(wrapper).attributes('aria-busy')).toBe('true')
+    const spinner = wrapper.find('.astryx-number-input-spinner')
+    expect(spinner.exists()).toBe(true)
+    expect(spinner.attributes('aria-hidden')).toBe('true')
+    wrapper.unmount()
+  })
+
+  it('runs async changeAction with optimistic value and clears busy state on resolve', async () => {
+    let resolveAction!: () => void
+    const changeAction = vi.fn(() => new Promise<void>((resolve) => {
+      resolveAction = resolve
+    }))
+    const wrapper = mount(NumberInput, {
+      props: { modelValue: 5, label: 'Qty', hasNumberSteppers: true, hasClear: true, changeAction },
+    })
+
+    await wrapper.get('.increment').trigger('click')
+    expect(changeAction).toHaveBeenCalledWith(6)
+    expect(textInput(wrapper).attributes('aria-busy')).toBe('true')
+    expect(textInput(wrapper).attributes('aria-valuenow')).toBe('6')
+    expect(inputElement(wrapper).value).toBe('6')
+    expect(wrapper.find('.astryx-number-input-spinner').exists()).toBe(true)
+
+    resolveAction()
+    await Promise.resolve()
+    await nextTick()
+    expect(textInput(wrapper).attributes('aria-busy')).toBeUndefined()
+    expect(wrapper.find('.astryx-number-input-spinner').exists()).toBe(false)
+
+    await wrapper.get('.astryx-number-input-clear').trigger('click')
+    expect(changeAction).toHaveBeenLastCalledWith(null)
+    wrapper.unmount()
+  })
+
+  it('emits actionError and reverts optimistic value when changeAction rejects', async () => {
+    const boom = new Error('Save failed')
+    let rejectAction!: (reason?: unknown) => void
+    const changeAction = vi.fn(() => new Promise<void>((_resolve, reject) => {
+      rejectAction = reject
+    }))
+    const wrapper = mount(NumberInput, {
+      props: { modelValue: 3, label: 'Qty', hasNumberSteppers: true, changeAction },
+    })
+
+    await wrapper.get('.increment').trigger('click')
+    expect(inputElement(wrapper).value).toBe('4')
+
+    rejectAction(boom)
+    await Promise.resolve()
+    await Promise.resolve()
+    await nextTick()
+
+    expect(wrapper.emitted('actionError')?.[0]).toEqual([boom, 4])
+    expect(textInput(wrapper).attributes('aria-busy')).toBeUndefined()
+    expect(inputElement(wrapper).value).toBe('3')
+    wrapper.unmount()
+  })
+
+  it('triggers changeAction on Enter/blur commit and stepper hold release, announces busy state, and exposes optimistic hidden value', async () => {
+    resetLiveRegionsForTest()
+    let resolveAction!: () => void
+    const changeAction = vi.fn(() => new Promise<void>((resolve) => {
+      resolveAction = resolve
+    }))
+    const wrapper = mount(NumberInput, {
+      attachTo: document.body,
+      props: {
+        modelValue: 5,
+        label: 'Qty',
+        htmlName: 'qty',
+        formatValue: (v: number) => `${v} pcs`,
+        hasNumberSteppers: true,
+        loadingLabel: 'Saving qty',
+        changeAction,
+      },
+    })
+
+    // Enter 提交触发 changeAction，挂起期隐藏域暴露乐观值，并播报 loadingLabel。
+    inputElement(wrapper).value = '9'
+    await inputElement(wrapper).dispatchEvent(new Event('input'))
+    await textInput(wrapper).trigger('keydown', { key: 'Enter' })
+    await nextTick()
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    expect(changeAction).toHaveBeenLastCalledWith(9)
+    expect(wrapper.get('input[type="hidden"]').attributes('value')).toBe('9')
+    expect(document.querySelector('[data-astryx-live-region="polite"]')?.textContent).toBe('Saving qty')
+
+    resolveAction()
+    await Promise.resolve()
+    await nextTick()
+
+    // 长按步进松手时只触发一次 changeAction。
+    vi.useFakeTimers()
+    const beforeHoldCalls = changeAction.mock.calls.length
+    const inc = wrapper.get('.increment')
+    await inc.trigger('pointerdown', { button: 0, pointerId: 1, pointerType: 'mouse' })
+    vi.advanceTimersByTime(600)
+    await inc.trigger('pointerup', { pointerId: 1 })
+    expect(changeAction.mock.calls.length).toBe(beforeHoldCalls + 1)
+    vi.useRealTimers()
   })
 })

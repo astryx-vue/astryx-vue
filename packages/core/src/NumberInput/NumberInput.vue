@@ -5,6 +5,7 @@ import type { NumberInputEmits, NumberInputProps, NumberInputSlots, NumberInputS
 import { computed, getCurrentInstance, nextTick, onMounted, shallowRef, toRaw, useAttrs, useId, useTemplateRef } from 'vue'
 import ButtonTooltip from '../Button/ButtonTooltip.vue'
 import { useButtonTooltip } from '../Button/useButtonTooltip.js'
+import { useBusyAnnouncement } from '../composables/internal/busyAnnouncement.js'
 import { hasInteractiveAncestor } from '../composables/useClickableContainer.js'
 import { computeSteppedValue, useNumberField } from '../composables/useNumberField.js'
 import Field from '../Field/Field.vue'
@@ -19,11 +20,14 @@ import { useInputGroupContext, useInputGroupDisabled } from '../InputGroup/conte
 import { useMobileKeyboard } from '../keyboard/useMobileKeyboard.js'
 import { useAstryxLocale, useComponentMessages } from '../locale/context.js'
 import { numberInputMessages } from '../locale/messages/number-input.js'
+import { spinnerMessages } from '../locale/messages/spinner.js'
 import { useSize } from '../SizeContext/SizeContext.js'
+import Spinner from '../Spinner/Spinner.vue'
 import { withholdCallerHandlers } from '../utils/disabledInteraction.js'
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue'
 import { parseNumberInput } from './numberInputCommit.js'
 import { formatEditableNumber } from './numberParser.js'
+import { useNumberInputAction } from './useNumberInputAction.js'
 import { useStepperHold } from './useStepperHold.js'
 import { useTypedNumber } from './useTypedNumber.js'
 import '../../styles/bordered-control.css'
@@ -57,7 +61,7 @@ const unitsId = `${generatedId}-units`
 const disabledDescriptionId = `${generatedId}-disabled`
 const disabledTooltipId = `${generatedId}-tooltip`
 const inputId = computed(() => props.id ?? generatedId)
-const messages = useComponentMessages({ numberInput: numberInputMessages })
+const messages = useComponentMessages({ numberInput: numberInputMessages, spinner: spinnerMessages })
 const locale = useAstryxLocale()
 const incrementLabel = computed(() => messages.value.numberInput.increment(props.label))
 const decrementLabel = computed(() => messages.value.numberInput.decrement(props.label))
@@ -78,6 +82,15 @@ const iconName = computed(() => typeof props.startIcon === 'string' && props.sta
 const icon = computed(() => props.startIcon && typeof props.startIcon !== 'string' ? toRaw(props.startIcon) : undefined)
 const labelIcon = computed(() => props.labelIcon ? toRaw(props.labelIcon) : undefined)
 
+const action = useNumberInputAction({
+  value: () => props.modelValue ?? null,
+  changeAction: () => props.changeAction,
+  emitError: (error, value) => emit('actionError', error, value),
+})
+const effectiveValue = action.value
+const isBusy = computed(() => Boolean(props.isLoading) || action.isPending.value)
+useBusyAnnouncement(isBusy, () => props.loadingLabel ?? messages.value.spinner.loading, () => container.value)
+
 const isFocused = shallowRef(false)
 /** 按住步进重复走到的数，按住期间输入框显示它。 */
 const heldValue = shallowRef<number | null>(null)
@@ -92,10 +105,11 @@ function draftOptions() {
 }
 
 const modelValueRef = computed<number | null>({
-  get: () => props.modelValue ?? null,
+  get: () => effectiveValue.value,
   set: (value) => {
     emit('update:modelValue', value)
     emit('change', value)
+    action.run(value)
   },
 })
 
@@ -128,7 +142,7 @@ function hasEntryErrorListener(): boolean {
 // 一个数没有固定长度，只有 Enter 或失焦才算打完；被拒的草稿留在框里，字段说明为什么。
 // 按住步进时输入框显示的是格子上的数，拒绝暂时藏起来。
 const typed = useTypedNumber({
-  value: () => props.modelValue,
+  value: () => effectiveValue.value,
   rules: draftOptions,
   hasClear: () => hasClear.value,
   isDisabled: () => isDisabled.value,
@@ -142,9 +156,9 @@ const typed = useTypedNumber({
 const draft = typed.draft
 
 const formattedText = computed(() => {
-  if (props.modelValue == null)
+  if (effectiveValue.value == null)
     return ''
-  return props.formatValue?.(props.modelValue) ?? String(props.modelValue)
+  return props.formatValue?.(effectiveValue.value) ?? String(effectiveValue.value)
 })
 
 // 按住步进时显示重复走到的数；聚焦时给原始数字，方便继续编辑；离开后回到格式化文本。
@@ -154,18 +168,18 @@ const displayValue = computed(() => {
     return formatEditableNumber(held, locale.value)
   if (draft.value !== null)
     return draft.value
-  if (props.modelValue == null)
+  if (effectiveValue.value == null)
     return ''
-  return isFocused.value ? formatEditableNumber(props.modelValue, locale.value) : formattedText.value
+  return isFocused.value ? formatEditableNumber(effectiveValue.value, locale.value) : formattedText.value
 })
 
 /** 步进从草稿的读数走。读不出来就用已经提交的值。 */
 const valueForStepping = computed(() => {
   if (draft.value === null)
-    return props.modelValue ?? null
+    return effectiveValue.value
   if (draft.value.trim() === '')
     return null
-  return parseNumberInput(draft.value, draftOptions()) ?? props.modelValue ?? null
+  return parseNumberInput(draft.value, draftOptions()) ?? effectiveValue.value
 })
 
 // 有 `formatValue`，或失焦留下了被拒的草稿时，表单提交已提交的数，输入框自己不带 name。
@@ -192,7 +206,7 @@ const parts = useFieldPartStyling({
   component: 'NumberInput',
   props,
   attrs,
-  reservedAttrs: ['id', 'value', 'type', 'disabled', 'readonly', 'autofocus', 'role', 'inputmode', 'aria-labelledby', 'aria-describedby', 'aria-required', 'aria-invalid', 'aria-disabled', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-valuetext', 'name'],
+  reservedAttrs: ['id', 'value', 'type', 'disabled', 'readonly', 'autofocus', 'role', 'inputmode', 'aria-labelledby', 'aria-describedby', 'aria-required', 'aria-invalid', 'aria-disabled', 'aria-busy', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-valuetext', 'name'],
 })
 // 禁用的输入框还留在 Tab 顺序里，浏览器照常派发事件；调用方的处理函数除了聚焦和失焦都不运行。
 function inputAttrs(): InputHTMLAttributes {
@@ -224,7 +238,7 @@ function stepFrom(current: number | null, direction: 1 | -1): number | null {
 
 function commitStepped(value: number): void {
   typed.reset()
-  if (value !== (props.modelValue ?? null))
+  if (value !== effectiveValue.value)
     numberField.setValue(value)
 }
 
@@ -406,10 +420,11 @@ onMounted(() => {
           :aria-disabled="isDisabled || undefined"
           :aria-valuemin="props.min ?? undefined"
           :aria-valuemax="props.max ?? undefined"
-          :aria-valuenow="props.modelValue ?? undefined"
-          :aria-valuetext="props.modelValue == null || !props.formatValue ? undefined : formattedText"
+          :aria-valuenow="effectiveValue ?? undefined"
+          :aria-valuetext="effectiveValue == null || !props.formatValue ? undefined : formattedText"
           :aria-required="ariaRequired"
           :aria-invalid="statusType === 'error' || typed.entryError.value != null ? 'true' : undefined"
+          :aria-busy="isBusy || undefined"
           :aria-labelledby="labelledBy(field?.labelledBy)"
           :aria-describedby="describedBy(field?.describedBy)"
           :data-autofocus="props.hasAutoFocus || undefined"
@@ -423,8 +438,9 @@ onMounted(() => {
         <VisuallyHidden :ref="typed.alertRef" as="div" role="alert" aria-live="assertive">
           {{ typed.alertMessage.value }}
         </VisuallyHidden>
+        <Spinner v-if="isBusy" class="astryx-number-input-spinner" size="sm" aria-hidden="true" />
         <InputClearButton
-          v-if="hasClear && props.modelValue != null && !isDisabled && !isReadOnly"
+          v-if="hasClear && effectiveValue != null && !isDisabled && !isReadOnly"
           class="astryx-number-input-clear"
           :label="resolvedClearLabel"
           @click="clearValue"
@@ -459,7 +475,7 @@ onMounted(() => {
           v-if="resolvedName && !isDisabled && hasHiddenFormInput"
           type="hidden"
           :name="resolvedName"
-          :value="props.modelValue ?? ''"
+          :value="effectiveValue ?? ''"
         >
       </div>
     </template>

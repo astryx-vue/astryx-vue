@@ -262,3 +262,60 @@ describe('调用方把值清成空时去掉被拒的文字', () => {
     expect(wrapper.text()).not.toContain('Invalid date')
   })
 })
+
+describe('dateInput 严格解析与尾随时间剥离', () => {
+  it.each([
+    ['en-US', 'meeting 3', 'Invalid date'],
+    ['en-US', '2026/04/31', 'Enter a real date'],
+    ['en-US', 'due Nov 9, 2026', 'Invalid date'],
+    ['en-US', '2026-02-30T10:00', 'Enter a real date'],
+    ['en-US', '11/9/2026 25:00', 'Invalid date'],
+    ['en-US', 'Nov 9 10:30 -2026', 'Invalid date'],
+  ])('拒绝非法或非已知格式 %s (%s)', async (locale, text, message) => {
+    const wrapper = mountField({ locale })
+    const input = wrapper.get('input')
+    await input.setValue(text)
+    await input.trigger('blur')
+    expect((input.element as HTMLInputElement).value).toBe(text)
+    expect(input.attributes('aria-invalid')).toBe('true')
+    expect(wrapper.text()).toContain(message)
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
+
+  it.each([
+    ['en-US', '11/9/2026 10:30 AM'],
+    ['en-GB', '2026-11-09T23:30:00.000-11:00'],
+    ['en-US', '11/9/2026, 11:30 PM PST'],
+    ['fr-FR', '9 nov. 2026, 23:30 UTC\u221211'],
+    ['zh-CN', '2026/11/9 GMT-5 23:30'],
+  ])('尾随时间与时区 (%s %s) 打字时不提交，失焦后按书写日期提交', async (locale, text) => {
+    const wrapper = mountField({ locale })
+    const input = wrapper.get('input')
+    await input.setValue(text)
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    await input.trigger('blur')
+    const emitted = wrapper.emitted('update:modelValue')?.at(-1)?.[0] as Date
+    expect([emitted.getFullYear(), emitted.getMonth() + 1, emitted.getDate()]).toEqual([2026, 11, 9])
+  })
+
+  it('尾随时间按 Enter 也可按书写日期提交', async () => {
+    const wrapper = mountField({ locale: 'en-US' })
+    const input = wrapper.get('input')
+    await input.setValue('11/9/2026 10:30 AM')
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    pressEnter(input.element as HTMLInputElement)
+    await nextTick()
+    const emitted = wrapper.emitted('update:modelValue')?.at(-1)?.[0] as Date
+    expect([emitted.getFullYear(), emitted.getMonth() + 1, emitted.getDate()]).toEqual([2026, 11, 9])
+  })
+
+  it.each(['25/1', '25/1/2026'])('en-US 下 %s 在失焦后回退 parseKnownDateInput 交换月日提交', async (text) => {
+    const wrapper = mountField({ locale: 'en-US' })
+    const input = wrapper.get('input')
+    await input.setValue(text)
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    await input.trigger('blur')
+    const emitted = wrapper.emitted('update:modelValue')?.at(-1)?.[0] as Date
+    expect([emitted.getMonth() + 1, emitted.getDate()]).toEqual([1, 25])
+  })
+})

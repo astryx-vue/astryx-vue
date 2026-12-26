@@ -57,6 +57,12 @@ export interface SelectableCardProps extends Pick<CardProps, 'padding' | 'width'
    */
   isDisabled?: boolean
   /**
+   * 替代标签位置的输入框（`TextInput` 或 `TextArea`），用于「其他」选项场景。
+   * 卡片的 `label` 会作为它的可访问名和占位符；聚焦或键入时自动选中卡片；
+   * 仅在卡片被选中时留在 Tab 顺序内。也可通过 `#labelField` 插槽传入。
+   */
+  labelField?: VNodeChild
+  /**
    * 自定义卡片起始位置的装饰性指示器（`aria-hidden`），传入 `() => null` 可隐藏。
    * 未传时默认绘制主题的 `RadioIndicator`（单选组）或 `CheckboxIndicator`（复选/独立）。
    */
@@ -99,6 +105,8 @@ export interface SelectableCardEmits {
 export interface SelectableCardSlots {
   /** Card body. Nested buttons and links keep their own activation. */
   default?: () => VNode[]
+  /** 替代标签位置的 `TextInput` 或 `TextArea`，作用同 `labelField` prop。 */
+  labelField?: () => VNodeChild
   /** 自定义起始位置指示器，作用同 `renderIndicator`。 */
   indicator?: (props: SelectableCardIndicatorSlotProps) => VNodeChild
 }

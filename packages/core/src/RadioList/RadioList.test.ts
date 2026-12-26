@@ -81,15 +81,15 @@ describe('radio list', () => {
     wrapper.unmount()
   })
 
-  it('keeps an option disabled on its own natively disabled, a group reason or not', () => {
+  it('keeps an option disabled on its own focusable with aria-disabled="true"', () => {
     const wrapper = mount(RadioList, {
       props: { label: 'Plan', modelValue: 'free', disabledMessage: 'Locked' },
       slots: { default: '<RadioListItem label="Free" value="free" /><RadioListItem label="Pro" value="pro" is-disabled />' },
       global: { components: { RadioListItem } },
     })
     const pro = wrapper.findAll('input[type="radio"]')[1]!
-    expect(pro.attributes('disabled')).toBe('')
-    expect(pro.attributes('aria-disabled')).toBeUndefined()
+    expect(pro.attributes('disabled')).toBeUndefined()
+    expect(pro.attributes('aria-disabled')).toBe('true')
     expect(pro.attributes('aria-describedby')).toBeUndefined()
   })
 

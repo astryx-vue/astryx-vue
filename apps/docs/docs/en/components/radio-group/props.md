@@ -17,9 +17,9 @@ footer: false
 <tr><td><code>width</code></td><td><code>number | string</code></td><td>—</td><td>Component width. Numbers are treated as px.</td></tr>
 <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>Description shown below the label.</td></tr>
 <tr><td><code>isLabelHidden</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Hide the visual label while keeping the accessible name.</td></tr>
-<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disable the entire group. The radios stay focusable with <code>aria-disabled</code> and selection is blocked.</td></tr>
+<tr><td><code>isDisabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disable the entire group. Radios stay focusable with <code>aria-disabled</code> and selection is blocked; the group leaves form submission. Individually disabled options also use <code>aria-disabled="true"</code>, and a checked disabled option detaches the group from submission.</td></tr>
 <tr><td><code>isReadOnly</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Make the entire group read-only.</td></tr>
-<tr><td><code>isRequired</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Show required indicator and enable native required validation.</td></tr>
+<tr><td><code>isRequired</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Show required indicator and enable native required validation (does not block submission when every option is disabled).</td></tr>
 <tr><td><code>isOptional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Show optional indicator. Takes precedence over isRequired.</td></tr>
 <tr><td><code>optionalLabel</code></td><td><code>string</code></td><td><code>'Optional'</code></td><td>Text for the optional indicator.</td></tr>
 <tr><td><code>requiredLabel</code></td><td><code>string</code></td><td><code>'Required'</code></td><td>Text for the required indicator.</td></tr>

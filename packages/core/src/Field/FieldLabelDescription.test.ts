@@ -107,4 +107,21 @@ describe('field rich description', () => {
     expect(wrapper.get('input').attributes('aria-describedby')).toBe('site-help')
     expect(wrapper.find('#site-help a').exists()).toBe(true)
   })
+
+  it('renders a visible description with Text supporting and keeps a plain span when label is hidden', () => {
+    const visible = mount(FieldLabel, {
+      props: { label: 'Website', inputId: 'site', description: 'Use HTTPS' },
+    })
+    const visibleDesc = visible.get('#site-description')
+    expect(visibleDesc.classes()).toEqual(expect.arrayContaining(['astryx-text', 'astryx-text--type-supporting', 'astryx-text--color-secondary']))
+    expect(visibleDesc.attributes('data-pressable-container')).toBe('true')
+
+    const hidden = mount(FieldLabel, {
+      props: { label: 'Website', inputId: 'site', description: 'Use HTTPS', isLabelHidden: true },
+    })
+    const hiddenDesc = hidden.get('#site-description')
+    expect(hiddenDesc.element.tagName).toBe('SPAN')
+    expect(hiddenDesc.classes()).not.toContain('astryx-text')
+    expect(hiddenDesc.attributes('data-pressable-container')).toBe('true')
+  })
 })
