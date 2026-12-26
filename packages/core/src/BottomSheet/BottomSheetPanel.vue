@@ -216,7 +216,7 @@ const panelStyle = computed<Record<string, string | undefined>>(() => {
 })
 
 const panelAttrs = computed(() => {
-  const { style: _style, ...rest } = attrs
+  const { class: _class, style: _style, ...rest } = attrs
   return rest
 })
 
