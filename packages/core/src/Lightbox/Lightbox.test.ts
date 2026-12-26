@@ -65,4 +65,26 @@ describe('lightbox', () => {
     expect(lightbox.bindings.value.isOpen).toBe(true)
     expect(lightbox.bindings.value.index).toBe(1)
   })
+
+  it('renders control and counter backing unconditionally without hasZoom', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { resolve } = await import('node:path')
+    const css = readFileSync(resolve(import.meta.dirname, '../../styles/lightbox.css'), 'utf8')
+    expect(css).not.toContain('[data-has-zoom] .astryx-lightbox__control')
+    expect(css).not.toContain('[data-has-zoom] .astryx-lightbox__counter')
+    expect(css).toContain('.astryx-lightbox__control,\n  .astryx-lightbox__counter')
+
+    const wrapper = mount(Lightbox, {
+      props: {
+        isOpen: true,
+        media: [photo, { ...photo, alt: 'Second' }],
+        hasZoom: false,
+      },
+    })
+    expect(wrapper.get('dialog').attributes('data-has-zoom')).toBeUndefined()
+    expect(wrapper.find('.astryx-lightbox__close').exists()).toBe(true)
+    expect(wrapper.find('.astryx-lightbox__nav--prev').exists()).toBe(true)
+    expect(wrapper.find('.astryx-lightbox__nav--next').exists()).toBe(true)
+    expect(wrapper.find('.astryx-lightbox__counter').exists()).toBe(true)
+  })
 })

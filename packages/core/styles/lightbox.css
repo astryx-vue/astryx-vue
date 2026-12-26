@@ -296,16 +296,16 @@
   }
 
   /*
-   * 能缩放时照片可能放大到控件下面。灯箱自己的半透明底色让控件在任何照片上都看得清：
+   * 照片可能落在控件下面。灯箱自己的半透明底色让控件在任何照片上都看得清：
    * 按钮 3:1，计数文字 4.5:1。主题改的是按钮，不改这层底色。
    */
-  .astryx-lightbox[data-has-zoom] .astryx-lightbox__control,
-  .astryx-lightbox[data-has-zoom] .astryx-lightbox__counter {
+  .astryx-lightbox__control,
+  .astryx-lightbox__counter {
     border-radius: var(--astryx-radius-full, 9999px);
     background-color: color-mix(in srgb, var(--astryx-color-on-light, #171717) 75%, transparent);
   }
 
-  .astryx-lightbox[data-has-zoom] .astryx-lightbox__counter {
+  .astryx-lightbox__counter {
     padding-inline: var(--astryx-spacing-2, 8px);
   }
 }

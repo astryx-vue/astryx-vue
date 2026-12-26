@@ -41,24 +41,36 @@ export function isSizedByCaller(attrs: Record<string, unknown>): boolean {
  * past the top never shows the page under it. A device without one, and a
  * sheet the caller sizes, keep MIN_RESERVE.
  */
-export function useSheetReserve(isPresented: Ref<boolean>, isSized: () => boolean): ComputedRef<number> {
+export function useSheetReserve(
+  isPresented: Ref<boolean>,
+  isSized: () => boolean,
+  smallViewportHeight?: Ref<number>,
+): ComputedRef<number> {
   const hasTouchPointer = useMediaQuery('(any-pointer: coarse)')
-  const viewportHeight = shallowRef(0)
+  const layoutViewportHeight = shallowRef(0)
   const tracksViewport = computed(() => isPresented.value && hasTouchPointer.value && !isSized())
+  const followsLayoutViewport = computed(() => tracksViewport.value && !(smallViewportHeight != null && smallViewportHeight.value > 0))
 
-  watch(tracksViewport, (tracks, _previous, onCleanup) => {
+  watch(followsLayoutViewport, (tracks, _previous, onCleanup) => {
     if (!tracks || typeof window === 'undefined') {
-      viewportHeight.value = 0
+      layoutViewportHeight.value = 0
       return
     }
-    // `dvh` budgets ignore the virtual keyboard, so the layout viewport is the measure.
+    // Stand in until the `100svh` probe has a measurement (where nothing lays the probe out).
     const read = (): void => {
-      viewportHeight.value = window.innerHeight
+      layoutViewportHeight.value = window.innerHeight
     }
     read()
     window.addEventListener('resize', read)
     onCleanup(() => window.removeEventListener('resize', read))
   }, { immediate: true })
 
-  return computed(() => (viewportHeight.value > 0 ? sheetReserve(viewportHeight.value) : MIN_RESERVE))
+  return computed(() => {
+    if (!tracksViewport.value)
+      return MIN_RESERVE
+    const height = smallViewportHeight != null && smallViewportHeight.value > 0
+      ? smallViewportHeight.value
+      : layoutViewportHeight.value
+    return height > 0 ? sheetReserve(height) : MIN_RESERVE
+  })
 }

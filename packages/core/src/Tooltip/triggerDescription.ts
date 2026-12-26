@@ -50,6 +50,8 @@ export function useTriggerDescription(trigger: Ref<HTMLElement | null>, id: stri
     if (element == null)
       return
     const before = element.getAttribute('aria-describedby')
+    if (before != null && before.split(/\s+/).includes(id))
+      return
     described = { element, before }
     element.setAttribute('aria-describedby', [before, id].filter(Boolean).join(' '))
   }, { immediate: true, flush: 'sync' })

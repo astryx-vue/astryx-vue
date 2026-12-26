@@ -1,8 +1,24 @@
 /** `useTooltip` 的选项和返回值。 */
-import type { ComputedRef, CSSProperties, MaybeRefOrGetter, Ref } from 'vue'
+import type { ComponentPublicInstance, ComputedRef, CSSProperties, MaybeRefOrGetter, Ref } from 'vue'
 import type { LayerPlacement } from '../layer/position.js'
 import type { SizeValue } from '../Layout/size.js'
-import type { TooltipAlignment, TooltipFocusTrigger, TooltipPlacement, TooltipTouchTrigger } from './types.js'
+import type { TooltipAlignment, TooltipClickTrigger, TooltipFocusTrigger, TooltipPlacement, TooltipTouchTrigger } from './types.js'
+
+/**
+ * 摊到触发元素上的属性。`clickTrigger: 'toggle'` 且启用时会带上
+ * `aria-expanded` 与点击切换处理；绑到非原生按钮元素上时还会补齐
+ * `role="button"`、`tabindex="0"` 和 Enter/Space 键盘触发。
+ */
+export interface TooltipTriggerProps {
+  'ref': (el: Element | ComponentPublicInstance | null) => void
+  'aria-describedby': string | undefined
+  'aria-expanded'?: boolean
+  'onClick'?: (event: MouseEvent) => void
+  'role'?: 'button'
+  'tabindex'?: number
+  'onKeydown'?: (event: KeyboardEvent) => void
+  'onKeyup'?: (event: KeyboardEvent) => void
+}
 
 export interface UseTooltipOptions {
   /**
@@ -36,6 +52,13 @@ export interface UseTooltipOptions {
    * @default 'auto'
    */
   touchTrigger?: MaybeRefOrGetter<TooltipTouchTrigger>
+  /**
+   * 点击触发元素的行为：
+   * - `none`：按下会关闭正在显示的预览，不会固定提示
+   * - `toggle`：把触发器当作你自己的按钮，点击固定或关闭提示（把 `triggerProps` 摊到该按钮上，保留它自己的无障碍名称）
+   * @default 'none'
+   */
+  clickTrigger?: MaybeRefOrGetter<TooltipClickTrigger>
   /**
    * 是否启用悬停与焦点触发。
    * @default true
@@ -83,11 +106,15 @@ export interface UseTooltipReturn {
   /** 直接摊到气泡元素上的属性：ID、`role="tooltip"`，以及保持显示的指针事件。 */
   contentProps: ComputedRef<Record<string, unknown>>
   /**
+   * 摊到触发元素上的属性：`ref` 与 `aria-describedby`。
+   * `clickTrigger: 'toggle'` 且提示启用时，还会带上 `aria-expanded`（固定打开时为 true）与 `onClick`；
+   * 绑到非原生按钮元素上时还会补齐 `role="button"`、`tabindex="0"` 和 Enter/Space 键盘触发。
+   * 若触发器自带 `onClick`/`onKeydown`/`aria-describedby`，需自行组合。
+   */
+  triggerProps: ComputedRef<TooltipTriggerProps>
+  /**
    * 立刻打开气泡并一直保持，直到 `hide()`、Escape、点到外面、滚动外面，或焦点离开触发器和气泡。
    * 文字会被读屏播报一次。受控的 `isOpen` 下只调用 `onShow`，不改 `isOpen`。`isEnabled` 为 false 时什么都不做。
-   *
-   * 用 `show()` 和 `hide()` 做开关式触发器：自己的按钮调用它们，把 `aria-describedby`、
-   * `aria-controls` 设为 `describedBy`，`aria-expanded` 在显示时为 true，并保留自己的无障碍名称。
    */
   show: () => void
   /** 立刻关闭气泡并结束保持。受控的 `isOpen` 下只调用 `onHide`，不改 `isOpen`。 */

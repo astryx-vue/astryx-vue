@@ -328,7 +328,7 @@ describe('bottomSheet mobile keyboard', () => {
     input.focus()
 
     expect(sheet.style.height).toBe('')
-    expect(sheet.style.getPropertyValue('--_sheet-budget')).toBe('92dvh')
+    expect(sheet.style.getPropertyValue('--_sheet-budget')).toBe('92svh')
     // 300px keyboard overlap + 48px room for Android suggestion UI.
     expect(keyboardInsetOf(body)).toBe(348)
     // Visible bottom is 500px; preserve the same 48px focus gap.

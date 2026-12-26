@@ -50,6 +50,12 @@ footer: false
         <td>没有 hover 的触摸设备上轻点做什么。<code>auto</code> 在触发器自己有动作时不打开（设置了 aria-disabled 的控件不算有动作，轻点它会显示原因）；<code>tap</code> 总是打开；<code>none</code> 从不打开。</td>
       </tr>
       <tr>
+        <td><code>clickTrigger</code></td>
+        <td><code>'none' | 'toggle' | MaybeRefOrGetter</code></td>
+        <td><code>'none'</code></td>
+        <td>点击触发元素做什么。<code>none</code>：按下会关闭正在显示的预览，不会固定提示；<code>toggle</code>：把触发器当作你自己的按钮，点击固定提示、再点关闭。把 <code>triggerProps</code> 摊到该按钮上，它保留自己的无障碍名称，悬停与聚焦预览行为保持不变。</td>
+      </tr>
+      <tr>
         <td><code>isEnabled</code></td>
         <td><code>boolean | MaybeRefOrGetter</code></td>
         <td><code>true</code></td>
@@ -141,6 +147,11 @@ footer: false
         <td><code>contentProps</code></td>
         <td><code>ComputedRef&lt;Record&lt;string, unknown&gt;&gt;</code></td>
         <td>气泡的属性：<code>id</code>、<code>role="tooltip"</code>，以及保持显示的指针事件。</td>
+      </tr>
+      <tr>
+        <td><code>triggerProps</code></td>
+        <td><code>ComputedRef&lt;TooltipTriggerProps&gt;</code></td>
+        <td>摊到触发元素上的属性：包含 <code>ref</code> 和 <code>aria-describedby</code>。当 <code>clickTrigger: 'toggle'</code> 且提示启用时，还会包含 <code>aria-expanded</code>（固定打开时为 <code>true</code>）与切换用的 <code>onClick</code>；绑到非原生按钮元素上时还会补齐 <code>role="button"</code>、<code>tabindex="0"</code> 以及 Enter/Space 键盘触发。若触发器自带 <code>onClick</code>、<code>onKeydown</code> 或 <code>aria-describedby</code>，需自行组合。</td>
       </tr>
     </tbody>
   </table>
