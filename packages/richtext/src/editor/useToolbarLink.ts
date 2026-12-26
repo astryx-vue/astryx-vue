@@ -3,10 +3,10 @@ import type { LexicalEditor, RangeSelection } from 'lexical'
 import type { Ref } from 'vue'
 import type { RichTextTranslator } from './messages.js'
 import type { ToolbarState } from './useToolbarState.js'
-import { $createLinkNode, $isAutoLinkNode, $isLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link'
+import { $createLinkNode, $isAutoLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link'
 import { $createTextNode, $getSelection, $isRangeSelection, $setSelection } from 'lexical'
 import { shallowRef } from 'vue'
-import { toLinkHref } from './linkEditing.js'
+import { $linkOf, toLinkHref } from './linkEditing.js'
 
 export interface ToolbarLinkOptions {
   editor: LexicalEditor
@@ -107,7 +107,7 @@ export function useToolbarLink(options: ToolbarLinkOptions): ToolbarLink {
         const node = selection.anchor.getNode()
         // 光标在链接外：没有文字可链，网址本身就是链接文字。
         // 切换指令会把光标所在的整段文字都链起来。光标在链接里则交给切换指令去更新那条链接。
-        if (!$isLinkNode(node) && !$isLinkNode(node.getParent())) {
+        if ($linkOf(node) == null) {
           const link = $createLinkNode(safe, attributes)
           link.append($createTextNode(trimmed))
           selection.insertNodes([link])

@@ -144,4 +144,193 @@ describe('gFM tables', () => {
     ])
     expect(roundTrip(source)).toBe(source)
   })
+
+  it('exports merged cells at their origin with empty covered slots and header alignment only at origin', () => {
+    const mergedState = JSON.stringify({
+      root: {
+        type: 'root',
+        version: 1,
+        direction: null,
+        format: '',
+        indent: 0,
+        children: [{
+          type: 'table',
+          version: 1,
+          direction: null,
+          format: '',
+          indent: 0,
+          children: [
+            {
+              type: 'tablerow',
+              version: 1,
+              direction: null,
+              format: '',
+              indent: 0,
+              children: [
+                {
+                  type: 'tablecell',
+                  version: 1,
+                  direction: null,
+                  format: 'center',
+                  indent: 0,
+                  headerState: TableCellHeaderStates.ROW,
+                  colSpan: 2,
+                  rowSpan: 1,
+                  children: [{ type: 'paragraph', version: 1, direction: null, format: '', indent: 0, children: [{ type: 'text', version: 1, text: 'Span', format: 0, detail: 0, mode: 'normal', style: '' }] }],
+                },
+                {
+                  type: 'tablecell',
+                  version: 1,
+                  direction: null,
+                  format: 'end',
+                  indent: 0,
+                  headerState: TableCellHeaderStates.ROW,
+                  colSpan: 1,
+                  rowSpan: 1,
+                  children: [{ type: 'paragraph', version: 1, direction: null, format: '', indent: 0, children: [{ type: 'text', version: 1, text: 'End', format: 0, detail: 0, mode: 'normal', style: '' }] }],
+                },
+              ],
+            },
+            {
+              type: 'tablerow',
+              version: 1,
+              direction: null,
+              format: '',
+              indent: 0,
+              children: [
+                {
+                  type: 'tablecell',
+                  version: 1,
+                  direction: null,
+                  format: '',
+                  indent: 0,
+                  headerState: TableCellHeaderStates.NO_STATUS,
+                  colSpan: 1,
+                  rowSpan: 2,
+                  children: [{ type: 'paragraph', version: 1, direction: null, format: '', indent: 0, children: [{ type: 'text', version: 1, text: 'Tall', format: 0, detail: 0, mode: 'normal', style: '' }] }],
+                },
+                {
+                  type: 'tablecell',
+                  version: 1,
+                  direction: null,
+                  format: '',
+                  indent: 0,
+                  headerState: TableCellHeaderStates.NO_STATUS,
+                  colSpan: 1,
+                  rowSpan: 1,
+                  children: [{ type: 'paragraph', version: 1, direction: null, format: '', indent: 0, children: [{ type: 'text', version: 1, text: 'B1', format: 0, detail: 0, mode: 'normal', style: '' }] }],
+                },
+                {
+                  type: 'tablecell',
+                  version: 1,
+                  direction: null,
+                  format: '',
+                  indent: 0,
+                  headerState: TableCellHeaderStates.NO_STATUS,
+                  colSpan: 1,
+                  rowSpan: 1,
+                  children: [{ type: 'paragraph', version: 1, direction: null, format: '', indent: 0, children: [{ type: 'text', version: 1, text: 'C1', format: 0, detail: 0, mode: 'normal', style: '' }] }],
+                },
+              ],
+            },
+            {
+              type: 'tablerow',
+              version: 1,
+              direction: null,
+              format: '',
+              indent: 0,
+              children: [
+                {
+                  type: 'tablecell',
+                  version: 1,
+                  direction: null,
+                  format: '',
+                  indent: 0,
+                  headerState: TableCellHeaderStates.NO_STATUS,
+                  colSpan: 1,
+                  rowSpan: 1,
+                  children: [{ type: 'paragraph', version: 1, direction: null, format: '', indent: 0, children: [{ type: 'text', version: 1, text: 'B2', format: 0, detail: 0, mode: 'normal', style: '' }] }],
+                },
+                {
+                  type: 'tablecell',
+                  version: 1,
+                  direction: null,
+                  format: '',
+                  indent: 0,
+                  headerState: TableCellHeaderStates.NO_STATUS,
+                  colSpan: 1,
+                  rowSpan: 1,
+                  children: [{ type: 'paragraph', version: 1, direction: null, format: '', indent: 0, children: [{ type: 'text', version: 1, text: 'C2', format: 0, detail: 0, mode: 'normal', style: '' }] }],
+                },
+              ],
+            },
+          ],
+        }],
+      },
+    })
+    expect(editorStateJSONToMarkdown(mergedState)).toBe(
+      [
+        '| Span |  | End |',
+        '| :---: | --- | ---: |',
+        '| Tall | B1 | C1 |',
+        '|  | B2 | C2 |',
+      ].join('\n'),
+    )
+  })
+
+  it('clamps huge colSpan values to MAX_SPAN (1000)', () => {
+    const hugeSpanState = JSON.stringify({
+      root: {
+        type: 'root',
+        version: 1,
+        direction: null,
+        format: '',
+        indent: 0,
+        children: [{
+          type: 'table',
+          version: 1,
+          direction: null,
+          format: '',
+          indent: 0,
+          children: [{
+            type: 'tablerow',
+            version: 1,
+            direction: null,
+            format: '',
+            indent: 0,
+            children: [
+              {
+                type: 'tablecell',
+                version: 1,
+                direction: null,
+                format: '',
+                indent: 0,
+                headerState: TableCellHeaderStates.ROW,
+                colSpan: 1_000_000,
+                rowSpan: 1,
+                children: [{ type: 'paragraph', version: 1, direction: null, format: '', indent: 0, children: [{ type: 'text', version: 1, text: 'Wide', format: 0, detail: 0, mode: 'normal', style: '' }] }],
+              },
+              {
+                type: 'tablecell',
+                version: 1,
+                direction: null,
+                format: '',
+                indent: 0,
+                headerState: TableCellHeaderStates.ROW,
+                colSpan: 1,
+                rowSpan: 1,
+                children: [{ type: 'paragraph', version: 1, direction: null, format: '', indent: 0, children: [{ type: 'text', version: 1, text: 'Last', format: 0, detail: 0, mode: 'normal', style: '' }] }],
+              },
+            ],
+          }],
+        }],
+      },
+    })
+    const exported = editorStateJSONToMarkdown(hugeSpanState)
+    const [header] = exported.split('\n')
+    const cells = header!.slice(2, -2).split(' | ')
+    expect(cells).toHaveLength(1001)
+    expect(cells[0]).toBe('Wide')
+    expect(cells[cells.length - 1]).toBe('Last')
+  })
 })

@@ -1,0 +1,29 @@
+@layer astryx.reset, astryx.tokens, astryx.base, astryx.components, astryx.overrides;
+
+@layer astryx.components {
+  .astryx-richtext-link-popover {
+    position: fixed;
+    z-index: var(--astryx-popover-z-index, 1000);
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(100%, 25rem);
+    padding: var(--astryx-spacing-2, 8px);
+    background-color: var(--astryx-color-background-popover, #fff);
+    border-radius: var(--astryx-radius-container, 0.75rem);
+    box-shadow: var(--astryx-shadow-med, 0 4px 16px rgb(0 0 0 / 0.12));
+  }
+
+  /* 编辑态展开到最大宽度，让网址输入框有足够空间。 */
+  .astryx-richtext-link-popover[data-editing] {
+    width: min(100%, 25rem);
+  }
+
+  /* 长网址省略号截断，完整地址由 tooltip 呈现。 */
+  .astryx-richtext-link-popover__address {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

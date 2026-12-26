@@ -454,4 +454,24 @@ describe('richTextEditorToolbar link popover', () => {
     expect(wrapper.get('[role="textbox"] a').text()).toBe('go now')
     expect(wrapper.get('[role="textbox"] a').attributes('href')).toBe('https://example.net/')
   })
+
+  it('shows Link button as not pressed and opens Insert link without Remove inside an unlinked auto-link', async () => {
+    const wrapper = mountEditor()
+    await nextTick()
+    const editor = editorOf(wrapper)
+    await new Promise<void>(resolve => editor.update(() => {
+      const auto = $createAutoLinkNode('https://example.com')
+      auto.setIsUnlinked(true)
+      const text = $createTextNode('example.com')
+      auto.append(text)
+      $getRoot().clear().append($createParagraphNode().append(auto))
+      text.select(2, 2)
+    }, { onUpdate: resolve }))
+    await settle()
+
+    expect(wrapper.get('button[aria-label="Link"]').attributes('aria-pressed')).toBe('false')
+    await openFromButton(wrapper)
+    expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Insert link')
+    expect(popoverButton('Remove link')).toBeNull()
+  })
 })

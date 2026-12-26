@@ -59,6 +59,19 @@ export function hasNamedPluginEntry(
   return getNamedPluginEntry(plugins, key) !== null
 }
 
+/** 判断调用方是否通过空 Fragment 关闭了某个内置插件。 */
+export function isBuiltInPluginOff(
+  plugins: unknown,
+  key: string,
+): boolean {
+  const entry = namedPluginsOf(plugins)?.[key]
+  return (
+    isVNode(entry)
+    && entry.type === Fragment
+    && (entry.children == null || (Array.isArray(entry.children) && entry.children.length === 0))
+  )
+}
+
 /** 渲染除内置插件键之外的其余命名插件条目（按对象键顺序），无额外条目时返回 null。 */
 export function renderAddedPlugins(
   plugins: unknown,

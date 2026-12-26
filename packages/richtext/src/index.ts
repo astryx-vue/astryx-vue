@@ -1,12 +1,14 @@
 // 包入口：编辑器、Markdown 导入导出、Markdown 插件扩展、链接校验。
 
-export { createRichTextEditor, DEFAULT_LINK_MATCHERS, editorKey, NEW_TAB_LINK_ATTRIBUTES, RICHTEXT_ICON_KEYS, RichTextEditor, RichTextEditorAutoLinkPlugin, RichTextEditorTablePlugin, RichTextEditorToolbar, RichTextView, useLexicalEditor } from './editor/index.js'
+export { createRichTextEditor, DEFAULT_LINK_MATCHERS, editorKey, NEW_TAB_LINK_ATTRIBUTES, RICHTEXT_ICON_KEYS, RichTextEditor, RichTextEditorAutoLinkPlugin, RichTextEditorLinkPopoverPlugin, RichTextEditorSelectionToolbar, RichTextEditorTablePlugin, RichTextEditorToolbar, RichTextView, useLexicalEditor } from './editor/index.js'
 export type {
   CreateRichTextEditorOptions,
   RichTextEditorEmits,
   RichTextEditorExposed,
+  RichTextEditorLinkPopoverPluginProps,
   RichTextEditorPlugins,
   RichTextEditorProps,
+  RichTextEditorSelectionToolbarProps,
   RichTextEditorSize,
   RichTextEditorSlots,
   RichTextEditorStatus,
