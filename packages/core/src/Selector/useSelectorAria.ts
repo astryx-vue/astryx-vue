@@ -60,11 +60,17 @@ export function useSelectorAria(options: SelectorAriaOptions): {
     callerLabelledBy: options.attrs['aria-labelledby'],
     includesValue: options.isSearchTrigger.value,
   }))
-  const describedBy = computed(() => [
-    options.inGroup.value ? options.inputGroup?.describedBy.value : undefined,
-    options.isReadOnly.value ? options.readOnlyId.value : undefined,
-    options.showsDisabledMessage.value ? options.disabledMessageId.value : undefined,
-  ].filter(Boolean).join(' ') || undefined)
+  const describedBy = computed(() => {
+    const callerDescribedBy = typeof options.attrs['aria-describedby'] === 'string'
+      ? options.attrs['aria-describedby']
+      : undefined
+    return [...new Set([
+      options.inGroup.value ? options.inputGroup?.describedBy.value : undefined,
+      options.isReadOnly.value ? options.readOnlyId.value : undefined,
+      options.showsDisabledMessage.value ? options.disabledMessageId.value : undefined,
+      callerDescribedBy,
+    ].flatMap(part => part?.split(/\s+/) ?? []).filter(Boolean))].join(' ') || undefined
+  })
   const labelMarkerText = computed(() => props.isOptional
     ? ` (${options.optionalLabel()})`
     : props.isRequired

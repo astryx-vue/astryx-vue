@@ -65,7 +65,10 @@ let previouslyFocused: HTMLElement | null = null
 let lastRequestKeyAt = Number.NEGATIVE_INFINITY
 
 const browserMenuHandOff = createBrowserMenuHandOff()
-const isMenuUnavailable = computed(() => browserMenuHandOff.handsToBrowser() || contextMenuSurfaceLoadFailed.value)
+
+function checkMenuUnavailable(): boolean {
+  return contextMenuSurfaceLoadFailed.value || browserMenuHandOff.handsToBrowser()
+}
 
 function preloadSurface(): void {
   if (!props.isDisabled && loadedContextMenuSurface.value == null)
@@ -82,7 +85,7 @@ function retryMenu(): void {
 const longPress = useLongPress({
   isDisabled: () => props.isDisabled || isAndroidPlatform(),
   onLongPress: (point) => {
-    if (isMenuUnavailable.value) {
+    if (checkMenuUnavailable()) {
       retryMenu()
       return
     }
@@ -162,7 +165,8 @@ function onTriggerKeyDown(event: KeyboardEvent): void {
 function onTriggerContextMenu(event: MouseEvent): void {
   if (props.isDisabled)
     return
-  if (isMenuUnavailable.value) {
+  if (checkMenuUnavailable()) {
+    longPress.cancel()
     retryMenu()
     return
   }

@@ -133,4 +133,67 @@ describe('contextMenu keyboard anchoring and lazy surface', () => {
     expect(trigger.getAttribute('data-open')).toBe('open')
     wrapper.unmount()
   })
+
+  it('cancels an active long-press timer when handing a failed-load contextmenu to the browser', async () => {
+    vi.useFakeTimers()
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    _setContextMenuSurfaceLoaderForTest(async () => {
+      throw new Error('chunk failed')
+    })
+
+    const { trigger, wrapper } = mountMenu()
+    trigger.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, detail: 1, clientX: 110, clientY: 55 }))
+    await flushPromises()
+    expect(contextMenuSurfaceLoadFailed.value).toBe(true)
+
+    trigger.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', clientX: 110, clientY: 55, bubbles: true }))
+    const handoff = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, detail: 1, clientX: 110, clientY: 55 })
+    trigger.dispatchEvent(handoff)
+    expect(handoff.defaultPrevented).toBe(false)
+
+    await vi.advanceTimersByTimeAsync(1000)
+    await flushPromises()
+    expect(trigger.getAttribute('data-open')).toBeNull()
+    wrapper.unmount()
+    vi.useRealTimers()
+  })
+
+  it('evaluates BottomSheet load-failure handoff live without computed caching', async () => {
+    _setContextMenuSurfaceLoaderForTest(async () => ({ default: ContextMenuSurface }))
+    const wrapper = mount(ContextMenu, {
+      attachTo: document.body,
+      props: { label: 'Sheet menu', items: [{ label: 'Edit' }], presentation: 'bottom-sheet' },
+      slots: { default: () => h('button', { type: 'button' }, 'Target') },
+    })
+    const trigger = wrapper.get('.astryx-context-menu-trigger').element as HTMLElement
+    trigger.getBoundingClientRect = () => RECT
+
+    // First contextmenu works normally and mounts ContextMenuSurface
+    const initial = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, detail: 1, clientX: 110, clientY: 55 })
+    trigger.dispatchEvent(initial)
+    await flushPromises()
+    expect(initial.defaultPrevented).toBe(true)
+
+    // Close menu, then trigger BottomSheet load failure callback to arm browserMenuHandOff
+    wrapper.vm.close()
+    await flushPromises()
+    const surfaceComp = wrapper.findComponent(ContextMenuSurface)
+    expect(surfaceComp.exists()).toBe(true)
+    surfaceComp.props('onSheetLoadFailure')()
+
+    // Next contextmenu must see the armed handoff immediately (not a cached computed false)
+    const handoff = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, detail: 1, clientX: 110, clientY: 55 })
+    trigger.dispatchEvent(handoff)
+    expect(handoff.defaultPrevented).toBe(false)
+    expect(trigger.getAttribute('data-open')).toBeNull()
+
+    // After the handoff gesture ends (next pointer press), the following contextmenu opens the custom menu again
+    trigger.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse', button: 2, bubbles: true }))
+    const next = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, detail: 1, clientX: 110, clientY: 55 })
+    trigger.dispatchEvent(next)
+    await flushPromises()
+    expect(next.defaultPrevented).toBe(true)
+    expect(trigger.getAttribute('data-open')).toBe('open')
+    wrapper.unmount()
+  })
 })

@@ -276,7 +276,7 @@ function onFocus(): void {
 }
 
 function onInputClick(): void {
-  if (!props.disabled && press.wasAlreadyFocused() && !menuConfig.popupOpen.value && (showsEntriesOnFocus.value || menu.holdsOpeningQuery() || menu.query.value !== ''))
+  if (!props.disabled && !isDialogMenu.value && press.wasAlreadyFocused() && !menuConfig.popupOpen.value && (showsEntriesOnFocus.value || menu.holdsOpeningQuery() || menu.query.value !== ''))
     menu.open()
 }
 

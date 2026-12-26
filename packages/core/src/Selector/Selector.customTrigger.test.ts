@@ -162,4 +162,31 @@ describe('selector custom trigger (#trigger / renderTrigger)', () => {
 
     wrapper.unmount()
   })
+
+  it('merges caller aria-describedby with disabled message without duplicates', () => {
+    const wrapper = mount(defineComponent({
+      setup() {
+        const renderTrigger = (props: SelectorRenderTriggerProps) =>
+          h('button', { ...props, type: 'button', class: 'described-btn' }, 'Status')
+        return () => h('div', [
+          h('span', { id: 'caller-hint' }, 'External hint'),
+          h(Selector, {
+            'label': 'Status',
+            'disabled': true,
+            'disabledMessage': 'No permission',
+            'aria-describedby': 'caller-hint caller-hint',
+            'options': OPTIONS,
+            renderTrigger,
+          }),
+        ])
+      },
+    }), { attachTo: document.body })
+
+    const btn = wrapper.get('.described-btn').element as HTMLButtonElement
+    const ids = (btn.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)
+    expect(ids).toContain('caller-hint')
+    expect(ids.filter(id => id === 'caller-hint')).toHaveLength(1)
+    expect(ids.some(id => id.endsWith('-disabled-message'))).toBe(true)
+    wrapper.unmount()
+  })
 })
